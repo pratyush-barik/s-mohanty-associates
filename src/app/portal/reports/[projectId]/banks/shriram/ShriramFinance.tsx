@@ -27,6 +27,7 @@ import { SignatureStampControl,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
+import { Lock } from 'lucide-react';
 import { PDFShriramFinanceRenderer } from '@/lib/banks/pdf-shriram-finance-renderer';
 
 const SHRIRAM_BRANCH_SUGGESTIONS = [
@@ -46,6 +47,168 @@ const SHRIRAM_BRANCH_SUGGESTIONS = [
 
 const TYPE_OF_CASE_OPTIONS = ['NPA', 'Fresh Loan', 'Re-valuation', 'Takeover', 'Top-up'];
 const VALUER_NAME_OPTIONS = ['Er. Satyajit Mohanty'];
+const TYPE_OF_PROPERTY_OPTIONS = ['Residential Flat', 'Independent House', 'Commercial Shop', 'Open Plot', 'Industrial'];
+const CURRENT_USAGE_OPTIONS = ['Vacant', 'Self-Occupied', 'Rented', 'Under Construction', 'Commercial'];
+
+const STRUCTURED_ADDRESS_FIELDS: Array<{
+  key: string;
+  label: string;
+  placeholder: string;
+  isPin?: boolean;
+}> = [
+  { key: 'addrKhataNo', label: 'Khata No', placeholder: 'e.g. 311/2959' },
+  { key: 'addrPlotNo', label: 'Plot No', placeholder: 'e.g. 765/2546' },
+  { key: 'addrBuildingName', label: 'Building Name', placeholder: 'e.g. Sai Residency' },
+  { key: 'addrFlatNo', label: 'Flat No', placeholder: 'e.g. Flat No. 402' },
+  { key: 'addrFloor', label: 'Floor', placeholder: 'e.g. 4th Floor' },
+  { key: 'addrUnitSbua', label: 'Unit/SBUA', placeholder: 'e.g. 1159 Sq.ft' },
+  { key: 'addrMouza', label: 'Mouza', placeholder: 'e.g. Patia' },
+  { key: 'addrTahasil', label: 'Tahasil', placeholder: 'e.g. Bhubaneswar' },
+  { key: 'addrPs', label: 'PS', placeholder: 'e.g. Chandrasekharpur' },
+  { key: 'addrDist', label: 'Dist', placeholder: 'e.g. Khurda' },
+  { key: 'addrState', label: 'State', placeholder: 'e.g. Odisha' },
+  { key: 'addrPin', label: '6-digit PIN', placeholder: 'e.g. 751024', isPin: true },
+];
+
+const composeStructuredAddress = (f: Record<string, any>): string => {
+  const parts: string[] = [];
+  for (const cfg of STRUCTURED_ADDRESS_FIELDS) {
+    const val = String(f[cfg.key] || '').trim();
+    if (val) {
+      parts.push(cfg.isPin ? `PIN: ${val}` : `${cfg.label}: ${val}`);
+    }
+  }
+  return parts.join(', ');
+};
+
+const formatPreviousValuation = (choice?: string, when?: string, forWhom?: string): string => {
+  if (choice !== 'Yes') return 'No';
+  const w = (when || '').trim();
+  const fw = (forWhom || '').trim();
+  if (w && fw) return `Yes (When: ${w}, For Whom: ${fw})`;
+  if (w) return `Yes (When: ${w})`;
+  if (fw) return `Yes (For Whom: ${fw})`;
+  return 'Yes';
+};
+
+/** Shared Edit On / Edit Off toggle switch (Default Off / White -> On / Green) */
+function EditToggleSwitch({
+  checked,
+  onToggle,
+  disabled,
+}: {
+  checked: boolean;
+  onToggle: (next: boolean) => void;
+  disabled: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-1.5 shrink-0 font-normal normal-case tracking-normal">
+      <span className={`text-[10px] font-bold uppercase tracking-wider ${checked ? 'text-emerald-700' : 'text-gray-400'}`}>
+        {checked ? 'Edit On' : 'Edit Off'}
+      </span>
+      <button
+        type="button"
+        onClick={() => onToggle(!checked)}
+        disabled={disabled}
+        className={`relative inline-flex h-4.5 w-8.5 items-center rounded-full transition-colors duration-200 focus:outline-none ${checked ? 'bg-emerald-500' : 'bg-gray-300'} ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+      >
+        <span
+          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform duration-200 shadow ${checked ? 'translate-x-4' : 'translate-x-0.5'}`}
+        />
+      </button>
+    </div>
+  );
+}
+
+/** Multi-entry Title Case Tag Input supporting single or multiple co-applicants */
+function ApplicantTagInput({
+  tags,
+  onChangeTags,
+  disabled,
+}: {
+  tags: string[];
+  onChangeTags: (tags: string[], combined: string) => void;
+  disabled: boolean;
+}) {
+  const [draft, setDraft] = useState('');
+
+  const commitDraft = (raw: string) => {
+    const cleaned = toTitleCase(raw).trim();
+    if (!cleaned) return;
+    const nextTags = [...tags, cleaned];
+    setDraft('');
+    onChangeTags(nextTags, nextTags.join(', '));
+  };
+
+  const removeTag = (index: number) => {
+    const nextTags = tags.filter((_, i) => i !== index);
+    const combined = [...nextTags, draft.trim()].filter(Boolean).join(', ');
+    onChangeTags(nextTags, combined);
+  };
+
+  return (
+    <div
+      className={`w-full min-h-10.5 px-3 py-2 rounded-lg border border-[#dee2e6] bg-white flex flex-wrap items-center gap-2 focus-within:ring-2 focus-within:ring-accent-500/30 focus-within:border-accent-500 transition-all ${disabled ? 'bg-[#f1f3f5] text-[#6c757d]' : ''}`}
+    >
+      {tags.map((tag, idx) => (
+        <span
+          key={`${tag}-${idx}`}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-semibold"
+        >
+          <span>{tag}</span>
+          {!disabled && (
+            <button
+              type="button"
+              onClick={() => removeTag(idx)}
+              className="text-emerald-700 hover:text-red-600 font-bold leading-none cursor-pointer"
+              title="Remove applicant"
+            >
+              ×
+            </button>
+          )}
+        </span>
+      ))}
+      <div className="flex-1 min-w-48 flex items-center gap-2">
+        <input
+          type="text"
+          className="w-full bg-transparent text-sm text-[#212529] focus:outline-none disabled:cursor-not-allowed"
+          value={draft}
+          onChange={e => {
+            const val = toTitleCase(e.target.value);
+            setDraft(val);
+            const combined = [...tags, val.trim()].filter(Boolean).join(', ');
+            onChangeTags(tags, combined);
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ',') {
+              e.preventDefault();
+              commitDraft(draft);
+            } else if (e.key === 'Backspace' && !draft && tags.length > 0) {
+              removeTag(tags.length - 1);
+            }
+          }}
+          onBlur={() => commitDraft(draft)}
+          disabled={disabled}
+          placeholder={
+            tags.length === 0
+              ? 'Type Applicant / Co-Applicant name & press Enter...'
+              : 'Add Co-Applicant name & press Enter...'
+          }
+        />
+        {!disabled && draft.trim().length > 0 && (
+          <button
+            type="button"
+            onMouseDown={e => e.preventDefault()}
+            onClick={() => commitDraft(draft)}
+            className="px-2 py-0.5 text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded cursor-pointer shrink-0"
+          >
+            + Add
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 const toTitleCase = (str: string): string =>
   str.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substring(1).toLowerCase());
@@ -207,7 +370,7 @@ export default function ShriramFinance({
   const navSections: NavItem[] = [
     { id: 'sec-basic', title: 'Basic Details' },
     { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
-    { id: 'sec-property', title: 'Property Details' },
+    { id: 'sec-basic-details', title: 'BASIC DETAILS' },
     { id: 'sec-sanction', title: 'Sanction Plan & Approvals' },
     { id: 'sec-valuation', title: 'Valuation' },
     { id: 'sec-boundaries', title: 'Boundaries & Declaration' },
@@ -285,13 +448,65 @@ export default function ShriramFinance({
       }
     }
 
-    // 1. Basic Details
-    if (!d.applicantName) d.applicantName = p.applicantName || '';
+    // Section 3: BASIC DETAILS
+    if (!d.applicantName) d.applicantName = toTitleCase(p.applicantName || '');
+    if (!Array.isArray(d.applicantNames)) {
+      d.applicantNames = d.applicantName
+        ? String(d.applicantName)
+            .split(',')
+            .map((s: string) => toTitleCase(s).trim())
+            .filter(Boolean)
+        : [];
+    }
     if (!d.propertyType) d.propertyType = 'Residential Flat';
+    if (d.propertyTypeDropdown === undefined) {
+      if (TYPE_OF_PROPERTY_OPTIONS.includes(d.propertyType)) {
+        d.propertyTypeDropdown = d.propertyType;
+      } else {
+        d.propertyTypeDropdown = 'Custom';
+        if (d.propertyTypeCustom === undefined) d.propertyTypeCustom = d.propertyType;
+      }
+    }
+
     if (!d.currentUsage) d.currentUsage = 'Vacant';
+    if (d.currentUsageDropdown === undefined) {
+      if (CURRENT_USAGE_OPTIONS.includes(d.currentUsage)) {
+        d.currentUsageDropdown = d.currentUsage;
+      } else {
+        d.currentUsageDropdown = 'Custom';
+        if (d.currentUsageCustom === undefined) d.currentUsageCustom = d.currentUsage;
+      }
+    }
+
     if (!d.addressAtSite) d.addressAtSite = p.propertyAddress || '';
-    if (!d.addressAsPerDocument) d.addressAsPerDocument = d.addressAtSite;
+    if (d.sameAsAddressAtSite === undefined) {
+      if (d.addressAsPerDocument && d.addressAtSite && d.addressAsPerDocument.trim() !== d.addressAtSite.trim()) {
+        d.sameAsAddressAtSite = false;
+        if (d.addressAsPerDocumentEditOn === undefined) d.addressAsPerDocumentEditOn = true;
+      } else {
+        d.sameAsAddressAtSite = true;
+        if (d.addressAsPerDocumentEditOn === undefined) d.addressAsPerDocumentEditOn = false;
+      }
+    }
+    if (d.sameAsAddressAtSite !== false && !d.addressAsPerDocumentEditOn) {
+      d.addressAsPerDocument = d.addressAtSite;
+    } else if (!d.addressAsPerDocument) {
+      d.addressAsPerDocument = d.addressAtSite;
+    }
+
     if (!d.previousValuation) d.previousValuation = 'No';
+    if (d.previousValuationChoice === undefined) {
+      const pv = String(d.previousValuation || '').trim();
+      if (/^yes/i.test(pv)) {
+        d.previousValuationChoice = 'Yes';
+        const whenMatch = pv.match(/When:\s*([^,)]+)/i);
+        const whomMatch = pv.match(/For Whom:\s*([^)]+)/i);
+        if (whenMatch && d.previousValuationWhen === undefined) d.previousValuationWhen = whenMatch[1].trim();
+        if (whomMatch && d.previousValuationForWhom === undefined) d.previousValuationForWhom = whomMatch[1].trim();
+      } else {
+        d.previousValuationChoice = 'No';
+      }
+    }
 
     // 2. Surrounding & Locality Details
     if (!d.localityType) d.localityType = 'Residential';
@@ -305,7 +520,7 @@ export default function ShriramFinance({
     if (!d.approachRoad) d.approachRoad = '';
 
     // 3. Property Details
-    if (!d.occupancyStatus) d.occupancyStatus = '';
+    if (!d.occupancyStatus) d.occupancyStatus = d.currentUsage || 'Vacant';
     if (!d.occupantName) d.occupantName = '';
     if (!d.occupantRelation) d.occupantRelation = '';
     if (!d.propertyDemarcation) d.propertyDemarcation = '';
@@ -432,6 +647,73 @@ export default function ShriramFinance({
         next.visitingEngineer = value;
       }
 
+      if (key === 'currentUsage' && !next.occupancyStatusEditOn) {
+        next.occupancyStatus = value;
+      }
+
+      if (key === 'addressAtSite') {
+        if (next.sameAsAddressAtSite !== false && !next.addressAsPerDocumentEditOn) {
+          next.addressAsPerDocument = value;
+        }
+      }
+
+      if (key === 'useStructuredAddressHelper' && value === true) {
+        const composed = composeStructuredAddress(next);
+        if (composed) {
+          next.addressAtSite = composed;
+          if (next.sameAsAddressAtSite !== false && !next.addressAsPerDocumentEditOn) {
+            next.addressAsPerDocument = composed;
+          }
+        }
+      }
+
+      if (STRUCTURED_ADDRESS_FIELDS.some(f => f.key === key) && next.useStructuredAddressHelper) {
+        const composed = composeStructuredAddress(next);
+        next.addressAtSite = composed;
+        if (next.sameAsAddressAtSite !== false && !next.addressAsPerDocumentEditOn) {
+          next.addressAsPerDocument = composed;
+        }
+      }
+
+      if (key === 'sameAsAddressAtSite') {
+        if (value) {
+          next.addressAsPerDocumentEditOn = false;
+          next.addressAsPerDocument = next.addressAtSite || '';
+        } else {
+          next.addressAsPerDocumentEditOn = true;
+        }
+      }
+
+      if (key === 'addressAsPerDocumentEditOn') {
+        if (value) {
+          next.sameAsAddressAtSite = false;
+          if (!next.addressAsPerDocument) {
+            next.addressAsPerDocument = next.addressAtSite || '';
+          }
+        } else {
+          next.sameAsAddressAtSite = true;
+          next.addressAsPerDocument = next.addressAtSite || '';
+        }
+      }
+
+      if (key === 'previousValuationChoice') {
+        if (value === 'No') {
+          next.previousValuationWhen = '';
+          next.previousValuationForWhom = '';
+          next.previousValuation = 'No';
+        } else {
+          next.previousValuation = formatPreviousValuation('Yes', next.previousValuationWhen, next.previousValuationForWhom);
+        }
+      }
+
+      if (key === 'previousValuationWhen' || key === 'previousValuationForWhom') {
+        next.previousValuation = formatPreviousValuation(
+          next.previousValuationChoice || 'Yes',
+          key === 'previousValuationWhen' ? value : next.previousValuationWhen,
+          key === 'previousValuationForWhom' ? value : next.previousValuationForWhom
+        );
+      }
+
       if (key === 'shriramCaseRefNoNA') {
         next.shriramCaseRefNo = value ? 'NA' : '';
       }
@@ -513,6 +795,7 @@ export default function ShriramFinance({
   };
 
   const visitDateISO = toISODate(fields.dateOfVisit);
+  const isAddressDocEditable = !!fields.addressAsPerDocumentEditOn && fields.sameAsAddressAtSite === false;
   const reportDateISO = toISODate(fields.dateOfReport);
   const isVisitAfterReport = Boolean(visitDateISO && reportDateISO && visitDateISO > reportDateISO);
 
@@ -1019,247 +1302,229 @@ export default function ShriramFinance({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 3: PROPERTY DETAILS
+            SECTION 3: BASIC DETAILS
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Property Details" number={3} id="sec-property">
-          <div className="space-y-6">
-            {/* Occupant Details */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">
-                9. Occupancy & Demarcation
-              </h4>
-              <div className="grid md:grid-cols-3 gap-4">
-                <Field label="Vacant / Occupied">
-                  <select
-                    className={selectCls}
-                    value={fields.occupancyStatus || 'Vacant'}
-                    onChange={e => handleChange('occupancyStatus', e.target.value)}
-                    disabled={isReadOnly}
-                  >
-                    <option value="Vacant">Vacant</option>
-                    <option value="Occupied">Occupied</option>
-                    <option value="Self-Occupied">Self-Occupied</option>
-                    <option value="Tenant">Tenant</option>
-                  </select>
-                </Field>
-
-                <Field label="Name of Occupant">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.occupantName || ''}
-                    onChange={e => handleChange('occupantName', e.target.value)}
+        <Section title="BASIC DETAILS" number={3} id="sec-basic-details">
+          <div className="space-y-5">
+            {/* Container 3.1: Applicant & Property Classification (Without visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs"
+              style={{ backgroundColor: '#F0FDF4', borderColor: '#BBF7D0' }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field label="1. Applicant/s Name/s" span={2}>
+                  <ApplicantTagInput
+                    tags={Array.isArray(fields.applicantNames) ? fields.applicantNames : []}
+                    onChangeTags={(nextTags, combined) => {
+                      setFields(prev => ({
+                        ...prev,
+                        applicantNames: nextTags,
+                        applicantName: combined,
+                      }));
+                    }}
                     disabled={isReadOnly}
                   />
                 </Field>
 
-                <Field label="Relation with applicant">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.occupantRelation || ''}
-                    onChange={e => handleChange('occupantRelation', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
+                <DropdownWithCustomInput
+                  label="2. Type of property"
+                  fieldKey="propertyType"
+                  options={TYPE_OF_PROPERTY_OPTIONS}
+                  fields={fields}
+                  handleChange={handleChange}
+                  isReadOnly={isReadOnly}
+                  customPlaceholder="Enter custom property type..."
+                />
 
-                <Field label="Property Demarcation">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.propertyDemarcation || ''}
-                    onChange={e => handleChange('propertyDemarcation', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="Yes / No"
-                  />
-                </Field>
+                <DropdownWithCustomInput
+                  label="Current Usage"
+                  fieldKey="currentUsage"
+                  options={CURRENT_USAGE_OPTIONS}
+                  fields={fields}
+                  handleChange={handleChange}
+                  isReadOnly={isReadOnly}
+                  customPlaceholder="Enter custom usage..."
+                />
+              </div>
+            </div>
 
-                <div className="md:col-span-2">
-                  <Field label="Property Identified through">
-                    <input
-                      type="text"
-                      className={inputCls}
-                      value={fields.propertyIdentifiedThrough || ''}
-                      onChange={e => handleChange('propertyIdentifiedThrough', e.target.value)}
-                      disabled={isReadOnly}
-                    />
-                  </Field>
+            {/* Container 3.2: Property Addresses (Without visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#FEF2F2', borderColor: '#FECACA' }}
+            >
+              <Field
+                label={
+                  <>
+                    <span>3. Address at site</span>
+                    <label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal ml-3 shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={!!fields.useStructuredAddressHelper}
+                        onChange={e => handleChange('useStructuredAddressHelper', e.target.checked)}
+                        disabled={isReadOnly}
+                        className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                      />
+                      <span className="text-[11px] font-semibold text-slate-600">
+                        Use Structured Address Helper
+                      </span>
+                    </label>
+                  </>
+                }
+              >
+                <div className="space-y-3">
+                  {fields.useStructuredAddressHelper && (
+                    <div className="bg-white/90 border border-rose-200 rounded-lg p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {STRUCTURED_ADDRESS_FIELDS.map(cfg => (
+                        <div key={cfg.key}>
+                          <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wide mb-1">
+                            {cfg.label}
+                          </label>
+                          <input
+                            type="text"
+                            inputMode={cfg.isPin ? 'numeric' : undefined}
+                            maxLength={cfg.isPin ? 6 : undefined}
+                            className={inputCls}
+                            value={fields[cfg.key] || ''}
+                            onChange={e => {
+                              const nextVal = cfg.isPin
+                                ? e.target.value.replace(/\D/g, '').slice(0, 6)
+                                : e.target.value;
+                              handleChange(cfg.key, nextVal);
+                            }}
+                            disabled={isReadOnly}
+                            placeholder={cfg.placeholder}
+                          />
+                          {cfg.isPin &&
+                            fields[cfg.key] &&
+                            String(fields[cfg.key]).length > 0 &&
+                            String(fields[cfg.key]).length < 6 && (
+                              <p className="mt-1 text-[11px] font-medium text-amber-700">
+                                Enter 6-digit PIN ({String(fields[cfg.key]).length}/6)
+                              </p>
+                            )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <textarea
+                    rows={3}
+                    className={`${inputCls} resize-y min-h-20`}
+                    value={fields.addressAtSite || ''}
+                    onChange={e => handleChange('addressAtSite', e.target.value)}
+                    disabled={isReadOnly}
+                    placeholder="Enter full address at site..."
+                  />
                 </div>
-              </div>
+              </Field>
+
+              <Field
+                label={
+                  <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                    <span>Address as per document</span>
+                    <div className="flex items-center gap-4">
+                      <label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal">
+                        <input
+                          type="checkbox"
+                          checked={fields.sameAsAddressAtSite !== false}
+                          onChange={e => handleChange('sameAsAddressAtSite', e.target.checked)}
+                          disabled={isReadOnly}
+                          className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                        />
+                        <span className="text-[11px] font-semibold text-slate-600">
+                          Same as Address at site
+                        </span>
+                      </label>
+                      <EditToggleSwitch
+                        checked={isAddressDocEditable}
+                        onToggle={next => handleChange('addressAsPerDocumentEditOn', next)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  </div>
+                }
+              >
+                <div
+                  className="relative"
+                  title={!isAddressDocEditable ? '>>Prefill from section 3, "Address at site"<<' : undefined}
+                >
+                  <textarea
+                    rows={3}
+                    className={`${inputCls} pr-10 resize-y min-h-20 ${
+                      isAddressDocEditable
+                        ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950'
+                        : '!bg-white text-gray-700 cursor-not-allowed'
+                    }`}
+                    value={isAddressDocEditable ? (fields.addressAsPerDocument || '') : (fields.addressAtSite || '')}
+                    onChange={e => handleChange('addressAsPerDocument', e.target.value)}
+                    disabled={isReadOnly}
+                    readOnly={!isAddressDocEditable}
+                    placeholder="Enter address as per document..."
+                    title={!isAddressDocEditable ? '>>Prefill from section 3, "Address at site"<<' : undefined}
+                  />
+                  {!isAddressDocEditable && (
+                    <div
+                      className="absolute top-2.5 right-3 flex items-center cursor-help"
+                      title='>>Prefill from section 3, "Address at site"<<'
+                    >
+                      <Lock className="w-4 h-4 text-emerald-700" />
+                    </div>
+                  )}
+                </div>
+              </Field>
             </div>
 
-            {/* Building Details */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">
-                10. Building Details
-              </h4>
-              <div className="grid md:grid-cols-3 gap-4">
-                <Field label="Type of Structure">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.structureType || ''}
-                    onChange={e => handleChange('structureType', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="RCC framed structure"
-                  />
-                </Field>
+            {/* Container 3.3: Prior Valuation History (Without visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#FEFCE8', borderColor: '#FEF08A' }}
+            >
+              <Field label="4. Has the valuator done valuation of this property before this? If yes, when, for whom?">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-6 pt-1">
+                    {(['No', 'Yes'] as const).map(choice => (
+                      <label key={choice} className="flex items-center gap-2 cursor-pointer select-none">
+                        <input
+                          type="radio"
+                          name="shriramPreviousValuationChoice"
+                          value={choice}
+                          checked={(fields.previousValuationChoice || 'No') === choice}
+                          onChange={() => handleChange('previousValuationChoice', choice)}
+                          disabled={isReadOnly}
+                          className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
+                        />
+                        <span className="text-sm font-medium text-slate-800">{choice}</span>
+                      </label>
+                    ))}
+                  </div>
 
-                <Field label="Land/Plot Area (UDS)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.plotAreaUds || ''}
-                    onChange={e => handleChange('plotAreaUds', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="No. of Blocks">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.noOfBlocks || ''}
-                    onChange={e => handleChange('noOfBlocks', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="No. of Units">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.noOfUnits || ''}
-                    onChange={e => handleChange('noOfUnits', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="Inside visit not done"
-                  />
-                </Field>
-
-                <Field label="No. of Floors">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.noOfFloors || ''}
-                    onChange={e => handleChange('noOfFloors', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="5 (S+4)"
-                  />
-                </Field>
-
-                <Field label="No. of Lifts">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.noOfLifts || ''}
-                    onChange={e => handleChange('noOfLifts', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
-            </div>
-
-            {/* Unit Details & Quality */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">
-                11-13. Unit Details, Quality & Age
-              </h4>
-              <div className="grid md:grid-cols-3 gap-4">
-                <Field label="Located on Floor No.">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.floorNo || ''}
-                    onChange={e => handleChange('floorNo', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="No. of Rooms">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.noOfRooms || ''}
-                    onChange={e => handleChange('noOfRooms', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="2BHK"
-                  />
-                </Field>
-
-                <Field label="Built up area (SBUA)">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold text-slate-900`}
-                    value={fields.builtUpAreaSbua || ''}
-                    onChange={e => handleChange('builtUpAreaSbua', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="Carpet area (approx.)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.carpetArea || ''}
-                    onChange={e => handleChange('carpetArea', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="Remarks on view from property">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.viewRemarks || ''}
-                    onChange={e => handleChange('viewRemarks', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="12. Quality of Construction (Exteriors)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.constructionQualityExterior || ''}
-                    onChange={e => handleChange('constructionQualityExterior', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="Good / Avg / Bad"
-                  />
-                </Field>
-
-                <Field label="Quality of Construction (Interiors)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.constructionQualityInterior || ''}
-                    onChange={e => handleChange('constructionQualityInterior', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="Good / Avg / Bad"
-                  />
-                </Field>
-
-                <Field label="13. Age of the property">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.propertyAge || ''}
-                    onChange={e => handleChange('propertyAge', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="Under construction"
-                  />
-                </Field>
-
-                <Field label="Residual Life">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.residualLife || ''}
-                    onChange={e => handleChange('residualLife', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="60-Years"
-                  />
-                </Field>
-              </div>
+                  {fields.previousValuationChoice === 'Yes' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                      <Field label="When">
+                        <input
+                          type="text"
+                          className={inputCls}
+                          value={fields.previousValuationWhen || ''}
+                          onChange={e => handleChange('previousValuationWhen', e.target.value)}
+                          disabled={isReadOnly}
+                          placeholder="e.g. DD/MM/YYYY or Year"
+                        />
+                      </Field>
+                      <Field label="For Whom">
+                        <input
+                          type="text"
+                          className={inputCls}
+                          value={fields.previousValuationForWhom || ''}
+                          onChange={e => handleChange('previousValuationForWhom', e.target.value)}
+                          disabled={isReadOnly}
+                          placeholder="e.g. Client / Institution name"
+                        />
+                      </Field>
+                    </div>
+                  )}
+                </div>
+              </Field>
             </div>
           </div>
         </Section>
