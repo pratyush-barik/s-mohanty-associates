@@ -663,6 +663,53 @@ const composeAutoDraftRemarks = (f: Record<string, any>): string => {
   return sentences.join('\n');
 };
 
+const DECLARATION_CLAUSES = [
+  {
+    num: 1,
+    key: 'declarationClause1',
+    defaultText:
+      '1. I hereby declare that, I have no direct and indirect interest in the property valued and the information furnished in the report is true and correct to the best of my knowledge of belief.',
+  },
+  {
+    num: 2,
+    key: 'declarationClause2',
+    defaultText:
+      '2. Any additions or alterations after the date of inspection shall not fall under the scope of this report.',
+  },
+  {
+    num: 3,
+    key: 'declarationClause3',
+    defaultText:
+      '3. The legal aspects are not in the scope of evaluation of the property.',
+  },
+  {
+    num: 4,
+    key: 'declarationClause4',
+    defaultText:
+      '4. The Property is identified by the owner before the valuer.This valuation report is prepared without any prejudice and bias to any person or institution.',
+  },
+  {
+    num: 5,
+    key: 'declarationClause5',
+    defaultText:
+      '5. This report has been prepared on basis of verifications in the locality.',
+  },
+  {
+    num: 6,
+    key: 'declarationClause6',
+    defaultText:
+      '6. I am not required to give testimony or appear in court by any reason of this appraisal report, with reference to the property in question.',
+  },
+] as const;
+
+const FIRM_SIGNATORY_PRESET = 'Er. Satyajit Mohanty (Authorized Signatory)';
+
+const syncSection10Declarations = (target: Record<string, any>) => {
+  target.declarationClauses = DECLARATION_CLAUSES.filter(
+    c => target[`${c.key}Include`] !== false
+  ).map(c => String(target[c.key] || c.defaultText));
+};
+
 const STRUCTURED_ADDRESS_FIELDS: Array<{
   key: string;
   label: string;
@@ -1419,6 +1466,7 @@ export default function ShriramFinance({
     { id: 'sec-valuation', title: 'VALUATION' },
     { id: 'sec-boundaries', title: 'BOUNDARIES' },
     { id: 'sec-remarks', title: 'Remarks:-' },
+    { id: 'sec-declaration', title: 'Declaration:-' },
   ];
 
   const earliestVisit = useMemo(() => {
@@ -2060,7 +2108,33 @@ export default function ShriramFinance({
       d.remarks = '';
     }
 
-    if (!d.visitingEngineer) d.visitingEngineer = d.valuerName || 'Er. Satyajit Mohanty';
+    // Section 10: Declaration:- & Engineer/Signatory
+    for (const clause of DECLARATION_CLAUSES) {
+      if (d[`${clause.key}Include`] === undefined) d[`${clause.key}Include`] = true;
+      if (d[`${clause.key}EditOn`] === undefined) d[`${clause.key}EditOn`] = false;
+      if (d[clause.key] === undefined) d[clause.key] = clause.defaultText;
+    }
+    syncSection10Declarations(d);
+
+    if (d.visitingEngineerEditOn === undefined) d.visitingEngineerEditOn = false;
+    if (!d.visitingEngineerEditOn) {
+      d.visitingEngineer = d.valuerName || 'Er. Satyajit Mohanty';
+    } else if (!d.visitingEngineer) {
+      d.visitingEngineer = d.valuerName || 'Er. Satyajit Mohanty';
+    }
+
+    if (d.authorizedSignatoryEditOn === undefined) d.authorizedSignatoryEditOn = false;
+    if (!d.authorizedSignatoryEditOn) {
+      d.authorizedSignatory = FIRM_SIGNATORY_PRESET;
+    } else if (!d.authorizedSignatory) {
+      d.authorizedSignatory = FIRM_SIGNATORY_PRESET;
+    }
+    if (d.leaveBlankForPhysicalSignature === undefined) {
+      d.leaveBlankForPhysicalSignature = d.includeSignatureStamp === false;
+    }
+    if (d.includeSignatureStamp === undefined) {
+      d.includeSignatureStamp = !d.leaveBlankForPhysicalSignature;
+    }
 
     // Coordinates
     if (!d.latitude) d.latitude = p.latitude || '';
@@ -2084,6 +2158,42 @@ export default function ShriramFinance({
 
       if (key === 'valuerName' && !next.visitingEngineerEditOn) {
         next.visitingEngineer = value;
+      }
+
+      if (key === 'visitingEngineerEditOn') {
+        if (!value) {
+          next.visitingEngineer = next.valuerName || 'Er. Satyajit Mohanty';
+        } else if (!next.visitingEngineer) {
+          next.visitingEngineer = next.valuerName || 'Er. Satyajit Mohanty';
+        }
+      }
+
+      if (key === 'authorizedSignatoryEditOn') {
+        if (!value) {
+          next.authorizedSignatory = FIRM_SIGNATORY_PRESET;
+        } else if (!next.authorizedSignatory) {
+          next.authorizedSignatory = FIRM_SIGNATORY_PRESET;
+        }
+      }
+
+      if (key === 'leaveBlankForPhysicalSignature') {
+        next.includeSignatureStamp = !value;
+        if (value) {
+          next.authorizedSignatoryEditOn = false;
+        }
+      }
+
+      for (const clause of DECLARATION_CLAUSES) {
+        if (key === `${clause.key}EditOn` && !value) {
+          next[clause.key] = clause.defaultText;
+        }
+        if (
+          key === clause.key ||
+          key === `${clause.key}Include` ||
+          key === `${clause.key}EditOn`
+        ) {
+          syncSection10Declarations(next);
+        }
       }
 
       if (key === 'currentUsage' && !next.occupancyStatusEditOn) {
@@ -5626,6 +5736,294 @@ export default function ShriramFinance({
               </div>
             );
           })()}
+        </Section>
+
+        {/* ═══════════════════════════════════════════════════════════════
+            SECTION 10: Declaration:-
+        ═══════════════════════════════════════════════════════════════ */}
+        <Section title="Declaration:-" number={10} id="sec-declaration">
+          <div className="space-y-5">
+            {/* Container 10.1: Declaration Clauses (Without visible sub-heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#F8FAFC', borderColor: '#CBD5E1' }}
+            >
+              <div className="space-y-3">
+                {DECLARATION_CLAUSES.map(clause => {
+                  const isIncluded = fields[`${clause.key}Include`] !== false;
+                  const editOn = !!fields[`${clause.key}EditOn`];
+                  const isStaticLocked = isIncluded && !editOn;
+                  const isGreenEditable = isIncluded && editOn;
+                  const clauseTooltip =
+                    'Static declaration template (locked — toggle Edit On to customize clause text)';
+                  const clauseVal = String(fields[clause.key] ?? clause.defaultText);
+                  const clauseRows = Math.max(
+                    2,
+                    Math.min(5, Math.ceil(clauseVal.length / 95))
+                  );
+
+                  return (
+                    <div
+                      key={clause.key}
+                      className={`rounded-lg border p-3.5 transition-colors space-y-2 ${
+                        isIncluded ? 'border-slate-200 bg-white/70' : 'border-slate-200/70 bg-slate-100/80 opacity-75'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-slate-700">
+                          <input
+                            type="checkbox"
+                            checked={isIncluded}
+                            onChange={e => handleChange(`${clause.key}Include`, e.target.checked)}
+                            disabled={isReadOnly}
+                            className="w-3.5 h-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                          />
+                          <span>Include Clause {clause.num}</span>
+                        </label>
+                        <EditToggleSwitch
+                          checked={editOn}
+                          onToggle={nextEdit => handleChange(`${clause.key}EditOn`, nextEdit)}
+                          disabled={isReadOnly || !isIncluded}
+                        />
+                      </div>
+
+                      <div
+                        className="relative"
+                        title={isStaticLocked ? clauseTooltip : undefined}
+                      >
+                        <textarea
+                          rows={clauseRows}
+                          className={`${inputCls} text-xs resize-y ${
+                            !isIncluded
+                              ? 'bg-[#f1f3f5] text-[#6c757d] line-through cursor-not-allowed'
+                              : isStaticLocked
+                                ? 'pr-9 !bg-white text-gray-700 cursor-not-allowed'
+                                : isGreenEditable
+                                  ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-medium'
+                                  : ''
+                          }`}
+                          value={clauseVal}
+                          onChange={e => handleChange(clause.key, e.target.value)}
+                          disabled={isReadOnly || !isIncluded}
+                          readOnly={isStaticLocked}
+                          title={isStaticLocked ? clauseTooltip : undefined}
+                        />
+                        {isStaticLocked && (
+                          <div
+                            className="absolute top-2.5 right-3 flex items-center cursor-help"
+                            title={clauseTooltip}
+                          >
+                            <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Container 10.2: Engineer & Signatory (Without visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-5"
+              style={{ backgroundColor: '#F5F5F4', borderColor: '#D6D3D1' }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+                {/* Name of Engineer who visited the property:- */}
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span>Name of Engineer who visited the property:-</span>
+                      <EditToggleSwitch
+                        checked={!!fields.visitingEngineerEditOn}
+                        onToggle={nextEdit => handleChange('visitingEngineerEditOn', nextEdit)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  {(() => {
+                    const editOn = !!fields.visitingEngineerEditOn;
+                    const engineerTooltip = '>>Prefill from section 2, "Valuer Name"<<';
+                    const displayEngineer = editOn
+                      ? (fields.visitingEngineer || '')
+                      : (fields.valuerName || 'Er. Satyajit Mohanty');
+
+                    return (
+                      <div className="relative" title={!editOn ? engineerTooltip : undefined}>
+                        <input
+                          type="text"
+                          className={`${inputCls} ${
+                            editOn
+                              ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-semibold'
+                              : 'pr-10 !bg-white text-gray-700 cursor-not-allowed'
+                          }`}
+                          value={displayEngineer}
+                          onChange={e => handleChange('visitingEngineer', e.target.value)}
+                          disabled={isReadOnly}
+                          readOnly={!editOn}
+                          placeholder="Enter visiting engineer name..."
+                          title={!editOn ? engineerTooltip : undefined}
+                        />
+                        {!editOn && (
+                          <div
+                            className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-help"
+                            title={engineerTooltip}
+                          >
+                            <Lock className="w-4 h-4 text-emerald-700" />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </Field>
+
+                {/* (Authorized Signatory) */}
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span>(Authorized Signatory)</span>
+                      <EditToggleSwitch
+                        checked={!!fields.authorizedSignatoryEditOn}
+                        onToggle={nextEdit => handleChange('authorizedSignatoryEditOn', nextEdit)}
+                        disabled={isReadOnly || !!fields.leaveBlankForPhysicalSignature}
+                      />
+                    </div>
+                  }
+                >
+                  {(() => {
+                    const leaveBlank = !!fields.leaveBlankForPhysicalSignature;
+                    const editOn = !leaveBlank && !!fields.authorizedSignatoryEditOn;
+                    const isLockedPreset = !leaveBlank && !editOn;
+                    const currentSig = fields.includeSignatureImage || '/assets/valuer/valuer-signature.png';
+                    const currentStamp = fields.includeStampImage || '/assets/valuer/valuer-stamp.png';
+
+                    const handleSignatoryFileUpload = (
+                      targetKey: 'includeSignatureImage' | 'includeStampImage',
+                      e: React.ChangeEvent<HTMLInputElement>
+                    ) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          handleChange(targetKey, reader.result);
+                          handleChange('leaveBlankForPhysicalSignature', false);
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                      e.target.value = '';
+                    };
+
+                    return (
+                      <div className="space-y-3">
+                        {/* Leave Blank for Physical Signature */}
+                        <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-stone-700">
+                          <input
+                            type="checkbox"
+                            checked={leaveBlank}
+                            onChange={e => handleChange('leaveBlankForPhysicalSignature', e.target.checked)}
+                            disabled={isReadOnly}
+                            className="w-3.5 h-3.5 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500"
+                          />
+                          <span>Leave Blank for Physical Signature</span>
+                        </label>
+
+                        {/* Optional Firm Preset Signatory Name */}
+                        <div className="relative">
+                          <input
+                            type="text"
+                            className={`${inputCls} ${
+                              leaveBlank
+                                ? 'bg-[#f1f3f5] text-[#6c757d] cursor-not-allowed'
+                                : isLockedPreset
+                                  ? 'pr-10 !bg-white text-gray-700 cursor-not-allowed font-medium'
+                                  : '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-semibold'
+                            }`}
+                            value={
+                              leaveBlank
+                                ? 'Left blank for physical signature'
+                                : editOn
+                                  ? (fields.authorizedSignatory || '')
+                                  : FIRM_SIGNATORY_PRESET
+                            }
+                            onChange={e => handleChange('authorizedSignatory', e.target.value)}
+                            disabled={isReadOnly || leaveBlank}
+                            readOnly={isLockedPreset}
+                            placeholder="Authorized Signatory preset..."
+                          />
+                          {isLockedPreset && (
+                            <div
+                              className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-help"
+                              title="Firm preset signatory (locked — toggle Edit On to customize)"
+                            >
+                              <Lock className="w-4 h-4 text-emerald-700" />
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Digital Signature & Stamp/Seal File Upload (PNG / JPG) */}
+                        {!leaveBlank && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div className="rounded-lg border border-stone-300/80 bg-white p-2.5 space-y-2">
+                              <div className="flex items-center justify-between text-[11px] font-bold text-stone-700">
+                                <span>Digital Signature (PNG / JPG)</span>
+                                {fields.includeSignatureImage && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleChange('includeSignatureImage', '')}
+                                    disabled={isReadOnly}
+                                    className="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                                  >
+                                    Reset
+                                  </button>
+                                )}
+                              </div>
+                              <div className="h-12 flex items-center justify-center rounded border border-stone-200 bg-stone-50 p-1">
+                                <img src={currentSig} alt="Signature preview" className="max-h-10 max-w-full object-contain" />
+                              </div>
+                              <input
+                                type="file"
+                                accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                                onChange={e => handleSignatoryFileUpload('includeSignatureImage', e)}
+                                disabled={isReadOnly}
+                                className="w-full text-[11px] text-stone-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[11px] file:font-semibold file:bg-stone-200 file:text-stone-800 hover:file:bg-stone-300 cursor-pointer"
+                              />
+                            </div>
+
+                            <div className="rounded-lg border border-stone-300/80 bg-white p-2.5 space-y-2">
+                              <div className="flex items-center justify-between text-[11px] font-bold text-stone-700">
+                                <span>Official Stamp / Seal (PNG / JPG)</span>
+                                {fields.includeStampImage && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleChange('includeStampImage', '')}
+                                    disabled={isReadOnly}
+                                    className="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                                  >
+                                    Reset
+                                  </button>
+                                )}
+                              </div>
+                              <div className="h-12 flex items-center justify-center rounded border border-stone-200 bg-stone-50 p-1">
+                                <img src={currentStamp} alt="Official stamp preview" className="max-h-10 max-w-full object-contain" />
+                              </div>
+                              <input
+                                type="file"
+                                accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                                onChange={e => handleSignatoryFileUpload('includeStampImage', e)}
+                                disabled={isReadOnly}
+                                className="w-full text-[11px] text-stone-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[11px] file:font-semibold file:bg-stone-200 file:text-stone-800 hover:file:bg-stone-300 cursor-pointer"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </Field>
+              </div>
+            </div>
+          </div>
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
