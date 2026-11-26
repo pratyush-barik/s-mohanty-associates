@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
   BankReportHeader,
   Section,
   Field,
@@ -72,6 +72,49 @@ const NO_OF_ROOMS_OPTIONS = ['1BHK', '2BHK', '3BHK', '4BHK', 'Studio'];
 const LAND_UDS_UNIT_OPTIONS = ['sqft', 'sqmt', 'Decimal'];
 const SBUA_UNIT_OPTIONS = ['Sft.', 'Sq.mt.'];
 
+const PROPERTY_DOCUMENTS_VERIFIED_OPTIONS = [
+  'Copy of Agreement for sale',
+  'Allotment letter',
+  'Sale Deed',
+  'ROR / Patta',
+  'EC',
+  'Sanctioned Plan',
+];
+const PERMISSIBLE_USAGE_OPTIONS = ['Residential', 'Commercial', 'Mixed', 'Industrial', 'Agricultural'];
+const SETBACK_REMARKS_OPTIONS = ['Plan not provided', 'Nil', 'Within permissible limit'];
+
+const SETBACK_ROWS = [
+  { id: 'Front', label: 'Front', prefix: 'setbackFront', defaultRemarks: 'Plan not provided' },
+  { id: 'Side1', label: 'Side1(Left)', prefix: 'setbackSide1', defaultRemarks: '' },
+  { id: 'Side2', label: 'Side2(Right)', prefix: 'setbackSide2', defaultRemarks: '' },
+  { id: 'Rear', label: 'Rear', prefix: 'setbackRear', defaultRemarks: '' },
+] as const;
+
+interface FloorAreaColumn {
+  id: string;
+  label: string;
+  permKey?: string;
+  constKey?: string;
+}
+
+interface FloorAreaCellValues {
+  perm?: string;
+  permNA?: boolean;
+  permEditOn?: boolean;
+  const?: string;
+  constNA?: boolean;
+  constEditOn?: boolean;
+}
+
+const DEFAULT_FLOOR_COLUMNS: FloorAreaColumn[] = [
+  { id: 'basement', label: 'Basement', permKey: 'permBasement', constKey: 'constBasement' },
+  { id: 'ground', label: 'Ground', permKey: 'permGround', constKey: 'constGround' },
+  { id: 'first', label: 'First', permKey: 'permFirst', constKey: 'constFirst' },
+  { id: 'second', label: 'Second', permKey: 'permSecond', constKey: 'constSecond' },
+  { id: 'floor4', label: '4th Floor', permKey: 'perm4th', constKey: 'const4th' },
+  { id: 'floor7', label: '7th Floor', permKey: 'perm7th', constKey: 'const7th' },
+];
+
 const parseNumericAndUnit = (
   raw: any,
   defaultUnit: string,
@@ -83,6 +126,214 @@ const parseNumericAndUnit = (
   const value = numMatch ? numMatch[1] : '';
   const unitPart = s.replace(/([0-9]+(?:\.[0-9]+)?)/, '').trim();
   return { value, unit: unitMatcher(unitPart) };
+};
+
+const isNaLike = (val: any): boolean => {
+  const s = String(val || '').trim().toUpperCase();
+  return s === 'NA' || s === 'N.A' || s === 'N.A.';
+};
+
+const parseDocumentsVerified = (raw: any): {
+  selected: string[];
+  customChecked: boolean;
+  customText: string;
+} => {
+  const s = String(raw || '').trim();
+  if (!s) return { selected: [], customChecked: false, customText: '' };
+  const tokens = s.split(/\s*(?:,|&)\s*/).map(t => t.trim()).filter(Boolean);
+  const selected: string[] = [];
+  const customParts: string[] = [];
+  for (const tok of tokens) {
+    const matched = PROPERTY_DOCUMENTS_VERIFIED_OPTIONS.find(
+      opt => opt.toLowerCase() === tok.toLowerCase()
+    );
+    if (matched) {
+      if (!selected.includes(matched)) selected.push(matched);
+    } else {
+      customParts.push(tok);
+    }
+  }
+  return {
+    selected,
+    customChecked: customParts.length > 0,
+    customText: customParts.join(', '),
+  };
+};
+
+const formatDocumentsVerified = (
+  selected: string[],
+  customChecked: boolean,
+  customText: string
+): string => {
+  const ordered = PROPERTY_DOCUMENTS_VERIFIED_OPTIONS.filter(opt => selected.includes(opt));
+  const custom = customChecked ? customText.trim() : '';
+  if (custom) ordered.push(custom);
+  return ordered.join(', ');
+};
+
+const parseWithinMunicipalLimits = (raw: any): { choice: 'Yes' | 'No'; note: string } => {
+  const s = String(raw || '').trim();
+  if (!s) return { choice: 'No', note: '' };
+  const match = s.match(/^(Yes|No)\s*(?:\((.*)\))?$/i);
+  if (match) {
+    const choice = match[1].toLowerCase() === 'yes' ? 'Yes' : 'No';
+    return { choice, note: (match[2] || '').trim() };
+  }
+  return { choice: /^yes/i.test(s) ? 'Yes' : 'No', note: s };
+};
+
+const formatWithinMunicipalLimits = (choice: string, note: string): string => {
+  const c = choice === 'Yes' ? 'Yes' : 'No';
+  const n = note.trim();
+  return n ? `${c}(${n})` : c;
+};
+
+const computeSetbackDeviation = (
+  planVal: any,
+  planNA: boolean,
+  siteVal: any,
+  siteNA: boolean
+): string => {
+  const pNA = planNA || isNaLike(planVal);
+  const sNA = siteNA || isNaLike(siteVal);
+  if (pNA && sNA) return 'Nil';
+  if (pNA || sNA) return 'N.A';
+
+  const parseNumAndUnit = (raw: any): { num: number; unit: string } | null => {
+    const str = String(raw || '').trim();
+    if (!str) return null;
+    const m = str.match(/^([+-]?\d+(?:\.\d+)?)\s*(.*)$/);
+    if (!m) return null;
+    const num = parseFloat(m[1]);
+    if (!Number.isFinite(num)) return null;
+    return { num, unit: m[2].trim() };
+  };
+
+  const p = parseNumAndUnit(planVal);
+  const s = parseNumAndUnit(siteVal);
+  if (!p || !s) return '';
+  const diff = Math.round((s.num - p.num) * 100) / 100;
+  const unit = s.unit || p.unit;
+  return unit ? `${diff} ${unit}` : String(diff);
+};
+
+const computeMergedSetbackDeviation = (fieldsObj: Record<string, any>): string => {
+  const allBothNA = SETBACK_ROWS.every(r => {
+    const pNA = !!fieldsObj[`${r.prefix}PlanNA`] || isNaLike(fieldsObj[`${r.prefix}Plan`]);
+    const sNA = !!fieldsObj[`${r.prefix}SiteNA`] || isNaLike(fieldsObj[`${r.prefix}Site`]);
+    return pNA && sNA;
+  });
+  if (allBothNA) return 'Nil';
+
+  const devs = SETBACK_ROWS.map(r =>
+    computeSetbackDeviation(
+      fieldsObj[`${r.prefix}Plan`],
+      !!fieldsObj[`${r.prefix}PlanNA`],
+      fieldsObj[`${r.prefix}Site`],
+      !!fieldsObj[`${r.prefix}SiteNA`]
+    )
+  ).filter(Boolean);
+
+  if (devs.length === 0) return '';
+  const unique = Array.from(new Set(devs));
+  if (unique.length === 1) return unique[0];
+  return SETBACK_ROWS.map(r => {
+    const d = computeSetbackDeviation(
+      fieldsObj[`${r.prefix}Plan`],
+      !!fieldsObj[`${r.prefix}PlanNA`],
+      fieldsObj[`${r.prefix}Site`],
+      !!fieldsObj[`${r.prefix}SiteNA`]
+    );
+    return d ? `${r.id}: ${d}` : '';
+  })
+    .filter(Boolean)
+    .join(', ');
+};
+
+const FLOOR_TOKEN_ALIASES: Record<string, string> = {
+  basement: 'basement',
+  ground: '0',
+  g: '0',
+  first: '1',
+  second: '2',
+  third: '3',
+  fourth: '4',
+  fifth: '5',
+  sixth: '6',
+  seventh: '7',
+  eighth: '8',
+  ninth: '9',
+  tenth: '10',
+};
+
+const normalizeFloorToken = (raw: any): string => {
+  const s = String(raw || '')
+    .toLowerCase()
+    .replace(/\bfloor\b/g, '')
+    .replace(/[^a-z0-9]/g, '')
+    .trim();
+  if (!s) return '';
+  if (FLOOR_TOKEN_ALIASES[s]) return FLOOR_TOKEN_ALIASES[s];
+  const ordMatch = s.match(/^(\d+)(?:st|nd|rd|th)?$/);
+  if (ordMatch) return ordMatch[1];
+  return s;
+};
+
+const doesFloorMatch = (colLabel: string, locatedFloor: string): boolean => {
+  const a = normalizeFloorToken(colLabel);
+  const b = normalizeFloorToken(locatedFloor);
+  return Boolean(a && b && a === b);
+};
+
+const getSbuaInSqftString = (fieldsObj: Record<string, any>): string => {
+  let numStr = String(fieldsObj.builtUpAreaSbuaValue || '').trim();
+  let unit = String(fieldsObj.builtUpAreaSbuaUnit || 'Sft.');
+  if (!numStr && fieldsObj.builtUpAreaSbua) {
+    const parsed = parseNumericAndUnit(fieldsObj.builtUpAreaSbua, 'Sft.', u => {
+      const lower = u.toLowerCase();
+      if (lower.includes('sqmt') || lower.includes('sq.m') || lower.includes('m2')) return 'Sq.mt.';
+      return 'Sft.';
+    });
+    numStr = parsed.value;
+    unit = parsed.unit;
+  }
+  const num = parseFloat(numStr);
+  if (!numStr || !Number.isFinite(num)) return '';
+  if (unit === 'Sq.mt.') {
+    const sqft = Math.round(num * 10.7639 * 100) / 100;
+    return String(sqft);
+  }
+  return numStr;
+};
+
+const syncLegacyFloorKeys = (
+  target: Record<string, any>,
+  cols: FloorAreaColumn[],
+  values: Record<string, FloorAreaCellValues>
+) => {
+  const sbuaSqft = getSbuaInSqftString(target);
+  const locatedFloor = target.floorNoNA ? '' : String(target.floorNo || '').trim();
+  for (const col of cols) {
+    const cell = values[col.id] || {};
+    const isSubject = doesFloorMatch(col.label, locatedFloor);
+    const permVal = cell.permNA
+      ? 'NA'
+      : isSubject && !cell.permEditOn && sbuaSqft
+        ? sbuaSqft
+        : String(cell.perm || '').trim();
+    const constVal = cell.constNA
+      ? 'NA'
+      : isSubject && !cell.constEditOn && sbuaSqft
+        ? sbuaSqft
+        : String(cell.const || '').trim();
+
+    if (col.permKey) {
+      target[col.permKey] = !permVal ? '' : permVal.toUpperCase() === 'NA' ? 'NA' : `${permVal}sqft`;
+    }
+    if (col.constKey) {
+      target[col.constKey] = !constVal ? '' : constVal.toUpperCase() === 'NA' ? 'NA' : `${constVal}sqft`;
+    }
+  }
 };
 
 const STRUCTURED_ADDRESS_FIELDS: Array<{
@@ -482,6 +733,231 @@ function IntegerStepperInput({
   );
 }
 
+/** Shared Deviation cell input with Edit toggle (Off/White/Lock -> On/Green) and exact tooltip */
+function SetbackDeviationInput({
+  value,
+  editOn,
+  onToggleEdit,
+  onChangeValue,
+  isReadOnly,
+}: {
+  value: string;
+  editOn: boolean;
+  onToggleEdit: (next: boolean) => void;
+  onChangeValue: (val: string) => void;
+  isReadOnly: boolean;
+}) {
+  const hoverTooltip = '>>Auto calculating from [Actual at site - As per plan/ Bye laws]<<';
+  return (
+    <div className="space-y-1.5 min-w-44">
+      <div className="flex justify-end">
+        <EditToggleSwitch checked={editOn} onToggle={onToggleEdit} disabled={isReadOnly} />
+      </div>
+      <div className="relative" title={!editOn ? hoverTooltip : undefined}>
+        <input
+          type="text"
+          className={`${inputCls} pr-9 text-xs ${
+            editOn
+              ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-medium'
+              : '!bg-white text-gray-700 cursor-not-allowed'
+          }`}
+          value={value}
+          onChange={e => onChangeValue(e.target.value)}
+          disabled={isReadOnly}
+          readOnly={!editOn}
+          placeholder="Deviation"
+          title={!editOn ? hoverTooltip : undefined}
+        />
+        {!editOn && (
+          <div
+            className="absolute inset-y-0 right-0 flex items-center pr-2.5 cursor-help"
+            title={hoverTooltip}
+          >
+            <Lock className="w-3.5 h-3.5 text-emerald-700" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Shared Setback Remarks control (Dropdown + Custom input below + NA checkbox storing "N.A") */
+function SetbackRemarksControl({
+  value,
+  dropdownVal,
+  customVal,
+  isNA,
+  onChangeDropdown,
+  onChangeCustom,
+  onToggleNA,
+  isReadOnly,
+}: {
+  value: string;
+  dropdownVal: string | undefined;
+  customVal: string | undefined;
+  isNA: boolean;
+  onChangeDropdown: (val: string) => void;
+  onChangeCustom: (val: string) => void;
+  onToggleNA: (checked: boolean) => void;
+  isReadOnly: boolean;
+}) {
+  const effectiveDropdown = isNA
+    ? ''
+    : dropdownVal !== undefined
+      ? dropdownVal
+      : (!value || isNaLike(value)
+          ? ''
+          : SETBACK_REMARKS_OPTIONS.includes(value)
+            ? value
+            : 'Custom');
+  const isCustom = !isNA && effectiveDropdown === 'Custom';
+  const effectiveCustom = customVal !== undefined
+    ? customVal
+    : (SETBACK_REMARKS_OPTIONS.includes(value) || isNaLike(value) ? '' : value);
+
+  return (
+    <div className="space-y-1.5 min-w-44">
+      <div className="flex justify-end">
+        <NaCheckbox checked={isNA} onToggle={onToggleNA} disabled={isReadOnly} />
+      </div>
+      <select
+        className={`${selectCls} text-xs`}
+        value={effectiveDropdown}
+        onChange={e => onChangeDropdown(e.target.value)}
+        disabled={isReadOnly || isNA}
+      >
+        <option value="">{isNA ? 'N.A' : 'Select'}</option>
+        {SETBACK_REMARKS_OPTIONS.map(opt => (
+          <option key={opt} value={opt}>{opt}</option>
+        ))}
+        <option value="Custom">Custom</option>
+      </select>
+      {isCustom && (
+        <input
+          type="text"
+          className={`${inputCls} text-xs`}
+          value={effectiveCustom}
+          onChange={e => onChangeCustom(e.target.value)}
+          disabled={isReadOnly || isNA}
+          placeholder="Enter custom remark..."
+        />
+      )}
+    </div>
+  );
+}
+
+/** Shared Floor Wise Area cell control supporting per-cell NA and Subject Floor prefill/edit toggle */
+function FloorWiseCellControl({
+  rowType,
+  col,
+  cell,
+  isSubjectFloor,
+  sbuaSqft,
+  onUpdateCell,
+  isReadOnly,
+}: {
+  rowType: 'perm' | 'const';
+  col: FloorAreaColumn;
+  cell: FloorAreaCellValues;
+  isSubjectFloor: boolean;
+  sbuaSqft: string;
+  onUpdateCell: (patch: Partial<FloorAreaCellValues>) => void;
+  isReadOnly: boolean;
+}) {
+  const isNA = rowType === 'perm' ? !!cell.permNA : !!cell.constNA;
+  const editOn = rowType === 'perm' ? !!cell.permEditOn : !!cell.constEditOn;
+  const storedVal = rowType === 'perm' ? (cell.perm || '') : (cell.const || '');
+  const isAutoPrefilled = isSubjectFloor && !isNA && !editOn;
+  const isGreenEditable = isSubjectFloor && !isNA && editOn;
+  const hoverTooltip = '>>Prefill from section 5, "Built up area(SBUA)"<<';
+  const displayVal = isNA
+    ? 'NA'
+    : isAutoPrefilled
+      ? sbuaSqft
+      : storedVal;
+
+  return (
+    <div className="space-y-1.5 min-w-36">
+      <div className="flex items-center justify-between gap-2">
+        <NaCheckbox
+          checked={isNA}
+          onToggle={checked => {
+            if (rowType === 'perm') {
+              onUpdateCell({
+                permNA: checked,
+                perm: checked ? 'NA' : (!cell.permEditOn && isSubjectFloor ? sbuaSqft : ''),
+              });
+            } else {
+              onUpdateCell({
+                constNA: checked,
+                const: checked ? 'NA' : (!cell.constEditOn && isSubjectFloor ? sbuaSqft : ''),
+              });
+            }
+          }}
+          disabled={isReadOnly}
+        />
+        {isSubjectFloor && (
+          <EditToggleSwitch
+            checked={editOn}
+            onToggle={nextEdit => {
+              if (rowType === 'perm') {
+                onUpdateCell({
+                  permEditOn: nextEdit,
+                  perm: nextEdit ? (displayVal === 'NA' ? '' : displayVal) : sbuaSqft,
+                });
+              } else {
+                onUpdateCell({
+                  constEditOn: nextEdit,
+                  const: nextEdit ? (displayVal === 'NA' ? '' : displayVal) : sbuaSqft,
+                });
+              }
+            }}
+            disabled={isReadOnly || isNA}
+          />
+        )}
+      </div>
+
+      <div className="relative" title={isAutoPrefilled ? hoverTooltip : undefined}>
+        <input
+          type="text"
+          inputMode="decimal"
+          className={`${inputCls} text-xs ${!isNA ? (isAutoPrefilled ? 'pr-16' : 'pr-10') : ''} ${
+            isAutoPrefilled
+              ? '!bg-white text-gray-700 cursor-not-allowed'
+              : isGreenEditable
+                ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-semibold'
+                : ''
+          }`}
+          value={displayVal}
+          onChange={e => {
+            const cleaned = sanitizePositiveFloat(e.target.value);
+            onUpdateCell(rowType === 'perm' ? { perm: cleaned } : { const: cleaned });
+          }}
+          disabled={isReadOnly || isNA}
+          readOnly={isAutoPrefilled}
+          placeholder={isSubjectFloor && sbuaSqft ? sbuaSqft : 'sqft'}
+          title={isAutoPrefilled ? hoverTooltip : undefined}
+        />
+        {!isNA && (
+          <div className="absolute inset-y-0 right-0 flex items-center gap-1 pr-2.5">
+            <span className="text-[10px] font-semibold text-slate-400 pointer-events-none">sqft</span>
+            {isAutoPrefilled && (
+              <span className="cursor-help flex items-center" title={hoverTooltip}>
+                <Lock className="w-3.5 h-3.5 text-emerald-700" />
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+      {isSubjectFloor && (
+        <div className="text-[10px] font-semibold text-fuchsia-700">
+          Subject floor ({col.label})
+        </div>
+      )}
+    </div>
+  );
+}
+
 export const SHRIRAM_FINANCE_CONFIG: BankConfig = {
   bankId: 'SHRIRAM FINANCE',
   subTemplateId: '',
@@ -525,7 +1001,7 @@ export default function ShriramFinance({
     { id: 'sec-basic-details', title: 'BASIC DETAILS' },
     { id: 'sec-sanction', title: 'Sanction Plan & Approvals' },
     { id: 'sec-property-details', title: 'PROPERTY DETAILS' },
-    { id: 'sec-boundaries', title: 'Boundaries & Declaration' },
+    { id: 'sec-sanction-approval', title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS' },
     { id: 'sec-documents', title: 'Documents' },
     { id: 'sec-maps', title: 'Maps' },
     { id: 'sec-photographs', title: 'Photographs' },
@@ -860,37 +1336,179 @@ export default function ShriramFinance({
         : parseNumericAndUnit(d.residualLife, 'Years', () => 'Years').value;
     }
 
-    // 4. Sanction Plan & Documents Details
-    if (!d.sanctionPlanNo) d.sanctionPlanNo = '';
-    if (!d.ownershipType) d.ownershipType = 'Freehold';
-    if (!d.documentsVerified) d.documentsVerified = 'Copy of Agreement for sale & Allotment letter';
-    if (!d.withinMunicipalLimits) d.withinMunicipalLimits = 'No(Within BDA limit)';
+    // Section 6: SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS
+    if (d.sanctionPlanNo === undefined) d.sanctionPlanNo = '';
+    if (d.sanctionPlanNoNA === undefined) {
+      d.sanctionPlanNoNA = String(d.sanctionPlanNo || '').trim().toUpperCase() === 'NA';
+    }
+
+    if (!d.ownershipType) {
+      d.ownershipType = 'Freehold';
+    } else if (/^leasehold$/i.test(String(d.ownershipType).trim())) {
+      d.ownershipType = 'Leasehold';
+    } else {
+      d.ownershipType = 'Freehold';
+    }
+
+    if (d.documentsVerified === undefined) {
+      d.documentsVerified = 'Copy of Agreement for sale & Allotment letter';
+    }
+    if (d.documentsVerifiedList === undefined) {
+      const parsedDocs = parseDocumentsVerified(d.documentsVerified);
+      d.documentsVerifiedList = parsedDocs.selected;
+      if (d.documentsVerifiedCustomChecked === undefined) {
+        d.documentsVerifiedCustomChecked = parsedDocs.customChecked;
+      }
+      if (d.documentsVerifiedCustom === undefined) {
+        d.documentsVerifiedCustom = parsedDocs.customText;
+      }
+    }
+
+    if (d.withinMunicipalLimits === undefined) {
+      d.withinMunicipalLimits = 'No(Within BDA limit)';
+    }
+    if (d.withinMunicipalLimitsChoice === undefined || d.withinMunicipalLimitsNote === undefined) {
+      const parsedMunicipal = parseWithinMunicipalLimits(d.withinMunicipalLimits);
+      if (d.withinMunicipalLimitsChoice === undefined) {
+        d.withinMunicipalLimitsChoice = parsedMunicipal.choice;
+      }
+      if (d.withinMunicipalLimitsNote === undefined) {
+        d.withinMunicipalLimitsNote = parsedMunicipal.note;
+      }
+    }
+
     if (!d.permissibleUsage) d.permissibleUsage = 'Residential';
+    if (d.permissibleUsageDropdown === undefined) {
+      if (PERMISSIBLE_USAGE_OPTIONS.includes(d.permissibleUsage)) {
+        d.permissibleUsageDropdown = d.permissibleUsage;
+      } else {
+        d.permissibleUsageDropdown = 'Custom';
+        if (d.permissibleUsageCustom === undefined) d.permissibleUsageCustom = d.permissibleUsage;
+      }
+    }
 
-    // Setbacks
-    if (!d.setbackFrontPlan) d.setbackFrontPlan = 'N.A';
-    if (!d.setbackFrontSite) d.setbackFrontSite = 'N.A';
-    if (!d.setbackFrontDev) d.setbackFrontDev = 'Nil';
-    if (!d.setbackFrontRemarks) d.setbackFrontRemarks = 'Plan not provided';
+    // Table 6.2: 19. Setbacks
+    if (d.setbacksMergeDevAndRemarks === undefined) d.setbacksMergeDevAndRemarks = false;
+    if (d.setbacksMergedDevEditOn === undefined) d.setbacksMergedDevEditOn = false;
 
-    if (!d.setbackSide1Plan) d.setbackSide1Plan = 'N.A';
-    if (!d.setbackSide1Site) d.setbackSide1Site = 'N.A';
-    if (!d.setbackSide1Dev) d.setbackSide1Dev = 'Nil';
-    if (!d.setbackSide1Remarks) d.setbackSide1Remarks = '';
+    for (const row of SETBACK_ROWS) {
+      const pKey = `${row.prefix}Plan`;
+      const sKey = `${row.prefix}Site`;
+      const dKey = `${row.prefix}Dev`;
+      const rKey = `${row.prefix}Remarks`;
 
-    if (!d.setbackSide2Plan) d.setbackSide2Plan = 'N.A';
-    if (!d.setbackSide2Site) d.setbackSide2Site = 'N.A';
-    if (!d.setbackSide2Dev) d.setbackSide2Dev = 'Nil';
-    if (!d.setbackSide2Remarks) d.setbackSide2Remarks = '';
+      if (d[pKey] === undefined) d[pKey] = 'N.A';
+      if (d[sKey] === undefined) d[sKey] = 'N.A';
+      if (d[`${pKey}NA`] === undefined) d[`${pKey}NA`] = isNaLike(d[pKey]);
+      if (d[`${sKey}NA`] === undefined) d[`${sKey}NA`] = isNaLike(d[sKey]);
+      if (d[`${dKey}EditOn`] === undefined) d[`${dKey}EditOn`] = false;
 
-    if (!d.setbackRearPlan) d.setbackRearPlan = 'N.A';
-    if (!d.setbackRearSite) d.setbackRearSite = 'N.A';
-    if (!d.setbackRearDev) d.setbackRearDev = 'Nil';
-    if (!d.setbackRearRemarks) d.setbackRearRemarks = '';
+      if (!d[`${dKey}EditOn`]) {
+        const autoDev = computeSetbackDeviation(d[pKey], !!d[`${pKey}NA`], d[sKey], !!d[`${sKey}NA`]);
+        if (autoDev) {
+          d[dKey] = autoDev;
+        } else if (d[dKey] === undefined) {
+          d[dKey] = 'Nil';
+        }
+      } else if (d[dKey] === undefined) {
+        d[dKey] = 'Nil';
+      }
 
-    // Floor areas
-    if (!d.perm4th) d.perm4th = '1159sqft';
-    if (!d.const4th) d.const4th = '1159sqft';
+      if (d[rKey] === undefined) d[rKey] = row.defaultRemarks;
+      if (d[`${rKey}NA`] === undefined) d[`${rKey}NA`] = isNaLike(d[rKey]);
+      if (d[`${rKey}Dropdown`] === undefined && d[rKey] && !d[`${rKey}NA`]) {
+        if (SETBACK_REMARKS_OPTIONS.includes(d[rKey])) {
+          d[`${rKey}Dropdown`] = d[rKey];
+        } else {
+          d[`${rKey}Dropdown`] = 'Custom';
+          if (d[`${rKey}Custom`] === undefined) d[`${rKey}Custom`] = d[rKey];
+        }
+      }
+    }
+
+    if (d.setbacksMergedDev === undefined) {
+      d.setbacksMergedDev = computeMergedSetbackDeviation(d) || d.setbackFrontDev || 'Nil';
+    }
+    if (d.setbacksMergedRemarks === undefined) {
+      d.setbacksMergedRemarks = d.setbackFrontRemarks || 'Plan not provided';
+    }
+    if (d.setbacksMergedRemarksNA === undefined) {
+      d.setbacksMergedRemarksNA = isNaLike(d.setbacksMergedRemarks);
+    }
+    if (
+      d.setbacksMergedRemarksDropdown === undefined &&
+      d.setbacksMergedRemarks &&
+      !d.setbacksMergedRemarksNA
+    ) {
+      if (SETBACK_REMARKS_OPTIONS.includes(d.setbacksMergedRemarks)) {
+        d.setbacksMergedRemarksDropdown = d.setbacksMergedRemarks;
+      } else {
+        d.setbacksMergedRemarksDropdown = 'Custom';
+        if (d.setbacksMergedRemarksCustom === undefined) {
+          d.setbacksMergedRemarksCustom = d.setbacksMergedRemarks;
+        }
+      }
+    }
+
+    // Table 6.3: 20. Floor Wise Area (In Sft.)
+    if (!Array.isArray(d.floorWiseColumns) || d.floorWiseColumns.length === 0) {
+      d.floorWiseColumns = DEFAULT_FLOOR_COLUMNS.map(col => ({ ...col }));
+    }
+    if (d.floorWiseAutoFillSubject === undefined) d.floorWiseAutoFillSubject = false;
+
+    const initFloorVals: Record<string, FloorAreaCellValues> =
+      d.floorWiseValues && typeof d.floorWiseValues === 'object'
+        ? { ...d.floorWiseValues }
+        : {};
+
+    const parseLegacyFloorCell = (rawVal: any): { val: string; na: boolean } => {
+      const rawStr = String(rawVal || '').trim();
+      if (!rawStr) return { val: '', na: false };
+      if (isNaLike(rawStr)) return { val: 'NA', na: true };
+      const parsed = parseNumericAndUnit(rawStr, 'sqft', () => 'sqft').value;
+      return { val: parsed || rawStr, na: false };
+    };
+
+    for (const col of d.floorWiseColumns as FloorAreaColumn[]) {
+      const existing = initFloorVals[col.id] ? { ...initFloorVals[col.id] } : {};
+      if (existing.perm === undefined && col.permKey && d[col.permKey] !== undefined) {
+        const pParsed = parseLegacyFloorCell(d[col.permKey]);
+        existing.perm = pParsed.val;
+        existing.permNA = pParsed.na;
+      } else if (existing.permNA === undefined && existing.perm !== undefined) {
+        existing.permNA = isNaLike(existing.perm);
+      }
+
+      if (existing.const === undefined && col.constKey && d[col.constKey] !== undefined) {
+        const cParsed = parseLegacyFloorCell(d[col.constKey]);
+        existing.const = cParsed.val;
+        existing.constNA = cParsed.na;
+      } else if (existing.constNA === undefined && existing.const !== undefined) {
+        existing.constNA = isNaLike(existing.const);
+      }
+
+      if (existing.permEditOn === undefined) existing.permEditOn = false;
+      if (existing.constEditOn === undefined) existing.constEditOn = false;
+      initFloorVals[col.id] = existing;
+    }
+
+    if (!d.perm4th && initFloorVals.floor4?.perm === undefined) {
+      initFloorVals.floor4 = {
+        ...(initFloorVals.floor4 || {}),
+        perm: '1159',
+        permNA: false,
+      };
+    }
+    if (!d.const4th && initFloorVals.floor4?.const === undefined) {
+      initFloorVals.floor4 = {
+        ...(initFloorVals.floor4 || {}),
+        const: '1159',
+        constNA: false,
+      };
+    }
+
+    d.floorWiseValues = initFloorVals;
+    syncLegacyFloorKeys(d, d.floorWiseColumns, d.floorWiseValues);
 
     // 5. Valuation
     if (!d.landArea) d.landArea = 'NA';
@@ -1062,6 +1680,180 @@ export default function ShriramFinance({
         const v = key === 'builtUpAreaSbuaValue' ? value : next.builtUpAreaSbuaValue;
         const u = key === 'builtUpAreaSbuaUnit' ? value : (next.builtUpAreaSbuaUnit || 'Sft.');
         next.builtUpAreaSbua = v ? `${v} ${u}` : '';
+        if (next.floorWiseAutoFillSubject && Array.isArray(next.floorWiseColumns)) {
+          const sbuaSqft = getSbuaInSqftString(next);
+          const locatedFloor = next.floorNoNA ? '' : String(next.floorNo || '').trim();
+          const updatedVals: Record<string, FloorAreaCellValues> = { ...(next.floorWiseValues || {}) };
+          for (const col of next.floorWiseColumns as FloorAreaColumn[]) {
+            if (doesFloorMatch(col.label, locatedFloor)) {
+              const cur = updatedVals[col.id] || {};
+              updatedVals[col.id] = {
+                ...cur,
+                ...(cur.permEditOn || cur.permNA ? {} : { perm: sbuaSqft }),
+                ...(cur.constEditOn || cur.constNA ? {} : { const: sbuaSqft }),
+              };
+            }
+          }
+          next.floorWiseValues = updatedVals;
+        }
+        if (Array.isArray(next.floorWiseColumns)) {
+          syncLegacyFloorKeys(next, next.floorWiseColumns, next.floorWiseValues || {});
+        }
+      }
+
+      if (
+        (key === 'floorNo' || key === 'floorNoNA') &&
+        Array.isArray(next.floorWiseColumns)
+      ) {
+        if (next.floorWiseAutoFillSubject) {
+          const sbuaSqft = getSbuaInSqftString(next);
+          const locatedFloor = next.floorNoNA ? '' : String(next.floorNo || '').trim();
+          const updatedVals: Record<string, FloorAreaCellValues> = { ...(next.floorWiseValues || {}) };
+          for (const col of next.floorWiseColumns as FloorAreaColumn[]) {
+            const cur = updatedVals[col.id] || {};
+            if (locatedFloor && doesFloorMatch(col.label, locatedFloor)) {
+              updatedVals[col.id] = {
+                ...cur,
+                permNA: false,
+                permEditOn: false,
+                perm: sbuaSqft,
+                constNA: false,
+                constEditOn: false,
+                const: sbuaSqft,
+              };
+            } else {
+              updatedVals[col.id] = {
+                ...cur,
+                permNA: true,
+                perm: 'NA',
+                constNA: true,
+                const: 'NA',
+              };
+            }
+          }
+          next.floorWiseValues = updatedVals;
+        }
+        syncLegacyFloorKeys(next, next.floorWiseColumns, next.floorWiseValues || {});
+      }
+
+      // Section 6 sync logic
+      if (key === 'sanctionPlanNoNA') {
+        next.sanctionPlanNo = value ? 'NA' : '';
+      }
+
+      if (key === 'documentsVerifiedList' || key === 'documentsVerifiedCustomChecked' || key === 'documentsVerifiedCustom') {
+        next.documentsVerified = formatDocumentsVerified(
+          next.documentsVerifiedList || [],
+          !!next.documentsVerifiedCustomChecked,
+          next.documentsVerifiedCustom || ''
+        );
+      }
+
+      if (key === 'withinMunicipalLimitsChoice' || key === 'withinMunicipalLimitsNote') {
+        next.withinMunicipalLimits = formatWithinMunicipalLimits(
+          next.withinMunicipalLimitsChoice || 'No',
+          next.withinMunicipalLimitsNote || ''
+        );
+      }
+
+      if (key === 'setbacksMarkAllNA') {
+        for (const row of SETBACK_ROWS) {
+          next[`${row.prefix}PlanNA`] = !!value;
+          next[`${row.prefix}SiteNA`] = !!value;
+          next[`${row.prefix}Plan`] = value ? 'N.A' : '';
+          next[`${row.prefix}Site`] = value ? 'N.A' : '';
+          if (!next[`${row.prefix}DevEditOn`]) {
+            next[`${row.prefix}Dev`] = value ? 'Nil' : '';
+          }
+        }
+        if (next.setbacksMergeDevAndRemarks && !next.setbacksMergedDevEditOn) {
+          const merged = computeMergedSetbackDeviation(next);
+          next.setbacksMergedDev = merged;
+          for (const row of SETBACK_ROWS) {
+            next[`${row.prefix}Dev`] = merged;
+          }
+        }
+      }
+
+      if (key === 'setbacksMergeDevAndRemarks') {
+        if (value) {
+          const mergedDev = computeMergedSetbackDeviation(next) || next.setbackFrontDev || 'Nil';
+          next.setbacksMergedDev = mergedDev;
+          for (const row of SETBACK_ROWS) {
+            next[`${row.prefix}Dev`] = mergedDev;
+          }
+          const baseRem = next.setbackFrontRemarks ?? 'Plan not provided';
+          next.setbacksMergedRemarks = baseRem;
+          next.setbacksMergedRemarksNA = isNaLike(baseRem);
+          if (next.setbacksMergedRemarksNA) {
+            next.setbacksMergedRemarksDropdown = '';
+            next.setbacksMergedRemarksCustom = '';
+          } else if (!baseRem) {
+            next.setbacksMergedRemarksDropdown = '';
+            next.setbacksMergedRemarksCustom = '';
+          } else if (SETBACK_REMARKS_OPTIONS.includes(baseRem)) {
+            next.setbacksMergedRemarksDropdown = baseRem;
+            next.setbacksMergedRemarksCustom = '';
+          } else {
+            next.setbacksMergedRemarksDropdown = 'Custom';
+            next.setbacksMergedRemarksCustom = baseRem;
+          }
+          for (const row of SETBACK_ROWS) {
+            next[`${row.prefix}Remarks`] = baseRem;
+            next[`${row.prefix}RemarksNA`] = !!next.setbacksMergedRemarksNA;
+            next[`${row.prefix}RemarksDropdown`] = next.setbacksMergedRemarksDropdown || '';
+            next[`${row.prefix}RemarksCustom`] = next.setbacksMergedRemarksCustom || '';
+          }
+        }
+      }
+
+      if (key === 'setbacksMergedDevEditOn') {
+        if (!value) {
+          const merged = computeMergedSetbackDeviation(next);
+          next.setbacksMergedDev = merged;
+          for (const row of SETBACK_ROWS) {
+            next[`${row.prefix}Dev`] = merged;
+          }
+        }
+      }
+
+      if (key === 'setbacksMergedDev') {
+        for (const row of SETBACK_ROWS) {
+          next[`${row.prefix}Dev`] = value;
+        }
+      }
+
+      if (key === 'floorWiseAutoFillSubject') {
+        const cols: FloorAreaColumn[] = Array.isArray(next.floorWiseColumns) ? next.floorWiseColumns : [];
+        const updatedVals: Record<string, FloorAreaCellValues> = { ...(next.floorWiseValues || {}) };
+        if (value) {
+          const sbuaSqft = getSbuaInSqftString(next);
+          const locatedFloor = next.floorNoNA ? '' : String(next.floorNo || '').trim();
+          for (const col of cols) {
+            const cur = updatedVals[col.id] || {};
+            if (locatedFloor && doesFloorMatch(col.label, locatedFloor)) {
+              updatedVals[col.id] = {
+                ...cur,
+                permNA: false,
+                permEditOn: false,
+                perm: sbuaSqft,
+                constNA: false,
+                constEditOn: false,
+                const: sbuaSqft,
+              };
+            } else {
+              updatedVals[col.id] = {
+                ...cur,
+                permNA: true,
+                perm: 'NA',
+                constNA: true,
+                const: 'NA',
+              };
+            }
+          }
+          next.floorWiseValues = updatedVals;
+          syncLegacyFloorKeys(next, cols, updatedVals);
+        }
       }
 
       if (key === 'carpetAreaNA') {
@@ -2775,111 +3567,590 @@ export default function ShriramFinance({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 6: BOUNDARIES, REMARKS & DECLARATION
+            SECTION 6: SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Boundaries, Remarks & Declaration" number={6} id="sec-boundaries">
-          <div className="space-y-6">
-            {/* Boundaries Table */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">
-                22. Boundaries
-              </h4>
+        <Section title="SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS" number={6} id="sec-sanction-approval">
+          <div className="space-y-5">
+            {/* Container 6.1: Approvals & Legal Verification (Without visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#FFFBEB', borderColor: '#FDE68A' }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field
+                  span={2}
+                  label={
+                    <>
+                      <span>14. Sanctioned plans verified with approval no</span>
+                      <NaCheckbox
+                        checked={!!fields.sanctionPlanNoNA}
+                        onToggle={checked => handleChange('sanctionPlanNoNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </>
+                  }
+                >
+                  <textarea
+                    rows={2}
+                    className={`${inputCls} resize-y min-h-16`}
+                    value={fields.sanctionPlanNoNA ? 'NA' : (fields.sanctionPlanNo || '')}
+                    onChange={e => handleChange('sanctionPlanNo', e.target.value)}
+                    disabled={isReadOnly || !!fields.sanctionPlanNoNA}
+                    placeholder="Enter sanctioned plan approval details..."
+                  />
+                </Field>
+
+                <Field span={2} label="15. Ownership type (Leasehold/ Freehold)">
+                  <div className="flex items-center gap-6 min-h-10.5 px-3 py-2 rounded-lg border border-[#dee2e6] bg-white">
+                    {(['Freehold', 'Leasehold'] as const).map(opt => (
+                      <label key={opt} className="flex items-center gap-2 cursor-pointer select-none text-sm font-medium text-slate-800">
+                        <input
+                          type="radio"
+                          name="shriramOwnershipType"
+                          value={opt}
+                          checked={(fields.ownershipType || 'Freehold') === opt}
+                          onChange={() => handleChange('ownershipType', opt)}
+                          disabled={isReadOnly}
+                          className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
+                        />
+                        <span>{opt}</span>
+                      </label>
+                    ))}
+                  </div>
+                </Field>
+
+                <Field span={2} label="16. Property documents verified">
+                  <div className="space-y-2.5 p-3 rounded-lg border border-[#dee2e6] bg-white">
+                    <div className="flex flex-wrap gap-x-5 gap-y-2.5">
+                      {PROPERTY_DOCUMENTS_VERIFIED_OPTIONS.map(opt => {
+                        const selectedList: string[] = Array.isArray(fields.documentsVerifiedList)
+                          ? fields.documentsVerifiedList
+                          : [];
+                        const isChecked = selectedList.includes(opt);
+                        return (
+                          <label key={opt} className="flex items-center gap-2 cursor-pointer select-none text-sm text-slate-800">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={e => {
+                                const nextList = e.target.checked
+                                  ? [...selectedList, opt]
+                                  : selectedList.filter(x => x !== opt);
+                                handleChange('documentsVerifiedList', nextList);
+                              }}
+                              disabled={isReadOnly}
+                              className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                            />
+                            <span>{opt}</span>
+                          </label>
+                        );
+                      })}
+                      <label className="flex items-center gap-2 cursor-pointer select-none text-sm font-medium text-slate-800">
+                        <input
+                          type="checkbox"
+                          checked={!!fields.documentsVerifiedCustomChecked}
+                          onChange={e => handleChange('documentsVerifiedCustomChecked', e.target.checked)}
+                          disabled={isReadOnly}
+                          className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                        />
+                        <span>Custom</span>
+                      </label>
+                    </div>
+                    {!!fields.documentsVerifiedCustomChecked && (
+                      <input
+                        type="text"
+                        className={inputCls}
+                        value={fields.documentsVerifiedCustom || ''}
+                        onChange={e => handleChange('documentsVerifiedCustom', e.target.value)}
+                        disabled={isReadOnly}
+                        placeholder="Enter other verified document name(s)..."
+                      />
+                    )}
+                  </div>
+                </Field>
+
+                <Field label="17. Is the property within Municipal Limits">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-6 min-h-10.5 px-3 py-2 rounded-lg border border-[#dee2e6] bg-white">
+                      {(['Yes', 'No'] as const).map(opt => (
+                        <label key={opt} className="flex items-center gap-2 cursor-pointer select-none text-sm font-medium text-slate-800">
+                          <input
+                            type="radio"
+                            name="shriramWithinMunicipalLimits"
+                            value={opt}
+                            checked={(fields.withinMunicipalLimitsChoice || '') === opt}
+                            onChange={() => handleChange('withinMunicipalLimitsChoice', opt)}
+                            disabled={isReadOnly}
+                            className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
+                          />
+                          <span>{opt}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {(fields.withinMunicipalLimitsChoice === 'Yes' || fields.withinMunicipalLimitsChoice === 'No') && (
+                      <input
+                        type="text"
+                        className={inputCls}
+                        value={fields.withinMunicipalLimitsNote || ''}
+                        onChange={e => handleChange('withinMunicipalLimitsNote', e.target.value)}
+                        disabled={isReadOnly}
+                        placeholder="Jurisdiction note (e.g., Within BDA limit)"
+                      />
+                    )}
+                  </div>
+                </Field>
+
+                <DropdownWithCustomInput
+                  label="18. Permissible usage allow as per master plan"
+                  fieldKey="permissibleUsage"
+                  options={PERMISSIBLE_USAGE_OPTIONS}
+                  fields={fields}
+                  handleChange={handleChange}
+                  isReadOnly={isReadOnly}
+                  customPlaceholder="Enter custom permissible usage..."
+                />
+              </div>
+            </div>
+
+            {/* Table 6.2: 19. Setbacks (With visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#F0F9FF', borderColor: '#BAE6FD' }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-200 pb-2">
+                <h3 className="text-xs font-bold text-sky-900 uppercase tracking-wider">
+                  19. Setbacks
+                </h3>
+                <div className="flex flex-wrap items-center gap-4">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-sky-900">
+                    <input
+                      type="checkbox"
+                      checked={SETBACK_ROWS.every(r => !!fields[`${r.prefix}PlanNA`] && !!fields[`${r.prefix}SiteNA`])}
+                      onChange={e => handleChange('setbacksMarkAllNA', e.target.checked)}
+                      disabled={isReadOnly}
+                      className="w-3.5 h-3.5 rounded border-sky-300 text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Mark All N.A.</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-sky-900">
+                    <input
+                      type="checkbox"
+                      checked={!!fields.setbacksMergeDevAndRemarks}
+                      onChange={e => handleChange('setbacksMergeDevAndRemarks', e.target.checked)}
+                      disabled={isReadOnly}
+                      className="w-3.5 h-3.5 rounded border-sky-300 text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Merge Deviation & Remarks across all rows</span>
+                  </label>
+                </div>
+              </div>
+
               <div className="overflow-x-auto">
-                <table className="w-full text-xs text-slate-800">
-                  <thead className="bg-slate-200 text-slate-700 font-bold">
-                    <tr>
-                      <th className="p-2 text-left">Boundaries</th>
-                      <th className="p-2 text-left">EAST</th>
-                      <th className="p-2 text-left">WEST</th>
-                      <th className="p-2 text-left">NORTH</th>
-                      <th className="p-2 text-left">SOUTH</th>
+                <table className="w-full text-xs text-slate-800 border-collapse">
+                  <thead>
+                    <tr className="bg-sky-100/80 text-sky-950 font-bold border-b border-sky-200">
+                      <th className="p-2.5 text-left">Setbacks</th>
+                      <th className="p-2.5 text-left">As per plan/ Bye laws</th>
+                      <th className="p-2.5 text-left">Actual at site</th>
+                      <th className="p-2.5 text-left">Deviation</th>
+                      <th className="p-2.5 text-left">Remarks, if any</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    <tr>
-                      <td className="p-2 font-bold">As per agreement to sale</td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryEastDoc || ''} onChange={e => handleChange('boundaryEastDoc', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryWestDoc || ''} onChange={e => handleChange('boundaryWestDoc', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryNorthDoc || ''} onChange={e => handleChange('boundaryNorthDoc', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundarySouthDoc || ''} onChange={e => handleChange('boundarySouthDoc', e.target.value)} disabled={isReadOnly} /></td>
-                    </tr>
-                    <tr>
-                      <td className="p-2 font-bold">At site (Project Boundaries)</td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryEastSite || ''} onChange={e => handleChange('boundaryEastSite', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryWestSite || ''} onChange={e => handleChange('boundaryWestSite', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryNorthSite || ''} onChange={e => handleChange('boundaryNorthSite', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundarySouthSite || ''} onChange={e => handleChange('boundarySouthSite', e.target.value)} disabled={isReadOnly} /></td>
-                    </tr>
+                  <tbody className="divide-y divide-sky-200/70">
+                    {SETBACK_ROWS.map((row, rowIdx) => {
+                      const planKey = `${row.prefix}Plan`;
+                      const siteKey = `${row.prefix}Site`;
+                      const devKey = `${row.prefix}Dev`;
+                      const remKey = `${row.prefix}Remarks`;
+                      const planNA = !!fields[`${planKey}NA`];
+                      const siteNA = !!fields[`${siteKey}NA`];
+
+                      const updatePlanOrSiteCell = (
+                        colKey: string,
+                        colNAKey: string,
+                        newVal: string,
+                        newNA?: boolean
+                      ) => {
+                        setFields(prev => {
+                          const next = { ...prev, [colKey]: newVal };
+                          if (newNA !== undefined) next[colNAKey] = newNA;
+                          const autoRowDev = computeSetbackDeviation(
+                            next[planKey],
+                            !!next[`${planKey}NA`],
+                            next[siteKey],
+                            !!next[`${siteKey}NA`]
+                          );
+                          if (!next[`${devKey}EditOn`]) {
+                            next[devKey] = autoRowDev;
+                          }
+                          if (next.setbacksMergeDevAndRemarks && !next.setbacksMergedDevEditOn) {
+                            const merged = computeMergedSetbackDeviation(next);
+                            next.setbacksMergedDev = merged;
+                            for (const r of SETBACK_ROWS) {
+                              next[`${r.prefix}Dev`] = merged;
+                            }
+                          }
+                          return next;
+                        });
+                      };
+
+                      return (
+                        <tr key={row.id} className="align-top">
+                          <td className="p-2.5 font-bold text-slate-800 whitespace-nowrap pt-4">{row.label}</td>
+                          <td className="p-2.5 min-w-36">
+                            <div className="space-y-1.5">
+                              <div className="flex justify-end">
+                                <NaCheckbox
+                                  checked={planNA}
+                                  onToggle={checked =>
+                                    updatePlanOrSiteCell(planKey, `${planKey}NA`, checked ? 'N.A' : '', checked)
+                                  }
+                                  disabled={isReadOnly}
+                                />
+                              </div>
+                              <input
+                                type="text"
+                                className={`${inputCls} text-xs`}
+                                value={planNA ? 'N.A' : (fields[planKey] || '')}
+                                onChange={e => updatePlanOrSiteCell(planKey, `${planKey}NA`, e.target.value)}
+                                disabled={isReadOnly || planNA}
+                                placeholder="e.g. 3.0 m"
+                              />
+                            </div>
+                          </td>
+                          <td className="p-2.5 min-w-36">
+                            <div className="space-y-1.5">
+                              <div className="flex justify-end">
+                                <NaCheckbox
+                                  checked={siteNA}
+                                  onToggle={checked =>
+                                    updatePlanOrSiteCell(siteKey, `${siteKey}NA`, checked ? 'N.A' : '', checked)
+                                  }
+                                  disabled={isReadOnly}
+                                />
+                              </div>
+                              <input
+                                type="text"
+                                className={`${inputCls} text-xs`}
+                                value={siteNA ? 'N.A' : (fields[siteKey] || '')}
+                                onChange={e => updatePlanOrSiteCell(siteKey, `${siteKey}NA`, e.target.value)}
+                                disabled={isReadOnly || siteNA}
+                                placeholder="e.g. 3.0 m"
+                              />
+                            </div>
+                          </td>
+                          {(!fields.setbacksMergeDevAndRemarks || rowIdx === 0) && (
+                            <>
+                              <td
+                                rowSpan={fields.setbacksMergeDevAndRemarks ? SETBACK_ROWS.length : 1}
+                                className="p-2.5 align-top"
+                              >
+                                {fields.setbacksMergeDevAndRemarks ? (
+                                  <SetbackDeviationInput
+                                    value={fields.setbacksMergedDev ?? 'Nil'}
+                                    editOn={!!fields.setbacksMergedDevEditOn}
+                                    onToggleEdit={nextEdit => handleChange('setbacksMergedDevEditOn', nextEdit)}
+                                    onChangeValue={val => handleChange('setbacksMergedDev', val)}
+                                    isReadOnly={isReadOnly}
+                                  />
+                                ) : (
+                                  <SetbackDeviationInput
+                                    value={fields[devKey] ?? 'Nil'}
+                                    editOn={!!fields[`${devKey}EditOn`]}
+                                    onToggleEdit={nextEdit => {
+                                      setFields(prev => {
+                                        const next = { ...prev, [`${devKey}EditOn`]: nextEdit };
+                                        if (!nextEdit) {
+                                          next[devKey] = computeSetbackDeviation(
+                                            next[planKey],
+                                            !!next[`${planKey}NA`],
+                                            next[siteKey],
+                                            !!next[`${siteKey}NA`]
+                                          );
+                                        }
+                                        return next;
+                                      });
+                                    }}
+                                    onChangeValue={val => handleChange(devKey, val)}
+                                    isReadOnly={isReadOnly}
+                                  />
+                                )}
+                              </td>
+                              <td
+                                rowSpan={fields.setbacksMergeDevAndRemarks ? SETBACK_ROWS.length : 1}
+                                className="p-2.5 align-top"
+                              >
+                                {fields.setbacksMergeDevAndRemarks ? (
+                                  <SetbackRemarksControl
+                                    value={fields.setbacksMergedRemarks || ''}
+                                    dropdownVal={fields.setbacksMergedRemarksDropdown}
+                                    customVal={fields.setbacksMergedRemarksCustom}
+                                    isNA={!!fields.setbacksMergedRemarksNA}
+                                    onToggleNA={checked => {
+                                      const val = checked ? 'N.A' : '';
+                                      setFields(prev => {
+                                        const next: Record<string, any> = {
+                                          ...prev,
+                                          setbacksMergedRemarksNA: checked,
+                                          setbacksMergedRemarksDropdown: '',
+                                          setbacksMergedRemarksCustom: '',
+                                          setbacksMergedRemarks: val,
+                                        };
+                                        for (const r of SETBACK_ROWS) {
+                                          next[`${r.prefix}RemarksNA`] = checked;
+                                          next[`${r.prefix}RemarksDropdown`] = '';
+                                          next[`${r.prefix}RemarksCustom`] = '';
+                                          next[`${r.prefix}Remarks`] = val;
+                                        }
+                                        return next;
+                                      });
+                                    }}
+                                    onChangeDropdown={v => {
+                                      setFields(prev => {
+                                        const customText = prev.setbacksMergedRemarksCustom || '';
+                                        const resolved = v === 'Custom' ? customText : v;
+                                        const next: Record<string, any> = {
+                                          ...prev,
+                                          setbacksMergedRemarksDropdown: v,
+                                          ...(v !== 'Custom' ? { setbacksMergedRemarksCustom: '' } : {}),
+                                          setbacksMergedRemarks: resolved,
+                                        };
+                                        for (const r of SETBACK_ROWS) {
+                                          next[`${r.prefix}RemarksDropdown`] = v;
+                                          if (v !== 'Custom') next[`${r.prefix}RemarksCustom`] = '';
+                                          next[`${r.prefix}Remarks`] = resolved;
+                                        }
+                                        return next;
+                                      });
+                                    }}
+                                    onChangeCustom={v => {
+                                      setFields(prev => {
+                                        const next: Record<string, any> = {
+                                          ...prev,
+                                          setbacksMergedRemarksCustom: v,
+                                          setbacksMergedRemarks: v,
+                                        };
+                                        for (const r of SETBACK_ROWS) {
+                                          next[`${r.prefix}RemarksCustom`] = v;
+                                          next[`${r.prefix}Remarks`] = v;
+                                        }
+                                        return next;
+                                      });
+                                    }}
+                                    isReadOnly={isReadOnly}
+                                  />
+                                ) : (
+                                  <SetbackRemarksControl
+                                    value={fields[remKey] || ''}
+                                    dropdownVal={fields[`${remKey}Dropdown`]}
+                                    customVal={fields[`${remKey}Custom`]}
+                                    isNA={!!fields[`${remKey}NA`]}
+                                    onToggleNA={checked => {
+                                      handleChange(`${remKey}NA`, checked);
+                                      if (checked) {
+                                        handleChange(`${remKey}Dropdown`, '');
+                                        handleChange(`${remKey}Custom`, '');
+                                        handleChange(remKey, 'N.A');
+                                      } else {
+                                        handleChange(remKey, '');
+                                      }
+                                    }}
+                                    onChangeDropdown={v => {
+                                      handleChange(`${remKey}Dropdown`, v);
+                                      if (v === 'Custom') {
+                                        handleChange(remKey, fields[`${remKey}Custom`] || '');
+                                      } else {
+                                        handleChange(`${remKey}Custom`, '');
+                                        handleChange(remKey, v);
+                                      }
+                                    }}
+                                    onChangeCustom={v => {
+                                      handleChange(`${remKey}Custom`, v);
+                                      handleChange(remKey, v);
+                                    }}
+                                    isReadOnly={isReadOnly}
+                                  />
+                                )}
+                              </td>
+                            </>
+                          )}
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
-              <div className="mt-3">
-                <Field label="Boundaries Matching">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.boundariesMatching || ''}
-                    onChange={e => handleChange('boundariesMatching', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
             </div>
 
-            {/* Remarks */}
-            <Field label="Remarks:-">
-              <textarea
-                rows={4}
-                className={inputCls}
-                value={fields.remarks || ''}
-                onChange={e => handleChange('remarks', e.target.value)}
-                disabled={isReadOnly}
-              />
-            </Field>
+            {/* Table 6.3: 20. Floor Wise Area (In Sft.) (With visible heading in UI) */}
+            {(() => {
+              const floorCols: FloorAreaColumn[] = Array.isArray(fields.floorWiseColumns)
+                ? fields.floorWiseColumns
+                : DEFAULT_FLOOR_COLUMNS;
+              const floorVals: Record<string, FloorAreaCellValues> = fields.floorWiseValues || {};
+              const locatedFloor = fields.floorNoNA ? '' : String(fields.floorNo || '').trim();
+              const sbuaSqft = getSbuaInSqftString(fields);
 
-            {/* Declaration */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs text-slate-700 leading-relaxed text-justify">
-              <h4 className="font-bold text-slate-800 uppercase tracking-wide">
-                Declaration:-
-              </h4>
-              <p>1. I hereby declare that, I have no direct and indirect interest in the property valued and the information furnished in the report is true and correct to the best of my knowledge of belief.</p>
-              <p>2. Any additions or alterations after the date of inspection shall not fall under the scope of this report.</p>
-              <p>3. The legal aspects are not in the scope of evaluation of the property.</p>
-              <p>4. The Property is identified by the owner before the valuer. This valuation report is prepared without any prejudice and bias to any person or institution.</p>
-              <p>5. This report has been prepared on basis of verifications in the locality.</p>
-              <p>6. I am not required to given testimony or appear in court by any reason of this appraisal report, with reference to the property in question.</p>
-            </div>
+              const updateFloorCell = (colId: string, patch: Partial<FloorAreaCellValues>) => {
+                setFields(prev => {
+                  const cols: FloorAreaColumn[] = Array.isArray(prev.floorWiseColumns)
+                    ? prev.floorWiseColumns
+                    : DEFAULT_FLOOR_COLUMNS;
+                  const prevVals: Record<string, FloorAreaCellValues> = prev.floorWiseValues || {};
+                  const nextVals: Record<string, FloorAreaCellValues> = {
+                    ...prevVals,
+                    [colId]: { ...(prevVals[colId] || {}), ...patch },
+                  };
+                  const next = { ...prev, floorWiseValues: nextVals };
+                  syncLegacyFloorKeys(next, cols, nextVals);
+                  return next;
+                });
+              };
 
-            {/* Engineer & Signatures */}
-            <div className="grid md:grid-cols-2 gap-4">
-              <Field label="Name of Engineer who visited the property">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.visitingEngineer || ''}
-                  onChange={e => handleChange('visitingEngineer', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-              <Field label="Authorized Signatory">
-                <input
-                  type="text"
-                  className={`${inputCls} bg-slate-100 font-semibold`}
-                  value="Er. Satyajit Mohanty (Authorized Signatory)"
-                  disabled
-                  readOnly
-                />
-              </Field>
-            </div>
+              const addFloorColumn = () => {
+                setFields(prev => {
+                  const cols: FloorAreaColumn[] = Array.isArray(prev.floorWiseColumns)
+                    ? prev.floorWiseColumns
+                    : DEFAULT_FLOOR_COLUMNS;
+                  const newId = `floor_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+                  const nextCols: FloorAreaColumn[] = [
+                    ...cols,
+                    { id: newId, label: `Floor ${cols.length + 1}` },
+                  ];
+                  const prevVals: Record<string, FloorAreaCellValues> = prev.floorWiseValues || {};
+                  const nextVals: Record<string, FloorAreaCellValues> = {
+                    ...prevVals,
+                    [newId]: prev.floorWiseAutoFillSubject
+                      ? { permNA: true, perm: 'NA', constNA: true, const: 'NA', permEditOn: false, constEditOn: false }
+                      : { permNA: false, perm: '', constNA: false, const: '', permEditOn: false, constEditOn: false },
+                  };
+                  const next = { ...prev, floorWiseColumns: nextCols, floorWiseValues: nextVals };
+                  syncLegacyFloorKeys(next, nextCols, nextVals);
+                  return next;
+                });
+              };
+
+              const renameFloorColumn = (colId: string, newLabel: string) => {
+                setFields(prev => {
+                  const cols: FloorAreaColumn[] = Array.isArray(prev.floorWiseColumns)
+                    ? prev.floorWiseColumns
+                    : DEFAULT_FLOOR_COLUMNS;
+                  const nextCols = cols.map(c => (c.id === colId ? { ...c, label: newLabel } : c));
+                  const next = { ...prev, floorWiseColumns: nextCols };
+                  syncLegacyFloorKeys(next, nextCols, prev.floorWiseValues || {});
+                  return next;
+                });
+              };
+
+              const removeFloorColumn = (colId: string) => {
+                setFields(prev => {
+                  const cols: FloorAreaColumn[] = Array.isArray(prev.floorWiseColumns)
+                    ? prev.floorWiseColumns
+                    : DEFAULT_FLOOR_COLUMNS;
+                  if (cols.length <= 1) return prev;
+                  const nextCols = cols.filter(c => c.id !== colId);
+                  const nextVals = { ...(prev.floorWiseValues || {}) };
+                  delete nextVals[colId];
+                  const next = { ...prev, floorWiseColumns: nextCols, floorWiseValues: nextVals };
+                  syncLegacyFloorKeys(next, nextCols, nextVals);
+                  return next;
+                });
+              };
+
+              return (
+                <div
+                  className="rounded-xl border p-5 shadow-xs space-y-4"
+                  style={{ backgroundColor: '#FDF4FF', borderColor: '#F5D0FE' }}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-fuchsia-200 pb-2">
+                    <h3 className="text-xs font-bold text-fuchsia-950 uppercase tracking-wider">
+                      20. Floor Wise Area (In Sft.)
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-fuchsia-950">
+                        <input
+                          type="checkbox"
+                          checked={!!fields.floorWiseAutoFillSubject}
+                          onChange={e => handleChange('floorWiseAutoFillSubject', e.target.checked)}
+                          disabled={isReadOnly}
+                          className="w-3.5 h-3.5 rounded border-fuchsia-300 text-emerald-600 focus:ring-emerald-500"
+                        />
+                        <span>Auto-fill Subject Floor from Section 5 SBUA</span>
+                      </label>
+                      {!isReadOnly && (
+                        <button
+                          type="button"
+                          onClick={addFloorColumn}
+                          className="px-2.5 py-1 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-800 text-white text-xs font-semibold cursor-pointer transition-colors"
+                        >
+                          + Add Floor Column
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs text-slate-800 border-collapse">
+                      <thead>
+                        <tr className="bg-fuchsia-100/80 text-fuchsia-950 font-bold border-b border-fuchsia-200">
+                          <th className="p-2.5 text-left min-w-44 whitespace-nowrap">Area&apos;s</th>
+                          {floorCols.map(col => (
+                            <th key={col.id} className="p-2 text-left min-w-40">
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="text"
+                                  className="w-full px-2 py-1 rounded border border-fuchsia-200 bg-white/90 text-xs font-bold text-fuchsia-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400"
+                                  value={col.label}
+                                  onChange={e => renameFloorColumn(col.id, e.target.value)}
+                                  disabled={isReadOnly}
+                                  aria-label={`Rename column ${col.label}`}
+                                  title="Inline rename floor column"
+                                />
+                                {!isReadOnly && floorCols.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => removeFloorColumn(col.id)}
+                                    className="px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs cursor-pointer shrink-0"
+                                    title={`Remove ${col.label} column`}
+                                    aria-label={`Remove ${col.label} column`}
+                                  >
+                                    ×
+                                  </button>
+                                )}
+                              </div>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-fuchsia-200/70">
+                        {(['perm', 'const'] as const).map(rowType => (
+                          <tr key={rowType} className="align-top">
+                            <td className="p-2.5 font-bold text-slate-800 whitespace-nowrap pt-4">
+                              {rowType === 'perm' ? 'Permissible area(SBUA)' : 'Total Constructed(SBUA)'}
+                            </td>
+                            {floorCols.map(col => (
+                              <td key={col.id} className="p-2.5 align-top">
+                                <FloorWiseCellControl
+                                  rowType={rowType}
+                                  col={col}
+                                  cell={floorVals[col.id] || {}}
+                                  isSubjectFloor={doesFloorMatch(col.label, locatedFloor)}
+                                  sbuaSqft={sbuaSqft}
+                                  onUpdateCell={patch => updateFloorCell(col.id, patch)}
+                                  isReadOnly={isReadOnly}
+                                />
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
-        
-            <SignatureStampControl
-              fields={fields}
-              handleChange={handleChange}
-              isReadOnly={isReadOnly}
-              title="Valuer Signature & Official Seal"
-            />
-          </Section>
+        </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
             SECTION 7: DOCUMENTS
