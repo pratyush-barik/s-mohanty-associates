@@ -1,8 +1,15 @@
 import {
   PDFBankRenderer,
+  MARGIN_L,
   CONTENT_W,
+  FONT_SIZE,
+  FONT_SIZE_HEADER,
+  FONT_SIZE_TITLE,
+  PAGE_W,
+  PAGE_H,
+  hexToRgb,
 } from '../pdf-bank-renderer';
-import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { rgb } from 'pdf-lib';
 
 export class PDFShriramFinanceRenderer extends PDFBankRenderer {
   private fields: any;
@@ -58,8 +65,155 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     ]);
   }
 
+  /**
+   * Draw Section 1: Cover Page (Page 1) matching Arka Finance Cover Page layout with isolated Shriram cover* keys
+   */
+  private drawCoverPage() {
+    const fv = (key: string, defaultVal = '') =>
+      String((this.fields as any)[key] ?? defaultVal).replace(/[\t\n\r]+/g, ' ');
+
+    this.cursorY += 60;
+
+    // Page 1 Border
+    const bmx = 30;
+    const bmyTop = 105;
+    const bmyBot = 85;
+    const borderColorHex = hexToRgb('#4a6078');
+
+    // Outer thick border
+    this.page.drawRectangle({
+      x: bmx,
+      y: bmyBot,
+      width: PAGE_W - 2 * bmx,
+      height: PAGE_H - bmyBot - bmyTop,
+      borderColor: borderColorHex,
+      borderWidth: 2.5,
+    });
+    // Inner thin border
+    this.page.drawRectangle({
+      x: bmx + 3,
+      y: bmyBot + 3,
+      width: PAGE_W - 2 * bmx - 6,
+      height: PAGE_H - bmyBot - bmyTop - 6,
+      borderColor: borderColorHex,
+      borderWidth: 0.75,
+    });
+
+    const drawCenteredBold = (text: string, size: number, ySpaceAfter: number, underline: boolean = false) => {
+      const cleanText = this.sanitizeText(text);
+      const maxWidth = PAGE_W - 2 * bmx - 140;
+      const lines = this.wrapText(cleanText, maxWidth, size, true);
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const tw = this.fontBold.widthOfTextAtSize(line, size);
+        const startX = MARGIN_L + (CONTENT_W - tw) / 2;
+        const startY = this.pdfY(this.cursorY);
+        this.page.drawText(line, { x: startX, y: startY, size, font: this.fontBold, color: rgb(0, 0, 0) });
+        if (underline && i === lines.length - 1) {
+          this.page.drawLine({
+            start: { x: startX, y: startY - 2 },
+            end: { x: startX + tw, y: startY - 2 },
+            thickness: 1,
+            color: rgb(0, 0, 0),
+          });
+        }
+        if (i < lines.length - 1) {
+          this.cursorY += size + 4;
+        } else {
+          this.cursorY += ySpaceAfter;
+        }
+      }
+    };
+
+    drawCenteredBold('VALUATION OF IMMOVABLE PROPERTY', FONT_SIZE_TITLE + 3, 40, true);
+
+    // Property Owners from dynamic array
+    drawCenteredBold('PROPERTY OWNER', FONT_SIZE_HEADER, 16, true);
+    const owners =
+      Array.isArray(this.fields.coverPropertyOwners) && this.fields.coverPropertyOwners.length > 0
+        ? this.fields.coverPropertyOwners
+        : [{ name: '', relationship: 'S/O', relativeName: '', fatherName: '' }];
+    for (const owner of owners) {
+      if (owner.name) {
+        drawCenteredBold(owner.name, FONT_SIZE, 14);
+        const rel = owner.relationship || 'S/O';
+        const relName = owner.relativeName || owner.fatherName;
+        if (relName) {
+          drawCenteredBold(`${rel}- ${relName}`, FONT_SIZE, 14);
+        }
+      }
+    }
+    this.cursorY += 16;
+
+    drawCenteredBold('ADDRESS OF THE PROPERTY', FONT_SIZE_HEADER, 16, true);
+    drawCenteredBold(fv('coverAddressOfTheProperty'), FONT_SIZE, 40);
+
+    drawCenteredBold('VALUE OF THE PROPERTY', FONT_SIZE_HEADER, 16, true);
+    drawCenteredBold(`PRESENT MARKET VALUE: ${fv('coverPresentMarketValue')}`, FONT_SIZE, 14);
+    drawCenteredBold(`DISTRESS SALE VALUE: ${fv('coverDistressSaleValue')}`, FONT_SIZE, 40);
+
+    drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
+    drawCenteredBold(
+      fv('coverPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY'),
+      FONT_SIZE,
+      40
+    );
+
+    drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
+    drawCenteredBold(fv('coverPreparedByCompany', 'M/s. S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
+    drawCenteredBold(fv('coverPreparedByDesignation', 'EMPANELLED VALUER & CHARTERED ENGINEER'), FONT_SIZE, 14);
+
+    const plotNo = fv('coverPreparedByPlotNo', 'Plot no-859/2494/3232 & 858/2493/3295');
+    if (plotNo) drawCenteredBold(`${plotNo},`, FONT_SIZE, 14);
+
+    const street = fv('coverPreparedByStreet', 'Shiv Nagar Tankapani Road');
+    if (street) drawCenteredBold(`${street},`, FONT_SIZE, 14);
+
+    const pinCode = fv('coverPreparedByPinCode', '751018');
+    const cityStatePin = [
+      fv('coverPreparedByCity', 'Bhubaneswar'),
+      fv('coverPreparedByState', 'Odisha'),
+      pinCode ? `Pin-${pinCode}` : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
+    if (cityStatePin) drawCenteredBold(cityStatePin, FONT_SIZE, 14);
+
+    drawCenteredBold(`PHONE- ${fv('coverPreparedByPhone', '06742381145')}`, FONT_SIZE, 14);
+
+    const rawMobile = fv('coverPreparedByMobile', '9937023855/9437074855');
+    const processedMobile = rawMobile.replace(/[^0-9]+/g, '/').replace(/(^\/|\/$)/g, '');
+    drawCenteredBold(`MOBILE-${processedMobile}`, FONT_SIZE, 0);
+  }
+
   async drawContent(): Promise<void> {
-    // NOTE: init() already adds page 1. Do NOT call this.addPage() here.
+    // NOTE: init() already adds page 1. Do NOT call this.addPage() before drawCoverPage().
+    this.drawCoverPage();
+
+    // Start Section 2+ on Page 2
+    this.addPage();
+
+    const coverDate = String(this.fields.coverDateOfReport || '').trim();
+    if (coverDate) {
+      this.page.drawText(this.sanitizeText(`Ref No: ${this.getF('refNo', this.projectCode || '')}`), {
+        x: MARGIN_L,
+        y: this.pdfY(this.cursorY),
+        size: FONT_SIZE,
+        font: this.fontBold,
+        color: rgb(0, 0, 0),
+      });
+      const dateStr = `Date: ${coverDate}`;
+      const wDate = this.fontBold.widthOfTextAtSize(dateStr, FONT_SIZE);
+      this.page.drawText(this.sanitizeText(dateStr), {
+        x: MARGIN_L + CONTENT_W - wDate,
+        y: this.pdfY(this.cursorY),
+        size: FONT_SIZE,
+        font: this.fontBold,
+        color: rgb(0, 0, 0),
+      });
+      this.cursorY += 20;
+    }
 
     // ══════════════════════════════════════════
     // TOP HEADER BANNER

@@ -481,7 +481,28 @@ const recalculateSection7Valuation = (target: Record<string, any>): Record<strin
     target.distressValue = mvDateNum !== null && dPct !== null ? roundCleanNumber(mvDateNum * (dPct / 100)) : '';
   }
 
+  syncCoverPageValuesFromValuation(target);
+
   return target;
+};
+
+const DEFAULT_COVER_PURPOSE = 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY';
+
+const formatCoverRs = (val: any): string => {
+  const num = parsePositiveFloatOrNull(val);
+  if (num === null || num <= 0) return '';
+  return `Rs. ${num.toLocaleString('en-IN', { maximumFractionDigits: 2 })}/-`;
+};
+
+const syncCoverPageValuesFromValuation = (target: Record<string, any>): void => {
+  if (!target.coverEnableValueEdit) {
+    const marketSource =
+      parsePositiveFloatOrNull(target.marketValueAsOnDate) !== null
+        ? target.marketValueAsOnDate
+        : target.marketValue100;
+    target.coverPresentMarketValue = formatCoverRs(marketSource);
+    target.coverDistressSaleValue = formatCoverRs(target.distressValue);
+  }
 };
 
 const BOUNDARY_DIRECTIONS = [
@@ -1457,7 +1478,7 @@ export default function ShriramFinance({
   const [showBucketModal, setShowBucketModal] = useState(false);
 
   const navSections: NavItem[] = [
-    { id: 'sec-basic', title: 'Basic Details' },
+    { id: 'sec-cover', title: 'Cover Page Details' },
     { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
     { id: 'sec-basic-details', title: 'BASIC DETAILS' },
     { id: 'sec-sanction', title: 'Sanction Plan & Approvals' },
@@ -1477,6 +1498,31 @@ export default function ShriramFinance({
   const [fields, setFields] = useState<Record<string, any>>(() => {
     const d = { ...(rawInitialFields || {}), refNo: rawInitialFields?.refNo || projectCode || '' };
     const p = (prefill || {}) as any;
+
+    // Section 1: Cover Page Details (isolated cover* keys — independent from Arka & Sections 2-10)
+    if (!Array.isArray(d.coverPropertyOwners) || d.coverPropertyOwners.length === 0) {
+      d.coverPropertyOwners = [{ name: '', relationship: 'S/O', relativeName: '' }];
+    }
+    if (d.coverAddressOfTheProperty === undefined) d.coverAddressOfTheProperty = '';
+    if (d.coverPresentMarketValue === undefined) d.coverPresentMarketValue = '';
+    if (d.coverDistressSaleValue === undefined) d.coverDistressSaleValue = '';
+    if (d.coverEnableValueEdit === undefined) d.coverEnableValueEdit = false;
+    if (d.coverPurposeOfValuationDropdown === undefined) d.coverPurposeOfValuationDropdown = 'default';
+    if (d.coverPurposeOfValuation === undefined) d.coverPurposeOfValuation = DEFAULT_COVER_PURPOSE;
+    if (d.coverPreparedByCompany === undefined) d.coverPreparedByCompany = 'M/s. S MOHANTY ASSOCIATES';
+    if (d.coverPreparedByDesignation === undefined) {
+      d.coverPreparedByDesignation = 'EMPANELLED VALUER & CHARTERED ENGINEER';
+    }
+    if (d.coverPreparedByPlotNo === undefined) {
+      d.coverPreparedByPlotNo = 'Plot no-859/2494/3232 & 858/2493/3295';
+    }
+    if (d.coverPreparedByStreet === undefined) d.coverPreparedByStreet = 'Shiv Nagar Tankapani Road';
+    if (d.coverPreparedByCity === undefined) d.coverPreparedByCity = 'Bhubaneswar';
+    if (d.coverPreparedByState === undefined) d.coverPreparedByState = 'Odisha';
+    if (d.coverPreparedByPinCode === undefined) d.coverPreparedByPinCode = '751018';
+    if (d.coverPreparedByPhone === undefined) d.coverPreparedByPhone = '06742381145';
+    if (d.coverPreparedByMobile === undefined) d.coverPreparedByMobile = '9937023855/9437074855';
+    if (d.coverDateOfReport === undefined) d.coverDateOfReport = '';
 
     // Header & Meta Details (Section 2: VALUATION REPORT)
     if (!d.branchName) d.branchName = 'Bhubaneswar';
@@ -2155,6 +2201,12 @@ export default function ShriramFinance({
   const handleChange = useCallback((key: string, value: any) => {
     setFields(prev => {
       const next = { ...prev, [key]: value };
+
+      if (key === 'coverEnableValueEdit') {
+        if (!value) {
+          syncCoverPageValuesFromValuation(next);
+        }
+      }
 
       if (key === 'valuerName' && !next.visitingEngineerEditOn) {
         next.visitingEngineer = value;
@@ -3028,159 +3080,302 @@ export default function ShriramFinance({
         />
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 1: BASIC DETAILS
+            SECTION 1: COVER PAGE DETAILS
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Basic Details" number={1} id="sec-basic">
-          {/* Header Meta Information Container */}
-          <div className="border border-amber-200 bg-amber-50/50 rounded-xl p-5 mb-5 shadow-xs">
-            <h3 className="font-semibold text-amber-900 mb-4 text-sm tracking-wide uppercase">
-              🏛️ Valuation Report Meta Details
-            </h3>
-            <div className="grid md:grid-cols-4 gap-4">
-              <Field label="Branch Name">
+        <Section id="sec-cover" title="Cover Page Details" number={1} defaultOpen>
+          <div className="border border-blue-200 bg-blue-50/50 rounded-xl p-4 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field label="Ref. No:">
                 <input
                   type="text"
                   className={inputCls}
-                  value={fields.branchName || ''}
-                  onChange={e => handleChange('branchName', e.target.value)}
+                  value={fields.refNo || projectCode || ''}
+                  placeholder="SMA-YYYY/MM-NNNN"
+                  disabled={true}
+                  readOnly={true}
+                />
+              </Field>
+              <Field label="Date of Valuation Report:">
+                <BaseDateInput
+                  value={fields.coverDateOfReport || ''}
+                  onChange={val => handleChange('coverDateOfReport', val)}
                   disabled={isReadOnly}
                 />
               </Field>
+            </div>
+          </div>
 
-              <Field label="Type of Case">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.typeOfCase || ''}
-                  onChange={e => handleChange('typeOfCase', e.target.value)}
+          <div className="border border-blue-200 bg-[#f8fafc] rounded-md p-4 mb-4">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-bold text-gray-700">PROPERTY OWNER</h3>
+              <button
+                type="button"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 text-sm rounded-md shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+                onClick={() =>
+                  handleChange('coverPropertyOwners', [
+                    ...(fields.coverPropertyOwners || []),
+                    { name: '', relationship: 'S/O', relativeName: '' },
+                  ])
+                }
+                disabled={isReadOnly}
+              >
+                + Add Row
+              </button>
+            </div>
+            <div className="space-y-4">
+              {(fields.coverPropertyOwners || [{ name: '', relationship: 'S/O', relativeName: '' }]).map(
+                (owner: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className="flex flex-wrap md:flex-nowrap gap-4 items-end bg-white p-3 rounded-md border border-gray-100 shadow-sm"
+                  >
+                    <Field label="OWNER'S NAME" className="flex-1 min-w-48">
+                      <input
+                        className={inputCls}
+                        value={owner.name || ''}
+                        onChange={e => {
+                          const arr = [...(fields.coverPropertyOwners || [])];
+                          arr[idx] = { ...arr[idx], name: e.target.value };
+                          handleChange('coverPropertyOwners', arr);
+                        }}
+                        disabled={isReadOnly}
+                        placeholder="e.g. PRASANNA NAYAK"
+                      />
+                    </Field>
+                    <Field label="Relationship" className="w-40">
+                      <input
+                        list={`shriram-cover-relations-${idx}`}
+                        className={inputCls}
+                        value={owner.relationship || ''}
+                        onChange={e => {
+                          const arr = [...(fields.coverPropertyOwners || [])];
+                          arr[idx] = { ...arr[idx], relationship: e.target.value };
+                          handleChange('coverPropertyOwners', arr);
+                        }}
+                        disabled={isReadOnly}
+                        placeholder="e.g. S/O"
+                      />
+                      <datalist id={`shriram-cover-relations-${idx}`}>
+                        <option value="S/O" />
+                        <option value="D/O" />
+                        <option value="W/O" />
+                        <option value="C/O" />
+                      </datalist>
+                    </Field>
+                    <Field label="OWNER'S RELATIVE'S NAME" className="flex-1 min-w-48">
+                      <input
+                        className={inputCls}
+                        value={owner.relativeName || owner.fatherName || ''}
+                        onChange={e => {
+                          const arr = [...(fields.coverPropertyOwners || [])];
+                          arr[idx] = { ...arr[idx], relativeName: e.target.value, fatherName: e.target.value };
+                          handleChange('coverPropertyOwners', arr);
+                        }}
+                        disabled={isReadOnly}
+                        placeholder="e.g. PRAHALLAD NAYAK"
+                      />
+                    </Field>
+                    {(fields.coverPropertyOwners?.length > 1 || idx > 0) && (
+                      <button
+                        type="button"
+                        className="bg-red-50 hover:bg-red-100 text-red-600 px-3 py-2 text-sm rounded-md shadow-sm transition-colors h-10 cursor-pointer"
+                        onClick={() => {
+                          const arr = [...(fields.coverPropertyOwners || [])];
+                          arr.splice(idx, 1);
+                          handleChange('coverPropertyOwners', arr);
+                        }}
+                        disabled={isReadOnly}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4 mb-4">
+            <Field label="ADDRESS OF THE PROPERTY">
+              <textarea
+                className={inputCls}
+                rows={3}
+                value={fields.coverAddressOfTheProperty || ''}
+                onChange={e => handleChange('coverAddressOfTheProperty', e.target.value)}
+                disabled={isReadOnly}
+              />
+            </Field>
+          </div>
+
+          <div className="border border-red-200 bg-[#fff5f5] rounded-xl p-4 mb-4 relative">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-bold text-gray-700">VALUE OF THE PROPERTY</h3>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleChange('coverEnableValueEdit', !fields.coverEnableValueEdit)}
                   disabled={isReadOnly}
-                  placeholder="e.g. NPA / Housing / Retail"
-                />
-              </Field>
-
-              <Field label="Valuer Name">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.valuerName || ''}
-                  onChange={e => handleChange('valuerName', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="Date of Visit">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.dateOfVisit || ''}
-                  onChange={e => handleChange('dateOfVisit', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="DD/MM/YYYY"
-                />
-              </Field>
-
-              <Field label="Case Ref. No">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.refNo || projectCode || ''} disabled={true} readOnly={true} placeholder="SMA-YYYY/MM-NNNN"
-                />
-              </Field>
-
-              <Field label="Date of Report">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.dateOfReport || ''}
-                  onChange={e => handleChange('dateOfReport', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="DD/MM/YYYY"
-                />
-              </Field>
-
-              <div className="md:col-span-2">
-                <Field label="Contacted Person for property inspection (Name/ Mobile)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.contactPersonInspection || ''}
-                    onChange={e => handleChange('contactPersonInspection', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="e.g. Mr. Rudranarayan, Mob:- 8908015464"
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${fields.coverEnableValueEdit ? 'bg-emerald-500' : 'bg-gray-300'} ${isReadOnly ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 shadow ${fields.coverEnableValueEdit ? 'translate-x-6' : 'translate-x-1'}`}
                   />
-                </Field>
+                </button>
+                <span className={`text-xs font-medium ${fields.coverEnableValueEdit ? 'text-emerald-700' : 'text-gray-500'}`}>
+                  {fields.coverEnableValueEdit ? 'Edit On' : 'Edit Off'}
+                </span>
+              </div>
+            </div>
+            <div className="bg-white border border-gray-200 rounded-md shadow-sm">
+              <div className="flex border-b border-gray-200">
+                <div className="w-1/2 md:w-[40%] p-3 border-r border-gray-200 flex items-center">
+                  <span className="text-sm font-medium text-gray-700">PRESENT MARKET VALUE</span>
+                </div>
+                <div className="w-1/2 md:w-[60%] p-2 flex flex-col justify-center">
+                  <input
+                    className={`${inputCls} ${!fields.coverEnableValueEdit ? 'bg-gray-50' : ''}`}
+                    value={fields.coverPresentMarketValue || ''}
+                    onChange={e => handleChange('coverPresentMarketValue', e.target.value)}
+                    disabled={isReadOnly || !fields.coverEnableValueEdit}
+                  />
+                  <span className="text-[10px] text-gray-500 mt-1 pl-1">
+                    Current Value of Property field from Section 7.
+                  </span>
+                </div>
+              </div>
+              <div className="flex">
+                <div className="w-1/2 md:w-[40%] p-3 border-r border-gray-200 flex items-center">
+                  <span className="text-sm font-medium text-gray-700">DISTRESS SALE VALUE</span>
+                </div>
+                <div className="w-1/2 md:w-[60%] p-2 flex flex-col justify-center">
+                  <input
+                    className={`${inputCls} ${!fields.coverEnableValueEdit ? 'bg-gray-50' : ''}`}
+                    value={fields.coverDistressSaleValue || ''}
+                    onChange={e => handleChange('coverDistressSaleValue', e.target.value)}
+                    disabled={isReadOnly || !fields.coverEnableValueEdit}
+                  />
+                  <span className="text-[10px] text-gray-500 mt-1 pl-1">
+                    Forced Sale / Distress Value field from Section 7.
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <Field label="1. Applicant/s Name/s">
-                <input
-                  type="text"
-                  className={`${inputCls} font-semibold text-slate-900`}
-                  value={fields.applicantName || ''}
-                  onChange={e => handleChange('applicantName', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-            </div>
-
-            <Field label="2. Type of property">
-              <input
-                type="text"
+          <div className="mt-4 mb-4">
+            <Field label="PURPOSE OF VALUATION">
+              <select
                 className={inputCls}
-                value={fields.propertyType || ''}
-                onChange={e => handleChange('propertyType', e.target.value)}
+                value={fields.coverPurposeOfValuationDropdown || 'default'}
+                onChange={e => {
+                  const val = e.target.value;
+                  handleChange('coverPurposeOfValuationDropdown', val);
+                  if (val === 'default') {
+                    handleChange('coverPurposeOfValuation', DEFAULT_COVER_PURPOSE);
+                  } else {
+                    handleChange('coverPurposeOfValuation', '');
+                  }
+                }}
                 disabled={isReadOnly}
-                placeholder="Residential Flat / Commercial / Land"
-              />
+              >
+                <option value="default">{DEFAULT_COVER_PURPOSE}</option>
+                <option value="other">Other</option>
+              </select>
             </Field>
-
-            <Field label="Current Usage">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.currentUsage || ''}
-                onChange={e => handleChange('currentUsage', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="Vacant / Self-Occupied / Rented"
-              />
-            </Field>
-
-            <div className="md:col-span-2">
-              <Field label="3. Address at site">
+            {fields.coverPurposeOfValuationDropdown === 'other' && (
+              <div className="mt-3">
                 <textarea
-                  rows={2}
                   className={inputCls}
-                  value={fields.addressAtSite || ''}
-                  onChange={e => handleChange('addressAtSite', e.target.value)}
+                  rows={3}
+                  placeholder="Enter custom purpose of valuation..."
+                  value={fields.coverPurposeOfValuation || ''}
+                  onChange={e => handleChange('coverPurposeOfValuation', e.target.value)}
                   disabled={isReadOnly}
                 />
-              </Field>
-            </div>
+              </div>
+            )}
+          </div>
 
-            <div className="md:col-span-2">
-              <Field label="Address as per document">
-                <textarea
-                  rows={2}
-                  className={inputCls}
-                  value={fields.addressAsPerDocument || ''}
-                  onChange={e => handleChange('addressAsPerDocument', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-            </div>
-
-            <div className="md:col-span-2">
-              <Field label="4. Has the valuator done valuation of this property before this? If yes, when, for whom?">
+          <div className="border border-green-200 bg-green-50 rounded-xl p-4 mb-4">
+            <h3 className="font-bold text-gray-700 mb-4">PREPARED BY</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field label="Company/Entity Name">
                 <input
-                  type="text"
                   className={inputCls}
-                  value={fields.previousValuation || ''}
-                  onChange={e => handleChange('previousValuation', e.target.value)}
+                  value={fields.coverPreparedByCompany || ''}
+                  onChange={e => handleChange('coverPreparedByCompany', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="No / Yes (give details)"
+                />
+              </Field>
+              <Field label="Professional Designation">
+                <input
+                  className={inputCls}
+                  value={fields.coverPreparedByDesignation || ''}
+                  onChange={e => handleChange('coverPreparedByDesignation', e.target.value)}
+                  disabled={isReadOnly}
+                />
+              </Field>
+            </div>
+            <div className="border border-blue-200 bg-blue-50 rounded-md p-4 mt-4 mb-4">
+              <h4 className="font-bold text-gray-700 mb-3">Address</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field label="Plot Number">
+                  <input
+                    className={inputCls}
+                    value={fields.coverPreparedByPlotNo || ''}
+                    onChange={e => handleChange('coverPreparedByPlotNo', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+                <Field label="Street/Locality">
+                  <input
+                    className={inputCls}
+                    value={fields.coverPreparedByStreet || ''}
+                    onChange={e => handleChange('coverPreparedByStreet', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+                <Field label="City">
+                  <input
+                    className={inputCls}
+                    value={fields.coverPreparedByCity || ''}
+                    onChange={e => handleChange('coverPreparedByCity', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+                <Field label="State">
+                  <input
+                    className={inputCls}
+                    value={fields.coverPreparedByState || ''}
+                    onChange={e => handleChange('coverPreparedByState', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+                <Field label="PIN Code">
+                  <input
+                    className={inputCls}
+                    value={fields.coverPreparedByPinCode || ''}
+                    onChange={e => handleChange('coverPreparedByPinCode', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field label="Phone (Landline)">
+                <input
+                  className={inputCls}
+                  value={fields.coverPreparedByPhone || ''}
+                  onChange={e => handleChange('coverPreparedByPhone', e.target.value.replace(/[^0-9]/g, ''))}
+                  disabled={isReadOnly}
+                />
+              </Field>
+              <Field label="Mobile Number">
+                <input
+                  className={inputCls}
+                  value={fields.coverPreparedByMobile || ''}
+                  onChange={e => handleChange('coverPreparedByMobile', e.target.value.replace(/[a-zA-Z]/g, ''))}
+                  disabled={isReadOnly}
                 />
               </Field>
             </div>
