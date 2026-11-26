@@ -71,6 +71,13 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
   private drawCoverPage() {
     const fv = (key: string, defaultVal = '') =>
       String((this.fields as any)[key] ?? defaultVal).replace(/[\t\n\r]+/g, ' ');
+    const fvMultiline = (key: string, defaultVal = '') =>
+      String((this.fields as any)[key] ?? defaultVal).replace(/\t+/g, ' ');
+    const formatRsFallback = (raw: any): string => {
+      const num = parseFloat(String(raw ?? '').replace(/,/g, '').replace(/Rs\.?|₹/gi, '').trim());
+      if (!Number.isFinite(num) || num <= 0) return '';
+      return `Rs. ${num.toLocaleString('en-IN', { maximumFractionDigits: 2 })}/-`;
+    };
 
     this.cursorY += 60;
 
@@ -147,15 +154,24 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     this.cursorY += 16;
 
     drawCenteredBold('ADDRESS OF THE PROPERTY', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(fv('coverAddressOfTheProperty'), FONT_SIZE, 40);
+    drawCenteredBold(fvMultiline('coverAddressOfTheProperty'), FONT_SIZE, 40);
+
+    const presentMarketVal =
+      fv('coverPresentMarketValue') ||
+      (!this.fields.coverEnableValueEdit
+        ? formatRsFallback(this.fields.marketValueAsOnDate || this.fields.marketValue100)
+        : '');
+    const distressSaleVal =
+      fv('coverDistressSaleValue') ||
+      (!this.fields.coverEnableValueEdit ? formatRsFallback(this.fields.distressValue) : '');
 
     drawCenteredBold('VALUE OF THE PROPERTY', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(`PRESENT MARKET VALUE: ${fv('coverPresentMarketValue')}`, FONT_SIZE, 14);
-    drawCenteredBold(`DISTRESS SALE VALUE: ${fv('coverDistressSaleValue')}`, FONT_SIZE, 40);
+    drawCenteredBold(`PRESENT MARKET VALUE: ${presentMarketVal}`, FONT_SIZE, 14);
+    drawCenteredBold(`DISTRESS SALE VALUE: ${distressSaleVal}`, FONT_SIZE, 40);
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
     drawCenteredBold(
-      fv('coverPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY'),
+      fvMultiline('coverPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY'),
       FONT_SIZE,
       40
     );
