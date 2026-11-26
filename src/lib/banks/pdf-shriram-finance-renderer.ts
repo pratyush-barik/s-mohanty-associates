@@ -74,7 +74,10 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     const fvMultiline = (key: string, defaultVal = '') =>
       String((this.fields as any)[key] ?? defaultVal).replace(/\t+/g, ' ');
     const formatRsFallback = (raw: any): string => {
-      const num = parseFloat(String(raw ?? '').replace(/,/g, '').replace(/Rs\.?|₹/gi, '').trim());
+      const s = String(raw ?? '').trim();
+      if (!s) return '';
+      if (/^n\.?a\.?$/i.test(s)) return 'NA';
+      const num = parseFloat(s.replace(/,/g, '').replace(/Rs\.?|₹/gi, '').trim());
       if (!Number.isFinite(num) || num <= 0) return '';
       return `Rs. ${num.toLocaleString('en-IN', { maximumFractionDigits: 2 })}/-`;
     };
@@ -156,18 +159,32 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     drawCenteredBold('ADDRESS OF THE PROPERTY', FONT_SIZE_HEADER, 16, true);
     drawCenteredBold(fvMultiline('coverAddressOfTheProperty'), FONT_SIZE, 40);
 
+    const compPctRaw = this.fields.constructionAsOnDateNA
+      ? 'NA'
+      : String(this.fields.completionStagePercent ?? '70').trim() || '70';
+    const presentMarketLabel =
+      compPctRaw.toUpperCase() === 'NA'
+        ? 'PRESENT MARKET VALUE AS ON DATE(NA):'
+        : `PRESENT MARKET VALUE AS ON DATE(${compPctRaw}%):`;
+
+    const marketVal100 =
+      fv('coverMarketValue100') ||
+      (!this.fields.coverEnableValueEdit ? formatRsFallback(this.fields.marketValue100) : '');
     const presentMarketVal =
       fv('coverPresentMarketValue') ||
-      (!this.fields.coverEnableValueEdit
-        ? formatRsFallback(this.fields.marketValueAsOnDate || this.fields.marketValue100)
-        : '');
+      (!this.fields.coverEnableValueEdit ? formatRsFallback(this.fields.marketValueAsOnDate) : '');
+    const realizableVal =
+      fv('coverRealizableValue') ||
+      (!this.fields.coverEnableValueEdit ? formatRsFallback(this.fields.realizableValue) : '');
     const distressSaleVal =
       fv('coverDistressSaleValue') ||
       (!this.fields.coverEnableValueEdit ? formatRsFallback(this.fields.distressValue) : '');
 
     drawCenteredBold('VALUE OF THE PROPERTY', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(`PRESENT MARKET VALUE: ${presentMarketVal}`, FONT_SIZE, 14);
-    drawCenteredBold(`DISTRESS SALE VALUE: ${distressSaleVal}`, FONT_SIZE, 40);
+    drawCenteredBold(`MARKET VALUE(100%): ${marketVal100}`, FONT_SIZE, 14);
+    drawCenteredBold(`${presentMarketLabel} ${presentMarketVal}`, FONT_SIZE, 14);
+    drawCenteredBold(`REALIZABLE VALUE: ${realizableVal}`, FONT_SIZE, 14);
+    drawCenteredBold(`DISTRESS SALE VALUE : ${distressSaleVal}`, FONT_SIZE, 36);
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
     drawCenteredBold(

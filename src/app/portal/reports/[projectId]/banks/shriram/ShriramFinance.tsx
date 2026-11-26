@@ -489,18 +489,19 @@ const recalculateSection7Valuation = (target: Record<string, any>): Record<strin
 const DEFAULT_COVER_PURPOSE = 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY';
 
 const formatCoverRs = (val: any): string => {
-  const num = parsePositiveFloatOrNull(val);
+  const s = String(val ?? '').trim();
+  if (!s) return '';
+  if (isNaLike(s)) return 'NA';
+  const num = parsePositiveFloatOrNull(s);
   if (num === null || num <= 0) return '';
   return `Rs. ${num.toLocaleString('en-IN', { maximumFractionDigits: 2 })}/-`;
 };
 
 const syncCoverPageValuesFromValuation = (target: Record<string, any>): void => {
   if (!target.coverEnableValueEdit) {
-    const marketSource =
-      parsePositiveFloatOrNull(target.marketValueAsOnDate) !== null
-        ? target.marketValueAsOnDate
-        : target.marketValue100;
-    target.coverPresentMarketValue = formatCoverRs(marketSource);
+    target.coverMarketValue100 = formatCoverRs(target.marketValue100);
+    target.coverPresentMarketValue = formatCoverRs(target.marketValueAsOnDate);
+    target.coverRealizableValue = formatCoverRs(target.realizableValue);
     target.coverDistressSaleValue = formatCoverRs(target.distressValue);
   }
 };
@@ -1504,7 +1505,9 @@ export default function ShriramFinance({
       d.coverPropertyOwners = [{ name: '', relationship: 'S/O', relativeName: '' }];
     }
     if (d.coverAddressOfTheProperty === undefined) d.coverAddressOfTheProperty = '';
+    if (d.coverMarketValue100 === undefined) d.coverMarketValue100 = '';
     if (d.coverPresentMarketValue === undefined) d.coverPresentMarketValue = '';
+    if (d.coverRealizableValue === undefined) d.coverRealizableValue = '';
     if (d.coverDistressSaleValue === undefined) d.coverDistressSaleValue = '';
     if (d.coverEnableValueEdit === undefined) d.coverEnableValueEdit = false;
     if (d.coverPurposeOfValuationDropdown === undefined) d.coverPurposeOfValuationDropdown = 'default';
@@ -3226,39 +3229,75 @@ export default function ShriramFinance({
                 </span>
               </div>
             </div>
-            <div className="bg-white border border-gray-200 rounded-md shadow-sm">
-              <div className="flex border-b border-gray-200">
-                <div className="w-1/2 md:w-[40%] p-3 border-r border-gray-200 flex items-center">
-                  <span className="text-sm font-medium text-gray-700">PRESENT MARKET VALUE</span>
-                </div>
-                <div className="w-1/2 md:w-[60%] p-2 flex flex-col justify-center">
-                  <input
-                    className={`${inputCls} ${!fields.coverEnableValueEdit ? 'bg-gray-50' : ''}`}
-                    value={fields.coverPresentMarketValue || ''}
-                    onChange={e => handleChange('coverPresentMarketValue', e.target.value)}
-                    disabled={isReadOnly || !fields.coverEnableValueEdit}
-                  />
-                  <span className="text-[10px] text-gray-500 mt-1 pl-1">
-                    Current Value of Property field from Section 7.
-                  </span>
-                </div>
-              </div>
-              <div className="flex">
-                <div className="w-1/2 md:w-[40%] p-3 border-r border-gray-200 flex items-center">
-                  <span className="text-sm font-medium text-gray-700">DISTRESS SALE VALUE</span>
-                </div>
-                <div className="w-1/2 md:w-[60%] p-2 flex flex-col justify-center">
-                  <input
-                    className={`${inputCls} ${!fields.coverEnableValueEdit ? 'bg-gray-50' : ''}`}
-                    value={fields.coverDistressSaleValue || ''}
-                    onChange={e => handleChange('coverDistressSaleValue', e.target.value)}
-                    disabled={isReadOnly || !fields.coverEnableValueEdit}
-                  />
-                  <span className="text-[10px] text-gray-500 mt-1 pl-1">
-                    Forced Sale / Distress Value field from Section 7.
-                  </span>
-                </div>
-              </div>
+            <div className="bg-white border border-gray-200 rounded-md shadow-sm divide-y divide-gray-200">
+              {(() => {
+                const editOn = !!fields.coverEnableValueEdit;
+                const compStageBadge = fields.constructionAsOnDateNA
+                  ? 'NA'
+                  : `${fields.completionStagePercent ?? '70'}%`;
+                const realizablePct = fields.realizablePercent ?? '85';
+                const distressPct = fields.distressPercent ?? '80';
+
+                const coverValueRows = [
+                  {
+                    key: 'coverMarketValue100',
+                    label: 'MARKET VALUE(100%)',
+                    hint: 'Total Market Value of Property (100%) field from Section 7.',
+                    tooltip: '>>Prefill from section 7, "Total Market Value of Property (100%)"<<',
+                  },
+                  {
+                    key: 'coverPresentMarketValue',
+                    label: `PRESENT MARKET VALUE AS ON DATE (${compStageBadge})`,
+                    hint: `Total Market Value of Property As on date(${compStageBadge}) field from Section 7.`,
+                    tooltip: '>>Prefill from section 7, "Total Market Value of Property As on date"<<',
+                  },
+                  {
+                    key: 'coverRealizableValue',
+                    label: 'REALIZABLE VALUE',
+                    hint: `Realizable value(${realizablePct}%) field from Section 7.`,
+                    tooltip: '>>Prefill from section 7, "Realizable value"<<',
+                  },
+                  {
+                    key: 'coverDistressSaleValue',
+                    label: 'DISTRESS SALE VALUE',
+                    hint: `Forced Sale Value / Distress Value(${distressPct}%) field from Section 7.`,
+                    tooltip: '>>Prefill from section 7, "Forced Sale Value / Distress Value"<<',
+                  },
+                ] as const;
+
+                return coverValueRows.map(row => (
+                  <div key={row.key} className="flex">
+                    <div className="w-1/2 md:w-[40%] p-3 border-r border-gray-200 flex items-center">
+                      <span className="text-sm font-medium text-gray-700">{row.label}</span>
+                    </div>
+                    <div className="w-1/2 md:w-[60%] p-2 flex flex-col justify-center">
+                      <div className="relative" title={!editOn ? row.tooltip : undefined}>
+                        <input
+                          className={`${inputCls} ${
+                            editOn
+                              ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-semibold'
+                              : 'pr-10 !bg-white text-gray-700 cursor-not-allowed'
+                          }`}
+                          value={fields[row.key] || ''}
+                          onChange={e => handleChange(row.key, e.target.value)}
+                          disabled={isReadOnly || !editOn}
+                          readOnly={!editOn}
+                          title={!editOn ? row.tooltip : undefined}
+                        />
+                        {!editOn && (
+                          <div
+                            className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-help"
+                            title={row.tooltip}
+                          >
+                            <Lock className="w-4 h-4 text-emerald-700" />
+                          </div>
+                        )}
+                      </div>
+                      <span className="text-[10px] text-gray-500 mt-1 pl-1">{row.hint}</span>
+                    </div>
+                  </div>
+                ));
+              })()}
             </div>
           </div>
 
