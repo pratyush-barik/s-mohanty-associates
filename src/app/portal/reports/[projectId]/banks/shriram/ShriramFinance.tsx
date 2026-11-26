@@ -20,12 +20,152 @@ import { SignatureStampControl,
   FloatingNavigator,
   NavItem,
   formatReportDate,
+  toISODate,
+  BaseDateInput,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFShriramFinanceRenderer } from '@/lib/banks/pdf-shriram-finance-renderer';
+
+const SHRIRAM_BRANCH_SUGGESTIONS = [
+  'Bhubaneswar',
+  'Cuttack',
+  'Puri',
+  'Rourkela',
+  'Sambalpur',
+  'Berhampur',
+  'Balasore',
+  'Bhadrak',
+  'Jajpur',
+  'Angul',
+  'Jharsuguda',
+  'Khurda',
+];
+
+const TYPE_OF_CASE_OPTIONS = ['NPA', 'Fresh Loan', 'Re-valuation', 'Takeover', 'Top-up'];
+const VALUER_NAME_OPTIONS = ['Er. Satyajit Mohanty'];
+
+const toTitleCase = (str: string): string =>
+  str.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substring(1).toLowerCase());
+
+const formatContactPerson = (name?: string, mobile?: string): string => {
+  const n = (name || '').trim();
+  const m = (mobile || '').trim();
+  if (n && m) return `${n}, Mob:- ${m}`;
+  if (n) return n;
+  if (m) return `Mob:- ${m}`;
+  return '';
+};
+
+const parseContactPerson = (combined?: string): { name: string; mobile: string } => {
+  const raw = (combined || '').trim();
+  if (!raw || raw.toUpperCase() === 'NA') return { name: '', mobile: '' };
+  const mobMatch = raw.match(/(\d{10})/);
+  const mobile = mobMatch ? mobMatch[1] : '';
+  const name = raw
+    .replace(/(?:,\s*)?Mob\s*[:-]*\s*\d*/i, '')
+    .replace(/\b\d{10}\b/, '')
+    .replace(/[,\s]+$/, '')
+    .trim();
+  return { name, mobile };
+};
+
+/** Shared NA checkbox toggle rendered alongside a Field label */
+function NaCheckbox({
+  checked,
+  onToggle,
+  disabled,
+}: {
+  checked: boolean;
+  onToggle: (checked: boolean) => void;
+  disabled: boolean;
+}) {
+  return (
+    <label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal ml-2 shrink-0">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={e => onToggle(e.target.checked)}
+        disabled={disabled}
+        className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+      />
+      <span className="text-[10px] font-bold uppercase text-gray-500 tracking-wider">NA</span>
+    </label>
+  );
+}
+
+/** Shared dropdown with 'Custom' as the last option, revealing a fixed-size text input below */
+function DropdownWithCustomInput({
+  label,
+  fieldKey,
+  options,
+  fields,
+  handleChange,
+  isReadOnly,
+  customPlaceholder = 'Enter custom value...',
+}: {
+  label: React.ReactNode;
+  fieldKey: string;
+  options: string[];
+  fields: Record<string, any>;
+  handleChange: (key: string, value: any) => void;
+  isReadOnly: boolean;
+  customPlaceholder?: string;
+}) {
+  const dropdownKey = `${fieldKey}Dropdown`;
+  const customKey = `${fieldKey}Custom`;
+  const currentVal = fields[fieldKey] || '';
+  const dropdownVal = fields[dropdownKey] !== undefined
+    ? fields[dropdownKey]
+    : (!currentVal ? '' : options.includes(currentVal) ? currentVal : 'Custom');
+  const isCustom = dropdownVal === 'Custom';
+  const customInputVal = fields[customKey] !== undefined
+    ? fields[customKey]
+    : (options.includes(currentVal) ? '' : currentVal);
+
+  return (
+    <Field label={label}>
+      <div>
+        <select
+          className={selectCls}
+          value={dropdownVal}
+          onChange={e => {
+            const v = e.target.value;
+            handleChange(dropdownKey, v);
+            if (v === 'Custom') {
+              handleChange(fieldKey, fields[customKey] || '');
+            } else {
+              handleChange(customKey, '');
+              handleChange(fieldKey, v);
+            }
+          }}
+          disabled={isReadOnly}
+        >
+          <option value="">Select</option>
+          {options.map(opt => (
+            <option key={opt} value={opt}>{opt}</option>
+          ))}
+          <option value="Custom">Custom</option>
+        </select>
+        {isCustom && (
+          <input
+            type="text"
+            className={`${inputCls} mt-2`}
+            value={customInputVal || ''}
+            onChange={e => {
+              handleChange(customKey, e.target.value);
+              handleChange(fieldKey, e.target.value);
+            }}
+            disabled={isReadOnly}
+            placeholder={customPlaceholder}
+          />
+        )}
+      </div>
+    </Field>
+  );
+}
 
 export const SHRIRAM_FINANCE_CONFIG: BankConfig = {
   bankId: 'SHRIRAM FINANCE',
@@ -66,7 +206,7 @@ export default function ShriramFinance({
 
   const navSections: NavItem[] = [
     { id: 'sec-basic', title: 'Basic Details' },
-    { id: 'sec-surrounding', title: 'Surrounding & Locality' },
+    { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
     { id: 'sec-property', title: 'Property Details' },
     { id: 'sec-sanction', title: 'Sanction Plan & Approvals' },
     { id: 'sec-valuation', title: 'Valuation' },
@@ -85,16 +225,64 @@ export default function ShriramFinance({
     const d = { ...(rawInitialFields || {}), refNo: rawInitialFields?.refNo || projectCode || '' };
     const p = (prefill || {}) as any;
 
-    // Header & Meta Details
+    // Header & Meta Details (Section 2: VALUATION REPORT)
     if (!d.branchName) d.branchName = 'Bhubaneswar';
     if (!d.typeOfCase) d.typeOfCase = 'NPA';
+    if (d.typeOfCaseDropdown === undefined) {
+      if (TYPE_OF_CASE_OPTIONS.includes(d.typeOfCase)) {
+        d.typeOfCaseDropdown = d.typeOfCase;
+      } else {
+        d.typeOfCaseDropdown = 'Custom';
+        if (d.typeOfCaseCustom === undefined) d.typeOfCaseCustom = d.typeOfCase;
+      }
+    }
     if (!d.valuerName) d.valuerName = 'Er. Satyajit Mohanty';
-    if (!d.dateOfVisit) d.dateOfVisit = earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date());
-    if (!d.dateOfReport) d.dateOfReport = formatReportDate(new Date());
-    if (!d.contactPersonInspection) {
-      d.contactPersonInspection = p.contactName
-        ? `${p.contactName}${p.contactPhone ? `, Mob:- ${p.contactPhone}` : ''}`
-        : '';
+    if (d.valuerNameDropdown === undefined) {
+      if (VALUER_NAME_OPTIONS.includes(d.valuerName)) {
+        d.valuerNameDropdown = d.valuerName;
+      } else {
+        d.valuerNameDropdown = 'Custom';
+        if (d.valuerNameCustom === undefined) d.valuerNameCustom = d.valuerName;
+      }
+    }
+    d.dateOfVisit = d.dateOfVisit
+      ? formatReportDate(d.dateOfVisit, '')
+      : (earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date()));
+    d.dateOfReport = d.dateOfReport
+      ? formatReportDate(d.dateOfReport, formatReportDate(new Date()))
+      : formatReportDate(new Date());
+
+    if (d.shriramCaseRefNoNA === undefined) {
+      d.shriramCaseRefNoNA = String(d.shriramCaseRefNo || '').trim().toUpperCase() === 'NA';
+    }
+    if (d.shriramCaseRefNo === undefined) {
+      d.shriramCaseRefNo = d.shriramCaseRefNoNA ? 'NA' : '';
+    }
+
+    if (d.contactPersonInspectionNA === undefined) {
+      d.contactPersonInspectionNA = String(d.contactPersonInspection || '').trim().toUpperCase() === 'NA';
+    }
+    if (d.contactPersonInspectionNA) {
+      d.contactPersonName = 'NA';
+      d.contactPersonMobile = 'NA';
+      d.contactPersonInspection = 'NA';
+    } else {
+      if (d.contactPersonName === undefined && d.contactPersonMobile === undefined) {
+        if (d.contactPersonInspection) {
+          const parsed = parseContactPerson(d.contactPersonInspection);
+          d.contactPersonName = parsed.name;
+          d.contactPersonMobile = parsed.mobile;
+        } else {
+          d.contactPersonName = (p.contactName || '').trim();
+          d.contactPersonMobile = String(p.contactPhone || '').replace(/\D/g, '').slice(0, 10);
+        }
+      } else {
+        if (d.contactPersonName === undefined) d.contactPersonName = '';
+        if (d.contactPersonMobile === undefined) d.contactPersonMobile = '';
+      }
+      if (!d.contactPersonInspection) {
+        d.contactPersonInspection = formatContactPerson(d.contactPersonName, d.contactPersonMobile);
+      }
     }
 
     // 1. Basic Details
@@ -218,7 +406,7 @@ export default function ShriramFinance({
       d.remarks = '';
     }
 
-    if (!d.visitingEngineer) d.visitingEngineer = 'Er. Satyajit Mohanty';
+    if (!d.visitingEngineer) d.visitingEngineer = d.valuerName || 'Er. Satyajit Mohanty';
 
     // Coordinates
     if (!d.latitude) d.latitude = p.latitude || '';
@@ -239,6 +427,43 @@ export default function ShriramFinance({
   const handleChange = useCallback((key: string, value: any) => {
     setFields(prev => {
       const next = { ...prev, [key]: value };
+
+      if (key === 'valuerName' && !next.visitingEngineerEditOn) {
+        next.visitingEngineer = value;
+      }
+
+      if (key === 'shriramCaseRefNoNA') {
+        next.shriramCaseRefNo = value ? 'NA' : '';
+      }
+
+      if (key === 'contactPersonInspectionNA') {
+        if (value) {
+          next.contactPersonName = 'NA';
+          next.contactPersonMobile = 'NA';
+          next.contactPersonInspection = 'NA';
+          if (!next.propertyIdentifiedThroughEditOn) {
+            next.propertyIdentifiedThrough = 'NA';
+          }
+        } else {
+          next.contactPersonName = '';
+          next.contactPersonMobile = '';
+          next.contactPersonInspection = '';
+          if (!next.propertyIdentifiedThroughEditOn) {
+            next.propertyIdentifiedThrough = '';
+          }
+        }
+      }
+
+      if (key === 'contactPersonName' || key === 'contactPersonMobile') {
+        const combined = formatContactPerson(
+          key === 'contactPersonName' ? value : next.contactPersonName,
+          key === 'contactPersonMobile' ? value : next.contactPersonMobile
+        );
+        next.contactPersonInspection = combined;
+        if (!next.propertyIdentifiedThroughEditOn) {
+          next.propertyIdentifiedThrough = combined;
+        }
+      }
 
       // Auto-calculate valuation amounts
       if (key === 'area100' || key === 'rate100' || key === 'completionStagePercent') {
@@ -287,8 +512,16 @@ export default function ShriramFinance({
     }
   };
 
+  const visitDateISO = toISODate(fields.dateOfVisit);
+  const reportDateISO = toISODate(fields.dateOfReport);
+  const isVisitAfterReport = Boolean(visitDateISO && reportDateISO && visitDateISO > reportDateISO);
+
   // Submit action
   const handleSubmitReport = async () => {
+    if (isVisitAfterReport) {
+      alert(`Date of Visit (${fields.dateOfVisit}) must be on or before Date of Report (${fields.dateOfReport}). Please update it before submitting.`);
+      return;
+    }
     if (!confirm('Are you sure you want to finalize and submit this valuation report?')) return;
     setSubmitting(true);
     try {
@@ -637,114 +870,151 @@ export default function ShriramFinance({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 2: SURROUNDING & LOCALITY DETAILS
+            SECTION 2: VALUATION REPORT
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Surrounding & Locality Details" number={2} id="sec-surrounding">
-          <div className="grid md:grid-cols-3 gap-4">
-            <Field label="5. Location Type (Comm., Res, Ind, Mix)">
-              <select
-                className={selectCls}
-                value={fields.localityType || 'Residential'}
-                onChange={e => handleChange('localityType', e.target.value)}
-                disabled={isReadOnly}
+        <Section title="VALUATION REPORT" number={2} id="sec-valuation-report">
+          {/* Container 2.1: Case & Visit Metadata (Without visible heading in UI) */}
+          <div
+            className="rounded-xl border p-5 shadow-xs"
+            style={{ backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' }}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field label="Branch Name">
+                <input
+                  type="text"
+                  list="shriram-branch-list"
+                  className={inputCls}
+                  value={fields.branchName || ''}
+                  onChange={e => handleChange('branchName', toTitleCase(e.target.value))}
+                  onBlur={e => handleChange('branchName', toTitleCase(e.target.value).trim())}
+                  disabled={isReadOnly}
+                  placeholder="e.g. Bhubaneswar"
+                />
+                <datalist id="shriram-branch-list">
+                  {SHRIRAM_BRANCH_SUGGESTIONS.map(branch => (
+                    <option key={branch} value={branch} />
+                  ))}
+                </datalist>
+              </Field>
+
+              <DropdownWithCustomInput
+                label="Type of Case"
+                fieldKey="typeOfCase"
+                options={TYPE_OF_CASE_OPTIONS}
+                fields={fields}
+                handleChange={handleChange}
+                isReadOnly={isReadOnly}
+                customPlaceholder="Enter custom type of case..."
+              />
+
+              <DropdownWithCustomInput
+                label="Valuer Name"
+                fieldKey="valuerName"
+                options={VALUER_NAME_OPTIONS}
+                fields={fields}
+                handleChange={handleChange}
+                isReadOnly={isReadOnly}
+                customPlaceholder="Enter custom valuer name..."
+              />
+
+              <Field label="Date of Visit">
+                <div>
+                  <BaseDateInput
+                    value={fields.dateOfVisit || ''}
+                    onChange={val => handleChange('dateOfVisit', val)}
+                    max={fields.dateOfReport || undefined}
+                    disabled={isReadOnly}
+                    placeholder="DD/MM/YYYY"
+                    className={isVisitAfterReport ? '!border-red-500 !ring-red-500/30 !bg-red-50/40' : ''}
+                  />
+                  {isVisitAfterReport && (
+                    <p className="mt-1 text-xs font-medium text-red-600">
+                      Date of Visit must be less than or equal to Date of Report ({formatReportDate(fields.dateOfReport)}).
+                    </p>
+                  )}
+                </div>
+              </Field>
+
+              <Field
+                label={
+                  <>
+                    <span>Case Ref. No</span>
+                    <NaCheckbox
+                      checked={!!fields.shriramCaseRefNoNA}
+                      onToggle={checked => handleChange('shriramCaseRefNoNA', checked)}
+                      disabled={isReadOnly}
+                    />
+                  </>
+                }
               >
-                <option value="Residential">Residential</option>
-                <option value="Commercial">Commercial</option>
-                <option value="Industrial">Industrial</option>
-                <option value="Mixed">Mixed</option>
-              </select>
-            </Field>
+                <input
+                  type="text"
+                  className={inputCls}
+                  value={fields.shriramCaseRefNoNA ? 'NA' : (fields.shriramCaseRefNo || '')}
+                  onChange={e =>
+                    handleChange('shriramCaseRefNo', e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+                  }
+                  disabled={isReadOnly || !!fields.shriramCaseRefNoNA}
+                  placeholder="Alphanumeric Uppercase (e.g. SHFL2026001)"
+                />
+              </Field>
 
-            <Field label="Class of Locality">
-              <select
-                className={selectCls}
-                value={fields.localityClass || 'Middle Class'}
-                onChange={e => handleChange('localityClass', e.target.value)}
-                disabled={isReadOnly}
+              <Field label="Date of Report">
+                <BaseDateInput
+                  value={fields.dateOfReport || ''}
+                  onChange={val => handleChange('dateOfReport', val)}
+                  disabled={isReadOnly}
+                  placeholder="DD/MM/YYYY"
+                />
+              </Field>
+
+              <Field
+                span={2}
+                label={
+                  <>
+                    <span>Contacted Person for property inspection (Name/ Mobile)</span>
+                    <NaCheckbox
+                      checked={!!fields.contactPersonInspectionNA}
+                      onToggle={checked => handleChange('contactPersonInspectionNA', checked)}
+                      disabled={isReadOnly}
+                    />
+                  </>
+                }
               >
-                <option value="High Class">High Class</option>
-                <option value="Middle Class">Middle Class</option>
-                <option value="Lower Middle Class">Lower Middle Class</option>
-                <option value="Poor">Poor</option>
-              </select>
-            </Field>
-
-            <Field label="Site is (Dev, Under Dev)">
-              <select
-                className={selectCls}
-                value={fields.siteDevStatus || 'Developed'}
-                onChange={e => handleChange('siteDevStatus', e.target.value)}
-                disabled={isReadOnly}
-              >
-                <option value="Developed">Developed</option>
-                <option value="Under Developed">Under Developed</option>
-                <option value="Developing">Developing</option>
-              </select>
-            </Field>
-
-            <Field label="Proximity to civic amenities">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.proximityCivicAmenities || ''}
-                onChange={e => handleChange('proximityCivicAmenities', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="Within 1-2 Kms"
-              />
-            </Field>
-
-            <Field label="Railway Station">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.railwayStationDistance || ''}
-                onChange={e => handleChange('railwayStationDistance', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="1Km (Patia Railway station)"
-              />
-            </Field>
-
-            <Field label="Bus Stop">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.busStopDistance || ''}
-                onChange={e => handleChange('busStopDistance', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="2Kms (KIIT Square Bus Stop)"
-              />
-            </Field>
-
-            <Field label="6. Close Vicinity/Landmark">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.vicinityLandmark || ''}
-                onChange={e => handleChange('vicinityLandmark', e.target.value)}
-                disabled={isReadOnly}
-              />
-            </Field>
-
-            <Field label="7. Distance from City Center">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.distanceFromCityCenter || ''}
-                onChange={e => handleChange('distanceFromCityCenter', e.target.value)}
-                disabled={isReadOnly}
-              />
-            </Field>
-
-            <Field label="8. Condition & Width of approach road">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.approachRoad || ''}
-                onChange={e => handleChange('approachRoad', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="20-Feet wide Road"
-              />
-            </Field>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={fields.contactPersonInspectionNA ? 'NA' : (fields.contactPersonName || '')}
+                    onChange={e => handleChange('contactPersonName', e.target.value)}
+                    disabled={isReadOnly || !!fields.contactPersonInspectionNA}
+                    placeholder="Contact Person Name"
+                  />
+                  <div>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={10}
+                      className={inputCls}
+                      value={fields.contactPersonInspectionNA ? 'NA' : (fields.contactPersonMobile || '')}
+                      onChange={e =>
+                        handleChange('contactPersonMobile', e.target.value.replace(/\D/g, '').slice(0, 10))
+                      }
+                      disabled={isReadOnly || !!fields.contactPersonInspectionNA}
+                      placeholder="10-digit Mobile Number"
+                    />
+                    {!fields.contactPersonInspectionNA &&
+                      fields.contactPersonMobile &&
+                      fields.contactPersonMobile.length > 0 &&
+                      fields.contactPersonMobile.length < 10 && (
+                        <p className="mt-1 text-xs font-medium text-amber-700">
+                          Please enter a 10-digit mobile number ({fields.contactPersonMobile.length}/10).
+                        </p>
+                      )}
+                  </div>
+                </div>
+              </Field>
+            </div>
           </div>
         </Section>
 
