@@ -13,7 +13,6 @@ import {
   Field,
   inputCls,
   selectCls,
-  BaseMapsSection,
   BasePhotographsSection,
   ReportActionBar,
   FloatingNavigator,
@@ -481,6 +480,107 @@ const recalculateSection7Valuation = (target: Record<string, any>): Record<strin
   if (!target.distressValueEditOn) {
     const dPct = parsePositiveFloatOrNull(target.distressPercent);
     target.distressValue = mvDateNum !== null && dPct !== null ? roundCleanNumber(mvDateNum * (dPct / 100)) : '';
+  }
+
+  return target;
+};
+
+const BOUNDARY_DIRECTIONS = [
+  { dir: 'EAST', docKey: 'boundaryEastDoc', siteKey: 'boundaryEastSite', label: 'EAST' },
+  { dir: 'WEST', docKey: 'boundaryWestDoc', siteKey: 'boundaryWestSite', label: 'WEST' },
+  { dir: 'NORTH', docKey: 'boundaryNorthDoc', siteKey: 'boundaryNorthSite', label: 'NORTH' },
+  { dir: 'SOUTH', docKey: 'boundarySouthDoc', siteKey: 'boundarySouthSite', label: 'SOUTH' },
+] as const;
+
+const BOUNDARIES_MATCHING_OPTIONS = [
+  'Yes',
+  'No',
+  'Partially Matching',
+  'NA(Not mentioned in agreement for sale)',
+];
+
+const isNotMentionedStr = (val: any): boolean => {
+  const s = String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return s === 'not mentioned';
+};
+
+const normalizeBoundaryCompare = (val: any): string =>
+  String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+const computeBoundariesMatching = (f: Record<string, any>): string => {
+  const docVals = BOUNDARY_DIRECTIONS.map(d => {
+    if (f.boundariesDocAllNotMentioned) return 'Not Mentioned';
+    if (f[`${d.docKey}NA`]) return 'NA';
+    return String(f[d.docKey] || '').trim();
+  });
+
+  const siteVals = BOUNDARY_DIRECTIONS.map(d => {
+    if (f[`${d.siteKey}NA`]) return 'NA';
+    if (f.boundariesSiteSameAsAgreement && !f[`${d.siteKey}EditOn`]) {
+      return f.boundariesDocAllNotMentioned
+        ? 'Not Mentioned'
+        : f[`${d.docKey}NA`]
+          ? 'NA'
+          : String(f[d.docKey] || '').trim();
+    }
+    return String(f[d.siteKey] || '').trim();
+  });
+
+  if (
+    f.boundariesDocAllNotMentioned ||
+    docVals.every(v => isNotMentionedStr(v))
+  ) {
+    return 'NA(Not mentioned in agreement for sale)';
+  }
+
+  const hasAnyDoc = docVals.some(Boolean);
+  const hasAnySite = siteVals.some(Boolean);
+  if (!hasAnyDoc && !hasAnySite) return '';
+
+  let exactMatches = 0;
+  let comparablePairs = 0;
+  for (let i = 0; i < BOUNDARY_DIRECTIONS.length; i++) {
+    const dv = normalizeBoundaryCompare(docVals[i]);
+    const sv = normalizeBoundaryCompare(siteVals[i]);
+    if (dv || sv) {
+      comparablePairs++;
+      if (dv === sv) exactMatches++;
+    }
+  }
+
+  if (comparablePairs === 0) return '';
+  if (exactMatches === comparablePairs && BOUNDARY_DIRECTIONS.every((_, i) => normalizeBoundaryCompare(docVals[i]) === normalizeBoundaryCompare(siteVals[i]))) {
+    return 'Yes';
+  }
+  if (exactMatches > 0) return 'Partially Matching';
+  return 'No';
+};
+
+const syncSection8Boundaries = (target: Record<string, any>): Record<string, any> => {
+  for (const d of BOUNDARY_DIRECTIONS) {
+    if (target.boundariesDocAllNotMentioned) {
+      target[`${d.docKey}NA`] = false;
+      target[d.docKey] = 'Not Mentioned';
+    } else if (target[`${d.docKey}NA`]) {
+      target[d.docKey] = 'NA';
+    }
+
+    if (target.boundariesSiteSameAsAgreement) {
+      if (target[`${d.siteKey}NA`]) {
+        target[d.siteKey] = 'NA';
+      } else if (!target[`${d.siteKey}EditOn`]) {
+        target[d.siteKey] = target[d.docKey] || '';
+      }
+    } else if (target[`${d.siteKey}NA`]) {
+      target[d.siteKey] = 'NA';
+    }
+  }
+
+  if (!target.boundariesMatchingEditOn) {
+    const computed = computeBoundariesMatching(target);
+    target.boundariesMatching = computed;
+    target.boundariesMatchingDropdown = computed;
+    target.boundariesMatchingCustom = '';
   }
 
   return target;
@@ -1240,7 +1340,7 @@ export default function ShriramFinance({
     { id: 'sec-property-details', title: 'PROPERTY DETAILS' },
     { id: 'sec-sanction-approval', title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS' },
     { id: 'sec-valuation', title: 'VALUATION' },
-    { id: 'sec-maps', title: 'Maps' },
+    { id: 'sec-boundaries', title: 'BOUNDARIES' },
     { id: 'sec-photographs', title: 'Photographs' },
   ];
 
@@ -1826,18 +1926,40 @@ export default function ShriramFinance({
 
     recalculateSection7Valuation(d);
 
-    // 6. Boundaries & Declaration
-    if (!d.boundaryEastDoc) d.boundaryEastDoc = '';
-    if (!d.boundaryWestDoc) d.boundaryWestDoc = '';
-    if (!d.boundaryNorthDoc) d.boundaryNorthDoc = '';
-    if (!d.boundarySouthDoc) d.boundarySouthDoc = '';
+    // Section 8: BOUNDARIES
+    for (const dir of BOUNDARY_DIRECTIONS) {
+      if (d[dir.docKey] === undefined) d[dir.docKey] = '';
+      if (d[`${dir.docKey}NA`] === undefined) d[`${dir.docKey}NA`] = isNaLike(d[dir.docKey]);
+      if (d[dir.siteKey] === undefined) {
+        d[dir.siteKey] = (p as Record<string, any>)[dir.dir === 'EAST' ? 'boundaryEast' : dir.dir === 'WEST' ? 'boundaryWest' : dir.dir === 'NORTH' ? 'boundaryNorth' : 'boundarySouth'] || '';
+      }
+      if (d[`${dir.siteKey}NA`] === undefined) d[`${dir.siteKey}NA`] = isNaLike(d[dir.siteKey]);
+      if (d[`${dir.siteKey}EditOn`] === undefined) d[`${dir.siteKey}EditOn`] = false;
+    }
 
-    if (!d.boundaryEastSite) d.boundaryEastSite = p.boundaryEast || '';
-    if (!d.boundaryWestSite) d.boundaryWestSite = p.boundaryWest || '';
-    if (!d.boundaryNorthSite) d.boundaryNorthSite = p.boundaryNorth || '';
-    if (!d.boundarySouthSite) d.boundarySouthSite = p.boundarySouth || '';
+    if (d.boundariesDocAllNotMentioned === undefined) {
+      d.boundariesDocAllNotMentioned = BOUNDARY_DIRECTIONS.every(dir => isNotMentionedStr(d[dir.docKey]));
+    }
+    if (d.boundariesSiteSameAsAgreement === undefined) {
+      d.boundariesSiteSameAsAgreement = false;
+    }
+    if (d.boundariesMatchingEditOn === undefined) {
+      d.boundariesMatchingEditOn = false;
+    }
 
-    if (!d.boundariesMatching) d.boundariesMatching = 'Yes';
+    syncSection8Boundaries(d);
+
+    if (!d.boundariesMatching) d.boundariesMatching = '';
+    if (d.boundariesMatchingDropdown === undefined && d.boundariesMatching) {
+      if (BOUNDARIES_MATCHING_OPTIONS.includes(d.boundariesMatching)) {
+        d.boundariesMatchingDropdown = d.boundariesMatching;
+      } else {
+        d.boundariesMatchingDropdown = 'Custom';
+        if (d.boundariesMatchingCustom === undefined) {
+          d.boundariesMatchingCustom = d.boundariesMatching;
+        }
+      }
+    }
 
     if (!d.remarks) {
       d.remarks = '';
@@ -2366,6 +2488,47 @@ export default function ShriramFinance({
 
       if (key === 'rentalValueAmount' && !next.rentalValueNA) {
         next.rentalValue = value ? `${value} Per month` : '';
+      }
+
+      // Section 8: Boundaries sync & matching comparison
+      if (key === 'boundariesDocAllNotMentioned') {
+        if (!value) {
+          for (const dir of BOUNDARY_DIRECTIONS) {
+            if (isNotMentionedStr(next[dir.docKey])) {
+              next[dir.docKey] = '';
+            }
+          }
+        }
+        syncSection8Boundaries(next);
+      }
+
+      if (key === 'boundariesSiteSameAsAgreement') {
+        for (const dir of BOUNDARY_DIRECTIONS) {
+          next[`${dir.siteKey}EditOn`] = false;
+          if (value) {
+            next[`${dir.siteKey}NA`] = !!next[`${dir.docKey}NA`];
+          }
+        }
+        syncSection8Boundaries(next);
+      }
+
+      if (key === 'boundariesMatchingEditOn') {
+        if (!value) {
+          syncSection8Boundaries(next);
+        }
+      }
+
+      if (
+        BOUNDARY_DIRECTIONS.some(
+          d =>
+            key === d.docKey ||
+            key === `${d.docKey}NA` ||
+            key === d.siteKey ||
+            key === `${d.siteKey}NA` ||
+            key === `${d.siteKey}EditOn`
+        )
+      ) {
+        syncSection8Boundaries(next);
       }
 
       if (
@@ -5017,48 +5180,252 @@ export default function ShriramFinance({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 8: MAPS
+            SECTION 8: BOUNDARIES
         ═══════════════════════════════════════════════════════════════ */}
-        <BaseMapsSection
-          title="Maps"
-          sectionNumber={8}
-          sectionId="sec-maps"
-          latitude={fields.latitude || '20.353400'}
-          longitude={fields.longitude || '85.841866'}
-          technicalAddress={fields.addressAtSite || ''}
-          propertyAddress={fields.addressAsPerDocument || fields.addressAtSite || ''}
-          hasExternalCoordinatesField={true}
-          coordinatesSectionName="Location Coordinates"
-          locationMapImages={fields.locationMapImages || []}
-          mouzaMapImages={fields.mouzaMapImages || []}
-          sketchMapImages={fields.sketchMapImages || []}
-          isReadOnly={isReadOnly}
-          uploading={typeof uploading === 'string' && uploading.includes('Map')}
-          onLocationMapUpload={e => handleMapUpload('locationMapImages', e)}
-          onLocationMapRemove={idx => {
-            setFields(prev => ({
-              ...prev,
-              locationMapImages: (prev.locationMapImages || []).filter((_: any, i: number) => i !== idx),
-            }));
-          }}
-          onMouzaMapUpload={e => handleMapUpload('mouzaMapImages', e)}
-          onMouzaMapRemove={idx => {
-            setFields(prev => ({
-              ...prev,
-              mouzaMapImages: (prev.mouzaMapImages || []).filter((_: any, i: number) => i !== idx),
-            }));
-          }}
-          onSketchMapUpload={e => handleMapUpload('sketchMapImages', e)}
-          onSketchMapRemove={idx => {
-            setFields(prev => ({
-              ...prev,
-              sketchMapImages: (prev.sketchMapImages || []).filter((_: any, i: number) => i !== idx),
-            }));
-          }}
-          onReorderLocationMap={newImgs => handleChange('locationMapImages', newImgs)}
-          onReorderMouzaMap={newImgs => handleChange('mouzaMapImages', newImgs)}
-          onReorderSketchMap={newImgs => handleChange('sketchMapImages', newImgs)}
-        />
+        <Section title="BOUNDARIES" number={8} id="sec-boundaries">
+          <div
+            className="rounded-xl border p-5 shadow-xs space-y-4"
+            style={{ backgroundColor: '#FEF6E4', borderColor: '#FCD9A4' }}
+          >
+            <h3 className="text-xs font-bold text-amber-950 uppercase tracking-wider border-b border-amber-300/70 pb-2">
+              22. Boundaries
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-slate-800 border-collapse">
+                <thead>
+                  <tr className="bg-amber-100/80 text-amber-950 font-bold border-b border-amber-300/70">
+                    <th className="p-2.5 text-left min-w-56">Boundaries</th>
+                    {BOUNDARY_DIRECTIONS.map(d => (
+                      <th key={d.dir} className="p-2.5 text-left min-w-44">{d.label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-amber-300/60">
+                  {/* Row 1: As per agreement to sale */}
+                  <tr className="align-top">
+                    <td className="p-2.5 pt-4 font-bold text-slate-800">
+                      <div className="space-y-2">
+                        <div>As per agreement to sale</div>
+                        <label className="flex items-center gap-2 cursor-pointer select-none font-semibold text-[11px] text-amber-950">
+                          <input
+                            type="checkbox"
+                            checked={!!fields.boundariesDocAllNotMentioned}
+                            onChange={e => handleChange('boundariesDocAllNotMentioned', e.target.checked)}
+                            disabled={isReadOnly}
+                            className="w-3.5 h-3.5 rounded border-amber-400 text-emerald-600 focus:ring-emerald-500"
+                          />
+                          <span>All Not Mentioned</span>
+                        </label>
+                      </div>
+                    </td>
+                    {BOUNDARY_DIRECTIONS.map(d => {
+                      const isRowLocked = !!fields.boundariesDocAllNotMentioned;
+                      const isNA = !isRowLocked && !!fields[`${d.docKey}NA`];
+                      return (
+                        <td key={d.docKey} className="p-2.5 align-top">
+                          <div className="space-y-1.5">
+                            <div className="flex justify-end">
+                              <NaCheckbox
+                                checked={isNA}
+                                onToggle={checked => handleChange(`${d.docKey}NA`, checked)}
+                                disabled={isReadOnly || isRowLocked}
+                              />
+                            </div>
+                            <input
+                              type="text"
+                              className={`${inputCls} text-xs`}
+                              value={isRowLocked ? 'Not Mentioned' : isNA ? 'NA' : (fields[d.docKey] || '')}
+                              onChange={e => handleChange(d.docKey, e.target.value)}
+                              disabled={isReadOnly || isRowLocked || isNA}
+                              placeholder={`Enter ${d.label} boundary...`}
+                            />
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+
+                  {/* Row 2: At site (As Per Project Boundaries) */}
+                  <tr className="align-top">
+                    <td className="p-2.5 pt-4 font-bold text-slate-800">
+                      <div className="space-y-2">
+                        <div>At site (As Per Project Boundaries)</div>
+                        <label className="flex items-center gap-2 cursor-pointer select-none font-semibold text-[11px] text-amber-950">
+                          <input
+                            type="checkbox"
+                            checked={!!fields.boundariesSiteSameAsAgreement}
+                            onChange={e => handleChange('boundariesSiteSameAsAgreement', e.target.checked)}
+                            disabled={isReadOnly}
+                            className="w-3.5 h-3.5 rounded border-amber-400 text-emerald-600 focus:ring-emerald-500"
+                          />
+                          <span>Same as Agreement</span>
+                        </label>
+                      </div>
+                    </td>
+                    {BOUNDARY_DIRECTIONS.map(d => {
+                      const isSameAsAgreement = !!fields.boundariesSiteSameAsAgreement;
+                      const isNA = !!fields[`${d.siteKey}NA`];
+                      const editOn = !!fields[`${d.siteKey}EditOn`];
+                      const isAutoPrefilled = isSameAsAgreement && !isNA && !editOn;
+                      const isGreenEditable = isSameAsAgreement && !isNA && editOn;
+                      const hoverTooltip = `>>Prefill from section 8, "As per agreement to sale (${d.label})"<<`;
+                      const mirroredDocVal = fields.boundariesDocAllNotMentioned
+                        ? 'Not Mentioned'
+                        : fields[`${d.docKey}NA`]
+                          ? 'NA'
+                          : (fields[d.docKey] || '');
+                      const displayVal = isNA
+                        ? 'NA'
+                        : isAutoPrefilled
+                          ? mirroredDocVal
+                          : (fields[d.siteKey] || '');
+
+                      return (
+                        <td key={d.siteKey} className="p-2.5 align-top">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <NaCheckbox
+                                checked={isNA}
+                                onToggle={checked => handleChange(`${d.siteKey}NA`, checked)}
+                                disabled={isReadOnly}
+                              />
+                              {isSameAsAgreement && (
+                                <EditToggleSwitch
+                                  checked={editOn}
+                                  onToggle={nextEdit => handleChange(`${d.siteKey}EditOn`, nextEdit)}
+                                  disabled={isReadOnly || isNA}
+                                />
+                              )}
+                            </div>
+                            <div className="relative" title={isAutoPrefilled ? hoverTooltip : undefined}>
+                              <input
+                                type="text"
+                                className={`${inputCls} text-xs ${isAutoPrefilled ? 'pr-9 !bg-white text-gray-700 cursor-not-allowed' : isGreenEditable ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-semibold' : ''}`}
+                                value={displayVal}
+                                onChange={e => handleChange(d.siteKey, e.target.value)}
+                                disabled={isReadOnly || isNA}
+                                readOnly={isAutoPrefilled}
+                                placeholder={`Enter ${d.label} boundary...`}
+                                title={isAutoPrefilled ? hoverTooltip : undefined}
+                              />
+                              {isAutoPrefilled && (
+                                <div
+                                  className="absolute inset-y-0 right-0 flex items-center pr-2.5 cursor-help"
+                                  title={hoverTooltip}
+                                >
+                                  <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+
+                  {/* Bottom Row: Boundaries Matching (spanning all 4 direction columns) */}
+                  <tr className="align-top">
+                    <td className="p-2.5 pt-4 font-bold text-slate-800">
+                      <div className="flex items-center justify-between gap-2">
+                        <span>Boundaries Matching</span>
+                        <EditToggleSwitch
+                          checked={!!fields.boundariesMatchingEditOn}
+                          onToggle={nextEdit => handleChange('boundariesMatchingEditOn', nextEdit)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    </td>
+                    <td colSpan={4} className="p-2.5 align-top">
+                      {(() => {
+                        const editOn = !!fields.boundariesMatchingEditOn;
+                        const matchingTooltip =
+                          '>>Auto calculating from [Exact Match Comparison(As per agreement to sale [EAST, WEST, NORTH, SOUTH] == At site [EAST, WEST, NORTH, SOUTH])]<<';
+                        const currentVal = String(fields.boundariesMatching || '');
+                        const dropdownVal = !editOn
+                          ? (!currentVal ? '' : BOUNDARIES_MATCHING_OPTIONS.includes(currentVal) ? currentVal : 'Custom')
+                          : fields.boundariesMatchingDropdown !== undefined
+                            ? fields.boundariesMatchingDropdown
+                            : (!currentVal ? '' : BOUNDARIES_MATCHING_OPTIONS.includes(currentVal) ? currentVal : 'Custom');
+                        const isCustom = dropdownVal === 'Custom';
+                        const customVal = fields.boundariesMatchingCustom !== undefined
+                          ? fields.boundariesMatchingCustom
+                          : (BOUNDARIES_MATCHING_OPTIONS.includes(currentVal) ? '' : currentVal);
+
+                        return (
+                          <div className="space-y-2 max-w-md">
+                            <div
+                              className="relative"
+                              title={!editOn ? matchingTooltip : undefined}
+                            >
+                              <select
+                                className={`${selectCls} text-xs pr-9 ${
+                                  editOn
+                                    ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-semibold'
+                                    : '!bg-white text-gray-700 cursor-not-allowed'
+                                }`}
+                                value={dropdownVal}
+                                tabIndex={editOn ? 0 : -1}
+                                aria-disabled={isReadOnly || !editOn}
+                                title={!editOn ? matchingTooltip : undefined}
+                                onMouseDown={e => {
+                                  if (!editOn) e.preventDefault();
+                                }}
+                                onKeyDown={e => {
+                                  if (!editOn && e.key !== 'Tab') e.preventDefault();
+                                }}
+                                onChange={e => {
+                                  if (!editOn) return;
+                                  const v = e.target.value;
+                                  handleChange('boundariesMatchingDropdown', v);
+                                  if (v === 'Custom') {
+                                    handleChange('boundariesMatching', fields.boundariesMatchingCustom || '');
+                                  } else {
+                                    handleChange('boundariesMatchingCustom', '');
+                                    handleChange('boundariesMatching', v);
+                                  }
+                                }}
+                                disabled={isReadOnly}
+                              >
+                                <option value="">Select</option>
+                                {BOUNDARIES_MATCHING_OPTIONS.map(opt => (
+                                  <option key={opt} value={opt}>{opt}</option>
+                                ))}
+                                <option value="Custom">Custom</option>
+                              </select>
+                              {!editOn && (
+                                <div
+                                  className="absolute inset-y-0 right-7 flex items-center cursor-help"
+                                  title={matchingTooltip}
+                                >
+                                  <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                                </div>
+                              )}
+                            </div>
+
+                            {isCustom && (
+                              <input
+                                type="text"
+                                className={`${inputCls} text-xs ${editOn ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-semibold' : ''}`}
+                                value={customVal}
+                                onChange={e => {
+                                  handleChange('boundariesMatchingCustom', e.target.value);
+                                  handleChange('boundariesMatching', e.target.value);
+                                }}
+                                disabled={isReadOnly || !editOn}
+                                readOnly={!editOn}
+                                placeholder="Enter custom boundaries matching note..."
+                              />
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
             SECTION 9: PHOTOGRAPHS
