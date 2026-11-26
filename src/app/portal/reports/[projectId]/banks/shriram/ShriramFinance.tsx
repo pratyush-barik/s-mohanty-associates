@@ -13,7 +13,6 @@ import {
   Field,
   inputCls,
   selectCls,
-  BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
   ReportActionBar,
@@ -25,7 +24,6 @@ import {
   getEarliestFieldVisit,
   BasePhotoBucketModal,
 } from '../BaseBankReportComponents';
-import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { Lock } from 'lucide-react';
 import { sanitizePositiveFloat, sanitizePositiveInt } from '@/lib/bank-input-constraints';
@@ -334,6 +332,158 @@ const syncLegacyFloorKeys = (
       target[col.constKey] = !constVal ? '' : constVal.toUpperCase() === 'NA' ? 'NA' : `${constVal}sqft`;
     }
   }
+};
+
+const AMENITY_ITEMS = [
+  { key: 'amenityCarParking', label: 'Car Parking', defaultVal: 'Including' },
+  { key: 'amenityPLC', label: 'PLC', defaultVal: 'NA' },
+  { key: 'amenityIDC', label: 'IDC', defaultVal: 'NA' },
+  { key: 'amenityEDC', label: 'EDC', defaultVal: 'NA' },
+  { key: 'amenityPowerBackup', label: 'Power Backup', defaultVal: 'NA' },
+  { key: 'amenityMisc', label: 'Misc.', defaultVal: 'NA' },
+] as const;
+
+const parsePositiveFloatOrNull = (val: any): number | null => {
+  if (val === null || val === undefined) return null;
+  const s = String(val).replace(/,/g, '').replace(/Rs.?|₹/gi, '').trim();
+  if (!s || isNaLike(s) || /^including$/i.test(s)) return null;
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? n : null;
+};
+
+const roundCleanNumber = (n: number): string => {
+  const rounded = Math.round(n * 100) / 100;
+  return Number.isFinite(rounded) ? String(rounded) : '';
+};
+
+const formatIndianNumberStr = (val: any): string => {
+  if (val === null || val === undefined) return '';
+  const s = String(val).trim();
+  if (!s) return '';
+  const num = parsePositiveFloatOrNull(s);
+  if (num === null) return s;
+  return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+};
+
+const computeTotalAmenitiesCharges = (f: Record<string, any>): string => {
+  let sum = 0;
+  let hasNumeric = false;
+  let hasIncluding = false;
+
+  for (const item of AMENITY_ITEMS) {
+    if (f[`${item.key}NA`]) continue;
+    const mode = f[`${item.key}Mode`] || '';
+    if (mode === 'Including' || /^including$/i.test(String(f[item.key] || '').trim())) {
+      hasIncluding = true;
+    } else if (mode === 'Amount (Rs.)') {
+      const amt = parsePositiveFloatOrNull(f[`${item.key}Amount`] ?? f[item.key]);
+      if (amt !== null) {
+        sum += amt;
+        hasNumeric = true;
+      }
+    }
+  }
+
+  if (hasNumeric) return roundCleanNumber(sum);
+  if (hasIncluding) return 'Including';
+  return 'NA';
+};
+
+const isAmenityUnfilled = (f: Record<string, any>, key: string): boolean => {
+  if (f[`${key}NA`]) return false;
+  const mode = String(f[`${key}Mode`] || '');
+  if (!mode) return true;
+  if (mode === 'Amount (Rs.)' && !String(f[`${key}Amount`] || '').trim()) return true;
+  return false;
+};
+
+const recalculateSection7Valuation = (target: Record<string, any>): Record<string, any> => {
+  const sbuaSqft = getSbuaInSqftString(target);
+
+  // 1. Land row
+  if (target.landRowNA) {
+    target.landArea = 'NA';
+    target.landRate = 'NA';
+    target.landAmount = 'NA';
+  } else if (!target.landAmountEditOn) {
+    const la = parsePositiveFloatOrNull(target.landArea);
+    const lr = parsePositiveFloatOrNull(target.landRate);
+    target.landAmount = la !== null && lr !== null ? roundCleanNumber(la * lr) : '';
+  }
+
+  // 2. Construction (SBUA) on 100% completion
+  if (!target.area100EditOn) {
+    target.area100 = sbuaSqft;
+  }
+  if (!target.amount100EditOn) {
+    const a100 = parsePositiveFloatOrNull(target.area100);
+    const r100 = parsePositiveFloatOrNull(target.rate100);
+    target.amount100 = a100 !== null && r100 !== null ? roundCleanNumber(a100 * r100) : '';
+  }
+
+  // 3. Construction (SBUA) on As on date
+  if (target.constructionAsOnDateNA) {
+    target.areaAsOnDate = 'NA';
+    target.rateAsOnDate = 'NA';
+    target.amountAsOnDate = 'NA';
+  } else {
+    if (!target.areaAsOnDateEditOn) {
+      target.areaAsOnDate = sbuaSqft;
+    }
+    const r100 = parsePositiveFloatOrNull(target.rate100);
+    const compPct = parsePositiveFloatOrNull(target.completionStagePercent);
+    if (!target.rateAsOnDateEditOn) {
+      target.rateAsOnDate = r100 !== null && compPct !== null ? roundCleanNumber(r100 * (compPct / 100)) : '';
+    }
+    if (!target.amountAsOnDateEditOn) {
+      const aDate = parsePositiveFloatOrNull(target.areaAsOnDate);
+      const rDate = parsePositiveFloatOrNull(target.rateAsOnDate);
+      target.amountAsOnDate = aDate !== null && rDate !== null ? roundCleanNumber(aDate * rDate) : '';
+    }
+  }
+
+  // 4. Total Amenities charges
+  if (!target.totalAmenitiesChargesEditOn) {
+    target.totalAmenitiesCharges = computeTotalAmenitiesCharges(target);
+  }
+
+  // 5. Market Values, Realizable Value, Distress Value
+  const landNum = parsePositiveFloatOrNull(target.landAmount);
+  const amt100Num = parsePositiveFloatOrNull(target.amount100);
+  const amtDateNum = parsePositiveFloatOrNull(target.amountAsOnDate);
+  const amenNum = parsePositiveFloatOrNull(target.totalAmenitiesCharges);
+
+  if (!target.marketValue100EditOn) {
+    if (landNum !== null || amt100Num !== null || amenNum !== null) {
+      target.marketValue100 = roundCleanNumber((landNum || 0) + (amt100Num || 0) + (amenNum || 0));
+    } else if (target.landRowNA && isNaLike(target.amount100)) {
+      target.marketValue100 = 'NA';
+    } else {
+      target.marketValue100 = '';
+    }
+  }
+
+  if (!target.marketValueAsOnDateEditOn) {
+    if (landNum !== null || amtDateNum !== null || amenNum !== null) {
+      target.marketValueAsOnDate = roundCleanNumber((landNum || 0) + (amtDateNum || 0) + (amenNum || 0));
+    } else if (target.constructionAsOnDateNA && (target.landRowNA || landNum === null) && amenNum === null) {
+      target.marketValueAsOnDate = 'NA';
+    } else {
+      target.marketValueAsOnDate = '';
+    }
+  }
+
+  const mvDateNum = parsePositiveFloatOrNull(target.marketValueAsOnDate);
+  if (!target.realizableValueEditOn) {
+    const rPct = parsePositiveFloatOrNull(target.realizablePercent);
+    target.realizableValue = mvDateNum !== null && rPct !== null ? roundCleanNumber(mvDateNum * (rPct / 100)) : '';
+  }
+  if (!target.distressValueEditOn) {
+    const dPct = parsePositiveFloatOrNull(target.distressPercent);
+    target.distressValue = mvDateNum !== null && dPct !== null ? roundCleanNumber(mvDateNum * (dPct / 100)) : '';
+  }
+
+  return target;
 };
 
 const STRUCTURED_ADDRESS_FIELDS: Array<{
@@ -958,6 +1108,93 @@ function FloorWiseCellControl({
   );
 }
 
+/** Shared input with Edit Toggle (Default Off/White/Lock -> On/Green), exact tooltip, optional prefix/suffix */
+function LockedToggleInput({
+  value,
+  editOn,
+  onToggleEdit,
+  onChangeValue,
+  hoverTooltip,
+  rowDisabled = false,
+  isReadOnly,
+  isCurrency = false,
+  formatLockedAsIndian = false,
+  placeholder = '',
+  sanitize = (v: string) => v,
+  inputMode = 'decimal',
+  minWidthClass = 'min-w-40',
+}: {
+  value: string;
+  editOn: boolean;
+  onToggleEdit: (next: boolean) => void;
+  onChangeValue: (val: string) => void;
+  hoverTooltip: string;
+  rowDisabled?: boolean;
+  isReadOnly: boolean;
+  isCurrency?: boolean;
+  formatLockedAsIndian?: boolean;
+  placeholder?: string;
+  sanitize?: (v: string) => string;
+  inputMode?: 'text' | 'decimal' | 'numeric';
+  minWidthClass?: string;
+}) {
+  const isLocked = !rowDisabled && !editOn;
+  const isGreen = !rowDisabled && editOn;
+  const isNumericVal = parsePositiveFloatOrNull(value) !== null;
+  const showCurrencySymbol = isCurrency && !rowDisabled && isNumericVal;
+  const displayValue = rowDisabled
+    ? (value || 'NA')
+    : isLocked && formatLockedAsIndian && isNumericVal
+      ? formatIndianNumberStr(value)
+      : value;
+
+  return (
+    <div className={`space-y-1.5 ${minWidthClass}`}>
+      <div className="flex justify-end">
+        <EditToggleSwitch
+          checked={editOn}
+          onToggle={onToggleEdit}
+          disabled={isReadOnly || rowDisabled}
+        />
+      </div>
+      <div className="relative flex items-center" title={isLocked ? hoverTooltip : undefined}>
+        {showCurrencySymbol && (
+          <span className="absolute left-3 text-xs font-semibold text-slate-500 pointer-events-none">
+            ₹
+          </span>
+        )}
+        <input
+          type="text"
+          inputMode={inputMode}
+          className={`${inputCls} text-xs ${showCurrencySymbol ? 'pl-7' : ''} ${isLocked ? 'pr-9' : ''} ${
+            rowDisabled
+              ? 'bg-[#f1f3f5] text-[#6c757d] cursor-not-allowed'
+              : isLocked
+                ? '!bg-white text-gray-700 cursor-not-allowed font-medium'
+                : isGreen
+                  ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-semibold'
+                  : ''
+          }`}
+          value={displayValue}
+          onChange={e => onChangeValue(sanitize(e.target.value))}
+          disabled={isReadOnly || rowDisabled}
+          readOnly={isLocked}
+          placeholder={placeholder}
+          title={isLocked ? hoverTooltip : undefined}
+        />
+        {isLocked && (
+          <div
+            className="absolute inset-y-0 right-0 flex items-center pr-2.5 cursor-help"
+            title={hoverTooltip}
+          >
+            <Lock className="w-3.5 h-3.5 text-emerald-700" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export const SHRIRAM_FINANCE_CONFIG: BankConfig = {
   bankId: 'SHRIRAM FINANCE',
   subTemplateId: '',
@@ -1002,7 +1239,7 @@ export default function ShriramFinance({
     { id: 'sec-sanction', title: 'Sanction Plan & Approvals' },
     { id: 'sec-property-details', title: 'PROPERTY DETAILS' },
     { id: 'sec-sanction-approval', title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS' },
-    { id: 'sec-documents', title: 'Documents' },
+    { id: 'sec-valuation', title: 'VALUATION' },
     { id: 'sec-maps', title: 'Maps' },
     { id: 'sec-photographs', title: 'Photographs' },
   ];
@@ -1510,33 +1747,84 @@ export default function ShriramFinance({
     d.floorWiseValues = initFloorVals;
     syncLegacyFloorKeys(d, d.floorWiseColumns, d.floorWiseValues);
 
-    // 5. Valuation
-    if (!d.landArea) d.landArea = 'NA';
-    if (!d.landRate) d.landRate = 'NA';
-    if (!d.landAmount) d.landAmount = 'NA';
+    // Section 7: VALUATION
+    if (d.landArea === undefined) d.landArea = 'NA';
+    if (d.landRate === undefined) d.landRate = 'NA';
+    if (d.landAmount === undefined) d.landAmount = 'NA';
+    if (d.landRowNA === undefined) {
+      d.landRowNA = isNaLike(d.landArea) && isNaLike(d.landRate) && isNaLike(d.landAmount);
+    }
+    if (d.landAmountEditOn === undefined) d.landAmountEditOn = false;
 
-    if (!d.area100) d.area100 = '';
-    if (!d.rate100) d.rate100 = '';
-    if (!d.amount100) d.amount100 = '';
+    if (d.area100 === undefined) d.area100 = '';
+    if (d.area100EditOn === undefined) d.area100EditOn = false;
+    if (d.rate100 === undefined) d.rate100 = '';
+    if (d.amount100 === undefined) d.amount100 = '';
+    if (d.amount100EditOn === undefined) d.amount100EditOn = false;
 
-    if (!d.completionStagePercent) d.completionStagePercent = '';
-    if (!d.areaAsOnDate) d.areaAsOnDate = '';
-    if (!d.rateAsOnDate) d.rateAsOnDate = '';
-    if (!d.amountAsOnDate) d.amountAsOnDate = '';
+    if (d.constructionAsOnDateNA === undefined) {
+      d.constructionAsOnDateNA =
+        isNaLike(d.areaAsOnDate) && isNaLike(d.rateAsOnDate) && isNaLike(d.amountAsOnDate);
+    }
+    if (d.completionStagePercent === undefined || (!d.completionStagePercent && !d.constructionAsOnDateNA)) {
+      d.completionStagePercent = '70';
+    }
+    if (d.areaAsOnDate === undefined) d.areaAsOnDate = '';
+    if (d.areaAsOnDateEditOn === undefined) d.areaAsOnDateEditOn = false;
+    if (d.rateAsOnDate === undefined) d.rateAsOnDate = '';
+    if (d.rateAsOnDateEditOn === undefined) d.rateAsOnDateEditOn = false;
+    if (d.amountAsOnDate === undefined) d.amountAsOnDate = '';
+    if (d.amountAsOnDateEditOn === undefined) d.amountAsOnDateEditOn = false;
 
-    if (!d.amenityCarParking) d.amenityCarParking = 'Including';
-    if (!d.amenityPLC) d.amenityPLC = 'NA';
-    if (!d.amenityIDC) d.amenityIDC = 'NA';
-    if (!d.amenityEDC) d.amenityEDC = 'NA';
-    if (!d.amenityPowerBackup) d.amenityPowerBackup = 'NA';
-    if (!d.amenityMisc) d.amenityMisc = 'NA';
-    if (!d.totalAmenitiesCharges) d.totalAmenitiesCharges = 'Including';
+    // Table 7.2: Extra Amenities
+    for (const item of AMENITY_ITEMS) {
+      if (d[item.key] === undefined || d[item.key] === '') {
+        d[item.key] = item.defaultVal;
+      }
+      const rawAmenity = String(d[item.key] || '').trim();
+      if (d[`${item.key}NA`] === undefined) {
+        d[`${item.key}NA`] = isNaLike(rawAmenity);
+      }
+      if (d[`${item.key}Mode`] === undefined) {
+        if (d[`${item.key}NA`] || !rawAmenity) {
+          d[`${item.key}Mode`] = '';
+        } else if (/^including$/i.test(rawAmenity)) {
+          d[`${item.key}Mode`] = 'Including';
+        } else {
+          d[`${item.key}Mode`] = 'Amount (Rs.)';
+        }
+      }
+      if (d[`${item.key}Amount`] === undefined) {
+        const parsedAmt = parsePositiveFloatOrNull(rawAmenity);
+        d[`${item.key}Amount`] = parsedAmt !== null ? String(parsedAmt) : '';
+      }
+    }
+    if (d.amenitiesMarkAllUnfilledNA === undefined) d.amenitiesMarkAllUnfilledNA = false;
+    if (!Array.isArray(d.amenitiesAutoMarkedNAKeys)) d.amenitiesAutoMarkedNAKeys = [];
 
-    if (!d.marketValue100) d.marketValue100 = '';
-    if (!d.marketValueAsOnDate) d.marketValueAsOnDate = '';
-    if (!d.realizableValue) d.realizableValue = '';
-    if (!d.distressValue) d.distressValue = '';
-    if (!d.rentalValue) d.rentalValue = '';
+    // Container 7.3: Summary & Rentals
+    if (d.totalAmenitiesCharges === undefined) d.totalAmenitiesCharges = 'Including';
+    if (d.totalAmenitiesChargesEditOn === undefined) d.totalAmenitiesChargesEditOn = false;
+    if (d.marketValue100 === undefined) d.marketValue100 = '';
+    if (d.marketValue100EditOn === undefined) d.marketValue100EditOn = false;
+    if (d.marketValueAsOnDate === undefined) d.marketValueAsOnDate = '';
+    if (d.marketValueAsOnDateEditOn === undefined) d.marketValueAsOnDateEditOn = false;
+    if (d.realizablePercent === undefined || d.realizablePercent === '') d.realizablePercent = '85';
+    if (d.realizableValue === undefined) d.realizableValue = '';
+    if (d.realizableValueEditOn === undefined) d.realizableValueEditOn = false;
+    if (d.distressPercent === undefined || d.distressPercent === '') d.distressPercent = '80';
+    if (d.distressValue === undefined) d.distressValue = '';
+    if (d.distressValueEditOn === undefined) d.distressValueEditOn = false;
+
+    if (d.rentalValue === undefined) d.rentalValue = '';
+    if (d.rentalValueNA === undefined) d.rentalValueNA = isNaLike(d.rentalValue);
+    if (d.rentalValueAmount === undefined) {
+      d.rentalValueAmount = d.rentalValueNA
+        ? ''
+        : parseNumericAndUnit(d.rentalValue, 'Per month', () => 'Per month').value;
+    }
+
+    recalculateSection7Valuation(d);
 
     // 6. Boundaries & Declaration
     if (!d.boundaryEastDoc) d.boundaryEastDoc = '';
@@ -1699,6 +1987,7 @@ export default function ShriramFinance({
         if (Array.isArray(next.floorWiseColumns)) {
           syncLegacyFloorKeys(next, next.floorWiseColumns, next.floorWiseValues || {});
         }
+        recalculateSection7Valuation(next);
       }
 
       if (
@@ -2010,26 +2299,106 @@ export default function ShriramFinance({
         }
       }
 
-      // Auto-calculate valuation amounts
-      if (key === 'area100' || key === 'rate100' || key === 'completionStagePercent') {
-        const a100 = parseFloat(next.area100) || 0;
-        const r100 = parseFloat(next.rate100) || 0;
-        const pct = parseFloat(next.completionStagePercent) || 70;
+      // Section 7: Valuation sync & cascade
+      if (key === 'landRowNA') {
+        if (value) {
+          next.landArea = 'NA';
+          next.landRate = 'NA';
+          next.landAmount = 'NA';
+        } else {
+          next.landArea = '';
+          next.landRate = '';
+          next.landAmount = '';
+        }
+        recalculateSection7Valuation(next);
+      }
 
-        const amt100 = Math.round(a100 * r100);
-        next.amount100 = amt100.toString();
-        next.marketValue100 = amt100.toString();
+      if (key === 'constructionAsOnDateNA') {
+        if (value) {
+          next.areaAsOnDate = 'NA';
+          next.rateAsOnDate = 'NA';
+          next.amountAsOnDate = 'NA';
+        } else {
+          if (!next.completionStagePercent) next.completionStagePercent = '70';
+          next.areaAsOnDate = '';
+          next.rateAsOnDate = '';
+          next.amountAsOnDate = '';
+        }
+        recalculateSection7Valuation(next);
+      }
 
-        const rateDate = Math.round(r100 * (pct / 100));
-        next.rateAsOnDate = rateDate.toString();
-        next.areaAsOnDate = a100.toString();
+      if (key === 'amenitiesMarkAllUnfilledNA') {
+        if (value) {
+          const markedKeys: string[] = [];
+          for (const item of AMENITY_ITEMS) {
+            if (isAmenityUnfilled(next, item.key)) {
+              next[`${item.key}NA`] = true;
+              next[`${item.key}Mode`] = '';
+              next[`${item.key}Amount`] = '';
+              next[item.key] = 'NA';
+              markedKeys.push(item.key);
+            }
+          }
+          next.amenitiesAutoMarkedNAKeys = markedKeys;
+        } else {
+          const autoKeys: string[] = Array.isArray(next.amenitiesAutoMarkedNAKeys)
+            ? next.amenitiesAutoMarkedNAKeys
+            : [];
+          for (const k of autoKeys) {
+            next[`${k}NA`] = false;
+            next[`${k}Mode`] = '';
+            next[`${k}Amount`] = '';
+            next[k] = '';
+          }
+          next.amenitiesAutoMarkedNAKeys = [];
+        }
+        recalculateSection7Valuation(next);
+      }
 
-        const amtDate = Math.round(a100 * rateDate);
-        next.amountAsOnDate = amtDate.toString();
-        next.marketValueAsOnDate = amtDate.toString();
+      if (key === 'rentalValueNA') {
+        if (value) {
+          next.rentalValueAmount = '';
+          next.rentalValue = 'NA';
+        } else {
+          next.rentalValue = '';
+        }
+      }
 
-        next.realizableValue = Math.round(amtDate * 0.85).toString();
-        next.distressValue = Math.round(amtDate * 0.80).toString();
+      if (key === 'rentalValueAmount' && !next.rentalValueNA) {
+        next.rentalValue = value ? `${value} Per month` : '';
+      }
+
+      if (
+        key === 'landArea' ||
+        key === 'landRate' ||
+        key === 'landAmount' ||
+        key === 'landAmountEditOn' ||
+        key === 'area100' ||
+        key === 'area100EditOn' ||
+        key === 'rate100' ||
+        key === 'amount100' ||
+        key === 'amount100EditOn' ||
+        key === 'completionStagePercent' ||
+        key === 'areaAsOnDate' ||
+        key === 'areaAsOnDateEditOn' ||
+        key === 'rateAsOnDate' ||
+        key === 'rateAsOnDateEditOn' ||
+        key === 'amountAsOnDate' ||
+        key === 'amountAsOnDateEditOn' ||
+        key === 'totalAmenitiesCharges' ||
+        key === 'totalAmenitiesChargesEditOn' ||
+        key === 'marketValue100' ||
+        key === 'marketValue100EditOn' ||
+        key === 'marketValueAsOnDate' ||
+        key === 'marketValueAsOnDateEditOn' ||
+        key === 'realizablePercent' ||
+        key === 'realizableValue' ||
+        key === 'realizableValueEditOn' ||
+        key === 'distressPercent' ||
+        key === 'distressValue' ||
+        key === 'distressValueEditOn'
+      ) {
+        recalculateSection7Valuation(next);
       }
 
       return next;
@@ -4153,38 +4522,499 @@ export default function ShriramFinance({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 7: DOCUMENTS
+            SECTION 7: VALUATION
         ═══════════════════════════════════════════════════════════════ */}
-        <BaseDocumentsSection
-          title="Documents"
-          sectionNumber={7}
-          sectionId="sec-documents"
-          documentImages={fields.documentImages || []}
-          documentImageNames={fields.documentImageNames || []}
-          isReadOnly={isReadOnly}
-          uploading={uploading === 'documents'}
-          onUploadDocument={handleDocumentUpload}
-          onRemoveDocument={idx => {
-            setFields(prev => ({
-              ...prev,
-              documentImages: (prev.documentImages || []).filter((_: any, i: number) => i !== idx),
-              documentImageNames: (prev.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-            }));
-          }}
-          onDocumentNameChange={(idx, name) => {
-            const next = [...(fields.documentImageNames || [])];
-            while (next.length <= idx) next.push('');
-            next[idx] = name;
-            handleChange('documentImageNames', next);
-          }}
-          onReorderDocuments={(newImages, newNames) => {
-            setFields(prev => ({
-              ...prev,
-              documentImages: newImages,
-              documentImageNames: newNames,
-            }));
-          }}
-        />
+        <Section title="VALUATION" number={7} id="sec-valuation">
+          <div className="space-y-5">
+            {/* Table 7.1: 21. (A)Description of Constructed Area and Rates (With visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }}
+            >
+              <h3 className="text-xs font-bold text-emerald-950 uppercase tracking-wider border-b border-emerald-200 pb-2">
+                21. (A)Description of Constructed Area and Rates
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-slate-800 border-collapse">
+                  <thead>
+                    <tr className="bg-emerald-100/80 text-emerald-950 font-bold border-b border-emerald-200">
+                      <th className="p-2.5 text-left min-w-56">Description</th>
+                      <th className="p-2.5 text-left min-w-44">Area(Sft.)</th>
+                      <th className="p-2.5 text-left min-w-44">Rate/(Sft.)</th>
+                      <th className="p-2.5 text-left min-w-48">Amount (Rs.)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-emerald-200/70">
+                    {/* Row 1: Land */}
+                    <tr className="align-top">
+                      <td className="p-2.5 pt-4 font-bold text-slate-800">
+                        <div className="flex items-center justify-between gap-2">
+                          <span>Land</span>
+                          <NaCheckbox
+                            checked={!!fields.landRowNA}
+                            onToggle={checked => handleChange('landRowNA', checked)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      </td>
+                      <td className="p-2.5 align-top">
+                        <div className="pt-6">
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className={`${inputCls} text-xs`}
+                            value={fields.landRowNA ? 'NA' : (fields.landArea || '')}
+                            onChange={e => handleChange('landArea', sanitizePositiveFloat(e.target.value))}
+                            disabled={isReadOnly || !!fields.landRowNA}
+                            placeholder="Area (Sft.)"
+                          />
+                        </div>
+                      </td>
+                      <td className="p-2.5 align-top">
+                        <div className="pt-6 relative flex items-center">
+                          {!fields.landRowNA && (
+                            <span className="absolute left-3 text-xs font-semibold text-slate-500 pointer-events-none">
+                              ₹
+                            </span>
+                          )}
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className={`${inputCls} text-xs ${!fields.landRowNA ? 'pl-7' : ''}`}
+                            value={fields.landRowNA ? 'NA' : (fields.landRate || '')}
+                            onChange={e => handleChange('landRate', sanitizePositiveFloat(e.target.value))}
+                            disabled={isReadOnly || !!fields.landRowNA}
+                            placeholder="Rate / Sft."
+                          />
+                        </div>
+                      </td>
+                      <td className="p-2.5 align-top">
+                        <LockedToggleInput
+                          value={fields.landRowNA ? 'NA' : (fields.landAmount || '')}
+                          editOn={!!fields.landAmountEditOn}
+                          onToggleEdit={next => handleChange('landAmountEditOn', next)}
+                          onChangeValue={val => handleChange('landAmount', val)}
+                          hoverTooltip=">>Auto calculating from [Land Area(Sft.) × Land Rate/(Sft.)]<<"
+                          rowDisabled={!!fields.landRowNA}
+                          isReadOnly={isReadOnly}
+                          isCurrency={true}
+                          formatLockedAsIndian={true}
+                          sanitize={sanitizePositiveFloat}
+                          placeholder="Amount (Rs.)"
+                        />
+                      </td>
+                    </tr>
+
+                    {/* Row 2: Construction (SBUA) on 100% completion */}
+                    <tr className="align-top">
+                      <td className="p-2.5 pt-7 font-bold text-slate-800">
+                        Construction (SBUA)on 100% completion
+                      </td>
+                      <td className="p-2.5 align-top">
+                        <LockedToggleInput
+                          value={fields.area100 || ''}
+                          editOn={!!fields.area100EditOn}
+                          onToggleEdit={next => handleChange('area100EditOn', next)}
+                          onChangeValue={val => handleChange('area100', val)}
+                          hoverTooltip='>>Prefill from section 5, "Built up area(SBUA)"<<'
+                          isReadOnly={isReadOnly}
+                          sanitize={sanitizePositiveFloat}
+                          placeholder="Area (Sft.)"
+                        />
+                      </td>
+                      <td className="p-2.5 align-top">
+                        <div className="pt-6 relative flex items-center">
+                          <span className="absolute left-3 text-xs font-semibold text-slate-500 pointer-events-none">
+                            ₹
+                          </span>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className={`${inputCls} text-xs pl-7 font-semibold`}
+                            value={fields.rate100 || ''}
+                            onChange={e => handleChange('rate100', sanitizePositiveFloat(e.target.value))}
+                            disabled={isReadOnly}
+                            placeholder="Rate / Sft."
+                          />
+                        </div>
+                      </td>
+                      <td className="p-2.5 align-top">
+                        <LockedToggleInput
+                          value={fields.amount100 || ''}
+                          editOn={!!fields.amount100EditOn}
+                          onToggleEdit={next => handleChange('amount100EditOn', next)}
+                          onChangeValue={val => handleChange('amount100', val)}
+                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on 100% completion Area(Sft.) × Construction (SBUA)on 100% completion Rate/(Sft.)]<<"
+                          isReadOnly={isReadOnly}
+                          isCurrency={true}
+                          formatLockedAsIndian={true}
+                          sanitize={sanitizePositiveFloat}
+                          placeholder="Amount (Rs.)"
+                        />
+                      </td>
+                    </tr>
+
+                    {/* Row 3: Construction (SBUA) on As on date [__%] */}
+                    <tr className="align-top">
+                      <td className="p-2.5 pt-4 font-bold text-slate-800">
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span>Construction (SBUA)on As on date</span>
+                            <div className="inline-flex items-center gap-1">
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                className="w-14 px-2 py-1 rounded border border-emerald-300 bg-white text-xs font-bold text-center text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:bg-[#f1f3f5] disabled:text-[#6c757d]"
+                                value={fields.constructionAsOnDateNA ? 'NA' : (fields.completionStagePercent ?? '')}
+                                onChange={e => handleChange('completionStagePercent', sanitizePositiveFloat(e.target.value))}
+                                disabled={isReadOnly || !!fields.constructionAsOnDateNA}
+                                placeholder="70"
+                                aria-label="Completion stage percentage"
+                              />
+                              <span className="font-bold text-emerald-900">%</span>
+                            </div>
+                          </div>
+                          <NaCheckbox
+                            checked={!!fields.constructionAsOnDateNA}
+                            onToggle={checked => handleChange('constructionAsOnDateNA', checked)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      </td>
+                      <td className="p-2.5 align-top">
+                        <LockedToggleInput
+                          value={fields.constructionAsOnDateNA ? 'NA' : (fields.areaAsOnDate || '')}
+                          editOn={!!fields.areaAsOnDateEditOn}
+                          onToggleEdit={next => handleChange('areaAsOnDateEditOn', next)}
+                          onChangeValue={val => handleChange('areaAsOnDate', val)}
+                          hoverTooltip='>>Prefill from section 5, "Built up area(SBUA)"<<'
+                          rowDisabled={!!fields.constructionAsOnDateNA}
+                          isReadOnly={isReadOnly}
+                          sanitize={sanitizePositiveFloat}
+                          placeholder="Area (Sft.)"
+                        />
+                      </td>
+                      <td className="p-2.5 align-top">
+                        <LockedToggleInput
+                          value={fields.constructionAsOnDateNA ? 'NA' : (fields.rateAsOnDate || '')}
+                          editOn={!!fields.rateAsOnDateEditOn}
+                          onToggleEdit={next => handleChange('rateAsOnDateEditOn', next)}
+                          onChangeValue={val => handleChange('rateAsOnDate', val)}
+                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on 100% completion Rate/(Sft.) × (Completion % / 100)]<<"
+                          rowDisabled={!!fields.constructionAsOnDateNA}
+                          isReadOnly={isReadOnly}
+                          isCurrency={true}
+                          formatLockedAsIndian={true}
+                          sanitize={sanitizePositiveFloat}
+                          placeholder="Rate / Sft."
+                        />
+                      </td>
+                      <td className="p-2.5 align-top">
+                        <LockedToggleInput
+                          value={fields.constructionAsOnDateNA ? 'NA' : (fields.amountAsOnDate || '')}
+                          editOn={!!fields.amountAsOnDateEditOn}
+                          onToggleEdit={next => handleChange('amountAsOnDateEditOn', next)}
+                          onChangeValue={val => handleChange('amountAsOnDate', val)}
+                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on As on date Area(Sft.) × Construction (SBUA)on As on date Rate/(Sft.)]<<"
+                          rowDisabled={!!fields.constructionAsOnDateNA}
+                          isReadOnly={isReadOnly}
+                          isCurrency={true}
+                          formatLockedAsIndian={true}
+                          sanitize={sanitizePositiveFloat}
+                          placeholder="Amount (Rs.)"
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Table 7.2: (B)Value of Extra Amenities if applicable (With visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#FFF1F2', borderColor: '#FECDD3' }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-200 pb-2">
+                <h3 className="text-xs font-bold text-rose-950 uppercase tracking-wider">
+                  (B)Value of Extra Amenities if applicable
+                </h3>
+                <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-rose-950">
+                  <input
+                    type="checkbox"
+                    checked={!!fields.amenitiesMarkAllUnfilledNA}
+                    onChange={e => handleChange('amenitiesMarkAllUnfilledNA', e.target.checked)}
+                    disabled={isReadOnly}
+                    className="w-3.5 h-3.5 rounded border-rose-300 text-emerald-600 focus:ring-emerald-500"
+                  />
+                  <span>Mark All Unfilled as NA</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {AMENITY_ITEMS.map(item => {
+                  const isNA = !!fields[`${item.key}NA`];
+                  const mode = isNA ? '' : String(fields[`${item.key}Mode`] || '');
+                  const amtVal = String(fields[`${item.key}Amount`] || '');
+
+                  const updateAmenity = (patch: Record<string, any>) => {
+                    setFields(prev => {
+                      const next = { ...prev, ...patch };
+                      const rowNA = !!next[`${item.key}NA`];
+                      const rowMode = next[`${item.key}Mode`] || '';
+                      const rowAmt = String(next[`${item.key}Amount`] || '').trim();
+                      if (rowNA) {
+                        next[item.key] = 'NA';
+                      } else if (rowMode === 'Including') {
+                        next[item.key] = 'Including';
+                      } else if (rowMode === 'Amount (Rs.)') {
+                        next[item.key] = rowAmt;
+                      } else {
+                        next[item.key] = '';
+                      }
+                      return recalculateSection7Valuation(next);
+                    });
+                  };
+
+                  return (
+                    <Field
+                      key={item.key}
+                      label={
+                        <>
+                          <span>{item.label}</span>
+                          <NaCheckbox
+                            checked={isNA}
+                            onToggle={checked =>
+                              updateAmenity({
+                                [`${item.key}NA`]: checked,
+                                [`${item.key}Mode`]: '',
+                                [`${item.key}Amount`]: '',
+                                amenitiesMarkAllUnfilledNA: checked ? fields.amenitiesMarkAllUnfilledNA : false,
+                              })
+                            }
+                            disabled={isReadOnly}
+                          />
+                        </>
+                      }
+                    >
+                      <div className="space-y-2">
+                        <select
+                          className={selectCls}
+                          value={mode}
+                          onChange={e => {
+                            const nextMode = e.target.value;
+                            updateAmenity({
+                              [`${item.key}Mode`]: nextMode,
+                              ...(nextMode !== 'Amount (Rs.)' ? { [`${item.key}Amount`]: '' } : {}),
+                              amenitiesMarkAllUnfilledNA: false,
+                            });
+                          }}
+                          disabled={isReadOnly || isNA}
+                        >
+                          <option value="">{isNA ? 'NA' : 'Select mode'}</option>
+                          <option value="Amount (Rs.)">Amount (Rs.)</option>
+                          <option value="Including">Including</option>
+                        </select>
+
+                        {!isNA && mode === 'Amount (Rs.)' && (
+                          <div className="relative flex items-center">
+                            <span className="absolute left-3 text-xs font-semibold text-slate-500 pointer-events-none">
+                              ₹
+                            </span>
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              className={`${inputCls} pl-7`}
+                              value={amtVal}
+                              onChange={e =>
+                                updateAmenity({
+                                  [`${item.key}Amount`]: sanitizePositiveFloat(e.target.value),
+                                })
+                              }
+                              disabled={isReadOnly}
+                              placeholder="Enter amount (Rs.)"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </Field>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Container 7.3: Valuation Summary & Rentals (Without visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#F5F3FF', borderColor: '#DDD6FE' }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field label="Total Amenities charges">
+                  <LockedToggleInput
+                    value={fields.totalAmenitiesCharges ?? 'Including'}
+                    editOn={!!fields.totalAmenitiesChargesEditOn}
+                    onToggleEdit={next => handleChange('totalAmenitiesChargesEditOn', next)}
+                    onChangeValue={val => handleChange('totalAmenitiesCharges', val)}
+                    hoverTooltip=">>Auto calculating from [Car Parking + PLC + IDC + EDC + Power Backup + Misc.]<<"
+                    isReadOnly={isReadOnly}
+                    isCurrency={true}
+                    formatLockedAsIndian={true}
+                    inputMode="text"
+                    placeholder="Amount, Including, or NA"
+                  />
+                </Field>
+
+                <Field label="Total Market Value of Property (100%)">
+                  <LockedToggleInput
+                    value={fields.marketValue100 || ''}
+                    editOn={!!fields.marketValue100EditOn}
+                    onToggleEdit={next => handleChange('marketValue100EditOn', next)}
+                    onChangeValue={val => handleChange('marketValue100', val)}
+                    hoverTooltip=">>Auto calculating from [Land Amount (Rs.) + Construction (SBUA)on 100% completion Amount (Rs.) + Total Amenities charges]<<"
+                    isReadOnly={isReadOnly}
+                    isCurrency={true}
+                    formatLockedAsIndian={true}
+                    sanitize={sanitizePositiveFloat}
+                    placeholder="Total Market Value (100%)"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span>Total Market Value of Property As on date(</span>
+                      <span
+                        className="inline-block px-2 py-0.5 rounded bg-white border border-violet-300 text-violet-900 font-bold text-[11px]"
+                        title="Synced Completion % from Table 7.1"
+                      >
+                        {fields.constructionAsOnDateNA ? 'NA' : `${fields.completionStagePercent ?? '70'}%`}
+                      </span>
+                      <span>)</span>
+                    </div>
+                  }
+                >
+                  <LockedToggleInput
+                    value={fields.marketValueAsOnDate || ''}
+                    editOn={!!fields.marketValueAsOnDateEditOn}
+                    onToggleEdit={next => handleChange('marketValueAsOnDateEditOn', next)}
+                    onChangeValue={val => handleChange('marketValueAsOnDate', val)}
+                    hoverTooltip=">>Auto calculating from [Land Amount (Rs.) + Construction (SBUA)on As on date Amount (Rs.) + Total Amenities charges]<<"
+                    isReadOnly={isReadOnly}
+                    isCurrency={true}
+                    formatLockedAsIndian={true}
+                    sanitize={sanitizePositiveFloat}
+                    placeholder="Market Value As on date"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span>Realizable value(</span>
+                      <div className="inline-flex items-center gap-0.5">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          className="w-12 px-1.5 py-0.5 rounded border border-violet-300 bg-white text-[11px] font-bold text-center text-violet-950 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                          value={fields.realizablePercent ?? ''}
+                          onChange={e => handleChange('realizablePercent', sanitizePositiveFloat(e.target.value))}
+                          disabled={isReadOnly}
+                          placeholder="85"
+                          aria-label="Realizable value percentage"
+                        />
+                        <span>%</span>
+                      </div>
+                      <span>)</span>
+                    </div>
+                  }
+                >
+                  <LockedToggleInput
+                    value={fields.realizableValue || ''}
+                    editOn={!!fields.realizableValueEditOn}
+                    onToggleEdit={next => handleChange('realizableValueEditOn', next)}
+                    onChangeValue={val => handleChange('realizableValue', val)}
+                    hoverTooltip=">>Auto calculating from [Total Market Value of Property As on date × (Realizable % / 100)]<<"
+                    isReadOnly={isReadOnly}
+                    isCurrency={true}
+                    formatLockedAsIndian={true}
+                    sanitize={sanitizePositiveFloat}
+                    placeholder="Realizable value"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span>Forced Sale Value / Distress Value (</span>
+                      <div className="inline-flex items-center gap-0.5">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          className="w-12 px-1.5 py-0.5 rounded border border-violet-300 bg-white text-[11px] font-bold text-center text-violet-950 focus:outline-none focus:ring-2 focus:ring-violet-400"
+                          value={fields.distressPercent ?? ''}
+                          onChange={e => handleChange('distressPercent', sanitizePositiveFloat(e.target.value))}
+                          disabled={isReadOnly}
+                          placeholder="80"
+                          aria-label="Forced sale distress percentage"
+                        />
+                        <span>%</span>
+                      </div>
+                      <span>)</span>
+                    </div>
+                  }
+                >
+                  <LockedToggleInput
+                    value={fields.distressValue || ''}
+                    editOn={!!fields.distressValueEditOn}
+                    onToggleEdit={next => handleChange('distressValueEditOn', next)}
+                    onChangeValue={val => handleChange('distressValue', val)}
+                    hoverTooltip=">>Auto calculating from [Total Market Value of Property As on date × (Distress % / 100)]<<"
+                    isReadOnly={isReadOnly}
+                    isCurrency={true}
+                    formatLockedAsIndian={true}
+                    sanitize={sanitizePositiveFloat}
+                    placeholder="Distress value"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <>
+                      <span>Approx. Rentals in case of 100% complete property</span>
+                      <NaCheckbox
+                        checked={!!fields.rentalValueNA}
+                        onToggle={checked => handleChange('rentalValueNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </>
+                  }
+                >
+                  <div className="pt-6 relative flex items-center">
+                    {!fields.rentalValueNA && (
+                      <span className="absolute left-3 text-xs font-semibold text-slate-500 pointer-events-none">
+                        ₹
+                      </span>
+                    )}
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      className={`${inputCls} ${!fields.rentalValueNA ? 'pl-7 pr-24' : ''}`}
+                      value={fields.rentalValueNA ? 'NA' : (fields.rentalValueAmount || '')}
+                      onChange={e => handleChange('rentalValueAmount', sanitizePositiveFloat(e.target.value))}
+                      disabled={isReadOnly || !!fields.rentalValueNA}
+                      placeholder="e.g. 15000"
+                    />
+                    {!fields.rentalValueNA && (
+                      <span className="absolute right-3 text-xs font-semibold text-slate-500 pointer-events-none">
+                        Per month
+                      </span>
+                    )}
+                  </div>
+                </Field>
+              </div>
+            </div>
+          </div>
+        </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
             SECTION 8: MAPS
