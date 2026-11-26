@@ -28,6 +28,7 @@ import { SignatureStampControl,
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { Lock } from 'lucide-react';
+import { sanitizePositiveFloat, sanitizePositiveInt } from '@/lib/bank-input-constraints';
 import { PDFShriramFinanceRenderer } from '@/lib/banks/pdf-shriram-finance-renderer';
 
 const SHRIRAM_BRANCH_SUGGESTIONS = [
@@ -49,6 +50,40 @@ const TYPE_OF_CASE_OPTIONS = ['NPA', 'Fresh Loan', 'Re-valuation', 'Takeover', '
 const VALUER_NAME_OPTIONS = ['Er. Satyajit Mohanty'];
 const TYPE_OF_PROPERTY_OPTIONS = ['Residential Flat', 'Independent House', 'Commercial Shop', 'Open Plot', 'Industrial'];
 const CURRENT_USAGE_OPTIONS = ['Vacant', 'Self-Occupied', 'Rented', 'Under Construction', 'Commercial'];
+const RELATION_WITH_APPLICANT_OPTIONS = ['Owner', 'Self', 'Tenant', 'Family Member'];
+const TYPE_OF_STRUCTURE_OPTIONS = [
+  'RCC framed structure',
+  'Load bearing structure',
+  'Composite structure',
+  'Steel/Tin shed',
+];
+const NO_OF_FLOORS_OPTIONS = ['G+1', 'G+2', 'G+3', 'S+3', '5(S+4)', 'S+5'];
+const FLOOR_NO_OPTIONS = [
+  'Ground Floor',
+  '1st Floor',
+  '2nd Floor',
+  '3rd Floor',
+  '4th Floor',
+  '5th Floor',
+  '6th Floor',
+  '7th Floor',
+];
+const NO_OF_ROOMS_OPTIONS = ['1BHK', '2BHK', '3BHK', '4BHK', 'Studio'];
+const LAND_UDS_UNIT_OPTIONS = ['sqft', 'sqmt', 'Decimal'];
+const SBUA_UNIT_OPTIONS = ['Sft.', 'Sq.mt.'];
+
+const parseNumericAndUnit = (
+  raw: any,
+  defaultUnit: string,
+  unitMatcher: (u: string) => string
+): { value: string; unit: string } => {
+  const s = String(raw || '').trim();
+  if (!s || s.toUpperCase() === 'NA') return { value: '', unit: defaultUnit };
+  const numMatch = s.match(/([0-9]+(?:\.[0-9]+)?)/);
+  const value = numMatch ? numMatch[1] : '';
+  const unitPart = s.replace(/([0-9]+(?:\.[0-9]+)?)/, '').trim();
+  return { value, unit: unitMatcher(unitPart) };
+};
 
 const STRUCTURED_ADDRESS_FIELDS: Array<{
   key: string;
@@ -259,7 +294,7 @@ function NaCheckbox({
   );
 }
 
-/** Shared dropdown with 'Custom' as the last option, revealing a fixed-size text input below */
+/** Shared dropdown with 'Custom' as the last option, optional NA checkbox, and fixed-size custom input below */
 function DropdownWithCustomInput({
   label,
   fieldKey,
@@ -267,6 +302,7 @@ function DropdownWithCustomInput({
   fields,
   handleChange,
   isReadOnly,
+  naKey,
   customPlaceholder = 'Enter custom value...',
 }: {
   label: React.ReactNode;
@@ -275,21 +311,51 @@ function DropdownWithCustomInput({
   fields: Record<string, any>;
   handleChange: (key: string, value: any) => void;
   isReadOnly: boolean;
+  naKey?: string;
   customPlaceholder?: string;
 }) {
+  const isNA = naKey ? !!fields[naKey] : false;
   const dropdownKey = `${fieldKey}Dropdown`;
   const customKey = `${fieldKey}Custom`;
   const currentVal = fields[fieldKey] || '';
-  const dropdownVal = fields[dropdownKey] !== undefined
-    ? fields[dropdownKey]
-    : (!currentVal ? '' : options.includes(currentVal) ? currentVal : 'Custom');
-  const isCustom = dropdownVal === 'Custom';
+  const dropdownVal = isNA
+    ? ''
+    : fields[dropdownKey] !== undefined
+      ? fields[dropdownKey]
+      : (!currentVal || currentVal.toUpperCase() === 'NA'
+          ? ''
+          : options.includes(currentVal)
+            ? currentVal
+            : 'Custom');
+  const isCustom = !isNA && dropdownVal === 'Custom';
   const customInputVal = fields[customKey] !== undefined
     ? fields[customKey]
-    : (options.includes(currentVal) ? '' : currentVal);
+    : (options.includes(currentVal) || currentVal.toUpperCase() === 'NA' ? '' : currentVal);
+
+  const labelNode = naKey ? (
+    <>
+      <span>{label}</span>
+      <NaCheckbox
+        checked={isNA}
+        onToggle={checked => {
+          handleChange(naKey, checked);
+          if (checked) {
+            handleChange(dropdownKey, '');
+            handleChange(customKey, '');
+            handleChange(fieldKey, 'NA');
+          } else {
+            handleChange(fieldKey, '');
+          }
+        }}
+        disabled={isReadOnly}
+      />
+    </>
+  ) : (
+    label
+  );
 
   return (
-    <Field label={label}>
+    <Field label={labelNode}>
       <div>
         <select
           className={selectCls}
@@ -304,9 +370,9 @@ function DropdownWithCustomInput({
               handleChange(fieldKey, v);
             }
           }}
-          disabled={isReadOnly}
+          disabled={isReadOnly || isNA}
         >
-          <option value="">Select</option>
+          <option value="">{isNA ? 'NA' : 'Select'}</option>
           {options.map(opt => (
             <option key={opt} value={opt}>{opt}</option>
           ))}
@@ -321,10 +387,96 @@ function DropdownWithCustomInput({
               handleChange(customKey, e.target.value);
               handleChange(fieldKey, e.target.value);
             }}
-            disabled={isReadOnly}
+            disabled={isReadOnly || isNA}
             placeholder={customPlaceholder}
           />
         )}
+      </div>
+    </Field>
+  );
+}
+
+/** Shared integer stepper input with minimum bound and optional NA checkbox */
+function IntegerStepperInput({
+  label,
+  fieldKey,
+  naKey,
+  min,
+  fields,
+  handleChange,
+  isReadOnly,
+  placeholder,
+}: {
+  label: string;
+  fieldKey: string;
+  naKey: string;
+  min: number;
+  fields: Record<string, any>;
+  handleChange: (key: string, value: any) => void;
+  isReadOnly: boolean;
+  placeholder?: string;
+}) {
+  const isNA = !!fields[naKey];
+  const rawVal = isNA ? '' : String(fields[fieldKey] ?? '');
+  const numericVal = parseInt(rawVal, 10);
+  const hasNum = !isNaN(numericVal);
+
+  const stepBy = (delta: number) => {
+    const base = hasNum ? numericVal : min;
+    const next = Math.max(min, base + delta);
+    handleChange(fieldKey, String(next));
+  };
+
+  return (
+    <Field
+      label={
+        <>
+          <span>{label}</span>
+          <NaCheckbox
+            checked={isNA}
+            onToggle={checked => {
+              handleChange(naKey, checked);
+              handleChange(fieldKey, checked ? 'NA' : '');
+            }}
+            disabled={isReadOnly}
+          />
+        </>
+      }
+    >
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => stepBy(-1)}
+          disabled={isReadOnly || isNA || (hasNum && numericVal <= min)}
+          className="h-10.5 w-10 rounded-lg border border-[#dee2e6] bg-white hover:bg-slate-100 text-slate-700 font-bold text-base disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0 transition-colors"
+          aria-label={`Decrease ${label}`}
+        >
+          -
+        </button>
+        <input
+          type="text"
+          inputMode="numeric"
+          className={`${inputCls} text-center font-semibold`}
+          value={isNA ? 'NA' : rawVal}
+          onChange={e => handleChange(fieldKey, sanitizePositiveInt(e.target.value))}
+          onBlur={() => {
+            if (!isNA && rawVal !== '') {
+              const n = parseInt(rawVal, 10);
+              if (isNaN(n) || n < min) handleChange(fieldKey, String(min));
+            }
+          }}
+          disabled={isReadOnly || isNA}
+          placeholder={placeholder}
+        />
+        <button
+          type="button"
+          onClick={() => stepBy(1)}
+          disabled={isReadOnly || isNA}
+          className="h-10.5 w-10 rounded-lg border border-[#dee2e6] bg-white hover:bg-slate-100 text-slate-700 font-bold text-base disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0 transition-colors"
+          aria-label={`Increase ${label}`}
+        >
+          +
+        </button>
       </div>
     </Field>
   );
@@ -372,7 +524,7 @@ export default function ShriramFinance({
     { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
     { id: 'sec-basic-details', title: 'BASIC DETAILS' },
     { id: 'sec-sanction', title: 'Sanction Plan & Approvals' },
-    { id: 'sec-valuation', title: 'Valuation' },
+    { id: 'sec-property-details', title: 'PROPERTY DETAILS' },
     { id: 'sec-boundaries', title: 'Boundaries & Declaration' },
     { id: 'sec-documents', title: 'Documents' },
     { id: 'sec-maps', title: 'Maps' },
@@ -519,30 +671,194 @@ export default function ShriramFinance({
     if (!d.distanceFromCityCenter) d.distanceFromCityCenter = '';
     if (!d.approachRoad) d.approachRoad = '';
 
-    // 3. Property Details
-    if (!d.occupancyStatus) d.occupancyStatus = d.currentUsage || 'Vacant';
-    if (!d.occupantName) d.occupantName = '';
+    // Section 5: PROPERTY DETAILS
+    const autoVacantOcc = (d.currentUsage || 'Vacant') === 'Vacant' ? 'Vacant' : 'Occupied';
+    if (d.occupancyStatusEditOn === undefined) d.occupancyStatusEditOn = false;
+    if (!d.occupancyStatusEditOn) {
+      d.occupancyStatus = autoVacantOcc;
+    } else if (!d.occupancyStatus) {
+      d.occupancyStatus = autoVacantOcc;
+    }
+
+    if (d.occupantNameEditOn === undefined) d.occupantNameEditOn = false;
+    if (d.occupantNameNA === undefined) {
+      d.occupantNameNA = String(d.occupantName || '').trim().toUpperCase() === 'NA';
+    }
+    if (d.occupantNameNA) {
+      d.occupantName = 'NA';
+    } else if (d.occupancyStatus === 'Vacant' && !d.occupantNameEditOn) {
+      d.occupantName = 'NA(Vacant)';
+    } else if (!d.occupantName) {
+      d.occupantName = '';
+    }
+
+    if (d.occupantRelationNA === undefined) {
+      d.occupantRelationNA = String(d.occupantRelation || '').trim().toUpperCase() === 'NA';
+    }
     if (!d.occupantRelation) d.occupantRelation = '';
-    if (!d.propertyDemarcation) d.propertyDemarcation = '';
-    if (!d.propertyIdentifiedThrough) d.propertyIdentifiedThrough = d.contactPersonInspection;
+    if (d.occupantRelationDropdown === undefined && d.occupantRelation && !d.occupantRelationNA) {
+      if (RELATION_WITH_APPLICANT_OPTIONS.includes(d.occupantRelation)) {
+        d.occupantRelationDropdown = d.occupantRelation;
+      } else {
+        d.occupantRelationDropdown = 'Custom';
+        if (d.occupantRelationCustom === undefined) d.occupantRelationCustom = d.occupantRelation;
+      }
+    }
+
+    if (!d.propertyDemarcation) d.propertyDemarcation = 'Yes';
+    if (d.propertyIdentifiedThroughEditOn === undefined) d.propertyIdentifiedThroughEditOn = false;
+    if (!d.propertyIdentifiedThroughEditOn) {
+      d.propertyIdentifiedThrough = d.contactPersonInspection || '';
+    } else if (!d.propertyIdentifiedThrough) {
+      d.propertyIdentifiedThrough = d.contactPersonInspection || '';
+    }
 
     if (!d.structureType) d.structureType = 'RCC framed structure';
-    if (!d.plotAreaUds) d.plotAreaUds = 'NA';
-    if (!d.noOfBlocks) d.noOfBlocks = '';
-    if (!d.noOfUnits) d.noOfUnits = '';
-    if (!d.noOfFloors) d.noOfFloors = '';
-    if (!d.noOfLifts) d.noOfLifts = '';
+    if (d.structureTypeDropdown === undefined) {
+      if (TYPE_OF_STRUCTURE_OPTIONS.includes(d.structureType)) {
+        d.structureTypeDropdown = d.structureType;
+      } else {
+        d.structureTypeDropdown = 'Custom';
+        if (d.structureTypeCustom === undefined) d.structureTypeCustom = d.structureType;
+      }
+    }
 
+    if (d.plotAreaUds === undefined) d.plotAreaUds = 'NA';
+    if (d.plotAreaUdsNA === undefined) {
+      d.plotAreaUdsNA = String(d.plotAreaUds || '').trim().toUpperCase() === 'NA';
+    }
+    if (d.plotAreaUdsValue === undefined && d.plotAreaUdsUnit === undefined) {
+      const parsedUds = parseNumericAndUnit(d.plotAreaUds, 'sqft', u => {
+        const lower = u.toLowerCase();
+        if (lower.includes('sqmt') || lower.includes('sq.m') || lower.includes('m2')) return 'sqmt';
+        if (lower.includes('dec')) return 'Decimal';
+        return 'sqft';
+      });
+      d.plotAreaUdsValue = parsedUds.value;
+      d.plotAreaUdsUnit = parsedUds.unit;
+    } else if (!d.plotAreaUdsUnit) {
+      d.plotAreaUdsUnit = 'sqft';
+    }
+
+    if (d.noOfBlocksNA === undefined) {
+      d.noOfBlocksNA = String(d.noOfBlocks || '').trim().toUpperCase() === 'NA';
+    }
+    if (!d.noOfBlocks) d.noOfBlocks = d.noOfBlocksNA ? 'NA' : '1';
+
+    if (d.noOfUnits === undefined) d.noOfUnits = '';
+    if (d.noOfUnitsNA === undefined) {
+      d.noOfUnitsNA = String(d.noOfUnits || '').trim().toUpperCase() === 'NA';
+    }
+    if (d.noOfUnitsInsideVisitNotDone === undefined) {
+      d.noOfUnitsInsideVisitNotDone = /inside\s*visit\s*not\s*done/i.test(String(d.noOfUnits || ''));
+    }
+
+    if (d.noOfFloorsNA === undefined) {
+      d.noOfFloorsNA = String(d.noOfFloors || '').trim().toUpperCase() === 'NA';
+    }
+    if (!d.noOfFloors) d.noOfFloors = '';
+    if (d.noOfFloorsDropdown === undefined && d.noOfFloors && !d.noOfFloorsNA) {
+      if (NO_OF_FLOORS_OPTIONS.includes(d.noOfFloors)) {
+        d.noOfFloorsDropdown = d.noOfFloors;
+      } else {
+        d.noOfFloorsDropdown = 'Custom';
+        if (d.noOfFloorsCustom === undefined) d.noOfFloorsCustom = d.noOfFloors;
+      }
+    }
+
+    if (d.noOfLiftsNA === undefined) {
+      d.noOfLiftsNA = String(d.noOfLifts || '').trim().toUpperCase() === 'NA';
+    }
+    if (d.noOfLifts === undefined) d.noOfLifts = '';
+
+    if (d.floorNoNA === undefined) {
+      d.floorNoNA = String(d.floorNo || '').trim().toUpperCase() === 'NA';
+    }
     if (!d.floorNo) d.floorNo = '';
+    if (d.floorNoDropdown === undefined && d.floorNo && !d.floorNoNA) {
+      if (FLOOR_NO_OPTIONS.includes(d.floorNo)) {
+        d.floorNoDropdown = d.floorNo;
+      } else {
+        d.floorNoDropdown = 'Custom';
+        if (d.floorNoCustom === undefined) d.floorNoCustom = d.floorNo;
+      }
+    }
+
+    if (d.noOfRoomsNA === undefined) {
+      d.noOfRoomsNA = String(d.noOfRooms || '').trim().toUpperCase() === 'NA';
+    }
     if (!d.noOfRooms) d.noOfRooms = '';
+    if (d.noOfRoomsDropdown === undefined && d.noOfRooms && !d.noOfRoomsNA) {
+      if (NO_OF_ROOMS_OPTIONS.includes(d.noOfRooms)) {
+        d.noOfRoomsDropdown = d.noOfRooms;
+      } else {
+        d.noOfRoomsDropdown = 'Custom';
+        if (d.noOfRoomsCustom === undefined) d.noOfRoomsCustom = d.noOfRooms;
+      }
+    }
+
     if (!d.builtUpAreaSbua) d.builtUpAreaSbua = '';
+    if (d.builtUpAreaSbuaValue === undefined && d.builtUpAreaSbuaUnit === undefined) {
+      const parsedSbua = parseNumericAndUnit(d.builtUpAreaSbua, 'Sft.', u => {
+        const lower = u.toLowerCase();
+        if (lower.includes('sqmt') || lower.includes('sq.m') || lower.includes('m2')) return 'Sq.mt.';
+        return 'Sft.';
+      });
+      d.builtUpAreaSbuaValue = parsedSbua.value;
+      d.builtUpAreaSbuaUnit = parsedSbua.unit;
+    } else if (!d.builtUpAreaSbuaUnit) {
+      d.builtUpAreaSbuaUnit = 'Sft.';
+    }
+
     if (!d.carpetArea) d.carpetArea = '';
-    if (!d.viewRemarks) d.viewRemarks = 'NA';
+    if (d.carpetAreaNA === undefined) {
+      d.carpetAreaNA = String(d.carpetArea || '').trim().toUpperCase() === 'NA';
+    }
+    if (d.carpetAreaValue === undefined) {
+      d.carpetAreaValue = d.carpetAreaNA
+        ? ''
+        : parseNumericAndUnit(d.carpetArea, 'sqft', () => 'sqft').value;
+    }
+
+    if (d.viewRemarks === undefined) d.viewRemarks = 'NA';
+    if (d.viewRemarksNA === undefined) {
+      d.viewRemarksNA = String(d.viewRemarks || '').trim().toUpperCase() === 'NA';
+    }
 
     if (!d.constructionQualityExterior) d.constructionQualityExterior = 'Good';
+    if (/^average$/i.test(String(d.constructionQualityExterior).trim())) {
+      d.constructionQualityExterior = 'Avg.';
+    }
     if (!d.constructionQualityInterior) d.constructionQualityInterior = 'Good';
-    if (!d.propertyAge) d.propertyAge = 'Under construction';
-    if (!d.residualLife) d.residualLife = '60-Years';
+    if (/^average$/i.test(String(d.constructionQualityInterior).trim())) {
+      d.constructionQualityInterior = 'Avg.';
+    }
+    if (d.constructionQualityInteriorNA === undefined) {
+      d.constructionQualityInteriorNA = String(d.constructionQualityInterior || '').trim().toUpperCase() === 'NA';
+    }
+
+    if (d.propertyAge === undefined) d.propertyAge = 'Under construction';
+    if (d.propertyAgeNA === undefined) {
+      d.propertyAgeNA = String(d.propertyAge || '').trim().toUpperCase() === 'NA';
+    }
+    if (d.propertyAgeUnderConstruction === undefined) {
+      d.propertyAgeUnderConstruction = /under\s*construction/i.test(String(d.propertyAge || ''));
+    }
+    if (d.propertyAgeYears === undefined) {
+      d.propertyAgeYears = (d.propertyAgeNA || d.propertyAgeUnderConstruction)
+        ? ''
+        : parseNumericAndUnit(d.propertyAge, 'Years', () => 'Years').value;
+    }
+
+    if (d.residualLife === undefined) d.residualLife = '60-Years';
+    if (d.residualLifeNA === undefined) {
+      d.residualLifeNA = String(d.residualLife || '').trim().toUpperCase() === 'NA';
+    }
+    if (d.residualLifeValue === undefined) {
+      d.residualLifeValue = d.residualLifeNA
+        ? ''
+        : parseNumericAndUnit(d.residualLife, 'Years', () => 'Years').value;
+    }
 
     // 4. Sanction Plan & Documents Details
     if (!d.sanctionPlanNo) d.sanctionPlanNo = '';
@@ -648,7 +964,162 @@ export default function ShriramFinance({
       }
 
       if (key === 'currentUsage' && !next.occupancyStatusEditOn) {
-        next.occupancyStatus = value;
+        const occVal = value === 'Vacant' ? 'Vacant' : 'Occupied';
+        next.occupancyStatus = occVal;
+        if (!next.occupantNameNA && !next.occupantNameEditOn) {
+          next.occupantName = occVal === 'Vacant' ? 'NA(Vacant)' : '';
+        }
+      }
+
+      if (key === 'occupancyStatusEditOn') {
+        const autoOcc = (next.currentUsage || 'Vacant') === 'Vacant' ? 'Vacant' : 'Occupied';
+        if (value) {
+          if (!next.occupancyStatus) next.occupancyStatus = autoOcc;
+        } else {
+          next.occupancyStatus = autoOcc;
+          if (!next.occupantNameNA && !next.occupantNameEditOn) {
+            next.occupantName = autoOcc === 'Vacant' ? 'NA(Vacant)' : '';
+          }
+        }
+      }
+
+      if (key === 'occupancyStatus') {
+        if (!next.occupantNameNA && !next.occupantNameEditOn) {
+          if (value === 'Vacant') {
+            next.occupantName = 'NA(Vacant)';
+          } else if (next.occupantName === 'NA(Vacant)') {
+            next.occupantName = '';
+          }
+        }
+      }
+
+      if (key === 'occupantNameEditOn') {
+        const isVac = (next.occupancyStatusEditOn ? next.occupancyStatus : ((next.currentUsage || 'Vacant') === 'Vacant' ? 'Vacant' : 'Occupied')) === 'Vacant';
+        if (!next.occupantNameNA) {
+          if (value) {
+            if (next.occupantName === 'NA(Vacant)') next.occupantName = '';
+          } else if (isVac) {
+            next.occupantName = 'NA(Vacant)';
+          }
+        }
+      }
+
+      if (key === 'occupantNameNA') {
+        const isVac = (next.occupancyStatusEditOn ? next.occupancyStatus : ((next.currentUsage || 'Vacant') === 'Vacant' ? 'Vacant' : 'Occupied')) === 'Vacant';
+        if (value) {
+          next.occupantName = 'NA';
+        } else {
+          next.occupantName = (isVac && !next.occupantNameEditOn) ? 'NA(Vacant)' : '';
+        }
+      }
+
+      if (key === 'propertyIdentifiedThroughEditOn') {
+        if (value) {
+          if (!next.propertyIdentifiedThrough) {
+            next.propertyIdentifiedThrough = next.contactPersonInspection || '';
+          }
+        } else {
+          next.propertyIdentifiedThrough = next.contactPersonInspection || '';
+        }
+      }
+
+      if (key === 'plotAreaUdsNA') {
+        if (value) {
+          next.plotAreaUdsValue = '';
+          next.plotAreaUds = 'NA';
+        } else {
+          next.plotAreaUds = '';
+        }
+      }
+
+      if (key === 'plotAreaUdsValue' || key === 'plotAreaUdsUnit') {
+        if (!next.plotAreaUdsNA) {
+          const v = key === 'plotAreaUdsValue' ? value : next.plotAreaUdsValue;
+          const u = key === 'plotAreaUdsUnit' ? value : (next.plotAreaUdsUnit || 'sqft');
+          next.plotAreaUds = v ? `${v} ${u}` : '';
+        }
+      }
+
+      if (key === 'noOfUnitsInsideVisitNotDone') {
+        if (value) {
+          next.noOfUnitsNA = false;
+          next.noOfUnits = 'Inside visit not done';
+        } else {
+          next.noOfUnits = '';
+        }
+      }
+
+      if (key === 'noOfUnitsNA') {
+        if (value) {
+          next.noOfUnitsInsideVisitNotDone = false;
+          next.noOfUnits = 'NA';
+        } else {
+          next.noOfUnits = '';
+        }
+      }
+
+      if (key === 'builtUpAreaSbuaValue' || key === 'builtUpAreaSbuaUnit') {
+        const v = key === 'builtUpAreaSbuaValue' ? value : next.builtUpAreaSbuaValue;
+        const u = key === 'builtUpAreaSbuaUnit' ? value : (next.builtUpAreaSbuaUnit || 'Sft.');
+        next.builtUpAreaSbua = v ? `${v} ${u}` : '';
+      }
+
+      if (key === 'carpetAreaNA') {
+        if (value) {
+          next.carpetAreaValue = '';
+          next.carpetArea = 'NA';
+        } else {
+          next.carpetArea = '';
+        }
+      }
+
+      if (key === 'carpetAreaValue' && !next.carpetAreaNA) {
+        next.carpetArea = value ? `${value} sqft` : '';
+      }
+
+      if (key === 'viewRemarksNA') {
+        next.viewRemarks = value ? 'NA' : '';
+      }
+
+      if (key === 'constructionQualityInteriorNA') {
+        next.constructionQualityInterior = value ? 'NA' : 'Good';
+      }
+
+      if (key === 'propertyAgeUnderConstruction') {
+        if (value) {
+          next.propertyAgeNA = false;
+          next.propertyAgeYears = '';
+          next.propertyAge = 'Under construction';
+        } else {
+          next.propertyAge = '';
+        }
+      }
+
+      if (key === 'propertyAgeNA') {
+        if (value) {
+          next.propertyAgeUnderConstruction = false;
+          next.propertyAgeYears = '';
+          next.propertyAge = 'NA';
+        } else {
+          next.propertyAge = '';
+        }
+      }
+
+      if (key === 'propertyAgeYears' && !next.propertyAgeNA && !next.propertyAgeUnderConstruction) {
+        next.propertyAge = value ? `${value} Years` : '';
+      }
+
+      if (key === 'residualLifeNA') {
+        if (value) {
+          next.residualLifeValue = '';
+          next.residualLife = 'NA';
+        } else {
+          next.residualLife = '';
+        }
+      }
+
+      if (key === 'residualLifeValue' && !next.residualLifeNA) {
+        next.residualLife = value ? `${value}-Years` : '';
       }
 
       if (key === 'addressAtSite') {
@@ -796,6 +1267,18 @@ export default function ShriramFinance({
 
   const visitDateISO = toISODate(fields.dateOfVisit);
   const isAddressDocEditable = !!fields.addressAsPerDocumentEditOn && fields.sameAsAddressAtSite === false;
+  const autoVacantOccupied = (fields.currentUsage || 'Vacant') === 'Vacant' ? 'Vacant' : 'Occupied';
+  const effectiveVacantOccupied = fields.occupancyStatusEditOn
+    ? (fields.occupancyStatus || autoVacantOccupied)
+    : autoVacantOccupied;
+  const isOccupantNameAutoLocked = effectiveVacantOccupied === 'Vacant' && !fields.occupantNameEditOn && !fields.occupantNameNA;
+  const isOccupantNameGreenEditable = !!fields.occupantNameEditOn && !fields.occupantNameNA;
+  const sbuaNumericVal = parseFloat(String(fields.builtUpAreaSbuaValue || '').replace(/[^0-9.]/g, '')) || 0;
+  const sbuaInSqft = (fields.builtUpAreaSbuaUnit || 'Sft.') === 'Sq.mt.' ? sbuaNumericVal * 10.7639 : sbuaNumericVal;
+  const carpetNumericVal = fields.carpetAreaNA
+    ? 0
+    : (parseFloat(String(fields.carpetAreaValue || '').replace(/[^0-9.]/g, '')) || 0);
+  const isCarpetExceedsSbua = !fields.carpetAreaNA && sbuaInSqft > 0 && carpetNumericVal > sbuaInSqft;
   const reportDateISO = toISODate(fields.dateOfReport);
   const isVisitAfterReport = Boolean(visitDateISO && reportDateISO && visitDateISO > reportDateISO);
 
@@ -1670,170 +2153,622 @@ export default function ShriramFinance({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 5: VALUATION
+            SECTION 5: PROPERTY DETAILS
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Valuation" number={5} id="sec-valuation">
-          <div className="space-y-6">
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">
-                (A) Description of Constructed Area and Rates
-              </h4>
-              <div className="grid md:grid-cols-3 gap-4">
-                <Field label="21. Area on 100% completion (Sft.)">
-                  <input
-                    type="number"
-                    className={`${inputCls} font-bold`}
-                    value={fields.area100 || ''}
-                    onChange={e => handleChange('area100', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+        <Section title="PROPERTY DETAILS" number={5} id="sec-property-details">
+          <div className="space-y-5">
+            {/* Container 5.1: 9. Occupant (With visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#FAF5FF', borderColor: '#E9D5FF' }}
+            >
+              <h3 className="text-xs font-bold text-purple-900 uppercase tracking-wider border-b border-purple-200 pb-2">
+                9. Occupant
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Field
+                  label={
+                    <div className="flex items-center justify-between w-full gap-2">
+                      <span>Vacant/Occupied</span>
+                      <EditToggleSwitch
+                        checked={!!fields.occupancyStatusEditOn}
+                        onToggle={next => handleChange('occupancyStatusEditOn', next)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <div
+                    className={`relative flex items-center justify-between min-h-10.5 px-3 py-2 rounded-lg border transition-all ${
+                      fields.occupancyStatusEditOn
+                        ? 'bg-[#DCFCE7] border-emerald-500 text-emerald-950'
+                        : 'bg-white border-[#dee2e6] text-gray-700 cursor-not-allowed'
+                    }`}
+                    title={
+                      !fields.occupancyStatusEditOn
+                        ? '>>Auto calculating from [Section 3 "Current Usage" == "Vacant" ? "Vacant" : "Occupied"]<<'
+                        : undefined
+                    }
+                  >
+                    <div className="flex items-center gap-5">
+                      {(['Vacant', 'Occupied'] as const).map(opt => (
+                        <label
+                          key={opt}
+                          className={`flex items-center gap-2 select-none text-sm font-medium ${
+                            isReadOnly || !fields.occupancyStatusEditOn ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="shriramVacantOccupied"
+                            value={opt}
+                            checked={effectiveVacantOccupied === opt}
+                            onChange={() => handleChange('occupancyStatus', opt)}
+                            disabled={isReadOnly || !fields.occupancyStatusEditOn}
+                            className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
+                          />
+                          <span>{opt}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {!fields.occupancyStatusEditOn && (
+                      <div
+                        className="flex items-center cursor-help shrink-0 pl-2"
+                        title='>>Auto calculating from [Section 3 "Current Usage" == "Vacant" ? "Vacant" : "Occupied"]<<'
+                      >
+                        <Lock className="w-4 h-4 text-emerald-700" />
+                      </div>
+                    )}
+                  </div>
                 </Field>
 
-                <Field label="Rate per Sft. (100% Completion)">
-                  <input
-                    type="number"
-                    className={`${inputCls} font-bold`}
-                    value={fields.rate100 || ''}
-                    onChange={e => handleChange('rate100', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="Total Amount (100% Completion)">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold bg-amber-50 text-amber-900`}
-                    value={fields.amount100 ? `₹ ${formatIndianCurrency(fields.amount100)}` : ''}
-                    readOnly
-                    disabled
-                  />
-                </Field>
-
-                <Field label="Completion Stage Percentage (%)">
-                  <input
-                    type="number"
-                    className={inputCls}
-                    value={fields.completionStagePercent || '70'}
-                    onChange={e => handleChange('completionStagePercent', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="Rate per Sft. (As On Date)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.rateAsOnDate ? `₹ ${fields.rateAsOnDate}` : ''}
-                    readOnly
-                    disabled
-                  />
-                </Field>
-
-                <Field label="Total Amount (As On Date)">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold bg-amber-50 text-amber-900`}
-                    value={fields.amountAsOnDate ? `₹ ${formatIndianCurrency(fields.amountAsOnDate)}` : ''}
-                    readOnly
-                    disabled
-                  />
-                </Field>
-              </div>
-            </div>
-
-            {/* Extra Amenities */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">
-                (B) Value of Extra Amenities if applicable
-              </h4>
-              <div className="grid md:grid-cols-3 gap-4">
-                <Field label="Car Parking">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.amenityCarParking || ''}
-                    onChange={e => handleChange('amenityCarParking', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Power Backup">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.amenityPowerBackup || ''}
-                    onChange={e => handleChange('amenityPowerBackup', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Total Amenities Charges">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.totalAmenitiesCharges || ''}
-                    onChange={e => handleChange('totalAmenitiesCharges', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
-            </div>
-
-            {/* Valuation Summary Card */}
-            <div className="bg-amber-500/10 border border-amber-500/30 p-5 rounded-2xl space-y-4">
-              <h4 className="text-xs font-bold text-amber-900 uppercase tracking-wider">
-                📊 Valuation Summary Metrics
-              </h4>
-              <div className="grid md:grid-cols-2 gap-4">
-                <Field label="Total Market Value of Property (100%)">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold text-base bg-white text-slate-900`}
-                    value={fields.marketValue100 ? `₹ ${formatIndianCurrency(fields.marketValue100)}` : ''}
-                    readOnly
-                    disabled
-                  />
-                </Field>
-
-                <Field label={`Total Market Value As on date (${fields.completionStagePercent || 70}%)`}>
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold text-base bg-white text-emerald-700`}
-                    value={fields.marketValueAsOnDate ? `₹ ${formatIndianCurrency(fields.marketValueAsOnDate)}` : ''}
-                    readOnly
-                    disabled
-                  />
-                </Field>
-
-                <Field label="Realizable Value (85%)">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold text-base bg-white text-slate-900`}
-                    value={fields.realizableValue ? `₹ ${formatIndianCurrency(fields.realizableValue)}` : ''}
-                    readOnly
-                    disabled
-                  />
-                </Field>
-
-                <Field label="Forced Sale / Distress Value (80%)">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold text-base bg-white text-rose-700`}
-                    value={fields.distressValue ? `₹ ${formatIndianCurrency(fields.distressValue)}` : ''}
-                    readOnly
-                    disabled
-                  />
-                </Field>
-
-                <div className="md:col-span-2">
-                  <Field label="Approx. Rentals in case of 100% complete property">
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <div className="flex items-center">
+                        <span>Name of Occupant</span>
+                        <NaCheckbox
+                          checked={!!fields.occupantNameNA}
+                          onToggle={checked => handleChange('occupantNameNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                      <EditToggleSwitch
+                        checked={!!fields.occupantNameEditOn}
+                        onToggle={next => handleChange('occupantNameEditOn', next)}
+                        disabled={isReadOnly || !!fields.occupantNameNA}
+                      />
+                    </div>
+                  }
+                >
+                  <div
+                    className="relative"
+                    title={
+                      isOccupantNameAutoLocked
+                        ? '>>Auto calculating from [Section 5 "Vacant/Occupied" == "Vacant" ? "NA(Vacant)" : Manual Entry]<<'
+                        : undefined
+                    }
+                  >
                     <input
                       type="text"
-                      className={`${inputCls} bg-white text-slate-900 font-semibold`}
-                      value={fields.rentalValue || ''}
-                      onChange={e => handleChange('rentalValue', e.target.value)}
-                      disabled={isReadOnly}
+                      className={`${inputCls} ${isOccupantNameAutoLocked ? 'pr-10 !bg-white text-gray-700 cursor-not-allowed' : isOccupantNameGreenEditable ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950' : ''}`}
+                      value={
+                        fields.occupantNameNA
+                          ? 'NA'
+                          : isOccupantNameAutoLocked
+                            ? 'NA(Vacant)'
+                            : (fields.occupantName || '')
+                      }
+                      onChange={e => handleChange('occupantName', e.target.value)}
+                      disabled={isReadOnly || !!fields.occupantNameNA}
+                      readOnly={isOccupantNameAutoLocked}
+                      placeholder={
+                        effectiveVacantOccupied === 'Occupied'
+                          ? 'Enter occupant name...'
+                          : 'NA(Vacant)'
+                      }
+                      title={
+                        isOccupantNameAutoLocked
+                          ? '>>Auto calculating from [Section 5 "Vacant/Occupied" == "Vacant" ? "NA(Vacant)" : Manual Entry]<<'
+                          : undefined
+                      }
                     />
-                  </Field>
-                </div>
+                    {isOccupantNameAutoLocked && (
+                      <div
+                        className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-help"
+                        title='>>Auto calculating from [Section 5 "Vacant/Occupied" == "Vacant" ? "NA(Vacant)" : Manual Entry]<<'
+                      >
+                        <Lock className="w-4 h-4 text-emerald-700" />
+                      </div>
+                    )}
+                  </div>
+                </Field>
+
+                <DropdownWithCustomInput
+                  label="Relation with applicant"
+                  fieldKey="occupantRelation"
+                  options={RELATION_WITH_APPLICANT_OPTIONS}
+                  fields={fields}
+                  handleChange={handleChange}
+                  isReadOnly={isReadOnly}
+                  naKey="occupantRelationNA"
+                  customPlaceholder="Enter custom relation..."
+                />
+              </div>
+            </div>
+
+            {/* Container 5.2: 10. Building details (With visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#F0FDFA', borderColor: '#99F6E4' }}
+            >
+              <h3 className="text-xs font-bold text-teal-900 uppercase tracking-wider border-b border-teal-200 pb-2">
+                10. Building details
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Field label="Property Demarcation">
+                  <div className="flex items-center gap-5 min-h-10.5 px-3 py-2 rounded-lg border border-[#dee2e6] bg-white">
+                    {(['Yes', 'No', 'Partial'] as const).map(opt => (
+                      <label key={opt} className="flex items-center gap-2 cursor-pointer select-none text-sm font-medium text-slate-800">
+                        <input
+                          type="radio"
+                          name="shriramPropertyDemarcation"
+                          value={opt}
+                          checked={(fields.propertyDemarcation || '') === opt}
+                          onChange={() => handleChange('propertyDemarcation', opt)}
+                          disabled={isReadOnly}
+                          className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
+                        />
+                        <span>{opt}</span>
+                      </label>
+                    ))}
+                  </div>
+                </Field>
+
+                <Field
+                  span={2}
+                  label={
+                    <div className="flex items-center justify-between w-full gap-2">
+                      <span>Property Identified through</span>
+                      <EditToggleSwitch
+                        checked={!!fields.propertyIdentifiedThroughEditOn}
+                        onToggle={next => handleChange('propertyIdentifiedThroughEditOn', next)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <div
+                    className="relative"
+                    title={
+                      !fields.propertyIdentifiedThroughEditOn
+                        ? '>>Prefill from section 2, "Contacted Person for property inspection (Name/ Mobile)"<<'
+                        : undefined
+                    }
+                  >
+                    <input
+                      type="text"
+                      className={`${inputCls} pr-10 ${
+                        fields.propertyIdentifiedThroughEditOn
+                          ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950'
+                          : '!bg-white text-gray-700 cursor-not-allowed'
+                      }`}
+                      value={
+                        fields.propertyIdentifiedThroughEditOn
+                          ? (fields.propertyIdentifiedThrough || '')
+                          : (fields.contactPersonInspection || '')
+                      }
+                      onChange={e => handleChange('propertyIdentifiedThrough', e.target.value)}
+                      disabled={isReadOnly}
+                      readOnly={!fields.propertyIdentifiedThroughEditOn}
+                      placeholder="Identified through..."
+                      title={
+                        !fields.propertyIdentifiedThroughEditOn
+                          ? '>>Prefill from section 2, "Contacted Person for property inspection (Name/ Mobile)"<<'
+                          : undefined
+                      }
+                    />
+                    {!fields.propertyIdentifiedThroughEditOn && (
+                      <div
+                        className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-help"
+                        title='>>Prefill from section 2, "Contacted Person for property inspection (Name/ Mobile)"<<'
+                      >
+                        <Lock className="w-4 h-4 text-emerald-700" />
+                      </div>
+                    )}
+                  </div>
+                </Field>
+
+                <DropdownWithCustomInput
+                  label="Type of structure"
+                  fieldKey="structureType"
+                  options={TYPE_OF_STRUCTURE_OPTIONS}
+                  fields={fields}
+                  handleChange={handleChange}
+                  isReadOnly={isReadOnly}
+                  customPlaceholder="Enter custom structure type..."
+                />
+
+                <Field
+                  label={
+                    <>
+                      <span>Land/Plot Area(UDS)</span>
+                      <NaCheckbox
+                        checked={!!fields.plotAreaUdsNA}
+                        onToggle={checked => handleChange('plotAreaUdsNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </>
+                  }
+                >
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      className={`${inputCls} flex-1`}
+                      value={fields.plotAreaUdsNA ? 'NA' : (fields.plotAreaUdsValue || '')}
+                      onChange={e => handleChange('plotAreaUdsValue', sanitizePositiveFloat(e.target.value))}
+                      disabled={isReadOnly || !!fields.plotAreaUdsNA}
+                      placeholder="Area"
+                    />
+                    <select
+                      className={`${selectCls} w-28 shrink-0`}
+                      value={fields.plotAreaUdsUnit || 'sqft'}
+                      onChange={e => handleChange('plotAreaUdsUnit', e.target.value)}
+                      disabled={isReadOnly || !!fields.plotAreaUdsNA}
+                    >
+                      {LAND_UDS_UNIT_OPTIONS.map(u => (
+                        <option key={u} value={u}>{u}</option>
+                      ))}
+                    </select>
+                  </div>
+                </Field>
+
+                <IntegerStepperInput
+                  label="No of Blocks"
+                  fieldKey="noOfBlocks"
+                  naKey="noOfBlocksNA"
+                  min={1}
+                  fields={fields}
+                  handleChange={handleChange}
+                  isReadOnly={isReadOnly}
+                  placeholder="1"
+                />
+
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span>No of Units</span>
+                      <div className="flex items-center gap-3">
+                        <label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0">
+                          <input
+                            type="checkbox"
+                            checked={!!fields.noOfUnitsInsideVisitNotDone}
+                            onChange={e => handleChange('noOfUnitsInsideVisitNotDone', e.target.checked)}
+                            disabled={isReadOnly}
+                            className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                          />
+                          <span className="text-[10px] font-semibold text-slate-600">Inside visit not done</span>
+                        </label>
+                        <NaCheckbox
+                          checked={!!fields.noOfUnitsNA}
+                          onToggle={checked => handleChange('noOfUnitsNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    className={inputCls}
+                    value={
+                      fields.noOfUnitsInsideVisitNotDone
+                        ? 'Inside visit not done'
+                        : fields.noOfUnitsNA
+                          ? 'NA'
+                          : (fields.noOfUnits || '')
+                    }
+                    onChange={e => handleChange('noOfUnits', sanitizePositiveInt(e.target.value))}
+                    disabled={isReadOnly || !!fields.noOfUnitsInsideVisitNotDone || !!fields.noOfUnitsNA}
+                    placeholder="Enter number of units"
+                  />
+                </Field>
+
+                <DropdownWithCustomInput
+                  label="No. of Floors"
+                  fieldKey="noOfFloors"
+                  options={NO_OF_FLOORS_OPTIONS}
+                  fields={fields}
+                  handleChange={handleChange}
+                  isReadOnly={isReadOnly}
+                  naKey="noOfFloorsNA"
+                  customPlaceholder="Enter custom floors..."
+                />
+
+                <IntegerStepperInput
+                  label="No. of Lifts"
+                  fieldKey="noOfLifts"
+                  naKey="noOfLiftsNA"
+                  min={0}
+                  fields={fields}
+                  handleChange={handleChange}
+                  isReadOnly={isReadOnly}
+                  placeholder="0"
+                />
+
+                <DropdownWithCustomInput
+                  label="Located on Floor No."
+                  fieldKey="floorNo"
+                  options={FLOOR_NO_OPTIONS}
+                  fields={fields}
+                  handleChange={handleChange}
+                  isReadOnly={isReadOnly}
+                  naKey="floorNoNA"
+                  customPlaceholder="Enter custom floor..."
+                />
+              </div>
+            </div>
+
+            {/* Container 5.3: 11. Unit details (With visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#FDF2F8', borderColor: '#FBCFE8' }}
+            >
+              <h3 className="text-xs font-bold text-pink-900 uppercase tracking-wider border-b border-pink-200 pb-2">
+                11. Unit details
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <DropdownWithCustomInput
+                  label="No. of rooms"
+                  fieldKey="noOfRooms"
+                  options={NO_OF_ROOMS_OPTIONS}
+                  fields={fields}
+                  handleChange={handleChange}
+                  isReadOnly={isReadOnly}
+                  naKey="noOfRoomsNA"
+                  customPlaceholder="Enter custom rooms..."
+                />
+
+                <Field label="Built up area(SBUA)">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      className={`${inputCls} flex-1 font-semibold text-slate-900`}
+                      value={fields.builtUpAreaSbuaValue || ''}
+                      onChange={e => handleChange('builtUpAreaSbuaValue', sanitizePositiveFloat(e.target.value))}
+                      disabled={isReadOnly}
+                      placeholder="e.g. 1159"
+                    />
+                    <select
+                      className={`${selectCls} w-28 shrink-0`}
+                      value={fields.builtUpAreaSbuaUnit || 'Sft.'}
+                      onChange={e => handleChange('builtUpAreaSbuaUnit', e.target.value)}
+                      disabled={isReadOnly}
+                    >
+                      {SBUA_UNIT_OPTIONS.map(u => (
+                        <option key={u} value={u}>{u}</option>
+                      ))}
+                    </select>
+                  </div>
+                </Field>
+
+                <Field
+                  label={
+                    <>
+                      <span>Carpet area(approx.)</span>
+                      <NaCheckbox
+                        checked={!!fields.carpetAreaNA}
+                        onToggle={checked => handleChange('carpetAreaNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </>
+                  }
+                >
+                  <div>
+                    <div className="relative flex items-center">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className={`${inputCls} pr-14 ${isCarpetExceedsSbua ? '!border-amber-500 !bg-amber-50/40' : ''}`}
+                        value={fields.carpetAreaNA ? 'NA' : (fields.carpetAreaValue || '')}
+                        onChange={e => handleChange('carpetAreaValue', sanitizePositiveFloat(e.target.value))}
+                        disabled={isReadOnly || !!fields.carpetAreaNA}
+                        placeholder="e.g. 950"
+                      />
+                      {!fields.carpetAreaNA && (
+                        <span className="absolute right-3 text-xs font-semibold text-slate-500 pointer-events-none">
+                          sqft
+                        </span>
+                      )}
+                    </div>
+                    {isCarpetExceedsSbua && (
+                      <p className="mt-1 text-xs font-medium text-amber-700">
+                        Soft warning: Carpet area ({carpetNumericVal} sqft) exceeds Built up area (SBUA: {sbuaNumericVal} {fields.builtUpAreaSbuaUnit || 'Sft.'}).
+                      </p>
+                    )}
+                  </div>
+                </Field>
+
+                <Field
+                  span={3}
+                  label={
+                    <>
+                      <span>Remarks on view from property</span>
+                      <NaCheckbox
+                        checked={!!fields.viewRemarksNA}
+                        onToggle={checked => handleChange('viewRemarksNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </>
+                  }
+                >
+                  <textarea
+                    rows={2}
+                    className={`${inputCls} resize-y min-h-16`}
+                    value={fields.viewRemarksNA ? 'NA' : (fields.viewRemarks || '')}
+                    onChange={e => handleChange('viewRemarks', e.target.value)}
+                    disabled={isReadOnly || !!fields.viewRemarksNA}
+                    placeholder="Enter remarks on view from property..."
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Container 5.4: 12. Quality of construction (Good /Avg./ Bad) (With visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs space-y-4"
+              style={{ backgroundColor: '#EEF2FF', borderColor: '#C7D2FE' }}
+            >
+              <h3 className="text-xs font-bold text-indigo-900 uppercase tracking-wider border-b border-indigo-200 pb-2">
+                12. Quality of construction (Good /Avg./ Bad)
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field label="Exteriors">
+                  <div className="flex items-center gap-6 min-h-10.5 px-3 py-2 rounded-lg border border-[#dee2e6] bg-white">
+                    {(['Good', 'Avg.', 'Bad'] as const).map(opt => (
+                      <label key={opt} className="flex items-center gap-2 cursor-pointer select-none text-sm font-medium text-slate-800">
+                        <input
+                          type="radio"
+                          name="shriramExteriorQuality"
+                          value={opt}
+                          checked={(fields.constructionQualityExterior || 'Good') === opt}
+                          onChange={() => handleChange('constructionQualityExterior', opt)}
+                          disabled={isReadOnly}
+                          className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
+                        />
+                        <span>{opt}</span>
+                      </label>
+                    ))}
+                  </div>
+                </Field>
+
+                <Field
+                  label={
+                    <>
+                      <span>Interiors</span>
+                      <NaCheckbox
+                        checked={!!fields.constructionQualityInteriorNA}
+                        onToggle={checked => handleChange('constructionQualityInteriorNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </>
+                  }
+                >
+                  <div
+                    className={`flex items-center gap-6 min-h-10.5 px-3 py-2 rounded-lg border border-[#dee2e6] ${
+                      fields.constructionQualityInteriorNA ? 'bg-[#f1f3f5] text-[#6c757d]' : 'bg-white text-slate-800'
+                    }`}
+                  >
+                    {(['Good', 'Avg.', 'Bad'] as const).map(opt => (
+                      <label
+                        key={opt}
+                        className={`flex items-center gap-2 select-none text-sm font-medium ${
+                          isReadOnly || !!fields.constructionQualityInteriorNA ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="shriramInteriorQuality"
+                          value={opt}
+                          checked={!fields.constructionQualityInteriorNA && (fields.constructionQualityInterior || 'Good') === opt}
+                          onChange={() => handleChange('constructionQualityInterior', opt)}
+                          disabled={isReadOnly || !!fields.constructionQualityInteriorNA}
+                          className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
+                        />
+                        <span>{opt}</span>
+                      </label>
+                    ))}
+                  </div>
+                </Field>
+              </div>
+            </div>
+
+            {/* Container 5.5: Age & Residual Life (Without visible heading in UI) */}
+            <div
+              className="rounded-xl border p-5 shadow-xs"
+              style={{ backgroundColor: '#F7FEE7', borderColor: '#D9F99D' }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span>13. Age of the property</span>
+                      <div className="flex items-center gap-3">
+                        <label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0">
+                          <input
+                            type="checkbox"
+                            checked={!!fields.propertyAgeUnderConstruction}
+                            onChange={e => handleChange('propertyAgeUnderConstruction', e.target.checked)}
+                            disabled={isReadOnly}
+                            className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                          />
+                          <span className="text-[10px] font-semibold text-slate-600">Under construction</span>
+                        </label>
+                        <NaCheckbox
+                          checked={!!fields.propertyAgeNA}
+                          onToggle={checked => handleChange('propertyAgeNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    </div>
+                  }
+                >
+                  <div className="relative flex items-center">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      className={`${inputCls} ${!fields.propertyAgeUnderConstruction && !fields.propertyAgeNA ? 'pr-16' : ''}`}
+                      value={
+                        fields.propertyAgeUnderConstruction
+                          ? 'Under construction'
+                          : fields.propertyAgeNA
+                            ? 'NA'
+                            : (fields.propertyAgeYears || '')
+                      }
+                      onChange={e => handleChange('propertyAgeYears', sanitizePositiveInt(e.target.value))}
+                      disabled={isReadOnly || !!fields.propertyAgeUnderConstruction || !!fields.propertyAgeNA}
+                      placeholder="Age in years"
+                    />
+                    {!fields.propertyAgeUnderConstruction && !fields.propertyAgeNA && (
+                      <span className="absolute right-3 text-xs font-semibold text-slate-500 pointer-events-none">
+                        Years
+                      </span>
+                    )}
+                  </div>
+                </Field>
+
+                <Field
+                  label={
+                    <>
+                      <span>Residual life</span>
+                      <NaCheckbox
+                        checked={!!fields.residualLifeNA}
+                        onToggle={checked => handleChange('residualLifeNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </>
+                  }
+                >
+                  <div className="relative flex items-center">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      className={`${inputCls} ${!fields.residualLifeNA ? 'pr-16' : ''}`}
+                      value={fields.residualLifeNA ? 'NA' : (fields.residualLifeValue || '')}
+                      onChange={e => handleChange('residualLifeValue', sanitizePositiveInt(e.target.value))}
+                      disabled={isReadOnly || !!fields.residualLifeNA}
+                      placeholder="e.g. 60"
+                    />
+                    {!fields.residualLifeNA && (
+                      <span className="absolute right-3 text-xs font-semibold text-slate-500 pointer-events-none">
+                        -Years
+                      </span>
+                    )}
+                  </div>
+                </Field>
               </div>
             </div>
           </div>
