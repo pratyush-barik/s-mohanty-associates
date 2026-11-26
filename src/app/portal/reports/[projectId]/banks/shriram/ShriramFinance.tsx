@@ -13,7 +13,6 @@ import {
   Field,
   inputCls,
   selectCls,
-  BasePhotographsSection,
   ReportActionBar,
   FloatingNavigator,
   NavItem,
@@ -584,6 +583,84 @@ const syncSection8Boundaries = (target: Record<string, any>): Record<string, any
   }
 
   return target;
+};
+
+const composeAutoDraftRemarks = (f: Record<string, any>): string => {
+  const cleanVal = (v: any, isNAFlag?: boolean): string => {
+    if (isNAFlag) return '';
+    const s = String(v || '').trim();
+    return !s || isNaLike(s) ? '' : s;
+  };
+
+  const propType = cleanVal(f.propertyType) || 'Property';
+  const address = cleanVal(f.addressAtSite);
+  const floorNo = cleanVal(f.floorNo, !!f.floorNoNA);
+  const noOfFloors = cleanVal(f.noOfFloors, !!f.noOfFloorsNA);
+  const rawUnits = cleanVal(f.noOfUnits, !!f.noOfUnitsNA);
+  const insideVisitNotDone =
+    !!f.noOfUnitsInsideVisitNotDone || /inside\s*visit\s*not\s*done/i.test(rawUnits);
+  const sbua =
+    cleanVal(f.builtUpAreaSbua) ||
+    (getSbuaInSqftString(f) ? `${getSbuaInSqftString(f)} Sft.` : '');
+
+  const sanctionPlan = cleanVal(f.sanctionPlanNo, !!f.sanctionPlanNoNA);
+  const siteDev = cleanVal(f.siteDevStatus);
+  const civic = cleanVal(f.proximityCivicAmenities);
+  const cityDist = cleanVal(f.distanceFromCityCenter);
+  const compPct = f.constructionAsOnDateNA
+    ? '100% (Completed)'
+    : cleanVal(f.completionStagePercent)
+      ? `${cleanVal(f.completionStagePercent)}%`
+      : '70%';
+  const bndMatching = String(f.boundariesMatching || '').trim();
+
+  const sentences: string[] = [];
+
+  const detailsParts: string[] = [];
+  if (floorNo) detailsParts.push(`located on ${floorNo}`);
+  if (noOfFloors) detailsParts.push(`in a ${noOfFloors} structure`);
+  if (rawUnits && !insideVisitNotDone) detailsParts.push(`comprising ${rawUnits} unit(s)`);
+  if (address) detailsParts.push(`situated at ${address}`);
+  sentences.push(
+    `1. The subject property under valuation is a ${propType}${detailsParts.length ? ` (${detailsParts.join(', ')})` : ''}.`
+  );
+
+  if (sanctionPlan) {
+    sentences.push(`2. Sanctioned building plan has been verified with approval details: ${sanctionPlan}.`);
+  } else {
+    sentences.push(`2. Approved sanctioned building plan details were not available / marked as NA during verification.`);
+  }
+
+  const locParts: string[] = [];
+  if (siteDev) locParts.push(`situated in a ${siteDev.toLowerCase()} locality`);
+  if (civic) locParts.push(`with proximity to civic amenities/public transport (${civic})`);
+  if (cityDist) locParts.push(`at a distance of ${cityDist} from the city center`);
+  if (locParts.length > 0) {
+    sentences.push(`3. The property is ${locParts.join(', ')}.`);
+  }
+
+  const visitObs = insideVisitNotDone
+    ? 'Inside inspection of the unit could not be carried out (inside visit not done); observation is based on external/site inspection.'
+    : 'Site inspection of the property was carried out on the date of visit.';
+  sentences.push(`4. ${visitObs} Present stage of construction is assessed at ${compPct}.`);
+
+  if (bndMatching) {
+    if (/not mentioned/i.test(bndMatching)) {
+      sentences.push(`5. Boundaries are not mentioned in the agreement for sale (${bndMatching}).`);
+    } else {
+      sentences.push(`5. Boundaries matching status as compared between agreement and site: ${bndMatching}.`);
+    }
+  } else {
+    sentences.push(`5. Boundary verification status is recorded under the Boundaries schedule.`);
+  }
+
+  if (sbua) {
+    sentences.push(`6. The valuation has been assessed considering the Super Built-up Area (SBUA) of ${sbua} based on prevailing market rates and site observations.`);
+  } else {
+    sentences.push(`6. The valuation is assessed on Super Built-up Area (SBUA) basis as per prevailing market enquiry.`);
+  }
+
+  return sentences.join('\n');
 };
 
 const STRUCTURED_ADDRESS_FIELDS: Array<{
@@ -1341,7 +1418,7 @@ export default function ShriramFinance({
     { id: 'sec-sanction-approval', title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS' },
     { id: 'sec-valuation', title: 'VALUATION' },
     { id: 'sec-boundaries', title: 'BOUNDARIES' },
-    { id: 'sec-photographs', title: 'Photographs' },
+    { id: 'sec-remarks', title: 'Remarks:-' },
   ];
 
   const earliestVisit = useMemo(() => {
@@ -1961,7 +2038,25 @@ export default function ShriramFinance({
       }
     }
 
-    if (!d.remarks) {
+    // Section 9: Remarks:-
+    if (d.remarksNA === undefined) {
+      d.remarksNA = isNaLike(d.remarks);
+    }
+    const autoDraftedRemarks = composeAutoDraftRemarks(d);
+    if (d.remarksAutoDraft === undefined) {
+      if (!d.remarks || d.remarks === autoDraftedRemarks) {
+        d.remarksAutoDraft = !d.remarksNA;
+      } else {
+        d.remarksAutoDraft = false;
+      }
+    }
+    if (d.remarksEditOn === undefined) d.remarksEditOn = false;
+
+    if (d.remarksNA) {
+      d.remarks = 'NA';
+    } else if (d.remarksAutoDraft && !d.remarksEditOn) {
+      d.remarks = autoDraftedRemarks;
+    } else if (d.remarks === undefined) {
       d.remarks = '';
     }
 
@@ -2562,6 +2657,29 @@ export default function ShriramFinance({
         key === 'distressValueEditOn'
       ) {
         recalculateSection7Valuation(next);
+      }
+
+      // Section 9: Remarks:- sync logic
+      if (key === 'remarksAutoDraft') {
+        if (value) {
+          next.remarksNA = false;
+          next.remarksEditOn = false;
+          next.remarks = composeAutoDraftRemarks(next);
+        }
+      } else if (key === 'remarksNA') {
+        if (value) {
+          next.remarks = 'NA';
+        } else {
+          next.remarks = next.remarksAutoDraft && !next.remarksEditOn
+            ? composeAutoDraftRemarks(next)
+            : '';
+        }
+      } else if (key === 'remarksEditOn') {
+        if (!value && next.remarksAutoDraft && !next.remarksNA) {
+          next.remarks = composeAutoDraftRemarks(next);
+        }
+      } else if (key !== 'remarks' && next.remarksAutoDraft && !next.remarksEditOn && !next.remarksNA) {
+        next.remarks = composeAutoDraftRemarks(next);
       }
 
       return next;
@@ -5428,40 +5546,87 @@ export default function ShriramFinance({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 9: PHOTOGRAPHS
+            SECTION 9: Remarks:-
         ═══════════════════════════════════════════════════════════════ */}
-        <BasePhotographsSection
-          title="Photographs"
-          sectionNumber={9}
-          sectionId="sec-photographs"
-          propertyImages={fields.propertyImages || []}
-          propertyImageNames={fields.propertyImageNames || []}
-          isReadOnly={isReadOnly}
-          uploading={uploading === 'photos'}
-          bucketCount={bucketImages.length}
-          onImageNameChange={(idx, name) => {
-            const next = [...(fields.propertyImageNames || [])];
-            while (next.length <= idx) next.push('');
-            next[idx] = name;
-            handleChange('propertyImageNames', next);
-          }}
-          onRemoveImage={idx => {
-            setFields(prev => ({
-              ...prev,
-              propertyImages: (prev.propertyImages || []).filter((_: any, i: number) => i !== idx),
-              propertyImageNames: (prev.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-            }));
-          }}
-          onReorderImages={(newImages, newNames) => {
-            setFields(prev => ({
-              ...prev,
-              propertyImages: newImages,
-              propertyImageNames: newNames,
-            }));
-          }}
-          onUploadImages={handlePhotoUpload}
-          onOpenBucketPicker={() => setShowBucketModal(true)}
-        />
+        <Section title="Remarks:-" number={9} id="sec-remarks">
+          {(() => {
+            const isNA = !!fields.remarksNA;
+            const isAutoDraft = !!fields.remarksAutoDraft;
+            const editOn = !!fields.remarksEditOn;
+            const isAutoLocked = !isNA && isAutoDraft && !editOn;
+            const isGreenEditable = !isNA && isAutoDraft && editOn;
+            const remarksTooltip =
+              '>>Auto calculating from [Section 3 ("Type of property", "Address at site") + Section 4 ("Site is (Dev, Under Dev)", "Proximity to civic amenities/public transport", "Distance from City Center") + Section 5 ("Located on Floor No.", "No. of Floors", "No of Units", "Built up area(SBUA)") + Section 6 ("Sanctioned plans verified with approval no") + Section 7 ("Completion %") + Section 8 ("Boundaries Matching")]<<';
+            const displayVal = isNA ? 'NA' : (fields.remarks || '');
+            const lineCount = String(displayVal)
+              .split('\n')
+              .reduce((acc: number, line: string) => acc + Math.max(1, Math.ceil(line.length / 95)), 0);
+            const remarksRows = Math.max(5, Math.min(18, lineCount + 1));
+
+            return (
+              <div
+                className="rounded-xl border p-5 shadow-xs space-y-4"
+                style={{ backgroundColor: '#EEF4FF', borderColor: '#C6D8FF' }}
+              >
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-3 w-full">
+                      <div className="flex flex-wrap items-center gap-4">
+                        <span>Remarks:-</span>
+                        <label className="flex items-center gap-1.5 cursor-pointer select-none font-semibold text-xs text-slate-700 normal-case tracking-normal">
+                          <input
+                            type="checkbox"
+                            checked={isAutoDraft}
+                            onChange={e => handleChange('remarksAutoDraft', e.target.checked)}
+                            disabled={isReadOnly}
+                            className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                          />
+                          <span>Auto-Draft Summary from Form</span>
+                        </label>
+                        <NaCheckbox
+                          checked={isNA}
+                          onToggle={checked => handleChange('remarksNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                      {isAutoDraft && (
+                        <EditToggleSwitch
+                          checked={editOn}
+                          onToggle={nextEdit => handleChange('remarksEditOn', nextEdit)}
+                          disabled={isReadOnly || isNA}
+                        />
+                      )}
+                    </div>
+                  }
+                >
+                  <div
+                    className="relative"
+                    title={isAutoLocked ? remarksTooltip : undefined}
+                  >
+                    <textarea
+                      rows={remarksRows}
+                      className={`${inputCls} resize-y min-h-28 ${isAutoLocked ? 'pr-10 !bg-white text-gray-700 cursor-not-allowed' : isGreenEditable ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-medium' : ''}`}
+                      value={displayVal}
+                      onChange={e => handleChange('remarks', e.target.value)}
+                      disabled={isReadOnly || isNA}
+                      readOnly={isAutoLocked}
+                      placeholder="Enter valuation remarks..."
+                      title={isAutoLocked ? remarksTooltip : undefined}
+                    />
+                    {isAutoLocked && (
+                      <div
+                        className="absolute top-3 right-3 flex items-center cursor-help"
+                        title={remarksTooltip}
+                      >
+                        <Lock className="w-4 h-4 text-emerald-700" />
+                      </div>
+                    )}
+                  </div>
+                </Field>
+              </div>
+            );
+          })()}
+        </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
             REPORT ACTION BAR
