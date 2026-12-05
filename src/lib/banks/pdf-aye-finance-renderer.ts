@@ -449,10 +449,14 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.advanceCursor(10);
     this.checkPageBreak(120);
     this.drawSlSection('III', 'Details of the Property Under Reference :');
-    this.drawSl4Col('1', 'Unit Configuration', this.getF('unitConfiguration', 'NA'), '2', 'Type of Roofing', this.getF('typeOfRoofing'), false, 120);
-    this.drawSl4Col('3', 'Type of Flooring', this.getF('typeOfFlooring'), '4', 'Doors & Windows', this.getF('doorsWindows'), false, 120);
-    this.drawSl4Col('5', 'Kitchen Platform & Sink', this.getF('kitchenPlatformSink'), '6', 'Plumbing', this.getF('plumbingType', 'Concealed'), false, 120);
-    this.drawSl4Col('7', 'Electrical Installation', this.getF('electricalInstallation'), '8', 'Any Other Amenities', this.getF('anyOtherAmenities', 'NA'), false, 120);
+    this.drawSlRow('1', 'Unit Configuration', this.getF('unitConfiguration', 'NA'), false, 180);
+    this.drawSlRow('2', 'Type of Roofing', this.getF('typeOfRoofing'), false, 180);
+    this.drawSlRow('3', 'Type of Flooring', this.getF('typeOfFlooring'), false, 180);
+    this.drawSlRow('4', 'Doors & Windows', this.getF('doorsWindows'), false, 180);
+    this.drawSlRow('5', 'Kitchen Platform & Sink', this.getF('kitchenPlatformSink'), false, 180);
+    this.drawSlRow('6', 'Plumbing', this.getF('plumbingType', 'Concealed'), false, 180);
+    this.drawSlRow('7', 'Electrical Installation', this.getF('electricalInstallation'), false, 180);
+    this.drawSlRow('8', 'Any Other Amenities', this.getF('anyOtherAmenities', 'NA'), false, 180);
 
     // 9. Area of Property Table (SL No + Label spanning nested 4-col table)
     const defaultAreaRows: AyeAreaRow[] = [
@@ -493,13 +497,18 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       ]);
     });
 
-    this.drawSl4Col('10', 'Final Carpet Area for Valuation', this.getF('finalCarpetAreaConsidered'), '10A', 'Considered BUA / SBUA', this.getF('consideredBuaSbua'), true, 125);
-    this.drawSlRow('11', 'If Plans Not Available, Confirming to Local Byelaws', this.getF('structureConfirmingToByeLaws'), false, 220);
+    this.drawSlRow('10A', 'Final Carpet Area for Valuation', this.getF('finalCarpetAreaConsidered'), true, 180);
+    this.drawSlRow('10B', 'Considered BUA / SBUA', this.getF('consideredBuaSbua'), true, 180);
+    this.drawSlRow('11', 'If Plans Not Available, Confirming to Local Byelaws', this.getF('structureConfirmingToByeLaws'), false, 180);
 
-    this.drawSl4Col('12', 'Deviation from Byelaws', this.getF('deviationFromByeLaws', 'NA'), '13', 'Deviation Critical / Non-Critical', this.getF('deviationCriticalNonCritical', 'NA'), false, 120);
-    this.drawSl4Col('14', 'Risk of Demolition', this.getF('riskOfDemolition', 'Low'), '15', 'Mixed Use Details', this.getF('mixedUseDetails'), true, 120);
-    this.drawSl4Col('16', 'Occupied By', this.getF('propertyCurrentlyOccupiedBy', 'Self'), '17', 'Occupied Since When', this.getF('occupiedSinceWhen'), false, 120);
-    this.drawSl4Col('18', 'Structure Concerns (Earthquake)', this.getF('structureConcernsEarthquake', 'NA'), '19', 'Estimate Given by Customer', this.getF('estimateGivenByCustomer', 'NA'), false, 120);
+    this.drawSlRow('12', 'Deviation from Byelaws', this.getF('deviationFromByeLaws', 'NA'), false, 180);
+    this.drawSlRow('13', 'Deviation Critical / Non-Critical', this.getF('deviationCriticalNonCritical', 'NA'), false, 180);
+    this.drawSlRow('14', 'Risk of Demolition', this.getF('riskOfDemolition', 'Low'), true, 180);
+    this.drawSlRow('15', 'Mixed Use Details', this.getF('mixedUseDetails'), true, 180);
+    this.drawSlRow('16', 'Occupied By', this.getF('propertyCurrentlyOccupiedBy', 'Self'), false, 180);
+    this.drawSlRow('17', 'Occupied Since When', this.getF('occupiedSinceWhen'), false, 180);
+    this.drawSlRow('18', 'Structure Concerns (Earthquake)', this.getF('structureConcernsEarthquake', 'NA'), false, 180);
+    this.drawSlRow('19', 'Estimate Given by Customer', this.getF('estimateGivenByCustomer', 'NA'), false, 180);
     this.drawSlRow('20', 'Is the Estimate Given Valid or Not', this.getF('estimateValidOrNot', 'NA'), false, 180);
 
     // SECTION IV: VALUATION OF THE PROPERTY
