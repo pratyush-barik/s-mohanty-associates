@@ -390,7 +390,7 @@ export const INDIAN_STATES = [
 // ─── Section 1: Header Details ──────────────────────────────────────────────
 
 export const DEFAULT_VALUER_PROFILE =
-  'Er. Satyajit Mohanty (M/s. S MOHANTY ASSOCIATES) | Mob: +91 9937023855 / 9437166164 | Email: smohantyassociates@gmail.com | Valuer Code: HDB/VAL/01';
+  'Er. Satyajit Mohanty (S MOHANTY ASSOCIATES) | Mob: +91 9937023855 / 9437166164 | Email: smohantyassociates@gmail.com | Valuer Code: HDB/VAL/01';
 
 export function HeaderDetailsSection({
   fields,

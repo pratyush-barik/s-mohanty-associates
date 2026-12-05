@@ -88,7 +88,7 @@ export default function VistaarFinance({
     const p = (prefill || {}) as any;
 
     // Header & Meta — only structural/agency defaults; property data comes from prefill or user input
-    if (!d.valuationAgency) d.valuationAgency = 'M/S S MOHANTY ASSOCIATES';
+    if (!d.valuationAgency) d.valuationAgency = 'S MOHANTY ASSOCIATES';
     if (!d.valuationDate) d.valuationDate = earliestVisit ? formatReportDate(earliestVisit.date) : '';
     if (!d.caseType) d.caseType = 'LAP';
     if (!d.inspectionDate) d.inspectionDate = earliestVisit ? formatReportDate(earliestVisit.date) : '';
@@ -225,8 +225,8 @@ export default function VistaarFinance({
     // Remarks & Certification
     if (!d.remarks) d.remarks = '';
     if (!d.reportSubmissionDate) d.reportSubmissionDate = earliestVisit ? formatReportDate(earliestVisit.date) : '';
-    if (!d.visitingEngineer) d.visitingEngineer = 'M/S S MOHANTY ASSOCIATES';
-    if (!d.authorizedSignatory) d.authorizedSignatory = 'M/S S MOHANTY ASSOCIATES\nEr. S. Mohanty (Approved Valuer)';
+    if (!d.visitingEngineer) d.visitingEngineer = 'S MOHANTY ASSOCIATES';
+    if (!d.authorizedSignatory) d.authorizedSignatory = 'S MOHANTY ASSOCIATES\nEr. Satyajit Mohanty (Approved Valuer)';
 
     // Attachments
     if (!d.propertyImages) d.propertyImages = [];

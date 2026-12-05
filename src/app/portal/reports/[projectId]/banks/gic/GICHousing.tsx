@@ -114,7 +114,7 @@ export function CustomSelect({
 
 // ─── Default Constants ──────────────────────────────────────────────────────
 
-const DEFAULT_PREPARED_BY = `M/s. S MOHANTY ASSOCIATES
+const DEFAULT_PREPARED_BY = `S MOHANTY ASSOCIATES
 Er. Satyajit Mohanty (Approved Valuer & Chartered Engineer)
 Plot No: 858 (P) & 859 (P), Near Astha Binodini Apartment, Siba Nagar, Rajarani, Tankapani Road, Bhubaneswar-751018`;
 

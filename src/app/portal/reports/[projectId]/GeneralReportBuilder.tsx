@@ -3454,10 +3454,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
       // ── Signature ──
       r.drawSignatureBlock([
         { text: '_______________________________' },
-        { text: 'Satyajit Mohanty', bold: true, fontSize: 14 },
+        { text: 'Er. Satyajit Mohanty', bold: true, fontSize: 14 },
         { text: 'B.E.(Civil), M.Tech (Structural)', italic: true },
         { text: 'Registered Valuer \u2014 IBBI/RV/02/2019/10594', italic: true },
-        { text: 'S Mohanty Associates, Bhubaneswar', italic: true },
+        { text: 'S MOHANTY ASSOCIATES, Bhubaneswar', italic: true },
       ]);
 
       // ── Documents Gallery ──
@@ -4148,10 +4148,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
       </div>
       <div style="margin-top:28px;text-align:right;font-family:${ff};font-size:12pt;line-height:0.5em;">
         <p style="margin:0;">_______________________________</p>
-        <p style="font-weight:bold;margin:3px 0;font-size:14pt;">Satyajit Mohanty</p>
+        <p style="font-weight:bold;margin:3px 0;font-size:14pt;">Er. Satyajit Mohanty</p>
         <p style="margin:2px 0;font-style:italic;font-size:12pt;">B.E.(Civil), M.Tech (Structural)</p>
         <p style="margin:2px 0;font-style:italic;font-size:12pt;">Registered Valuer \u2014 IBBI/RV/02/2019/10594</p>
-        <p style="margin:2px 0;font-style:italic;font-size:12pt;">S Mohanty Associates, Bhubaneswar</p>
+        <p style="margin:2px 0;font-style:italic;font-size:12pt;">S MOHANTY ASSOCIATES, Bhubaneswar</p>
       </div>
     `);
 
@@ -5675,10 +5675,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
             <p><strong>Distress Sale Value ({fields.distressPct || '80'}%):</strong> &#8377; {formatIndianCurrency(distressValue)} ({rupeesInWords(distressValue)})</p>
           </div>
           <div className="text-right mt-8">
-            <p className="font-bold">Satyajit Mohanty</p>
+            <p className="font-bold">Er. Satyajit Mohanty</p>
             <p className="text-xs text-[#6c757d]">B.E.(Civil), M.Tech (Structural)</p>
             <p className="text-xs text-[#6c757d]">Registered Valuer &mdash; IBBI/RV/02/2019/10594</p>
-            <p className="text-xs text-[#6c757d]">S Mohanty Associates, Bhubaneswar</p>
+            <p className="text-xs text-[#6c757d]">S MOHANTY ASSOCIATES, Bhubaneswar</p>
           </div>
         </div>
       </Section>

@@ -592,10 +592,10 @@ function PurposeOfValuationSection({
 // ─── Default Agency Profile Constants ───────────────────────────────────────
 
 const DEFAULT_AGENCY_PREPARED_BY =
-  'M/s. S MOHANTY ASSOCIATES, Plot No: 858 (P) & 859 (P), Near Astha Binodini Apartment, Siba Nagar, Rajarani, Tankapani Road, Bhubaneswar-751018';
+  'S MOHANTY ASSOCIATES, Plot No: 858 (P) & 859 (P), Near Astha Binodini Apartment, Siba Nagar, Rajarani, Tankapani Road, Bhubaneswar-751018';
 const DEFAULT_AGENCY_PHONE = '06742381145';
 const DEFAULT_AGENCY_MOBILE = '9937023855 / 9437074855';
-const DEFAULT_AGENCY_VALUER_NAME = 'Er. Satyajit Mohanty (M/s. S MOHANTY ASSOCIATES)';
+const DEFAULT_AGENCY_VALUER_NAME = 'Er. Satyajit Mohanty (S MOHANTY ASSOCIATES)';
 
 // ─── Section 4: PREPARED BY ─────────────────────────────────────────────────
 
@@ -5147,7 +5147,7 @@ const DECLARATION_ITEMS = [
 ];
 
 const DEFAULT_AUTHORIZED_SIGNATORY =
-  'Er. Satyajit Mohanty (Authorized Signatory) - M/s. S MOHANTY ASSOCIATES';
+  'Er. Satyajit Mohanty (Authorized Signatory) - S MOHANTY ASSOCIATES';
 
 function DeclarationAndSignatorySection({
   fields,

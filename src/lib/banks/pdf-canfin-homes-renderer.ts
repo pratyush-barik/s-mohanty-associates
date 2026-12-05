@@ -173,7 +173,7 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     drawCenteredBold(this.fv('canfinHomesPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY'), FONT_SIZE, 40);
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(this.fv('canfinHomesPreparedByCompany', 'M/s. S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
+    drawCenteredBold(this.fv('canfinHomesPreparedByCompany', 'S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
     drawCenteredBold(this.fv('canfinHomesPreparedByDesignation', 'EMPANELLED VALUER & CHARTERED ENGINEER'), FONT_SIZE, 14);
 
     const plotNo = this.fv('canfinHomesPreparedByPlotNo', 'Plot no-859/2494/3232 & 858/2493/3295');

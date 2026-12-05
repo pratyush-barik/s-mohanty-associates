@@ -181,7 +181,7 @@ export class PDFLICPVR4Renderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: `Station: ${this.getF('valuationStation', 'Bhubaneswar')}.\nDate: ${this.getF('dateOfValuation', '')}`, value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
-      { label: 'SIGNATURE OF THE VALUER\n(M/s. S MOHANTY ASSOCIATES)', value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
+      { label: 'SIGNATURE OF THE VALUER\n(S MOHANTY ASSOCIATES)', value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
     ]);
 
     // Attachments

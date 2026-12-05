@@ -370,7 +370,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: `Person Visited Site: ${this.getF('personVisitedSite', 'Er. Satyajit Mohanty')}\nDate of Inspection: ${this.getF('dateOfInspection', '')}`,
-        value: `For: ${this.getF('valuationAgency', 'M/s. S Mohanty Associates')}\n\n\n\nEr. Satyajit Mohanty\nApproved Valuer / Chartered Engineer`,
+        value: `For: ${this.getF('valuationAgency', 'S MOHANTY ASSOCIATES')}\n\n\n\nEr. Satyajit Mohanty\nApproved Valuer / Chartered Engineer`,
         labelWidth: halfW,
         valueWidth: halfW,
         labelBold: true,

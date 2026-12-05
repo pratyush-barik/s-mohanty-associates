@@ -397,7 +397,7 @@ export default function ManappuramHousing({
       // Sign-off
       declarationPlace: raw.declarationPlace ?? 'Bhubaneswar',
       declarationDate: raw.declarationDate || repDate,
-      valuerName: raw.valuerName ?? 'M/s S. Mohanty & Associates',
+      valuerName: raw.valuerName ?? 'S MOHANTY ASSOCIATES',
       valuerSignatory: raw.valuerSignatory ?? 'Er. Satyajit Mohanty',
 
       // Attachments & Geo

@@ -112,6 +112,10 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
   subTemplateId: 'HL-LAP-BBG',
   displayName: 'ICICI Bank — HL-LAP-BBG',
   id: 'icici-hllap-bbg',
+  defaultValues: {
+    valuerName: 'Er. Satyajit Mohanty',
+    iciciBbgValuerName: 'Er. Satyajit Mohanty',
+  },
   hiddenFields: ['to', 'dateOfValuation', 'refNo'],
   hiddenSections: ['section-1', 'section-2', 'section-3', 'section-4', 'section-5', 'section-6', 'section-7', 'section-7b', 'section-7c', 'section-8', 'section-9', 'section-10', 'section-15', 'annexures'],
   sectionNumbers: {
@@ -819,7 +823,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <PrefillField label="Signature with seal (Valuer Name)" type="text" value={fields.iciciBbgValuerName} onChange={(val: string) => handleChange('iciciBbgValuerName', val)} isReadOnly={isReadOnly} tooltip="System profile prefill" fallbackValue={fields.valuerName} />
+              <PrefillField label="Signature with seal (Valuer Name)" type="text" value={fields.iciciBbgValuerName} onChange={(val: string) => handleChange('iciciBbgValuerName', val)} isReadOnly={isReadOnly} tooltip="System profile prefill" fallbackValue={fields.valuerName || 'Er. Satyajit Mohanty'} />
               <PrefillField label="Valuer Qualifications & Title" type="text" value={fields.iciciBbgValuerQual} onChange={(val: string) => handleChange('iciciBbgValuerQual', val)} isReadOnly={isReadOnly} tooltip="System profile prefill" fallbackValue={fields.valuerQualifications} />
               <PrefillField label="Date" type="date" value={fields.iciciBbgDeclDate} onChange={(val: string) => handleChange('iciciBbgDeclDate', val)} isReadOnly={isReadOnly} tooltip='Prefill from section 1, "Date"' fallbackValue={fields.iciciBbgDate || fields.dateOfValuation} />
               <PrefillField label="Place" type="text" value={fields.iciciBbgDeclPlace} onChange={(val: string) => handleChange('iciciBbgDeclPlace', val)} isReadOnly={isReadOnly} tooltip="System profile prefill" fallbackValue={fields.valuerCity || 'Bhubaneswar'} />

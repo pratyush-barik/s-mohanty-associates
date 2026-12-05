@@ -96,7 +96,7 @@ export default function SMFGIndiaFullerton({
     if (!d.vertical) d.vertical = 'NA';
     if (!d.branchName) d.branchName = '';
     if (!d.typeOfCase) d.typeOfCase = 'Mass LAP';
-    if (!d.valuerName) d.valuerName = 'M/s. S MOHANTY ASSOCIATES';
+    if (!d.valuerName) d.valuerName = 'S MOHANTY ASSOCIATES';
     if (!d.dateOfInitiate) d.dateOfInitiate = formatReportDate(new Date());
     if (!d.dateOfVisit) d.dateOfVisit = earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date());
     if (!d.dateOfReport) d.dateOfReport = formatReportDate(new Date());

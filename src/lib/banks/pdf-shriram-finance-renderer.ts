@@ -194,7 +194,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     );
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(fv('coverPreparedByCompany', 'M/s. S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
+    drawCenteredBold(fv('coverPreparedByCompany', 'S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
     drawCenteredBold(fv('coverPreparedByDesignation', 'EMPANELLED VALUER & CHARTERED ENGINEER'), FONT_SIZE, 14);
 
     const plotNo = fv('coverPreparedByPlotNo', 'Plot no-859/2494/3232 & 858/2493/3295');

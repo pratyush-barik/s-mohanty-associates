@@ -69,7 +69,7 @@ export class PDFVarthanaFinanceRenderer extends PDFBankRenderer {
     this.advanceCursor(2);
     this.drawKeyValueRow([
       { label: '01', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
-      { label: "Valuer's Name", value: this.getF('valuerName', 'M/s. S MOHANTY ASSOCIATES'), labelWidth: 160, valueWidth: CONTENT_W - 184, labelBold: false, bold: true },
+      { label: "Valuer's Name", value: this.getF('valuerName', 'S MOHANTY ASSOCIATES'), labelWidth: 160, valueWidth: CONTENT_W - 184, labelBold: false, bold: true },
     ]);
 
     // ==========================================
@@ -355,7 +355,7 @@ export class PDFVarthanaFinanceRenderer extends PDFBankRenderer {
         labelBold: true,
       },
       {
-        label: `For M/S S MOHANTY ASSOCIATES\n\n\nAuthorized Signatory`,
+        label: `For S MOHANTY ASSOCIATES\n\n\nAuthorized Signatory`,
         value: '',
         labelWidth: halfW,
         valueWidth: 0,

@@ -214,7 +214,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
     canfinHomesEnableCoverPageValueEdit: false,
     canfinHomesPurposeOfValuationDropdown: 'default',
     canfinHomesPurposeOfValuation: 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY',
-    canfinHomesPreparedByCompany: 'M/s. S MOHANTY ASSOCIATES',
+    canfinHomesPreparedByCompany: 'S MOHANTY ASSOCIATES',
     canfinHomesPreparedByDesignation: 'EMPANELLED VALUER & CHARTERED ENGINEER',
     canfinHomesPreparedByPlotNo: 'Plot no-859/2494/3232 & 858/2493/3295',
     canfinHomesPreparedByStreet: 'Shiv Nagar Tankapani Road',

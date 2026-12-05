@@ -302,7 +302,7 @@ export function ValuationImmovablePropertySection({
 
   // 6. PREPARED BY: Prefill logged-in Valuer Firm (System prefill, no lock)
   const isPreparedByEdit = Boolean(fields.isfcPreparedByEditOn);
-  const defaultFirm = fields.valuerFirm || 'S. MOHANTY & ASSOCIATES';
+  const defaultFirm = fields.valuerFirm || 'S MOHANTY ASSOCIATES';
   const effectivePreparedBy = isPreparedByEdit
     ? (fields.isfcPreparedBy ?? '')
     : (fields.isfcPreparedBy || defaultFirm);
@@ -321,7 +321,7 @@ export function ValuationImmovablePropertySection({
 
   // 9. Valuer s Name: Prefill logged-in user (System prefill, no lock)
   const isValuerNameEdit = Boolean(fields.isfcValuerNameEditOn);
-  const defaultValuer = fields.engineerName || fields.valuerName || 'Er. S. Mohanty';
+  const defaultValuer = fields.engineerName || fields.valuerName || 'Er. Satyajit Mohanty';
   const effectiveValuerName = isValuerNameEdit
     ? (fields.isfcValuerName ?? '')
     : (fields.isfcValuerName || defaultValuer);
@@ -563,7 +563,7 @@ export function ValuationImmovablePropertySection({
               value={effectivePreparedBy}
               onChange={(e) => handleChange('isfcPreparedBy', e.target.value)}
               disabled={isReadOnly || !isPreparedByEdit}
-              placeholder="e.g. S. MOHANTY & ASSOCIATES"
+              placeholder="e.g. S MOHANTY ASSOCIATES"
             />
           </Field>
 
@@ -597,7 +597,7 @@ export function ValuationImmovablePropertySection({
               value={effectiveValuerName}
               onChange={(e) => handleChange('isfcValuerName', e.target.value)}
               disabled={isReadOnly || !isValuerNameEdit}
-              placeholder="e.g. Er. S. Mohanty"
+              placeholder="e.g. Er. Satyajit Mohanty"
             />
           </Field>
 
@@ -4023,7 +4023,7 @@ function DeclarationSection({
 
   const isSignatoryEdit = Boolean(fields.isfcAuthorizedSignatoryEditOn);
   const defaultSignatory =
-    fields.isfcValuerName || fields.valuerName || fields.appraiserName || 'Er. S. Mohanty';
+    fields.isfcValuerName || fields.valuerName || fields.appraiserName || 'Er. Satyajit Mohanty';
   const effectiveSignatory = fields.isfcAuthorizedSignatory || defaultSignatory;
 
   const isDeclarationVerified =
@@ -4171,7 +4171,7 @@ function DeclarationSection({
                   handleChange('isfcAuthorizedSignatory', e.target.value);
                 }}
                 disabled={isReadOnly || !isSignatoryEdit}
-                placeholder="e.g. Er. S. Mohanty"
+                placeholder="e.g. Er. Satyajit Mohanty"
               />
             </Field>
           </div>
@@ -4310,8 +4310,8 @@ export const ISFC_CONFIG: BankConfig = {
   defaultValues: {
     purpose: 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY',
     isfcPurposeOfValuation: 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY',
-    isfcPreparedBy: 'S. MOHANTY & ASSOCIATES',
-    isfcValuerName: 'Er. S. Mohanty',
+    isfcPreparedBy: 'S MOHANTY ASSOCIATES',
+    isfcValuerName: 'Er. Satyajit Mohanty',
     isfcDate: new Date().toISOString().split('T')[0],
     isfcLoanType: 'Educational',
     isfcHoldingType: 'Freehold',
@@ -4344,7 +4344,7 @@ export const ISFC_CONFIG: BankConfig = {
     isfcDeclarationVerified: true,
     isfcPlace: 'Bhubaneswar',
     isfcDateEditOn: false,
-    isfcAuthorizedSignatory: 'Er. S. Mohanty',
+    isfcAuthorizedSignatory: 'Er. Satyajit Mohanty',
     isfcAuthorizedSignatoryEditOn: false,
   },
 };

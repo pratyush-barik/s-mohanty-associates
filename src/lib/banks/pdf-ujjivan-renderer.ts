@@ -87,7 +87,7 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: '1. Name of Valuer', value: this.getF('nameOfValuer', 'M/s. S. Mohanty Associates'), labelWidth: 130, valueWidth: halfW - 130 },
+      { label: '1. Name of Valuer', value: this.getF('nameOfValuer', 'S MOHANTY ASSOCIATES'), labelWidth: 130, valueWidth: halfW - 130 },
       { label: 'Date', value: this.getF('valuationDate', ''), labelWidth: 80, valueWidth: halfW - 80 },
     ]);
     this.drawKeyValueRow([
@@ -542,7 +542,7 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: `Date: ${rDate}\nPlace: ${rPlace}`,
-        value: `For: S. Mohanty Associates\n\n\n\nEr. Satyajit Mohanty\nApproved Valuer / Chartered Engineer`,
+        value: `For: S MOHANTY ASSOCIATES\n\n\n\nEr. Satyajit Mohanty\nApproved Valuer / Chartered Engineer`,
         labelWidth: halfW,
         valueWidth: halfW,
         labelBold: true,

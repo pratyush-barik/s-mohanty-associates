@@ -300,7 +300,7 @@ export default function CholaInvestment({
       // 13. Declaration
       declarationDate: raw.declarationDate || repDate,
       declarationPlace: raw.declarationPlace ?? 'BHUBANESWAR',
-      valuerName: raw.valuerName ?? 'M/S. S MOHANTY ASSOCIATES',
+      valuerName: raw.valuerName ?? 'S MOHANTY ASSOCIATES',
 
       // Attachments & Geo
       latitude: raw.latitude ?? (prefill as any)?.propertyLatitude ?? '',
@@ -1829,7 +1829,7 @@ export default function CholaInvestment({
                   value={fields.valuerName || ''}
                   onChange={(e) => handleChange('valuerName', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="e.g. M/S. S MOHANTY ASSOCIATES"
+                  placeholder="e.g. S MOHANTY ASSOCIATES"
                 />
               </Field>
             </div>

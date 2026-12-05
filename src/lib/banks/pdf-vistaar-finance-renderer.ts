@@ -39,7 +39,7 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: 'Name of Valuation Agency',
-        value: this.getF('valuationAgency', 'M/S S MOHANTY ASSOCIATES'),
+        value: this.getF('valuationAgency', 'S MOHANTY ASSOCIATES'),
         labelWidth: 160,
         valueWidth: halfW - 160,
         labelBold: true,
@@ -407,13 +407,13 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: 'Name of Engineer Visited the property',
-        value: this.getF('visitingEngineer', 'M/S S MOHANTY ASSOCIATES'),
+        value: this.getF('visitingEngineer', 'S MOHANTY ASSOCIATES'),
         labelWidth: 160,
         valueWidth: halfW - 160,
       },
       {
         label: 'Authorized Signatory Name & Signature',
-        value: this.getF('authorizedSignatory', 'M/S S MOHANTY ASSOCIATES\nEr. S. Mohanty (Approved Valuer)'),
+        value: this.getF('authorizedSignatory', 'S MOHANTY ASSOCIATES\nEr. Satyajit Mohanty (Approved Valuer)'),
         labelWidth: 160,
         valueWidth: halfW - 160,
         labelBold: true,

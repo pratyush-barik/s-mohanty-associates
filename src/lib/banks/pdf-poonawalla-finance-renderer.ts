@@ -690,7 +690,7 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     this.advanceCursor(14);
     this.drawKeyValueRow([
       {
-        label: 'M/s. S MOHANTY ASSOCIATES (Empanelled Valuer)',
+        label: 'S MOHANTY ASSOCIATES (Empanelled Valuer)',
         value: '(Authorized Signatory)',
         labelWidth: 320,
         valueWidth: CONTENT_W - 320,

@@ -485,7 +485,7 @@ function CustomerDetailsSection({
             <input
               type="text"
               className={inputCls}
-              value={fields.janaVisitDoneBy ?? fields.engineerName ?? fields.valuerName ?? 'Er. S. Mohanty'}
+              value={fields.janaVisitDoneBy ?? fields.engineerName ?? fields.valuerName ?? 'Er. Satyajit Mohanty'}
               onChange={(e) => {
                 handleChange('janaVisitDoneBy', e.target.value);
                 handleChange('engineerName', e.target.value);
@@ -5301,7 +5301,7 @@ function FinalDeclarationsSection({
   handleChange: (name: string, value: any) => void;
   isReadOnly: boolean;
 }) {
-  const prefillValuerRep = fields.janaVisitDoneBy || fields.engineerName || 'Er. S. Mohanty';
+  const prefillValuerRep = fields.janaVisitDoneBy || fields.engineerName || 'Er. Satyajit Mohanty';
   const prefillDate = fields.janaDateOfInspection || fields.dateOfInspection || '';
   const prefillCustomerName = fields.janaCustomerName || fields.applicantName || '';
   const prefillAppNo = fields.janaApplicationNumber || fields.applicationNo || '';
@@ -5836,7 +5836,7 @@ export const JANA_SMALL_FINANCE_BANK_CONFIG: BankConfig = {
     purpose: 'Affordable Housing / MSME Loan',
     janaCaseType: 'Home Loan',
     janaRelationWithCustomer: 'Self',
-    janaVisitDoneBy: 'Er. S. Mohanty',
+    janaVisitDoneBy: 'Er. Satyajit Mohanty',
     janaSeismicZone: 'Zone III',
     janaLayoutPlanProvided: 'No',
     janaBuildingPlanProvided: 'Yes',

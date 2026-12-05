@@ -418,7 +418,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     const rDateDec = this.getF('reportDate', '');
 
     this.drawKeyValueRow([
-      { label: `Place : ${rPlace}\nDate : ${rDateDec}`, value: `Name of Valuer & Stamp\n\n\nS. MOHANTY ASSOCIATES\nEmpanelled Valuer & Chartered Engineer`, labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true, valueBold: true },
+      { label: `Place : ${rPlace}\nDate : ${rDateDec}`, value: `Name of Valuer & Stamp\n\n\nS MOHANTY ASSOCIATES\nEmpanelled Valuer & Chartered Engineer`, labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true, valueBold: true },
     ]);
 
     // ═══════════════════════════════════════════════

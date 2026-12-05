@@ -271,7 +271,7 @@ export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
       { label: 'DATE:', value: this.getF('inspectionDate', 'NA'), labelWidth: 60, valueWidth: halfW - 60, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'VALUER:', value: 'S. MOHANTY & ASSOCIATES (Approved Valuers & Chartered Engineers)', labelWidth: 60, valueWidth: CONTENT_W - 60, labelBold: true, bold: true },
+      { label: 'VALUER:', value: 'S MOHANTY ASSOCIATES (Approved Valuers & Chartered Engineers)', labelWidth: 60, valueWidth: CONTENT_W - 60, labelBold: true, bold: true },
     ]);
 
     // ══════════════════════════════════════════

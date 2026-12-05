@@ -461,7 +461,7 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
     // Signature Block
     this.drawTextAt(`Station: ${d.certificatePlace || 'Bhubaneswar.'}`, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
     const sigValuer = 'SIGNATURE OF THE VALUER';
-    const firmName = '(M/s. S MOHANTY ASSOCIATES)';
+    const firmName = '(S MOHANTY ASSOCIATES)';
     const sW = this.fontBold.widthOfTextAtSize(sigValuer, FONT_SIZE_CAPTION);
     const fW = this.fontBold.widthOfTextAtSize(firmName, FONT_SIZE_CAPTION);
     const rightX = MARGIN_L + CONTENT_W - Math.max(sW, fW);

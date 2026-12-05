@@ -1512,7 +1512,7 @@ export default function ShriramFinance({
     if (d.coverEnableValueEdit === undefined) d.coverEnableValueEdit = false;
     if (d.coverPurposeOfValuationDropdown === undefined) d.coverPurposeOfValuationDropdown = 'default';
     if (d.coverPurposeOfValuation === undefined) d.coverPurposeOfValuation = DEFAULT_COVER_PURPOSE;
-    if (d.coverPreparedByCompany === undefined) d.coverPreparedByCompany = 'M/s. S MOHANTY ASSOCIATES';
+    if (d.coverPreparedByCompany === undefined) d.coverPreparedByCompany = 'S MOHANTY ASSOCIATES';
     if (d.coverPreparedByDesignation === undefined) {
       d.coverPreparedByDesignation = 'EMPANELLED VALUER & CHARTERED ENGINEER';
     }

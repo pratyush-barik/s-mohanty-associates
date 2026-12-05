@@ -1967,7 +1967,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     this.checkPageBreak(120);
     this.cursorY += 8;
     this.drawHeadingText('SIGNATURE OF EMPANELLED VALUER', TABLE_FONT_SIZE, 'left');
-    this.drawHeadingText(`NAME OF THE EMPANELLED VALUER: ${fields.valuerSignatureName || 'SATYAJIT MOHANTY'}`, TABLE_FONT_SIZE, 'left');
+    this.drawHeadingText(`NAME OF THE EMPANELLED VALUER: ${fields.valuerSignatureName || 'ER. SATYAJIT MOHANTY'}`, TABLE_FONT_SIZE, 'left');
     const displayQual = (!fields.valuerQualification || fields.valuerQualification === 'B.Tech (Civil), M.Val (RE)' || fields.valuerQualification.includes('B.Tech (Civil)'))
       ? 'B.E. (Civil), M.Tech (Civil), M.Sc. (Real Estate Valuation), MBA (Finance), MBA (HR)'
       : fields.valuerQualification;

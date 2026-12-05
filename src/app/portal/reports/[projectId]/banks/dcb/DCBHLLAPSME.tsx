@@ -1387,7 +1387,7 @@ export default function DCBHLLAPSME({
                     <input
                       type="text"
                       className={inputCls}
-                      value="for M/s S MOHANTY ASSOCIATES"
+                      value="for S MOHANTY ASSOCIATES"
                       disabled={true}
                     />
                   </Field>

@@ -989,7 +989,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
 
-    drawCenteredBold(fv('axisSbbPreparedByCompany', 'M/s. S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
+    drawCenteredBold(fv('axisSbbPreparedByCompany', 'S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
     drawCenteredBold(fv('axisSbbPreparedByDesignation', 'EMPANELLED VALUER & CHARTERED ENGINEER'), FONT_SIZE, 14);
 
     const plotNo = fv('axisSbbPreparedByPlotNo', 'Plot no-859/2494/3232 & 858/2493/3295');

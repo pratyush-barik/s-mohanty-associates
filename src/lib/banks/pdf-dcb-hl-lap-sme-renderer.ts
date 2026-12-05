@@ -442,7 +442,7 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
       color: rgb(0, 0, 0),
     });
 
-    const rightText1 = 'for M/s S MOHANTY ASSOCIATES';
+    const rightText1 = 'for S MOHANTY ASSOCIATES';
     const tw1 = this.fontBold.widthOfTextAtSize(rightText1, FONT_SIZE);
     this.page.drawText(rightText1, {
       x: MARGIN_L + CONTENT_W - tw1,

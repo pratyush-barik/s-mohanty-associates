@@ -361,7 +361,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
         labelBold: true,
       },
       {
-        label: `Place: ${this.getF('place', 'Bhubaneswar')}\n\nM/S S MOHANTY ASSOCIATES`,
+        label: `Place: ${this.getF('place', 'Bhubaneswar')}\n\nS MOHANTY ASSOCIATES`,
         value: '',
         labelWidth: halfW,
         valueWidth: 0,

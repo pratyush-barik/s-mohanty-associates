@@ -156,7 +156,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
       defaultOpen: true,
       render: (fields, handleChange, isReadOnly, projectCode) => {
         const today = new Date().toISOString().split('T')[0];
-        const valuerName = 'Er. S. Mohanty'; // Mock
+        const valuerName = 'Er. Satyajit Mohanty'; // Mock
         const borrowerName = fields.kotakBbgBorrowerName != null && fields.kotakBbgBorrowerName !== undefined ? fields.kotakBbgBorrowerName : '[Borrower Name from App]';
         
         // Ensure legacy pre-fills are overwritten with new text

@@ -2850,7 +2850,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
         const finalDate = isDateEdit ? (fields.clixS12DateOfValuation || '') : autoDate;
 
         const isValuerEdit = fields.clixEnableS12ValuerNameEdit;
-        const autoValuer = fields.reportAgentName || fields.fieldAgentName || 'S Mohanty Associates';
+        const autoValuer = fields.reportAgentName || fields.fieldAgentName || 'S MOHANTY ASSOCIATES';
         const finalValuer = isValuerEdit ? (fields.clixS12ValuerName || '') : autoValuer;
 
         const isPlaceEdit = fields.clixEnableS12PlaceEdit;

@@ -339,7 +339,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbEnableCoverPageValueEdit: false,
     axisSbbPurposeOfValuationDropdown: 'default',
     axisSbbPurposeOfValuation: 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY',
-    axisSbbPreparedByCompany: 'M/s. S MOHANTY ASSOCIATES',
+    axisSbbPreparedByCompany: 'S MOHANTY ASSOCIATES',
     axisSbbPreparedByDesignation: 'EMPANELLED VALUER & CHARTERED ENGINEER',
     axisSbbPreparedByPlotNo: 'Plot no-859/2494/3232 & 858/2493/3295',
     axisSbbPreparedByStreet: 'Shiv Nagar Tankapani Road',

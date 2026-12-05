@@ -666,7 +666,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     this.advanceCursor(12);
     const decDate = this.getF('declarationDate', repDate);
     const decPlace = this.getF('declarationPlace', 'Bhubaneswar');
-    const valuer = this.getF('valuerName', 'M/s S. Mohanty & Associates');
+    const valuer = this.getF('valuerName', 'S MOHANTY ASSOCIATES');
     const signatory = this.getF('valuerSignatory', 'Er. Satyajit Mohanty');
 
     this.drawKeyValueRow([

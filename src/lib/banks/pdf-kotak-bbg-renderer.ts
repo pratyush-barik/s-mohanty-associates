@@ -296,7 +296,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     const siteEng = this.getF('kotakBbgSiteEngineerNA') ? 'NA' : (this.getF('kotakBbgSiteEngineer') === 'Custom' ? this.getF('kotakBbgSiteEngineerCustom') : this.getF('kotakBbgSiteEngineer'));
     this.drawKeyValueRow([
       { label: 'b. Date of valuation', value: fmtDate(this.getF('kotakBbgDateOfValuation')) },
-      { label: 'c. Name of the Valuer', value: this.getF('kotakBbgValuerName') || 'Er. S. Mohanty' },
+      { label: 'c. Name of the Valuer', value: this.getF('kotakBbgValuerName') || 'Er. Satyajit Mohanty' },
     ]);
     this.drawKeyValueRow([
       { label: 'd. Name of the qualified/ experienced Site engineer inspecting the property', value: siteEng, labelWidth: 250, valueWidth: CONTENT_W - 250 },

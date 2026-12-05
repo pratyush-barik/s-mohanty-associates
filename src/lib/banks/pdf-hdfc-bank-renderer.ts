@@ -247,7 +247,8 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
 
     this.advanceCursor(10);
     this.drawSignatureBlock([
-      { text: 'For S. Mohanty & Associates', bold: true },
+      { text: f.valuerName || 'Er. Satyajit Mohanty', bold: true },
+      { text: 'For S MOHANTY ASSOCIATES', bold: true },
       { text: 'Authorized Valuer / Engineer' },
     ]);
     this.advanceCursor(16);

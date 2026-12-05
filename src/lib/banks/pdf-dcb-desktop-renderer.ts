@@ -266,7 +266,7 @@ export class PDFDcbDesktopRenderer extends PDFBankRenderer {
     });
 
     // Right Sign-off
-    const right1 = 'For M/s S MOHANTY ASSOCIATES';
+    const right1 = 'For S MOHANTY ASSOCIATES';
     const twR1 = this.fontBold.widthOfTextAtSize(right1, FONT_SIZE);
     this.page.drawText(right1, {
       x: MARGIN_L + CONTENT_W - twR1,

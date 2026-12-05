@@ -55,7 +55,7 @@ export default function ArkaFinance({
     enableCoverPageValueEdit: false,
     purposeOfValuationDropdown: 'default',
     purposeOfValuation: 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY',
-    preparedByCompany: 'M/s. S MOHANTY ASSOCIATES',
+    preparedByCompany: 'S MOHANTY ASSOCIATES',
     preparedByDesignation: 'EMPANELLED VALUER & CHARTERED ENGINEER',
     preparedByPlotNo: 'Plot no-859/2494/3232 & 858/2493/3295',
     preparedByStreet: 'Shiv Nagar Tankapani Road',

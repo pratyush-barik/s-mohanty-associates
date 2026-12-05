@@ -113,7 +113,7 @@ export default function AyeFinance({
       dateOfReport: repDate,
       purposeOfValuation: raw.purposeOfValuation || 'To Assess Fair Market Value for collateral security',
       ascCode: raw.ascCode || 'ASC -',
-      valuerName: raw.valuerName || 'M/S. S MOHANTY ASSOCIATES',
+      valuerName: raw.valuerName || 'S MOHANTY ASSOCIATES',
 
       // I. General Details
       applicationNo: raw.applicationNo ?? projectCode ?? '',
@@ -513,7 +513,7 @@ export default function AyeFinance({
                 value={fields.valuerName || ''}
                 onChange={(e) => handleChange('valuerName', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="M/S. S MOHANTY ASSOCIATES"
+                placeholder="S MOHANTY ASSOCIATES"
               />
             </Field>
             <Field label="Purpose of Valuation">

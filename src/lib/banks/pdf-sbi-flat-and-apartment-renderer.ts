@@ -1294,7 +1294,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.drawCenteredTitle('DECLARATION FROM VALUERS', FONT_SIZE_HEADER);
     this.cursorY += 12;
 
-    const vName = d.valuerName || 'Mr. Satyajit Mohanty';
+    const vName = d.valuerName || 'Er. Satyajit Mohanty';
     const vFather = d.valuerFatherName || 'Mr. Nityananda Mohanty';
     this.drawTextAt(`I ${vName}, S/o: ${vFather} do hereby solemnly affirm and state that:`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.cursorY += 16;

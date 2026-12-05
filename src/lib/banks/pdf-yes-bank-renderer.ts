@@ -56,11 +56,11 @@ export class PDFYesBankRenderer extends PDFBankRenderer {
       { label: 'Type of case', value: this.getF('typeOfCase', 'NA'), labelWidth: 100, valueWidth: halfW - 100 },
     ]);
     this.drawKeyValueRow([
-      { label: "Valuer's Name", value: this.getF('valuerName', 'M/s. S Mohanty Associates'), labelWidth: 100, valueWidth: halfW - 100, labelBold: true },
+      { label: "Valuer's Name", value: this.getF('valuerName', 'S MOHANTY ASSOCIATES'), labelWidth: 100, valueWidth: halfW - 100, labelBold: true },
       { label: 'Date of visit', value: this.getF('dateOfVisit', ''), labelWidth: 100, valueWidth: halfW - 100 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Visiting Engg Name', value: this.getF('visitingEnggName', 'M/s. S Mohanty Associates'), labelWidth: 100, valueWidth: halfW - 100 },
+      { label: 'Visiting Engg Name', value: this.getF('visitingEnggName', 'S MOHANTY ASSOCIATES'), labelWidth: 100, valueWidth: halfW - 100 },
       { label: 'Time of visit', value: this.getF('timeOfVisit', ''), labelWidth: 100, valueWidth: halfW - 100 },
     ]);
     this.drawKeyValueRow([
@@ -474,7 +474,7 @@ export class PDFYesBankRenderer extends PDFBankRenderer {
     this.advanceCursor(12);
 
     this.drawKeyValueRow([
-      { label: 'For : M/s. S Mohanty Associates\n\nSign & Stamp', value: `Date: ${this.getF('reportDate', '')}   Place: ${this.getF('place', 'Bhubaneswar')}`, labelWidth: halfW, valueWidth: halfW, labelBold: true },
+      { label: 'For : S MOHANTY ASSOCIATES\n\nSign & Stamp', value: `Date: ${this.getF('reportDate', '')}   Place: ${this.getF('place', 'Bhubaneswar')}`, labelWidth: halfW, valueWidth: halfW, labelBold: true },
     ]);
 
     // Attachments

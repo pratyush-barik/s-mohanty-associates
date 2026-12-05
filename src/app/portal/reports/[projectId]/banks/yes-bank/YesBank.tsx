@@ -83,8 +83,8 @@ export default function YesBank({
     // Meta Header
     if (!d.branchName) d.branchName = p.branch || p.bankBranch || '';
     if (!d.typeOfCase) d.typeOfCase = 'NA';
-    if (!d.valuerName) d.valuerName = 'M/s. S Mohanty Associates';
-    if (!d.visitingEnggName) d.visitingEnggName = earliestVisit?.engineerName || p.firstFieldAgentName || p.fieldEmployees?.[0]?.name || 'M/s. S Mohanty Associates';
+    if (!d.valuerName) d.valuerName = 'S MOHANTY ASSOCIATES';
+    if (!d.visitingEnggName) d.visitingEnggName = earliestVisit?.engineerName || p.firstFieldAgentName || p.fieldEmployees?.[0]?.name || 'S MOHANTY ASSOCIATES';
     if (!d.timeOfVisit) d.timeOfVisit = '';
     if (!d.dateOfVisit) d.dateOfVisit = earliestVisit ? formatReportDate(earliestVisit.date) : '';
     if (!d.reportDate) d.reportDate = formatReportDate(new Date().toISOString());
@@ -1292,7 +1292,7 @@ export default function YesBank({
                 <input
                   type="text"
                   className={inputCls}
-                  value="For : M/s. S Mohanty Associates"
+                  value="For : S MOHANTY ASSOCIATES"
                   disabled
                 />
               </Field>

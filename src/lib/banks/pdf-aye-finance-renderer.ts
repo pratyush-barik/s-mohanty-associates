@@ -234,7 +234,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('AYE [आय] AYE FINANCE PVT. LTD.', false);
 
     // ASC & Valuer Info Row
-    const valuer = this.getF('valuerName', 'M/S. S MOHANTY ASSOCIATES');
+    const valuer = this.getF('valuerName', 'S MOHANTY ASSOCIATES');
     const asc = this.getF('ascCode', 'ASC -');
     this.drawKeyValueRow([
       { label: 'VALUER NAME', value: valuer, labelWidth: 100, valueWidth: 220, labelBold: true, bold: true },

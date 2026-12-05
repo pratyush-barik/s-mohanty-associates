@@ -613,7 +613,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     this.checkPageBreak(50);
     const decDate = this.getF('declarationDate', repDate);
     const decPlace = this.getF('declarationPlace', 'BHUBANESWAR');
-    const valuer = this.getF('valuerName', 'M/S. S MOHANTY ASSOCIATES');
+    const valuer = this.getF('valuerName', 'S MOHANTY ASSOCIATES');
 
     this.drawKeyValueRow([
       {

@@ -396,7 +396,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: `Date: ${repDate}\nPlace: ${repPlace}`,
-        value: `For: S Mohanty & Associates\n\n\n\nEr. Satyajit Mohanty\nApproved Valuer / Chartered Engineer\nRegd. No: CAT-I/18/1999-2000`,
+        value: `For: S MOHANTY ASSOCIATES\n\n\n\nEr. Satyajit Mohanty\nApproved Valuer / Chartered Engineer\nRegd. No: CAT-I/18/1999-2000`,
         labelWidth: halfW,
         valueWidth: halfW,
         labelBold: true,

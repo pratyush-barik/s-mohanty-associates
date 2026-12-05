@@ -87,7 +87,7 @@ export default function VarthanaFinance({
 
     // Header & Application Details
     if (!d.valuationDate) d.valuationDate = earliestVisit ? formatReportDate(earliestVisit.date) : '';
-    if (!d.valuerName) d.valuerName = 'M/s. S MOHANTY ASSOCIATES';
+    if (!d.valuerName) d.valuerName = 'S MOHANTY ASSOCIATES';
     if (!d.schoolName) d.schoolName = p.applicantName || '';
     if (!d.customerRepName) d.customerRepName = p.contactName ? `${p.contactName} (Customer)` : '';
     if (!d.contactNos) d.contactNos = p.contactPhone ? `${p.contactName || ''}, Mob-${p.contactPhone}` : '';

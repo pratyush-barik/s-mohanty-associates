@@ -1690,7 +1690,7 @@ export default function KarurVysyaBank({
                 </Field>
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
                   <span className="font-bold text-slate-800">Authorized Signatory:</span>
-                  <p>S. MOHANTY ASSOCIATES</p>
+                  <p>S MOHANTY ASSOCIATES</p>
                   <p>Empanelled Valuer & Chartered Engineer</p>
                 </div>
               </div>

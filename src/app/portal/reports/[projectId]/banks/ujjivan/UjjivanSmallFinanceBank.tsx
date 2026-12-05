@@ -94,7 +94,7 @@ export default function UjjivanSmallFinanceBank({
     // SECTION 1: General Details
     if (!d.applicantName) d.applicantName = p.applicantName || '';
     if (!d.purposeOfValuation) d.purposeOfValuation = 'To Ascertain fair market value of the property as on date';
-    if (!d.nameOfValuer) d.nameOfValuer = 'M/s. S. Mohanty Associates';
+    if (!d.nameOfValuer) d.nameOfValuer = 'S MOHANTY ASSOCIATES';
     if (!d.valuationDate) d.valuationDate = earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date());
     if (!d.caseType) d.caseType = 'HEL';
     if (!d.contactPersonAndNumber) d.contactPersonAndNumber = p.contactName ? `${p.contactName}${p.contactPhone ? `, Mob-${p.contactPhone}` : ''}` : '';

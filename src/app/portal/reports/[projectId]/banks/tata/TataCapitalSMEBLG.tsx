@@ -118,7 +118,7 @@ export default function TataCapitalSMEBLG({
     }
     if (!d.cooperativeSocietyDetails) d.cooperativeSocietyDetails = 'NA';
     if (!d.identifiedBy) d.identifiedBy = p.contactName ? `Mr. ${p.contactName}` : '';
-    if (!d.visitedBy) d.visitedBy = earliestVisit?.engineerName || p.firstFieldAgentName || 'Er. S. Mohanty';
+    if (!d.visitedBy) d.visitedBy = earliestVisit?.engineerName || p.firstFieldAgentName || 'Er. Satyajit Mohanty';
 
     // PART B: Structure & Boundaries
     if (!d.yearOfConstruction) d.yearOfConstruction = 'New Constructed';

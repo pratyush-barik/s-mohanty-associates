@@ -42,7 +42,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
     axisEnableCoverPageValueEdit: false,
     axisPurposeOfValuationDropdown: 'default',
     axisPurposeOfValuation: 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY',
-    axisPreparedByCompany: 'M/s. S MOHANTY ASSOCIATES',
+    axisPreparedByCompany: 'S MOHANTY ASSOCIATES',
     axisPreparedByDesignation: 'EMPANELLED VALUER & CHARTERED ENGINEER',
     axisPreparedByPlotNo: 'Plot no-859/2494/3232 & 858/2493/3295',
     axisPreparedByStreet: 'Shiv Nagar Tankapani Road',

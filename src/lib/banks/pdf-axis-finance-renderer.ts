@@ -395,7 +395,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
 
-    drawCenteredBold(fv('axisPreparedByCompany', 'M/s. S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
+    drawCenteredBold(fv('axisPreparedByCompany', 'S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
     drawCenteredBold(fv('axisPreparedByDesignation', 'EMPANELLED VALUER & CHARTERED ENGINEER'), FONT_SIZE, 14);
 
     const plotNo = fv('axisPreparedByPlotNo', 'Plot no-859/2494/3232 & 858/2493/3295');

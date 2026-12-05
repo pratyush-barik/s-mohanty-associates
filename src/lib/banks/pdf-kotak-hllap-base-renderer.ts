@@ -791,7 +791,7 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
       borderWidth: BORDER_W,
     });
 
-    this.page.drawText('For S. MOHANTY & ASSOCIATES', {
+    this.page.drawText('For S MOHANTY ASSOCIATES', {
       x: MARGIN_L + halfW + 10,
       y: y - 16,
       size: 9,

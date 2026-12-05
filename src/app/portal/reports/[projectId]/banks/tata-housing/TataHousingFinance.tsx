@@ -183,7 +183,7 @@ export default function TataHousingFinance({
 
     if (!d.personVisitedSite) d.personVisitedSite = earliestVisit?.engineerName || p.firstFieldAgentName || 'Er. Satyajit Mohanty';
     if (!d.dateOfInspection) d.dateOfInspection = earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date());
-    if (!d.valuationAgency) d.valuationAgency = 'M/s. S Mohanty Associates';
+    if (!d.valuationAgency) d.valuationAgency = 'S MOHANTY ASSOCIATES';
 
     return d;
   });

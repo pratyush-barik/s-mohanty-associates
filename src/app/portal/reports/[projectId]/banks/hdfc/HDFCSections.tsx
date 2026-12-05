@@ -1421,7 +1421,17 @@ export function HDFCRemarksDeclarationSection({ fields, handleChange, isReadOnly
         </Field>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-4 mb-4">
+      <div className="grid md:grid-cols-3 gap-4 mb-4">
+        <Field label="Valuer Name">
+          <input
+            type="text"
+            className={inputCls}
+            value={fields.valuerName || ''}
+            onChange={(e) => handleChange('valuerName', e.target.value)}
+            disabled={isReadOnly}
+            placeholder="Er. Satyajit Mohanty"
+          />
+        </Field>
         <Field label="Inspecting Engineer / Representative Name">
           <input
             type="text"
@@ -1429,6 +1439,7 @@ export function HDFCRemarksDeclarationSection({ fields, handleChange, isReadOnly
             value={fields.representativeName || ''}
             onChange={(e) => handleChange('representativeName', e.target.value)}
             disabled={isReadOnly}
+            placeholder="Er. Satyajit Mohanty"
           />
         </Field>
         <Field label="Representative Father's Name">

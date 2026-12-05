@@ -168,6 +168,7 @@ export interface HDFCReportFields {
   demarcation: string;
   possession: string;
   remarks: string;
+  valuerName: string;
   representativeName: string;
   representativeFatherName?: string;
 
@@ -456,7 +457,8 @@ export const DEFAULT_HDFC_FIELDS: HDFCReportFields = {
   demarcation: 'Clear',
   possession: 'With Owner',
   remarks: '',
-  representativeName: '',
+  valuerName: 'Er. Satyajit Mohanty',
+  representativeName: 'Er. Satyajit Mohanty',
   representativeFatherName: '',
 
   propertyImages: [],
@@ -529,7 +531,8 @@ export function getHDFCInitialFields(
       : (earliestVisit.dateStr || DEFAULT_HDFC_FIELDS.dateOfValuation),
     ownerName: initialFields?.ownerName || prefill?.contactName || '',
     ownerAddress: initialFields?.ownerAddress || prefill?.propertyAddress || '',
-    representativeName: initialFields?.representativeName || earliestVisit.engineerName || '',
+    valuerName: initialFields?.valuerName || 'Er. Satyajit Mohanty',
+    representativeName: initialFields?.representativeName || earliestVisit.engineerName || 'Er. Satyajit Mohanty',
     propertyImages: Array.isArray(initialFields?.propertyImages)
       ? initialFields.propertyImages
       : (typeof initialFields?.propertyImages === 'string' && initialFields.propertyImages ? [initialFields.propertyImages] : []),

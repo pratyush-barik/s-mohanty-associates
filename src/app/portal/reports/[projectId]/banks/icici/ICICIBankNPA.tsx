@@ -3087,7 +3087,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                   </div>
                 </div>
                 <p className="text-xs text-gray-700 leading-relaxed font-normal text-justify">
-                  DISCLAIMER: This valuation report has been prepared solely for the technical assessment and internal guidance of ICICI Bank. The valuation is carried out in good faith based on the documents, visual physical inspection, information, and representations furnished by the applicant/bank. No warranty is given or implied regarding structural stability, hidden foundations, soil strata, concealed installations, or legal title correctness. This report is confidential and cannot be reproduced, transferred, or used by any third party without prior written permission of S Mohanty Associates.
+                  DISCLAIMER: This valuation report has been prepared solely for the technical assessment and internal guidance of ICICI Bank. The valuation is carried out in good faith based on the documents, visual physical inspection, information, and representations furnished by the applicant/bank. No warranty is given or implied regarding structural stability, hidden foundations, soil strata, concealed installations, or legal title correctness. This report is confidential and cannot be reproduced, transferred, or used by any third party without prior written permission of S MOHANTY ASSOCIATES.
                 </p>
               </div>
             </div>

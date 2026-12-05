@@ -631,7 +631,7 @@ export default function BandhanHLLAP({
       declarationItems: raw.declarationItems || [],
 
       // Valuer Sign-off
-      valuerSignatureName: 'SATYAJIT MOHANTY',
+      valuerSignatureName: 'ER. SATYAJIT MOHANTY',
       valuerQualification: (!raw.valuerQualification || raw.valuerQualification === 'B.Tech (Civil), M.Val (RE)' || raw.valuerQualification.includes('B.Tech (Civil)'))
         ? 'B.E. (Civil), M.Tech (Civil), M.Sc. (Real Estate Valuation), MBA (Finance), MBA (HR)'
         : raw.valuerQualification,
@@ -5271,7 +5271,7 @@ export default function BandhanHLLAP({
                       <input
                         type="text"
                         className={inputCls}
-                        value="SATYAJIT MOHANTY"
+                        value="ER. SATYAJIT MOHANTY"
                         readOnly
                         disabled
                       />

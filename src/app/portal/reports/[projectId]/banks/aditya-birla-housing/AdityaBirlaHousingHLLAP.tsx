@@ -42,7 +42,7 @@ async function generateHLLAPPDF(
   const headerRows: [string, string, string, string][] = [
     ['Deal Number', fv(fields, 'dealNumber', ''), 'Asset id', fv(fields, 'assetId', '')],
     ['Branch Name', fv(fields, 'branchName', ''), 'Type of Case', fv(fields, 'typeOfCase', '')],
-    ['Valuer Name', fv(fields, 'valuerName', ''), 'Product Type', fv(fields, 'productType', '')],
+    ['Valuer Name', fv(fields, 'valuerName', 'Er. Satyajit Mohanty'), 'Product Type', fv(fields, 'productType', '')],
     ['Valuer Ref No', fv(fields, 'valuerRefNo', ''), 'Date of Visit', fmtDate(fv(fields, 'dateOfVisit'))],
     ['Valuer Feedback', fv(fields, 'valuerFeedback', ''), 'Date of Report', fmtDate(fv(fields, 'dateOfReport'))],
   ];
@@ -611,7 +611,7 @@ async function generateHLLAPPDF(
     r.drawTable([], [
       ['Deal Number', fv(fields, 'dealNumber', ''), 'Asset id', fv(fields, 'assetId', '')],
       ['Branch Name', fv(fields, 'branchName', ''), 'Type of Case', fv(fields, 'typeOfCase', '')],
-      ['Valuer Name', fv(fields, 'valuerName', ''), 'Product Type', fv(fields, 'productType', '')],
+      ['Valuer Name', fv(fields, 'valuerName', 'Er. Satyajit Mohanty'), 'Product Type', fv(fields, 'productType', '')],
       ['Valuer Ref No', fv(fields, 'valuerRefNo', ''), 'Date of Visit', fv(fields, 'dateOfVisit', '')],
       ['Valuer Feedback', fv(fields, 'valuerFeedback', ''), 'Date of Report', fv(fields, 'dateOfReport', '')],
     ], [devC1, devC3, devC1, devC3], [], [0, 2]);
@@ -758,7 +758,7 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
                   </tr>
                   <tr>
                     <td className={tdLabelCls}>Valuer Name</td>
-                    <td className={tdInputCls}><input className={inputCls} value={fields.valuerName || ''} onChange={e => handleChange('valuerName', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className={tdInputCls}><input className={inputCls} value={fields.valuerName || 'Er. Satyajit Mohanty'} onChange={e => handleChange('valuerName', e.target.value)} disabled={isReadOnly} /></td>
                     <td className={tdLabelCls}>Product Type</td>
                     <td className={tdInputCls}><input className={inputCls} value={fields.productType || ''} onChange={e => handleChange('productType', e.target.value)} disabled={isReadOnly} /></td>
                   </tr>
@@ -844,7 +844,7 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
                     </tr>
                     <tr>
                       <td className={tdLabelCls}>Valuer Name</td>
-                      <td className={tdInputCls}><input className={inputCls} disabled value={fields.valuerName || ''} /></td>
+                      <td className={tdInputCls}><input className={inputCls} disabled value={fields.valuerName || 'Er. Satyajit Mohanty'} /></td>
                       <td className={tdLabelCls}>Product Type</td>
                       <td className={tdInputCls}><input className={inputCls} disabled value={fields.productType || ''} /></td>
                     </tr>
@@ -1305,6 +1305,7 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
     to: 'ADITYA BIRLA HOUSING FINANCE LTD',
     purpose: 'Home Loan / LAP',
     state: 'Odisha',
+    valuerName: 'Er. Satyajit Mohanty',
   },
 };
 

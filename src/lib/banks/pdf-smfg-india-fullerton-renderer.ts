@@ -80,7 +80,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     // Meta Header Lines
     this.drawKeyValueRow([
       { label: 'Ref :', value: this.getF('refNo', this.projectCode || ''), labelWidth: 45, valueWidth: halfW - 45, labelBold: true },
-      { label: 'Valuer Name:', value: this.getF('valuerName', 'M/s. S MOHANTY ASSOCIATES'), labelWidth: 90, valueWidth: halfW - 90, labelBold: true },
+      { label: 'Valuer Name:', value: this.getF('valuerName', 'S MOHANTY ASSOCIATES'), labelWidth: 90, valueWidth: halfW - 90, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'Deal No :', value: this.getF('dealNo', ''), labelWidth: 60, valueWidth: CONTENT_W - 60, labelBold: true },
@@ -448,7 +448,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     this.advanceCursor(16);
     this.drawKeyValueRow([
       {
-        label: 'M/s. S MOHANTY ASSOCIATES (Empanelled Valuer)',
+        label: 'S MOHANTY ASSOCIATES (Empanelled Valuer)',
         value: '(Authorized Signatory)',
         labelWidth: 320,
         valueWidth: CONTENT_W - 320,

@@ -70,7 +70,7 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     // ═══════════════════════════════════════════════
     this.drawCenteredTitle('Valuation Report for Karur Vysya Bank Limited', 14, true);
     this.advanceCursor(2);
-    this.drawCenteredTitle('S. MOHANTY ASSOCIATES — EMPANELLED VALUER & CHARTERED ENGINEER', 9, false);
+    this.drawCenteredTitle('S MOHANTY ASSOCIATES — EMPANELLED VALUER & CHARTERED ENGINEER', 9, false);
     this.advanceCursor(4);
 
     const reportNo = this.getF('reportNumber', this.getF('refNo', this.projectCode || ''));
@@ -439,7 +439,7 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     this.advanceCursor(6);
     this.drawKeyValueRow([
       { label: 'Visited Person Name', value: visitedPerson, labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
-      { label: 'Authorized Signatory (Name and Signature)\n\n\nS. MOHANTY ASSOCIATES\nEmpanelled Valuer & Chartered Engineer', value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
+      { label: 'Authorized Signatory (Name and Signature)\n\n\nS MOHANTY ASSOCIATES\nEmpanelled Valuer & Chartered Engineer', value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
     ]);
 
     // ═══════════════════════════════════════════════

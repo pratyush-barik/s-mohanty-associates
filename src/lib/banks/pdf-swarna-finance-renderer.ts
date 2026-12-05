@@ -336,7 +336,7 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: `Date: ${rDate}\nPlace: ${rPlace}`,
-        value: `For: S. Mohanty Associates\n\n\n\nEr. S. Mohanty\nApproved Valuer / Chartered Engineer`,
+        value: `For: S MOHANTY ASSOCIATES\n\n\n\nEr. Satyajit Mohanty\nApproved Valuer / Chartered Engineer`,
         labelWidth: CONTENT_W / 2,
         valueWidth: CONTENT_W / 2,
         labelBold: true,

@@ -283,7 +283,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
       },
       {
         label: 'Valuer Name:',
-        value: this.getF('valuerName', 'M/S. S MOHANTY ASSOCIATES'),
+        value: this.getF('valuerName', 'S MOHANTY ASSOCIATES'),
         labelWidth: 75,
         valueWidth: thirdW - 75,
         labelBold: true,
@@ -761,7 +761,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     this.checkPageBreak(50);
     this.drawKeyValueRow([
       {
-        label: 'M/S. S MOHANTY ASSOCIATES (Empanelled Valuer)',
+        label: 'S MOHANTY ASSOCIATES (Empanelled Valuer)',
         value: '(Authorized Signatory)',
         labelWidth: 320,
         valueWidth: CONTENT_W - 320,

@@ -251,7 +251,7 @@ export class PDFIciciBankHlLapBbgRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([{ label: `${d3} 3. The information furnished above is true and correct to my knowledge.`, value: '', labelWidth: CONTENT_W, valueWidth: 0 }]);
     this.cursorY += 10;
 
-    this.drawKeyValueRow([{ label: 'Signature with seal (Valuer Name)', value: this.getF('iciciBbgValuerName') || 'NA', labelWidth: 250, valueWidth: CONTENT_W - 250 }]);
+    this.drawKeyValueRow([{ label: 'Signature with seal (Valuer Name)', value: this.getF('iciciBbgValuerName') || this.getF('valuerName') || 'Er. Satyajit Mohanty', labelWidth: 250, valueWidth: CONTENT_W - 250 }]);
     this.drawKeyValueRow([{ label: 'Valuer Qualifications & Title', value: this.getF('iciciBbgValuerQual') || 'NA', labelWidth: 250, valueWidth: CONTENT_W - 250 }]);
     this.drawKeyValueRow([{ label: 'Date', value: this.getF('iciciBbgDeclDate') || 'NA', labelWidth: 250, valueWidth: CONTENT_W - 250 }]);
     this.drawKeyValueRow([{ label: 'Place', value: this.getF('iciciBbgDeclPlace') || 'NA', labelWidth: 250, valueWidth: CONTENT_W - 250 }]);

@@ -73,7 +73,7 @@ export default function ProtiumFinance({
       // Header metadata
       leadIdLan: raw.leadIdLan || raw.leadId || raw.applicationNo || projectCode || '',
       reportDate: repDate,
-      valuerName: raw.valuerName || 'M/S. S MOHANTY ASSOCIATES',
+      valuerName: raw.valuerName || 'S MOHANTY ASSOCIATES',
 
       // Section A: General Details
       applicantName: raw.applicantName || prefill?.contactName || '',
