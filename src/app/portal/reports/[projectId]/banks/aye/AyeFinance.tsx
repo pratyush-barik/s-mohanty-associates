@@ -1459,92 +1459,26 @@ export default function AyeFinance({
         {/* SECTION IV: VALUATION OF THE PROPERTY */}
         <Section id="section-4" title="Valuation of the Property : In view of the data available and basis for valuation, the valuation of the property under reference will as under" number="IV">
           <div className="space-y-6">
-            {/* Auto-calculation helper card */}
-            <div className="bg-teal-500/10 border border-teal-200 rounded-xl p-4 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-teal-900 font-semibold text-sm">
-                  <Coins className="w-4 h-4 text-teal-600" />
-                  Valuation Rate Engine (Land + Building Methodology)
+            {/* A. For Land + Building */}
+            <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <div className="flex items-center gap-2">
+                  <Coins className="w-4 h-4 text-teal-600 shrink-0" />
+                  <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+                    A. For Land + Building (Row Houses/ Bungalow/ Villa) :
+                  </h4>
                 </div>
                 {!isReadOnly && (
                   <button
                     type="button"
                     onClick={applyAutoCalculations}
-                    className="px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-medium shadow-sm transition-colors flex items-center gap-1.5"
+                    className="px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-medium shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <Calculator className="w-3.5 h-3.5" />
                     Auto-Compute All Values
                   </button>
                 )}
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                <div>
-                  <label className="text-slate-600 font-medium block mb-1">Land Area (Sqft)</label>
-                  <input
-                    type="number"
-                    step="any"
-                    className={inputCls}
-                    value={fields.landAreaSqft || ''}
-                    onChange={(e) => handleChange('landAreaSqft', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="3049"
-                  />
-                </div>
-                <div>
-                  <label className="text-slate-600 font-medium block mb-1">Land Rate (Rs/Sqft)</label>
-                  <input
-                    type="number"
-                    step="any"
-                    className={inputCls}
-                    value={fields.landRatePerSqft || ''}
-                    onChange={(e) => handleChange('landRatePerSqft', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="600"
-                  />
-                </div>
-                <div>
-                  <label className="text-slate-600 font-medium block mb-1">Considered BUA GF (Sqft)</label>
-                  <input
-                    type="number"
-                    step="any"
-                    className={inputCls}
-                    value={fields.consideredBuaGf || ''}
-                    onChange={(e) => handleChange('consideredBuaGf', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="420"
-                  />
-                </div>
-                <div>
-                  <label className="text-slate-600 font-medium block mb-1">Base Const. Rate (Rs/Sqft)</label>
-                  <input
-                    type="number"
-                    step="any"
-                    className={inputCls}
-                    value={fields.rateConstructionBuilding || ''}
-                    onChange={(e) => handleChange('rateConstructionBuilding', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="1600"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-teal-200/60 text-xs text-slate-700">
-                <span>Land Value: <strong>Rs. {formatIndianCurrency(autoCalculations.lVal)}</strong></span>
-                <span>&bull;</span>
-                <span>Building Value: <strong>Rs. {formatIndianCurrency(autoCalculations.bVal)}</strong></span>
-                <span>&bull;</span>
-                <span>Total FMV: <strong className="text-teal-700 font-bold">Rs. {formatIndianCurrency(autoCalculations.totalFMV)}</strong></span>
-                <span>&bull;</span>
-                <span>FSV (80%): <strong>Rs. {formatIndianCurrency(autoCalculations.fsv)}</strong></span>
-              </div>
-            </div>
-
-            {/* A. For Land + Building */}
-            <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-              <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide border-b border-slate-100 pb-2">
-                A. For Land + Building (Row Houses/ Bungalow/ Villa) :
-              </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 <Field label="1. Land Area / Plot Area (Sq.ft.)">
                   <input
@@ -1627,7 +1561,7 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <div className="sm:col-span-3">
+                <div className="sm:col-span-2 md:col-span-3">
                   <Field label="10. Market Value of Property after 100% Completion">
                     <input
                       type="text"
@@ -1638,6 +1572,15 @@ export default function AyeFinance({
                     />
                   </Field>
                 </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 px-3 py-2 rounded-lg bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700">
+                <span>Land Value: <strong>Rs. {formatIndianCurrency(autoCalculations.lVal)}</strong></span>
+                <span>&bull;</span>
+                <span>Building Value: <strong>Rs. {formatIndianCurrency(autoCalculations.bVal)}</strong></span>
+                <span>&bull;</span>
+                <span>Total FMV: <strong className="text-teal-700 font-bold">Rs. {formatIndianCurrency(autoCalculations.totalFMV)}</strong></span>
+                <span>&bull;</span>
+                <span>FSV (80%): <strong>Rs. {formatIndianCurrency(autoCalculations.fsv)}</strong></span>
               </div>
             </div>
 
