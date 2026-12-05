@@ -3,7 +3,7 @@ import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFBajajHousingRenderer } from '@/lib/banks/pdf-bajaj-housing-renderer';
-import { Field, inputCls, selectCls, BaseDateInput, formatReportDate } from '../BaseBankReportComponents';
+import { Field, inputCls, selectCls, BaseDateInput, formatReportDate, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 
 export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
   bankId: 'BAJAJ HOUSING FINANCE LTD',
@@ -527,7 +527,11 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
             </div>
             <div className="mt-4">
               <Field label="Documents Provided">
-                <textarea className={inputCls} rows={2} value={fields.bajajDocumentsProvided || ''} onChange={e => handleChange('bajajDocumentsProvided', e.target.value)} disabled={isReadOnly} />
+                <DocumentsProvidedCheckboxGroup
+                  value={fields.bajajDocumentsProvided}
+                  onChange={(val) => handleChange('bajajDocumentsProvided', val)}
+                  isReadOnly={isReadOnly}
+                />
               </Field>
             </div>
           </div>

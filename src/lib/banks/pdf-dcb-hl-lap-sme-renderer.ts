@@ -497,7 +497,14 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     }
 
     // 2. Maps
-    const maps = this.dcb.locationMapImages || [];
+    const dcbAny = this.dcb as any;
+    const maps = [
+      ...(this.dcb.locationMapImages || []),
+      ...(dcbAny.mouzaMapImages || []),
+      ...(dcbAny.sketchMapImages || []),
+      ...(dcbAny.cadastralMapImages || []),
+      ...(dcbAny.bdaMapImages || []),
+    ];
     if (maps.length > 0) {
       this.addNewPage();
       this.drawSectionHeader(`ANNEXURE: LOCATION & MASTER PLAN MAPS (LAT: ${this.dcb.latitude || '20.246750'}, LONG: ${this.dcb.longitude || '-85.899194'})`);

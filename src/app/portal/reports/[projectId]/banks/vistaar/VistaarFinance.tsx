@@ -23,6 +23,7 @@ import { SignatureStampControl,
   formatReportDate,
   EarliestFieldVisitBadge,
   BasePhotoBucketModal,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -605,12 +606,10 @@ export default function VistaarFinance({
                 />
               </Field>
               <Field label="Documents Provided">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.documentsProvided || ''}
-                  onChange={(e) => updateField('documentsProvided', e.target.value)}
-                  disabled={isReadOnly}
+                <DocumentsProvidedCheckboxGroup
+                  value={fields.documentsProvided}
+                  onChange={(val) => updateField('documentsProvided', val)}
+                  isReadOnly={isReadOnly}
                 />
               </Field>
             </div>

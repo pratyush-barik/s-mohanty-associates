@@ -23,6 +23,7 @@ import { SignatureStampControl,
   formatReportDate,
   EarliestFieldVisitBadge,
   BasePhotoBucketModal,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -582,12 +583,10 @@ export default function VarthanaFinance({
 
             <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-700">
               <Field label="Documents Provided for Valuation Purpose">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.documentsProvided || ''}
-                  onChange={(e) => updateField('documentsProvided', e.target.value)}
-                  disabled={isReadOnly}
+                <DocumentsProvidedCheckboxGroup
+                  value={fields.documentsProvided}
+                  onChange={(val) => updateField('documentsProvided', val)}
+                  isReadOnly={isReadOnly}
                 />
               </Field>
               <Field label="Sale deed, Layout plan & Building sanction plan details">

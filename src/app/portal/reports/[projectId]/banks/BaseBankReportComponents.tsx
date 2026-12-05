@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { normalizeMapImages } from '@/lib/bank-fields';
 import { DEFAULT_LETTERHEAD_PATH, fetchDefaultLetterhead, fetchBytes, formatReportDate } from '@/lib/pdf-bank-renderer';
+import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { SERVICES_LIST } from '../constants';
 export { DEFAULT_LETTERHEAD_PATH, fetchDefaultLetterhead, fetchBytes, formatReportDate, SERVICES_LIST };
 
@@ -2806,5 +2807,259 @@ export function BaseAnnexureSection({
     </Section>
   );
 }
+
+/**
+ * Reusable map upload/remove/reorder handlers for standalone report builders
+ * using <BaseMapsSection /> across Location, Mouza, Sketch, Cadastral, and BDA maps.
+ */
+export function useMapUploadHandlers({
+  projectId,
+  locationField = 'locationMapImages',
+  fields,
+  setFields,
+  onUpdateField,
+}: {
+  projectId?: string;
+  locationField?: string;
+  fields?: Record<string, any>;
+  setFields?: React.Dispatch<React.SetStateAction<any>>;
+  onUpdateField?: (key: string, value: any) => void;
+}) {
+  const [mapUploading, setMapUploading] = useState<string | false>(false);
+  const fieldsRef = useRef(fields);
+  fieldsRef.current = fields;
+
+  const uploadToField = async (fieldKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const pid = projectId || 'general';
+    setMapUploading(fieldKey);
+    try {
+      const urls = await Promise.all(
+        Array.from(files).map(async (file) => {
+          const ext = file.name.split('.').pop() || 'png';
+          const fileName = `${fieldKey}_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+          const filePath = `${pid}/${fileName}`;
+
+          const { error: uploadError } = await supabaseBrowser.storage
+            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
+            .upload(filePath, file);
+
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = supabaseBrowser.storage
+            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
+            .getPublicUrl(filePath);
+
+          return urlData.publicUrl;
+        })
+      );
+
+      if (setFields) {
+        setFields((prev: any) => ({
+          ...prev,
+          [fieldKey]: [...(Array.isArray(prev?.[fieldKey]) ? prev[fieldKey] : []), ...urls],
+        }));
+      } else if (onUpdateField) {
+        const existing = Array.isArray(fieldsRef.current?.[fieldKey]) ? fieldsRef.current[fieldKey] : [];
+        onUpdateField(fieldKey, [...existing, ...urls]);
+      }
+    } catch (err: any) {
+      alert(`Error uploading map: ${err.message}`);
+    } finally {
+      setMapUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const removeFromField = (fieldKey: string, idx?: number) => {
+    if (setFields) {
+      setFields((prev: any) => ({
+        ...prev,
+        [fieldKey]:
+          idx === undefined
+            ? []
+            : (Array.isArray(prev?.[fieldKey]) ? prev[fieldKey] : []).filter((_: any, i: number) => i !== idx),
+      }));
+    } else if (onUpdateField) {
+      const existing = Array.isArray(fieldsRef.current?.[fieldKey]) ? fieldsRef.current[fieldKey] : [];
+      onUpdateField(fieldKey, idx === undefined ? [] : existing.filter((_: any, i: number) => i !== idx));
+    }
+  };
+
+  const reorderField = (fieldKey: string, reordered: string[]) => {
+    if (setFields) {
+      setFields((prev: any) => ({ ...prev, [fieldKey]: reordered }));
+    } else if (onUpdateField) {
+      onUpdateField(fieldKey, reordered);
+    }
+  };
+
+  const getMapSectionProps = (currentFields: Record<string, any>) => ({
+    locationMapImages: currentFields?.[locationField] || [],
+    mouzaMapImages: currentFields?.mouzaMapImages || [],
+    sketchMapImages: currentFields?.sketchMapImages || [],
+    cadastralMapImages: currentFields?.cadastralMapImages || [],
+    bdaMapImages: currentFields?.bdaMapImages || [],
+    uploading: mapUploading,
+    onLocationMapUpload: (e: React.ChangeEvent<HTMLInputElement>) => uploadToField(locationField, e),
+    onLocationMapRemove: (idx?: number) => removeFromField(locationField, idx),
+    onReorderLocationMap: (newImgs: string[]) => reorderField(locationField, newImgs),
+    onMouzaMapUpload: (e: React.ChangeEvent<HTMLInputElement>) => uploadToField('mouzaMapImages', e),
+    onMouzaMapRemove: (idx?: number) => removeFromField('mouzaMapImages', idx),
+    onReorderMouzaMap: (newImgs: string[]) => reorderField('mouzaMapImages', newImgs),
+    onSketchMapUpload: (e: React.ChangeEvent<HTMLInputElement>) => uploadToField('sketchMapImages', e),
+    onSketchMapRemove: (idx?: number) => removeFromField('sketchMapImages', idx),
+    onReorderSketchMap: (newImgs: string[]) => reorderField('sketchMapImages', newImgs),
+    onCadastralMapUpload: (e: React.ChangeEvent<HTMLInputElement>) => uploadToField('cadastralMapImages', e),
+    onCadastralMapRemove: (idx?: number) => removeFromField('cadastralMapImages', idx),
+    onReorderCadastralMap: (newImgs: string[]) => reorderField('cadastralMapImages', newImgs),
+    onBdaMapUpload: (e: React.ChangeEvent<HTMLInputElement>) => uploadToField('bdaMapImages', e),
+    onBdaMapRemove: (idx?: number) => removeFromField('bdaMapImages', idx),
+    onReorderBdaMap: (newImgs: string[]) => reorderField('bdaMapImages', newImgs),
+  });
+
+  return {
+    uploading: mapUploading,
+    handleMapUpload: uploadToField,
+    handleMapRemove: removeFromField,
+    handleMapReorder: reorderField,
+    getMapSectionProps,
+  };
+}
+
+export const STANDARD_DOCUMENTS_PROVIDED_OPTIONS: string[] = [
+  'Copy of Sale Deed',
+  'ROR / Patta / Khata',
+  'Sketch Map',
+  'Bhu-Naksha',
+  'Approved Building Plan',
+  'Approved Layout',
+  'Commencement Certificate',
+  'Occupancy Certificate',
+  'Partition Deed',
+  'Gift Deed',
+  'NA Order',
+  'Four Boundaries Details',
+  'Tax Receipt',
+  'Encumbrance Certificate',
+  'Previous Valuation Report',
+];
+
+/**
+ * Consistent Checkbox Group + optional Others input for "Documents Provided" fields across banks.
+ * Preserves both string (comma-separated) and string[] storage formats.
+ */
+export function DocumentsProvidedCheckboxGroup({
+  value,
+  onChange,
+  isReadOnly = false,
+  valueType,
+  options = STANDARD_DOCUMENTS_PROVIDED_OPTIONS,
+  allowCustom = true,
+  customPlaceholder = 'Other documents (comma-separated, e.g. Lease Deed, Allotment Letter)...',
+}: {
+  value: string | string[] | undefined;
+  onChange: (nextValue: any) => void;
+  isReadOnly?: boolean;
+  valueType?: 'string' | 'array';
+  options?: string[];
+  allowCustom?: boolean;
+  customPlaceholder?: string;
+}) {
+  const resolvedType = valueType ?? (Array.isArray(value) ? 'array' : 'string');
+
+  const rawItems: string[] = Array.isArray(value)
+    ? value.map((v) => String(v || '').trim()).filter(Boolean)
+    : typeof value === 'string'
+      ? value
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+
+  const selectedStandard = rawItems.filter((item) => options.includes(item));
+  const derivedCustom = rawItems.filter((item) => !options.includes(item)).join(', ');
+  const [customInput, setCustomInput] = useState(derivedCustom);
+
+  useEffect(() => {
+    const normalizedInput = customInput
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join(', ');
+    if (normalizedInput !== derivedCustom) {
+      setCustomInput(derivedCustom);
+    }
+  }, [derivedCustom]);
+
+  const emitChange = (nextStandard: string[], nextCustomText: string) => {
+    const customParts = nextCustomText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const combined = [...nextStandard, ...customParts];
+    if (resolvedType === 'array') {
+      onChange(combined);
+    } else {
+      onChange(combined.join(', '));
+    }
+  };
+
+  const handleToggle = (doc: string) => {
+    if (isReadOnly) return;
+    const exists = selectedStandard.includes(doc);
+    const nextStandard = exists
+      ? selectedStandard.filter((d) => d !== doc)
+      : [...selectedStandard, doc];
+    emitChange(nextStandard, customInput);
+  };
+
+  const handleCustomChange = (text: string) => {
+    setCustomInput(text);
+    emitChange(selectedStandard, text);
+  };
+
+  return (
+    <div className="space-y-2.5 pt-1">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+        {options.map((doc) => {
+          const checked = selectedStandard.includes(doc);
+          return (
+            <label
+              key={doc}
+              className={`flex items-center gap-2 p-2 rounded-lg border text-xs font-medium cursor-pointer select-none transition-colors ${
+                checked
+                  ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              } ${isReadOnly ? 'pointer-events-none opacity-80' : ''}`}
+            >
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => handleToggle(doc)}
+                disabled={isReadOnly}
+                className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0"
+              />
+              <span className="leading-tight">{doc}</span>
+            </label>
+          );
+        })}
+      </div>
+      {allowCustom && (
+        <input
+          type="text"
+          value={customInput}
+          onChange={(e) => handleCustomChange(e.target.value)}
+          disabled={isReadOnly}
+          placeholder={customPlaceholder}
+          className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+        />
+      )}
+    </div>
+  );
+}
+
 
 

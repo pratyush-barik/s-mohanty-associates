@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useParams } from 'next/navigation';
 import { SignatureStampControl,
   Section,
   Field,
@@ -13,6 +14,7 @@ import { SignatureStampControl,
   BasePhotographsSection,
   ReportActionBar,
   BasePhotoBucketModal,
+  useMapUploadHandlers,
 } from '../BaseBankReportComponents';
 import {
   KotakHLLAPFields,
@@ -1415,6 +1417,15 @@ export function KotakEnclosuresSections({
   setIsPhotoModalOpen: (open: boolean) => void;
   sectionNumbers?: { docs: number; maps: number; photos: number };
 }) {
+  const params = useParams();
+  const projectId = typeof params?.projectId === 'string' ? params.projectId : undefined;
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    locationField: 'locationMaps',
+    fields,
+    onUpdateField: (k, v) => handleChange(k as keyof KotakHLLAPFields, v),
+  });
+
   return (
     <>
       {/* Enclosure 1: Documents */}
@@ -1449,7 +1460,7 @@ export function KotakEnclosuresSections({
           title="Location Maps"
           sectionId="sec-maps"
           sectionNumber={sectionNumbers.maps}
-          locationMapImages={fields.locationMaps || []}
+          {...getMapSectionProps(fields)}
           latitude={fields.latitude || ''}
           longitude={fields.longitude || ''}
           onLatitudeChange={(val) => handleChange('latitude', val)}
@@ -1457,11 +1468,6 @@ export function KotakEnclosuresSections({
           propertyAddress={fields.postalAddress || ''}
           fields={fields}
           isReadOnly={isReadOnly}
-          onLocationMapRemove={(idx?: number) => {
-            if (idx !== undefined) {
-              handleChange('locationMaps', (fields.locationMaps || []).filter((_: any, i: number) => i !== idx));
-            }
-          }}
         />
       </div>
 
@@ -1530,6 +1536,15 @@ export function KotakUniversalEnclosuresAndActions({
   saveError: string | null;
   sectionNumbers?: { docs: number; maps: number; photos: number };
 }) {
+  const params = useParams();
+  const projectId = typeof params?.projectId === 'string' ? params.projectId : undefined;
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    locationField: 'locationMaps',
+    fields,
+    onUpdateField: (k, v) => handleChange(k as keyof KotakHLLAPFields, v),
+  });
+
   return (
     <>
       {/* Enclosure 1: Documents */}
@@ -1564,7 +1579,7 @@ export function KotakUniversalEnclosuresAndActions({
           title="Location Maps"
           sectionId="sec-maps"
           sectionNumber={sectionNumbers.maps}
-          locationMapImages={fields.locationMaps || []}
+          {...getMapSectionProps(fields)}
           latitude={fields.latitude || ''}
           longitude={fields.longitude || ''}
           onLatitudeChange={(val) => handleChange('latitude', val)}
@@ -1572,11 +1587,6 @@ export function KotakUniversalEnclosuresAndActions({
           propertyAddress={fields.postalAddress || ''}
           fields={fields}
           isReadOnly={isReadOnly}
-          onLocationMapRemove={(idx?: number) => {
-            if (idx !== undefined) {
-              handleChange('locationMaps', (fields.locationMaps || []).filter((_: any, i: number) => i !== idx));
-            }
-          }}
         />
       </div>
 

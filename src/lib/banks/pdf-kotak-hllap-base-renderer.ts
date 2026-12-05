@@ -822,7 +822,14 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
   protected async drawKotakEnclosures(): Promise<void> {
     const rawDocs = (this.fields as any).propertyDocuments || this.fields.documents || [];
     const docNames = (this.fields as any).propertyDocumentNames || [];
-    const maps = (this.fields as any).locationMaps || this.fields.mapImages || [];
+    const fAny = this.fields as any;
+    const maps = [
+      ...(fAny.locationMaps || this.fields.mapImages || []),
+      ...(fAny.mouzaMapImages || []),
+      ...(fAny.sketchMapImages || []),
+      ...(fAny.cadastralMapImages || []),
+      ...(fAny.bdaMapImages || []),
+    ];
     const rawPhotos = (this.fields as any).propertyPhotos || this.fields.photos || this.fields.selectedPhotos || [];
     const photoNames = (this.fields as any).propertyPhotoNames || [];
 

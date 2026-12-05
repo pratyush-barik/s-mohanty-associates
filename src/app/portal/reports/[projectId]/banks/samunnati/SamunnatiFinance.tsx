@@ -1358,6 +1358,8 @@ export default function SamunnatiFinance({
           locationMapImages={fields.locationMapImages || []}
           mouzaMapImages={fields.mouzaMapImages || []}
           sketchMapImages={fields.sketchMapImages || []}
+          cadastralMapImages={fields.cadastralMapImages || []}
+          bdaMapImages={fields.bdaMapImages || []}
           isReadOnly={isReadOnly}
           uploading={typeof uploading === 'string' && uploading.includes('Map')}
           onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
@@ -1381,9 +1383,25 @@ export default function SamunnatiFinance({
               sketchMapImages: (prev.sketchMapImages || []).filter((_: any, i: number) => i !== idx),
             }));
           }}
+          onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
+          onCadastralMapRemove={(idx) => {
+            setFields((prev) => ({
+              ...prev,
+              cadastralMapImages: (prev.cadastralMapImages || []).filter((_: any, i: number) => i !== idx),
+            }));
+          }}
+          onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
+          onBdaMapRemove={(idx) => {
+            setFields((prev) => ({
+              ...prev,
+              bdaMapImages: (prev.bdaMapImages || []).filter((_: any, i: number) => i !== idx),
+            }));
+          }}
           onReorderLocationMap={(newImgs) => updateField('locationMapImages', newImgs)}
           onReorderMouzaMap={(newImgs) => updateField('mouzaMapImages', newImgs)}
           onReorderSketchMap={(newImgs) => updateField('sketchMapImages', newImgs)}
+          onReorderCadastralMap={(newImgs) => updateField('cadastralMapImages', newImgs)}
+          onReorderBdaMap={(newImgs) => updateField('bdaMapImages', newImgs)}
         />
 
         {/* ══════════════════════════════════════════

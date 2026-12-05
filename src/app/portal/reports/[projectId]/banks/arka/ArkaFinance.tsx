@@ -27,6 +27,7 @@ import { SignatureStampControl,
   BaseMapsSection,
   BasePhotoBucketModal,
   EarliestFieldVisitBadge,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 
 export default function ArkaFinance({
@@ -189,7 +190,9 @@ export default function ArkaFinance({
     organisationTemplate: initialFields?.organisationTemplate || 'ARKA FINANCE',
     organisationSubTemplate: initialFields?.organisationSubTemplate || '',
     bankName: initialFields?.bankName || 'ARKA FINANCE',
-    documentsProvided: initialFields?.documentsProvided || 'Multiple'
+    documentsProvided: initialFields?.documentsProvided === 'Multiple'
+      ? (initialFields?.documentsProvidedOther || '')
+      : (initialFields?.documentsProvided || '')
   }));
 
   const [loading, setLoading] = useState(false);
@@ -922,21 +925,13 @@ export default function ArkaFinance({
               <Field label="APP ID / Loan Account No">
                 <input className={inputCls} value={fields.appIdLoanAccountNo || ''} onChange={e => handleChange('appIdLoanAccountNo', e.target.value)} disabled={isReadOnly} />
               </Field>
-              <Field label="Documents Provided">
-                <select className={selectCls} value={fields.documentsProvided || ''} onChange={e => handleChange('documentsProvided', e.target.value)} disabled={isReadOnly}>
-                  <option value="">-- Select --</option>
-                  <option value="Approved Layout">Approved Layout</option>
-                  <option value="Approved Building Plan">Approved Building Plan</option>
-                  <option value="NA Order">NA Order</option>
-                  <option value="Four Boundaries Details">Four Boundaries Details</option>
-                  <option value="Multiple">Multiple Documents</option>
-                </select>
+              <Field label="Documents Provided" span={2}>
+                <DocumentsProvidedCheckboxGroup
+                  value={fields.documentsProvided}
+                  onChange={(val) => handleChange('documentsProvided', val)}
+                  isReadOnly={isReadOnly}
+                />
               </Field>
-              {fields.documentsProvided === 'Multiple' && (
-                <Field label="Specify Documents" span={2}>
-                  <textarea className={inputCls} rows={2} value={fields.documentsProvidedOther || ''} onChange={e => handleChange('documentsProvidedOther', e.target.value)} disabled={isReadOnly} placeholder="List all documents provided..." />
-                </Field>
-              )}
             </div>
           </div>
         </Section>

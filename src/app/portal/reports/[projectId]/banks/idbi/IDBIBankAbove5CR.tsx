@@ -19,6 +19,7 @@ import { SignatureStampControl,
   BaseMapsSection,
   BasePhotographsSection,
   ActiveConfigBanner,
+  useMapUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -323,6 +324,12 @@ export default function IDBIBankAbove5CR({
   }, [rawInitialFields, initialData, projectCode, projectId, prefill]);
 
   const [fields, setFields] = useState<any>(initialFields);
+
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    locationField: 'locationMapImages',
+    setFields,
+  });
 
   const handleChange = (key: string, value: any) => {
     setFields((prev: any) => ({ ...prev, [key]: value }));
@@ -981,11 +988,7 @@ export default function IDBIBankAbove5CR({
       {/* ── Section: Base Maps ── */}
       <BaseMapsSection
         title="Maps" sectionNumber={11}
-        locationMapImages={fields.locationMapImages || []}
-        mouzaMapImages={fields.mouzaMapImages || []}
-        sketchMapImages={fields.sketchMapImages || []}
-        cadastralMapImages={fields.cadastralMapImages || []}
-        bdaMapImages={fields.bdaMapImages || []}
+        {...getMapSectionProps(fields)}
         latitude={fields.latitude}
         longitude={fields.longitude}
         fields={fields}
@@ -993,7 +996,6 @@ export default function IDBIBankAbove5CR({
         technicalAddress={fields.postalAddress || ''}
         propertyAddress={fields.propertyDescription || ''}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionId="section-maps"
       />
 

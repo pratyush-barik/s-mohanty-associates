@@ -779,7 +779,14 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
       ? `LOCATION MAP:- (LATITUDE- ${lat}, LONGITUDE- ${lng})`
       : 'LOCATION MAP';
 
-    const maps = this.fields.locationMaps || [];
+    const fAny = this.fields as any;
+    const maps = [
+      ...(this.fields.locationMaps || []),
+      ...(fAny.mouzaMapImages || []),
+      ...(fAny.sketchMapImages || []),
+      ...(fAny.cadastralMapImages || []),
+      ...(fAny.bdaMapImages || []),
+    ];
     if (maps && maps.length > 0) {
       await this.drawMapGallery(maps, mapTitle);
     }

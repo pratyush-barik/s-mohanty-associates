@@ -22,6 +22,7 @@ import {
   NavItem,
   formatReportDate,
   SignatureStampControl,
+  useMapUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { Lock } from 'lucide-react';
@@ -366,6 +367,12 @@ export default function StateBankOfIndiaLandAndBuilding({
   }, [rawInitialFields, initialData, projectCode, projectId, prefill]);
 
   const [fields, setFields] = useState<any>(() => initialData);
+
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    locationField: 'locationMapImages',
+    setFields,
+  });
 
   const handleChange = (key: string, value: any) => {
     setFields((prev: any) => ({ ...prev, [key]: value }));
@@ -2801,11 +2808,7 @@ export default function StateBankOfIndiaLandAndBuilding({
       {/* ── Section 14: Base Maps ── */}
       <BaseMapsSection
         title="Maps" sectionNumber={14}
-        locationMapImages={fields.locationMapImages || []}
-        mouzaMapImages={fields.mouzaMapImages || []}
-        sketchMapImages={fields.sketchMapImages || []}
-        cadastralMapImages={fields.cadastralMapImages || []}
-        bdaMapImages={fields.bdaMapImages || []}
+        {...getMapSectionProps(fields)}
         latitude={fields.latitude}
         longitude={fields.longitude}
         onLatitudeChange={(val) => handleChange('latitude', val)}
@@ -2814,7 +2817,6 @@ export default function StateBankOfIndiaLandAndBuilding({
         propertyAddress={fields.propertyAddress || ''}
         fields={fields}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionId="section-maps"
       />
 

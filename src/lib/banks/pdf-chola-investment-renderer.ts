@@ -605,7 +605,14 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     const lng = this.getF('longitude');
     const mapTitle = lat && lng ? `LOCATION MAP:- (LATITUDE- ${lat}, LONGITUDE- ${lng})` : 'LOCATION MAP';
 
-    const maps = this.f.locationMaps || [];
+    const fAny = this.f as any;
+    const maps = [
+      ...(this.f.locationMaps || []),
+      ...(fAny.mouzaMapImages || []),
+      ...(fAny.sketchMapImages || []),
+      ...(fAny.cadastralMapImages || []),
+      ...(fAny.bdaMapImages || []),
+    ];
     const docs = this.f.propertyDocuments || [];
     const photos = this.f.propertyPhotos || [];
 

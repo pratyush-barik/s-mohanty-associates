@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 import { Lock, Scale, ShieldCheck, FileText, Plus, Trash2, IndianRupee } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 
@@ -1210,16 +1210,6 @@ function TownPlanningSection({
 
 // ─── Section 6: Document Details and Legal Aspects ──────────────────────────
 
-const AVAILABLE_DOCS_LIST = [
-  'Sale Deed',
-  'ROR (Record of Rights / Patta)',
-  'Sketch map',
-  'Tax Receipt',
-  'Approved Building Plan',
-  'Mutation / Conversion Order',
-  'Electricity Bill',
-];
-
 function LegalAspectsSection({
   fields,
   handleChange,
@@ -1239,17 +1229,6 @@ function LegalAspectsSection({
     : typeof fields.grihamDocsProvided === 'string' && fields.grihamDocsProvided
     ? fields.grihamDocsProvided.split(',').map((s: string) => s.trim()).filter(Boolean)
     : ['Sale Deed', 'ROR (Record of Rights / Patta)', 'Tax Receipt'];
-
-  const toggleDoc = (doc: string) => {
-    const next = [...selectedDocs];
-    const idx = next.indexOf(doc);
-    if (idx > -1) {
-      next.splice(idx, 1);
-    } else {
-      next.push(doc);
-    }
-    handleChange('grihamDocsProvided', next);
-  };
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -1321,31 +1300,13 @@ function LegalAspectsSection({
           <span className="font-semibold text-xs sm:text-sm text-gray-700 uppercase tracking-wide">
             DOCUMENTS PROVIDED BY GHFL
           </span>
-          <div className="p-3.5 bg-white/90 rounded-lg border border-cyan-200 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {AVAILABLE_DOCS_LIST.map((doc) => {
-                const checked = selectedDocs.includes(doc);
-                return (
-                  <label
-                    key={doc}
-                    className={`flex items-center gap-2 p-2 rounded-md border text-xs cursor-pointer select-none transition-all ${
-                      checked
-                        ? 'bg-cyan-50 border-cyan-400 text-cyan-950 font-semibold shadow-2xs'
-                        : 'border-gray-200 hover:bg-gray-50 text-gray-700'
-                    } ${isReadOnly ? 'pointer-events-none opacity-80' : ''}`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleDoc(doc)}
-                      disabled={isReadOnly}
-                      className="h-4 w-4 rounded border-gray-300 text-cyan-600 focus:ring-cyan-500"
-                    />
-                    <span>{doc}</span>
-                  </label>
-                );
-              })}
-            </div>
+          <div className="p-3.5 bg-white/90 rounded-lg border border-cyan-200">
+            <DocumentsProvidedCheckboxGroup
+              value={selectedDocs}
+              onChange={(val) => handleChange('grihamDocsProvided', val)}
+              valueType="array"
+              isReadOnly={isReadOnly}
+            />
           </div>
         </div>
 

@@ -45,6 +45,7 @@ import { SignatureStampControl,
   BasePhotoBucketModal,
   fetchBytes,
   EarliestFieldVisitBadge,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { normalizeMapImages, BankConfig } from '@/lib/bank-fields';
 import { decodeHtmlEntitiesDeep } from '@/lib/html-entities';
@@ -1113,7 +1114,11 @@ export default function ArthanFinance({
             </div>
             <div className="md:col-span-2">
               <Field label="Documents Provided">
-                <input className={inputCls} value={fields.documentsProvided || ''} onChange={e => handleChange('documentsProvided', e.target.value)} disabled={isReadOnly} placeholder="e.g. Copy of ROR & Sketch map" />
+                <DocumentsProvidedCheckboxGroup
+                  value={fields.documentsProvided}
+                  onChange={(val) => handleChange('documentsProvided', val)}
+                  isReadOnly={isReadOnly}
+                />
               </Field>
             </div>
           </div>

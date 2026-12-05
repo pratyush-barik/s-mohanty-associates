@@ -28,6 +28,7 @@ import { SignatureStampControl,
   DEFAULT_PHOTO_LABEL,
   DEFAULT_DOCUMENT_LABEL,
   EarliestFieldVisitBadge,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { formatIndianCurrency } from '@/lib/numberToWords';
@@ -905,12 +906,10 @@ export default function AxisHLLAP({
           {/* Point 3: Documents Provided (Separate Line - Full Question) */}
           <div className="pt-2">
             <Field label="3. Documents Provided: Approved Layout/ Approved Building Plan/ NA order/ Four Boundaries Details">
-              <input
-                type="text"
+              <DocumentsProvidedCheckboxGroup
                 value={fields.documentsProvided}
-                onChange={e => handleChange('documentsProvided', e.target.value)}
-                className={inputCls}
-                disabled={isReadOnly}
+                onChange={(val) => handleChange('documentsProvided', val)}
+                isReadOnly={isReadOnly}
               />
             </Field>
           </div>

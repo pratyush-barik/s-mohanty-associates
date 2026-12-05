@@ -20,6 +20,7 @@ import { SignatureStampControl,
   BasePhotographsSection,
   ActiveConfigBanner,
   FloatingNavigator,
+  useMapUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency } from '@/lib/numberToWords';
 
@@ -209,6 +210,12 @@ export default function LICPVR2({
   }, [rawInitialFields, initialData, projectCode, projectId, prefill]);
 
   const [fields, setFields] = useState<any>(() => initialData);
+
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    locationField: 'locationMapImages',
+    setFields,
+  });
 
   const handleChange = (key: string, value: any) => {
     setFields((prev: any) => ({ ...prev, [key]: value }));
@@ -547,17 +554,12 @@ export default function LICPVR2({
       {/* ── Section: Inherited Maps ── */}
       <BaseMapsSection
         title="Maps"
-        locationMapImages={fields.locationMapImages || []}
-        mouzaMapImages={fields.mouzaMapImages || []}
-        sketchMapImages={fields.sketchMapImages || []}
-        cadastralMapImages={fields.cadastralMapImages || []}
-        bdaMapImages={fields.bdaMapImages || []}
+        {...getMapSectionProps(fields)}
         latitude={fields.latitude}
         longitude={fields.longitude}
         technicalAddress={fields.propertyAddress || ''}
         propertyAddress={fields.propertyAddress || ''}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionNumber={10}
         sectionId="section-maps"
       />

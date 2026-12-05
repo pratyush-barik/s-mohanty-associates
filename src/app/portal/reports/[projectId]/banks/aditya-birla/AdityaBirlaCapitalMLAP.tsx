@@ -36,6 +36,7 @@ import { SignatureStampControl,
   EarliestFieldVisitBadge,
   DEFAULT_DOCUMENT_LABEL,
   DEFAULT_PHOTO_LABEL,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { reorderAndLabelAnnexures, AnnexureItem, decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/bank-fields';
 
@@ -1520,8 +1521,12 @@ export default function AdityaBirlaCapitalMLAP({
               </div>
 
               {(!fields.legalAnnexureEnabled || fields.legalAnnexureRefShowAlso) && (
-                <Field label="Documents Provided">
-                  <input type="text" value={fields.documentsProvided || ''} onChange={e => handleChange('documentsProvided', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Copy of Sale Deed, ROR, Sketch Map" />
+                <Field label="Documents Provided" span={2}>
+                  <DocumentsProvidedCheckboxGroup
+                    value={fields.documentsProvided}
+                    onChange={(val) => handleChange('documentsProvided', val)}
+                    isReadOnly={isReadOnly}
+                  />
                 </Field>
               )}
 

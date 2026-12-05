@@ -26,6 +26,7 @@ import { SignatureStampControl,
   formatReportDate,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
+  useMapUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFDcbDesktopRenderer, DCBDesktopFields } from '@/lib/banks/pdf-dcb-desktop-renderer';
@@ -112,6 +113,12 @@ export default function DCBDesktop({
   }, [rawInitialFields, prefill, projectCode, earliestVisit]);
 
   const [fields, setFields] = useState<DCBDesktopFields>(initialFields);
+
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    locationField: 'locationMapImages',
+    setFields,
+  });
 
   const handleChange = (key: keyof DCBDesktopFields, value: any) => {
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -650,12 +657,9 @@ export default function DCBDesktop({
               sectionId="sec-maps"
               sectionNumber={6}
               isReadOnly={isReadOnly}
-              locationMapImages={fields.locationMapImages || []}
+              {...getMapSectionProps(fields)}
               latitude=""
               longitude=""
-              onLocationMapRemove={(idx) => {
-                handleChange('locationMapImages', (fields.locationMapImages || []).filter((_: any, i: number) => i !== idx));
-              }}
             />
           </div>
 

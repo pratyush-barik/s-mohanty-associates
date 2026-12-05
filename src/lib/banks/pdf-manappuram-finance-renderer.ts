@@ -683,8 +683,15 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     // 13. UNIVERSAL ENCLOSURES: DOCUMENTS -> MAPS -> PHOTOGRAPHS
     // ══════════════════════════════════════════════════════════════
+    const fAny = this.f as any;
     const docs = this.f.propertyDocuments || [];
-    const maps = this.f.locationMaps || [];
+    const maps = [
+      ...(this.f.locationMaps || []),
+      ...(fAny.mouzaMapImages || []),
+      ...(fAny.sketchMapImages || []),
+      ...(fAny.cadastralMapImages || []),
+      ...(fAny.bdaMapImages || []),
+    ];
     const photos = this.f.propertyPhotos || [];
 
     // 1. Documents Gallery

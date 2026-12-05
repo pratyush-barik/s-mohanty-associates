@@ -200,7 +200,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     }
   }
 
-  private static readonly SL_W = 28;
+  private static readonly SL_W = 34;
 
   private draw2Col(label: string, value: string, boldVal: boolean = false, labelW = 180) {
     this.drawKeyValueRow([
@@ -288,7 +288,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     );
 
     // SECTION I: GENERAL DETAILS
-    this.addNewPage();
+    this.advanceCursor(10);
+    this.checkPageBreak(80);
     this.drawSlSection('I', 'General Details :');
     this.drawSlRow('1', 'Application No.', this.getF('applicationNo'), true, 180);
     this.drawSlRow('2', 'Valuation Requested by Branch', this.getF('valuationRequestedByBranch'), false, 180);
@@ -582,30 +583,30 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       ? this.f.documentsSubmitted
       : ['-'];
     this.advanceCursor(10);
-    this.checkPageBreak(40 + docsList.length * 14);
+    this.checkPageBreak(50);
     this.drawSlSection('VI', 'Property Documents Submitted in Details :');
     for (const d of docsList) {
-      this.drawWrappedTextAt(d, MARGIN_L + 10, this.cursorY, CONTENT_W - 20);
-      this.advanceCursor(14);
+      const h = this.drawWrappedTextAt(d, MARGIN_L + 10, this.cursorY, CONTENT_W - 20);
+      this.advanceCursor(h + 3);
     }
 
     // SECTION VII: REMARKS
     this.advanceCursor(10);
-    this.checkPageBreak(100);
+    this.checkPageBreak(60);
     this.drawSlSection('VII', 'Remarks & Observations :');
     const remText = this.getF('remarks', '-');
-    this.drawWrappedTextAt(remText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
-    this.advanceCursor(20);
+    const remH = this.drawWrappedTextAt(remText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
+    this.advanceCursor(remH + 6);
 
     const noteText = this.getF('valuationNote', '');
     if (noteText) {
-      this.drawWrappedTextAt(noteText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify', bold: true });
-      this.advanceCursor(22);
+      const noteH = this.drawWrappedTextAt(noteText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify', bold: true });
+      this.advanceCursor(noteH + 6);
     }
 
     // SECTION VIII: DECLARATION
     this.advanceCursor(10);
-    this.checkPageBreak(210);
+    this.checkPageBreak(60);
     this.drawSlSection('VIII', 'Declaration :');
     const engName = this.getF('inspectingEngineerName');
     const inspDate = this.getF('inspectionDateDeclaration', visitDate);
@@ -619,8 +620,9 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       '6. This report does not certify or confirm any ownership or title of the property that has been valued.',
     ];
     for (const pt of declarationPoints) {
-      this.drawWrappedTextAt(pt, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
-      this.advanceCursor(13);
+      this.checkPageBreak(36);
+      const h = this.drawWrappedTextAt(pt, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
+      this.advanceCursor(h + 3);
     }
 
     this.advanceCursor(10);
@@ -646,7 +648,14 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     const lng = this.getF('longitude');
     const mapTitle = lat && lng ? `LOCATION MAP:- (LATITUDE- ${lat}, LONGITUDE- ${lng})` : 'LOCATION MAP';
 
-    const maps = this.f.locationMaps || [];
+    const fAny = this.f as any;
+    const maps = [
+      ...(this.f.locationMaps || []),
+      ...(fAny.mouzaMapImages || []),
+      ...(fAny.sketchMapImages || []),
+      ...(fAny.cadastralMapImages || []),
+      ...(fAny.bdaMapImages || []),
+    ];
     const docs = this.f.propertyDocuments || [];
     const photos = this.f.propertyPhotos || [];
 

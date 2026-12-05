@@ -23,6 +23,7 @@ import { SignatureStampControl,
   formatReportDate,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
+  useMapUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFDcbHlLapSmeRenderer } from '@/lib/banks/pdf-dcb-hl-lap-sme-renderer';
@@ -175,6 +176,12 @@ export default function DCBHLLAPSME({
   }, [rawInitialFields, prefill, projectCode, earliestVisit]);
 
   const [fields, setFields] = useState<any>(initialFields);
+
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    locationField: 'locationMapImages',
+    setFields,
+  });
 
   const handleChange = useCallback((key: string, value: any) => {
     setFields((prev: any) => ({ ...prev, [key]: value }));
@@ -1405,14 +1412,11 @@ export default function DCBHLLAPSME({
               sectionId="section-maps"
               sectionNumber={9}
               isReadOnly={isReadOnly}
-              locationMapImages={fields.locationMapImages || []}
+              {...getMapSectionProps(fields)}
               latitude={fields.latitude || ''}
               longitude={fields.longitude || ''}
               fields={fields}
               hasExternalCoordinatesField={true}
-              onLocationMapRemove={(idx) => {
-                handleChange('locationMapImages', (fields.locationMapImages || []).filter((_: any, i: number) => i !== idx));
-              }}
             />
           </div>
 

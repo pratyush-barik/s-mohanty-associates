@@ -24,6 +24,7 @@ import { SignatureStampControl,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
   ActiveConfigBanner,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -598,13 +599,10 @@ export default function AUSmallFinanceBank({
 
             <div className="md:col-span-2 lg:col-span-3">
               <Field label="Documents Provided for Valuation *">
-                <input
-                  type="text"
-                  value={fields.documentsProvided || ''}
-                  onChange={(e) => updateField('documentsProvided', e.target.value)}
-                  disabled={isReadOnly}
-                  className={inputCls}
-                  placeholder="Copy of Sale deed, ROR, Approved Plan, Layout sketch map"
+                <DocumentsProvidedCheckboxGroup
+                  value={fields.documentsProvided}
+                  onChange={(val) => updateField('documentsProvided', val)}
+                  isReadOnly={isReadOnly}
                 />
               </Field>
             </div>
@@ -1561,6 +1559,8 @@ export default function AUSmallFinanceBank({
           locationMapImages={fields.locationMapImages || []}
           mouzaMapImages={fields.mouzaMapImages || []}
           sketchMapImages={fields.sketchMapImages || []}
+          cadastralMapImages={fields.cadastralMapImages || []}
+          bdaMapImages={fields.bdaMapImages || []}
           isReadOnly={isReadOnly}
           uploading={typeof uploading === 'string' && uploading.includes('Map')}
           onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
@@ -1584,9 +1584,25 @@ export default function AUSmallFinanceBank({
               sketchMapImages: (prev.sketchMapImages || []).filter((_: any, i: number) => i !== idx),
             }));
           }}
+          onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
+          onCadastralMapRemove={(idx) => {
+            setFields((prev) => ({
+              ...prev,
+              cadastralMapImages: (prev.cadastralMapImages || []).filter((_: any, i: number) => i !== idx),
+            }));
+          }}
+          onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
+          onBdaMapRemove={(idx) => {
+            setFields((prev) => ({
+              ...prev,
+              bdaMapImages: (prev.bdaMapImages || []).filter((_: any, i: number) => i !== idx),
+            }));
+          }}
           onReorderLocationMap={(newImgs) => updateField('locationMapImages', newImgs)}
           onReorderMouzaMap={(newImgs) => updateField('mouzaMapImages', newImgs)}
           onReorderSketchMap={(newImgs) => updateField('sketchMapImages', newImgs)}
+          onReorderCadastralMap={(newImgs) => updateField('cadastralMapImages', newImgs)}
+          onReorderBdaMap={(newImgs) => updateField('bdaMapImages', newImgs)}
         />
 
         {/* ══════════════════════════════════════════

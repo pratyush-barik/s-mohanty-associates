@@ -23,6 +23,7 @@ import { SignatureStampControl,
   formatReportDate,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
+  useMapUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import {
@@ -415,6 +416,12 @@ export default function ManappuramHousing({
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
+
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    locationField: 'locationMaps',
+    setFields,
+  });
 
   const handleChange = useCallback((name: string, value: any) => {
     setFields((prev) => ({ ...prev, [name]: value }));
@@ -1873,7 +1880,7 @@ export default function ManappuramHousing({
             title="Location Maps"
             sectionId="sec-maps"
             sectionNumber={13}
-            locationMapImages={fields.locationMaps || []}
+            {...getMapSectionProps(fields)}
             latitude={fields.latitude || ''}
             longitude={fields.longitude || ''}
             onLatitudeChange={(val) => handleChange('latitude', val)}
@@ -1881,11 +1888,6 @@ export default function ManappuramHousing({
             propertyAddress={fields.propertyAddressWithPin || ''}
             fields={fields}
             isReadOnly={isReadOnly}
-            onLocationMapRemove={(idx?: number) => {
-              if (idx !== undefined) {
-                handleChange('locationMaps', (fields.locationMaps || []).filter((_: any, i: number) => i !== idx));
-              }
-            }}
           />
 
           {/* Section 14: Photographs */}

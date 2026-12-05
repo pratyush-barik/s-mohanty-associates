@@ -28,6 +28,7 @@ import { SignatureStampControl,
   EarliestFieldVisitBadge,
   DEFAULT_DOCUMENT_LABEL,
   DEFAULT_PHOTO_LABEL,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
@@ -1357,38 +1358,12 @@ export default function AxisSME({
 
             {/* Documents Provided Checkbox Group */}
             <Field label="Documents Provided">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-1">
-                {[
-                  'Copy of Sale Deed',
-                  'Bhu-Naksha',
-                  'Approved Plan',
-                  'Commencement Certificate',
-                  'Occupancy Certificate',
-                  'ROR',
-                  'Previous Valuation Report',
-                ].map(doc => {
-                  const checked = (fields.documentsProvided || []).includes(doc);
-                  return (
-                    <label
-                      key={doc}
-                      className={`flex items-center gap-2 p-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
-                        checked
-                          ? 'bg-emerald-100/80 border-emerald-400 text-emerald-900'
-                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => handleToggleMulti('documentsProvided', doc)}
-                        disabled={isReadOnly}
-                        className="rounded text-emerald-600 focus:ring-emerald-500"
-                      />
-                      <span>{doc}</span>
-                    </label>
-                  );
-                })}
-              </div>
+              <DocumentsProvidedCheckboxGroup
+                value={fields.documentsProvided}
+                onChange={(val) => handleChange('documentsProvided', val)}
+                valueType="array"
+                isReadOnly={isReadOnly}
+              />
             </Field>
           </div>
 

@@ -23,6 +23,7 @@ import { SignatureStampControl,
   formatReportDate,
   EarliestFieldVisitBadge,
   BasePhotoBucketModal,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -729,8 +730,12 @@ export default function UtkarshSmallFinanceBank({
               <Field label="Local By-Laws Compliance (If plan not available)">
                 <input type="text" className={inputCls} value={fields.localByLawsCompliance || ''} onChange={(e) => updateField('localByLawsCompliance', e.target.value)} disabled={isReadOnly} />
               </Field>
-              <Field label="Details of Legal Docs Provided">
-                <input type="text" className={inputCls} value={fields.legalDocsDetails || ''} onChange={(e) => updateField('legalDocsDetails', e.target.value)} disabled={isReadOnly} />
+              <Field label="Details of Legal Docs Provided" span={2}>
+                <DocumentsProvidedCheckboxGroup
+                  value={fields.legalDocsDetails}
+                  onChange={(val) => updateField('legalDocsDetails', val)}
+                  isReadOnly={isReadOnly}
+                />
               </Field>
             </div>
           </Section>

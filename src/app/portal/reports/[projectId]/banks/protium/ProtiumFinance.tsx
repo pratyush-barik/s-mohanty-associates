@@ -26,6 +26,7 @@ import { SignatureStampControl,
   formatReportDate,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
+  useMapUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFProtiumFinanceRenderer } from '@/lib/banks/pdf-protium-finance-renderer';
@@ -220,6 +221,12 @@ export default function ProtiumFinance({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
   const [photoModalTarget, setPhotoModalTarget] = useState<'documents' | 'maps' | 'photos'>('photos');
+
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    locationField: 'locationMaps',
+    setFields,
+  });
 
   const handleChange = useCallback((name: string, value: any) => {
     setFields(prev => ({ ...prev, [name]: value }));
@@ -1983,15 +1990,12 @@ export default function ProtiumFinance({
           title="Location Maps"
           sectionId="sec-maps"
           sectionNumber={11}
-          locationMapImages={fields.locationMaps || []}
+          {...getMapSectionProps(fields)}
           latitude={fields.latitude || ''}
           longitude={fields.longitude || ''}
           fields={fields}
           hasExternalCoordinatesField={true}
           isReadOnly={isReadOnly}
-          onLocationMapRemove={idx => {
-            handleChange('locationMaps', (fields.locationMaps || []).filter((_: any, i: number) => i !== idx));
-          }}
         />
 
         {/* Section 12: Photographs Gallery */}
