@@ -454,15 +454,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSl4Col('5', 'Kitchen Platform & Sink', this.getF('kitchenPlatformSink'), '6', 'Plumbing', this.getF('plumbingType', 'Concealed'), false, 120);
     this.drawSl4Col('7', 'Electrical Installation', this.getF('electricalInstallation'), '8', 'Any Other Amenities', this.getF('anyOtherAmenities', 'NA'), false, 120);
 
-    // 9. Area of Property Table
-    this.checkPageBreak(120);
-    this.drawSlSection('9', 'Area of Property (Permitted as per Approved Plan / Byelaws)');
-    const aHeaders = [
-      'Floor',
-      'Measured Carpet Area (Sqft)',
-      'BUA as per Documents (Sqft)',
-      'Carpet Area as per Plan / Bye Laws',
-    ];
+    // 9. Area of Property Table (SL No + Label spanning nested 4-col table)
     const defaultAreaRows: AyeAreaRow[] = [
       { floor: 'Ground', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
       { floor: 'First', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
@@ -470,9 +462,36 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       { floor: 'Total', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
     ];
     const aData = this.f.areaRows && this.f.areaRows.length > 0 ? this.f.areaRows : defaultAreaRows;
-    const aRows = aData.map(r => [r.floor, r.measuredCarpetArea, r.buaAsPerDocuments, r.carpetAreaAsPerPlan]);
-    const aColW = [CONTENT_W * 0.22, CONTENT_W * 0.26, CONTENT_W * 0.26, CONTENT_W * 0.26];
-    this.drawTable(aHeaders, aRows, aColW, [aRows.length - 1], [0]);
+    const aLblW = 165;
+    const aRightW = CONTENT_W - PDFAyeFinanceRenderer.SL_W - aLblW;
+    const aFloorW = 48;
+    const aCol1W = 78;
+    const aCol2W = 78;
+    const aCol3W = aRightW - aFloorW - aCol1W - aCol2W;
+
+    this.checkPageBreak(150);
+    // Nested Header Row
+    this.drawKeyValueRow([
+      { label: '9', value: '', labelWidth: PDFAyeFinanceRenderer.SL_W, valueWidth: 0, labelBold: true, hideBottom: true },
+      { label: 'Area of Property (Permitted as per approved plan / building byelaws)', value: '', labelWidth: aLblW, valueWidth: 0, labelBold: true, hideBottom: true },
+      { label: 'Floor', value: '', labelWidth: aFloorW, valueWidth: 0, labelBold: true },
+      { label: 'Measured Carpet Area (Sq.ft.)', value: '', labelWidth: aCol1W, valueWidth: 0, labelBold: true },
+      { label: 'Built up Area as per Documents (Sq.ft.)', value: '', labelWidth: aCol2W, valueWidth: 0, labelBold: true },
+      { label: 'Carpet Area as per Building Plan / Permissible Bye Laws (Sq.ft.)', value: '', labelWidth: aCol3W, valueWidth: 0, labelBold: true },
+    ]);
+    // Nested Area Rows
+    aData.forEach((r, idx) => {
+      const isLast = idx === aData.length - 1;
+      const isTotal = String(r.floor || '').trim().toLowerCase() === 'total';
+      this.drawKeyValueRow([
+        { label: '', value: '', labelWidth: PDFAyeFinanceRenderer.SL_W, valueWidth: 0, hideTop: true, hideBottom: !isLast },
+        { label: '', value: '', labelWidth: aLblW, valueWidth: 0, hideTop: true, hideBottom: !isLast },
+        { label: '', value: r.floor || '-', labelWidth: 0, valueWidth: aFloorW, bold: isTotal },
+        { label: '', value: r.measuredCarpetArea || '-', labelWidth: 0, valueWidth: aCol1W, bold: isTotal },
+        { label: '', value: r.buaAsPerDocuments || '-', labelWidth: 0, valueWidth: aCol2W, bold: isTotal },
+        { label: '', value: r.carpetAreaAsPerPlan || '-', labelWidth: 0, valueWidth: aCol3W, bold: isTotal },
+      ]);
+    });
 
     this.drawSl4Col('10', 'Final Carpet Area for Valuation', this.getF('finalCarpetAreaConsidered'), '10A', 'Considered BUA / SBUA', this.getF('consideredBuaSbua'), true, 125);
     this.drawSlRow('11', 'If Plans Not Available, Confirming to Local Byelaws', this.getF('structureConfirmingToByeLaws'), false, 220);
@@ -518,14 +537,31 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.advanceCursor(10);
     this.checkPageBreak(110);
     this.drawSlSection('V', 'Marketability :');
-    const mHeaders = ['Parameter', 'Rating', 'Min', 'Max'];
-    const mRows = [
-      ['1. For Sale', this.getF('marketabilitySale', 'Average'), '---', '---'],
-      ['2. For Lease - Estimated Rental Income', this.getF('marketabilityLease', 'Average'), '---', '---'],
-      ['3. Volatility of Property Prices', this.getF('marketabilityVolatility', 'Medium'), '---', '---'],
+    const mRightW = CONTENT_W - PDFAyeFinanceRenderer.SL_W;
+    const mParamW = mRightW * 0.46;
+    const mRateW = mRightW * 0.22;
+    const mMinW = mRightW * 0.16;
+    const mMaxW = mRightW - mParamW - mRateW - mMinW;
+    this.drawKeyValueRow([
+      { label: '', value: '', labelWidth: PDFAyeFinanceRenderer.SL_W, valueWidth: 0, labelBold: true },
+      { label: 'Parameter', value: '', labelWidth: mParamW, valueWidth: 0, labelBold: true },
+      { label: 'Rating', value: '', labelWidth: mRateW, valueWidth: 0, labelBold: true },
+      { label: 'Min', value: '', labelWidth: mMinW, valueWidth: 0, labelBold: true },
+      { label: 'Max', value: '', labelWidth: mMaxW, valueWidth: 0, labelBold: true },
+    ]);
+    const mItems: [string, string, string][] = [
+      ['1', 'For Sale', this.getF('marketabilitySale', 'Average')],
+      ['2', 'For Lease - Estimated Rental Income', this.getF('marketabilityLease', 'Average')],
+      ['3', 'Volatility of Property Prices', this.getF('marketabilityVolatility', 'Medium')],
     ];
-    const mColW = [CONTENT_W * 0.46, CONTENT_W * 0.20, CONTENT_W * 0.17, CONTENT_W * 0.17];
-    this.drawTable(mHeaders, mRows, mColW, [], [0]);
+    for (const [sl, param, rating] of mItems) {
+      this.drawKeyValueRow([
+        { label: sl, value: '', labelWidth: PDFAyeFinanceRenderer.SL_W, valueWidth: 0, labelBold: true },
+        { label: param, value: rating, labelWidth: mParamW, valueWidth: mRateW, labelBold: true },
+        { label: '', value: '---', labelWidth: 0, valueWidth: mMinW },
+        { label: '', value: '---', labelWidth: 0, valueWidth: mMaxW },
+      ]);
+    }
 
     // SECTION VI: DOCUMENTS SUBMITTED
     const docsList = this.f.documentsSubmitted && this.f.documentsSubmitted.length > 0
