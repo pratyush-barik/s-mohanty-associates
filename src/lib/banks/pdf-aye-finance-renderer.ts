@@ -527,7 +527,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('4', 'Considered BUA (Sq.ft.)(GF)', this.getF('consideredBuaGf'), false, 180);
     this.drawSlRow('5', 'Rate for Construction of Building', this.getF('rateConstructionBuilding'), false, 180);
     this.drawSlRow('6', 'Less: depreciation for past age of the building @ 1.0% P.A (9%)', this.getF('depreciationRatePastAge'), false, 180);
-    this.drawSlRow('R', 'Less: for immediate repairs / Painting / structural repairs for the flat and building', this.getF('lessImmediateRepairs', 'NA'), false, 180);
+    this.drawSlRow('7', 'Less: for immediate repairs / Painting / structural repairs for the flat and building', this.getF('lessImmediateRepairs', 'NA'), false, 180);
     this.drawSlRow('8', 'Construction Value of building', this.getF('constructionValueBuilding'), true, 180);
     this.drawSlRow('9', 'Present Market Value of Building/ House (3+8) as on date stage', this.getF('presentMarketValueCombined'), true, 180);
     this.drawSlRow('10', 'Market Value of Property after 100% Completion', this.getF('marketValue100Percent'), true, 180);
@@ -579,8 +579,13 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     }
 
     // SECTION VI: DOCUMENTS SUBMITTED
-    const docsList = this.f.documentsSubmitted && this.f.documentsSubmitted.length > 0
-      ? this.f.documentsSubmitted
+    const rawDocsList = Array.isArray(this.f.documentsSubmitted)
+      ? this.f.documentsSubmitted.filter(Boolean)
+      : typeof this.f.documentsSubmitted === 'string' && String(this.f.documentsSubmitted).trim()
+        ? String(this.f.documentsSubmitted).split(',').map((s: string) => s.trim()).filter(Boolean)
+        : [];
+    const docsList = rawDocsList.length > 0
+      ? rawDocsList.map((d: string, idx: number) => (/^\d+\./.test(d.trim()) ? d.trim() : `${idx + 1}. ${d.trim()}`))
       : ['-'];
     this.advanceCursor(10);
     this.checkPageBreak(50);

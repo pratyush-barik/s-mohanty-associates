@@ -23,6 +23,7 @@ import { SignatureStampControl,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
   useMapUploadHandlers,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import {
@@ -228,7 +229,7 @@ export default function AyeFinance({
       marketabilityVolatility: raw.marketabilityVolatility ?? 'Medium',
 
       // VI. Documents Submitted
-      documentsSubmitted: raw.documentsSubmitted || ['1. Sale deed', '2. ROR', '3. Sketch map'],
+      documentsSubmitted: raw.documentsSubmitted || [],
 
       // VII. Remarks
       remarks: raw.remarks ?? '',
@@ -1534,7 +1535,7 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="R. Less: for immediate repairs / Painting / structural repairs for the flat and building">
+                <Field label="7. Less: for immediate repairs / Painting / structural repairs for the flat and building">
                   <input
                     type="text"
                     className={inputCls}
@@ -1726,53 +1727,16 @@ export default function AyeFinance({
 
         {/* SECTION VI: PROPERTY DOCUMENTS SUBMITTED */}
         <Section id="section-6" title="Property Documents Submitted in Detail" number="VI">
-          <div className="space-y-4">
+          <div className="space-y-3">
             <p className="text-xs text-slate-500">
-              List the title documents, ROR, and sketch maps submitted by the customer.
+              Select all documents submitted by the customer or specify any additional documents below.
             </p>
-            <div className="space-y-2">
-              {(fields.documentsSubmitted || []).map((doc: string, idx: number) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={doc}
-                    onChange={(e) => {
-                      const arr = [...(fields.documentsSubmitted || [])];
-                      arr[idx] = e.target.value;
-                      handleChange('documentsSubmitted', arr);
-                    }}
-                    disabled={isReadOnly}
-                  />
-                  {!isReadOnly && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const arr = (fields.documentsSubmitted || []).filter((_: any, i: number) => i !== idx);
-                        handleChange('documentsSubmitted', arr);
-                      }}
-                      className="p-2 text-slate-400 hover:text-rose-600 rounded"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-            {!isReadOnly && (
-              <button
-                type="button"
-                onClick={() => {
-                  const arr = [...(fields.documentsSubmitted || [])];
-                  arr.push(`${arr.length + 1}. Document Description`);
-                  handleChange('documentsSubmitted', arr);
-                }}
-                className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition-colors flex items-center gap-1.5"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add Document Entry
-              </button>
-            )}
+            <DocumentsProvidedCheckboxGroup
+              value={fields.documentsSubmitted}
+              onChange={(val) => handleChange('documentsSubmitted', val)}
+              valueType="array"
+              isReadOnly={isReadOnly}
+            />
           </div>
         </Section>
 
