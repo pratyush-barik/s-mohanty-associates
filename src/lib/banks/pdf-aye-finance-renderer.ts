@@ -259,22 +259,24 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('TECHNICAL REPORT', false);
     this.drawSectionHeader('AYE FINANCE PVT. LTD.', false);
 
-    // ASC & Valuer Info Rows (Independent Lines)
+    // ASC & Valuer Info Rows (Independent Lines, aligned to 208pt spine = SL_W + 180)
+    const spineW = PDFAyeFinanceRenderer.SL_W + 180;
     const valuer = this.getF('valuerName', 'S MOHANTY ASSOCIATES');
     const asc = this.getF('ascCode');
-    this.draw2Col('Valuer Name', valuer, true, 160);
-    this.draw2Col('ASC Code', asc, false, 160);
+    this.draw2Col('Valuer Name', valuer, true, spineW);
+    this.draw2Col('ASC Code', asc, false, spineW);
 
     // Ref No, Site Visit Date, Report Date
     const refNo = this.getF('refNo');
     const visitDate = this.getF('dateOfSiteVisit');
     const repDate = this.getF('dateOfReport');
 
-    const colW3 = CONTENT_W / 3;
+    const remW = CONTENT_W - spineW;
+    const halfRem = remW / 2;
     this.drawKeyValueRow([
-      { label: 'Ref. No.', value: refNo, labelWidth: 70, valueWidth: colW3 - 70, labelBold: true, bold: true },
-      { label: 'Date of Visit', value: visitDate, labelWidth: 90, valueWidth: colW3 - 90, labelBold: true },
-      { label: 'Date of Report', value: repDate, labelWidth: 95, valueWidth: colW3 - 95, labelBold: true },
+      { label: 'Ref. No.', value: refNo, labelWidth: 60, valueWidth: spineW - 60, labelBold: true, bold: true },
+      { label: 'Date of Visit', value: visitDate, labelWidth: 72, valueWidth: halfRem - 72, labelBold: true },
+      { label: 'Date of Report', value: repDate, labelWidth: 76, valueWidth: halfRem - 76, labelBold: true },
     ]);
 
     // Purpose of Valuation
@@ -282,7 +284,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       'Purpose of Valuation',
       this.getF('purposeOfValuation', 'To Assess Fair Market Value for collateral security'),
       true,
-      160
+      spineW
     );
 
     // SECTION I: GENERAL DETAILS
@@ -466,11 +468,11 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       { floor: 'Total', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
     ];
     const aData = this.f.areaRows && this.f.areaRows.length > 0 ? this.f.areaRows : defaultAreaRows;
-    const aLblW = 165;
+    const aLblW = 180;
     const aRightW = CONTENT_W - PDFAyeFinanceRenderer.SL_W - aLblW;
-    const aFloorW = 48;
-    const aCol1W = 78;
-    const aCol2W = 78;
+    const aFloorW = 46;
+    const aCol1W = 74;
+    const aCol2W = 74;
     const aCol3W = aRightW - aFloorW - aCol1W - aCol2W;
 
     this.checkPageBreak(150);
