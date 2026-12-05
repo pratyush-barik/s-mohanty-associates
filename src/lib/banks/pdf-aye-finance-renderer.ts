@@ -231,15 +231,13 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // Top Title & Subtitle Banner
     this.drawSectionHeader('TECHNICAL REPORT', false);
-    this.drawSectionHeader('AYE [आय] AYE FINANCE PVT. LTD.', false);
+    this.drawSectionHeader('AYE FINANCE PVT. LTD.', false);
 
-    // ASC & Valuer Info Row
+    // ASC & Valuer Info Rows (Independent Lines)
     const valuer = this.getF('valuerName', 'S MOHANTY ASSOCIATES');
     const asc = this.getF('ascCode', 'ASC -');
-    this.drawKeyValueRow([
-      { label: 'VALUER NAME', value: valuer, labelWidth: 100, valueWidth: 220, labelBold: true, bold: true },
-      { label: 'ASC CODE', value: asc, labelWidth: 80, valueWidth: CONTENT_W - 400, labelBold: true },
-    ]);
+    this.draw2Col('VALUER NAME', valuer, true, 160);
+    this.draw2Col('ASC CODE', asc, false, 160);
 
     // Ref No, Site Visit Date, Report Date
     const refNo = this.getF('refNo', 'AYE/03-26/05');
@@ -264,14 +262,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     // SECTION I: GENERAL DETAILS
     this.drawSectionHeader('I. GENERAL DETAILS :', true);
     this.draw2Col('1. APPLICATION NO.', this.getF('applicationNo', 'AYE-000003491226-LOS'), true, 200);
-    this.draw4Col(
-      '2. VALUATION REQUESTED BY BRANCH',
-      this.getF('valuationRequestedByBranch', 'SAMBALPUR 6021'),
-      '3. TYPE OF LOAN',
-      this.getF('typeOfLoan', 'ML GOLD PLUS FRESH'),
-      false,
-      160
-    );
+    this.draw2Col('2. VALUATION REQUESTED BY BRANCH', this.getF('valuationRequestedByBranch', 'SAMBALPUR 6021'), false, 200);
+    this.draw2Col('3. TYPE OF LOAN', this.getF('typeOfLoan', 'ML GOLD PLUS FRESH'), false, 200);
     this.draw2Col(
       '4. NAME OF THE CUSTOMER / APPLICANT',
       this.getF('nameOfCustomer', 'BHUBANESWAR KANTA'),
