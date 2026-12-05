@@ -298,11 +298,11 @@ export default function ManappuramHousing({
       // Plumbing installation
       specWaterClosetsGF: raw.specWaterClosetsGF ?? '',
       specWaterClosetsOther: raw.specWaterClosetsOther ?? '',
-      specWashBasinsGF: raw.specWashBasinsGF ?? '—',
+      specWashBasinsGF: raw.specWashBasinsGF ?? 'â€”',
       specWashBasinsOther: raw.specWashBasinsOther ?? '',
-      specUrinalsGF: raw.specUrinalsGF ?? '—',
+      specUrinalsGF: raw.specUrinalsGF ?? 'â€”',
       specUrinalsOther: raw.specUrinalsOther ?? '',
-      specBathTubsGF: raw.specBathTubsGF ?? '—',
+      specBathTubsGF: raw.specBathTubsGF ?? 'â€”',
       specBathTubsOther: raw.specBathTubsOther ?? '',
       specWaterMeterTapsGF: raw.specWaterMeterTapsGF ?? '',
       specWaterMeterTapsOther: raw.specWaterMeterTapsOther ?? '',
@@ -427,7 +427,7 @@ export default function ManappuramHousing({
     setFields((prev) => ({ ...prev, [name]: value }));
   }, []);
 
-  // ── Auto Calculations ─────────────────────────────────────────────
+  // â”€â”€ Auto Calculations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const autoCalculations = useMemo(() => {
     const parseSafe = (v: any) => {
       if (!v) return 0;
@@ -649,7 +649,7 @@ export default function ManappuramHousing({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* ── Main Top Header ─────────────────────────────────────────── */}
+      {/* â”€â”€ Main Top Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <BankReportHeader
         bankName="MANAPPURAM HOME FINANCE LTD."
         formatName="Property Valuation Report Format"
@@ -659,7 +659,7 @@ export default function ManappuramHousing({
         onResetWizard={onResetWizard}
       />
 
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         {/* Main Content Form */}
         <div className="flex-1 space-y-6 min-w-0 w-full">
           {/* Section 1: Customer Details */}
@@ -1323,14 +1323,14 @@ export default function ManappuramHousing({
                   type="text"
                   value={fields.bldgYearOfConstruction ?? ''}
                   onChange={(e) => handleChange('bldgYearOfConstruction', e.target.value)}
-                  className={inputCls} placeholder="07 – Years" />
+                  className={inputCls} placeholder="07 â€“ Years" />
               </Field>
               <Field label="Residual Age">
                 <input
                   type="text"
                   value={fields.bldgResidualAge ?? ''}
                   onChange={(e) => handleChange('bldgResidualAge', e.target.value)}
-                  className={inputCls} placeholder="53– Years" />
+                  className={inputCls} placeholder="53â€“ Years" />
               </Field>
               <Field label="d) Number of Floors & Height">
                 <input
@@ -1850,7 +1850,7 @@ export default function ManappuramHousing({
             />
           </Section>
 
-          {/* ── Universal Enclosure Sections ────────────────────────── */}
+          {/* â”€â”€ Universal Enclosure Sections â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           {/* Section 12: Documents */}
           <BaseDocumentsSection
             title="Property Documents"

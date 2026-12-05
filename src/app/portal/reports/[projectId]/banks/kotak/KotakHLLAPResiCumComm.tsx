@@ -162,14 +162,14 @@ export default function KotakHLLAPResiCumComm({
         bankName="KOTAK MAHINDRA BANK"
         subclass="HL-LAP"
         formatName="Residential cum Commercial Method"
-        title="Kotak Mahindra Bank — Residential cum Commercial Valuation"
+        title="Kotak Mahindra Bank â€” Residential cum Commercial Valuation"
         description="Comprehensive technical and financial valuation format for mixed-use residential and commercial buildings and shop-cum-residence units."
         projectCode={projectCode}
         earliestVisit={earliestVisit}
         onResetWizard={onResetWizard}
       />
 
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         {/* Main Content Form */}
         <div className="flex-1 space-y-6 min-w-0 w-full">
           {/* Section 1: General */}

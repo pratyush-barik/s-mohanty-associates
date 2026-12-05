@@ -31,7 +31,7 @@ import { PDFLICPVR4Renderer } from '@/lib/banks/pdf-lic-pvr4-renderer';
 export const LIC_PVR4_CONFIG: BankConfig = {
   bankId: 'LIC HOUSING FINANCE LTD',
   subTemplateId: 'PVR-4(LAND PURCHASE ONLY)',
-  displayName: 'LIC Housing Finance Ltd — PVR-4 (Residential Plot Purchase)',
+  displayName: 'LIC Housing Finance Ltd â€” PVR-4 (Residential Plot Purchase)',
   defaultValues: {
     purpose: 'Valuation Report by Panel Valuer for Home Loan (Purchase of Residential Plot)',
   },
@@ -369,7 +369,7 @@ export default function LICPVR4({
         />
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
         {/* 1. Header & Case */}
@@ -492,10 +492,10 @@ export default function LICPVR4({
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Unit Rate (Market Value ₹/sqft)">
+            <Field label="Unit Rate (Market Value â‚¹/sqft)">
               <input type="number" step="0.01" min="0" className={inputCls} value={formData.unitRateMV} onChange={(e) => handleChange('unitRateMV', e.target.value)} />
             </Field>
-            <Field label="Guideline Rate (₹/sqft)">
+            <Field label="Guideline Rate (â‚¹/sqft)">
               <input type="number" step="0.01" min="0" className={inputCls} value={formData.unitRateGV} onChange={(e) => handleChange('unitRateGV', e.target.value)} />
             </Field>
           </div>
@@ -503,12 +503,12 @@ export default function LICPVR4({
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">Total Market Value:</span>
-              <p className="text-xl font-bold text-emerald-400 mt-1">₹{formatIndianCurrency(valuationMath.marketVal)}/-</p>
+              <p className="text-xl font-bold text-emerald-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.marketVal)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.wordsMV}</p>
             </div>
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">Total Guideline Value:</span>
-              <p className="text-xl font-bold text-slate-200 mt-1">₹{formatIndianCurrency(valuationMath.guideVal)}/-</p>
+              <p className="text-xl font-bold text-slate-200 mt-1">â‚¹{formatIndianCurrency(valuationMath.guideVal)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.wordsGV}</p>
             </div>
           </div>
@@ -633,7 +633,7 @@ export default function LICPVR4({
         />
       </div>
 
-      {/* ── Right Sections Nav Panel ── */}
+      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
       <FloatingNavigator sections={navSections} />
     </div>
 

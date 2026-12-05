@@ -357,45 +357,78 @@ const FloatingNavigator = ({ sections }: { sections: { id: string; title: string
     }
   };
 
+  const cleanTitleFor = (sec: { id: string; title: string; shortName?: string }) => {
+    const rawTitle = sec.title || '';
+    let cleanTitle = rawTitle.trim();
+    cleanTitle = cleanTitle.replace(/^(?:section|sec|part|pt|points?)\s+[0-9a-zivxlcdm]+(?:\s*(?:to|-|–)\s*[0-9a-zivxlcdm]+)?[\.\s\-:]*\s*/i, '');
+    cleanTitle = cleanTitle.replace(/^\(?[0-9]+(?:\s*(?:[-–—/]|to)\s*[0-9]+)?\)?[.\s\-–—:]*\s*/i, '');
+    cleanTitle = cleanTitle.replace(/^[ivxlcdm]+(?:\s*(?:&|and|-|–)\s*[ivxlcdm]+)?[.\)\s\-–—:]+\s*/i, '');
+    cleanTitle = cleanTitle.replace(/^[a-z][.\)\s\-–—:]+\s*/i, '');
+    cleanTitle = cleanTitle.replace(/\s*\((?:points?|pt|sec|section)?\s*[0-9ivxlcdm\s\-–—to]+\)$/i, '');
+    cleanTitle = cleanTitle.replace(/^[0-9]+[.\s\-–—:]*\s*/, '');
+    cleanTitle = cleanTitle.replace(/^[\s.\-–—:]+/, '').trim();
+    return sec.shortName || cleanTitle || rawTitle;
+  };
+
   return (
-    <div className="hidden xl:flex flex-col bg-white/90 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.1)] border border-[#e9ecef] p-2 rounded-2xl w-48 sticky top-24 shrink-0 z-40 max-h-[calc(100vh-120px)] overflow-hidden">
-      <div className="text-[10px] font-black text-emerald-600 mb-2 px-2 uppercase tracking-widest shrink-0 text-center">Sections</div>
-      <div className="flex flex-col gap-1 overflow-y-auto overflow-x-hidden pr-1 custom-scrollbar">
-        {sections.map((sec) => {
-          const isActive = activeId === sec.id;
-          const rawTitle = sec.title || '';
-          // Strip any numbers, numbering ranges, letters, and prefixes so navbar NEVER contains numbers
-          let cleanTitle = rawTitle.trim();
-          cleanTitle = cleanTitle.replace(/^(?:section|sec|part|pt|points?)\s+[0-9a-zivxlcdm]+(?:\s*(?:to|-|–)\s*[0-9a-zivxlcdm]+)?[\.\s\-:]*\s*/i, '');
-          cleanTitle = cleanTitle.replace(/^\(?[0-9]+(?:\s*(?:[-–—/]|to)\s*[0-9]+)?\)?[.\s\-–—:]*\s*/i, '');
-          cleanTitle = cleanTitle.replace(/^[ivxlcdm]+(?:\s*(?:&|and|-|–)\s*[ivxlcdm]+)?[.\)\s\-–—:]+\s*/i, '');
-          cleanTitle = cleanTitle.replace(/^[a-z][.\)\s\-–—:]+\s*/i, '');
-          cleanTitle = cleanTitle.replace(/\s*\((?:points?|pt|sec|section)?\s*[0-9ivxlcdm\s\-–—to]+\)$/i, '');
-          cleanTitle = cleanTitle.replace(/^[0-9]+[.\s\-–—:]*\s*/, '');
-          cleanTitle = cleanTitle.replace(/^[\s.\-–—:]+/, '').trim();
-
-          const mainTitle = (sec as any).shortName || cleanTitle || rawTitle;
-
-          return (
-            <button
-              key={sec.id}
-              type="button"
-              title={mainTitle}
-              onClick={() => scrollTo(sec.id)}
-              className={`w-full py-1.5 px-2.5 rounded-xl text-center flex flex-col items-center justify-center transition-all duration-200 text-xs font-bold my-0.5 shrink-0 ${
-                isActive
-                  ? 'bg-accent-500 text-white border border-[#96700a] shadow-md font-extrabold'
-                  : 'bg-indigo-50/90 text-indigo-900 border border-indigo-100/80 shadow-sm hover:bg-indigo-100 hover:border-indigo-200'
-              }`}
-            >
-              <span className="leading-snug block w-full whitespace-normal text-center">
+    <>
+      {/* Mobile / Narrow-Viewport Section Jump Strip */}
+      <div className="lg:hidden w-full order-first sticky top-2 z-30 bg-white/95 backdrop-blur-md shadow-sm border border-[#e9ecef] p-2 rounded-xl overflow-hidden">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span className="text-[10px] font-black text-emerald-600 uppercase tracking-wider px-2 shrink-0 select-none">
+            Sections
+          </span>
+          {sections.map((sec) => {
+            const isActive = activeId === sec.id;
+            const mainTitle = cleanTitleFor(sec);
+            return (
+              <button
+                key={`mob-${sec.id}`}
+                type="button"
+                title={mainTitle}
+                onClick={() => scrollTo(sec.id)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-accent-500 text-white border border-[#96700a] shadow-xs'
+                    : 'bg-indigo-50/90 text-indigo-900 border border-indigo-100/80 hover:bg-indigo-100'
+                }`}
+              >
                 {mainTitle}
-              </span>
-            </button>
-          );
-        })}
+              </button>
+            );
+          })}
+        </div>
       </div>
-    </div>
+
+      {/* Desktop Right Contextual Section Sidebar */}
+      <aside className="hidden lg:flex flex-col bg-white/90 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.08)] border border-[#e9ecef] p-2 rounded-2xl w-full sticky top-4 shrink-0 z-30 max-h-[calc(100vh-2rem)] overflow-hidden">
+        <div className="text-[10px] font-black text-emerald-600 mb-2 px-2 uppercase tracking-widest shrink-0 text-center">Sections</div>
+        <div className="flex flex-col gap-1 overflow-y-auto overflow-x-hidden pr-1 custom-scrollbar">
+          {sections.map((sec) => {
+            const isActive = activeId === sec.id;
+            const mainTitle = cleanTitleFor(sec);
+
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                title={mainTitle}
+                onClick={() => scrollTo(sec.id)}
+                className={`w-full py-1.5 px-2.5 rounded-xl text-center flex flex-col items-center justify-center transition-all duration-200 text-xs font-bold my-0.5 shrink-0 cursor-pointer ${
+                  isActive
+                    ? 'bg-accent-500 text-white border border-[#96700a] shadow-md font-extrabold'
+                    : 'bg-indigo-50/90 text-indigo-900 border border-indigo-100/80 shadow-sm hover:bg-indigo-100 hover:border-indigo-200'
+                }`}
+              >
+                <span className="leading-snug block w-full whitespace-normal break-words text-center">
+                  {mainTitle}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+    </>
   );
 };
 
@@ -2215,9 +2248,9 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
   const aiAssistEnabled = process.env.NEXT_PUBLIC_AI_ASSIST_ENABLED === 'true';
 
   return (
-    <div className={`flex flex-col lg:flex-row ${aiAssistEnabled ? 'gap-4' : 'gap-5'} items-start w-full`} ref={reportRef}>
+    <div className={`grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] ${aiAssistEnabled ? 'gap-4' : 'gap-[clamp(0.75rem,1.5vw,1.25rem)]'} items-start w-full`} ref={reportRef}>
       {/* ── Main Form Column ── */}
-      <div className="flex-1 min-w-0 w-full space-y-4">
+      <div className="min-w-0 w-full space-y-4">
         {/* Standardized Universal Bank Report Header */}
         <BankReportHeader
           clientType={fields.clientType}

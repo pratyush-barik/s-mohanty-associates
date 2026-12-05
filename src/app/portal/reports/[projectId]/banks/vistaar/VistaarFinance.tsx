@@ -88,7 +88,7 @@ export default function VistaarFinance({
     const d = { ...(rawInitialFields || {}), refNo: rawInitialFields?.refNo || projectCode || '' };
     const p = (prefill || {}) as any;
 
-    // Header & Meta — only structural/agency defaults; property data comes from prefill or user input
+    // Header & Meta â€” only structural/agency defaults; property data comes from prefill or user input
     if (!d.valuationAgency) d.valuationAgency = 'S MOHANTY ASSOCIATES';
     if (!d.valuationDate) d.valuationDate = earliestVisit ? formatReportDate(earliestVisit.date) : '';
     if (!d.caseType) d.caseType = 'LAP';
@@ -130,7 +130,7 @@ export default function VistaarFinance({
     if (!d.ageOfProperty) d.ageOfProperty = '';
     if (!d.futurePhysicalLife) d.futurePhysicalLife = '';
 
-    // Boundaries — blank by default, user fills in from site visit
+    // Boundaries â€” blank by default, user fills in from site visit
     if (!d.bndDocNorth) d.bndDocNorth = '';
     if (!d.bndDocSouth) d.bndDocSouth = '';
     if (!d.bndDocEast) d.bndDocEast = '';
@@ -196,7 +196,7 @@ export default function VistaarFinance({
     if (!d.justifiedCostRate) d.justifiedCostRate = 'NA';
     if (!d.adoptableJustifiedCost) d.adoptableJustifiedCost = 'NA';
 
-    // Valuation — blank so user enters actual figures
+    // Valuation â€” blank so user enters actual figures
     if (!d.landAreaSqft) d.landAreaSqft = '';
     if (!d.adoptableBUASqft) d.adoptableBUASqft = '';
     if (!d.marketRateLandRange) d.marketRateLandRange = '';
@@ -461,7 +461,7 @@ export default function VistaarFinance({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* ── Bank Report Header ── */}
+      {/* â”€â”€ Bank Report Header â”€â”€ */}
       <BankReportHeader
         bankName="VISTAAR FINANCIAL SERVICES"
         subTemplate="Micro / SME Loan Format"
@@ -481,9 +481,9 @@ export default function VistaarFinance({
         }
       />
 
-      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
-        {/* ── Left Form Column ── */}
+      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
+        {/* â”€â”€ Left Form Column â”€â”€ */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
         {/* 1. Header & Technical Initiation */}
@@ -1281,7 +1281,7 @@ export default function VistaarFinance({
         />
       </div>
 
-      {/* ── Right Sections Nav Panel ── */}
+      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
       <FloatingNavigator sections={navSections} />
     </div>
 

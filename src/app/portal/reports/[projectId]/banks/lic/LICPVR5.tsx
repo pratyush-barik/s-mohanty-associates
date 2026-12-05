@@ -31,7 +31,7 @@ import { PDFLICPVR5Renderer } from '@/lib/banks/pdf-lic-pvr5-renderer';
 export const LIC_PVR5_CONFIG: BankConfig = {
   bankId: 'LIC HOUSING FINANCE LTD',
   subTemplateId: 'PVR-5 (SUBSEQUENT VALUATION REPORT)',
-  displayName: 'LIC Housing Finance Ltd — PVR-5 (Subsequent Valuation Report)',
+  displayName: 'LIC Housing Finance Ltd â€” PVR-5 (Subsequent Valuation Report)',
   defaultValues: {
     purpose: 'Subsequent Valuation Report by Panel Valuer for Home Loan (House Construction)',
   },
@@ -344,7 +344,7 @@ export default function LICPVR5({
         />
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
         {/* 1. Header & Case */}
@@ -458,16 +458,16 @@ export default function LICPVR5({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Field label="1. Value of Land (₹)">
+            <Field label="1. Value of Land (â‚¹)">
               <input type="number" step="0.01" min="0" className={inputCls} value={formData.landMarketValue} onChange={(e) => handleChange('landMarketValue', e.target.value)} />
             </Field>
             <Field label="Present Stage (%)">
               <input type="number" step="1" min="0" max="100" className={inputCls} value={formData.stageOfConstructionPct} onChange={(e) => handleChange('stageOfConstructionPct', e.target.value)} />
             </Field>
-            <Field label="2. Present Stage Const Value (₹)">
+            <Field label="2. Present Stage Const Value (â‚¹)">
               <input type="number" step="0.01" min="0" className={inputCls} value={formData.stageConstMarketValue} onChange={(e) => handleChange('stageConstMarketValue', e.target.value)} />
             </Field>
-            <Field label="4. Building Value on 100% (₹)">
+            <Field label="4. Building Value on 100% (â‚¹)">
               <input type="number" step="0.01" min="0" className={inputCls} value={formData.bldg100CompletionValue} onChange={(e) => handleChange('bldg100CompletionValue', e.target.value)} />
             </Field>
           </div>
@@ -475,12 +475,12 @@ export default function LICPVR5({
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">3. Total Present Value of Existing Building (1+2):</span>
-              <p className="text-xl font-bold text-emerald-400 mt-1">₹{formatIndianCurrency(valuationMath.totalPresent)}/-</p>
+              <p className="text-xl font-bold text-emerald-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.totalPresent)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.wordsPresent}</p>
             </div>
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">4. Value of Building on 100% Completion:</span>
-              <p className="text-xl font-bold text-amber-400 mt-1">₹{formatIndianCurrency(valuationMath.bldg100)}/-</p>
+              <p className="text-xl font-bold text-amber-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.bldg100)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.words100}</p>
             </div>
           </div>
@@ -587,7 +587,7 @@ export default function LICPVR5({
         />
       </div>
 
-      {/* ── Right Sections Nav Panel ── */}
+      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
       <FloatingNavigator sections={navSections} />
     </div>
 

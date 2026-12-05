@@ -435,7 +435,7 @@ export default function SwarnaFinance({
   return (
     <div className="space-y-6 pb-28 w-full">
       {/* Main Layout: Left Form & Right Floating Navigator */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         {/* Left Form Column */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Bank Report Header */}
@@ -453,9 +453,9 @@ export default function SwarnaFinance({
             message={message}
           />
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 1: GENERAL DETAILS (A, B, C)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="General Details" id="swarna-sec-general" number={1}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <Field label="Reference Number">
@@ -585,9 +585,9 @@ export default function SwarnaFinance({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 2: SURROUNDING LOCALITY (D)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Surrounding Locality" id="swarna-sec-locality" number={2}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Field label="1. Ward No. / Municipal Land No.">
@@ -643,9 +643,9 @@ export default function SwarnaFinance({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 3: USAGE & OCCUPANCY (E)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Usage & Occupancy" id="swarna-sec-occupancy" number={3}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Field label="1. Type Of Premises">
@@ -707,9 +707,9 @@ export default function SwarnaFinance({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 4: BUILDING DETAILS (F)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Building Details" id="swarna-sec-building" number={4}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Field label="1. Types of Structure">
@@ -808,9 +808,9 @@ export default function SwarnaFinance({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 5: QUALITY OF CONSTRUCTION (G)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Quality of Construction" id="swarna-sec-quality" number={5}>
             <div className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-2">
               Exterior Quality
@@ -915,9 +915,9 @@ export default function SwarnaFinance({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 6: APPROVALS & UNIT DETAILS (H, I)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Approvals & Unit Details" id="swarna-sec-unit" number={6}>
             <div className="mb-4">
               <Field label="H.1. Details of Plan & Approvals">
@@ -1016,9 +1016,9 @@ export default function SwarnaFinance({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 7: VALUATION & BOUNDARIES (J)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Valuation & Boundaries" id="swarna-sec-valuation" number={7}>
             {/* Live Financial Valuation Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
@@ -1027,7 +1027,7 @@ export default function SwarnaFinance({
                   Fair Market Value (Plot + Const.)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.fmv)}
+                  â‚¹ {formatIndianCurrency(calculations.fmv)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.fmv)}
@@ -1039,7 +1039,7 @@ export default function SwarnaFinance({
                   Distress Value (75%)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.distressVal)}
+                  â‚¹ {formatIndianCurrency(calculations.distressVal)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.distressVal)}
@@ -1048,19 +1048,19 @@ export default function SwarnaFinance({
 
               <div className="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-700/60 shadow">
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-                  Land Value (₹)
+                  Land Value (â‚¹)
                 </span>
                 <span className="text-xl font-bold text-slate-200 mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.landVal)}
+                  â‚¹ {formatIndianCurrency(calculations.landVal)}
                 </span>
               </div>
 
               <div className="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-700/60 shadow">
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-                  Building Value (₹)
+                  Building Value (â‚¹)
                 </span>
                 <span className="text-xl font-bold text-slate-200 mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.bldVal)}
+                  â‚¹ {formatIndianCurrency(calculations.bldVal)}
                 </span>
               </div>
             </div>
@@ -1117,7 +1117,7 @@ export default function SwarnaFinance({
                   />
                 </Field>
 
-                <Field label="5. Land Rate (₹/Sqft)">
+                <Field label="5. Land Rate (â‚¹/Sqft)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1128,7 +1128,7 @@ export default function SwarnaFinance({
                   />
                 </Field>
 
-                <Field label="Building / Construction Rate (₹/Sqft)">
+                <Field label="Building / Construction Rate (â‚¹/Sqft)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1266,9 +1266,9 @@ export default function SwarnaFinance({
             </Field>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 8: REMARKS & DECLARATION (K)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Remarks & Declaration" id="swarna-sec-remarks" number={8}>
             <Field label="K. Remarks / Valuation Synthesis">
               <textarea
@@ -1310,9 +1310,9 @@ export default function SwarnaFinance({
             />
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               ATTACHMENTS (DOCUMENTS, MAPS, PHOTOGRAPHS)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <BaseDocumentsSection
             title="Documents"
             sectionNumber={9}

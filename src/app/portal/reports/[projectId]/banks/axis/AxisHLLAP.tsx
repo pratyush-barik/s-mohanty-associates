@@ -48,7 +48,7 @@ import {
 export const AXIS_HLLAP_CONFIG: BankConfig = {
   bankId: 'AXIS BANK',
   subTemplateId: 'HL-LAP',
-  displayName: 'Axis Bank — HL-LAP',
+  displayName: 'Axis Bank â€” HL-LAP',
   defaultValues: {
     purpose: 'Home Loan / LAP Valuation',
   },
@@ -796,12 +796,12 @@ export default function AxisHLLAP({
   };
 
   const NAV_SECTIONS: NavItem[] = [
-    { id: 'axis-sec1', title: 'Applicant & Application (1–3)' },
+    { id: 'axis-sec1', title: 'Applicant & Application (1â€“3)' },
     { id: 'axis-sec2', title: 'Property Details & Boundaries (4)' },
     { id: 'axis-sec3', title: 'Approval Details (5)' },
     { id: 'axis-sec4', title: 'Construction & Built-Up Area (6)' },
-    { id: 'axis-sec5', title: 'Recommended Valuation (7–10)' },
-    { id: 'axis-sec6', title: 'Attachments & Remarks (11–12)' },
+    { id: 'axis-sec5', title: 'Recommended Valuation (7â€“10)' },
+    { id: 'axis-sec6', title: 'Attachments & Remarks (11â€“12)' },
     { id: 'axis-sec7', title: 'Undertaking & Valuer Signatory' },
     { id: 'axis-documents', title: 'Documents' },
     { id: 'axis-maps', title: 'Maps' },
@@ -809,7 +809,7 @@ export default function AxisHLLAP({
   ];
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start animate-fade-in relative w-full text-slate-900">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900">
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 space-y-6 w-full">
         {/* Standardized Universal Bank Report Header */}
@@ -830,9 +830,9 @@ export default function AxisHLLAP({
           message={message}
         />
 
-        {/* ════ SECTION 1: APPLICANT & APPLICATION DETAILS (POINTS 1–3) ════ */}
+        {/* â•â•â•â• SECTION 1: APPLICANT & APPLICATION DETAILS (POINTS 1â€“3) â•â•â•â• */}
         <Section
-          title="1. Applicant & Application Details (Points 1–3)"
+          title="1. Applicant & Application Details (Points 1â€“3)"
           number={1}
           id="axis-sec1"
           defaultOpen={true}
@@ -934,7 +934,7 @@ export default function AxisHLLAP({
           <div className="pt-2 pb-4 border-b border-slate-200">
             <div className="border border-slate-200 bg-[#F8FAFC] rounded-xl p-4 sm:p-5 shadow-2xs">
               <div className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
-                Locational &amp; Infrastructure Details (a – m)
+                Locational &amp; Infrastructure Details (a â€“ m)
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <Field label="a. Plot No">
@@ -1947,8 +1947,8 @@ export default function AxisHLLAP({
           </div>
         </Section>
 
-        {/* SECTION 5: Recommended Valuation & Statutory Rates (7 – 10) */}
-        <Section id="axis-sec5" title="Recommended Valuation & Statutory Rates (7 – 10)" number={5} defaultOpen={true}>
+        {/* SECTION 5: Recommended Valuation & Statutory Rates (7 â€“ 10) */}
+        <Section id="axis-sec5" title="Recommended Valuation & Statutory Rates (7 â€“ 10)" number={5} defaultOpen={true}>
           <div className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
             7. Recommended Valuation of the Property
           </div>
@@ -1988,7 +1988,7 @@ export default function AxisHLLAP({
                       </span>
                       {pVal > 0 && (
                         <span className="text-[11px] font-semibold bg-white text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
-                          {pArea} sqft × Rs. {pRate}/sqft = <strong className="text-blue-950">Rs. {formatIndianCurrency(pVal)}/-</strong>
+                          {pArea} sqft Ã— Rs. {pRate}/sqft = <strong className="text-blue-950">Rs. {formatIndianCurrency(pVal)}/-</strong>
                         </span>
                       )}
                     </div>
@@ -2025,7 +2025,7 @@ export default function AxisHLLAP({
                       </span>
                       {cVal > 0 && (
                         <span className="text-[11px] font-semibold bg-white text-teal-800 px-2.5 py-0.5 rounded-full border border-teal-200">
-                          {buaTotal} sqft × Rs. {cRate}/sqft = <strong className="text-teal-950">Rs. {formatIndianCurrency(cVal)}/-</strong>
+                          {buaTotal} sqft Ã— Rs. {cRate}/sqft = <strong className="text-teal-950">Rs. {formatIndianCurrency(cVal)}/-</strong>
                         </span>
                       )}
                     </div>
@@ -2304,8 +2304,8 @@ export default function AxisHLLAP({
           })()}
         </Section>
 
-        {/* SECTION 6: Attachments & Remarks (11 – 12) */}
-        <Section id="axis-sec6" title="Attachments & Remarks (11 – 12)" number={6} defaultOpen={true}>
+        {/* SECTION 6: Attachments & Remarks (11 â€“ 12) */}
+        <Section id="axis-sec6" title="Attachments & Remarks (11 â€“ 12)" number={6} defaultOpen={true}>
           {/* Point 11: Attachments Status (Soft Container - Cool Slate) */}
           <div className="pb-4 border-b border-slate-200">
             <div className="border border-slate-200 bg-[#F8FAFC] rounded-xl p-4 sm:p-5 shadow-2xs space-y-3">
@@ -2380,7 +2380,7 @@ export default function AxisHLLAP({
                     readOnly
                   />
                   <span className="absolute right-2.5 text-slate-400 text-xs select-none" title="Locked by System">
-                    🔒
+                    ðŸ”’
                   </span>
                 </div>
               </Field>

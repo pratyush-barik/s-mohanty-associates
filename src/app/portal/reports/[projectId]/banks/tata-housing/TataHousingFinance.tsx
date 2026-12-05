@@ -457,7 +457,7 @@ export default function TataHousingFinance({
   return (
     <div className="space-y-6 pb-28 w-full">
       {/* Main Layout: Left Form & Right Floating Navigator */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         {/* Left Form Column */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Bank Report Header */}
@@ -475,9 +475,9 @@ export default function TataHousingFinance({
             message={message}
           />
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 1: GENERAL DETAILS
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="General Details" id="tata-housing-sec-general" number={1}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <Field label="Case Type / Subtitle">
@@ -699,9 +699,9 @@ export default function TataHousingFinance({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 2: BOUNDARIES & ROAD
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Boundaries & Road" id="tata-housing-sec-boundaries" number={2}>
             <div className="flex justify-between items-center mb-2">
               <div className="text-sm font-semibold text-slate-300">Four Boundaries Comparison</div>
@@ -856,9 +856,9 @@ export default function TataHousingFinance({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 3: TECHNICAL & FLOOR AREAS
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Technical & Floor Areas" id="tata-housing-sec-technical" number={3}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <Field label="Approval Details">
@@ -952,7 +952,7 @@ export default function TataHousingFinance({
             </div>
 
             {/* Floorwise BUA */}
-            <div className="mt-6 border border-slate-800 rounded-xl overflow-hidden">
+            <div className="mt-6 border border-slate-800 rounded-xl overflow-x-auto">
               <div className="bg-slate-900/80 px-4 py-3 text-sm font-semibold text-slate-200 border-b border-slate-800">
                 Floorwise Built-up Area (BUA) Comparison
               </div>
@@ -1060,9 +1060,9 @@ export default function TataHousingFinance({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 4: VALUATION & CALCULATIONS
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Valuation & Calculations" id="tata-housing-sec-valuation" number={4}>
             {/* Live Financial Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -1071,7 +1071,7 @@ export default function TataHousingFinance({
                   Current Value of Property (Land + Current Stage)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.currentVal)}
+                  â‚¹ {formatIndianCurrency(calculations.currentVal)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.currentVal)}
@@ -1083,7 +1083,7 @@ export default function TataHousingFinance({
                   Total Value on 100% Completion (A + B)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.completionVal)}
+                  â‚¹ {formatIndianCurrency(calculations.completionVal)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.completionVal)}
@@ -1095,7 +1095,7 @@ export default function TataHousingFinance({
                   Government Valuation Total
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.govtTotalVal)}
+                  â‚¹ {formatIndianCurrency(calculations.govtTotalVal)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.govtTotalVal)}
@@ -1121,7 +1121,7 @@ export default function TataHousingFinance({
                   />
                 </Field>
 
-                <Field label="Adopted Land Rate (₹/Sqft)">
+                <Field label="Adopted Land Rate (â‚¹/Sqft)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1132,12 +1132,12 @@ export default function TataHousingFinance({
                   />
                 </Field>
 
-                <Field label="Calculated Land Value (A) (₹)">
+                <Field label="Calculated Land Value (A) (â‚¹)">
                   <input
                     type="text"
                     disabled
                     className={`${inputCls} bg-slate-800/80 font-bold text-emerald-400`}
-                    value={`₹ ${formatIndianCurrency(calculations.landVal)}`}
+                    value={`â‚¹ ${formatIndianCurrency(calculations.landVal)}`}
                   />
                 </Field>
               </div>
@@ -1161,7 +1161,7 @@ export default function TataHousingFinance({
                   />
                 </Field>
 
-                <Field label="Recommended Construction Rate (₹/Sqft)">
+                <Field label="Recommended Construction Rate (â‚¹/Sqft)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1172,12 +1172,12 @@ export default function TataHousingFinance({
                   />
                 </Field>
 
-                <Field label="Total Recommended Construction Cost (B) (₹)">
+                <Field label="Total Recommended Construction Cost (B) (â‚¹)">
                   <input
                     type="text"
                     disabled
                     className={`${inputCls} bg-slate-800/80 font-bold text-yellow-400`}
-                    value={`₹ ${formatIndianCurrency(calculations.constrVal)}`}
+                    value={`â‚¹ ${formatIndianCurrency(calculations.constrVal)}`}
                   />
                 </Field>
               </div>
@@ -1222,7 +1222,7 @@ export default function TataHousingFinance({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Govt. Land Rate (₹/Sqft)">
+                <Field label="Govt. Land Rate (â‚¹/Sqft)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1233,7 +1233,7 @@ export default function TataHousingFinance({
                   />
                 </Field>
 
-                <Field label="Govt. Construction Rate (₹/Sqft)">
+                <Field label="Govt. Construction Rate (â‚¹/Sqft)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1247,9 +1247,9 @@ export default function TataHousingFinance({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 5: REMARKS & DUE DILIGENCE
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Remarks & Due Diligence" id="tata-housing-sec-remarks" number={5}>
             <Field label="Valuation Synthesis Remarks">
               <textarea
@@ -1261,7 +1261,7 @@ export default function TataHousingFinance({
               />
             </Field>
 
-            <div className="mt-6 border border-slate-800 rounded-xl overflow-hidden">
+            <div className="mt-6 border border-slate-800 rounded-xl overflow-x-auto">
               <div className="bg-slate-900/80 px-4 py-3 text-sm font-semibold text-slate-200 border-b border-slate-800">
                 Due Diligence Checklist (Points 1 - 7)
               </div>
@@ -1411,9 +1411,9 @@ export default function TataHousingFinance({
             />
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               ATTACHMENTS (DOCUMENTS, MAPS, PHOTOGRAPHS)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <BaseDocumentsSection
             title="Documents"
             sectionId="tata-housing-sec-docs"

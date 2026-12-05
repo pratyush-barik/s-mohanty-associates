@@ -27,7 +27,7 @@ import { formatIndianCurrency } from '@/lib/numberToWords';
 export const LIC_PVR2_CONFIG: BankConfig = {
   bankId: 'LIC HOUSING FINANCE LTD',
   subTemplateId: 'PVR-2(FLAT-UNDERCONSTRUCTION)',
-  displayName: 'LIC Housing Finance Ltd — PVR-2 (Flat Under Construction)',
+  displayName: 'LIC Housing Finance Ltd â€” PVR-2 (Flat Under Construction)',
   defaultValues: {
     purpose: 'Flat Under Construction Valuation (PVR-2)',
     valuationLayout: 'apartment',
@@ -311,7 +311,7 @@ export default function LICPVR2({
   ];
 
   return (
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Standardized Bank Report Header */}
           <BankReportHeader
@@ -327,7 +327,7 @@ export default function LICPVR2({
             status={status}
           />
 
-      {/* ── Header Metadata ── */}
+      {/* â”€â”€ Header Metadata â”€â”€ */}
       <Section id="sec-meta" title="Header & File Metadata" number={1} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="File No."><input className={inputCls} value={fields.fileNo} onChange={(e) => handleChange('fileNo', e.target.value)} disabled={isReadOnly} /></Field>
@@ -339,7 +339,7 @@ export default function LICPVR2({
         </div>
       </Section>
 
-      {/* ── Section A: General ── */}
+      {/* â”€â”€ Section A: General â”€â”€ */}
       <Section id="sec-a" title="A. GENERAL (Points 1 to 11)" number={2} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="1. Name of the Applicant"><input className={inputCls} value={fields.applicantName} onChange={(e) => handleChange('applicantName', e.target.value)} disabled={isReadOnly} /></Field>
@@ -363,9 +363,9 @@ export default function LICPVR2({
         </div>
       </Section>
 
-      {/* ── Section B: Entire Project ── */}
+      {/* â”€â”€ Section B: Entire Project â”€â”€ */}
       <Section id="sec-b" title="B. ENTIRE PROJECT (Land & Boundaries)" number={3} defaultOpen={true}>
-        <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
+        <div className="border border-slate-200 rounded-xl overflow-x-auto mb-4">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-100 font-bold border-b border-slate-200">
               <tr>
@@ -405,7 +405,7 @@ export default function LICPVR2({
         </div>
       </Section>
 
-      {/* ── Section C: Drawing Approval ── */}
+      {/* â”€â”€ Section C: Drawing Approval â”€â”€ */}
       <Section id="sec-c" title="C. DRAWING APPROVAL" number={4} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="md:col-span-2">
@@ -420,9 +420,9 @@ export default function LICPVR2({
         </div>
       </Section>
 
-      {/* ── Section D: Inspection ── */}
+      {/* â”€â”€ Section D: Inspection â”€â”€ */}
       <Section id="sec-d" title="D. INSPECTION & PROJECT DETAILS" number={5} defaultOpen={true}>
-        <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
+        <div className="border border-slate-200 rounded-xl overflow-x-auto mb-4">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-100 font-bold border-b border-slate-200">
               <tr>
@@ -493,7 +493,7 @@ export default function LICPVR2({
         </div>
       </Section>
 
-      {/* ── Section E: Flat Under Construction ── */}
+      {/* â”€â”€ Section E: Flat Under Construction â”€â”€ */}
       <Section id="sec-e" title="E. FLAT UNDER CONSTRUCTION (Agreement & Specifications)" number={6} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Specification: Roof"><input className={inputCls} value={fields.specRoof} onChange={(e) => handleChange('specRoof', e.target.value)} disabled={isReadOnly} /></Field>
@@ -507,7 +507,7 @@ export default function LICPVR2({
         </div>
       </Section>
 
-      {/* ── Section F & G: Valuation & Recommendation ── */}
+      {/* â”€â”€ Section F & G: Valuation & Recommendation â”€â”€ */}
       <Section id="sec-f-g" title="F & G. VALUATION & RECOMMENDATION" number={7} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="Stage of Works Completed (%)"><input className={inputCls} value={fields.valStageWorksPct} onChange={(e) => handleChange('valStageWorksPct', e.target.value)} disabled={isReadOnly} placeholder="75%" /></Field>
@@ -520,7 +520,7 @@ export default function LICPVR2({
         </div>
       </Section>
 
-      {/* ── Section H & 9: Narratives & Certificate ── */}
+      {/* â”€â”€ Section H & 9: Narratives & Certificate â”€â”€ */}
       <Section id="sec-narratives" title="H. Narratives & 9. Certificate" number={8} defaultOpen={true}>
         <div className="space-y-4">
           <Field label="Background Information of Asset"><textarea className={`${inputCls} h-16`} value={fields.narrativeBackground} onChange={(e) => handleChange('narrativeBackground', e.target.value)} disabled={isReadOnly} /></Field>
@@ -540,7 +540,7 @@ export default function LICPVR2({
             />
           </Section>
 
-      {/* ── Section: Inherited Documents ── */}
+      {/* â”€â”€ Section: Inherited Documents â”€â”€ */}
       <BaseDocumentsSection
         title="Documents"
         documentImages={fields.documentImages || []}
@@ -551,7 +551,7 @@ export default function LICPVR2({
         sectionId="section-documents"
       />
 
-      {/* ── Section: Inherited Maps ── */}
+      {/* â”€â”€ Section: Inherited Maps â”€â”€ */}
       <BaseMapsSection
         title="Maps"
         {...getMapSectionProps(fields)}
@@ -564,7 +564,7 @@ export default function LICPVR2({
         sectionId="section-maps"
       />
 
-      {/* ── Section: Inherited Photographs ── */}
+      {/* â”€â”€ Section: Inherited Photographs â”€â”€ */}
       <BasePhotographsSection
         title="Photographs"
         propertyImages={fields.propertyImages || []}

@@ -31,7 +31,7 @@ import { PDFDcbHlLapSmeRenderer } from '@/lib/banks/pdf-dcb-hl-lap-sme-renderer'
 export const DCB_HL_LAP_SME_CONFIG: BankConfig = {
   bankId: 'DCB BANK',
   subTemplateId: 'HL-LAP-SME',
-  displayName: 'DCB Bank — HL-LAP-SME',
+  displayName: 'DCB Bank â€” HL-LAP-SME',
   defaultValues: {
     purposeOfValuation: 'To assess fair market value for collateral security',
     valuationRequestedBy: '',
@@ -187,7 +187,7 @@ export default function DCBHLLAPSME({
     setFields((prev: any) => ({ ...prev, [key]: value }));
   }, []);
 
-  // ── Real-time Auto-Calculations ───────────────────────────────────────────
+  // â”€â”€ Real-time Auto-Calculations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const parseNum = (val: any) => {
     if (!val) return 0;
     const n = parseFloat(String(val).replace(/,/g, '').replace(/[^0-9.-]/g, ''));
@@ -324,7 +324,7 @@ export default function DCBHLLAPSME({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* ── Universal Bank Report Header ── */}
+      {/* â”€â”€ Universal Bank Report Header â”€â”€ */}
       <BankReportHeader
         bankName="DCB BANK"
         subclass="HL-LAP-SME"
@@ -346,8 +346,8 @@ export default function DCBHLLAPSME({
         }
       />
 
-      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
           {/* Section 1: General Particulars */}
@@ -1187,7 +1187,7 @@ export default function DCBHLLAPSME({
                         onChange={(e) => handleChange('landArea', e.target.value)}
                         disabled={isReadOnly} placeholder="2156" />
                     </Field>
-                    <Field label="Land Rate Adopted (₹/sq.ft)">
+                    <Field label="Land Rate Adopted (â‚¹/sq.ft)">
                       <input
                         type="text"
                         className={inputCls}
@@ -1197,11 +1197,11 @@ export default function DCBHLLAPSME({
                     </Field>
                     <Field label="Calculated Land Value (A)">
                       <div className="p-2 bg-white rounded border border-slate-300 font-bold text-slate-800 text-sm">
-                        ₹ {formatIndianCurrency(computedLandValue)}/-
+                        â‚¹ {formatIndianCurrency(computedLandValue)}/-
                       </div>
                     </Field>
 
-                    <Field label="BUA @ 100% Rate (₹/sq.ft)">
+                    <Field label="BUA @ 100% Rate (â‚¹/sq.ft)">
                       <input
                         type="text"
                         className={inputCls}
@@ -1211,7 +1211,7 @@ export default function DCBHLLAPSME({
                     </Field>
                     <Field label="Value of BUA @ 100% (2,597 sq.ft)">
                       <div className="p-2 bg-white rounded border border-slate-300 font-semibold text-slate-700 text-sm">
-                        ₹ {formatIndianCurrency(computedBua100Value)}/-
+                        â‚¹ {formatIndianCurrency(computedBua100Value)}/-
                       </div>
                     </Field>
                     <Field label="Stage of Construction (%)">
@@ -1227,12 +1227,12 @@ export default function DCBHLLAPSME({
 
                     <Field label="BUA Adopted Rate as on date">
                       <div className="p-2 bg-white rounded border border-slate-300 font-semibold text-slate-700 text-sm">
-                        ₹ {formatIndianCurrency(buaActualRateNum)}/- per sq. ft.
+                        â‚¹ {formatIndianCurrency(buaActualRateNum)}/- per sq. ft.
                       </div>
                     </Field>
                     <Field label="Building Value as on date (C)" span={2}>
                       <div className="p-2 bg-white rounded border border-slate-300 font-bold text-slate-800 text-sm">
-                        ₹ {formatIndianCurrency(computedBuaActualValue)}/-
+                        â‚¹ {formatIndianCurrency(computedBuaActualValue)}/-
                       </div>
                     </Field>
                   </div>
@@ -1244,7 +1244,7 @@ export default function DCBHLLAPSME({
                         Total Fair Market Value (A + C)
                       </div>
                       <div className="text-2xl font-black text-emerald-900 mt-1">
-                        ₹ {formatIndianCurrency(totalFairMarketValue)}/-
+                        â‚¹ {formatIndianCurrency(totalFairMarketValue)}/-
                       </div>
                       <div className="text-xs text-emerald-700 mt-1 capitalize font-medium">
                         {rupeesInWords(totalFairMarketValue)}
@@ -1256,7 +1256,7 @@ export default function DCBHLLAPSME({
                         Forced / Distress Sale Value (80%)
                       </div>
                       <div className="text-2xl font-black text-amber-900 mt-1">
-                        ₹ {formatIndianCurrency(forcedDistressValue)}/-
+                        â‚¹ {formatIndianCurrency(forcedDistressValue)}/-
                       </div>
                       <div className="text-xs text-amber-700 mt-1 capitalize font-medium">
                         {rupeesInWords(forcedDistressValue)}
@@ -1345,7 +1345,7 @@ export default function DCBHLLAPSME({
                       disabled={isReadOnly}
                       placeholder="Representative Name"
                     />
-                    <span>who personally inspected the property on {fields.inspectionDate || '—'}.</span>
+                    <span>who personally inspected the property on {fields.inspectionDate || 'â€”'}.</span>
                   </div>
                 </div>
 
@@ -1451,7 +1451,7 @@ export default function DCBHLLAPSME({
             />
           </div>
 
-          {/* ── Report Action Bar (Bottom) ── */}
+          {/* â”€â”€ Report Action Bar (Bottom) â”€â”€ */}
           <ReportActionBar
             isReadOnly={isReadOnly}
             userRole={userRole}
@@ -1464,11 +1464,11 @@ export default function DCBHLLAPSME({
           />
         </div>
 
-        {/* ── Floating Navigator (Right Sidebar) ── */}
+        {/* â”€â”€ Floating Navigator (Right Sidebar) â”€â”€ */}
         <FloatingNavigator sections={navSections} />
       </div>
 
-      {/* ── Photo Bucket Picker Modal ── */}
+      {/* â”€â”€ Photo Bucket Picker Modal â”€â”€ */}
       {showBucketModal && (
         <BasePhotoBucketModal
           isOpen={showBucketModal}

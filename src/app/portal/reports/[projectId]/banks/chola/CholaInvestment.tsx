@@ -190,7 +190,7 @@ export default function CholaInvestment({
   const router = useRouter();
   const isReadOnly = isReadOnlyProp || userRole === 'viewer' || status === 'completed';
 
-  // ── State Initialization ──────────────────────────────────────────
+  // â”€â”€ State Initialization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [fields, setFields] = useState<Record<string, any>>(() => {
     const raw = rawInitialFields || {};
     const earliestVisit = getEarliestFieldVisit(bucketImages, prefill);
@@ -330,7 +330,7 @@ export default function CholaInvestment({
     setFields((prev) => ({ ...prev, [name]: value }));
   }, []);
 
-  // ── Auto Calculations for Land & Construction ─────────────────────
+  // â”€â”€ Auto Calculations for Land & Construction â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const autoCalculations = useMemo(() => {
     const parseSafe = (v: any) => {
       if (!v) return 0;
@@ -658,7 +658,7 @@ export default function CholaInvestment({
         subjectType={fields.subjectType || prefill?.propertyType || undefined}
         onResetWizard={onResetWizard}
         title="Valuation Report Builder"
-        description="Home Equity & LAP Valuation Format — Dedicated 3-Page Letterhead PDF Engine."
+        description="Home Equity & LAP Valuation Format â€” Dedicated 3-Page Letterhead PDF Engine."
         earliestVisit={getEarliestFieldVisit(bucketImages, prefill)}
         onSyncInspectionDate={handleSyncInspectionDate}
         projectCode={projectCode}
@@ -678,7 +678,7 @@ export default function CholaInvestment({
       />
 
       {/* Main Layout: Form (Left) & Floating Navigator (Right) */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* SECTION HEADER & REFERENCE */}
           <Section id="section-header" title="Header & Reference Information" number="H">
@@ -1191,7 +1191,7 @@ export default function CholaInvestment({
                   value={fields.gfFlooring || ''}
                   onChange={(e) => handleChange('gfFlooring', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="FLOORING:- GROUND FLOOR– NOT DONE"
+                  placeholder="FLOORING:- GROUND FLOORâ€“ NOT DONE"
                 />
               </Field>
               <Field label="F.F. - R.C.C (First Floor)">

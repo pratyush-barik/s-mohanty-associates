@@ -91,7 +91,7 @@ export default function ArthanFinance({
     return getEarliestFieldVisit(bucketImages, prefill?.fieldVisitDate || prefill?.inspectionDate || prefill?.dateOfInspection);
   }, [bucketImages, prefill]);
 
-  // ── Initial State ──
+  // â”€â”€ Initial State â”€â”€
   const initialData: ArthanFinanceReportFields = useMemo(() => {
     const raw = (typeof initialFields === 'object' && initialFields !== null) ? initialFields : {};
     return {
@@ -104,7 +104,7 @@ export default function ArthanFinance({
       // Header
       dateOfValuation: formatReportDate(raw.dateOfValuation || raw.dateOfReportSubmission || new Date()),
 
-      // Section 1 — Technical Initiation Request Form Data
+      // Section 1 â€” Technical Initiation Request Form Data
       refNo: raw.refNo || projectCode || projectId || '',
       caseType: raw.caseType || 'SBL',
       dateOfInspection: formatReportDate(raw.dateOfInspection || firstFieldAgentVisit?.date || prefill?.fieldVisitDate || prefill?.inspectionDate || ''),
@@ -118,7 +118,7 @@ export default function ArthanFinance({
       addressAsPerActualSite: raw.addressAsPerActualSite || raw.propertyAddress || prefill?.propertyAddress || '',
       documentsProvided: raw.documentsProvided || '',
 
-      // Section 2 — Locational & Property Specific Details
+      // Section 2 â€” Locational & Property Specific Details
       statusOfLandHolding: raw.statusOfLandHolding === 'Freehold(Homestead)' ? '' : (raw.statusOfLandHolding || ''),
       developedBy: raw.developedBy || 'NA',
       typeOfProperty: raw.typeOfProperty === 'SORP' ? '' : (raw.typeOfProperty || ''),
@@ -144,7 +144,7 @@ export default function ArthanFinance({
       ageOfProperty: raw.ageOfProperty || '',
       futurePhysicalLife: raw.futurePhysicalLife || '',
 
-      // Section 3 — Boundaries
+      // Section 3 â€” Boundaries
       boundaryNorthDocs: raw.boundaryNorthDocs || '',
       boundarySouthDocs: raw.boundarySouthDocs || '',
       boundaryEastDocs: raw.boundaryEastDocs || '',
@@ -160,7 +160,7 @@ export default function ArthanFinance({
       boundariesMatching: raw.boundariesMatching || 'Yes',
       boundariesNotMatchingReason: raw.boundariesNotMatchingReason || '',
 
-      // Section 4 — Setbacks
+      // Section 4 â€” Setbacks
       setbackFrontSanctioned: raw.setbackFrontSanctioned || 'NA',
       setbackRearSanctioned: raw.setbackRearSanctioned || 'NA',
       setbackLeftSanctioned: raw.setbackLeftSanctioned || 'NA',
@@ -170,11 +170,11 @@ export default function ArthanFinance({
       setbackLeftSite: raw.setbackLeftSite || '',
       setbackRightSite: raw.setbackRightSite || '',
 
-      // Section 5 — Height
+      // Section 5 â€” Height
       heightSanctioned: raw.heightSanctioned || 'NA',
       heightSite: raw.heightSite || '',
 
-      // Section 6 — BUA (default adoptedBUA is empty string; renders as NA when empty)
+      // Section 6 â€” BUA (default adoptedBUA is empty string; renders as NA when empty)
       buaFloors: Array.isArray(raw.buaFloors)
         ? raw.buaFloors.map((fl: any) => ({
             ...fl,
@@ -190,7 +190,7 @@ export default function ArthanFinance({
           ],
       violationObserved: raw.violationObserved || 'NA',
 
-      // Section 7 — Plan Approvals
+      // Section 7 â€” Plan Approvals
       constructionAsPerPlan: raw.constructionAsPerPlan || 'NA',
       approvedPlanDetails: (raw.approvedPlanDetails && raw.approvedPlanDetails !== 'Details of approved plan with approval no and date')
         ? raw.approvedPlanDetails
@@ -199,13 +199,13 @@ export default function ArthanFinance({
       violationsObserved: raw.violationsObserved || 'NA',
       structureConfirmingByelaws: raw.structureConfirmingByelaws || 'NA',
 
-      // Section 8 — Estimate Analysis
+      // Section 8 â€” Estimate Analysis
       estimatedCostTotal: raw.estimatedCostTotal || 'NA',
       estimatedCostPerSqft: raw.estimatedCostPerSqft || 'NA',
       justifiedEstimatedCostPerSqft: raw.justifiedEstimatedCostPerSqft || 'NA',
       adoptableJustifiedEstimatedCost: raw.adoptableJustifiedEstimatedCost || 'NA',
 
-      // Section 9 — Valuation
+      // Section 9 â€” Valuation
       landAreaSqft: raw.landAreaSqft || '',
       adoptableBuiltUpArea: raw.adoptableBuiltUpArea || '',
       adoptableBUASpec: raw.adoptableBUASpec !== undefined ? raw.adoptableBUASpec : '',
@@ -307,10 +307,10 @@ export default function ArthanFinance({
       latitude: raw.latitude || '',
       longitude: raw.longitude || '',
 
-      // Section 10 — Remarks
+      // Section 10 â€” Remarks
       remarks: raw.remarks || '',
 
-      // Section 11 — Valuer Certification
+      // Section 11 â€” Valuer Certification
       dateOfVisit: formatReportDate(raw.dateOfInspection || raw.dateOfVisit || prefill?.inspectionDate || ''),
       dateOfReportSubmission: formatReportDate(raw.dateOfReportSubmission || raw.dateOfValuation || new Date()),
       visitingEngineer: (raw.visitingEngineer && raw.visitingEngineer !== 'Visiting Engineer')
@@ -932,8 +932,8 @@ export default function ArthanFinance({
   ];
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start animate-fade-in relative w-full text-slate-900">
-      {/* ── Main Form Column ── */}
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900">
+      {/* â”€â”€ Main Form Column â”€â”€ */}
       <div className="flex-1 min-w-0 space-y-6 w-full">
         {/* Standardized Universal Bank Report Header */}
         <BankReportHeader
@@ -953,7 +953,7 @@ export default function ArthanFinance({
           message={message}
         />
 
-        {/* ════ SECTION 1: TECHNICAL INITIATION REQUEST FORM DATA ════ */}
+        {/* â•â•â•â• SECTION 1: TECHNICAL INITIATION REQUEST FORM DATA â•â•â•â• */}
         <Section title="TECHNICAL INITIATION REQUEST FORM DATA" number={1} id="sec-1" defaultOpen={true}>
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Proposal No. (Ref No):">
@@ -991,7 +991,7 @@ export default function ArthanFinance({
               <input className={inputCls} value={fields.nearestLandmark || ''} onChange={e => handleChange('nearestLandmark', e.target.value)} disabled={isReadOnly} placeholder="e.g. Near Ishkon Temple, Antara" />
             </Field>
 
-            {/* Customer, Owner / Seller & Person Met at Site — Soft Container */}
+            {/* Customer, Owner / Seller & Person Met at Site â€” Soft Container */}
             <div className="md:col-span-2 bg-amber-50/80 p-4 rounded-xl border border-amber-200 shadow-xs space-y-3 text-black [&_label]:!text-black">
               <div className="border-b border-amber-200/80 pb-2">
                 <h3 className="text-xs font-bold text-black uppercase tracking-wide">
@@ -1071,7 +1071,7 @@ export default function ArthanFinance({
               </div>
             </div>
 
-            {/* Address of property being appraised — Soft Container (Aditya Birla STSL Pattern) */}
+            {/* Address of property being appraised â€” Soft Container (Aditya Birla STSL Pattern) */}
             <div className="md:col-span-2 bg-amber-50/80 p-4 rounded-xl border border-amber-200 shadow-xs space-y-3 text-black [&_label]:!text-black">
               <div className="border-b border-amber-200/80 pb-2">
                 <h3 className="text-xs font-bold text-black uppercase tracking-wide">
@@ -1124,7 +1124,7 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 2: LOCATIONAL & PROPERTY SPECIFIC DETAILS ════ */}
+        {/* â•â•â•â• SECTION 2: LOCATIONAL & PROPERTY SPECIFIC DETAILS â•â•â•â• */}
         <Section title="LOCATIONAL & PROPERTY SPECIFIC DETAILS (BASED ON SITE VISIT)" number={2} id="sec-2">
           <div className="space-y-4">
             {/* Category 1: Land Holding & Property Details */}
@@ -1165,7 +1165,7 @@ export default function ArthanFinance({
                     placeholder=""
                   />
                   <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1 Date of Inspection / Site visit">
-                    🔒
+                    ðŸ”’
                   </span>
                 </div>
                 <span className="text-[11px] text-black font-medium mt-1 block">
@@ -1319,7 +1319,7 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 3: BOUNDARIES ════ */}
+        {/* â•â•â•â• SECTION 3: BOUNDARIES â•â•â•â• */}
         <Section title="BOUNDARIES" number={3} id="sec-3">
           <div className="space-y-4">
             {/* Column headers */}
@@ -1372,7 +1372,7 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 4: SETBACKS / MARGIN ════ */}
+        {/* â•â•â•â• SECTION 4: SETBACKS / MARGIN â•â•â•â• */}
         <Section title="SETBACKS / MARGIN" number={4} id="sec-4">
           <div className="space-y-4">
             <div className="overflow-x-auto">
@@ -1415,7 +1415,7 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 5: HEIGHT / STOREYS ════ */}
+        {/* â•â•â•â• SECTION 5: HEIGHT / STOREYS â•â•â•â• */}
         <Section title="HEIGHT / STOREYS" number={5} id="sec-5">
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="As per sanctioned / permissible byelaws">
@@ -1427,7 +1427,7 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 6: BUA & ACCOMMODATION DETAILS ════ */}
+        {/* â•â•â•â• SECTION 6: BUA & ACCOMMODATION DETAILS â•â•â•â• */}
         <Section title="BUILT-UP AREA & ACCOMMODATION DETAILS" number={6} id="sec-6">
           <div className="space-y-4">
             <div className="overflow-x-auto">
@@ -1573,7 +1573,7 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 7: PLAN APPROVALS ════ */}
+        {/* â•â•â•â• SECTION 7: PLAN APPROVALS â•â•â•â• */}
         <Section title="PLAN APPROVALS BP NOT PROVIDED" number={7} id="sec-7">
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Construction as per approved / sanctioned plans">
@@ -1604,7 +1604,7 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 8: ESTIMATE ANALYSIS ════ */}
+        {/* â•â•â•â• SECTION 8: ESTIMATE ANALYSIS â•â•â•â• */}
         <Section title="ESTIMATE ANALYSIS (APPLICABLE ONLY IN SELF CONSTRUCTION CASES)" number={8} id="sec-8">
           <div className="space-y-4">
             {/* Soft Container 1: Estimated Cost */}
@@ -1633,7 +1633,7 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 9: VALUATION OF PROPERTY ════ */}
+        {/* â•â•â•â• SECTION 9: VALUATION OF PROPERTY â•â•â•â• */}
         <Section title={"VALUATION OF PROPERTY\n(FAIR MARKET VALUATION / DISTRESS VALUATION)"} number={9} id="sec-9">
           <div className="space-y-4">
             {/* Top Row: Land Valuation & Building Valuation side-by-side soft containers */}
@@ -1897,7 +1897,7 @@ export default function ArthanFinance({
                         : 'bg-indigo-600 text-white shadow-xs'
                     }`}
                   >
-                    {(fields.flatPropertyType === 'NA' || fields.flatSBUA === 'NA') ? 'NA Active (Click to Enable)' : '✓ Applicable (Click for NA)'}
+                    {(fields.flatPropertyType === 'NA' || fields.flatSBUA === 'NA') ? 'NA Active (Click to Enable)' : 'âœ“ Applicable (Click for NA)'}
                   </button>
                 </div>
               </div>
@@ -2018,7 +2018,7 @@ export default function ArthanFinance({
                   <p className="text-[11px] text-black font-medium italic">
                     {(fields.flatPropertyType === 'NA' || fields.flatSBUA === 'NA' || fields.totalMarketValueApartment === 'NA')
                       ? 'Referenced from above: Property is NA (Not Applicable)'
-                      : <><strong className="font-black not-italic">{fields.flatPropertyType || 'Flat'}</strong>{` SBUA (${fields.flatSBUA || '0'} sqft) × Composite sale rate (${fields.compositeSaleRate || '0'} Rs/sqft)`}</>}
+                      : <><strong className="font-black not-italic">{fields.flatPropertyType || 'Flat'}</strong>{` SBUA (${fields.flatSBUA || '0'} sqft) Ã— Composite sale rate (${fields.compositeSaleRate || '0'} Rs/sqft)`}</>}
                   </p>
                 </div>
               </div>
@@ -2064,8 +2064,8 @@ export default function ArthanFinance({
                   </Field>
                   <p className="text-[11px] text-black font-medium italic">
                     {fields.govtGuidelineRateLand && fields.landAreaSqft
-                      ? `Auto-calculated & referenced from: Land Area (${fields.landAreaSqft} sqft) × Govt Guideline Rate for Land (${fields.govtGuidelineRateLand} Rs/sqft)`
-                      : 'Auto-calculated: uses Land Area (In Sqft) × Govt Guideline rate for Land'}
+                      ? `Auto-calculated & referenced from: Land Area (${fields.landAreaSqft} sqft) Ã— Govt Guideline Rate for Land (${fields.govtGuidelineRateLand} Rs/sqft)`
+                      : 'Auto-calculated: uses Land Area (In Sqft) Ã— Govt Guideline rate for Land'}
                   </p>
                 </div>
 
@@ -2113,8 +2113,8 @@ export default function ArthanFinance({
                     {fields.govtGuidelineRateFlats === 'NA' || fields.flatValueGovtRate === 'NA'
                       ? 'Referenced from above: Govt Guideline Rate for Flats is NA'
                       : (fields.govtGuidelineRateFlats && (fields.adoptableBuiltUpArea || fields.flatSBUA)
-                          ? `Auto-calculated & referenced from: Adoptable Built-up Area (${fields.adoptableBuiltUpArea || fields.flatSBUA} sqft) × Govt Guideline Rate for Flats (${fields.govtGuidelineRateFlats} Rs/sqft)`
-                          : 'Auto-calculated: uses Adoptable Built-up Area (in Sqft) × Govt Guideline rate for Flats')}
+                          ? `Auto-calculated & referenced from: Adoptable Built-up Area (${fields.adoptableBuiltUpArea || fields.flatSBUA} sqft) Ã— Govt Guideline Rate for Flats (${fields.govtGuidelineRateFlats} Rs/sqft)`
+                          : 'Auto-calculated: uses Adoptable Built-up Area (in Sqft) Ã— Govt Guideline rate for Flats')}
                   </p>
                 </div>
               </div>
@@ -2137,7 +2137,7 @@ export default function ArthanFinance({
             </div>
         </Section>
 
-        {/* ════ SECTION 10: REMARKS ════ */}
+        {/* â•â•â•â• SECTION 10: REMARKS â•â•â•â• */}
         <Section title="PROPERTY SPECIFIC REMARKS & OBSERVATION" number={10} id="sec-10">
           <div className="[&_label]:!font-bold">
             <Field label="Remarks / Observation">
@@ -2153,7 +2153,7 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 11: VALUER CERTIFICATION ════ */}
+        {/* â•â•â•â• SECTION 11: VALUER CERTIFICATION â•â•â•â• */}
         <Section title="VALUER CERTIFICATION" number={11} id="sec-11">
           <div className="grid md:grid-cols-2 gap-4 text-black [&_label]:!text-black">
             <Field label="Date of Visit">
@@ -2167,7 +2167,7 @@ export default function ArthanFinance({
                   placeholder=""
                 />
                 <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1 Date of Inspection / Site visit">
-                  🔒
+                  ðŸ”’
                 </span>
               </div>
               <span className="text-[11px] text-black font-medium mt-1 block">
@@ -2197,7 +2197,7 @@ export default function ArthanFinance({
                   placeholder="Er. Satyajit Mohanty"
                 />
                 <span className="absolute right-2.5 text-xs text-black" title="Locked: Authorized Signatory">
-                  🔒
+                  ðŸ”’
                 </span>
               </div>
             </Field>
@@ -2211,7 +2211,7 @@ export default function ArthanFinance({
             />
           </Section>
 
-        {/* ════ SECTION 12: DOCUMENTS ════ */}
+        {/* â•â•â•â• SECTION 12: DOCUMENTS â•â•â•â• */}
         <BaseDocumentsSection
           documentImages={fields.documentImages || []}
           documentImageNames={fields.documentImageNames || []}
@@ -2236,13 +2236,13 @@ export default function ArthanFinance({
           sectionId="sec-docs"
         />
 
-        {/* ════ SECTION 13: MAPS ════ */}
+        {/* â•â•â•â• SECTION 13: MAPS â•â•â•â• */}
         <Section title="Maps" number={13} id="sec-13">
           {/* Header Reference Card (Printed Above Maps in Bank Report) */}
           <div className="bg-slate-50/90 p-4 rounded-xl border border-slate-200/90 shadow-2xs space-y-3 mb-4 text-black [&_label]:!text-black">
             <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
               <h4 className="text-xs font-bold text-black uppercase tracking-wide flex items-center gap-1.5">
-                <span>📋</span> Header Reference Details (Printed Above Maps in Bank Report)
+                <span>ðŸ“‹</span> Header Reference Details (Printed Above Maps in Bank Report)
               </h4>
               <span className="text-[10px] font-bold text-black bg-slate-200 px-2 py-0.5 rounded-full">
                 Referenced from Sec 1
@@ -2260,7 +2260,7 @@ export default function ArthanFinance({
                       readOnly
                       placeholder="Referenced from Sec 1"
                     />
-                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1">🔒</span>
+                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1">ðŸ”’</span>
                   </div>
                 </Field>
                 <p className="text-[11px] text-black font-medium italic">
@@ -2279,7 +2279,7 @@ export default function ArthanFinance({
                       readOnly
                       placeholder="NA"
                     />
-                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1">🔒</span>
+                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1">ðŸ”’</span>
                   </div>
                 </Field>
                 <p className="text-[11px] text-black font-medium italic">
@@ -2298,7 +2298,7 @@ export default function ArthanFinance({
                       readOnly
                       placeholder="Referenced from Sec 1"
                     />
-                    <span className="absolute right-2.5 top-2.5 text-xs text-black" title="Locked: Referenced from Section 1">🔒</span>
+                    <span className="absolute right-2.5 top-2.5 text-xs text-black" title="Locked: Referenced from Section 1">ðŸ”’</span>
                   </div>
                 </Field>
                 <p className="text-[11px] text-black font-medium italic">
@@ -2348,7 +2348,7 @@ export default function ArthanFinance({
           <div className="bg-slate-50/90 p-4 rounded-xl border border-slate-200/90 shadow-2xs space-y-3 mt-4 text-black [&_label]:!text-black">
             <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
               <h4 className="text-xs font-bold text-black uppercase tracking-wide flex items-center gap-1.5">
-                <span>✍️</span> Signatory & Inspection Details (Printed Below Maps in Bank Report)
+                <span>âœï¸</span> Signatory & Inspection Details (Printed Below Maps in Bank Report)
               </h4>
               <span className="text-[10px] font-bold text-black bg-slate-200 px-2 py-0.5 rounded-full">
                 Referenced from Sec 11 (Valuer Certification)
@@ -2366,7 +2366,7 @@ export default function ArthanFinance({
                       readOnly
                       placeholder="Referenced from Sec 11"
                     />
-                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 11">🔒</span>
+                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 11">ðŸ”’</span>
                   </div>
                 </Field>
                 <p className="text-[11px] text-black font-medium italic">
@@ -2386,7 +2386,7 @@ export default function ArthanFinance({
                       placeholder="Er. Satyajit Mohanty"
                     />
                     <span className="absolute right-2.5 text-xs text-black" title="Locked: Authorized Signatory">
-                  🔒
+                  ðŸ”’
                     </span>
                   </div>
                 </Field>
@@ -2398,13 +2398,13 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 14: PROPERTY PHOTOGRAPHS ════ */}
+        {/* â•â•â•â• SECTION 14: PROPERTY PHOTOGRAPHS â•â•â•â• */}
         <Section title="PROPERTY PHOTOGRAPHS" number={14} id="sec-12">
           {/* Header Reference Card (Printed Above Images in Bank Report) */}
           <div className="bg-slate-50/90 p-4 rounded-xl border border-slate-200/90 shadow-2xs space-y-3 mb-4 text-black [&_label]:!text-black">
             <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
               <h4 className="text-xs font-bold text-black uppercase tracking-wide flex items-center gap-1.5">
-                <span>📋</span> Header Reference Details (Printed Above Images in Bank Report)
+                <span>ðŸ“‹</span> Header Reference Details (Printed Above Images in Bank Report)
               </h4>
               <span className="text-[10px] font-bold text-black bg-slate-200 px-2 py-0.5 rounded-full">
                 Referenced from Sec 1
@@ -2422,7 +2422,7 @@ export default function ArthanFinance({
                       readOnly
                       placeholder="Referenced from Sec 1"
                     />
-                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1">🔒</span>
+                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1">ðŸ”’</span>
                   </div>
                 </Field>
                 <p className="text-[11px] text-black font-medium italic">
@@ -2441,7 +2441,7 @@ export default function ArthanFinance({
                       readOnly
                       placeholder="NA"
                     />
-                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1">🔒</span>
+                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1">ðŸ”’</span>
                   </div>
                 </Field>
                 <p className="text-[11px] text-black font-medium italic">
@@ -2460,7 +2460,7 @@ export default function ArthanFinance({
                       readOnly
                       placeholder="Referenced from Sec 1"
                     />
-                    <span className="absolute right-2.5 top-2.5 text-xs text-black" title="Locked: Referenced from Section 1">🔒</span>
+                    <span className="absolute right-2.5 top-2.5 text-xs text-black" title="Locked: Referenced from Section 1">ðŸ”’</span>
                   </div>
                 </Field>
                 <p className="text-[11px] text-black font-medium italic">
@@ -2496,7 +2496,7 @@ export default function ArthanFinance({
           <div className="bg-slate-50/90 p-4 rounded-xl border border-slate-200/90 shadow-2xs space-y-3 mt-4 text-black [&_label]:!text-black">
             <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
               <h4 className="text-xs font-bold text-black uppercase tracking-wide flex items-center gap-1.5">
-                <span>✍️</span> Signatory & Inspection Details (Printed Below Images in Bank Report)
+                <span>âœï¸</span> Signatory & Inspection Details (Printed Below Images in Bank Report)
               </h4>
               <span className="text-[10px] font-bold text-black bg-slate-200 px-2 py-0.5 rounded-full">
                 Referenced from Sec 11 (Valuer Certification)
@@ -2514,7 +2514,7 @@ export default function ArthanFinance({
                       readOnly
                       placeholder="Referenced from Sec 11"
                     />
-                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 11">🔒</span>
+                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 11">ðŸ”’</span>
                   </div>
                 </Field>
                 <p className="text-[11px] text-black font-medium italic">
@@ -2533,7 +2533,7 @@ export default function ArthanFinance({
                       readOnly
                       placeholder="Er. Satyajit Mohanty"
                     />
-                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 11">🔒</span>
+                    <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 11">ðŸ”’</span>
                   </div>
                 </Field>
                 <p className="text-[11px] text-black font-medium italic">
@@ -2544,7 +2544,7 @@ export default function ArthanFinance({
           </div>
         </Section>
 
-        {/* ── Action Bar ── */}
+        {/* â”€â”€ Action Bar â”€â”€ */}
         <ReportActionBar
           isReadOnly={isReadOnly}
           userRole={userRole}
@@ -2558,7 +2558,7 @@ export default function ArthanFinance({
         />
       </div>
 
-      {/* ── Floating Navigator ── */}
+      {/* â”€â”€ Floating Navigator â”€â”€ */}
       <FloatingNavigator sections={navSections} />
     </div>
   );

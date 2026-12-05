@@ -38,7 +38,7 @@ import { PDFIndusIndHLLAPRenderer } from '@/lib/banks/pdf-indusind-hllap-rendere
 export const INDUSIND_HLLAP_CONFIG: BankConfig = {
   bankId: 'INDUSIND BANK',
   subTemplateId: 'HL-LAP',
-  displayName: 'IndusInd Bank — HL-LAP',
+  displayName: 'IndusInd Bank â€” HL-LAP',
   defaultValues: {
     purpose: 'To assess fair market value for collateral security',
   },
@@ -241,9 +241,9 @@ export default function IndusIndHLLAP({
     setFields((prev: any) => ({ ...prev, [key]: val }));
   };
 
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Auto Calculations for Land & Building Valuation
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const calculatedLandValue = useMemo(() => {
     const area = parseFloat(fields.indusValuationLandAreaAct) || 0;
     const rate = parseFloat(fields.indusLandRateAdopted) || 0;
@@ -309,9 +309,9 @@ export default function IndusIndHLLAP({
     });
   }, [calculatedLandValue, totalAppBUA, totalActBUA, totalConstCost, netConstValue, totalFMV]);
 
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Action Handlers
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleSaveDraft = async () => {
     setSaving(true);
     setAutoSaveStatus('saving');
@@ -575,7 +575,7 @@ export default function IndusIndHLLAP({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         {/* Center Main Form */}
         <div className="flex-1 min-w-0 space-y-8 w-full">
           {/* Standardized Universal Bank Report Header */}

@@ -448,7 +448,7 @@ export default function LTFinancialServices({
         />
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
         {/* Section I */}
@@ -694,16 +694,16 @@ export default function LTFinancialServices({
             <Field label="Plot Area (sqft)">
               <input type="number" step="0.01" min="0" className={inputCls} value={formData.plotAreaSqft} onChange={(e) => handleChange('plotAreaSqft', e.target.value)} />
             </Field>
-            <Field label="Plot Rate (₹ / sqft)">
+            <Field label="Plot Rate (â‚¹ / sqft)">
               <input type="number" step="0.01" min="0" className={inputCls} value={formData.plotRateSft} onChange={(e) => handleChange('plotRateSft', e.target.value)} />
             </Field>
             <Field label="Plan BUA (sqft)">
               <input type="number" step="0.01" min="0" className={inputCls} value={formData.planBuaSqft} onChange={(e) => handleChange('planBuaSqft', e.target.value)} />
             </Field>
-            <Field label="Building Rate (₹ / sqft)">
+            <Field label="Building Rate (â‚¹ / sqft)">
               <input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgRateSft} onChange={(e) => handleChange('bldgRateSft', e.target.value)} />
             </Field>
-            <Field label="Amenities Value (₹)">
+            <Field label="Amenities Value (â‚¹)">
               <input type="number" step="0.01" min="0" className={inputCls} value={formData.amenitiesValue} onChange={(e) => handleChange('amenitiesValue', e.target.value)} />
             </Field>
             <Field label="Distress Value Ratio (%)">
@@ -719,12 +719,12 @@ export default function LTFinancialServices({
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">Grand Total Market Value:</span>
-              <p className="text-xl font-bold text-emerald-400 mt-1">₹{formatIndianCurrency(valuationMath.grandTotal)}/-</p>
+              <p className="text-xl font-bold text-emerald-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.grandTotal)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.wordsGrand}</p>
             </div>
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">Distress Value ({formData.distressRatioPct}%):</span>
-              <p className="text-xl font-bold text-amber-400 mt-1">₹{formatIndianCurrency(valuationMath.distressVal)}/-</p>
+              <p className="text-xl font-bold text-amber-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.distressVal)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.wordsDistress}</p>
             </div>
           </div>
@@ -894,7 +894,7 @@ export default function LTFinancialServices({
         />
       </div>
 
-      {/* ── Right Sections Nav Panel ── */}
+      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
       <FloatingNavigator sections={navSections} />
     </div>
 

@@ -423,8 +423,8 @@ export default function PurpleFinance({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start animate-fade-in relative w-full text-slate-900">
-      {/* ── Main Form Column ── */}
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900">
+      {/* â”€â”€ Main Form Column â”€â”€ */}
       <div className="flex-1 min-w-0 space-y-6 w-full">
         {/* Universal Bank Report Header */}
         <BankReportHeader
@@ -441,9 +441,9 @@ export default function PurpleFinance({
           message={message}
         />
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 1: CUSTOMER & APPLICATION DETAILS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section title="Customer & Application Details" number={1} id="sec-customer">
           <div className="grid md:grid-cols-2 gap-4 pb-4 border-b border-slate-100 mb-4">
             <Field label="Ref No:">
@@ -510,9 +510,9 @@ export default function PurpleFinance({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 2: PROPERTY IDENTIFICATION & LOCALITY
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section title="Property Identification & Locality" number={2} id="sec-property">
           <div className="space-y-6">
             <Field label="4. Property Details (Full Description)">
@@ -840,9 +840,9 @@ export default function PurpleFinance({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 3: APPROVAL DETAILS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section title="Approval Details" number={3} id="sec-approval">
           <div className="grid md:grid-cols-3 gap-4">
             <Field label="5.a Layout Approval No">
@@ -927,9 +927,9 @@ export default function PurpleFinance({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 4: CONSTRUCTION DETAILS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section title="Construction & Structural Details" number={4} id="sec-construction">
           <div className="space-y-6">
             <div className="grid md:grid-cols-3 gap-4">
@@ -1070,9 +1070,9 @@ export default function PurpleFinance({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 5: VALUATION & RATES
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section title="Valuation & Rates" number={5} id="sec-valuation">
           <div className="space-y-6">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -1094,7 +1094,7 @@ export default function PurpleFinance({
                   <input
                     type="text"
                     className={`${inputCls} font-bold bg-purple-50 text-purple-900`}
-                    value={fields.plotValue ? `₹ ${formatIndianCurrency(fields.plotValue)}` : ''}
+                    value={fields.plotValue ? `â‚¹ ${formatIndianCurrency(fields.plotValue)}` : ''}
                     readOnly
                     disabled
                   />
@@ -1124,7 +1124,7 @@ export default function PurpleFinance({
                   <input
                     type="text"
                     className={`${inputCls} font-bold bg-purple-50 text-purple-900`}
-                    value={fields.constructionValue ? `₹ ${formatIndianCurrency(fields.constructionValue)}` : ''}
+                    value={fields.constructionValue ? `â‚¹ ${formatIndianCurrency(fields.constructionValue)}` : ''}
                     readOnly
                     disabled
                   />
@@ -1145,14 +1145,14 @@ export default function PurpleFinance({
             {/* Valuation Summary Card */}
             <div className="bg-purple-500/10 border border-purple-500/30 p-5 rounded-2xl space-y-4">
               <h4 className="text-xs font-bold text-purple-900 uppercase tracking-wider">
-                📊 Valuation Summary
+                ðŸ“Š Valuation Summary
               </h4>
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="h. Current Value of Property (Plot + Construction)">
                   <input
                     type="text"
                     className={`${inputCls} font-bold text-base bg-white text-emerald-700`}
-                    value={fields.currentTotalValue ? `₹ ${formatIndianCurrency(fields.currentTotalValue)}` : ''}
+                    value={fields.currentTotalValue ? `â‚¹ ${formatIndianCurrency(fields.currentTotalValue)}` : ''}
                     readOnly
                     disabled
                   />
@@ -1162,7 +1162,7 @@ export default function PurpleFinance({
                   <input
                     type="text"
                     className={`${inputCls} font-bold text-base bg-white text-rose-700`}
-                    value={fields.distressValue ? `₹ ${formatIndianCurrency(fields.distressValue)}` : ''}
+                    value={fields.distressValue ? `â‚¹ ${formatIndianCurrency(fields.distressValue)}` : ''}
                     readOnly
                     disabled
                   />
@@ -1192,9 +1192,9 @@ export default function PurpleFinance({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 6: REMARKS, UNDERTAKING & SIGNATURES
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section title="Remarks, Undertaking & Declaration" number={6} id="sec-remarks">
           <div className="space-y-6">
             <Field label="12. Remarks:">
@@ -1251,9 +1251,9 @@ export default function PurpleFinance({
             />
           </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 7: DOCUMENTS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BaseDocumentsSection
           title="Documents"
           sectionNumber={7}
@@ -1285,9 +1285,9 @@ export default function PurpleFinance({
           }}
         />
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 8: MAPS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BaseMapsSection
           title="Maps"
           sectionNumber={8}
@@ -1347,9 +1347,9 @@ export default function PurpleFinance({
           onReorderBdaMap={newImgs => handleChange('bdaMapImages', newImgs)}
         />
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 9: PHOTOGRAPHS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BasePhotographsSection
           title="Photographs"
           sectionNumber={9}
@@ -1383,9 +1383,9 @@ export default function PurpleFinance({
           onOpenBucketPicker={() => setShowBucketModal(true)}
         />
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             REPORT ACTION BAR
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <ReportActionBar
           isReadOnly={isReadOnly}
           userRole={userRole}
@@ -1399,10 +1399,10 @@ export default function PurpleFinance({
         />
       </div>
 
-      {/* ── Floating Navigator Column ── */}
+      {/* â”€â”€ Floating Navigator Column â”€â”€ */}
       <FloatingNavigator sections={navSections} />
 
-      {/* ── Photo Bucket Picker Modal ── */}
+      {/* â”€â”€ Photo Bucket Picker Modal â”€â”€ */}
       {showBucketModal && (
         <BasePhotoBucketModal
           isOpen={showBucketModal}

@@ -461,7 +461,7 @@ export default function YesBank({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* ── Bank Report Header ── */}
+      {/* â”€â”€ Bank Report Header â”€â”€ */}
       <BankReportHeader
         bankName="YES Bank"
         subTemplate={fields.organisationSubTemplate || 'Standard Format'}
@@ -479,9 +479,9 @@ export default function YesBank({
         }
       />
 
-      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
-        {/* ── Left Form Column ── */}
+      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
+        {/* â”€â”€ Left Form Column â”€â”€ */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
         {/* 1. Header & Branch */}
@@ -1411,7 +1411,7 @@ export default function YesBank({
         />
       </div>
 
-      {/* ── Right Sections Nav Panel ── */}
+      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
       <FloatingNavigator sections={navSections} />
     </div>
 

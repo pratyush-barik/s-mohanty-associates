@@ -42,7 +42,7 @@ import {
 export const TATA_CAPITAL_SME_BLG_CONFIG: BankConfig = {
   bankId: 'TATA CAPITAL LTD',
   subTemplateId: 'SME-BLG',
-  displayName: 'Tata Capital Ltd — SME-BLG',
+  displayName: 'Tata Capital Ltd â€” SME-BLG',
   defaultValues: {
     purpose: 'SME / Business Loan Group Valuation',
   },
@@ -456,9 +456,9 @@ export default function TataCapitalSMEBLG({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
-        {/* ── Left Form Column ── */}
+      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
+        {/* â”€â”€ Left Form Column â”€â”€ */}
         <div className="flex-1 w-full space-y-8 min-w-0">
           {/* Universal Bank Report Header */}
           <BankReportHeader
@@ -475,9 +475,9 @@ export default function TataCapitalSMEBLG({
             message={message}
           />
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 1: GENERAL DETAILS (PART A)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="General Details" id="tata-sec-general" number={1}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <Field label="1. Purpose of valuation">
@@ -734,9 +734,9 @@ export default function TataCapitalSMEBLG({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 2: STRUCTURE & BOUNDARIES (PART B)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Structure & Boundaries" id="tata-sec-structure" number={2}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Field label="1. Year of construction">
@@ -907,9 +907,9 @@ export default function TataCapitalSMEBLG({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 3: PROPERTY SPECIFICATIONS (PART C)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Property Specifications" id="tata-sec-specs" number={3}>
             <div className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-2">
               Building Level Specifications (Points 1 - 11)
@@ -1223,9 +1223,9 @@ export default function TataCapitalSMEBLG({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 4: ASSUMPTIONS & BASIS (PART D)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Assumptions & Basis" id="tata-sec-assumptions" number={4}>
             <div className="space-y-4">
               <Field label="1. Drawings and approvals">
@@ -1292,9 +1292,9 @@ export default function TataCapitalSMEBLG({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 5: VALUATION & CALCULATIONS (PART E)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Valuation & Calculations" id="tata-sec-valuation" number={5}>
             {/* Live Financial Calculation Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -1303,7 +1303,7 @@ export default function TataCapitalSMEBLG({
                   Total Market Value (A + B)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.totalMarketValue)}
+                  â‚¹ {formatIndianCurrency(calculations.totalMarketValue)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.totalMarketValue)}
@@ -1315,7 +1315,7 @@ export default function TataCapitalSMEBLG({
                   Forced Sale Value (80%)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.forcedSaleValue)}
+                  â‚¹ {formatIndianCurrency(calculations.forcedSaleValue)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.forcedSaleValue)}
@@ -1327,7 +1327,7 @@ export default function TataCapitalSMEBLG({
                   Insurance Value (85% Constr.)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.insuranceValue)}
+                  â‚¹ {formatIndianCurrency(calculations.insuranceValue)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.insuranceValue)}
@@ -1353,7 +1353,7 @@ export default function TataCapitalSMEBLG({
                   />
                 </Field>
 
-                <Field label="Adopted Rate per Sq. Ft (₹)">
+                <Field label="Adopted Rate per Sq. Ft (â‚¹)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1364,12 +1364,12 @@ export default function TataCapitalSMEBLG({
                   />
                 </Field>
 
-                <Field label="Calculated Land Value (A) (₹)">
+                <Field label="Calculated Land Value (A) (â‚¹)">
                   <input
                     type="text"
                     disabled
                     className={`${inputCls} bg-slate-800/80 font-semibold text-emerald-400`}
-                    value={`₹ ${formatIndianCurrency(calculations.landValueA)}`}
+                    value={`â‚¹ ${formatIndianCurrency(calculations.landValueA)}`}
                   />
                 </Field>
               </div>
@@ -1413,7 +1413,7 @@ export default function TataCapitalSMEBLG({
                   />
                 </Field>
 
-                <Field label="Construction Cost per Sq. Ft (₹)">
+                <Field label="Construction Cost per Sq. Ft (â‚¹)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1424,12 +1424,12 @@ export default function TataCapitalSMEBLG({
                   />
                 </Field>
 
-                <Field label="Total Construction Value (B) (₹)">
+                <Field label="Total Construction Value (B) (â‚¹)">
                   <input
                     type="text"
                     disabled
                     className={`${inputCls} bg-slate-800/80 font-semibold text-emerald-400`}
-                    value={`₹ ${formatIndianCurrency(calculations.totalConstructionValueB)}`}
+                    value={`â‚¹ ${formatIndianCurrency(calculations.totalConstructionValueB)}`}
                   />
                 </Field>
               </div>
@@ -1469,9 +1469,9 @@ export default function TataCapitalSMEBLG({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 6: REMARKS & DECLARATION
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Remarks & Declaration" id="tata-sec-remarks" number={6}>
             <div className="space-y-4">
               <Field label="Synthesis & Valuation Remarks">
@@ -1537,9 +1537,9 @@ export default function TataCapitalSMEBLG({
             />
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 7: PROPERTY DOCUMENTS (NO SECTION NUMBER)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <BaseDocumentsSection
             title="Documents"
             sectionId="tata-sec-docs"
@@ -1563,9 +1563,9 @@ export default function TataCapitalSMEBLG({
             onReorderDocuments={(newImgs, newNames) => setFields(p => ({ ...p, documentImages: newImgs, documentImageNames: newNames }))}
           />
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 8: LOCATION MAPS (NO SECTION NUMBER)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <BaseMapsSection
             title="Maps"
             sectionId="tata-sec-maps"
@@ -1594,9 +1594,9 @@ export default function TataCapitalSMEBLG({
             onReorderBdaMap={newImgs => setFields(p => ({ ...p, bdaMapImages: newImgs }))}
           />
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 9: PROPERTY PHOTOGRAPHS (NO SECTION NUMBER)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <BasePhotographsSection
             title="Photographs"
             sectionId="tata-sec-photos"
@@ -1621,7 +1621,7 @@ export default function TataCapitalSMEBLG({
             }}
             onReorderImages={(newImgs, newNames) => setFields(p => ({ ...p, propertyImages: newImgs, propertyImageNames: newNames }))}
           />
-          {/* ── Sticky Action Bar ── */}
+          {/* â”€â”€ Sticky Action Bar â”€â”€ */}
           <ReportActionBar
             isReadOnly={isReadOnly}
             userRole={userRole}
@@ -1635,12 +1635,12 @@ export default function TataCapitalSMEBLG({
           />
         </div>
 
-        {/* ── Right Sections Nav Panel (Clean, unnumbered pills matching sections 1-to-1) ── */}
+        {/* â”€â”€ Right Sections Nav Panel (Clean, unnumbered pills matching sections 1-to-1) â”€â”€ */}
         <FloatingNavigator sections={navSections} />
       </div>
 
 
-      {/* ── Bucket Photo Picker Modal ── */}
+      {/* â”€â”€ Bucket Photo Picker Modal â”€â”€ */}
       {showBucketModal && (
         <BasePhotoBucketModal
           isOpen={showBucketModal}

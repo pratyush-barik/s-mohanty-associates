@@ -85,7 +85,7 @@ export default function AnnapurnaMicroFinance({
     return getEarliestFieldVisit(bucketImages, prefill?.fieldVisitDate || prefill?.inspectionDate || prefill?.dateOfInspection);
   }, [bucketImages, prefill]);
 
-  // ── Clean Initial State (ZERO dummy prefills) ──
+  // â”€â”€ Clean Initial State (ZERO dummy prefills) â”€â”€
   const initialData: AnnapurnaMicroFinanceReportFields = useMemo(() => {
     const raw = (typeof initialFields === 'object' && initialFields !== null) ? initialFields : {};
     return {
@@ -616,7 +616,7 @@ export default function AnnapurnaMicroFinance({
     handleChange('bauFloors', updated);
   };
 
-  // ── Save Draft ──
+  // â”€â”€ Save Draft â”€â”€
   const handleSaveDraft = async () => {
     setLoading(true);
     try {
@@ -635,7 +635,7 @@ export default function AnnapurnaMicroFinance({
     }
   };
 
-  // ── PDF Generation ──
+  // â”€â”€ PDF Generation â”€â”€
   const generatePDFBytes = async (): Promise<Uint8Array> => {
     // 0. Fetch document images
     const docImages = fields.documentImages || [];
@@ -891,8 +891,8 @@ export default function AnnapurnaMicroFinance({
   ];
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start animate-fade-in relative w-full text-slate-900">
-      {/* ── Main Form Column ── */}
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900">
+      {/* â”€â”€ Main Form Column â”€â”€ */}
       <div className="flex-1 min-w-0 space-y-6 w-full">
         {/* Standardized Universal Bank Report Header */}
         <BankReportHeader
@@ -912,7 +912,7 @@ export default function AnnapurnaMicroFinance({
           message={message}
         />
 
-        {/* ════ SECTION 1: APPLICATION DETAILS ════ */}
+        {/* â•â•â•â• SECTION 1: APPLICATION DETAILS â•â•â•â• */}
         <Section title="Application Details" number={1} id="sec-1" defaultOpen={true}>
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Ref. No:">
@@ -982,7 +982,7 @@ export default function AnnapurnaMicroFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 2: LOCATION DETAILS & SCHEDULE OF PROPERTY ════ */}
+        {/* â•â•â•â• SECTION 2: LOCATION DETAILS & SCHEDULE OF PROPERTY â•â•â•â• */}
         <Section title="Location Details & Schedule of the Property" number={2} id="sec-2" defaultOpen={true}>
           <div className="grid md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
@@ -1136,7 +1136,7 @@ export default function AnnapurnaMicroFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 3: NDMA PARAMETERS ════ */}
+        {/* â•â•â•â• SECTION 3: NDMA PARAMETERS â•â•â•â• */}
         <Section title="NDMA Parameters" number={3} id="sec-3" defaultOpen={false}>
           <div className="grid md:grid-cols-3 gap-4">
             <Field label="Nature of Building/Wing">
@@ -1199,7 +1199,7 @@ export default function AnnapurnaMicroFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 4: APPROVED PLAN DETAILS ════ */}
+        {/* â•â•â•â• SECTION 4: APPROVED PLAN DETAILS â•â•â•â• */}
         <Section title="Approved Plan Details (if self-construction)" number={4} id="sec-4" defaultOpen={false}>
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Sanctioned Plan Provided (Yes/No)">
@@ -1247,7 +1247,7 @@ export default function AnnapurnaMicroFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 5: TECHNICAL DETAILS ════ */}
+        {/* â•â•â•â• SECTION 5: TECHNICAL DETAILS â•â•â•â• */}
         <Section title="Technical Details & Area Statements" number={5} id="sec-5" defaultOpen={false}>
           <div className="space-y-6">
             <div className="grid md:grid-cols-3 gap-4">
@@ -1455,7 +1455,7 @@ export default function AnnapurnaMicroFinance({
                               className="w-6 h-6 flex items-center justify-center rounded-full text-red-500 hover:bg-red-50 hover:text-red-700 font-bold transition-colors cursor-pointer"
                               title="Delete floor row"
                             >
-                              ✕
+                              âœ•
                             </button>
                           </td>
                         )}
@@ -1549,7 +1549,7 @@ export default function AnnapurnaMicroFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 6: VALUATION ════ */}
+        {/* â•â•â•â• SECTION 6: VALUATION â•â•â•â• */}
         <Section title="Valuation" number={6} id="sec-6" defaultOpen={true}>
           <div className="space-y-6">
             {/* Tabular Valuation Table matching PDF template */}
@@ -1720,7 +1720,7 @@ export default function AnnapurnaMicroFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 7: ADDITIONAL CHECKS ════ */}
+        {/* â•â•â•â• SECTION 7: ADDITIONAL CHECKS â•â•â•â• */}
         <Section title="Additional Checks of Properties" number={7} id="sec-7" defaultOpen={false}>
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Approach Road to Property">
@@ -1793,7 +1793,7 @@ export default function AnnapurnaMicroFinance({
           </div>
         </Section>
 
-        {/* ════ SECTION 8: DECLARATION ════ */}
+        {/* â•â•â•â• SECTION 8: DECLARATION â•â•â•â• */}
         <Section title="Declaration & Sign-Off" number={8} id="sec-8" defaultOpen={false}>
           <div className="space-y-4">
             <div className="p-4 border border-[#dee2e6] rounded-xl bg-slate-50 space-y-2 text-xs text-slate-700">
@@ -1834,7 +1834,7 @@ export default function AnnapurnaMicroFinance({
             />
           </Section>
 
-        {/* ════ SECTION 9: DOCUMENTS (MULTI-PHOTO) ════ */}
+        {/* â•â•â•â• SECTION 9: DOCUMENTS (MULTI-PHOTO) â•â•â•â• */}
         <BaseDocumentsSection
           documentImages={fields.documentImages || []}
           documentImageNames={fields.documentImageNames || []}
@@ -1856,7 +1856,7 @@ export default function AnnapurnaMicroFinance({
           sectionId="sec-docs"
         />
 
-        {/* ════ SECTION 10: MAPS (MULTI-PHOTO) ════ */}
+        {/* â•â•â•â• SECTION 10: MAPS (MULTI-PHOTO) â•â•â•â• */}
         <BaseMapsSection
           title="Maps" sectionNumber={10}
           
@@ -1891,7 +1891,7 @@ export default function AnnapurnaMicroFinance({
           onReorderBdaMap={newImgs => handleReorderMap('bdaMapImages', newImgs)}
         />
 
-        {/* ════ SECTION 11: PHOTOGRAPHS OF THE PROPERTY ════ */}
+        {/* â•â•â•â• SECTION 11: PHOTOGRAPHS OF THE PROPERTY â•â•â•â• */}
         <BasePhotographsSection
           propertyImages={fields.propertyImages || []}
           propertyImageNames={fields.propertyImageNames || []}
@@ -1915,7 +1915,7 @@ export default function AnnapurnaMicroFinance({
           sectionId="sec-photos"
         />
 
-        {/* ════ SECTION 12: ANNEXURES ════ */}
+        {/* â•â•â•â• SECTION 12: ANNEXURES â•â•â•â• */}
         <BaseAnnexureSection
           annexures={fields.annexures || []}
           isReadOnly={isReadOnly}
@@ -1938,7 +1938,7 @@ export default function AnnapurnaMicroFinance({
           sectionId="sec-annexures"
         />
 
-        {/* ═══ STANDARDIZED ACTION BAR ═══ */}
+        {/* â•â•â• STANDARDIZED ACTION BAR â•â•â• */}
         <ReportActionBar
           isReadOnly={isReadOnly}
           userRole={userRole}
@@ -1952,10 +1952,10 @@ export default function AnnapurnaMicroFinance({
         />
       </div>
 
-      {/* ── Right Column: Dynamic Floating Navigator ── */}
+      {/* â”€â”€ Right Column: Dynamic Floating Navigator â”€â”€ */}
       <FloatingNavigator sections={navSections} />
 
-      {/* ── Photo Bucket Picker Modal (for Site Photographs) ── */}
+      {/* â”€â”€ Photo Bucket Picker Modal (for Site Photographs) â”€â”€ */}
       <BasePhotoBucketModal
         isOpen={bucketPickerOpen}
         bucketImages={bucketImages}

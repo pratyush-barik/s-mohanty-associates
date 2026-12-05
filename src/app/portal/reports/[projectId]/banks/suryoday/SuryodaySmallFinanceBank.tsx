@@ -265,9 +265,9 @@ export default function SuryodaySmallFinanceBank({
     return getEarliestFieldVisit(form.propertyImages, prefill);
   }, [form.propertyImages, prefill]);
 
-  // ═══════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // LIVE VALUATION MATHEMATICS (Section H)
-  // ═══════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   const landAreaNum = parseSafeFloat(form.landArea);
   const landRateNum = parseSafeFloat(form.landRate);
   const landValue = useMemo(() => multiplyExactDecimals(landAreaNum, landRateNum), [landAreaNum, landRateNum]);
@@ -292,9 +292,9 @@ export default function SuryodaySmallFinanceBank({
   const distressValue = useMemo(() => calculatePercentageValue(presentFMV, 80), [presentFMV]); // 80%
   const replacementInsuranceValue = totalCompletedBuildingValue;
 
-  // ═══════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // SCHEDULE I PROGRESS SYNCHRONIZATION
-  // ═══════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   const totalScheduleProgress = useMemo(() => {
     let sum = 0;
     (form.scheduleIRows || []).forEach((r: ScheduleRow) => {
@@ -440,9 +440,9 @@ export default function SuryodaySmallFinanceBank({
     }
   };
 
-  // ═══════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // AUTO-SAVE DRAFT ACTION
-  // ═══════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   const handleSaveDraft = async () => {
     setSaving(true);
     setAutoSaveStatus('saving');
@@ -515,9 +515,9 @@ export default function SuryodaySmallFinanceBank({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
-        {/* ── Left Form Column ── */}
+      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
+        {/* â”€â”€ Left Form Column â”€â”€ */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Bank Report Header */}
           <BankReportHeader
@@ -1320,7 +1320,7 @@ export default function SuryodaySmallFinanceBank({
                               />
                             </td>
                             <td className="px-4 py-2 font-mono font-bold text-slate-800">
-                              ₹ {formatIndianCurrency(rowPresent)}
+                              â‚¹ {formatIndianCurrency(rowPresent)}
                             </td>
                             {!isReadOnly && (
                               <td className="px-3 py-1.5 text-center">
@@ -1347,7 +1347,7 @@ export default function SuryodaySmallFinanceBank({
                 <div className="p-4 bg-blue-50/50 rounded-xl border border-blue-200">
                   <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider">Present FMV</span>
                   <div className="text-xl font-bold text-blue-900 mt-1 font-mono">
-                    ₹ {formatIndianCurrency(presentFMV)}
+                    â‚¹ {formatIndianCurrency(presentFMV)}
                   </div>
                   <span className="text-[11px] text-blue-600">Land + Current Stage Building</span>
                 </div>
@@ -1355,7 +1355,7 @@ export default function SuryodaySmallFinanceBank({
                 <div className="p-4 bg-emerald-50/50 rounded-xl border border-emerald-200">
                   <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Completed FMV</span>
                   <div className="text-xl font-bold text-emerald-900 mt-1 font-mono">
-                    ₹ {formatIndianCurrency(completedFMV)}
+                    â‚¹ {formatIndianCurrency(completedFMV)}
                   </div>
                   <span className="text-[11px] text-emerald-600">On 100% Completion</span>
                 </div>
@@ -1363,7 +1363,7 @@ export default function SuryodaySmallFinanceBank({
                 <div className="p-4 bg-amber-50/50 rounded-xl border border-amber-200">
                   <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Distress Value (80%)</span>
                   <div className="text-xl font-bold text-amber-900 mt-1 font-mono">
-                    ₹ {formatIndianCurrency(distressValue)}
+                    â‚¹ {formatIndianCurrency(distressValue)}
                   </div>
                   <span className="text-[11px] text-amber-600">80% of Present FMV</span>
                 </div>
@@ -1371,7 +1371,7 @@ export default function SuryodaySmallFinanceBank({
                 <div className="p-4 bg-purple-50/50 rounded-xl border border-purple-200">
                   <span className="text-xs font-semibold text-purple-700 uppercase tracking-wider">Insurance Value</span>
                   <div className="text-xl font-bold text-purple-900 mt-1 font-mono">
-                    ₹ {formatIndianCurrency(replacementInsuranceValue)}
+                    â‚¹ {formatIndianCurrency(replacementInsuranceValue)}
                   </div>
                   <span className="text-[11px] text-purple-600">Building 100% Cost</span>
                 </div>
@@ -1679,7 +1679,7 @@ export default function SuryodaySmallFinanceBank({
                     <tr>
                       <td className="px-4 py-2.5">Total Schedule</td>
                       <td className="px-4 py-2.5">100%</td>
-                      <td className="px-4 py-2.5">—</td>
+                      <td className="px-4 py-2.5">â€”</td>
                       <td className="px-4 py-2.5">{totalScheduleProgress}%</td>
                       <td className="px-4 py-2.5">{totalScheduleRecommend}%</td>
                     </tr>
@@ -1825,7 +1825,7 @@ export default function SuryodaySmallFinanceBank({
           />
         </div>
 
-        {/* ── Right Sections Nav Panel ── */}
+        {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
         <FloatingNavigator sections={navSections} />
       </div>
 

@@ -914,7 +914,7 @@ const FloatingNavigator = () => {
         </div>
       </div>
 
-      <aside className="hidden lg:flex flex-col gap-0.5 bg-white/85 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.08)] border border-[#e9ecef] p-2 rounded-2xl w-[184px] xl:w-[208px] 2xl:w-[220px] sticky top-4 shrink-0 z-30 max-h-[calc(100vh-2rem)] overflow-y-auto custom-scrollbar">
+      <aside className="hidden lg:flex flex-col gap-0.5 bg-white/85 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.08)] border border-[#e9ecef] p-2 rounded-2xl w-full sticky top-4 shrink-0 z-30 max-h-[calc(100vh-2rem)] overflow-y-auto custom-scrollbar">
       <div className="text-[10px] font-black text-neutral-400 mb-1 px-2 uppercase tracking-widest text-center">IBBI Sections</div>
       {NAV_SECTIONS.map((sec: any) => {
         const isActive = activeId === sec.id;
@@ -3154,7 +3154,7 @@ Our valuation is based on information obtained from the client and on data gathe
   }
 
   return (
-    <div className={`flex flex-col lg:flex-row ${aiAssistEnabled ? 'gap-4' : 'gap-5'} items-start w-full`} ref={reportRef}>
+    <div className={`grid grid-cols-1 ${aiAssistEnabled ? 'lg:grid-cols-[minmax(0,1fr)_340px] gap-4' : 'lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)]'} items-start w-full`} ref={reportRef}>
       {message && (
         <div className={`fixed top-0 left-0 right-0 z-[100] px-6 py-3 text-sm font-semibold text-center shadow-lg ${message.type === 'success' ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'}`}>
           {message.text}
@@ -3163,7 +3163,7 @@ Our valuation is based on information obtained from the client and on data gathe
       )}
 
       {/* ── Main Form Column ── */}
-      <div className="flex-1 min-w-0 w-full space-y-4">
+      <div className="min-w-0 w-full space-y-4">
         {/* Template Info Banner */}
         <div className="p-3 sm:p-4 bg-white border border-[#dee2e6] flex flex-wrap items-center justify-between gap-3 shadow-md rounded-2xl sticky top-2 z-40">
           <div className="flex flex-wrap items-center gap-3 min-w-0 flex-1">

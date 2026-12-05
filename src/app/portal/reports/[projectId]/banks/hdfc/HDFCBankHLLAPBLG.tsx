@@ -85,7 +85,7 @@ export default function HDFCBankHLLAPBLG({
     setFields((prev) => ({ ...prev, [key]: value }));
   }, []);
 
-  // ── Document Handlers ──────────────────────────────────────────────────────
+  // â”€â”€ Document Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -139,7 +139,7 @@ export default function HDFCBankHLLAPBLG({
     setFields((prev) => ({ ...prev, documentImages: newImages, documentImageNames: newNames }));
   };
 
-  // ── Map Handlers ───────────────────────────────────────────────────────────
+  // â”€â”€ Map Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleMapUpload = async (
     fieldKey: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
     e: React.ChangeEvent<HTMLInputElement>
@@ -191,7 +191,7 @@ export default function HDFCBankHLLAPBLG({
     setFields((prev) => ({ ...prev, [fieldKey]: newImgs }));
   };
 
-  // ── Photograph Handlers ────────────────────────────────────────────────────
+  // â”€â”€ Photograph Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -245,7 +245,7 @@ export default function HDFCBankHLLAPBLG({
     setFields((prev) => ({ ...prev, propertyImages: newImages, propertyImageNames: newNames }));
   };
 
-  // ── Annexure Handlers ──────────────────────────────────────────────────────
+  // â”€â”€ Annexure Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleAddAnnexure = () => {
     const current = fields.annexures || [];
     const nextLabel = String.fromCharCode(65 + current.length);
@@ -339,7 +339,7 @@ export default function HDFCBankHLLAPBLG({
     }
   };
 
-  // ── Save / Export Handlers ─────────────────────────────────────────────────
+  // â”€â”€ Save / Export Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleSaveDraft = async () => {
     try {
       setIsSaving(true);
@@ -394,14 +394,14 @@ export default function HDFCBankHLLAPBLG({
         bankName="HDFC BANK"
         subclass="HL-LAP-BLG"
         formatName="Home Loan / LAP / Business Loan Group"
-        title="HDFC Bank — HL-LAP-BLG Valuation Report"
+        title="HDFC Bank â€” HL-LAP-BLG Valuation Report"
         description="Standardized institutional technical and financial valuation format for HDFC Bank Home Loans and Loan Against Property."
         projectCode={projectCode}
         earliestVisit={earliestVisit}
         onResetWizard={onResetWizard}
       />
 
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         {/* Main Valuation Form */}
         <div className="flex-1 space-y-6 min-w-0 w-full">
           <div id="sec-general">

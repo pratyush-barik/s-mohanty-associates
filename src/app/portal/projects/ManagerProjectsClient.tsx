@@ -170,7 +170,7 @@ export default function ManagerProjectsClient({
       </div>
 
       {/* Table */}
-      <div className="card overflow-hidden">
+      <div className="card overflow-x-auto">
         {filteredProjects.length === 0 ? (
           <div className="p-12 text-center">
             <p className="text-[#6c757d] text-sm">No projects found.</p>

@@ -173,7 +173,7 @@ export default async function PortalLayout({ children }: { children: React.React
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 w-full">
+      <main className="min-w-0 w-full">
         <div className="w-full min-w-0 px-[clamp(0.75rem,1.5vw,1.25rem)] py-[clamp(0.75rem,1.5vw,1.25rem)]">
           {children}
         </div>

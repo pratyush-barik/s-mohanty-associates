@@ -27,7 +27,7 @@ import { formatIndianCurrency } from '@/lib/numberToWords';
 export const LIC_NPA_CONFIG: BankConfig = {
   bankId: 'LIC HOUSING FINANCE LTD',
   subTemplateId: 'NPA-DEFAULT CASES',
-  displayName: 'LIC Housing Finance Ltd — NPA Default Cases',
+  displayName: 'LIC Housing Finance Ltd â€” NPA Default Cases',
   defaultValues: {
     purpose: 'SARFAESI / NPA Default Case Valuation',
     marketability: 'Good',
@@ -256,8 +256,8 @@ export default function LICNPA({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* ── Active Config Banner with Change Parameters ── */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      {/* â”€â”€ Active Config Banner with Change Parameters â”€â”€ */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Standardized Bank Report Header */}
           <BankReportHeader
@@ -273,7 +273,7 @@ export default function LICNPA({
             status={status}
           />
 
-      {/* ── Section 1: Account & Borrower Details ── */}
+      {/* â”€â”€ Section 1: Account & Borrower Details â”€â”€ */}
       <Section id="sec-1" title="Account & Borrower Details" number={1} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Loan Account No.">
@@ -305,7 +305,7 @@ export default function LICNPA({
         </div>
       </Section>
 
-      {/* ── Section 2: Carpet / Built-Up Area Grid ── */}
+      {/* â”€â”€ Section 2: Carpet / Built-Up Area Grid â”€â”€ */}
       <Section id="sec-2" title="Carpet / Built-Up Area Breakdown" number={2} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Approved BUA */}
@@ -394,7 +394,7 @@ export default function LICNPA({
         </div>
       </Section>
 
-      {/* ── Section 3: Physical Condition & Questions ── */}
+      {/* â”€â”€ Section 3: Physical Condition & Questions â”€â”€ */}
       <Section id="sec-3" title="Physical Condition & Completion" number={3} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Is the property complete in all respect?">
@@ -443,9 +443,9 @@ export default function LICNPA({
         </div>
       </Section>
 
-      {/* ── Section 4: Valuation Grid & Computations ── */}
+      {/* â”€â”€ Section 4: Valuation Grid & Computations â”€â”€ */}
       <Section id="sec-4" title="Value of Property & Calculations" number={4} defaultOpen={true}>
-        <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
+        <div className="border border-slate-200 rounded-xl overflow-x-auto mb-4">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-100 font-bold border-b border-slate-200">
               <tr>
@@ -576,7 +576,7 @@ export default function LICNPA({
         </div>
       </Section>
 
-      {/* ── Section 5: Valuer Certification & Inspection Date ── */}
+      {/* â”€â”€ Section 5: Valuer Certification & Inspection Date â”€â”€ */}
       <Section id="sec-5" title="Certification & Signatures" number={5} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="Date of Site Visit">
@@ -617,7 +617,7 @@ export default function LICNPA({
             />
           </Section>
 
-      {/* ── Section 6: Inherited Documents ── */}
+      {/* â”€â”€ Section 6: Inherited Documents â”€â”€ */}
       <BaseDocumentsSection
         title="Documents"
         documentImages={fields.documentImages || []}
@@ -628,7 +628,7 @@ export default function LICNPA({
         sectionId="section-documents"
       />
 
-      {/* ── Section 7: Inherited Maps ── */}
+      {/* â”€â”€ Section 7: Inherited Maps â”€â”€ */}
       <BaseMapsSection
         title="Maps"
         {...getMapSectionProps(fields)}
@@ -641,7 +641,7 @@ export default function LICNPA({
         sectionId="section-maps"
       />
 
-      {/* ── Section 8: Inherited Photographs ── */}
+      {/* â”€â”€ Section 8: Inherited Photographs â”€â”€ */}
       <BasePhotographsSection
         title="Photographs"
         propertyImages={fields.propertyImages || []}

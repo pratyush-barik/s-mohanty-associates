@@ -76,7 +76,7 @@ const DEFAULT_BUA_ROWS: BuaRow[] = [
   { floor: 'Ground Floor', asPerSite: '', asPerPlan: 'NA', percentageDeviation: 'NA' },
 ];
 
-// ── Bank Specific Nav Sections (13 exact sections) ──
+// â”€â”€ Bank Specific Nav Sections (13 exact sections) â”€â”€
 const NAV_SECTIONS: NavItem[] = [
   { id: 'section-1', title: 'Basic Details' },
   { id: 'section-2', title: 'Location Details' },
@@ -271,7 +271,7 @@ export default function AdityaBirlaCapitalMLAP({
     setFields(prev => ({ ...prev, [key]: val }));
   };
 
-  // ── Dynamic Navigation Sections (includes Annexures when enabled or present) ──
+  // â”€â”€ Dynamic Navigation Sections (includes Annexures when enabled or present) â”€â”€
   const dynamicNavSections: NavItem[] = useMemo(() => {
     const base = [...NAV_SECTIONS];
     if (fields.annexureEnabled || fields.legalAnnexureEnabled || (fields.annexures && fields.annexures.length > 0)) {
@@ -280,7 +280,7 @@ export default function AdityaBirlaCapitalMLAP({
     return base;
   }, [fields.annexureEnabled, fields.legalAnnexureEnabled, fields.annexures]);
 
-  // ── Annexure State Handlers (Strictly ordered: 1. Technical, 2. Legal, 3+. Custom) ──
+  // â”€â”€ Annexure State Handlers (Strictly ordered: 1. Technical, 2. Legal, 3+. Custom) â”€â”€
   const addAnnexure = () => {
     const newAnnexure: AnnexureItem = {
       id: String(Date.now()),
@@ -396,7 +396,7 @@ export default function AdityaBirlaCapitalMLAP({
     ));
   };
 
-  // ── Dynamic Row Handlers ──
+  // â”€â”€ Dynamic Row Handlers â”€â”€
   const addAccommodationRow = () => {
     const currentList = fields.accommodationRows || DEFAULT_ACCOM_ROWS;
     const newRow: AccomRow = {
@@ -432,7 +432,7 @@ export default function AdityaBirlaCapitalMLAP({
     handleChange('buaRows', updated);
   };
 
-  // ── Auto-Calculated Valuation Values ──
+  // â”€â”€ Auto-Calculated Valuation Values â”€â”€
   const plotSqft = parseFloat(fields.plotAreaDocs || '0') || 0;
   const landRate = parseFloat(fields.landRate || '0') || 0;
   const landTotalVal = plotSqft * landRate;
@@ -449,7 +449,7 @@ export default function AdityaBirlaCapitalMLAP({
   const realizableVal = totalVal * 0.9;
   const distressVal = totalVal * 0.8;
 
-  // ── Auto-Save Effect ──
+  // â”€â”€ Auto-Save Effect â”€â”€
   const debouncedTimer = useRef<NodeJS.Timeout | null>(null);
   const isInitialMount = useRef(true);
 
@@ -493,7 +493,7 @@ export default function AdityaBirlaCapitalMLAP({
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [projectId, fields, isReadOnly]);
 
-  // ── Image Upload Handlers ──
+  // â”€â”€ Image Upload Handlers â”€â”€
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
 
   const handleMapUpload = async (
@@ -591,7 +591,7 @@ export default function AdityaBirlaCapitalMLAP({
     }
   };
 
-  // ── PDF Generation Hook ──
+  // â”€â”€ PDF Generation Hook â”€â”€
   const generatePDFBytes = async (): Promise<Uint8Array> => {
     const propImgs = fields.propertyImages || [];
     const locMapImages = fields.locationMapImages || (fields.locationMapImage ? [fields.locationMapImage] : []);
@@ -994,8 +994,8 @@ export default function AdityaBirlaCapitalMLAP({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
-      {/* ── Main Form Column (Only exact sections created) ── */}
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
+      {/* â”€â”€ Main Form Column (Only exact sections created) â”€â”€ */}
       <div className="flex-1 min-w-0 space-y-4">
 
         {/* Standardized Universal Bank Report Header */}
@@ -1016,7 +1016,7 @@ export default function AdityaBirlaCapitalMLAP({
           message={message}
         />
 
-        {/* ═══ SECTION 1: BASIC DETAILS ═══ */}
+        {/* â•â•â• SECTION 1: BASIC DETAILS â•â•â• */}
         <Section title="Basic Details" number={1}>
           <div className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
@@ -1069,7 +1069,7 @@ export default function AdityaBirlaCapitalMLAP({
           </div>
         </Section>
 
-        {/* ═══ SECTION 2: LOCATION DETAILS ═══ */}
+        {/* â•â•â• SECTION 2: LOCATION DETAILS â•â•â• */}
         <Section title="Location Details & Distance Matrix" number={2}>
           <div className="space-y-4">
             {/* Property Address Card with Annexure Toggle */}
@@ -1146,7 +1146,7 @@ export default function AdityaBirlaCapitalMLAP({
 
               {fields.annexureEnabled && (
                 <div className="space-y-2">
-                  {/* Chip selector — only when 2+ annexures */}
+                  {/* Chip selector â€” only when 2+ annexures */}
                   {(fields.annexures || []).length > 1 && (
                     <div className="space-y-1">
                       <label className="block text-[10px] font-bold text-[#6c757d] uppercase tracking-wider">Select Annexure</label>
@@ -1183,8 +1183,8 @@ export default function AdityaBirlaCapitalMLAP({
                     return (
                       <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#fff8e1] border border-[#ffe082] text-xs text-[#7b6b2e]">
                         <svg className="w-3.5 h-3.5 shrink-0 text-[#b8860b]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                        <span>In report: <strong>Address as per Document — Refer to {displayTitle}</strong></span>
-                        <span className="ml-auto text-[10px] text-[#b8860b]/60">Edit title &amp; file in Annexure section ↓</span>
+                        <span>In report: <strong>Address as per Document â€” Refer to {displayTitle}</strong></span>
+                        <span className="ml-auto text-[10px] text-[#b8860b]/60">Edit title &amp; file in Annexure section â†“</span>
                       </div>
                     );
                   })()}
@@ -1312,7 +1312,7 @@ export default function AdityaBirlaCapitalMLAP({
           </div>
         </Section>
 
-        {/* ═══ SECTION 3: PROPERTY DETAILING ═══ */}
+        {/* â•â•â• SECTION 3: PROPERTY DETAILING â•â•â• */}
         <Section title="Property Detailings" number={3}>
           <div className="grid md:grid-cols-2 gap-4">
             {/* 1. Occupancy */}
@@ -1457,7 +1457,7 @@ export default function AdityaBirlaCapitalMLAP({
           </div>
         </Section>
 
-        {/* ═══ SECTION 4: DOCUMENTATION ═══ */}
+        {/* â•â•â• SECTION 4: DOCUMENTATION â•â•â• */}
         <Section title="Documentation" number={4}>
           <div className="space-y-4">
             <div className="bg-white p-4 rounded-xl border border-neutral-200 shadow-xs space-y-4">
@@ -1567,8 +1567,8 @@ export default function AdityaBirlaCapitalMLAP({
                     return (
                       <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#fff8e1] border border-[#ffe082] text-xs text-[#7b6b2e]">
                         <svg className="w-3.5 h-3.5 shrink-0 text-[#b8860b]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                        <span>In report: <strong>Documents Provided — Refer to {displayTitle}</strong></span>
-                        <span className="ml-auto text-[10px] text-[#b8860b]/60">Edit title &amp; file in Annexure section ↓</span>
+                        <span>In report: <strong>Documents Provided â€” Refer to {displayTitle}</strong></span>
+                        <span className="ml-auto text-[10px] text-[#b8860b]/60">Edit title &amp; file in Annexure section â†“</span>
                       </div>
                     );
                   })()}
@@ -1585,7 +1585,7 @@ export default function AdityaBirlaCapitalMLAP({
           </div>
         </Section>
 
-        {/* ═══ SECTION 5: ACCOMMODATION DETAILS ═══ */}
+        {/* â•â•â• SECTION 5: ACCOMMODATION DETAILS â•â•â• */}
         <Section title="Accommodation Details" number={5}>
           <div className="space-y-3">
             <div className="overflow-x-auto">
@@ -1662,7 +1662,7 @@ export default function AdityaBirlaCapitalMLAP({
           </div>
         </Section>
 
-        {/* ═══ SECTION 6: BUILD UP DETAILS ═══ */}
+        {/* â•â•â• SECTION 6: BUILD UP DETAILS â•â•â• */}
         <Section title="Build Up Details" number={6}>
           <div className="space-y-3">
             <div className="overflow-x-auto">
@@ -1762,7 +1762,7 @@ export default function AdityaBirlaCapitalMLAP({
           </div>
         </Section>
 
-        {/* ═══ SECTION 7: VALUATION & RATE ANALYSIS ═══ */}
+        {/* â•â•â• SECTION 7: VALUATION & RATE ANALYSIS â•â•â• */}
         <Section title="Valuation & Rate Analysis" number={7}>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
@@ -1859,7 +1859,7 @@ export default function AdityaBirlaCapitalMLAP({
           </div>
         </Section>
 
-        {/* ═══ SECTION 8: BOUNDARY DETAILS ═══ */}
+        {/* â•â•â• SECTION 8: BOUNDARY DETAILS â•â•â• */}
         <Section title="Boundary Details (4-Way Comparison)" number={8}>
           <div className="space-y-4">
             <div className="overflow-x-auto">
@@ -1904,7 +1904,7 @@ export default function AdityaBirlaCapitalMLAP({
           </div>
         </Section>
 
-        {/* ═══ SECTION 9: REMARKS & SIGNOFF ═══ */}
+        {/* â•â•â• SECTION 9: REMARKS & SIGNOFF â•â•â• */}
         <Section title="Remarks & Visited Engineer" number={9}>
           <div className="space-y-4">
             <Field label="Detailed Valuation Remarks">
@@ -1930,7 +1930,7 @@ export default function AdityaBirlaCapitalMLAP({
             />
           </Section>
 
-        {/* ═══ SECTION 10: DOCUMENTS ═══ */}
+        {/* â•â•â• SECTION 10: DOCUMENTS â•â•â• */}
         <BaseDocumentsSection
           title="Documents" sectionNumber={10}
           
@@ -1987,7 +1987,7 @@ export default function AdityaBirlaCapitalMLAP({
           }}
         />
 
-        {/* ═══ SECTION 11: MAPS ═══ */}
+        {/* â•â•â• SECTION 11: MAPS â•â•â• */}
         <BaseMapsSection
           title="Maps" sectionNumber={11}
           locationMapImages={fields.locationMapImages || (fields.locationMapImage ? [fields.locationMapImage] : [])}
@@ -2021,7 +2021,7 @@ export default function AdityaBirlaCapitalMLAP({
           sectionId="section-11"
         />
 
-        {/* ═══ SECTION 12: PHOTOGRAPHS ═══ */}
+        {/* â•â•â• SECTION 12: PHOTOGRAPHS â•â•â• */}
         <BasePhotographsSection
           propertyImages={fields.propertyImages || []}
           propertyImageNames={fields.propertyImageNames || []}
@@ -2052,7 +2052,7 @@ export default function AdityaBirlaCapitalMLAP({
           sectionId="section-12"
         />
 
-        {/* ═══ SECTION 13: ANNEXURES (Always available) ═══ */}
+        {/* â•â•â• SECTION 13: ANNEXURES (Always available) â•â•â• */}
         <BaseAnnexureSection
           annexures={fields.annexures || []}
           isReadOnly={isReadOnly}
@@ -2066,7 +2066,7 @@ export default function AdityaBirlaCapitalMLAP({
           sectionId="section-13-annexure"
         />
 
-        {/* ═══ STANDARDIZED ACTION BAR ═══ */}
+        {/* â•â•â• STANDARDIZED ACTION BAR â•â•â• */}
         <ReportActionBar
           isReadOnly={isReadOnly}
           userRole={userRole}
@@ -2081,10 +2081,10 @@ export default function AdityaBirlaCapitalMLAP({
 
       </div>
 
-      {/* ── Right Column: Dynamic Floating Navigator drawn from this bank's exact sections ── */}
+      {/* â”€â”€ Right Column: Dynamic Floating Navigator drawn from this bank's exact sections â”€â”€ */}
       <FloatingNavigator sections={NAV_SECTIONS} />
 
-      {/* ── Standard Photo Bucket Modal ── */}
+      {/* â”€â”€ Standard Photo Bucket Modal â”€â”€ */}
       <BasePhotoBucketModal
         isOpen={bucketPickerOpen}
         bucketImages={localBucketImages}

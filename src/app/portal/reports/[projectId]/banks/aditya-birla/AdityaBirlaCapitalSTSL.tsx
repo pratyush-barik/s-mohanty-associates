@@ -489,7 +489,7 @@ export default function AdityaBirlaCapitalSTSL({
   const debouncedTimer = useRef<NodeJS.Timeout | null>(null);
   const isInitialMount = useRef(true);
 
-  // ─── Auto-Save Debounced Effect ───
+  // â”€â”€â”€ Auto-Save Debounced Effect â”€â”€â”€
   useEffect(() => {
     if (isReadOnly) return;
     if (isInitialMount.current) {
@@ -548,7 +548,7 @@ export default function AdityaBirlaCapitalSTSL({
     return Math.round((num + Number.EPSILON) * 100) / 100;
   };
 
-  // ─── Dynamic Auto Calculations ───
+  // â”€â”€â”€ Dynamic Auto Calculations â”€â”€â”€
   const plotDeedVal = useMemo(() => {
     if (String(fields.plotAreaDocs || '').trim().toUpperCase() === 'NA') return 0;
     const rate = parseFloat(String(fields.plotAreaDocsRate || '0').replace(/[^0-9.]/g, '')) || 0;
@@ -637,7 +637,7 @@ export default function AdityaBirlaCapitalSTSL({
     ].filter(Boolean);
   }, [plotDeedVal, plotPhysicalVal, carpetPlanVal, carpetMeasurementVal, buaNormsVal, buaTotalVal, superBuaVal, carParkVal, amenitiesVal]);
 
-  // ─── Annexure State Handlers (Strictly ordered: 1. Technical, 2. Legal, 3+. Custom) ───
+  // â”€â”€â”€ Annexure State Handlers (Strictly ordered: 1. Technical, 2. Legal, 3+. Custom) â”€â”€â”€
   const addAnnexure = () => {
     const newAnnexure: AnnexureItem = {
       id: String(Date.now()),
@@ -763,7 +763,7 @@ export default function AdityaBirlaCapitalSTSL({
     }));
   };
 
-  // ─── Built Up Area Handlers ───
+  // â”€â”€â”€ Built Up Area Handlers â”€â”€â”€
   const addBuaRow = () => {
     const current = fields.buaRows || DEFAULT_BUA_ROWS;
     const floorNames = ['Ground Floor', 'First Floor', 'Second Floor', 'Third Floor', 'Fourth Floor', 'Fifth Floor', 'Sixth Floor', 'Seventh Floor'];
@@ -786,7 +786,7 @@ export default function AdityaBirlaCapitalSTSL({
     handleChange('buaRows', current);
   };
 
-  // ─── Image Upload Helpers ───
+  // â”€â”€â”€ Image Upload Helpers â”€â”€â”€
   const handleMapUpload = async (
     key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
     e: React.ChangeEvent<HTMLInputElement>
@@ -885,7 +885,7 @@ export default function AdityaBirlaCapitalSTSL({
     }
   };
 
-  // ─── PDF Generation Pipeline (Exact 7 Pages) ───
+  // â”€â”€â”€ PDF Generation Pipeline (Exact 7 Pages) â”€â”€â”€
   const generatePDFBytes = async (): Promise<Uint8Array> => {
     const propImgs = fields.propertyImages || [];
     const locMapImages = fields.locationMapImages || (fields.locationMapImage ? [fields.locationMapImage] : []);
@@ -936,7 +936,7 @@ export default function AdityaBirlaCapitalSTSL({
     const W_LABEL_4COL = 115;
     const W_VAL_4COL = (CONTENT_W / 2) - W_LABEL_4COL; // 157.64
 
-    // ═══ PAGE 1: BASIC DETAILS & LOCATION DETAILS ═══
+    // â•â•â• PAGE 1: BASIC DETAILS & LOCATION DETAILS â•â•â•
     r.drawMainHeader('Aditya Birla Capital Limited Valuation Report');
     r.drawSectionHeader('Basic Details', true);
 
@@ -1018,7 +1018,7 @@ export default function AdityaBirlaCapitalSTSL({
     r.drawKeyValueRow([{ label: 'Distance from City Centre', value: fields.distanceFromCityCenter || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
     r.drawKeyValueRow([{ label: 'Distance from ABCL Branch', value: fields.distanceFromBranch || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
 
-    // ═══ PAGE 2: PROPERTY DETAILS, ACCOMMODATION & DOCUMENTATION ═══
+    // â•â•â• PAGE 2: PROPERTY DETAILS, ACCOMMODATION & DOCUMENTATION â•â•â•
     r.drawSlashOptionRow('Width of the Approach Road', ['Width', 'Width is >40 ft.', 'Width 20 to 40 ft.', 'Clear width<15ft', 'Concrete Road', 'Illegal Road (Without document)'], fields.approachRoadWidth || 'Concrete Road', W_LABEL_2COL, W_VAL_2COL);
     r.drawKeyValueRow([
       { label: 'Dimensions of the Property (Width)', value: fields.dimensionWidth || 'NA', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
@@ -1222,7 +1222,7 @@ export default function AdityaBirlaCapitalSTSL({
     r.drawSignatureAndStamp(sigBlockX, sigBlockW, sigTopY, sigTopY + 20, 100, 29, 60, 60, false);
     r.advanceCursor(35);
 
-    // ═══ 1. DOCUMENTS SECTION ═══
+    // â•â•â• 1. DOCUMENTS SECTION â•â•â•
     const docImages: string[] = fields.documentImages || [];
     const docNames: string[] = fields.documentImageNames || [];
     const validDocUrls = docImages.filter(u => Boolean(u && u.trim()));
@@ -1241,7 +1241,7 @@ export default function AdityaBirlaCapitalSTSL({
       }
     }
 
-    // ═══ 2. MAPS SECTION (Continues after documents with line break) ═══
+    // â•â•â• 2. MAPS SECTION (Continues after documents with line break) â•â•â•
     const validLocBytes = locBytesList.filter((b): b is Uint8Array => Boolean(b && b.length > 0));
     const validMouzaBytes = mouzaBytesList.filter((b): b is Uint8Array => Boolean(b && b.length > 0));
     const validSketchBytes = sketchBytesList.filter((b): b is Uint8Array => Boolean(b && b.length > 0));
@@ -1272,12 +1272,12 @@ export default function AdityaBirlaCapitalSTSL({
       }
     }
 
-    // ═══ 3. PHOTOGRAPHS OF PROPERTY (Fresh page) ═══
+    // â•â•â• 3. PHOTOGRAPHS OF PROPERTY (Fresh page) â•â•â•
     if (photos.length > 0) {
       await r.drawPhotoGrid(photos);
     }
 
-    // ═══ 4. DECLARATION & SIGN-OFF ═══
+    // â•â•â• 4. DECLARATION & SIGN-OFF â•â•â•
     r.newPage();
     r.drawDeclarationSection(
       fields.appraiserName || 'Er. Satyajit Mohanty',
@@ -1285,7 +1285,7 @@ export default function AdityaBirlaCapitalSTSL({
       fields.finalizedBy || ''
     );
 
-    // ═══ 5. ANNEXURES & SCHEDULES ═══
+    // â•â•â• 5. ANNEXURES & SCHEDULES â•â•â•
     if (fields.annexures && fields.annexures.length > 0) {
       await r.renderAnnexures(fields.annexures);
     }
@@ -1397,8 +1397,8 @@ export default function AdityaBirlaCapitalSTSL({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
-      {/* ── Main Form Column ── */}
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
+      {/* â”€â”€ Main Form Column â”€â”€ */}
       <div className="flex-1 min-w-0 space-y-4">
         {/* Standardized Universal Bank Report Header */}
         <BankReportHeader
@@ -1418,7 +1418,7 @@ export default function AdityaBirlaCapitalSTSL({
           message={message}
         />
 
-        {/* ═══ SECTION 1: BASIC DETAILS ═══ */}
+        {/* â•â•â• SECTION 1: BASIC DETAILS â•â•â• */}
         <Section title="Basic Details" number={1}>
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Client Name">
@@ -1472,7 +1472,7 @@ export default function AdityaBirlaCapitalSTSL({
           </div>
         </Section>
 
-        {/* ═══ SECTION 2: LOCATION DETAILS ═══ */}
+        {/* â•â•â• SECTION 2: LOCATION DETAILS â•â•â• */}
         <Section title="Location Details & Distance Matrix" number={2}>
           <div className="space-y-4">
             {/* Property Address Card with Annexure Toggle */}
@@ -1686,7 +1686,7 @@ export default function AdityaBirlaCapitalSTSL({
                     </div>
                   </div>
                   <p className="text-[11px] text-amber-700 mt-1 flex items-center gap-1 font-medium">
-                    <span>ℹ️</span> Note: This value is referenced from Type of Property
+                    <span>â„¹ï¸</span> Note: This value is referenced from Type of Property
                   </p>
                 </Field>
                 <Field label="Property Sub Type">
@@ -1841,7 +1841,7 @@ export default function AdityaBirlaCapitalSTSL({
           </div>
         </Section>
 
-        {/* ═══ SECTION 3: PROPERTY DETAILS ═══ */}
+        {/* â•â•â• SECTION 3: PROPERTY DETAILS â•â•â• */}
         <Section title="Property Details" number={3}>
           <div className="space-y-4">
             {/* 1. Occupancy Details Container */}
@@ -2109,7 +2109,7 @@ export default function AdityaBirlaCapitalSTSL({
           </div>
         </Section>
 
-        {/* ═══ SECTION 4: ACCOMMODATION DETAILS ═══ */}
+        {/* â•â•â• SECTION 4: ACCOMMODATION DETAILS â•â•â• */}
         <Section title="Accommodation Details" number={4}>
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Unit Header Category">
@@ -2121,7 +2121,7 @@ export default function AdityaBirlaCapitalSTSL({
           </div>
         </Section>
 
-        {/* ═══ SECTION 5: DOCUMENTATION DETAILS (CHECKLIST) & BUILT-UP AREA ═══ */}
+        {/* â•â•â• SECTION 5: DOCUMENTATION DETAILS (CHECKLIST) & BUILT-UP AREA â•â•â• */}
         <Section title="Documentation Details & Built-Up Area" number={5}>
           <div className="space-y-4">
             {/* 1. Sale Deed / Allotment Letter (Blue) */}
@@ -2380,7 +2380,7 @@ export default function AdityaBirlaCapitalSTSL({
           </div>
         </Section>
 
-        {/* ═══ SECTION 6: VALUATION TABLE ═══ */}
+        {/* â•â•â• SECTION 6: VALUATION TABLE â•â•â• */}
         <Section title="Valuation Details" number={6}>
           <div className="space-y-4">
             <div className="overflow-x-auto rounded-lg border border-neutral-200">
@@ -2684,7 +2684,7 @@ export default function AdityaBirlaCapitalSTSL({
           </div>
         </Section>
 
-        {/* ═══ SECTION 7: OTHER DETAILS (SETBACKS & VALUATION SUMMARY) ═══ */}
+        {/* â•â•â• SECTION 7: OTHER DETAILS (SETBACKS & VALUATION SUMMARY) â•â•â• */}
         <Section title="Other Details" number={7}>
           <div className="space-y-4">
             <div className="overflow-x-auto rounded-lg border border-neutral-200">
@@ -2949,7 +2949,7 @@ export default function AdityaBirlaCapitalSTSL({
           </div>
         </Section>
 
-        {/* ═══ SECTION 8: BOUNDARY DETAILS ═══ */}
+        {/* â•â•â• SECTION 8: BOUNDARY DETAILS â•â•â• */}
         <Section title="Boundary Detailing Table" number={8}>
           <div className="space-y-4">
             <div className="overflow-x-auto">
@@ -2995,7 +2995,7 @@ export default function AdityaBirlaCapitalSTSL({
           </div>
         </Section>
 
-        {/* ═══ SECTION 9: REMARKS & SIGN-OFF ═══ */}
+        {/* â•â•â• SECTION 9: REMARKS & SIGN-OFF â•â•â• */}
         <Section title="Remarks & Sign-off" number={9}>
           <div className="space-y-4">
             <Field label="General Remarks / Valuer Observations">
@@ -3014,7 +3014,7 @@ export default function AdityaBirlaCapitalSTSL({
             />
           </Section>
 
-        {/* ═══ SECTION 10: DOCUMENTS ═══ */}
+        {/* â•â•â• SECTION 10: DOCUMENTS â•â•â• */}
         <BaseDocumentsSection
           title="Documents" sectionNumber={10}
           
@@ -3071,7 +3071,7 @@ export default function AdityaBirlaCapitalSTSL({
           }}
         />
 
-        {/* ═══ SECTION 11: MAPS ═══ */}
+        {/* â•â•â• SECTION 11: MAPS â•â•â• */}
         <BaseMapsSection
           title="Maps" sectionNumber={11}
           locationMapImages={fields.locationMapImages || (fields.locationMapImage ? [fields.locationMapImage] : [])}
@@ -3105,7 +3105,7 @@ export default function AdityaBirlaCapitalSTSL({
           sectionId="section-11"
         />
 
-        {/* ═══ SECTION 12: PHOTOGRAPHS OF PROPERTY ═══ */}
+        {/* â•â•â• SECTION 12: PHOTOGRAPHS OF PROPERTY â•â•â• */}
         <BasePhotographsSection
           title="Photographs" sectionNumber={12}
           propertyImages={fields.propertyImages || []}
@@ -3136,7 +3136,7 @@ export default function AdityaBirlaCapitalSTSL({
           sectionId="section-12"
         />
 
-        {/* ═══ SECTION 13: DECLARATION & SIGN-OFF ═══ */}
+        {/* â•â•â• SECTION 13: DECLARATION & SIGN-OFF â•â•â• */}
         <Section title="Declaration & Sign-off" number={13} id="section-13">
           <div className="space-y-6">
             {/* Declaration & Sign-off Fields */}
@@ -3174,7 +3174,7 @@ export default function AdityaBirlaCapitalSTSL({
           </div>
         </Section>
 
-        {/* ═══ SECTION 14: ANNEXURES & SCHEDULES ═══ */}
+        {/* â•â•â• SECTION 14: ANNEXURES & SCHEDULES â•â•â• */}
         <BaseAnnexureSection
           annexures={fields.annexures || []}
           isReadOnly={isReadOnly}
@@ -3202,7 +3202,7 @@ export default function AdityaBirlaCapitalSTSL({
         />
       </div>
 
-      {/* ── Floating Navigator Side Column ── */}
+      {/* â”€â”€ Floating Navigator Side Column â”€â”€ */}
       <FloatingNavigator sections={NAV_SECTIONS} />
 
       {/* Base Photo Bucket Picker Modal */}

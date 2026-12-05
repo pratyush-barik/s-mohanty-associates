@@ -34,7 +34,7 @@ import { PDFIndusIndBBGRenderer } from '@/lib/banks/pdf-indusind-bbg-renderer';
 export const INDUSIND_BBG_CONFIG: BankConfig = {
   bankId: 'INDUSIND BANK',
   subTemplateId: 'BBG',
-  displayName: 'IndusInd Bank — BBG (Business Banking Group)',
+  displayName: 'IndusInd Bank â€” BBG (Business Banking Group)',
   defaultValues: {
     purpose: 'Valuation of property for ABG/BBG/CBG - IndusInd Bank',
   },
@@ -252,9 +252,9 @@ export default function IndusIndBBG({
     setFields((prev: any) => ({ ...prev, [key]: val }));
   };
 
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Auto-Calculation Engine for BBG
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const calculatedLandValue = useMemo(() => {
     const area = parseFloat(fields.indusBBGLandAreaSqft) || 0;
     const rate = parseFloat(fields.indusBBGLandRate) || 0;
@@ -307,9 +307,9 @@ export default function IndusIndBBG({
     });
   }, [calculatedLandValue, calculatedBldgValue, totalLBValue, calculatedFlatValue]);
 
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Action Handlers
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleSaveDraft = async () => {
     setSaving(true);
     setAutoSaveStatus('saving');
@@ -510,7 +510,7 @@ export default function IndusIndBBG({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         {/* Center Main Form */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Standardized Universal Bank Report Header */}

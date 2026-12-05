@@ -63,7 +63,7 @@ import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 export const BANDHAN_SME_CONFIG: BankConfig = {
   bankId: 'BANDHAN BANK',
   subTemplateId: 'SME',
-  displayName: 'Bandhan Bank — SME',
+  displayName: 'Bandhan Bank â€” SME',
   defaultValues: {
     purpose: 'SME / Commercial Valuation',
   },
@@ -491,7 +491,7 @@ function BulletListField({
     if (!raw || !raw.trim()) return [''];
     const lines = raw
       .split('\n')
-      .map((l) => l.replace(/^[•\-\*]\s*/, '').trim())
+      .map((l) => l.replace(/^[â€¢\-\*]\s*/, '').trim())
       .filter((l) => l.length > 0);
     return lines.length > 0 ? lines : [''];
   };
@@ -510,7 +510,7 @@ function BulletListField({
     const formatted = updated
       .map((t) => t.trim())
       .filter((t) => t.length > 0)
-      .map((t) => (t.startsWith('•') ? t : `• ${t}`))
+      .map((t) => (t.startsWith('â€¢') ? t : `â€¢ ${t}`))
       .join('\n');
     onChange(formatted);
   };
@@ -531,7 +531,7 @@ function BulletListField({
     const formatted = updated
       .map((t) => t.trim())
       .filter((t) => t.length > 0)
-      .map((t) => (t.startsWith('•') ? t : `• ${t}`))
+      .map((t) => (t.startsWith('â€¢') ? t : `â€¢ ${t}`))
       .join('\n');
     onChange(formatted);
   };
@@ -553,7 +553,7 @@ function BulletListField({
       <div className="space-y-2">
         {items.map((item, idx) => (
           <div key={idx} className="flex items-center gap-2">
-            <span className="text-emerald-600 font-bold text-sm select-none">•</span>
+            <span className="text-emerald-600 font-bold text-sm select-none">â€¢</span>
             <input
               type="text"
               className={inputCls + ' flex-1 bg-white'}
@@ -569,7 +569,7 @@ function BulletListField({
                 className="text-slate-400 hover:text-red-600 text-xs font-bold px-1.5 py-1 rounded hover:bg-red-50 cursor-pointer"
                 title="Remove bullet"
               >
-                ×
+                Ã—
               </button>
             )}
           </div>
@@ -600,7 +600,7 @@ export default function BandhanSME({
     return id ? (id.toLowerCase().startsWith('bandhan/') ? id : `Bandhan/${id}`) : '';
   }, [projectCode, projectId]);
 
-  // ── Find First Field Engineer Visit Date (Earliest Visit Date) ──
+  // â”€â”€ Find First Field Engineer Visit Date (Earliest Visit Date) â”€â”€
   const firstFieldAgentVisit = useMemo(() => {
     if (bucketImages && bucketImages.length > 0) {
       const validImages = [...bucketImages]
@@ -931,10 +931,10 @@ export default function BandhanSME({
       proximityOtherPlace: raw.proximityOtherPlace !== undefined ? raw.proximityOtherPlace : '',
       latitude: raw.latitude !== undefined
         ? raw.latitude
-        : (prefill?.serviceRequest?.latitude || (raw.latitudeLongitude ? (raw.latitudeLongitude.match(/([\d.]+)\s*°?\s*N?/i)?.[1] || '') : '')),
+        : (prefill?.serviceRequest?.latitude || (raw.latitudeLongitude ? (raw.latitudeLongitude.match(/([\d.]+)\s*Â°?\s*N?/i)?.[1] || '') : '')),
       longitude: raw.longitude !== undefined
         ? raw.longitude
-        : (prefill?.serviceRequest?.longitude || (raw.latitudeLongitude ? (raw.latitudeLongitude.match(/([\d.]+)\s*°?\s*E?/i)?.[1] || '') : '')),
+        : (prefill?.serviceRequest?.longitude || (raw.latitudeLongitude ? (raw.latitudeLongitude.match(/([\d.]+)\s*Â°?\s*E?/i)?.[1] || '') : '')),
       latitudeLongitude: raw.latitudeLongitude !== undefined && raw.latitudeLongitude !== ''
         ? raw.latitudeLongitude
         : deriveCoordinates(
@@ -2146,7 +2146,7 @@ export default function BandhanSME({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start animate-fade-in relative w-full text-slate-900 font-sans">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900 font-sans">
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 space-y-6 w-full">
         {/* Standardized Universal Bank Report Header */}
@@ -2170,7 +2170,7 @@ export default function BandhanSME({
 
 
         {/* 1. BASIC INFORMATION */}
-        <Section number={1} id="sec-basic" title="I. Basic Information (Points A–M)">
+        <Section number={1} id="sec-basic" title="I. Basic Information (Points Aâ€“M)">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <Field label="A. Name of the Bank Branch / CBO / Asset Centre:">
@@ -2753,7 +2753,7 @@ export default function BandhanSME({
                 <div className="p-3.5 bg-white/90 border border-emerald-200/90 rounded-lg space-y-2.5 shadow-2xs">
                   <div className="pb-1.5 border-b border-emerald-100">
                     <h5 className="font-bold text-emerald-950 text-xs tracking-wide uppercase">
-                      3) – 6) Other Property Classifications
+                      3) â€“ 6) Other Property Classifications
                     </h5>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -3791,7 +3791,7 @@ export default function BandhanSME({
                 </h4>
                 {fields.latitude && fields.longitude && (
                   <span className="text-[11px] font-mono font-semibold text-emerald-800 bg-white border border-emerald-300 px-2.5 py-0.5 rounded-full shadow-2xs">
-                    📍 {deriveCoordinates(fields.latitude, fields.longitude) || `${fields.latitude}, ${fields.longitude}`}
+                    ðŸ“ {deriveCoordinates(fields.latitude, fields.longitude) || `${fields.latitude}, ${fields.longitude}`}
                   </span>
                 )}
               </div>
@@ -3976,7 +3976,7 @@ export default function BandhanSME({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold text-indigo-900 tracking-wide uppercase">1) VALUATION OF LAND:</span>
                     <span className="text-[11px] font-medium text-indigo-700 bg-white border border-indigo-200 px-2 py-0.5 rounded-md flex items-center gap-1 shadow-2xs">
-                      <span>↳ Referenced from:</span>
+                      <span>â†³ Referenced from:</span>
                       <span className="font-semibold">E. Area of Land (As per Title Deed)</span>
                     </span>
                   </div>
@@ -3987,7 +3987,7 @@ export default function BandhanSME({
                       className="text-[11px] font-semibold text-indigo-700 hover:text-indigo-900 bg-white hover:bg-indigo-50 border border-indigo-300 px-2.5 py-1 rounded-md cursor-pointer transition-all shadow-2xs"
                       title="Reset value to match Section 2 Point E (Title Deed Area)"
                     >
-                      ↻ Sync from Title Deed
+                      â†» Sync from Title Deed
                     </button>
                   )}
                 </div>
@@ -4020,7 +4020,7 @@ export default function BandhanSME({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-blue-900">Area of Land (As per Title Deed):</span>
                     <span className="text-[11px] font-medium text-blue-700 bg-white border border-blue-200 px-2 py-0.5 rounded shadow-2xs">
-                      ↳ Referenced from E. Area of Land
+                      â†³ Referenced from E. Area of Land
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-1">
@@ -4156,7 +4156,7 @@ export default function BandhanSME({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-emerald-900">Area of Land (As per Title Deed):</span>
                     <span className="text-[11px] font-medium text-emerald-700 bg-white border border-emerald-200 px-2 py-0.5 rounded shadow-2xs">
-                      ↳ Referenced from E. Area of Land
+                      â†³ Referenced from E. Area of Land
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-1">
@@ -4281,7 +4281,7 @@ export default function BandhanSME({
                   <div className="flex items-center justify-between pb-2 border-b border-amber-200/60">
                     <span className="text-xs font-bold text-amber-900 tracking-wide uppercase">4) DISTRESS SALE VALUE</span>
                     <span className="text-[10px] font-semibold text-amber-800 bg-white border border-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-                      <span>🔒 Read-Only (Auto-calculated)</span>
+                      <span>ðŸ”’ Read-Only (Auto-calculated)</span>
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -4316,7 +4316,7 @@ export default function BandhanSME({
                   <div className="flex items-center justify-between pb-2 border-b border-purple-200/60">
                     <span className="text-xs font-bold text-purple-900 tracking-wide uppercase">5) REALISABLE ESTIMATION</span>
                     <span className="text-[10px] font-semibold text-purple-800 bg-white border border-purple-300 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-                      <span>🔒 Read-Only (Auto-calculated)</span>
+                      <span>ðŸ”’ Read-Only (Auto-calculated)</span>
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -4971,7 +4971,7 @@ export default function BandhanSME({
                                 className="text-red-500 hover:text-red-700 hover:bg-red-50 text-xs font-bold cursor-pointer px-1.5 py-0.5 rounded transition-all"
                                 title="Delete floor"
                               >
-                                ✕
+                                âœ•
                               </button>
                             )}
                           </div>
@@ -5000,7 +5000,7 @@ export default function BandhanSME({
                     B. PLINTH AREA FLOOR-WISE
                   </h4>
                   <span className="text-[11px] font-medium text-purple-800 bg-white border border-purple-200 px-2 py-0.5 rounded-md shadow-2xs">
-                    ↳ Referenced from Point A ({(fields.floorDetails || []).length} Floors)
+                    â†³ Referenced from Point A ({(fields.floorDetails || []).length} Floors)
                   </span>
                 </div>
                 <span className="text-xs font-semibold text-purple-900 bg-white border border-purple-200 px-2.5 py-1 rounded-md shadow-2xs">
@@ -5081,7 +5081,7 @@ export default function BandhanSME({
                   E. DOORS AND WINDOWS (FLOOR-WISE)
                 </h4>
                 <span className="text-[11px] font-medium text-amber-800 bg-white border border-amber-200 px-2 py-0.5 rounded-md shadow-2xs">
-                  ↳ Referenced from Point A ({(fields.floorDetails || []).length} Floors)
+                  â†³ Referenced from Point A ({(fields.floorDetails || []).length} Floors)
                 </span>
               </div>
 
@@ -5118,7 +5118,7 @@ export default function BandhanSME({
                   F. FLOORING (FLOOR-WISE)
                 </h4>
                 <span className="text-[11px] font-medium text-rose-800 bg-white border border-rose-200 px-2 py-0.5 rounded-md shadow-2xs">
-                  ↳ Referenced from Point A ({(fields.floorDetails || []).length} Floors)
+                  â†³ Referenced from Point A ({(fields.floorDetails || []).length} Floors)
                 </span>
               </div>
 
@@ -5155,7 +5155,7 @@ export default function BandhanSME({
                   G. WALL FINISHING (FLOOR-WISE)
                 </h4>
                 <span className="text-[11px] font-medium text-emerald-800 bg-white border border-emerald-200 px-2 py-0.5 rounded-md shadow-2xs">
-                  ↳ Referenced from Point A ({(fields.floorDetails || []).length} Floors)
+                  â†³ Referenced from Point A ({(fields.floorDetails || []).length} Floors)
                 </span>
               </div>
 
@@ -5662,7 +5662,7 @@ export default function BandhanSME({
                             onClick={() => handleRemoveBuildingRow(idx)}
                             className="text-red-500 hover:text-red-700 font-bold cursor-pointer text-base"
                           >
-                            ×
+                            Ã—
                           </button>
                         </td>
                       )}
@@ -5954,7 +5954,7 @@ export default function BandhanSME({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Field label={`Fair Market Value (in words) — ${fields.abstractMarketSay || fields.abstractMarketTotal || fields.fairMarketValue || 'Rs. 0.00'}:`}>
+                <Field label={`Fair Market Value (in words) â€” ${fields.abstractMarketSay || fields.abstractMarketTotal || fields.fairMarketValue || 'Rs. 0.00'}:`}>
                   <input
                     type="text"
                     className={inputCls}
@@ -5964,12 +5964,12 @@ export default function BandhanSME({
                   />
                 </Field>
                 <p className="text-[11px] text-slate-500 font-medium italic">
-                  Referenced from: TOTAL ABSTRACT OF THE ENTIRE PROPERTY — Market Value ({fields.abstractMarketSay || fields.abstractMarketTotal || 'Rs. 0.00'})
+                  Referenced from: TOTAL ABSTRACT OF THE ENTIRE PROPERTY â€” Market Value ({fields.abstractMarketSay || fields.abstractMarketTotal || 'Rs. 0.00'})
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <Field label={`Realisable Value (in words) — ${fields.abstractRealSay || fields.abstractRealTotal || fields.realisableValue || 'Rs. 0.00'}:`}>
+                <Field label={`Realisable Value (in words) â€” ${fields.abstractRealSay || fields.abstractRealTotal || fields.realisableValue || 'Rs. 0.00'}:`}>
                   <input
                     type="text"
                     className={inputCls}
@@ -5979,7 +5979,7 @@ export default function BandhanSME({
                   />
                 </Field>
                 <p className="text-[11px] text-slate-500 font-medium italic">
-                  Referenced from: TOTAL ABSTRACT OF THE ENTIRE PROPERTY — Realisable Value ({fields.abstractRealSay || fields.abstractRealTotal || 'Rs. 0.00'})
+                  Referenced from: TOTAL ABSTRACT OF THE ENTIRE PROPERTY â€” Realisable Value ({fields.abstractRealSay || fields.abstractRealTotal || 'Rs. 0.00'})
                 </p>
               </div>
             </div>
@@ -5987,7 +5987,7 @@ export default function BandhanSME({
             {/* Live Valuer Opinion Statement Preview */}
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-700 space-y-2 shadow-2xs">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                📄 Certificate of Valuation Statement Live Preview
+                ðŸ“„ Certificate of Valuation Statement Live Preview
               </span>
               <p className="leading-relaxed italic">
                 &ldquo;As a result of my appraisal and analysis, it is my considered opinion that the present Fair Market Value of the above property in the prevailing condition with aforesaid specifications is <strong className="text-slate-900 not-italic">{fields.fairMarketValue || fields.abstractMarketSay || 'Rs. 0/-'}</strong> (<span className="font-semibold text-slate-800 not-italic">{fields.fairMarketValueWords || 'Rupees Zero Only'}</span>). The Realizable Value is <strong className="text-slate-900 not-italic">{fields.realisableValue || fields.abstractRealSay || 'Rs. 0/-'}</strong> (<span className="font-semibold text-slate-800 not-italic">{fields.realisableValueWords || 'Rupees Zero Only'}</span>). The book value of the above property as of Land is <strong className="text-slate-900 not-italic">{fields.bookValueOfLand || fields.abstractGovtSay || 'Rs. 0/-'}</strong> (<span className="font-semibold text-slate-800 not-italic">{fields.bookValueOfLandWords || 'Rupees Zero Only'}</span>) and the Distress Value <strong className="text-slate-900 not-italic">{fields.distressValue || fields.abstractDistressSay || 'Rs. 0/-'}</strong> (<span className="font-semibold text-slate-800 not-italic">{fields.distressValueWords || 'Rupees Zero Only'}</span>) And Insurable Value of the Property is <strong className="text-slate-900 not-italic">{fields.insurableValueOfProperty || 'Rs. 0/-'}</strong>.&rdquo;

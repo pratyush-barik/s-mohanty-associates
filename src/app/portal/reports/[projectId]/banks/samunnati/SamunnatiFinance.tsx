@@ -411,7 +411,7 @@ export default function SamunnatiFinance({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start animate-fade-in relative w-full text-slate-900">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900">
       <div className="flex-1 min-w-0 space-y-6 w-full">
         {/* Universal Bank Report Header */}
         <BankReportHeader
@@ -428,9 +428,9 @@ export default function SamunnatiFinance({
           message={message}
         />
 
-        {/* ══════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 1: GENERAL DETAILS
-            ══════════════════════════════════════════ */}
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-general" number={1} title="General Details">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Reference Number *">
@@ -559,9 +559,9 @@ export default function SamunnatiFinance({
           </div>
         </Section>
 
-        {/* ══════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 2: SURROUNDING LOCALITY & BOUNDARIES
-            ══════════════════════════════════════════ */}
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-locality" number={2} title="Surrounding Locality & Boundaries">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Ward No. / Municipal / GP Area">
@@ -775,9 +775,9 @@ export default function SamunnatiFinance({
           </div>
         </Section>
 
-        {/* ══════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 3: PROPERTY DETAILS & USAGE
-            ══════════════════════════════════════════ */}
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-property" number={3} title="Property Details & Usage">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Description of Property">
@@ -948,9 +948,9 @@ export default function SamunnatiFinance({
           </div>
         </Section>
 
-        {/* ══════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 4: TENURE, LEGAL & SOCIETY DETAILS
-            ══════════════════════════════════════════ */}
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-tenure" number={4} title="Tenure, Legal & Society Details">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Land Tenure *">
@@ -1023,9 +1023,9 @@ export default function SamunnatiFinance({
           </div>
         </Section>
 
-        {/* ══════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 5: STRUCTURAL & CONSTRUCTION DETAILS
-            ══════════════════════════════════════════ */}
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-structural" number={5} title="Structural & Construction Details">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Type of Structure">
@@ -1107,9 +1107,9 @@ export default function SamunnatiFinance({
           </div>
         </Section>
 
-        {/* ══════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 6: VALUATION, COSTING & DECLARATIONS
-            ══════════════════════════════════════════ */}
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-valuation" number={6} title="Valuation, Costing & Declarations">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Area Considered for Valuation (Sq. ft) *">
@@ -1182,7 +1182,7 @@ export default function SamunnatiFinance({
                       />
                     </td>
                     <td className="py-2.5 px-4 font-semibold text-emerald-600">
-                      ₹ {formatIndianCurrency((parseFloat(fields.landAreaVal) || 0) * (parseFloat(fields.landRateVal) || 0))}
+                      â‚¹ {formatIndianCurrency((parseFloat(fields.landAreaVal) || 0) * (parseFloat(fields.landRateVal) || 0))}
                     </td>
                   </tr>
                   <tr>
@@ -1206,7 +1206,7 @@ export default function SamunnatiFinance({
                       />
                     </td>
                     <td className="py-2.5 px-4 font-semibold text-emerald-600">
-                      ₹ {formatIndianCurrency((parseFloat(fields.bldAreaVal) || 0) * (parseFloat(fields.bldRateVal) || 0))}
+                      â‚¹ {formatIndianCurrency((parseFloat(fields.bldAreaVal) || 0) * (parseFloat(fields.bldRateVal) || 0))}
                     </td>
                   </tr>
                   <tr className="bg-amber-50 font-bold border-t-2 border-amber-300">
@@ -1214,7 +1214,7 @@ export default function SamunnatiFinance({
                       TOTAL FAIR MARKET VALUE (A + B)
                     </td>
                     <td className="py-3 px-4 text-amber-900 text-base">
-                      ₹ {formatIndianCurrency(totalMarketValueNum)}
+                      â‚¹ {formatIndianCurrency(totalMarketValueNum)}
                     </td>
                   </tr>
                 </tbody>
@@ -1229,7 +1229,7 @@ export default function SamunnatiFinance({
             <Field label="Realizable / Mortgage Value (Rs.) *">
               <input
                 type="text"
-                value={`₹ ${formatIndianCurrency(totalMarketValueNum)}`}
+                value={`â‚¹ ${formatIndianCurrency(totalMarketValueNum)}`}
                 readOnly
                 className={`${inputCls} bg-slate-100 font-bold text-emerald-700`}
               />
@@ -1238,7 +1238,7 @@ export default function SamunnatiFinance({
             <Field label="Forced / Distress Sale Value (80%) *">
               <input
                 type="text"
-                value={`₹ ${formatIndianCurrency(distressSaleValueNum)}`}
+                value={`â‚¹ ${formatIndianCurrency(distressSaleValueNum)}`}
                 readOnly
                 className={`${inputCls} bg-slate-100 font-bold text-amber-700`}
               />
@@ -1247,7 +1247,7 @@ export default function SamunnatiFinance({
             <Field label="Insurance Replacement Value (Rs.)">
               <input
                 type="text"
-                value={`₹ ${formatIndianCurrency(insuranceValueNum)}`}
+                value={`â‚¹ ${formatIndianCurrency(insuranceValueNum)}`}
                 readOnly
                 className={`${inputCls} bg-slate-100 font-bold text-cyan-700`}
               />
@@ -1296,7 +1296,7 @@ export default function SamunnatiFinance({
             <p>2. We (valuer) have no direct or indirect interest in the property or transaction.</p>
             <p>3. Valuation is independent and compensation is not contingent upon reporting a predetermined value.</p>
             <p>4. Site inspection was carried out personally by qualified site engineer.</p>
-            <p>5. Title and legal ownership papers must be verified by the lending institution’s legal advocate.</p>
+            <p>5. Title and legal ownership papers must be verified by the lending institutionâ€™s legal advocate.</p>
             <p>6. Validity of this report is 45 days from the date of issue.</p>
           </div>
         
@@ -1308,9 +1308,9 @@ export default function SamunnatiFinance({
             />
           </Section>
 
-        {/* ══════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 7: DOCUMENTS
-            ══════════════════════════════════════════ */}
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BaseDocumentsSection
           title="Documents"
           sectionNumber={7}
@@ -1342,9 +1342,9 @@ export default function SamunnatiFinance({
           }}
         />
 
-        {/* ══════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 8: MAPS
-            ══════════════════════════════════════════ */}
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BaseMapsSection
           title="Maps"
           sectionNumber={8}
@@ -1404,9 +1404,9 @@ export default function SamunnatiFinance({
           onReorderBdaMap={(newImgs) => updateField('bdaMapImages', newImgs)}
         />
 
-        {/* ══════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 9: PHOTOGRAPHS
-            ══════════════════════════════════════════ */}
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BasePhotographsSection
           title="Photographs"
           sectionNumber={9}
@@ -1440,9 +1440,9 @@ export default function SamunnatiFinance({
           onOpenBucketPicker={() => setShowBucketModal(true)}
         />
 
-        {/* ══════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             REPORT ACTION BAR
-            ══════════════════════════════════════════ */}
+            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <ReportActionBar
           isReadOnly={isReadOnly}
           userRole={userRole}
@@ -1456,10 +1456,10 @@ export default function SamunnatiFinance({
         />
       </div>
 
-      {/* ── Floating Navigator Column ── */}
+      {/* â”€â”€ Floating Navigator Column â”€â”€ */}
       <FloatingNavigator sections={navSections} />
 
-      {/* ── Photo Bucket Picker Modal ── */}
+      {/* â”€â”€ Photo Bucket Picker Modal â”€â”€ */}
       {showBucketModal && (
         <BasePhotoBucketModal
           isOpen={showBucketModal}

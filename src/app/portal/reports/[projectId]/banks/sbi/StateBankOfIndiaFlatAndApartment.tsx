@@ -28,7 +28,7 @@ import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { Lock, Plus, Trash2 } from 'lucide-react';
 import { PDFSBIRenderer } from '@/lib/banks/pdf-sbi-flat-and-apartment-renderer';
 
-// ─── PrefillField component with Edit Toggle & Hover Tooltip ────────────────
+// â”€â”€â”€ PrefillField component with Edit Toggle & Hover Tooltip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const PrefillField = ({
   label,
   value,
@@ -116,7 +116,7 @@ const PrefillField = ({
 export const SBI_CONFIG: BankConfig = {
   bankId: 'STATE BANK OF INDIA-SBI',
   subTemplateId: 'Flat & Apartment',
-  displayName: 'State Bank of India (SBI) — Flat & Apartment',
+  displayName: 'State Bank of India (SBI) â€” Flat & Apartment',
   defaultValues: {},
   getPDFRenderer: (data: any, projectCode?: string) => {
     return new PDFSBIRenderer(data, projectCode);
@@ -147,7 +147,7 @@ export default function StateBankOfIndiaFlatAndApartment({
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
-  // ── Initial State with Pure Project Prefill & Dual Mode Support ──
+  // â”€â”€ Initial State with Pure Project Prefill & Dual Mode Support â”€â”€
   const initialFields = useMemo(() => {
     const saved = rawInitialFields || initialData?.reportData || {};
     const pf = (prefill || {}) as any;
@@ -174,7 +174,7 @@ export default function StateBankOfIndiaFlatAndApartment({
       reportDate: saved.reportDate || pf.reportDate || (earliestVisit ? formatReportDate(earliestVisit.date) : ''),
       borrowerName: saved.borrowerName || pf.customerName || pf.applicantName || '',
 
-      // ── SECTION I. GENERAL DEFAULTS ──
+      // â”€â”€ SECTION I. GENERAL DEFAULTS â”€â”€
       // 1. Purpose for which the valuation is made
       sbiFlatPurposeOfValuation: saved.sbiFlatPurposeOfValuation !== undefined ? saved.sbiFlatPurposeOfValuation : (saved.purposeOfValuation || pf.purposeOfValuation || 'To assess the present Market Value of the Property for Loan purpose'),
       purposeOfValuation: saved.purposeOfValuation !== undefined ? saved.purposeOfValuation : (saved.sbiFlatPurposeOfValuation || pf.purposeOfValuation || 'To assess the present Market Value of the Property for Loan purpose'),
@@ -321,7 +321,7 @@ export default function StateBankOfIndiaFlatAndApartment({
       sbiFlatValuerCommentsOnPlan: saved.sbiFlatValuerCommentsOnPlan !== undefined ? saved.sbiFlatValuerCommentsOnPlan : (saved.valuerCommentsOnPlan || ''),
       valuerCommentsOnPlan: saved.valuerCommentsOnPlan !== undefined ? saved.valuerCommentsOnPlan : '',
 
-      // ── FLAT SPECIFIC DEFAULTS & SECTION II. APARTMENT BUILDING ──
+      // â”€â”€ FLAT SPECIFIC DEFAULTS & SECTION II. APARTMENT BUILDING â”€â”€
       natureOfApartment: saved.natureOfApartment !== undefined ? saved.natureOfApartment : '',
       aptLocationTsNo: saved.aptLocationTsNo !== undefined ? saved.aptLocationTsNo : '',
       aptLocationBlockNo: saved.aptLocationBlockNo !== undefined ? saved.aptLocationBlockNo : '',
@@ -476,7 +476,7 @@ export default function StateBankOfIndiaFlatAndApartment({
       valOthers: saved.valOthers !== undefined ? saved.valOthers : '',
       valTotalEstimated: saved.valTotalEstimated !== undefined ? saved.valTotalEstimated : '',
 
-      // ── LAND & BUILDING SPECIFIC FIELDS ──
+      // â”€â”€ LAND & BUILDING SPECIFIC FIELDS â”€â”€
       siteClassificationLocality: saved.siteClassificationLocality || '',
       siteDevelopmentSurrounding: saved.siteDevelopmentSurrounding || '',
       siteFloodingPossibility: saved.siteFloodingPossibility || '',
@@ -600,7 +600,7 @@ export default function StateBankOfIndiaFlatAndApartment({
     return isNaN(n) ? fallback : Math.min(100, Math.max(0, n));
   };
 
-  // ── Auto-Calculate Rates & Valuation Totals ──
+  // â”€â”€ Auto-Calculate Rates & Valuation Totals â”€â”€
   useEffect(() => {
     if (fields.propertyValuationType === 'LAND_AND_BUILDING') {
       const landMkt = parseNum(fields.abstractMarketLand);
@@ -768,7 +768,7 @@ export default function StateBankOfIndiaFlatAndApartment({
     { id: 'section-photographs', title: 'Photographs' },
   ];
 
-  // ── Auto-calculations for Section VI. COMPOSITE RATE ADOPTED AFTER DEPRECIATION ──
+  // â”€â”€ Auto-calculations for Section VI. COMPOSITE RATE ADOPTED AFTER DEPRECIATION â”€â”€
   const bldgServicesRate = parseNum(fields.sbiFlatRateBreakupBuildingServices || fields.rateBreakupBuildingServices || 2500);
   const landOthersRate = parseNum(fields.sbiFlatRateBreakupLandOthers || fields.rateBreakupLandOthers || 7500);
   const currentYear = new Date().getFullYear();
@@ -788,7 +788,7 @@ export default function StateBankOfIndiaFlatAndApartment({
   const totalCompositeVal = Math.round(depBldgRateVal + landOthersRate);
   const totalCompositeStr = String(totalCompositeVal);
 
-  // ── Auto Appraisal Text & Compliance Grid for Section 7: TOTAL ABSTRACT & DECLARATION ──
+  // â”€â”€ Auto Appraisal Text & Compliance Grid for Section 7: TOTAL ABSTRACT & DECLARATION â”€â”€
   const specParts = [
     fields.sbiFlatDoorNo || fields.doorNo ? `Door / Flat No: ${fields.sbiFlatDoorNo || fields.doorNo}` : '',
     fields.sbiFlatFloorNumber || fields.flatFloorNumber ? `Floor: ${fields.sbiFlatFloorNumber || fields.flatFloorNumber}` : '',
@@ -875,7 +875,7 @@ export default function StateBankOfIndiaFlatAndApartment({
     return fallback;
   };
 
-  // ── Section 8: TOTAL ABSTRACT & BRANCH MANAGER VERIFICATION & DECLARATIONS ──
+  // â”€â”€ Section 8: TOTAL ABSTRACT & BRANCH MANAGER VERIFICATION & DECLARATIONS â”€â”€
   const bmInspDate = fields.bmInspectionDate || fields.sbiFlatInspectionDate || fields.inspectionDate || '';
   const autoBmVerificationStatement = bmInspDate && marketValStr
     ? `The undersigned has inspected the property detailed in the Valuation Report on dated ${bmInspDate}. We are satisfied that the fair and reasonable market value of the property is ${marketValStr}.`
@@ -954,7 +954,7 @@ export default function StateBankOfIndiaFlatAndApartment({
     { num: 22, text: 'A Valuer shall appear, co-operate and be available for inspections and investigations carried out by the authority, any person authorized by the authority, the registered values\' organization with which he/it is registered or any other statutory regulatory body.' },
     { num: 23, text: 'A Valuer shall provide all information and records as may be required by the authority, the Tribunal, Appellate Tribunal, the registered valuers organization with which he/it is registered, or any other statutory regulatory body.' },
     { num: 24, text: 'A Valuer while respecting the confidentiality of information acquired during the course of performing professional services, shall maintain proper working papers for a period of three years or such longer period as required in its contract for a specific valuation, for production before a regulatory authority or for a peer review. In the event of a pending case before the Tribunal or Appellate Tribunal, the record shall be maintained till the disposal of the case.' },
-    { num: 25, text: 'A Valuer or his/its relative shall not accept gifts or hospitality which undermines or affects his independence as a Valuer. Explanation — For the purposes of this code the term "relative" shall have the same meaning as Defined in clause (77) of Section 2 of the Companies Act, 2013 (18 of 2013).' },
+    { num: 25, text: 'A Valuer or his/its relative shall not accept gifts or hospitality which undermines or affects his independence as a Valuer. Explanation â€” For the purposes of this code the term "relative" shall have the same meaning as Defined in clause (77) of Section 2 of the Companies Act, 2013 (18 of 2013).' },
     { num: 26, text: 'A Valuer shall not offer gifts or hospitality or a financial or any other advantage to a public servant or any other person with a view to obtain or retain work for himself/ itself, or to obtain or retain an advantage in the conduct of profession for himself/ itself.' },
     { num: 27, text: 'A Valuer shall provide services for remuneration which is charged in a transparent manner, is a reasonable reflection of the work necessarily and properly undertaken, and is not inconsistent with the applicable rules.' },
     { num: 28, text: 'A Valuer shall not accept any fees or charges other than those which are disclosed in a written contract with the person to whom he would be rendering service.' },
@@ -986,9 +986,9 @@ export default function StateBankOfIndiaFlatAndApartment({
 
   return (
     <div className="space-y-6 pb-24 w-full">
-      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
-        {/* ── Left Form Column ── */}
+      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
+        {/* â”€â”€ Left Form Column â”€â”€ */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Bank Report Header */}
           <BankReportHeader
@@ -1004,7 +1004,7 @@ export default function StateBankOfIndiaFlatAndApartment({
             projectCode={projectCode}
           />
 
-{/* ── Section 1: General Details ── */}
+{/* â”€â”€ Section 1: General Details â”€â”€ */}
       <Section id="sbi-flat-general" title="General Details" number={1} defaultOpen={true}>
         <div style={{ backgroundColor: '#e3f2fd', padding: '20px', borderRadius: '12px' }} className="space-y-6 border border-blue-200">
           {/* Header Title inside light blue box */}
@@ -1469,7 +1469,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                     handleChange('latitude', e.target.value);
                   }}
                   disabled={isReadOnly}
-                  placeholder="e.g. 20.2961° N"
+                  placeholder="e.g. 20.2961Â° N"
                 />
               </Field>
               <Field label="Longitude">
@@ -1482,7 +1482,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                     handleChange('longitude', e.target.value);
                   }}
                   disabled={isReadOnly}
-                  placeholder="e.g. 85.8245° E"
+                  placeholder="e.g. 85.8245Â° E"
                 />
               </Field>
               <Field label="GPS Coordinates Reference">
@@ -1620,7 +1620,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         </div>
       </Section>
 
-      {/* ── Section 2: Apartment Building ── */}
+      {/* â”€â”€ Section 2: Apartment Building â”€â”€ */}
       <Section id="sbi-flat-building" title="Apartment Building" number={2} defaultOpen={true}>
         <div style={{ backgroundColor: '#e8f5e9', padding: '20px', borderRadius: '12px' }} className="space-y-6 border border-emerald-200">
           {/* Header Title inside light green box */}
@@ -2021,7 +2021,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         </div>
       </Section>
 
-      {/* ── Section 3: Flat Specifications ── */}
+      {/* â”€â”€ Section 3: Flat Specifications â”€â”€ */}
       <Section id="sbi-flat-flat" title="Flat Specifications" number={3} defaultOpen={true}>
             <div style={{ backgroundColor: '#fffde7', padding: '20px', borderRadius: '12px' }} className="space-y-6 border border-amber-200">
               {/* Header Title inside light yellow box */}
@@ -2391,7 +2391,7 @@ export default function StateBankOfIndiaFlatAndApartment({
             </div>
           </Section>
 
-      {/* ── Section 4: Marketability ── */}
+      {/* â”€â”€ Section 4: Marketability â”€â”€ */}
       <Section id="sbi-flat-marketability" title="Marketability" number={4} defaultOpen={true}>
         <div style={{ backgroundColor: '#f3e5f5', padding: '20px', borderRadius: '12px' }} className="space-y-6 border border-purple-200">
           {/* Header Title inside light purple box */}
@@ -2455,7 +2455,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         </div>
       </Section>
 
-      {/* ── Section 5: Valuation & Rates ── */}
+      {/* â”€â”€ Section 5: Valuation & Rates â”€â”€ */}
       <Section id="sbi-flat-rate" title="Valuation & Rates" number={5} defaultOpen={true}>
         <div style={{ backgroundColor: '#e0f7fa', padding: '20px', borderRadius: '12px' }} className="space-y-6 border border-cyan-200">
           {/* Header Title inside light cyan box */}
@@ -2547,7 +2547,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         </div>
       </Section>
 
-      {/* ── Section 6: Composite Depreciation ── */}
+      {/* â”€â”€ Section 6: Composite Depreciation â”€â”€ */}
       <Section id="sbi-flat-composite-depreciation" title="Composite Depreciation" number={6} defaultOpen={true}>
         <div style={{ backgroundColor: '#fff3e0', padding: '20px', borderRadius: '12px' }} className="space-y-6 border border-orange-200">
           {/* Header Title inside light orange box */}
@@ -2710,7 +2710,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         </div>
       </Section>
 
-      {/* ── Section 7: Total Abstract & Declaration ── */}
+      {/* â”€â”€ Section 7: Total Abstract & Declaration â”€â”€ */}
       <Section id="sbi-flat-abstract-declaration" title="Total Abstract & Declaration" number={7} defaultOpen={true}>
         <div style={{ backgroundColor: '#f1f8e9', padding: '20px', borderRadius: '12px' }} className="space-y-6 border border-emerald-200">
           {/* Header Title inside mint green box */}
@@ -2784,7 +2784,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         </div>
       </Section>
 
-      {/* ── Section 8: Total Abstract & Branch Manager Verification ── */}
+      {/* â”€â”€ Section 8: Total Abstract & Branch Manager Verification â”€â”€ */}
       <Section id="sbi-flat-abstract-bm-verification" title="Total Abstract & Branch Manager Verification" number={8} defaultOpen={true}>
         <div className="space-y-6">
           {/* Container 1: TOTAL ABSTRACT & BRANCH MANAGER VERIFICATION (Color: Mint Green #f1f8e9) */}
@@ -3010,7 +3010,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         </div>
       </Section>
 
-      {/* ── Section 9: Valuation Particulars & Conduct ── */}
+      {/* â”€â”€ Section 9: Valuation Particulars & Conduct â”€â”€ */}
       <Section id="sbi-flat-particulars-conduct-justification" title="Valuation Particulars & Conduct" number={9} defaultOpen={true}>
         <div className="space-y-6">
           {/* Container 1: VALUATION PARTICULARS (11-POINT GRID) (Color: Light Gray #f5f5f5) */}
@@ -3360,7 +3360,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         </div>
       </Section>
 
-      {/* ── Section: Base Documents ── */}
+      {/* â”€â”€ Section: Base Documents â”€â”€ */}
       <BaseDocumentsSection
         title="Documents" sectionNumber={10}
         documentImages={fields.documentImages || []}
@@ -3370,7 +3370,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         sectionId="section-documents"
       />
 
-      {/* ── Section: Base Maps ── */}
+      {/* â”€â”€ Section: Base Maps â”€â”€ */}
       <BaseMapsSection
         title="Maps" sectionNumber={11}
         {...getMapSectionProps(fields)}
@@ -3385,7 +3385,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         sectionId="section-maps"
       />
 
-      {/* ── Section: Photographs ── */}
+      {/* â”€â”€ Section: Photographs â”€â”€ */}
       <BasePhotographsSection
         title="Photographs" sectionNumber={12}
         propertyImages={fields.propertyImages || []}
@@ -3394,7 +3394,7 @@ export default function StateBankOfIndiaFlatAndApartment({
         uploading={false}
         sectionId="section-photographs"
       />
-          {/* ── Standard Sticky Bottom Action Bar with 4 Buttons ── */}
+          {/* â”€â”€ Standard Sticky Bottom Action Bar with 4 Buttons â”€â”€ */}
           <ReportActionBar
             isReadOnly={isReadOnly}
             userRole={userRole}
@@ -3407,7 +3407,7 @@ export default function StateBankOfIndiaFlatAndApartment({
           />
         </div>
 
-        {/* ── Right Sections Nav Panel ── */}
+        {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
         <FloatingNavigator sections={NAV_SECTIONS} />
       </div>
 

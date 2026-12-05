@@ -27,7 +27,7 @@ import { formatIndianCurrency } from '@/lib/numberToWords';
 export const LIC_PVR1_CONFIG: BankConfig = {
   bankId: 'LIC HOUSING FINANCE LTD',
   subTemplateId: 'PVR-1(SELF CONSTRUCTION-L & B)',
-  displayName: 'LIC Housing Finance Ltd — PVR-1 (House Construction - Land & Building)',
+  displayName: 'LIC Housing Finance Ltd â€” PVR-1 (House Construction - Land & Building)',
   defaultValues: {
     purpose: 'House Construction / Land & Building Valuation (PVR-1)',
     valuationLayout: 'land_building',
@@ -329,7 +329,7 @@ export default function LICPVR1({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Standardized Bank Report Header */}
           <BankReportHeader
@@ -345,7 +345,7 @@ export default function LICPVR1({
             status={status}
           />
 
-      {/* ── Section Header Metadata ── */}
+      {/* â”€â”€ Section Header Metadata â”€â”€ */}
       <Section id="sec-meta" title="Header & File Metadata" number={1} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="File No.">
@@ -369,7 +369,7 @@ export default function LICPVR1({
         </div>
       </Section>
 
-      {/* ── Section A: General ── */}
+      {/* â”€â”€ Section A: General â”€â”€ */}
       <Section id="sec-a" title="A. GENERAL (Points 1 to 13)" number={2} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="1. Name of the Applicant">
@@ -429,9 +429,9 @@ export default function LICPVR1({
         </div>
       </Section>
 
-      {/* ── Section B: Land ── */}
+      {/* â”€â”€ Section B: Land â”€â”€ */}
       <Section id="sec-b" title="B. LAND (Boundaries, Dimensions & Land Use)" number={3} defaultOpen={true}>
-        <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
+        <div className="border border-slate-200 rounded-xl overflow-x-auto mb-4">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-100 font-bold border-b border-slate-200">
               <tr>
@@ -492,7 +492,7 @@ export default function LICPVR1({
         </div>
       </Section>
 
-      {/* ── Section C: Buildings ── */}
+      {/* â”€â”€ Section C: Buildings â”€â”€ */}
       <Section id="sec-c" title="C. BUILDINGS (Approvals, Plinth BUA & Estimate)" number={4} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="md:col-span-2">
@@ -552,7 +552,7 @@ export default function LICPVR1({
         </div>
       </Section>
 
-      {/* ── Section D: Inspection ── */}
+      {/* â”€â”€ Section D: Inspection â”€â”€ */}
       <Section id="sec-d" title="D. INSPECTION & DEVIATIONS" number={5} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Plinth BUA (Approved vs Actual)">
@@ -590,9 +590,9 @@ export default function LICPVR1({
         </div>
       </Section>
 
-      {/* ── Section E: Total Value Table ── */}
+      {/* â”€â”€ Section E: Total Value Table â”€â”€ */}
       <Section id="sec-e" title="E. TOTAL VALUE COMPARISON TABLE" number={6} defaultOpen={true}>
-        <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
+        <div className="border border-slate-200 rounded-xl overflow-x-auto mb-4">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-100 font-bold border-b border-slate-200">
               <tr>
@@ -641,9 +641,9 @@ export default function LICPVR1({
         </div>
       </Section>
 
-      {/* ── Section Annexure: Valuation of Construction Building ── */}
+      {/* â”€â”€ Section Annexure: Valuation of Construction Building â”€â”€ */}
       <Section id="sec-annexure" title="PVR-1 ANNEXURE: Valuation of Construction Building" number={7} defaultOpen={true}>
-        <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
+        <div className="border border-slate-200 rounded-xl overflow-x-auto mb-4">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-100 font-bold border-b border-slate-200">
               <tr>
@@ -692,7 +692,7 @@ export default function LICPVR1({
         </div>
       </Section>
 
-      {/* ── Section F & G: Recommendation & Certificate ── */}
+      {/* â”€â”€ Section F & G: Recommendation & Certificate â”€â”€ */}
       <Section id="sec-rec-cert" title="Recommendation & Certificate" number={8} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="S.No.">
@@ -722,7 +722,7 @@ export default function LICPVR1({
             />
           </Section>
 
-      {/* ── Section: Inherited Documents ── */}
+      {/* â”€â”€ Section: Inherited Documents â”€â”€ */}
       <BaseDocumentsSection
         title="Documents"
         documentImages={fields.documentImages || []}
@@ -733,7 +733,7 @@ export default function LICPVR1({
         sectionId="section-documents"
       />
 
-      {/* ── Section: Inherited Maps ── */}
+      {/* â”€â”€ Section: Inherited Maps â”€â”€ */}
       <BaseMapsSection
         title="Maps"
         {...getMapSectionProps(fields)}
@@ -746,7 +746,7 @@ export default function LICPVR1({
         sectionId="section-maps"
       />
 
-      {/* ── Section: Inherited Photographs ── */}
+      {/* â”€â”€ Section: Inherited Photographs â”€â”€ */}
       <BasePhotographsSection
         title="Photographs"
         propertyImages={fields.propertyImages || []}

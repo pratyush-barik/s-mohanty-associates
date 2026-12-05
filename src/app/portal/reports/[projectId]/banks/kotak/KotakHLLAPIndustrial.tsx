@@ -193,14 +193,14 @@ export default function KotakHLLAPIndustrial({
         bankName="KOTAK MAHINDRA BANK"
         subclass="HL-LAP"
         formatName="Industrial Property Method"
-        title="Kotak Mahindra Bank — Industrial Property Valuation"
+        title="Kotak Mahindra Bank â€” Industrial Property Valuation"
         description="Comprehensive technical and financial valuation format for industrial sheds, plots, factories, and warehouses."
         projectCode={projectCode}
         earliestVisit={earliestVisit}
         onResetWizard={onResetWizard}
       />
 
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         {/* Main Content Form */}
         <div className="flex-1 space-y-6 min-w-0 w-full">
           {/* Section 1: General */}
@@ -573,7 +573,7 @@ export default function KotakHLLAPIndustrial({
                 />
               </Field>
 
-              <Field label="Construction Value – Present Stage">
+              <Field label="Construction Value â€“ Present Stage">
                 <input
                   type="text"
                   className={inputCls}

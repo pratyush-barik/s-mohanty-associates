@@ -323,25 +323,25 @@ export function Section({
   }, [title, number]);
 
   return (
-    <div id={secId} className="card border border-[#e9ecef] overflow-hidden scroll-mt-24 rounded-2xl bg-white shadow-sm">
+    <div id={secId} className="card w-full min-w-0 border border-[#e9ecef] overflow-hidden scroll-mt-24 rounded-2xl bg-white shadow-sm">
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between px-6 py-4 bg-linear-to-r from-[#0a1628] to-[#162d4a] text-white hover:from-[#0f1e35] hover:to-[#1e3a5f] transition-all"
+        className="w-full flex items-center justify-between gap-3 px-[clamp(0.875rem,1.8vw,1.5rem)] py-[clamp(0.75rem,1.2vw,1rem)] bg-linear-to-r from-[#0a1628] to-[#162d4a] text-white hover:from-[#0f1e35] hover:to-[#1e3a5f] transition-all"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           {number && (
-            <span className="w-8 h-8 rounded-lg bg-accent-500 flex items-center justify-center text-sm font-bold shadow-sm">
+            <span className="w-8 h-8 rounded-lg bg-accent-500 flex items-center justify-center text-sm font-bold shadow-sm shrink-0">
               {number}
             </span>
           )}
-          <span className="font-semibold text-sm tracking-wide whitespace-pre-line text-left">{displayTitle}</span>
+          <span className="font-semibold text-[clamp(0.8125rem,0.9vw,0.875rem)] tracking-wide whitespace-pre-line text-left break-words">{displayTitle}</span>
         </div>
-        <svg className={`w-5 h-5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className={`w-5 h-5 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
-      {open && <div className="p-6 space-y-5">{children}</div>}
+      {open && <div className="p-[clamp(0.875rem,1.8vw,1.5rem)] space-y-5 min-w-0">{children}</div>}
     </div>
   );
 }
@@ -359,8 +359,8 @@ export function Field({
   className?: string;
 }) {
   return (
-    <div className={`${span === 2 ? 'md:col-span-2' : span === 3 ? 'md:col-span-3' : ''} ${className}`.trim()}>
-      <div className="text-xs font-semibold text-[#495057] uppercase tracking-wider mb-1.5 flex items-center justify-between">{label}</div>
+    <div className={`min-w-0 w-full ${span === 2 ? 'md:col-span-2' : span === 3 ? 'md:col-span-3' : ''} ${className}`.trim()}>
+      <div className="text-xs font-semibold text-[#495057] uppercase tracking-wider mb-1.5 flex items-center justify-between gap-2 break-words">{label}</div>
       {children}
     </div>
   );
@@ -584,7 +584,7 @@ export function FloatingNavigator({ sections }: { sections: NavItem[] }) {
       </div>
 
       {/* Desktop Right Contextual Section Sidebar */}
-      <aside className="hidden lg:flex flex-col bg-white/90 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.08)] border border-[#e9ecef] p-2 rounded-2xl w-[188px] xl:w-[212px] 2xl:w-[224px] sticky top-4 shrink-0 z-30 max-h-[calc(100vh-2rem)] overflow-hidden">
+      <aside className="hidden lg:flex flex-col bg-white/90 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.08)] border border-[#e9ecef] p-2 rounded-2xl w-full sticky top-4 shrink-0 z-30 max-h-[calc(100vh-2rem)] overflow-hidden">
         <div className="text-[10px] font-black text-emerald-600 mb-2 px-2 uppercase tracking-widest shrink-0 text-center">Sections</div>
         <div className="flex flex-col gap-1 overflow-y-auto overflow-x-hidden pr-1 custom-scrollbar">
           {sections.map((sec, idx) => {
@@ -3022,14 +3022,14 @@ export function DocumentsProvidedCheckboxGroup({
   };
 
   return (
-    <div className="space-y-2.5 pt-1">
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+    <div className="space-y-2.5 pt-1 min-w-0 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
         {options.map((doc) => {
           const checked = selectedStandard.includes(doc);
           return (
             <label
               key={doc}
-              className={`flex items-center gap-2 p-2 rounded-lg border text-xs font-medium cursor-pointer select-none transition-colors ${
+              className={`min-w-0 flex items-center gap-2 p-2 rounded-lg border text-xs font-medium cursor-pointer select-none transition-colors ${
                 checked
                   ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold'
                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -3042,7 +3042,7 @@ export function DocumentsProvidedCheckboxGroup({
                 disabled={isReadOnly}
                 className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0"
               />
-              <span className="leading-tight">{doc}</span>
+              <span className="leading-tight break-words min-w-0">{doc}</span>
             </label>
           );
         })}

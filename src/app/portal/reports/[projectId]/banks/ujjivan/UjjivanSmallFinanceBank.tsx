@@ -518,7 +518,7 @@ export default function UjjivanSmallFinanceBank({
   return (
     <div className="space-y-6 pb-28 w-full">
       {/* Main Layout: Left Form & Right Floating Navigator */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         {/* Left Form Column */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Bank Report Header */}
@@ -536,9 +536,9 @@ export default function UjjivanSmallFinanceBank({
             message={message}
           />
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 1: GENERAL DETAILS
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="General Details" id="ujjivan-sec-general" number={1}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <Field label="Applicant Name">
@@ -770,9 +770,9 @@ export default function UjjivanSmallFinanceBank({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 2: LAYOUT & AMENITIES
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Layout & Amenities" id="ujjivan-sec-layout" number={2}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Field label="Water Facility">
@@ -884,9 +884,9 @@ export default function UjjivanSmallFinanceBank({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 3: SCHEDULE & DIMENSIONS
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Schedule & Dimensions" id="ujjivan-sec-schedule" number={3}>
             <div className="text-sm font-semibold text-slate-300 mb-2">Boundaries Comparison</div>
             <div className="overflow-x-auto border border-slate-800 rounded-xl mb-6">
@@ -1068,9 +1068,9 @@ export default function UjjivanSmallFinanceBank({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 4: TECHNICAL DETAILS
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Technical Details" id="ujjivan-sec-tech" number={4}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Field label="Type of Construction">
@@ -1222,9 +1222,9 @@ export default function UjjivanSmallFinanceBank({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 5: STATUTORY & FLOOR AREAS
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Statutory & Floor Areas" id="ujjivan-sec-statutory" number={5}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <Field label="Site Area as per Schedule">
@@ -1353,7 +1353,7 @@ export default function UjjivanSmallFinanceBank({
             </div>
 
             {/* Floorwise BUA Table */}
-            <div className="mt-6 border border-slate-800 rounded-xl overflow-hidden">
+            <div className="mt-6 border border-slate-800 rounded-xl overflow-x-auto">
               <div className="bg-slate-900/80 px-4 py-3 text-sm font-semibold text-slate-200 border-b border-slate-800">
                 Floorwise Built-up Area Breakdown (Sft)
               </div>
@@ -1530,9 +1530,9 @@ export default function UjjivanSmallFinanceBank({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 6: VALUATION ENGINE (TABLE 22)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Valuation Engine" id="ujjivan-sec-valuation" number={6}>
             {/* Live Financial Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -1541,7 +1541,7 @@ export default function UjjivanSmallFinanceBank({
                   Present Value of Property (Land + Current Stage)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.presentValue)}
+                  â‚¹ {formatIndianCurrency(calculations.presentValue)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.presentValue)}
@@ -1553,7 +1553,7 @@ export default function UjjivanSmallFinanceBank({
                   Forced Sale Value (80% of Present Value)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.forcedSaleValue)}
+                  â‚¹ {formatIndianCurrency(calculations.forcedSaleValue)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.forcedSaleValue)}
@@ -1565,7 +1565,7 @@ export default function UjjivanSmallFinanceBank({
                   After Completion Value (100% Completion)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  ₹ {formatIndianCurrency(calculations.afterCompletionValue)}
+                  â‚¹ {formatIndianCurrency(calculations.afterCompletionValue)}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
                   {rupeesInWords(calculations.afterCompletionValue)}
@@ -1575,7 +1575,7 @@ export default function UjjivanSmallFinanceBank({
 
             {/* Vicinity Market Rates */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <Field label="Vicinity Market Rate Min (₹/Sft)">
+              <Field label="Vicinity Market Rate Min (â‚¹/Sft)">
                 <input
                   type="text"
                   inputMode="decimal"
@@ -1586,7 +1586,7 @@ export default function UjjivanSmallFinanceBank({
                 />
               </Field>
 
-              <Field label="Vicinity Market Rate Max (₹/Sft)">
+              <Field label="Vicinity Market Rate Max (â‚¹/Sft)">
                 <input
                   type="text"
                   inputMode="decimal"
@@ -1597,7 +1597,7 @@ export default function UjjivanSmallFinanceBank({
                 />
               </Field>
 
-              <Field label="Sales / Adopted Land Rate (₹/Sft)">
+              <Field label="Sales / Adopted Land Rate (â‚¹/Sft)">
                 <input
                   type="text"
                   inputMode="decimal"
@@ -1628,7 +1628,7 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="Land Rate (₹/Sft)">
+                <Field label="Land Rate (â‚¹/Sft)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1639,12 +1639,12 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="a. Calculated Land Value (₹)">
+                <Field label="a. Calculated Land Value (â‚¹)">
                   <input
                     type="text"
                     disabled
                     className={`${inputCls} bg-slate-800/80 font-bold text-yellow-400`}
-                    value={`₹ ${formatIndianCurrency(calculations.landValue)}`}
+                    value={`â‚¹ ${formatIndianCurrency(calculations.landValue)}`}
                   />
                 </Field>
               </div>
@@ -1662,7 +1662,7 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="100% Construction Rate (₹/Sft)">
+                <Field label="100% Construction Rate (â‚¹/Sft)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1673,12 +1673,12 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="b. 100% Construction Value (₹)">
+                <Field label="b. 100% Construction Value (â‚¹)">
                   <input
                     type="text"
                     disabled
                     className={`${inputCls} bg-slate-800/80 font-bold text-emerald-400`}
-                    value={`₹ ${formatIndianCurrency(calculations.val100)}`}
+                    value={`â‚¹ ${formatIndianCurrency(calculations.val100)}`}
                   />
                 </Field>
               </div>
@@ -1707,7 +1707,7 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="Stage Construction Rate (₹/Sft)">
+                <Field label="Stage Construction Rate (â‚¹/Sft)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1718,19 +1718,19 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="c. Stage Construction Value (₹)">
+                <Field label="c. Stage Construction Value (â‚¹)">
                   <input
                     type="text"
                     disabled
                     className={`${inputCls} bg-slate-800/80 font-bold text-sky-400`}
-                    value={`₹ ${formatIndianCurrency(calculations.valStage)}`}
+                    value={`â‚¹ ${formatIndianCurrency(calculations.valStage)}`}
                   />
                 </Field>
               </div>
 
               {/* Additional Components */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="e. Others (Sump, Parapet, OHT) (₹)">
+                <Field label="e. Others (Sump, Parapet, OHT) (â‚¹)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1741,7 +1741,7 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="f. Elevation Treatment (₹)">
+                <Field label="f. Elevation Treatment (â‚¹)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1752,7 +1752,7 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="g. Interiors (₹)">
+                <Field label="g. Interiors (â‚¹)">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -1766,9 +1766,9 @@ export default function UjjivanSmallFinanceBank({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 7: WORK STATUS & RECOMMENDATIONS
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Work Status & Recommendations" id="ujjivan-sec-workstatus" number={7}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="Geographical Latitude">
@@ -1808,7 +1808,7 @@ export default function UjjivanSmallFinanceBank({
             </div>
 
             {/* Recommendation Table */}
-            <div className="mt-6 border border-slate-800 rounded-xl overflow-hidden">
+            <div className="mt-6 border border-slate-800 rounded-xl overflow-x-auto">
               <div className="bg-slate-900/80 px-4 py-3 text-sm font-semibold text-slate-200 border-b border-slate-800">
                 Present Status of Work & Recommendation
               </div>
@@ -1868,9 +1868,9 @@ export default function UjjivanSmallFinanceBank({
             </div>
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               SECTION 8: REMARKS & DECLARATION
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <Section title="Remarks & Declaration" id="ujjivan-sec-remarks" number={8}>
             <Field label="Valuation Synthesis Remarks / Comments">
               <textarea
@@ -1912,9 +1912,9 @@ export default function UjjivanSmallFinanceBank({
             />
           </Section>
 
-          {/* ═══════════════════════════════════════════════
+          {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
               ATTACHMENTS (DOCUMENTS, MAPS, PHOTOGRAPHS)
-          ═══════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <BaseDocumentsSection
             title="Documents"
             sectionId="ujjivan-sec-docs"

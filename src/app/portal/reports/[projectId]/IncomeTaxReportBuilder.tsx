@@ -825,7 +825,7 @@ const FloatingNavigator = ({ isLandOnly, showLandAnnexure }: { isLandOnly: boole
         </div>
       </div>
 
-      <aside className="hidden lg:flex flex-col gap-0.5 bg-white/90 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.08)] border border-[#e9ecef] p-2 rounded-2xl w-[184px] xl:w-[210px] 2xl:w-[220px] sticky top-4 shrink-0 z-30 max-h-[calc(100vh-2rem)] overflow-y-auto custom-scrollbar">
+      <aside className="hidden lg:flex flex-col gap-0.5 bg-white/90 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.08)] border border-[#e9ecef] p-2 rounded-2xl w-full sticky top-4 shrink-0 z-30 max-h-[calc(100vh-2rem)] overflow-y-auto custom-scrollbar">
       <div className="text-[10px] font-black text-neutral-400 mb-1 px-2 uppercase tracking-widest text-center">Report Sections</div>
       {NAV_SECTIONS.map((sec) => {
         const isActive = activeId === sec.id;
@@ -1539,9 +1539,9 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start w-full" ref={reportRef}>
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full" ref={reportRef}>
       {/* Main Form Column */}
-      <div className="flex-1 min-w-0 w-full space-y-4">
+      <div className="min-w-0 w-full space-y-4">
 
         {/* Template Info Banner */}
         <div className="p-3 sm:p-4 bg-white border border-[#dee2e6] flex flex-wrap items-center justify-between gap-3 shadow-md rounded-2xl sticky top-2 z-40">

@@ -378,7 +378,7 @@ export default function ProtiumFinance({
         onSyncInspectionDate={handleSyncInspectionDate}
       />
 
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 w-full space-y-6">
 
         {/* Section 1: General Details (A) */}
@@ -1168,7 +1168,7 @@ export default function ProtiumFinance({
                               }}
                               className="text-red-500 hover:text-red-700 font-bold"
                             >
-                              ✕
+                              âœ•
                             </button>
                           </td>
                         )}
@@ -1721,7 +1721,7 @@ export default function ProtiumFinance({
                               }}
                               className="text-red-500 hover:text-red-700 font-bold"
                             >
-                              ✕
+                              âœ•
                             </button>
                           </td>
                         )}

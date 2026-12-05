@@ -257,9 +257,9 @@ export default function KarurVysyaBank({
     return getEarliestFieldVisit(form.propertyImages, prefill);
   }, [form.propertyImages, prefill]);
 
-  // ═══════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // LIVE VALUATION MATHEMATICS (Section 7 & 9)
-  // ═══════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   const landAreaNum = parseSafeFloat(form.valLandArea);
   const landRateNum = parseSafeFloat(form.valLandRate);
   const landValue = useMemo(() => multiplyExactDecimals(landAreaNum, landRateNum), [landAreaNum, landRateNum]);
@@ -376,9 +376,9 @@ export default function KarurVysyaBank({
     }
   };
 
-  // ═══════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // AUTO-SAVE DRAFT ACTION
-  // ═══════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   const handleSaveDraft = async () => {
     setSaving(true);
     setAutoSaveStatus('saving');
@@ -449,9 +449,9 @@ export default function KarurVysyaBank({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
-        {/* ── Left Form Column ── */}
+      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
+        {/* â”€â”€ Left Form Column â”€â”€ */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Standardized Bank Report Header */}
           <BankReportHeader
@@ -1393,7 +1393,7 @@ export default function KarurVysyaBank({
                         />
                       </td>
                       <td className="px-4 py-2.5 text-right font-mono font-bold text-slate-900">
-                        ₹ {formatIndianCurrency(landValue)}
+                        â‚¹ {formatIndianCurrency(landValue)}
                       </td>
                     </tr>
 
@@ -1421,7 +1421,7 @@ export default function KarurVysyaBank({
                         />
                       </td>
                       <td className="px-4 py-2.5 text-right font-mono font-bold text-slate-900">
-                        ₹ {formatIndianCurrency(shedValue)}
+                        â‚¹ {formatIndianCurrency(shedValue)}
                       </td>
                     </tr>
 
@@ -1449,7 +1449,7 @@ export default function KarurVysyaBank({
                         />
                       </td>
                       <td className="px-4 py-2.5 text-right font-mono font-bold text-slate-900">
-                        ₹ {formatIndianCurrency(rccValue)}
+                        â‚¹ {formatIndianCurrency(rccValue)}
                       </td>
                     </tr>
 
@@ -1458,8 +1458,8 @@ export default function KarurVysyaBank({
                       <td className="px-4 py-2.5 font-semibold text-slate-900">
                         Other LS cost if any
                       </td>
-                      <td className="px-3 py-1.5 text-slate-400">—</td>
-                      <td className="px-3 py-1.5 text-slate-400">—</td>
+                      <td className="px-3 py-1.5 text-slate-400">â€”</td>
+                      <td className="px-3 py-1.5 text-slate-400">â€”</td>
                       <td className="px-3 py-1.5">
                         <input
                           type="text"
@@ -1479,7 +1479,7 @@ export default function KarurVysyaBank({
                 <div>
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Calculated Exact Total</span>
                   <div className="text-2xl font-black text-slate-900 mt-1 font-mono">
-                    ₹ {formatIndianCurrency(exactTotal)}
+                    â‚¹ {formatIndianCurrency(exactTotal)}
                   </div>
                   <p className="text-xs text-slate-500 mt-1">Sum of Land + Shed + RCC + LS Cost</p>
                 </div>
@@ -1598,7 +1598,7 @@ export default function KarurVysyaBank({
                     <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold">100%</span>
                   </div>
                   <div className="text-2xl font-black text-blue-950 font-mono">
-                    ₹ {formatIndianCurrency(sayTotalNum)}
+                    â‚¹ {formatIndianCurrency(sayTotalNum)}
                   </div>
                   <p className="text-xs text-blue-800/80 font-medium italic">
                     {rupeesInWords(sayTotalNum)}
@@ -1612,7 +1612,7 @@ export default function KarurVysyaBank({
                     <span className="text-xs px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold">90% of FMV</span>
                   </div>
                   <div className="text-2xl font-black text-emerald-950 font-mono">
-                    ₹ {formatIndianCurrency(realizableValue)}
+                    â‚¹ {formatIndianCurrency(realizableValue)}
                   </div>
                   <p className="text-xs text-emerald-800/80 font-medium italic">
                     {rupeesInWords(realizableValue)}
@@ -1626,7 +1626,7 @@ export default function KarurVysyaBank({
                     <span className="text-xs px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold">80% of FMV</span>
                   </div>
                   <div className="text-2xl font-black text-amber-950 font-mono">
-                    ₹ {formatIndianCurrency(distressValue)}
+                    â‚¹ {formatIndianCurrency(distressValue)}
                   </div>
                   <p className="text-xs text-amber-800/80 font-medium italic">
                     {rupeesInWords(distressValue)}
@@ -1640,7 +1640,7 @@ export default function KarurVysyaBank({
                     <span className="text-xs px-2 py-0.5 bg-purple-100 text-purple-800 rounded font-bold">Shed + RCC</span>
                   </div>
                   <div className="text-2xl font-black text-purple-950 font-mono">
-                    ₹ {formatIndianCurrency(insurableValue)}
+                    â‚¹ {formatIndianCurrency(insurableValue)}
                   </div>
                   <p className="text-xs text-purple-800/80 font-medium italic">
                     {rupeesInWords(insurableValue)}
@@ -1821,7 +1821,7 @@ export default function KarurVysyaBank({
           />
         </div>
 
-        {/* ── Right Sections Nav Panel ── */}
+        {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
         <FloatingNavigator sections={navSections} />
       </div>
 

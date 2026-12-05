@@ -686,7 +686,7 @@ export default function ArkaFinance({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start animate-fade-in relative w-full text-slate-900">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900">
       <div className="flex-1 min-w-0 space-y-6 w-full">
         {/* Standardized Universal Bank Report Header */}
         <BankReportHeader
@@ -964,7 +964,7 @@ export default function ArkaFinance({
                   <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 shadow ${plotKhasraEditMode ? 'translate-x-6' : 'translate-x-1'}`} />
                 </button>
                 <span className={`text-xs font-medium ${plotKhasraEditMode ? 'text-emerald-700' : 'text-gray-500'}`}>
-                  {plotKhasraEditMode ? 'Edit On' : 'Edit Off'} — Plot No & Khasra/Khata No {plotKhasraEditMode ? '(Manual Override)' : '(Auto-extracted from Address)'}
+                  {plotKhasraEditMode ? 'Edit On' : 'Edit Off'} â€” Plot No & Khasra/Khata No {plotKhasraEditMode ? '(Manual Override)' : '(Auto-extracted from Address)'}
                 </span>
               </div>
               <Field label="Plot No">

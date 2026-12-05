@@ -43,7 +43,7 @@ import {
 export const AXIS_SME_CONFIG: BankConfig = {
   bankId: 'AXIS BANK',
   subTemplateId: 'SME',
-  displayName: 'Axis Bank — SME',
+  displayName: 'Axis Bank â€” SME',
   defaultValues: {
     purpose: 'Valuation of Property for Credit Facilities',
   },
@@ -122,17 +122,17 @@ export default function AxisSME({
   const isManagerOrOwner = userRole === 'MANAGER' || userRole === 'OWNER';
   const isReadOnly = status === 'COMPLETED' || (status === 'MANAGER_REVIEW' && userRole === 'REPORT_EMPLOYEE');
 
-  // ── Auto-derive default REF NO: from projectCode or projectId ──
+  // â”€â”€ Auto-derive default REF NO: from projectCode or projectId â”€â”€
   const defaultRefNo = useMemo(() => {
     return projectCode || projectId || '';
   }, [projectCode, projectId]);
 
-  // ── Find First Field Engineer Visit Date (Earliest Initiation) ──
+  // â”€â”€ Find First Field Engineer Visit Date (Earliest Initiation) â”€â”€
   const firstFieldAgentVisit = useMemo(() => {
     return getEarliestFieldVisit(bucketImages, prefill?.fieldVisitDate || prefill?.inspectionDate || prefill?.dateOfInspection);
   }, [bucketImages, prefill]);
 
-  // ── Initial State Pre-fill ──
+  // â”€â”€ Initial State Pre-fill â”€â”€
   const initialData: AxisSmeReportFields = useMemo(() => {
     const raw = typeof initialFields === 'object' && initialFields !== null ? initialFields : {};
     return {
@@ -318,7 +318,7 @@ export default function AxisSME({
       basisOfValuation: raw.basisOfValuation || '',
       opinionOfMarketValue: raw.opinionOfMarketValue || '',
       remarksText: raw.remarksText || '',
-      undertakingText: raw.undertakingText || '• I have personally visited the property & identified the same based on the documents provided.\n• I/We have no direct or indirect interest in the property being valued.\n• The information furnished above is true and correct to my/our knowledge.\n• I/ we have not been dismissed or removed from govt. Service or convicted of an offence connected with any proceedings of income tax act, wealth tax act or gift tax act or have been blacklisted by any bank/ financial institution/ govt. Department/ public sector enterprise/ body corporate etc.\n• This valuation is prepared without any prejudice or bias to any person or institution.\n• The value of land is taken into account by making due enquires in the locality and ascertaining the sales value of the properties in the locality.\n• Any additions/alterations made to the property after the date of valuations shall not fall under the scope of this report.',
+      undertakingText: raw.undertakingText || 'â€¢ I have personally visited the property & identified the same based on the documents provided.\nâ€¢ I/We have no direct or indirect interest in the property being valued.\nâ€¢ The information furnished above is true and correct to my/our knowledge.\nâ€¢ I/ we have not been dismissed or removed from govt. Service or convicted of an offence connected with any proceedings of income tax act, wealth tax act or gift tax act or have been blacklisted by any bank/ financial institution/ govt. Department/ public sector enterprise/ body corporate etc.\nâ€¢ This valuation is prepared without any prejudice or bias to any person or institution.\nâ€¢ The value of land is taken into account by making due enquires in the locality and ascertaining the sales value of the properties in the locality.\nâ€¢ Any additions/alterations made to the property after the date of valuations shall not fall under the scope of this report.',
       annexureAMethodOfValuation: raw.annexureAMethodOfValuation || '',
       annexureABasisBuildingValue: raw.annexureABasisBuildingValue || '',
       annexureARegardingLand: raw.annexureARegardingLand || '',
@@ -401,7 +401,7 @@ export default function AxisSME({
     });
   }, []);
 
-  // ── Handlers for Non-Negative Decimal Input & Conversions (Sec 9 & Matrix) ──
+  // â”€â”€ Handlers for Non-Negative Decimal Input & Conversions (Sec 9 & Matrix) â”€â”€
   const handlePositiveDecimalChange = useCallback((key: keyof AxisSmeReportFields, val: string) => {
     const cleaned = sanitizePositiveFloat(val);
     handleChange(key, cleaned);
@@ -917,7 +917,7 @@ export default function AxisSME({
     handleChange('documentImageNames', newNames);
   };
 
-  // Local map upload handlers (Sec 14 — device upload only)
+  // Local map upload handlers (Sec 14 â€” device upload only)
   const handleMultiMapUpload = async (e: React.ChangeEvent<HTMLInputElement>, key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages') => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -1160,7 +1160,7 @@ export default function AxisSME({
     }
   };
 
-  // ── Navigation Sections (All 18 Sections) ──
+  // â”€â”€ Navigation Sections (All 18 Sections) â”€â”€
   const navSections: NavItem[] = [
     { id: 'sec-1', title: 'Header & Initiation' },
     { id: 'sec-2', title: 'Property Location & Details' },
@@ -1183,7 +1183,7 @@ export default function AxisSME({
   ];
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 items-start animate-fade-in relative w-full text-slate-900">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900">
       {/* Main Container */}
       <div className="flex-1 min-w-0 space-y-6 w-full">
         {/* Standardized Universal Bank Report Header */}
@@ -1204,9 +1204,9 @@ export default function AxisSME({
           message={message}
         />
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 1: HEADER & TECHNICAL INITIATION
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-1" title="Header & Technical Initiation" number={1} defaultOpen>
           {/* Reference & Report Date Container */}
           <div className="border border-blue-200 bg-blue-50/50 rounded-xl p-5 mb-5 shadow-xs">
@@ -1328,9 +1328,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 2: DETAILS OF PROPERTY BEING VALUED
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-2" title="Details of the Property Being Valued" number={2} defaultOpen>
           {/* Container 1: Location of Property & Documents */}
           <div className="border border-emerald-200 bg-emerald-50/50 rounded-xl p-5 mb-5 shadow-xs">
@@ -1531,9 +1531,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 3: TYPE OF PROPERTY
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-3" title="Type of Property" number={3} defaultOpen>
           {/* Card A: (A) Plot */}
           <div className="border border-indigo-200 bg-indigo-50/50 rounded-xl p-5 mb-5 shadow-xs">
@@ -1570,7 +1570,7 @@ export default function AxisSME({
                       <span className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] font-black ${
                         selected ? 'border-white bg-white text-indigo-700' : 'border-gray-400 bg-white text-transparent'
                       }`}>
-                        ✓
+                        âœ“
                       </span>
                       <span>{option}</span>
                     </button>
@@ -1689,7 +1689,7 @@ export default function AxisSME({
                       <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] font-black ${
                         selected ? 'border-white bg-white text-purple-700' : 'border-gray-400 bg-white text-transparent'
                       }`}>
-                        ✓
+                        âœ“
                       </span>
                       <span>{opt}</span>
                     </button>
@@ -1737,7 +1737,7 @@ export default function AxisSME({
                       <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] font-black ${
                         selected ? 'border-white bg-white text-purple-700' : 'border-gray-400 bg-white text-transparent'
                       }`}>
-                        ✓
+                        âœ“
                       </span>
                       <span>{opt}</span>
                     </button>
@@ -1825,7 +1825,7 @@ export default function AxisSME({
                       <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] font-black ${
                         selected ? 'border-white bg-white text-blue-700' : 'border-gray-400 bg-white text-transparent'
                       }`}>
-                        ✓
+                        âœ“
                       </span>
                       <span>{opt}</span>
                     </button>
@@ -1858,7 +1858,7 @@ export default function AxisSME({
                       <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] font-black ${
                         checked ? 'border-white bg-white text-blue-700' : 'border-gray-400 bg-white text-transparent'
                       }`}>
-                        ✓
+                        âœ“
                       </span>
                       <span>{item}</span>
                     </button>
@@ -1962,9 +1962,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 4: BOUNDARIES
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-4" title="Boundaries (Dual Matrix)" number={4} defaultOpen>
           <div className="border border-purple-200 bg-purple-50/50 rounded-xl p-5 shadow-xs">
             <h3 className="font-semibold text-purple-800 mb-4 text-sm tracking-wide uppercase">Dual Boundary Verification Matrix</h3>
@@ -2248,9 +2248,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 6: TENANCY, OCCUPANCY & LEASEHOLD DETAILS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-6" title="Tenancy, Occupancy & Leasehold Details" number={6} defaultOpen>
           {/* Standalone Occupancy Details */}
           <div className="border border-slate-200 bg-white rounded-xl p-5 mb-5 shadow-xs">
@@ -2461,9 +2461,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 7: STATUTORY APPROVAL DETAILS (APPROVAL DETAILS:-)
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-7" title="Approval Details:- (Statutory Approvals)" number={7} defaultOpen>
           {/* Container 1: RERA & Certificates */}
           <div className="border border-teal-200 bg-teal-50/50 rounded-xl p-5 mb-5 shadow-xs">
@@ -2554,12 +2554,12 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 8: CONSTRUCTION & FLOOR-WISE BREAKUP
-        ═══════════════════════════════════════════════════════════════ */}
-        {/* ═══════════════════════════════════════════════════════════════
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 8: CONSTRUCTION DETAILS & BUILDING SPECIFICATIONS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-8" title="Construction Details & Building Specifications" number={8} defaultOpen>
           {/* Container 1: Plot Extents & Demarcation */}
           <div className="border border-amber-200 bg-amber-50/50 rounded-xl p-5 mb-5 shadow-xs">
@@ -2974,9 +2974,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 9: THE LAND RATE ADOPTED IN THIS VALUATION
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-9" title="THE LAND RATE ADOPTED IN THIS VALUATION:" number={9} defaultOpen>
           <div className="border border-lime-200 bg-lime-50/50 rounded-xl p-5 shadow-xs">
             <h3 className="font-semibold text-lime-800 mb-4 text-sm tracking-wide uppercase">Adopted Land Rate & Valuation</h3>
@@ -3034,7 +3034,7 @@ export default function AxisSME({
             <div className="p-3 bg-white rounded-lg border border-lime-200 flex justify-between items-center text-xs font-bold mb-4 shadow-xs">
               <span className="text-slate-700">Total Govt. Value of Land:</span>
               <span className="text-lime-700 font-mono text-sm">
-                ₹ {fields.totalGovtValueLand || '0.00'}
+                â‚¹ {fields.totalGovtValueLand || '0.00'}
               </span>
             </div>
 
@@ -3079,20 +3079,20 @@ export default function AxisSME({
             <div className="p-3 bg-emerald-100/70 rounded-lg border border-emerald-300 flex justify-between items-center text-xs font-bold shadow-xs">
               <span className="text-emerald-900">Total Market Value of Land:</span>
               <span className="text-emerald-800 font-mono text-sm">
-                ₹ {fields.totalMarketValueLand || '0.00'}
+                â‚¹ {fields.totalMarketValueLand || '0.00'}
               </span>
             </div>
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 10: BUILDING VALUATION BREAKDOWN
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-10" title="Building Valuation Breakdown & Cost Analysis" number={10} defaultOpen>
           <div className="border border-emerald-200 bg-emerald-50/50 rounded-xl p-5 shadow-xs">
             <h3 className="font-semibold text-emerald-800 mb-4 text-sm tracking-wide uppercase">Floor-Wise Replacement Cost & Depreciation Breakdown</h3>
-            <div className="rounded-lg border border-slate-200 bg-white shadow-xs overflow-hidden">
-              <table className="w-full text-xs text-left border-collapse table-fixed">
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs overflow-x-auto">
+              <table className="w-full min-w-[680px] text-xs text-left border-collapse table-fixed">
                 <thead className="bg-emerald-100/80 text-emerald-950 font-bold uppercase tracking-wider text-[10px] leading-tight">
                   <tr>
                     <th className="px-2 py-2 border-b border-r border-emerald-200 w-[14%] text-left">
@@ -3220,7 +3220,7 @@ export default function AxisSME({
                       Total Net Building Value:
                     </td>
                     <td className="px-3 py-2.5 text-right text-emerald-800 text-sm font-mono font-bold whitespace-nowrap">
-                      ₹ {fields.totalBasicValueBuilding || '0.00'}
+                      â‚¹ {fields.totalBasicValueBuilding || '0.00'}
                     </td>
                   </tr>
                 </tfoot>
@@ -3233,7 +3233,7 @@ export default function AxisSME({
                   Total Basic Value of Building
                 </span>
                 <span className="text-xs font-mono font-bold text-slate-600">
-                  Actual Net Value: <span className="text-emerald-700 font-bold">₹ {fields.totalBasicValueBuilding || '0.00'}</span>
+                  Actual Net Value: <span className="text-emerald-700 font-bold">â‚¹ {fields.totalBasicValueBuilding || '0.00'}</span>
                 </span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3265,9 +3265,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 11: VALUE OF PROPERTY SUMMARY MATRIX
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-11" title="Value of the Property (Summary Matrix)" number={11} defaultOpen>
           {/* Container 1: Five-Tier Valuation Matrix */}
           <div className="border border-indigo-200 bg-indigo-50/50 rounded-xl p-5 mb-5 shadow-xs">
@@ -3355,7 +3355,7 @@ export default function AxisSME({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <h3 className="font-semibold text-amber-800 text-sm tracking-wide uppercase">Adopted Valuation Figures & Words</h3>
               <span className="text-[11px] text-amber-900 bg-amber-100/80 px-2.5 py-1 rounded-md border border-amber-300 font-medium">
-                💡 Say values auto-round to nearest ₹1,000 based on the hundredth digit of Actual Total. Editable (Positive Int).
+                ðŸ’¡ Say values auto-round to nearest â‚¹1,000 based on the hundredth digit of Actual Total. Editable (Positive Int).
               </span>
             </div>
 
@@ -3384,14 +3384,14 @@ export default function AxisSME({
                     {fields.marketValueTotal && (
                       <div className="flex items-center gap-2 text-[11px] font-mono">
                         <span className="text-slate-500">Actual Total:</span>
-                        <span className="text-emerald-700 font-bold">₹ {fields.marketValueTotal}</span>
+                        <span className="text-emerald-700 font-bold">â‚¹ {fields.marketValueTotal}</span>
                         {fields.marketValueSay && (
                           <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
                             Math.abs(parseFloat(fields.marketValueSay) - parseFloat(fields.marketValueTotal)) < 1
                               ? 'bg-emerald-100 text-emerald-700'
                               : 'bg-amber-100 text-amber-700'
                           }`}>
-                            Δ ₹{(parseFloat(fields.marketValueSay || '0') - parseFloat(fields.marketValueTotal || '0')).toFixed(2)}
+                            Î” â‚¹{(parseFloat(fields.marketValueSay || '0') - parseFloat(fields.marketValueTotal || '0')).toFixed(2)}
                           </span>
                         )}
                       </div>
@@ -3434,14 +3434,14 @@ export default function AxisSME({
                     {fields.realisableValueTotal && (
                       <div className="flex items-center gap-2 text-[11px] font-mono">
                         <span className="text-slate-500">Actual Total:</span>
-                        <span className="text-blue-700 font-bold">₹ {fields.realisableValueTotal}</span>
+                        <span className="text-blue-700 font-bold">â‚¹ {fields.realisableValueTotal}</span>
                         {fields.realizableValueSay && (
                           <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
                             Math.abs(parseFloat(fields.realizableValueSay) - parseFloat(fields.realisableValueTotal)) < 1
                               ? 'bg-blue-100 text-blue-700'
                               : 'bg-amber-100 text-amber-700'
                           }`}>
-                            Δ ₹{(parseFloat(fields.realizableValueSay || '0') - parseFloat(fields.realisableValueTotal || '0')).toFixed(2)}
+                            Î” â‚¹{(parseFloat(fields.realizableValueSay || '0') - parseFloat(fields.realisableValueTotal || '0')).toFixed(2)}
                           </span>
                         )}
                       </div>
@@ -3484,14 +3484,14 @@ export default function AxisSME({
                     {fields.distressValueTotal && (
                       <div className="flex items-center gap-2 text-[11px] font-mono">
                         <span className="text-slate-500">Actual Total:</span>
-                        <span className="text-amber-700 font-bold">₹ {fields.distressValueTotal}</span>
+                        <span className="text-amber-700 font-bold">â‚¹ {fields.distressValueTotal}</span>
                         {fields.distressValueSay && (
                           <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
                             Math.abs(parseFloat(fields.distressValueSay) - parseFloat(fields.distressValueTotal)) < 1
                               ? 'bg-amber-100 text-amber-700'
                               : 'bg-orange-100 text-orange-700'
                           }`}>
-                            Δ ₹{(parseFloat(fields.distressValueSay || '0') - parseFloat(fields.distressValueTotal || '0')).toFixed(2)}
+                            Î” â‚¹{(parseFloat(fields.distressValueSay || '0') - parseFloat(fields.distressValueTotal || '0')).toFixed(2)}
                           </span>
                         )}
                       </div>
@@ -3513,9 +3513,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 12: BASIS OF VALUATION & VALUER REMARKS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-12" title="Basis of Valuation & Valuer Remarks" number={12} defaultOpen>
           <div className="border border-yellow-200 bg-yellow-50/50 rounded-xl p-5 shadow-xs">
             <h3 className="font-semibold text-amber-800 mb-4 text-sm tracking-wide uppercase">Valuer Remarks & Market Opinions</h3>
@@ -3556,9 +3556,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 13: UNDERTAKING
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-13" title="Undertaking" number={13} defaultOpen>
           <div className="border border-blue-200 bg-blue-50/50 rounded-xl p-5 shadow-xs space-y-5">
 
@@ -3577,7 +3577,7 @@ export default function AxisSME({
                 'Any additions/alterations made to the property after the date of valuations shall not fall under the scope of this report.',
               ].map((point, idx) => (
                 <div key={idx} className="flex items-start gap-2">
-                  <span className="text-blue-600 font-bold leading-relaxed">•</span>
+                  <span className="text-blue-600 font-bold leading-relaxed">â€¢</span>
                   <span className="leading-relaxed text-justify">{point}</span>
                 </div>
               ))}
@@ -3610,9 +3610,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 14: ANNEXURE "A"
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-14" title="Annexure 'A' (Methodology & Qualitative Analysis)" number={14} defaultOpen>
           <div className="border border-blue-200 bg-blue-50/50 rounded-xl p-5 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-blue-200/80 pb-3 mb-4 gap-2">
@@ -3686,9 +3686,9 @@ export default function AxisSME({
           </div>
         </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 15: VALUATION REPORT CHECK LIST (PART 2)
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <Section id="sec-15" title="Valuation Report Check List (12 Statutory Items)" number={15} defaultOpen>
           <div className="border border-indigo-200 bg-indigo-50/50 rounded-xl p-5 shadow-xs">
             {/* Header Title with underline and line break */}
@@ -3714,7 +3714,7 @@ export default function AxisSME({
                   className="text-[11px] font-semibold text-indigo-700 hover:text-indigo-900 bg-white hover:bg-indigo-50 border border-indigo-300 px-2.5 py-1 rounded-md transition-colors shadow-2xs cursor-pointer self-start sm:self-auto"
                   title="Reset to address auto-referenced from Property Specifics (Section 2)"
                 >
-                  🔄 Reset / Sync from Default Address
+                  ðŸ”„ Reset / Sync from Default Address
                 </button>
               </div>
 
@@ -3786,10 +3786,10 @@ export default function AxisSME({
             <div className="mt-5 p-4 bg-white rounded-xl border border-indigo-200 text-xs text-slate-700 space-y-1 shadow-xs text-center">
               <p className="font-bold text-sm text-slate-900 mb-1.5">Prepared By</p>
               <p className="font-bold text-slate-900 text-sm">Er. Satyajit Mohanty</p>
-              <p className="text-slate-600 text-[10px]">Registered Valuer (Land &amp; Building) — IBBI (Regd. No: IBBI/RV/02/2019/10594)</p>
-              <p className="text-slate-600 text-[10px]">Registered Valuer (Wealth Tax Act) — Income Tax Department (Regd. No: 107/2016-17)</p>
-              <p className="text-slate-600 text-[10px]">Corporate Member &amp; Chartered Engineer — Institution of Engineers (India), Civil Division (M-1560969)</p>
-              <p className="text-slate-600 text-[10px]">Fellow Member — Institution of Valuers (IOV), Delhi (F-26377) &amp; IIV, Pune (F-4443)</p>
+              <p className="text-slate-600 text-[10px]">Registered Valuer (Land &amp; Building) â€” IBBI (Regd. No: IBBI/RV/02/2019/10594)</p>
+              <p className="text-slate-600 text-[10px]">Registered Valuer (Wealth Tax Act) â€” Income Tax Department (Regd. No: 107/2016-17)</p>
+              <p className="text-slate-600 text-[10px]">Corporate Member &amp; Chartered Engineer â€” Institution of Engineers (India), Civil Division (M-1560969)</p>
+              <p className="text-slate-600 text-[10px]">Fellow Member â€” Institution of Valuers (IOV), Delhi (F-26377) &amp; IIV, Pune (F-4443)</p>
               <p className="text-slate-600 text-[10px]">B.E. (Civil) Utkal University | M.Tech (Civil) | M.Sc. (Real Estate Valuation) | MBA (HR)</p>
               <p className="text-indigo-700 text-[10px] font-medium">Empanelled Valuer of Axis Bank</p>
             </div>
@@ -3803,9 +3803,9 @@ export default function AxisSME({
             />
           </Section>
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 16: DOCUMENTS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BaseDocumentsSection
           title="Documents" sectionNumber={16}
           
@@ -3820,9 +3820,9 @@ export default function AxisSME({
           onUploadImages={handleDocumentUpload}
         />
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 17: MAPS
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BaseMapsSection
           title="Maps" sectionNumber={17}
           
@@ -3856,9 +3856,9 @@ export default function AxisSME({
           onReorderBdaMap={(imgs) => handleChange('bdaMapImages', imgs)}
         />
 
-        {/* ═══════════════════════════════════════════════════════════════
+        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             SECTION 18: PROPERTY PHOTOGRAPHS (DUAL MODALITY: DEVICE + BUCKET)
-        ═══════════════════════════════════════════════════════════════ */}
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BasePhotographsSection
           title="Photographs" sectionNumber={18}
           
