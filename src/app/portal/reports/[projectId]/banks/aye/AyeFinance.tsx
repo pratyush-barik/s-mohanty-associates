@@ -627,7 +627,7 @@ export default function AyeFinance({
                   placeholder="e.g. Bhubaneswar Kanta, S/O- Rama Chandra Kanta"
                 />
               </Field>
-              <Field label="8. Approval Authority Details (GP/ZP/Municipal)">
+              <Field label="8. Approval Authority Details (GP/ZP/TP/Municipal Corporation/Council/other)">
                 <input
                   type="text"
                   className={inputCls}

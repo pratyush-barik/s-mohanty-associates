@@ -272,20 +272,21 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     );
 
     // Property Address Variants
+    this.draw2Col('5. PROPERTY / PROJECT ADDRESS', 'As Mention Below', true, 200);
     this.draw2Col(
-      '5.A. PROPERTY ADDRESS AS PER INITIATION / FIRING',
+      'A. PROPERTY ADDRESS AS PER INITIATION / FIRING',
       this.getF('propertyAddressFiring'),
       false,
       200
     );
     this.draw2Col(
-      '5.B. PROPERTY ADDRESS AS PER LEGAL DOCUMENTS',
+      'B. PROPERTY ADDRESS AS PER LEGAL DOCUMENTS',
       this.getF('propertyAddressLegal'),
       false,
       200
     );
     this.draw2Col(
-      '5.C. PROPERTY ADDRESS AS PER SITE VISIT',
+      'C. PROPERTY ADDRESS AS PER SITE VISIT',
       this.getF('propertyAddressSite'),
       false,
       200
@@ -299,21 +300,16 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       200
     );
     this.draw2Col(
-      '8. APPROVAL AUTHORITY DETAILS (GP/ZP/MUNICIPALITY)',
+      '8. APPROVAL AUTHORITY DETAILS (GP/ZP/TP/Municipal Corporation/Council/other)',
       this.getF('approvalAuthorityDetails'),
       false,
       200
     );
     this.draw2Col('9. CONTACT PERSON DETAILS', this.getF('contactPersonDetails'), false, 200);
-    this.draw4Col('10. BRIEF DESCRIPTION OF PROPERTY', this.getF('briefDescriptionOfProperty', 'NA'), '11. NEARBY LANDMARK', this.getF('nearbyLandmark'), false, 150);
-    this.draw4Col(
-      '12. CLASSIFICATION OF LOCALITY',
-      this.getF('classificationOfLocality', 'Middle Class'),
-      '13. NATURE / DEVELOPMENT (%)',
-      this.getF('natureOfLocality'),
-      false,
-      150
-    );
+    this.draw2Col('10. BRIEF DESCRIPTION OF PROPERTY', this.getF('briefDescriptionOfProperty', 'NA'), false, 200);
+    this.draw2Col('11. NEARBY LANDMARK', this.getF('nearbyLandmark'), false, 200);
+    this.draw2Col('12. CLASSIFICATION OF LOCALITY', this.getF('classificationOfLocality', 'Middle Class'), false, 200);
+    this.draw2Col('13. NATURE / DEVELOPMENT (%)', this.getF('natureOfLocality'), false, 200);
     this.draw2Col(
       '14. ANY NEGATIVE TO LOCALITY (Slums, Hazards, HT Line, etc.)',
       this.getF('anyNegativeToLocality', 'NA'),
@@ -321,22 +317,16 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       200
     );
 
-    // ══════════════════════════════════════════════════════════════
-    // PAGE 2: GENERAL DETAILS (CONTD) & STRUCTURE DETAILS
-    // ══════════════════════════════════════════════════════════════
-    this.addNewPage();
-    this.drawSectionHeader('I. GENERAL DETAILS (CONTD.)', false);
-
     this.draw2Col('15. PROXIMITY TO CIVIC AMENITIES', this.getF('proximityCivicAmenities', 'Yes'), true, 200);
     this.draw2Col('   A. NEAREST RAILWAY STATION', this.getF('nearestRailwayStation'), false, 200);
     this.draw2Col('   B. NEAREST BUS STOP', this.getF('nearestBusStop'), false, 200);
     this.draw2Col('   C. NEAREST HOSPITAL', this.getF('nearestHospital'), false, 200);
-    this.draw4Col('16. DISTANCE FROM CITY CENTER', this.getF('distanceFromCityCenter'), '17. MODE OF TRANSPORT', this.getF('modeOfTransportAccessibility'), false, 150);
-    this.draw4Col('18. LAND TENURE', this.getF('landTenure', 'Freehold'), '19. APPROVED PLAN & OC DETAILS', this.getF('approvedPlanDetails'), false, 150);
+    this.draw2Col('16. DISTANCE FROM CITY CENTER', this.getF('distanceFromCityCenter'), false, 200);
+    this.draw2Col('17. MODE OF TRANSPORT', this.getF('modeOfTransportAccessibility'), false, 200);
+    this.draw2Col('18. LAND TENURE', this.getF('landTenure', 'Freehold'), false, 200);
+    this.draw2Col('19. APPROVED PLAN & OC DETAILS', this.getF('approvedPlanDetails'), false, 200);
 
-    // 20. Boundaries Details Table
-    this.drawSectionHeader('20. BOUNDARIES DETAILS', true);
-    const bHeaders = ['DIRECTION', 'AS PER SALE DEED', 'AS PER SKETCH MAP', 'AS PER ACTUAL SITE'];
+    // 20. Boundaries Details (Left label spanning nested 4-col table + matching row)
     const defaultBoundaries: AyeBoundaryRow[] = [
       { direction: 'East', asPerSaleDeed: '', asPerSketchMap: '', asPerActualSite: '' },
       { direction: 'West', asPerSaleDeed: '', asPerSketchMap: '', asPerActualSite: '' },
@@ -344,16 +334,42 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       { direction: 'South', asPerSaleDeed: '', asPerSketchMap: '', asPerActualSite: '' },
     ];
     const bData = this.f.boundaries && this.f.boundaries.length > 0 ? this.f.boundaries : defaultBoundaries;
-    const bRows = bData.map(b => [b.direction, b.asPerSaleDeed, b.asPerSketchMap, b.asPerActualSite]);
-    const bColW = [CONTENT_W * 0.16, CONTENT_W * 0.28, CONTENT_W * 0.28, CONTENT_W * 0.28];
-    this.drawTable(bHeaders, bRows, bColW, [], [0]);
+    const bLblW = 200;
+    const bRightW = CONTENT_W - bLblW;
+    const bDirW = bRightW * 0.19;
+    const bValW = (bRightW - bDirW) / 3;
 
-    this.draw2Col(
-      'ARE BOUNDARIES MATCHING (YES/NO)',
-      this.getF('boundariesMatching', 'Yes (Boundary is matching as per sketch map)'),
-      true,
-      200
-    );
+    this.checkPageBreak(140);
+    // Nested Header Row
+    this.drawKeyValueRow([
+      { label: '20. BOUNDARIES DETAILS', value: '', labelWidth: bLblW, valueWidth: 0, labelBold: true, hideBottom: true },
+      { label: 'Direction', value: '', labelWidth: bDirW, valueWidth: 0, labelBold: true },
+      { label: 'As per Sale deed', value: '', labelWidth: bValW, valueWidth: 0, labelBold: true },
+      { label: 'As per Sketch Map', value: '', labelWidth: bValW, valueWidth: 0, labelBold: true },
+      { label: 'As per actual Site', value: '', labelWidth: bValW, valueWidth: 0, labelBold: true },
+    ]);
+    // Nested Direction Rows
+    for (const b of bData) {
+      this.drawKeyValueRow([
+        { label: '', value: '', labelWidth: bLblW, valueWidth: 0, hideTop: true, hideBottom: true },
+        { label: '', value: b.direction || '-', labelWidth: 0, valueWidth: bDirW, bold: true },
+        { label: '', value: b.asPerSaleDeed || '-', labelWidth: 0, valueWidth: bValW },
+        { label: '', value: b.asPerSketchMap || '-', labelWidth: 0, valueWidth: bValW },
+        { label: '', value: b.asPerActualSite || '-', labelWidth: 0, valueWidth: bValW },
+      ]);
+    }
+    // Nested Boundaries Matching Row
+    const matchVal = this.getF('boundariesMatching');
+    this.drawKeyValueRow([
+      { label: '', value: '', labelWidth: bLblW, valueWidth: 0, hideTop: true },
+      {
+        label: '',
+        value: `Are boundaries Matching (Yes/ No) - ${matchVal}`,
+        labelWidth: 0,
+        valueWidth: bRightW,
+        bold: true,
+      },
+    ]);
 
     this.draw4Col('21. FALLS IN MCD UNAUTHORIZED LIST', this.getF('propertyFallsInMcdList', 'NA'), '22. EASILY IDENTIFIABLE', this.getF('propertyEasilyIdentifiable'), false, 160);
     this.draw4Col('23. IDENTIFIED ON OUR OWN', this.getF('identifiedOnOurOwn'), '24. PROPERTY IS DEMARCATED', this.getF('propertyDemarcated', 'No'), false, 160);
