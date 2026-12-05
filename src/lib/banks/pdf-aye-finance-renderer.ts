@@ -394,7 +394,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     // SECTION II: DETAILS OF STRUCTURE AND SPECIFICATIONS
     // ══════════════════════════════════════════════════════════════
     this.advanceCursor(10);
-    this.checkPageBreak(40);
+    this.checkPageBreak(320);
     this.drawSlSection('II', 'Details of Structure and Specifications :');
     this.drawSlRow('1', 'Type of Construction', this.getF('typeOfConstruction', 'RCC Frame'), false, 180);
     this.drawSlRow('2', 'Year of Construction', this.getF('yearOfConstruction'), false, 180);
@@ -447,7 +447,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // SECTION III: DETAILS OF PROPERTY UNDER REFERENCE
     this.advanceCursor(10);
-    this.checkPageBreak(40);
+    this.checkPageBreak(120);
     this.drawSlSection('III', 'Details of the Property Under Reference :');
     this.drawSl4Col('1', 'Unit Configuration', this.getF('unitConfiguration', 'NA'), '2', 'Type of Roofing', this.getF('typeOfRoofing'), false, 120);
     this.drawSl4Col('3', 'Type of Flooring', this.getF('typeOfFlooring'), '4', 'Doors & Windows', this.getF('doorsWindows'), false, 120);
@@ -455,6 +455,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSl4Col('7', 'Electrical Installation', this.getF('electricalInstallation'), '8', 'Any Other Amenities', this.getF('anyOtherAmenities', 'NA'), false, 120);
 
     // 9. Area of Property Table
+    this.checkPageBreak(120);
     this.drawSlSection('9', 'Area of Property (Permitted as per Approved Plan / Byelaws)');
     const aHeaders = [
       'Floor',
@@ -484,7 +485,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // SECTION IV: VALUATION OF THE PROPERTY
     this.advanceCursor(10);
-    this.checkPageBreak(40);
+    this.checkPageBreak(140);
     this.drawSlSection('IV', 'Valuation of the Property :');
     this.drawSlSection('A', 'For Land + Building (Row Houses / Bungalow / Villa) :');
 
@@ -500,11 +501,13 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('10', 'Market Value of Property After 100% Completion', this.getF('marketValue100Percent'), true, 220);
 
     // B. For Apartment / Flat
+    this.checkPageBreak(80);
     this.drawSlSection('B', 'For Apartment / Flat / Ready Properties :');
     this.drawSl4Col('1', 'Considered Area (Carpet/BUA/SBUA)', this.getF('apartmentConsideredArea', 'NA'), '2', 'Market Rate incl. Depreciation', this.getF('apartmentMarketRate', 'NA'), false, 120);
     this.drawSl4Col('3', 'Fair Market Value (1 * 2)', this.getF('apartmentFairMarketValue', 'NA'), '4', 'Present Value w.r.t. Stage', this.getF('apartmentPresentWorkStageValue', 'NA'), false, 120);
 
     // C. Related Values
+    this.checkPageBreak(110);
     this.drawSlSection('C', 'Related Values :');
     this.drawSlRow('1', 'Government Value / Circle Value', this.getF('governmentCircleValue'), true, 220);
     this.drawSlRow('2', 'Insurance Value', this.getF('insuranceValue', 'NA'), false, 220);
@@ -513,7 +516,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // SECTION V: MARKETABILITY
     this.advanceCursor(10);
-    this.checkPageBreak(40);
+    this.checkPageBreak(110);
     this.drawSlSection('V', 'Marketability :');
     const mHeaders = ['Parameter', 'Rating', 'Min', 'Max'];
     const mRows = [
@@ -525,12 +528,12 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawTable(mHeaders, mRows, mColW, [], [0]);
 
     // SECTION VI: DOCUMENTS SUBMITTED
-    this.advanceCursor(10);
-    this.checkPageBreak(40);
-    this.drawSlSection('VI', 'Property Documents Submitted in Details :');
     const docsList = this.f.documentsSubmitted && this.f.documentsSubmitted.length > 0
       ? this.f.documentsSubmitted
       : ['-'];
+    this.advanceCursor(10);
+    this.checkPageBreak(40 + docsList.length * 14);
+    this.drawSlSection('VI', 'Property Documents Submitted in Details :');
     for (const d of docsList) {
       this.drawWrappedTextAt(d, MARGIN_L + 10, this.cursorY, CONTENT_W - 20);
       this.advanceCursor(14);
@@ -538,7 +541,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // SECTION VII: REMARKS
     this.advanceCursor(10);
-    this.checkPageBreak(40);
+    this.checkPageBreak(100);
     this.drawSlSection('VII', 'Remarks & Observations :');
     const remText = this.getF('remarks', '-');
     this.drawWrappedTextAt(remText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
@@ -552,7 +555,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // SECTION VIII: DECLARATION
     this.advanceCursor(10);
-    this.checkPageBreak(40);
+    this.checkPageBreak(210);
     this.drawSlSection('VIII', 'Declaration :');
     const engName = this.getF('inspectingEngineerName');
     const inspDate = this.getF('inspectionDateDeclaration', visitDate);
