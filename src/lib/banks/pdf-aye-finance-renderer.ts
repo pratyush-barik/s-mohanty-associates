@@ -288,6 +288,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     );
 
     // SECTION I: GENERAL DETAILS
+    this.addNewPage();
     this.drawSlSection('I', 'General Details :');
     this.drawSlRow('1', 'Application No.', this.getF('applicationNo'), true, 180);
     this.drawSlRow('2', 'Valuation Requested by Branch', this.getF('valuationRequestedByBranch'), false, 180);
@@ -450,15 +451,15 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     // SECTION III: DETAILS OF PROPERTY UNDER REFERENCE
     this.advanceCursor(10);
     this.checkPageBreak(120);
-    this.drawSlSection('III', 'Details of the Property Under Reference :');
-    this.drawSlRow('1', 'Unit Configuration', this.getF('unitConfiguration', 'NA'), false, 180);
-    this.drawSlRow('2', 'Type of Roofing', this.getF('typeOfRoofing'), false, 180);
+    this.drawSlSection('III', 'Details of the property under reference :');
+    this.drawSlRow('1', 'Unit configuration (1RK,1BHK,2BHK,3BHK)', this.getF('unitConfiguration', 'NA'), false, 180);
+    this.drawSlRow('2', 'Type of Roofing (RCC Slab / Manglore / GI Sheet / AC Sheet, etc)', this.getF('typeOfRoofing'), false, 180);
     this.drawSlRow('3', 'Type of Flooring', this.getF('typeOfFlooring'), false, 180);
     this.drawSlRow('4', 'Doors & Windows', this.getF('doorsWindows'), false, 180);
-    this.drawSlRow('5', 'Kitchen Platform & Sink', this.getF('kitchenPlatformSink'), false, 180);
-    this.drawSlRow('6', 'Plumbing', this.getF('plumbingType', 'Concealed'), false, 180);
-    this.drawSlRow('7', 'Electrical Installation', this.getF('electricalInstallation'), false, 180);
-    this.drawSlRow('8', 'Any Other Amenities', this.getF('anyOtherAmenities', 'NA'), false, 180);
+    this.drawSlRow('5', 'Kitchen Platform type and sink', this.getF('kitchenPlatformSink'), false, 180);
+    this.drawSlRow('6', 'Plumbing (Open/ Concealed)', this.getF('plumbingType', 'Concealed'), false, 180);
+    this.drawSlRow('7', 'Electrical Installation (Open/ Concealed) and Electric meter Number', this.getF('electricalInstallation'), false, 180);
+    this.drawSlRow('8', 'Any other Amenities', this.getF('anyOtherAmenities', 'NA'), false, 180);
 
     // 9. Area of Property Table (SL No + Label spanning nested 4-col table)
     const defaultAreaRows: AyeAreaRow[] = [
@@ -499,50 +500,52 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       ]);
     });
 
-    this.drawSlRow('10A', 'Final Carpet Area for Valuation', this.getF('finalCarpetAreaConsidered'), true, 180);
-    this.drawSlRow('10B', 'Considered BUA / SBUA', this.getF('consideredBuaSbua'), true, 180);
-    this.drawSlRow('11', 'If Plans Not Available, Confirming to Local Byelaws', this.getF('structureConfirmingToByeLaws'), false, 180);
+    this.drawSlRow('10', 'Final Carpet Area considered for valuation (Lower of above Point No.9)', this.getF('finalCarpetAreaConsidered'), true, 180);
+    this.drawSlRow('10 A', 'Considered BUA / SBUA (Sq.Ft.)', this.getF('consideredBuaSbua'), true, 180);
+    this.drawSlRow('11', 'If plans not available then is the structure confirming to the local bye laws', this.getF('structureConfirmingToByeLaws'), false, 180);
 
-    this.drawSlRow('12', 'Deviation from Byelaws', this.getF('deviationFromByeLaws', 'NA'), false, 180);
-    this.drawSlRow('13', 'Deviation Critical / Non-Critical', this.getF('deviationCriticalNonCritical', 'NA'), false, 180);
-    this.drawSlRow('14', 'Risk of Demolition', this.getF('riskOfDemolition', 'Low'), true, 180);
-    this.drawSlRow('15', 'Mixed Use Details', this.getF('mixedUseDetails'), true, 180);
-    this.drawSlRow('16', 'Occupied By', this.getF('propertyCurrentlyOccupiedBy', 'Self'), false, 180);
-    this.drawSlRow('17', 'Occupied Since When', this.getF('occupiedSinceWhen'), false, 180);
-    this.drawSlRow('18', 'Structure Concerns (Earthquake)', this.getF('structureConcernsEarthquake', 'NA'), false, 180);
-    this.drawSlRow('19', 'Estimate Given by Customer', this.getF('estimateGivenByCustomer', 'NA'), false, 180);
-    this.drawSlRow('20', 'Is the Estimate Given Valid or Not', this.getF('estimateValidOrNot', 'NA'), false, 180);
+    this.drawSlRow('12', 'Deviation from building byelaws ( if any )', this.getF('deviationFromByeLaws', 'NA'), false, 180);
+    this.drawSlRow('13', 'Deviation are Critical / Non-critical', this.getF('deviationCriticalNonCritical', 'NA'), false, 180);
+    this.drawSlRow('14', 'Risk of demolition ( Low, Medium, High )', this.getF('riskOfDemolition', 'Low'), true, 180);
+    this.drawSlRow('15', 'In case the property has mixed use, define the area being used for purpose', this.getF('mixedUseDetails'), true, 180);
+    this.drawSlRow('16', 'Property currently occupied by (Self/ tenant/ Vacant /Under Construction)', this.getF('propertyCurrentlyOccupiedBy', 'Self'), false, 180);
+    this.drawSlRow('17', 'If self-occupied, then since when and if Tenanted, Name of Tenant and since when occupied.', this.getF('occupiedSinceWhen'), false, 180);
+    this.drawSlRow('18', 'As per visual inspections & maintenance levels- Does the Structure raise any concern in event of earthquake, cyclones etc.', this.getF('structureConcernsEarthquake', 'NA'), false, 180);
+    this.drawSlRow('19', 'Estimate given by the customer', this.getF('estimateGivenByCustomer', 'NA'), false, 180);
+    this.drawSlRow('20', 'Is the estimate given by the customer valid or not', this.getF('estimateValidOrNot', 'NA'), false, 180);
 
     // SECTION IV: VALUATION OF THE PROPERTY
     this.advanceCursor(10);
     this.checkPageBreak(140);
-    this.drawSlSection('IV', 'Valuation of the Property :');
-    this.drawSlSection('A', 'For Land + Building (Row Houses / Bungalow / Villa) :');
+    this.drawSlSection('IV', 'Valuation of the Property : In view of the data available and basis for valuation, the valuation of the property under reference will as under');
+    this.drawSlSection('A', 'For Land + Building (Row Houses/ Bungalow/ Villa) :');
 
-    this.drawSlRow('1', 'Land Area / Plot Area (Sq.ft.)', this.getF('landAreaSqft'), false, 220);
-    this.drawSlRow('2', 'Land Rate Adopted for Valuation (per Sq.ft.)', this.getF('landRatePerSqft'), false, 220);
-    this.drawSlRow('3', 'Land Value (1 * 2)', this.getF('landValueTotal'), true, 220);
-    this.drawSlRow('4', 'Considered BUA (Sq.ft.) (GF)', this.getF('consideredBuaGf'), false, 220);
-    this.drawSlRow('5', 'Rate for Construction of Building', this.getF('rateConstructionBuilding'), false, 220);
-    this.drawSlRow('6', 'Less: Depreciation for Past Age @ 1.0% p.a.', this.getF('depreciationRatePastAge'), false, 220);
-    this.drawSlRow('7', 'Less: Immediate Repairs / Painting / Structural', this.getF('lessImmediateRepairs', 'NA'), false, 220);
-    this.drawSlRow('8', 'Construction Value of Building', this.getF('constructionValueBuilding'), true, 220);
-    this.drawSlRow('9', 'Present Market Value of Building / House (3 + 8)', this.getF('presentMarketValueCombined'), true, 220);
-    this.drawSlRow('10', 'Market Value of Property After 100% Completion', this.getF('marketValue100Percent'), true, 220);
+    this.drawSlRow('1', 'Land Area / Plot Area (Sq.ft.)', this.getF('landAreaSqft'), false, 180);
+    this.drawSlRow('2', 'Land Rate adopted for Valuation (Per Sq.ft.)', this.getF('landRatePerSqft'), false, 180);
+    this.drawSlRow('3', 'Land Value (1*2)', this.getF('landValueTotal'), true, 180);
+    this.drawSlRow('4', 'Considered BUA (Sq.ft.)(GF)', this.getF('consideredBuaGf'), false, 180);
+    this.drawSlRow('5', 'Rate for Construction of Building', this.getF('rateConstructionBuilding'), false, 180);
+    this.drawSlRow('6', 'Less: depreciation for past age of the building @ 1.0% P.A (9%)', this.getF('depreciationRatePastAge'), false, 180);
+    this.drawSlRow('R', 'Less: for immediate repairs / Painting / structural repairs for the flat and building', this.getF('lessImmediateRepairs', 'NA'), false, 180);
+    this.drawSlRow('8', 'Construction Value of building', this.getF('constructionValueBuilding'), true, 180);
+    this.drawSlRow('9', 'Present Market Value of Building/ House (3+8) as on date stage', this.getF('presentMarketValueCombined'), true, 180);
+    this.drawSlRow('10', 'Market Value of Property after 100% Completion', this.getF('marketValue100Percent'), true, 180);
 
     // B. For Apartment / Flat
-    this.checkPageBreak(80);
-    this.drawSlSection('B', 'For Apartment / Flat / Ready Properties :');
-    this.drawSl4Col('1', 'Considered Area (Carpet/BUA/SBUA)', this.getF('apartmentConsideredArea', 'NA'), '2', 'Market Rate incl. Depreciation', this.getF('apartmentMarketRate', 'NA'), false, 120);
-    this.drawSl4Col('3', 'Fair Market Value (1 * 2)', this.getF('apartmentFairMarketValue', 'NA'), '4', 'Present Value w.r.t. Stage', this.getF('apartmentPresentWorkStageValue', 'NA'), false, 120);
+    this.checkPageBreak(100);
+    this.drawSlSection('B', 'For Apartment/ Flat/ Ready properties :');
+    this.drawSlRow('1', 'Considered Area (Carpet /BUA/ Salable Area) (Sq.ft.)', this.getF('apartmentConsideredArea', 'NA'), false, 180);
+    this.drawSlRow('2', 'Market Rate including depreciation factor (per Sq.ft.)', this.getF('apartmentMarketRate', 'NA'), false, 180);
+    this.drawSlRow('3', 'Fair Market Value of property (1*2)', this.getF('apartmentFairMarketValue', 'NA'), false, 180);
+    this.drawSlRow('4', 'Present Value of Property w.r.t. current work stage (In under Construction property)', this.getF('apartmentPresentWorkStageValue', 'NA'), false, 180);
 
     // C. Related Values
     this.checkPageBreak(110);
     this.drawSlSection('C', 'Related Values :');
-    this.drawSlRow('1', 'Government Value / Circle Value', this.getF('governmentCircleValue'), true, 220);
-    this.drawSlRow('2', 'Insurance Value', this.getF('insuranceValue', 'NA'), false, 220);
-    this.drawSlRow('3', 'Forced Sale Value (80% of FMV)', this.getF('forcedSaleValue'), true, 220);
-    this.drawSlRow('4', 'Conservative Value (90% of FMV)', this.getF('conservativeValue'), true, 220);
+    this.drawSlRow('1', 'Government Value / Circle Value', this.getF('governmentCircleValue'), true, 180);
+    this.drawSlRow('2', 'Insurance Value', this.getF('insuranceValue', 'NA'), false, 180);
+    this.drawSlRow('3', 'Forced Sale Value (80% of FMV)', this.getF('forcedSaleValue'), true, 180);
+    this.drawSlRow('4', 'Conservative Value (90% of FMV)', this.getF('conservativeValue'), true, 180);
 
     // SECTION V: MARKETABILITY
     this.advanceCursor(10);
