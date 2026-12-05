@@ -57,7 +57,6 @@ export interface AyeFinanceProps extends BankReportBuilderProps {
 const NAV_SECTIONS: NavItem[] = [
   { id: 'section-header', title: 'Header & Reference' },
   { id: 'section-1', title: 'General Details' },
-  { id: 'section-1-b', title: 'Amenities & Boundaries' },
   { id: 'section-2', title: 'Structure & Specifications' },
   { id: 'section-3', title: 'Property Under Reference' },
   { id: 'section-4', title: 'Valuation Analysis' },
@@ -702,12 +701,7 @@ export default function AyeFinance({
                 </Field>
               </div>
             </div>
-          </div>
-        </Section>
 
-        {/* SECTION I-B: AMENITIES, DISTANCES & BOUNDARIES */}
-        <Section id="section-1-b" title="Amenities, Distances & Boundaries" number="I-B">
-          <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
               <Field label="15. Proximity to Amenities">
                 <select
@@ -1152,10 +1146,10 @@ export default function AyeFinance({
         </Section>
 
         {/* SECTION III: DETAILS OF PROPERTY UNDER REFERENCE */}
-        <Section id="section-3" title="Details of the Property Under Reference" number="III">
+        <Section id="section-3" title="Details of the property under reference :" number="III">
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              <Field label="1. Unit Configuration">
+              <Field label="1. Unit configuration (1RK,1BHK,2BHK,3BHK)">
                 <input
                   type="text"
                   className={inputCls}
@@ -1165,7 +1159,7 @@ export default function AyeFinance({
                   placeholder="e.g. 1RK, 1BHK, 2BHK"
                 />
               </Field>
-              <Field label="2. Type of Roofing">
+              <Field label="2. Type of Roofing (RCC Slab / Manglore / GI Sheet / AC Sheet, etc)">
                 <input
                   type="text"
                   className={inputCls}
@@ -1195,7 +1189,7 @@ export default function AyeFinance({
                   placeholder="e.g. Hard wood door"
                 />
               </Field>
-              <Field label="5. Kitchen Platform & Sink">
+              <Field label="5. Kitchen Platform type and sink">
                 <input
                   type="text"
                   className={inputCls}
@@ -1205,7 +1199,7 @@ export default function AyeFinance({
                   placeholder="e.g. AS Platform & Stile sink"
                 />
               </Field>
-              <Field label="6. Plumbing (Open / Concealed)">
+              <Field label="6. Plumbing (Open/ Concealed)">
                 <select
                   className={selectCls}
                   value={fields.plumbingType || 'Concealed'}
@@ -1216,7 +1210,7 @@ export default function AyeFinance({
                   <option value="Open">Open</option>
                 </select>
               </Field>
-              <Field label="7. Electrical Installation">
+              <Field label="7. Electrical Installation (Open/ Concealed) and Electric meter Number">
                 <input
                   type="text"
                   className={inputCls}
@@ -1226,7 +1220,7 @@ export default function AyeFinance({
                   placeholder="Concealed"
                 />
               </Field>
-              <Field label="8. Any Other Amenities">
+              <Field label="8. Any other Amenities">
                 <input
                   type="text"
                   className={inputCls}
@@ -1326,7 +1320,7 @@ export default function AyeFinance({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              <Field label="10. Final Carpet Area Considered">
+              <Field label="10. Final Carpet Area considered for valuation (Lower of above Point No.9)">
                 <input
                   type="text"
                   className={inputCls}
@@ -1336,7 +1330,7 @@ export default function AyeFinance({
                   placeholder="357 sqft"
                 />
               </Field>
-              <Field label="10.A. Considered BUA / SBUA">
+              <Field label="10 A. Considered BUA / SBUA (Sq.Ft.)">
                 <input
                   type="text"
                   className={inputCls}
@@ -1346,7 +1340,7 @@ export default function AyeFinance({
                   placeholder="420 sqft"
                 />
               </Field>
-              <Field label="11. Confirming to Local Byelaws">
+              <Field label="11. If plans not available then is the structure confirming to the local bye laws">
                 <input
                   type="text"
                   className={inputCls}
@@ -1356,7 +1350,7 @@ export default function AyeFinance({
                   placeholder="local bye laws"
                 />
               </Field>
-              <Field label="12. Deviation from Byelaws (If Any)">
+              <Field label="12. Deviation from building byelaws ( if any )">
                 <input
                   type="text"
                   className={inputCls}
@@ -1366,7 +1360,7 @@ export default function AyeFinance({
                   placeholder="NA"
                 />
               </Field>
-              <Field label="13. Deviation are Critical / Non-Critical">
+              <Field label="13. Deviation are Critical / Non-critical">
                 <input
                   type="text"
                   className={inputCls}
@@ -1376,7 +1370,7 @@ export default function AyeFinance({
                   placeholder="NA"
                 />
               </Field>
-              <Field label="14. Risk of Demolition">
+              <Field label="14. Risk of demolition ( Low, Medium, High )">
                 <select
                   className={selectCls}
                   value={fields.riskOfDemolition || 'Low'}
@@ -1388,7 +1382,7 @@ export default function AyeFinance({
                   <option value="High">High</option>
                 </select>
               </Field>
-              <Field label="15. Mixed Use Details">
+              <Field label="15. In case the property has mixed use, define the area being used for purpose">
                 <input
                   type="text"
                   className={inputCls}
@@ -1398,7 +1392,7 @@ export default function AyeFinance({
                   placeholder="Residential"
                 />
               </Field>
-              <Field label="16. Currently Occupied By">
+              <Field label="16. Property currently occupied by (Self/ tenant/ Vacant /Under Construction)">
                 <select
                   className={selectCls}
                   value={fields.propertyCurrentlyOccupiedBy || 'Self'}
@@ -1411,7 +1405,7 @@ export default function AyeFinance({
                   <option value="Under Construction">Under Construction</option>
                 </select>
               </Field>
-              <Field label="17. If Self Occupied, Since When">
+              <Field label="17. If self-occupied, then since when and if Tenanted, Name of Tenant and since when occupied.">
                 <input
                   type="text"
                   className={inputCls}
@@ -1421,7 +1415,7 @@ export default function AyeFinance({
                   placeholder="Yes / Years"
                 />
               </Field>
-              <Field label="18. Earthquake / Cyclone Concerns">
+              <Field label="18. As per visual inspections & maintenance levels- Does the Structure raise any concern in event of earthquake, cyclones etc.">
                 <input
                   type="text"
                   className={inputCls}
@@ -1431,7 +1425,7 @@ export default function AyeFinance({
                   placeholder="NA"
                 />
               </Field>
-              <Field label="19. Estimate Given by Customer">
+              <Field label="19. Estimate given by the customer">
                 <input
                   type="text"
                   className={inputCls}
@@ -1441,7 +1435,7 @@ export default function AyeFinance({
                   placeholder="NA"
                 />
               </Field>
-              <Field label="20. Customer Estimate Valid or Not">
+              <Field label="20. Is the estimate given by the customer valid or not">
                 <input
                   type="text"
                   className={inputCls}
@@ -1456,7 +1450,7 @@ export default function AyeFinance({
         </Section>
 
         {/* SECTION IV: VALUATION OF THE PROPERTY */}
-        <Section id="section-4" title="Valuation Analysis & Pricing Breakdown" number="IV">
+        <Section id="section-4" title="Valuation of the Property : In view of the data available and basis for valuation, the valuation of the property under reference will as under" number="IV">
           <div className="space-y-6">
             {/* Auto-calculation helper card */}
             <div className="bg-teal-500/10 border border-teal-200 rounded-xl p-4 space-y-4">
@@ -1542,10 +1536,10 @@ export default function AyeFinance({
             {/* A. For Land + Building */}
             <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
               <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide border-b border-slate-100 pb-2">
-                A. For Land + Building (Row Houses / Bungalow / Villa)
+                A. For Land + Building (Row Houses/ Bungalow/ Villa) :
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                <Field label="1. Land Area (Sq.ft.)">
+                <Field label="1. Land Area / Plot Area (Sq.ft.)">
                   <input
                     type="text"
                     className={inputCls}
@@ -1554,7 +1548,7 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="2. Land Rate Adopted (Per Sq.ft.)">
+                <Field label="2. Land Rate adopted for Valuation (Per Sq.ft.)">
                   <input
                     type="text"
                     className={inputCls}
@@ -1563,7 +1557,7 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="3. Land Value (1 * 2)">
+                <Field label="3. Land Value (1*2)">
                   <input
                     type="text"
                     className={`${inputCls} font-bold text-slate-900`}
@@ -1572,7 +1566,7 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="4. Considered BUA GF (Sq.ft.)">
+                <Field label="4. Considered BUA (Sq.ft.)(GF)">
                   <input
                     type="text"
                     className={inputCls}
@@ -1581,7 +1575,7 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="5. Construction Rate (Per Sq.ft.)">
+                <Field label="5. Rate for Construction of Building">
                   <input
                     type="text"
                     className={inputCls}
@@ -1590,7 +1584,7 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="6. Less: Depreciation Past Age">
+                <Field label="6. Less: depreciation for past age of the building @ 1.0% P.A (9%)">
                   <input
                     type="text"
                     className={inputCls}
@@ -1599,7 +1593,7 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="R. Less: Immediate Repairs">
+                <Field label="R. Less: for immediate repairs / Painting / structural repairs for the flat and building">
                   <input
                     type="text"
                     className={inputCls}
@@ -1608,7 +1602,7 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="8. Construction Value of Building">
+                <Field label="8. Construction Value of building">
                   <input
                     type="text"
                     className={`${inputCls} font-bold text-slate-900`}
@@ -1617,7 +1611,7 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="9. Present Market Value (3 + 8)">
+                <Field label="9. Present Market Value of Building/ House (3+8) as on date stage">
                   <input
                     type="text"
                     className={`${inputCls} font-bold text-teal-800`}
@@ -1643,10 +1637,10 @@ export default function AyeFinance({
             {/* B. For Apartment / Flat */}
             <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
               <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide border-b border-slate-100 pb-2">
-                B. For Apartment / Flat / Ready Properties
+                B. For Apartment/ Flat/ Ready properties :
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                <Field label="1. Considered Area">
+                <Field label="1. Considered Area (Carpet /BUA/ Salable Area) (Sq.ft.)">
                   <input
                     type="text"
                     className={inputCls}
@@ -1656,7 +1650,7 @@ export default function AyeFinance({
                     placeholder="NA"
                   />
                 </Field>
-                <Field label="2. Market Rate">
+                <Field label="2. Market Rate including depreciation factor (per Sq.ft.)">
                   <input
                     type="text"
                     className={inputCls}
@@ -1666,7 +1660,7 @@ export default function AyeFinance({
                     placeholder="NA"
                   />
                 </Field>
-                <Field label="3. Fair Market Value">
+                <Field label="3. Fair Market Value of property (1*2)">
                   <input
                     type="text"
                     className={inputCls}
@@ -1676,7 +1670,7 @@ export default function AyeFinance({
                     placeholder="NA"
                   />
                 </Field>
-                <Field label="4. Present Stage Value">
+                <Field label="4. Present Value of Property w.r.t. current work stage (In under Construction property)">
                   <input
                     type="text"
                     className={inputCls}
@@ -1692,10 +1686,10 @@ export default function AyeFinance({
             {/* C. Related Values */}
             <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
               <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide border-b border-slate-100 pb-2">
-                C. Related Benchmark & Statutory Values
+                C. Related Values :
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                <Field label="1. Government / Circle Value">
+                <Field label="1. Government Value / Circle Value">
                   <input
                     type="text"
                     className={inputCls}
