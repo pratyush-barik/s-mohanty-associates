@@ -34,9 +34,7 @@ import {
   Plus,
   Trash2,
   Coins,
-  FileCheck,
   Calculator,
-  RotateCcw,
 } from 'lucide-react';
 
 export const AYE_FINANCE_CONFIG: BankConfig = {
@@ -79,25 +77,11 @@ const EMPTY_BOUNDARIES: AyeBoundaryRow[] = [
   { direction: 'South', asPerSaleDeed: '', asPerSketchMap: '', asPerActualSite: '' },
 ];
 
-const SAMPLE_BOUNDARIES: AyeBoundaryRow[] = [
-  { direction: 'East', asPerSaleDeed: 'Plot No- 1892', asPerSketchMap: 'Plot no- 1796 Road', asPerActualSite: '20-ft wide Road' },
-  { direction: 'West', asPerSaleDeed: 'Plot No- 1882', asPerSketchMap: 'Plot No- 1892/4552', asPerActualSite: 'Vacant Land' },
-  { direction: 'North', asPerSaleDeed: 'Plot No- 1895', asPerSketchMap: 'Plot No- 1893 & 1894', asPerActualSite: 'Land of Binod Suhula' },
-  { direction: 'South', asPerSaleDeed: 'Plot No- 1891', asPerSketchMap: 'Plot No- 1891', asPerActualSite: 'Building of Sachin Bag' },
-];
-
 const EMPTY_AREA_ROWS: AyeAreaRow[] = [
   { floor: 'Ground', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
   { floor: 'First', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
   { floor: 'Second', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
   { floor: 'Total', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
-];
-
-const SAMPLE_AREA_ROWS: AyeAreaRow[] = [
-  { floor: 'Ground', measuredCarpetArea: '357 sqft', buaAsPerDocuments: '420 sqft', carpetAreaAsPerPlan: 'NA' },
-  { floor: 'First', measuredCarpetArea: 'NA', buaAsPerDocuments: 'NA', carpetAreaAsPerPlan: 'NA' },
-  { floor: 'Second', measuredCarpetArea: 'NA', buaAsPerDocuments: 'NA', carpetAreaAsPerPlan: 'NA' },
-  { floor: 'Total', measuredCarpetArea: '357 sqft', buaAsPerDocuments: '420 sqft', carpetAreaAsPerPlan: 'NA' },
 ];
 
 export default function AyeFinance({
@@ -122,6 +106,7 @@ export default function AyeFinance({
     const repDate = raw.dateOfReport || formatReportDate(new Date());
 
     return {
+      ...raw,
       // Top Reference & Header
       refNo: raw.refNo || projectCode || '',
       dateOfSiteVisit: visitDate,
@@ -384,119 +369,6 @@ export default function AyeFinance({
     }
   }, [bucketImages, prefill, handleChange]);
 
-  // Load sample template data
-  const handleLoadSampleData = () => {
-    if (confirm('Load sample Bhubaneswar Kanta report data for Aye Finance?')) {
-      setFields((prev) => ({
-        ...prev,
-        refNo: 'AYE/03-26/05',
-        dateOfSiteVisit: '24/03/2026',
-        dateOfReport: '24/03/2026',
-        applicationNo: 'AYE-000003491226-LOS',
-        valuationRequestedByBranch: 'SAMBALPUR 6021',
-        typeOfLoan: 'ML GOLD PLUS FRESH',
-        nameOfCustomer: 'BHUBANESWAR KANTA',
-        propertyAddressFiring:
-          'Khata No-370/1780, Plot No- 1892 (AC.0.070Decs,Agri), Mouza- Naksapali, Tahasil-Maneswar, PS-Sambalpur Sadar, Dist-Sambalpur, Pin-768005',
-        propertyAddressLegal:
-          'Khata No-370/1780, Plot No- 1892 (AC.0.070Decs,Agri), Mouza- Naksapali, Tahasil-Maneswar, PS-Sambalpur Sadar, Dist-Sambalpur, Pin-768005',
-        propertyAddressSite:
-          'Khata No-370/1780, Plot No- 1892 (AC.0.070Decs,Agri), Mouza- Naksapali, Tahasil-Maneswar, PS-Sambalpur Sadar, Dist-Sambalpur, Pin-768005',
-        nameAsPerBoardPlate: 'NA',
-        nameOfPropertyOwner: 'Bhubaneswar Kanta, S/O- Rama Chandra Kanta',
-        approvalAuthorityDetails: 'Within Sambalpur Municipality Limit',
-        contactPersonDetails: 'BHUBANESWAR KANTA, Mob No- 9337838276',
-        briefDescriptionOfProperty: 'NA',
-        nearbyLandmark: 'Near Gopalji Temple, Naksapali',
-        classificationOfLocality: 'Middle Class',
-        natureOfLocality: '...50% Developing Locality',
-        anyNegativeToLocality: 'NA',
-        proximityCivicAmenities: 'Yes',
-        nearestRailwayStation: '4-Kms from Maneswar Railway Station',
-        nearestBusStop: '500-Mtrs from Naksapali Bus Stop',
-        nearestHospital: '3-Kms from Dhanupali Govt. Hospital',
-        distanceFromCityCenter: '8-Kms from Sambalpur city centre',
-        modeOfTransportAccessibility: '1-2 Kms',
-        landTenure: 'Freehold',
-        approvedPlanDetails: 'Plan not provided',
-        boundaries: SAMPLE_BOUNDARIES,
-        boundariesMatching: 'Yes (Boundary is matching as per sketch map)',
-        propertyFallsInMcdList: 'NA',
-        propertyEasilyIdentifiable: 'Yes (Identify by sketch map)',
-        identifiedOnOurOwn: 'Identified by the customer',
-        propertyDemarcated: 'No',
-        hasElectricWaterDrainage: 'Yes',
-        accessRoadWidth: '20-feet wide Road',
-        typeOfConstruction: 'RCC Frame',
-        yearOfConstruction: '2017',
-        ageOfProperty: '9-Years',
-        estimatedFutureLife: '51-Years',
-        presentConditionOfBuilding: 'Good',
-        noOfFloors: '1 (GF)',
-        permittedUseOfProperty: 'Plan not provided',
-        onSiteActualUse: 'Residential',
-        stageOfConstruction: '100%',
-        noOfUnitsPerFloor: 'NA',
-        accommodationDetails: 'NA',
-        setbackFrontByeLaws: 'NA',
-        setbackLhsByeLaws: 'NA',
-        setbackRhsByeLaws: 'NA',
-        setbackRearByeLaws: 'NA',
-        setbackFrontActual: 'NA',
-        setbackLhsActual: 'NA',
-        setbackRhsActual: 'NA',
-        setbackRearActual: 'NA',
-        unitConfiguration: 'NA',
-        typeOfRoofing: 'RCC',
-        typeOfFlooring: 'As Flooring',
-        doorsWindows: 'Hard wood door',
-        kitchenPlatformSink: 'AS Platform & Stile sink',
-        plumbingType: 'Concealed',
-        electricalInstallation: 'Concealed',
-        anyOtherAmenities: 'NA',
-        areaRows: SAMPLE_AREA_ROWS,
-        finalCarpetAreaConsidered: '357 sqft',
-        consideredBuaSbua: '420 sqft',
-        structureConfirmingToByeLaws: 'local bye laws',
-        deviationFromByeLaws: 'NA',
-        deviationCriticalNonCritical: 'NA',
-        riskOfDemolition: 'Low',
-        mixedUseDetails: 'Residential',
-        propertyCurrentlyOccupiedBy: 'Self',
-        occupiedSinceWhen: 'Yes',
-        structureConcernsEarthquake: 'NA',
-        estimateGivenByCustomer: 'NA',
-        estimateValidOrNot: 'NA',
-        landAreaSqft: '3049',
-        landRatePerSqft: '600',
-        landValueTotal: 'Rs. 18,29,400/-',
-        consideredBuaGf: '420',
-        rateConstructionBuilding: '1600',
-        depreciationRatePastAge: 'Rs. 1440/-',
-        lessImmediateRepairs: 'NA',
-        constructionValueBuilding: 'Rs. 6,04,800/-',
-        presentMarketValueCombined: 'Rs. 18,29,400/- + Rs. 6,04,800/- = Rs. 24,34,200/-',
-        marketValue100Percent: 'Rs. 24,34,200/-',
-        governmentCircleValue: 'Rs. 528/- per sqft',
-        insuranceValue: 'NA',
-        forcedSaleValue: 'Rs. 19,47,360/-',
-        conservativeValue: 'Rs. 21,90,780/-',
-        marketabilitySale: 'Average',
-        marketabilityLease: 'Average',
-        marketabilityVolatility: 'Medium',
-        documentsSubmitted: ['1. Sale deed', '2. ROR', '3. Sketch map'],
-        remarks:
-          'Subject property is a single storied residential building, having land extent of 3049sqft, having measured BUA 420sqft. Approved plan is not provided. Property is located in developing area of Naksapali mouza & approaches 20-feet wide road. It is coming under Sambalpur municipality limit & surrounding areas are residential in nature. This building is occupied by the customer for residential purpose. Valuation has been done for land & measured BUA of GF only.',
-        valuationNote:
-          'Note:- There is no provision for road in sale deed boundary & sketch map. The land is not converted to homestead & the present nature is Agri. Customer has submitted property sketch map for the identification & access road. Report is released basing upon the sketch map & the internal policy of Aye Finance.',
-        inspectingEngineerName: 'Mr. Subhransu Sekhar Sa',
-        inspectionDateDeclaration: '24/03/2026',
-        declarationDate: '24/03/2026',
-        declarationPlace: 'Bhubaneswar',
-      }));
-    }
-  };
-
   // Save Draft
   const handleSaveDraft = async () => {
     setIsSaving(true);
@@ -563,61 +435,39 @@ export default function AyeFinance({
   };
 
   return (
-    <div className="space-y-6 pb-28 w-full max-w-7xl mx-auto px-4 sm:px-6">
-      {/* Main Top Header */}
+    <div className="space-y-6 pb-28 w-full">
+      {/* Standardized Universal Bank Report Header */}
       <BankReportHeader
-        bankName="AYE FINANCE PVT. LTD."
+        clientType={fields.clientType || 'organisation'}
+        category={fields.institutionCategory || 'Bank & FIS'}
+        bankName={fields.organisationTemplate || fields.bankName || 'AYE FINANCE LTD'}
+        subclass={fields.organisationSubTemplate || undefined}
         formatName="Technical Valuation Report Format"
+        serviceType={fields.serviceType || prefill?.purpose || undefined}
+        subjectType={fields.subjectType || prefill?.propertyType || undefined}
+        onResetWizard={onResetWizard}
+        title="Valuation Report Builder"
+        description="Annexure 1.1 Technical Report — Comprehensive 5-Page Standard Layout."
+        earliestVisit={getEarliestFieldVisit(bucketImages, prefill)}
+        onSyncInspectionDate={handleSyncInspectionDate}
         projectCode={projectCode}
+        reworkNotes={fields.reworkNotes}
         status={status}
+        message={
+          saveSuccess
+            ? { text: 'Report draft saved successfully', type: 'success' }
+            : saveError
+            ? { text: saveError, type: 'error' }
+            : null
+        }
+        onDismissMessage={() => {
+          setSaveSuccess(false);
+          setSaveError(null);
+        }}
       />
 
-      {/* Banner with Template Quick Actions */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-teal-500/10 text-teal-600 flex items-center justify-center font-bold text-lg">
-            AYE
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-slate-800">
-              Aye Finance Pvt. Ltd. (Technical Valuation Format)
-            </h2>
-            <p className="text-xs text-slate-500">
-              Annexure 1.1 Technical Report &bull; Comprehensive 5-Page Standard Layout
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleSyncInspectionDate}
-            className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition-colors flex items-center gap-1.5"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
-            Sync Visit Date
-          </button>
-          <button
-            type="button"
-            onClick={handleLoadSampleData}
-            className="px-3 py-1.5 text-xs font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors flex items-center gap-1.5"
-          >
-            <FileCheck className="w-3.5 h-3.5 text-teal-600" />
-            Load Sample Template Data
-          </button>
-          {onResetWizard && (
-            <button
-              type="button"
-              onClick={onResetWizard}
-              className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-rose-600 bg-white hover:bg-rose-50 rounded-lg border border-slate-200 hover:border-rose-200 transition-colors"
-            >
-              Reset Wizard
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* Main Layout: Form (Left) & Floating Navigator (Right) */}
-      <div className="flex flex-col xl:flex-row gap-6 items-start w-full">
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* SECTION HEADER & REFERENCE */}
           <Section id="section-header" title="Header & Reference Information" number="H">
@@ -699,7 +549,6 @@ export default function AyeFinance({
                   value={fields.valuationRequestedByBranch || ''}
                   onChange={(e) => handleChange('valuationRequestedByBranch', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="e.g. SAMBALPUR 6021"
                 />
               </Field>
               <Field label="3. Type of Loan">
@@ -724,9 +573,12 @@ export default function AyeFinance({
               </Field>
             </div>
 
-            {/* Address Variants */}
+            {/* 5. Property / Project Address */}
             <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <Field label="5.A. Property Address as per Initiation / Firing">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#0f2038] border-b border-slate-200 pb-2">
+                5. Property / Project Address
+              </div>
+              <Field label="a. Property Address as per Initiation / Firing">
                 <textarea
                   rows={2}
                   className={textareaCls}
@@ -735,7 +587,7 @@ export default function AyeFinance({
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="5.B. Property Address as per Legal Documents">
+              <Field label="b. Property Address as per Legal Documents">
                 <textarea
                   rows={2}
                   className={textareaCls}
@@ -744,7 +596,7 @@ export default function AyeFinance({
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="5.C. Property Address as per Site Visit">
+              <Field label="c. Property Address as per Site Visit">
                 <textarea
                   rows={2}
                   className={textareaCls}
@@ -2123,29 +1975,28 @@ export default function AyeFinance({
           }}
         />
 
+          {/* Action Bar (Save Draft, Print/Download PDF) */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={isSaving ? 'saving' : saveSuccess ? 'saved' : saveError ? 'error' : 'idle'}
+            message={
+              saveSuccess
+                ? { text: 'Report draft saved successfully', type: 'success' }
+                : saveError
+                ? { text: saveError, type: 'error' }
+                : null
+            }
+            loading={isSaving || previewing}
+            onSaveDraft={handleSaveDraft}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+          />
         </div>
 
         {/* Floating Navigator (Right Sidebar) */}
         <FloatingNavigator sections={NAV_SECTIONS} />
       </div>
-
-      {/* Action Bar (Save Draft, Print/Download PDF) */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={isSaving ? 'saving' : saveSuccess ? 'saved' : saveError ? 'error' : 'idle'}
-        message={
-          saveSuccess
-            ? { text: 'Report draft saved successfully', type: 'success' }
-            : saveError
-            ? { text: saveError, type: 'error' }
-            : null
-        }
-        loading={isSaving || previewing}
-        onSaveDraft={handleSaveDraft}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
 
       {/* Photo Bucket Selection Modal (Strictly Site Photos) */}
       {isPhotoModalOpen && (

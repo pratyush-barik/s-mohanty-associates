@@ -457,7 +457,7 @@ export default function TataCapitalSMEBLG({
   return (
     <div className="space-y-6 pb-28 w-full">
       {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col xl:flex-row gap-6 items-start w-full">
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         {/* ── Left Form Column ── */}
         <div className="flex-1 w-full space-y-8 min-w-0">
           {/* Universal Bank Report Header */}
@@ -1621,24 +1621,24 @@ export default function TataCapitalSMEBLG({
             }}
             onReorderImages={(newImgs, newNames) => setFields(p => ({ ...p, propertyImages: newImgs, propertyImageNames: newNames }))}
           />
+          {/* ── Sticky Action Bar ── */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={autoSaveStatus}
+            message={message}
+            loading={saving || submitting || previewing || !!uploading}
+            onSaveDraft={handleSaveDraft}
+            onSubmit={handleSubmit}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+          />
         </div>
 
         {/* ── Right Sections Nav Panel (Clean, unnumbered pills matching sections 1-to-1) ── */}
         <FloatingNavigator sections={navSections} />
       </div>
 
-      {/* ── Sticky Action Bar ── */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={autoSaveStatus}
-        message={message}
-        loading={saving || submitting || previewing || !!uploading}
-        onSaveDraft={handleSaveDraft}
-        onSubmit={handleSubmit}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
 
       {/* ── Bucket Photo Picker Modal ── */}
       {showBucketModal && (

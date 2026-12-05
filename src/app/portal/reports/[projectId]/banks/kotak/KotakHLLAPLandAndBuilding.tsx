@@ -194,7 +194,7 @@ export default function KotakHLLAPLandAndBuilding({
   };
 
   return (
-    <div className="space-y-6 pb-28 w-full max-w-7xl mx-auto px-4 sm:px-6">
+    <div className="space-y-6 pb-28 w-full">
       {/* Header with Wizard Reset */}
       <BankReportHeader
         bankName="KOTAK MAHINDRA BANK"
@@ -207,12 +207,9 @@ export default function KotakHLLAPLandAndBuilding({
         onResetWizard={onResetWizard}
       />
 
-      <div className="flex gap-6">
-        {/* Floating Sidebar Navigator */}
-        <FloatingNavigator sections={NAV_SECTIONS} />
-
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         {/* Main Content Form */}
-        <div className="flex-1 space-y-6 min-w-0">
+        <div className="flex-1 space-y-6 min-w-0 w-full">
           {/* Section 1: General */}
           <div id="sec-general">
             <KotakGeneralSection fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
@@ -606,26 +603,29 @@ export default function KotakHLLAPLandAndBuilding({
         setIsPhotoModalOpen={setIsPhotoModalOpen}
         sectionNumbers={{ docs: 8, maps: 9, photos: 10 }}
       />
-        </div>
-      </div>
 
-      {/* Floating Action Bar */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={isSaving ? 'saving' : saveSuccess ? 'saved' : saveError ? 'error' : 'idle'}
-        message={
-          saveSuccess
-            ? { text: 'Report draft saved successfully', type: 'success' }
-            : saveError
-            ? { text: saveError, type: 'error' }
-            : null
-        }
-        loading={isSaving}
-        onSaveDraft={handleSaveDraft}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
+          {/* Floating Action Bar */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={isSaving ? 'saving' : saveSuccess ? 'saved' : saveError ? 'error' : 'idle'}
+            message={
+              saveSuccess
+                ? { text: 'Report draft saved successfully', type: 'success' }
+                : saveError
+                ? { text: saveError, type: 'error' }
+                : null
+            }
+            loading={isSaving}
+            onSaveDraft={handleSaveDraft}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+          />
+        </div>
+
+        {/* Floating Sidebar Navigator */}
+        <FloatingNavigator sections={NAV_SECTIONS} />
+      </div>
 
       {/* Photo Bucket Modal */}
       {isPhotoModalOpen && (

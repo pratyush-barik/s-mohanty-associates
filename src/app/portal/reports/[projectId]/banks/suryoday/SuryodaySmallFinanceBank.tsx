@@ -516,7 +516,7 @@ export default function SuryodaySmallFinanceBank({
   return (
     <div className="space-y-6 pb-28 w-full">
       {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col xl:flex-row gap-6 items-start w-full px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         {/* ── Left Form Column ── */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Bank Report Header */}
@@ -1812,23 +1812,23 @@ export default function SuryodaySmallFinanceBank({
               }}
             />
           </div>
+          {/* Action Bar */}
+          <ReportActionBar
+            autoSaveStatus={autoSaveStatus}
+            userRole={userRole}
+            message={message}
+            loading={saving || previewing || !!uploading}
+            onSaveDraft={handleSaveDraft}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+            isReadOnly={isReadOnly}
+          />
         </div>
 
         {/* ── Right Sections Nav Panel ── */}
         <FloatingNavigator sections={navSections} />
       </div>
 
-      {/* Action Bar */}
-      <ReportActionBar
-        autoSaveStatus={autoSaveStatus}
-        userRole={userRole}
-        message={message}
-        loading={saving || previewing || !!uploading}
-        onSaveDraft={handleSaveDraft}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-        isReadOnly={isReadOnly}
-      />
 
       {/* Cloud Storage Photo Picker Modal */}
       {showBucketModal && (

@@ -483,7 +483,7 @@ export default function VarthanaFinance({
       />
 
       {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col xl:flex-row gap-6 items-start w-full">
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         {/* ── Left Form Column ── */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
@@ -1192,24 +1192,24 @@ export default function VarthanaFinance({
             }
           />
         </div>
+        {/* Floating Action Bar */}
+        <ReportActionBar
+          isReadOnly={isReadOnly}
+          userRole={userRole}
+          autoSaveStatus={autoSaveStatus}
+          message={message}
+          loading={saving || submitting || previewing || !!uploading}
+          onSaveDraft={handleSaveDraft}
+          onSubmit={handleSubmit}
+          onPreviewPDF={handlePreviewPDF}
+          onDownloadPDF={handleDownloadPDF}
+        />
       </div>
 
       {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 
-      {/* Floating Action Bar */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={autoSaveStatus}
-        message={message}
-        loading={saving || submitting || previewing || !!uploading}
-        onSaveDraft={handleSaveDraft}
-        onSubmit={handleSubmit}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
 
       {/* Bucket Selector Modal */}
       {showBucketModal && (

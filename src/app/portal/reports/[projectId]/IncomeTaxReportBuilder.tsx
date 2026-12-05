@@ -793,7 +793,39 @@ const FloatingNavigator = ({ isLandOnly, showLandAnnexure }: { isLandOnly: boole
   };
 
   return (
-    <div className="hidden xl:flex flex-col gap-0.5 bg-white/90 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.1)] border border-[#e9ecef] p-2.5 rounded-2xl w-[210px] sticky top-24 shrink-0 z-40">
+    <>
+      <div className="lg:hidden w-full order-first sticky top-2 z-30 bg-white/95 backdrop-blur-md shadow-sm border border-[#e9ecef] p-2 rounded-xl overflow-hidden">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span className="text-[10px] font-black text-neutral-400 uppercase tracking-wider px-2 shrink-0 select-none">Report Sections</span>
+          {NAV_SECTIONS.map((sec) => {
+            const isActive = activeId === sec.id;
+            const rawTitle = sec.title || '';
+            let s = rawTitle.trim();
+            const hasSubArrow = s.startsWith('↳');
+            if (hasSubArrow) s = s.replace(/^↳\s*/, '').trim();
+            s = s
+              .replace(/^(?:section|sec|part)\s+[0-9a-zivxlcdm]+[\.\s\-:]*\s*/i, '')
+              .replace(/^(?:\d+|[ivxlcdm]+)[\.\)\s\-:]+\s*/i, '')
+              .replace(/^\([0-9a-zivxlcdm]+\)[\.\s\-:]*\s*/i, '')
+              .trim();
+            const cleanTitle = hasSubArrow ? `↳ ${s}` : s;
+            return (
+              <button
+                key={`mob-${sec.id}`}
+                type="button"
+                onClick={() => scrollTo(sec.id)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 transition-all ${
+                  isActive ? 'bg-[#b8860b] text-white shadow-xs' : 'bg-indigo-50 text-indigo-800 border border-indigo-100 hover:bg-indigo-100'
+                }`}
+              >
+                {cleanTitle}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <aside className="hidden lg:flex flex-col gap-0.5 bg-white/90 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.08)] border border-[#e9ecef] p-2 rounded-2xl w-[184px] xl:w-[210px] 2xl:w-[220px] sticky top-4 shrink-0 z-30 max-h-[calc(100vh-2rem)] overflow-y-auto custom-scrollbar">
       <div className="text-[10px] font-black text-neutral-400 mb-1 px-2 uppercase tracking-widest text-center">Report Sections</div>
       {NAV_SECTIONS.map((sec) => {
         const isActive = activeId === sec.id;
@@ -833,7 +865,8 @@ const FloatingNavigator = ({ isLandOnly, showLandAnnexure }: { isLandOnly: boole
           </button>
         );
       })}
-    </div>
+      </aside>
+    </>
   );
 };
 
@@ -1506,14 +1539,14 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
   }
 
   return (
-    <div className="flex gap-6 items-start w-full" ref={reportRef}>
+    <div className="flex flex-col lg:flex-row gap-5 items-start w-full" ref={reportRef}>
       {/* Main Form Column */}
-      <div className="flex-1 min-w-0 space-y-4">
+      <div className="flex-1 min-w-0 w-full space-y-4">
 
         {/* Template Info Banner */}
-        <div className="p-4 bg-white border border-[#dee2e6] flex flex-row items-center justify-between gap-4 shadow-md rounded-2xl sticky top-2 z-50">
-          <div className="flex items-center gap-4">
-            <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider leading-tight min-w-[90px] select-none">
+        <div className="p-3 sm:p-4 bg-white border border-[#dee2e6] flex flex-wrap items-center justify-between gap-3 shadow-md rounded-2xl sticky top-2 z-40">
+          <div className="flex flex-wrap items-center gap-3 min-w-0 flex-1">
+            <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider leading-tight min-w-[80px] select-none">
               Active<br />Configuration
             </div>
             <div className="flex flex-wrap gap-2">
@@ -3007,7 +3040,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
 
 
         {/* ═══ ACTION BUTTONS ═══ */}
-        <div className="p-5 bg-[#556B2F] border-2 border-[#3F5021] rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-4 sticky bottom-4 z-40">
+        <div className="p-3 sm:p-4 bg-[#556B2F] border-2 border-[#3F5021] rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 sticky bottom-3 z-30">
           {status === 'COMPLETED' && (
             <div className="w-full p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 font-bold flex items-center gap-2">
               <span>✅</span> Verified and Completed (Pushed to storage for client download)

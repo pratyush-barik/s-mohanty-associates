@@ -81,7 +81,7 @@ export default async function ReportEditorPage({ params, searchParams }: { param
     return (
       <div className="space-y-6 w-full">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-3 mb-1">
               <Link href="/portal/my-projects" className="text-[#6c757d] hover:text-[#0f2038]">
@@ -113,7 +113,7 @@ export default async function ReportEditorPage({ params, searchParams }: { param
         </div>
 
         {/* Project Meta Bar */}
-        <div className="bg-white border border-[#dee2e6] rounded-xl p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="bg-white border border-[#dee2e6] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <p className="text-[10px] font-bold text-[#adb5bd] uppercase tracking-wider mb-1.5">Client & Service Request</p>
             <p className="text-xs font-semibold text-[#0f2038]">{serviceRequest?.contactName ? decodeHtmlEntities(serviceRequest.contactName) : 'N/A'}</p>

@@ -388,7 +388,7 @@ export default function HDFCBankHLLAPBLG({
   };
 
   return (
-    <div className="space-y-6 pb-28 w-full max-w-7xl mx-auto px-4 sm:px-6">
+    <div className="space-y-6 pb-28 w-full">
       {/* Bank Report Header */}
       <BankReportHeader
         bankName="HDFC BANK"
@@ -401,12 +401,9 @@ export default function HDFCBankHLLAPBLG({
         onResetWizard={onResetWizard}
       />
 
-      <div className="flex gap-6">
-        {/* Floating Sidebar Navigation */}
-        <FloatingNavigator sections={NAV_SECTIONS} />
-
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         {/* Main Valuation Form */}
-        <div className="flex-1 space-y-6 min-w-0">
+        <div className="flex-1 space-y-6 min-w-0 w-full">
           <div id="sec-general">
             <HDFCGeneralSection fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
           </div>
@@ -523,26 +520,29 @@ export default function HDFCBankHLLAPBLG({
               onRemoveFile={handleRemoveAnnexureFile}
             />
           </div>
-        </div>
-      </div>
 
-      {/* Floating Action Bar */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={isSaving ? 'saving' : saveSuccess ? 'saved' : saveError ? 'error' : 'idle'}
-        message={
-          saveSuccess
-            ? { text: 'Report draft saved successfully', type: 'success' }
-            : saveError
-            ? { text: saveError, type: 'error' }
-            : null
-        }
-        loading={isSaving}
-        onSaveDraft={handleSaveDraft}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
+          {/* Floating Action Bar */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={isSaving ? 'saving' : saveSuccess ? 'saved' : saveError ? 'error' : 'idle'}
+            message={
+              saveSuccess
+                ? { text: 'Report draft saved successfully', type: 'success' }
+                : saveError
+                ? { text: saveError, type: 'error' }
+                : null
+            }
+            loading={isSaving}
+            onSaveDraft={handleSaveDraft}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+          />
+        </div>
+
+        {/* Right Contextual Section Sidebar */}
+        <FloatingNavigator sections={NAV_SECTIONS} />
+      </div>
 
       {/* Photo Bucket Modal */}
       {isPhotoModalOpen && (

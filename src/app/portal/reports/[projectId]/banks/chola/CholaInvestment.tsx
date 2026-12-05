@@ -38,9 +38,7 @@ import {
   Plus,
   Trash2,
   Coins,
-  FileCheck,
   Calculator,
-  RotateCcw,
 } from 'lucide-react';
 
 export const CHOLA_INVESTMENT_CONFIG: BankConfig = {
@@ -155,89 +153,9 @@ const EMPTY_COSTING_ROWS: CholaCostingRow[] = [
   },
 ];
 
-const SAMPLE_COSTING_ROWS: CholaCostingRow[] = [
-  {
-    description: 'LAND EXTENT',
-    areaPlan: '3484 SQFT',
-    areaActual: '3484 SQFT',
-    rate: '300/-',
-    amountPlan: '---',
-    amountActual: 'Rs. 10,45,200/-',
-  },
-  {
-    description: 'CARPET AREA',
-    areaPlan: '--',
-    areaActual: '--',
-    rate: '--',
-    amountPlan: '--',
-    amountActual: '--',
-  },
-  {
-    description: 'BUILT UP AREA',
-    areaPlan: 'MENTIONED BELOW',
-    areaActual: '--',
-    rate: '--',
-    amountPlan: '--',
-    amountActual: '--',
-  },
-  {
-    description: 'GROUND FLOOR (BUA) ON 100% COMPLETION',
-    areaPlan: '900 SQFT',
-    areaActual: '900 SQFT',
-    rate: '1500/-',
-    amountPlan: '------',
-    amountActual: 'Rs. 13,50,000/-',
-  },
-  {
-    description: 'GROUND FLOOR (BUA) AS ON DATE 10%',
-    areaPlan: '900 SQFT',
-    areaActual: '900 SQFT',
-    rate: '150/-',
-    amountPlan: '------',
-    amountActual: 'Rs. 1,35,000/-',
-  },
-  {
-    description: 'TOTAL:',
-    areaPlan: '---',
-    areaActual: '---',
-    rate: '---',
-    amountPlan: '---',
-    amountActual: 'Rs. 11,80,200/-',
-  },
-  {
-    description: 'LESS: DEPRECIATION (0% PER YEAR)',
-    areaPlan: '---',
-    areaActual: '---',
-    rate: '---',
-    amountPlan: '---',
-    amountActual: 'Rs. 0/-',
-  },
-  {
-    description: 'TOTAL AFTER DEPRECIATION:',
-    areaPlan: '---',
-    areaActual: '---',
-    rate: '---',
-    amountPlan: '---',
-    amountActual: 'Rs. 11,80,200/-',
-  },
-  {
-    description: 'TOTAL VALUE OF PROPERTY:',
-    areaPlan: '---',
-    areaActual: '---',
-    rate: '---',
-    amountPlan: '---',
-    amountActual: 'Rs. 11,80,200/-',
-  },
-];
-
 const EMPTY_UNIT_LEVELS: CholaUnitLevel[] = [
   { level: 'GROUND FLOOR', rooms: '', kitchenToilet: '', others: '' },
   { level: 'FIRST FLOOR', rooms: '', kitchenToilet: '', others: '' },
-];
-
-const SAMPLE_UNIT_LEVELS: CholaUnitLevel[] = [
-  { level: 'GROUND FLOOR', rooms: 'NA', kitchenToilet: '1-KITCHEN', others: 'NA' },
-  { level: 'FIRST FLOOR', rooms: 'NA', kitchenToilet: 'NA', others: 'NA' },
 ];
 
 const EMPTY_DOCUMENTS_SUBMITTED: CholaDocSubmitted[] = [
@@ -245,13 +163,6 @@ const EMPTY_DOCUMENTS_SUBMITTED: CholaDocSubmitted[] = [
   { slNo: 2, description: 'SALE DEED PROVIDED', refNoDate: '' },
   { slNo: 3, description: 'ROR', refNoDate: '' },
   { slNo: 4, description: 'ARC COPY', refNoDate: '' },
-];
-
-const SAMPLE_DOCUMENTS_SUBMITTED: CholaDocSubmitted[] = [
-  { slNo: 1, description: 'SANCTION PLAN DETAILS', refNoDate: 'APPROVED PLAN IS NOT PROVIDED.' },
-  { slNo: 2, description: 'SALE DEED PROVIDED', refNoDate: 'YES' },
-  { slNo: 3, description: 'ROR', refNoDate: 'YES' },
-  { slNo: 4, description: 'ARC COPY', refNoDate: 'NO' },
 ];
 
 const DEFAULT_CHECKLIST: CholaChecklistItem[] = [
@@ -286,6 +197,7 @@ export default function CholaInvestment({
     const repDate = raw.reportDate || formatReportDate(new Date());
 
     return {
+      ...raw,
       // Top Reference & Header
       refNo: raw.refNo || projectCode || '',
       reportDate: repDate,
@@ -661,87 +573,6 @@ export default function CholaInvestment({
     }
   }, [bucketImages, prefill, handleChange]);
 
-  // Load sample template data
-  const handleLoadSampleData = () => {
-    if (confirm('Load sample Bajendra Sahu report data for Cholamandalam Investment?')) {
-      setFields((prev) => ({
-        ...prev,
-        refNo: '',
-        reportDate: '12/05/2026',
-        customerName: 'BAJENDRA SAHU',
-        applicationNo: '61931532',
-        dateOfVisit: '10/05/2026',
-        nameOfOwner: 'SANJUKTA SAHU, W/O- BAJENDRA SAHU',
-        contactNo: 'MOB: 7008119899',
-        personContacted: 'BAJENDRA SAHU, MOB- 7008119899',
-        postalAddress:
-          'PLOT NO- 139/1061, MOUZA- DUARASANI, TAHASIL- KAKALAHANDI, PS- BHABANIPATNA, DIST- KALAHANDI, PIN- 766002',
-        addressAsPerDocument:
-          'KHATA NO- 134/689, PLOT NO- 139/1061 (AC.0.080DECS, HOMESTEAD), SUB PLOT NO-12, MOUZA-Duarasani, TAHASIL-Kakalahandi, PS-BHABANIPATNA, DIST- KALAHANDI, PIN- 766002',
-        nearbyLandmark: 'Near Shridi Sai Baba Temple',
-        situatedIn: 'RESIDENTIAL AREA.',
-        distanceRailway: '7-KM',
-        distanceBusStand: '1-KMS',
-        distanceAirport: '30-KMS',
-        structure: 'R.C.C. FRAMED STRUCTURE',
-        usageOfProperty: 'RESIDENTIAL',
-        shareOfUsage: 'UNDER CONSTRUCTION',
-        boundNorthSaleDeed: 'Road',
-        boundSouthSaleDeed: 'Drain',
-        boundEastSaleDeed: 'Sub Plot No-13',
-        boundWestSaleDeed: 'Sub Plot No-11',
-        boundNorthActual: 'Road',
-        boundSouthActual: 'Vacant Land',
-        boundEastActual: 'Vacant Land',
-        boundWestActual: 'Vacant Land',
-        boundNorthSketch: 'NA',
-        boundSouthSketch: 'NA',
-        boundEastSketch: 'NA',
-        boundWestSketch: 'NA',
-        ageOfProperty: '0-YEARS',
-        residualAgeOfProperty: '60-YEARS',
-        occupiedBy: 'VACANT',
-        unitLevels: SAMPLE_UNIT_LEVELS,
-        structureFoundation: 'R.C.C. COLUMN FOUNDATION WITH BRICK MASONRY PARTITION WALLS',
-        gfFlooring: 'FLOORING:- GROUND FLOOR– NOT DONE',
-        ffFlooring: 'FLOORING:- FIRST FLOOR- NOT DONE',
-        sfFlooring: 'FLOORING:- SECOND FLOOR- NA',
-        tfFlooring: 'FLOORING:- THIRD FLOOR- NA',
-        maintenanceLevel: 'GOOD',
-        costingRows: SAMPLE_COSTING_ROWS,
-        landAreaSqft: '3484',
-        landRateSqft: '300',
-        buaFullCompletionSqft: '900',
-        buaFullCompletionRate: '1500',
-        buaCurrentStagePct: '10',
-        depreciationRatePct: '0',
-        totalValueApprovedArea: 'NA',
-        totalValueActualConstruction:
-          'Rs. 11,80,200/- OR SAY-Rs. 11,80,000/- (ELEVEN LAKHS EIGHTY THOUSAND ONLY)',
-        marketableConfirmation:
-          'WE HEREBY CONFIRM THAT THE ABOVE MENTIONED PROPERTY HAS MARKETABLE AND RECOMMENDED TO ACCEPT AFTER VERIFICATION.',
-        valuationNote: 'NOTE:- MEASURED BUA AREA CONSIDER FOR VALUATION',
-        documentsSubmitted: SAMPLE_DOCUMENTS_SUBMITTED,
-        visitPersonName: 'MR. DIBYA',
-        visitContactDetails: 'MOB: NA',
-        visitDateTime: '04.23 PM, 10/05/2026',
-        visitDiscrepancies: 'NA',
-        electricityConnectionName: 'ELECTRIC CONNECTION AVAILABLE. BILL NOT PROVIDED',
-        electricityReferenceNo: 'NA',
-        electricityLatestBillDate: 'NA',
-        demolitionRisk: 'LOW',
-        demolitionRemark: 'AS PER LOCAL BY-LAWS',
-        govtBenchmarkValue: 'RS. 189/- PER SQFT OF LAND.',
-        checklist: DEFAULT_CHECKLIST,
-        remarks:
-          'Subject property is a single storied under construction building having land extent of 3484sqft. having measured BUA 900sqft. Approved plan is not provided. It is accessible with 20-feet wide road. The property is coming under Duarasuni GP limit. All civic amenities are present within 1-2 kms from the property. At present, GF piling work completed & present stage of construction is about 10%. Valuation has been done for land component only. BUA value is not considered as the approved plan & estimate is not provided.',
-        declarationDate: '12/05/2026',
-        declarationPlace: 'BHUBANESWAR',
-        valuerName: 'M/S. S MOHANTY ASSOCIATES',
-      }));
-    }
-  };
-
   // Save Draft
   const handleSaveDraft = async () => {
     setIsSaving(true);
@@ -808,61 +639,39 @@ export default function CholaInvestment({
   };
 
   return (
-    <div className="space-y-6 pb-28 w-full max-w-7xl mx-auto px-4 sm:px-6">
-      {/* Main Top Header */}
+    <div className="space-y-6 pb-28 w-full">
+      {/* Standardized Universal Bank Report Header */}
       <BankReportHeader
-        bankName="CHOLAMANDALAM INVESTMENT FINANCE CO PVT LTD"
+        clientType={fields.clientType || 'organisation'}
+        category={fields.institutionCategory || 'Bank & FIS'}
+        bankName={fields.organisationTemplate || fields.bankName || 'CHOLAMANDALAM INVESTMENT COMPANY LTD'}
+        subclass={fields.organisationSubTemplate || undefined}
         formatName="Home Equity & LAP Valuation Format"
+        serviceType={fields.serviceType || prefill?.purpose || undefined}
+        subjectType={fields.subjectType || prefill?.propertyType || undefined}
+        onResetWizard={onResetWizard}
+        title="Valuation Report Builder"
+        description="Home Equity & LAP Valuation Format — Dedicated 3-Page Letterhead PDF Engine."
+        earliestVisit={getEarliestFieldVisit(bucketImages, prefill)}
+        onSyncInspectionDate={handleSyncInspectionDate}
         projectCode={projectCode}
+        reworkNotes={fields.reworkNotes}
         status={status}
+        message={
+          saveSuccess
+            ? { text: 'Report draft saved successfully', type: 'success' }
+            : saveError
+            ? { text: saveError, type: 'error' }
+            : null
+        }
+        onDismissMessage={() => {
+          setSaveSuccess(false);
+          setSaveError(null);
+        }}
       />
 
-      {/* Banner with Template Quick Actions */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold text-lg">
-            CI
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-slate-800">
-              Cholamandalam Investment and Finance Company Ltd
-            </h2>
-            <p className="text-xs text-slate-500">
-              Interactive Valuation Report Builder &bull; Dedicated 3-Page Letterhead PDF Engine
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleSyncInspectionDate}
-            className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition-colors flex items-center gap-1.5"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
-            Sync Visit Date
-          </button>
-          <button
-            type="button"
-            onClick={handleLoadSampleData}
-            className="px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg border border-amber-200 transition-colors flex items-center gap-1.5"
-          >
-            <FileCheck className="w-3.5 h-3.5 text-amber-600" />
-            Load Sample Template Data
-          </button>
-          {onResetWizard && (
-            <button
-              type="button"
-              onClick={onResetWizard}
-              className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-rose-600 bg-white hover:bg-rose-50 rounded-lg border border-slate-200 hover:border-rose-200 transition-colors"
-            >
-              Reset Wizard
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* Main Layout: Form (Left) & Floating Navigator (Right) */}
-      <div className="flex flex-col xl:flex-row gap-6 items-start w-full">
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* SECTION HEADER & REFERENCE */}
           <Section id="section-header" title="Header & Reference Information" number="H">
@@ -2104,29 +1913,28 @@ export default function CholaInvestment({
           }}
         />
 
+          {/* Action Bar (Save Draft, Print/Download PDF) */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={isSaving ? 'saving' : saveSuccess ? 'saved' : saveError ? 'error' : 'idle'}
+            message={
+              saveSuccess
+                ? { text: 'Report draft saved successfully', type: 'success' }
+                : saveError
+                ? { text: saveError, type: 'error' }
+                : null
+            }
+            loading={isSaving || previewing}
+            onSaveDraft={handleSaveDraft}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+          />
         </div>
 
         {/* Floating Navigator (Right Sidebar) */}
         <FloatingNavigator sections={NAV_SECTIONS} />
       </div>
-
-      {/* Action Bar (Save Draft, Print/Download PDF) */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={isSaving ? 'saving' : saveSuccess ? 'saved' : saveError ? 'error' : 'idle'}
-        message={
-          saveSuccess
-            ? { text: 'Report draft saved successfully', type: 'success' }
-            : saveError
-            ? { text: saveError, type: 'error' }
-            : null
-        }
-        loading={isSaving || previewing}
-        onSaveDraft={handleSaveDraft}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
 
       {/* Photo Bucket Selection Modal (Strictly Site Photos) */}
       {isPhotoModalOpen && (

@@ -505,6 +505,18 @@ export interface NavItem {
   isHeader?: boolean;
 }
 
+function cleanNavLabel(rawTitle: string): string {
+  let cleanTitle = (rawTitle || '').trim();
+  cleanTitle = cleanTitle.replace(/^(?:section|sec|part|pt|points?)\s+[0-9a-zivxlcdm]+(?:\s*(?:to|-|–)\s*[0-9a-zivxlcdm]+)?[\.\s\-:]*\s*/i, '');
+  cleanTitle = cleanTitle.replace(/^\(?[0-9]+(?:\s*(?:[-–—/]|to)\s*[0-9]+)?\)?[.\s\-–—:]*\s*/i, '');
+  cleanTitle = cleanTitle.replace(/^[ivxlcdm]+(?:\s*(?:&|and|-|–)\s*[ivxlcdm]+)?[.\)\s\-–—:]+\s*/i, '');
+  cleanTitle = cleanTitle.replace(/^[a-z][.\)\s\-–—:]+\s*/i, '');
+  cleanTitle = cleanTitle.replace(/\s*\((?:points?|pt|sec|section)?\s*[0-9ivxlcdm\s\-–—to]+\)$/i, '');
+  cleanTitle = cleanTitle.replace(/^[0-9]+[.\s\-–—:]*\s*/, '');
+  cleanTitle = cleanTitle.replace(/^[\s.\-–—:]+/, '').trim();
+  return cleanTitle || rawTitle;
+}
+
 export function FloatingNavigator({ sections }: { sections: NavItem[] }) {
   const [activeId, setActiveId] = useState<string>('');
 
@@ -538,56 +550,78 @@ export function FloatingNavigator({ sections }: { sections: NavItem[] }) {
     }
   };
 
+  const navButtons = sections.filter(sec => !sec.isHeader && sec.id);
+
   return (
-    <div className="hidden xl:flex flex-col bg-white/90 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.1)] border border-[#e9ecef] p-2 rounded-2xl w-52 sticky top-4 shrink-0 z-40 max-h-[calc(100vh-32px)] overflow-hidden">
-      <div className="text-[10px] font-black text-emerald-600 mb-2 px-2 uppercase tracking-widest shrink-0 text-center">Sections</div>
-      <div className="flex flex-col gap-1 overflow-y-auto overflow-x-hidden pr-1 custom-scrollbar">
-        {sections.map((sec, idx) => {
-          if (sec.isHeader) {
+    <>
+      {/* Mobile / Narrow-Viewport Section Jump Strip */}
+      <div className="lg:hidden w-full order-first sticky top-2 z-30 bg-white/95 backdrop-blur-md shadow-sm border border-[#e9ecef] p-2 rounded-xl overflow-hidden">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span className="text-[10px] font-black text-emerald-600 uppercase tracking-wider px-2 shrink-0 select-none">
+            Sections
+          </span>
+          {navButtons.map((sec, idx) => {
+            const isActive = activeId === sec.id;
+            const mainTitle = cleanNavLabel(sec.title || '');
             return (
-              <div
-                key={`hdr-${idx}-${sec.title}`}
-                className="text-[10.5px] font-black text-slate-500 uppercase tracking-wider px-2 pt-2.5 pb-0.5 mt-1 border-t border-slate-200/80 first:border-t-0 first:pt-0.5 select-none text-center"
+              <button
+                key={sec.id || `mob-item-${idx}`}
+                type="button"
+                title={mainTitle}
+                onClick={() => scrollTo(sec.id)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-accent-500 text-white border border-[#96700a] shadow-xs'
+                    : 'bg-indigo-50/90 text-indigo-900 border border-indigo-100/80 hover:bg-indigo-100'
+                }`}
               >
-                {sec.title}
-              </div>
-            );
-          }
-
-          const isActive = activeId === sec.id;
-          const rawTitle = sec.title || '';
-          // Strip any numbers, numbering ranges, letters, and prefixes so navbar NEVER contains numbers
-          let cleanTitle = rawTitle.trim();
-          cleanTitle = cleanTitle.replace(/^(?:section|sec|part|pt|points?)\s+[0-9a-zivxlcdm]+(?:\s*(?:to|-|–)\s*[0-9a-zivxlcdm]+)?[\.\s\-:]*\s*/i, '');
-          cleanTitle = cleanTitle.replace(/^\(?[0-9]+(?:\s*(?:[-–—/]|to)\s*[0-9]+)?\)?[.\s\-–—:]*\s*/i, '');
-          cleanTitle = cleanTitle.replace(/^[ivxlcdm]+(?:\s*(?:&|and|-|–)\s*[ivxlcdm]+)?[.\)\s\-–—:]+\s*/i, '');
-          cleanTitle = cleanTitle.replace(/^[a-z][.\)\s\-–—:]+\s*/i, '');
-          cleanTitle = cleanTitle.replace(/\s*\((?:points?|pt|sec|section)?\s*[0-9ivxlcdm\s\-–—to]+\)$/i, '');
-          cleanTitle = cleanTitle.replace(/^[0-9]+[.\s\-–—:]*\s*/, '');
-          cleanTitle = cleanTitle.replace(/^[\s.\-–—:]+/, '').trim();
-
-          const mainTitle = cleanTitle || rawTitle;
-
-          return (
-            <button
-              key={sec.id || `item-${idx}`}
-              type="button"
-              title={mainTitle}
-              onClick={() => scrollTo(sec.id)}
-              className={`w-full py-1.5 px-2.5 rounded-xl text-center flex flex-col items-center justify-center transition-all duration-200 text-xs font-bold my-0.5 shrink-0 ${
-                isActive
-                  ? 'bg-accent-500 text-white border border-[#96700a] shadow-md font-extrabold'
-                  : 'bg-indigo-50/90 text-indigo-900 border border-indigo-100/80 shadow-sm hover:bg-indigo-100 hover:border-indigo-200'
-              }`}
-            >
-              <span className="leading-snug block w-full whitespace-normal text-center">
                 {mainTitle}
-              </span>
-            </button>
-          );
-        })}
+              </button>
+            );
+          })}
+        </div>
       </div>
-    </div>
+
+      {/* Desktop Right Contextual Section Sidebar */}
+      <aside className="hidden lg:flex flex-col bg-white/90 backdrop-blur-md shadow-[0_0_15px_rgba(0,0,0,0.08)] border border-[#e9ecef] p-2 rounded-2xl w-[188px] xl:w-[212px] 2xl:w-[224px] sticky top-4 shrink-0 z-30 max-h-[calc(100vh-2rem)] overflow-hidden">
+        <div className="text-[10px] font-black text-emerald-600 mb-2 px-2 uppercase tracking-widest shrink-0 text-center">Sections</div>
+        <div className="flex flex-col gap-1 overflow-y-auto overflow-x-hidden pr-1 custom-scrollbar">
+          {sections.map((sec, idx) => {
+            if (sec.isHeader) {
+              return (
+                <div
+                  key={`hdr-${idx}-${sec.title}`}
+                  className="text-[10.5px] font-black text-slate-500 uppercase tracking-wider px-2 pt-2.5 pb-0.5 mt-1 border-t border-slate-200/80 first:border-t-0 first:pt-0.5 select-none text-center"
+                >
+                  {sec.title}
+                </div>
+              );
+            }
+
+            const isActive = activeId === sec.id;
+            const mainTitle = cleanNavLabel(sec.title || '');
+
+            return (
+              <button
+                key={sec.id || `item-${idx}`}
+                type="button"
+                title={mainTitle}
+                onClick={() => scrollTo(sec.id)}
+                className={`w-full py-1.5 px-2.5 rounded-xl text-center flex flex-col items-center justify-center transition-all duration-200 text-xs font-bold my-0.5 shrink-0 cursor-pointer ${
+                  isActive
+                    ? 'bg-accent-500 text-white border border-[#96700a] shadow-md font-extrabold'
+                    : 'bg-indigo-50/90 text-indigo-900 border border-indigo-100/80 shadow-sm hover:bg-indigo-100 hover:border-indigo-200'
+                }`}
+              >
+                <span className="leading-snug block w-full whitespace-normal break-words text-center">
+                  {mainTitle}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+    </>
   );
 }
 
@@ -626,9 +660,9 @@ export function ActiveConfigBanner({
   const displaySubclass = isGenericValuationReport ? undefined : activeSubclass;
 
   return (
-    <div className={`p-4 bg-white border border-[#dee2e6] flex flex-row items-center justify-between gap-4 shadow-md rounded-2xl ${sticky ? 'sticky top-2 z-50' : ''}`}>
-      <div className="flex items-center gap-4">
-        <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider leading-tight min-w-22.5 select-none">
+    <div className={`p-3 sm:p-4 bg-white border border-[#dee2e6] flex flex-wrap items-center justify-between gap-3 shadow-md rounded-2xl ${sticky ? 'sticky top-2 z-40' : ''}`}>
+      <div className="flex flex-wrap items-center gap-3 min-w-0 flex-1">
+        <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider leading-tight min-w-20 select-none">
           Active<br />Configuration
         </div>
         <div className="flex flex-wrap gap-2">
@@ -831,7 +865,7 @@ export function ReportActionBar({
   onDownloadPDF: () => void;
 }) {
   return (
-    <div className="p-5 bg-[#556B2F] border-2 border-[#3F5021] rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-4 sticky bottom-4 z-40">
+    <div className="p-3 sm:p-4 bg-[#556B2F] border-2 border-[#3F5021] rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 sticky bottom-3 z-30">
       <div className="flex items-center gap-3">
         {!isReadOnly && (
           <>
@@ -862,7 +896,7 @@ export function ReportActionBar({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         {!isReadOnly && (
           <>
             {onSaveDraft && (
@@ -870,7 +904,7 @@ export function ReportActionBar({
                 type="button"
                 onClick={onSaveDraft}
                 disabled={loading}
-                className="px-6 py-2.5 rounded-full bg-white border-2 border-accent-500 text-accent-500 font-bold text-sm hover:bg-amber-50 transition-all disabled:opacity-50 flex items-center gap-2 shadow-sm"
+                className="px-4 sm:px-5 py-2 rounded-full bg-white border-2 border-accent-500 text-accent-500 font-bold text-xs sm:text-sm hover:bg-amber-50 transition-all disabled:opacity-50 flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
                 {loading ? '⏳ Saving...' : '💾 Save Draft'}
               </button>
@@ -880,7 +914,7 @@ export function ReportActionBar({
                 type="button"
                 onClick={onSubmit}
                 disabled={loading}
-                className="px-6 py-2.5 rounded-full bg-[#1e3a5f] text-white font-bold text-sm hover:bg-[#0f2038] shadow-md hover:shadow-lg transition-all disabled:opacity-50 flex items-center gap-2"
+                className="px-4 sm:px-5 py-2 rounded-full bg-[#1e3a5f] text-white font-bold text-xs sm:text-sm hover:bg-[#0f2038] shadow-md hover:shadow-lg transition-all disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
               >
                 {loading ? '⏳ Submitting...' : '📤 Submit to Manager'}
               </button>
@@ -892,7 +926,7 @@ export function ReportActionBar({
           type="button"
           onClick={onPreviewPDF}
           disabled={loading}
-          className="px-6 py-2.5 rounded-full bg-white border border-gray-300 text-gray-800 font-bold text-sm hover:bg-gray-100 transition-all disabled:opacity-50 flex items-center gap-2 shadow-sm"
+          className="px-4 sm:px-5 py-2 rounded-full bg-white border border-gray-300 text-gray-800 font-bold text-xs sm:text-sm hover:bg-gray-100 transition-all disabled:opacity-50 flex items-center gap-1.5 shadow-sm cursor-pointer"
         >
           👁️ Preview PDF
         </button>
@@ -901,7 +935,7 @@ export function ReportActionBar({
           type="button"
           onClick={onDownloadPDF}
           disabled={loading}
-          className="px-6 py-2.5 rounded-full bg-white border border-gray-300 text-gray-800 font-bold text-sm hover:bg-gray-100 transition-all disabled:opacity-50 flex items-center gap-2 shadow-sm"
+          className="px-4 sm:px-5 py-2 rounded-full bg-white border border-gray-300 text-gray-800 font-bold text-xs sm:text-sm hover:bg-gray-100 transition-all disabled:opacity-50 flex items-center gap-1.5 shadow-sm cursor-pointer"
         >
           📥 Download PDF
         </button>

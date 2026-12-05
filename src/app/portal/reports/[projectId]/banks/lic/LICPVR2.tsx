@@ -304,7 +304,7 @@ export default function LICPVR2({
   ];
 
   return (
-      <div className="flex flex-col xl:flex-row gap-6 items-start w-full">
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Standardized Bank Report Header */}
           <BankReportHeader

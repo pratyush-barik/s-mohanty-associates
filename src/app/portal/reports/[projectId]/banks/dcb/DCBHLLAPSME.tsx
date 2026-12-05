@@ -316,7 +316,7 @@ export default function DCBHLLAPSME({
   ];
 
   return (
-    <div className="space-y-6 pb-28 w-full max-w-6xl mx-auto">
+    <div className="space-y-6 pb-28 w-full">
       {/* ── Universal Bank Report Header ── */}
       <BankReportHeader
         bankName="DCB BANK"
@@ -340,7 +340,7 @@ export default function DCBHLLAPSME({
       />
 
       {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col xl:flex-row gap-6 items-start w-full">
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
           {/* Section 1: General Particulars */}
@@ -1477,23 +1477,23 @@ export default function DCBHLLAPSME({
               }}
             />
           </div>
+
+          {/* ── Report Action Bar (Bottom) ── */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={autoSaveStatus}
+            message={message}
+            loading={saving || previewing}
+            onSaveDraft={handleSaveDraft}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+          />
         </div>
 
         {/* ── Floating Navigator (Right Sidebar) ── */}
         <FloatingNavigator sections={navSections} />
       </div>
-
-      {/* ── Report Action Bar (Bottom) ── */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={autoSaveStatus}
-        message={message}
-        loading={saving || previewing}
-        onSaveDraft={handleSaveDraft}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
 
       {/* ── Photo Bucket Picker Modal ── */}
       {showBucketModal && (

@@ -835,7 +835,7 @@ export default function StateBankOfIndiaLandAndBuilding({
   return (
     <div className="space-y-6 pb-24 w-full">
       {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
-      <div className="flex flex-col xl:flex-row gap-6 items-start w-full">
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         {/* ── Left Form Column ── */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Bank Report Header */}
@@ -2825,23 +2825,23 @@ export default function StateBankOfIndiaLandAndBuilding({
         uploading={false}
         sectionId="section-photographs"
       />
+          {/* ── Standard Sticky Bottom Action Bar with 4 Buttons ── */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={saving ? 'saving' : saveSuccess ? 'saved' : 'idle'}
+            loading={saving}
+            onSaveDraft={handleSaveInternal}
+            onSubmit={handleSubmitInternal}
+            onPreviewPDF={handlePreviewPdfInternal}
+            onDownloadPDF={handleDownloadPdfInternal}
+          />
         </div>
 
         {/* ── Right Sections Nav Panel ── */}
         <FloatingNavigator sections={NAV_SECTIONS} />
       </div>
 
-      {/* ── Standard Sticky Bottom Action Bar with 4 Buttons ── */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={saving ? 'saving' : saveSuccess ? 'saved' : 'idle'}
-        loading={saving}
-        onSaveDraft={handleSaveInternal}
-        onSubmit={handleSubmitInternal}
-        onPreviewPDF={handlePreviewPdfInternal}
-        onDownloadPDF={handleDownloadPdfInternal}
-      />
     </div>
   );
 }

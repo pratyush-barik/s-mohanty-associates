@@ -146,7 +146,7 @@ body {
   color: var(--color-neutral-800);
   background: var(--surface-primary);
   line-height: 1.7;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6 {

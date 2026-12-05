@@ -359,20 +359,20 @@ export default function ProtiumFinance({
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] pb-24 text-slate-800">
-      <FloatingNavigator sections={navSections} />
+    <div className="space-y-6 pb-24 w-full text-slate-800">
+      {/* Universal Bank Report Header */}
+      <BankReportHeader
+        bankName="PROTIUM FINANCE LIMITED"
+        subclass="Standard"
+        description="Valuation Report for Protium Finance Limited (Financial Services / LAP / Mortgage)"
+        projectCode={projectCode}
+        onResetWizard={onResetWizard}
+        earliestVisit={getEarliestFieldVisit(bucketImages, prefill)}
+        onSyncInspectionDate={handleSyncInspectionDate}
+      />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-        {/* Universal Bank Report Header */}
-        <BankReportHeader
-          bankName="PROTIUM FINANCE LIMITED"
-          subclass="Standard"
-          description="Valuation Report for Protium Finance Limited (Financial Services / LAP / Mortgage)"
-          projectCode={projectCode}
-          onResetWizard={onResetWizard}
-          earliestVisit={getEarliestFieldVisit(bucketImages, prefill)}
-          onSyncInspectionDate={handleSyncInspectionDate}
-        />
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
+        <div className="flex-1 min-w-0 w-full space-y-6">
 
         {/* Section 1: General Details (A) */}
         <Section number={1} id="sec-general" title="General Details">
@@ -2034,7 +2034,10 @@ export default function ProtiumFinance({
           onPreviewPDF={handleDownloadPDF}
           onDownloadPDF={handleDownloadPDF}
         />
-      </main>
+        </div>
+
+        <FloatingNavigator sections={navSections} />
+      </div>
 
       {/* Photo Bucket Selection Modal */}
       {isPhotoModalOpen && (

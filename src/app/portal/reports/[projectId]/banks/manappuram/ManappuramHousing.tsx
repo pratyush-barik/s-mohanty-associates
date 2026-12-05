@@ -641,7 +641,7 @@ export default function ManappuramHousing({
   };
 
   return (
-    <div className="space-y-6 pb-28 w-full max-w-7xl mx-auto px-4 sm:px-6">
+    <div className="space-y-6 pb-28 w-full">
       {/* ── Main Top Header ─────────────────────────────────────────── */}
       <BankReportHeader
         bankName="MANAPPURAM HOME FINANCE LTD."
@@ -652,12 +652,9 @@ export default function ManappuramHousing({
         onResetWizard={onResetWizard}
       />
 
-      <div className="flex gap-6">
-        {/* Floating Sidebar Navbar */}
-        <FloatingNavigator sections={NAV_SECTIONS} />
-
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         {/* Main Content Form */}
-        <div className="flex-1 space-y-6 min-w-0">
+        <div className="flex-1 space-y-6 min-w-0 w-full">
           {/* Section 1: Customer Details */}
           <Section number={1} title="Customer & Loan Details" id="sec-customer">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1941,26 +1938,29 @@ export default function ManappuramHousing({
               handleChange('propertyPhotoNames', newNames);
             }}
           />
-        </div>
-      </div>
 
-      {/* Floating Action Bar */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={isSaving ? 'saving' : saveSuccess ? 'saved' : saveError ? 'error' : 'idle'}
-        message={
-          saveSuccess
-            ? { text: 'Report draft saved successfully', type: 'success' }
-            : saveError
-            ? { text: saveError, type: 'error' }
-            : null
-        }
-        loading={isSaving || previewing}
-        onSaveDraft={handleSaveDraft}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
+          {/* Floating Action Bar */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={isSaving ? 'saving' : saveSuccess ? 'saved' : saveError ? 'error' : 'idle'}
+            message={
+              saveSuccess
+                ? { text: 'Report draft saved successfully', type: 'success' }
+                : saveError
+                ? { text: saveError, type: 'error' }
+                : null
+            }
+            loading={isSaving || previewing}
+            onSaveDraft={handleSaveDraft}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+          />
+        </div>
+
+        {/* Right Contextual Section Sidebar */}
+        <FloatingNavigator sections={NAV_SECTIONS} />
+      </div>
 
       {/* Photo Bucket Selection Modal (Site Photos) */}
       {isPhotoModalOpen && (

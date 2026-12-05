@@ -510,7 +510,7 @@ export default function IndusIndBBG({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      <div className="flex flex-col xl:flex-row gap-6 items-start w-full">
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         {/* Center Main Form */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Standardized Universal Bank Report Header */}
@@ -1146,24 +1146,24 @@ export default function IndusIndBBG({
               onReorderImages={(newImgs, newNames) => setFields((p: any) => ({ ...p, propertyImages: newImgs, propertyImageNames: newNames }))}
             />
           </div>
+          {/* Action Bar */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={autoSaveStatus}
+            message={message}
+            loading={saving || submitting || previewing || !!uploading}
+            onSaveDraft={handleSaveDraft}
+            onSubmit={handleSubmit}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+          />
         </div>
 
         {/* Floating Navigator */}
         <FloatingNavigator sections={navSections} />
       </div>
 
-      {/* Action Bar */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={autoSaveStatus}
-        message={message}
-        loading={saving || submitting || previewing || !!uploading}
-        onSaveDraft={handleSaveDraft}
-        onSubmit={handleSubmit}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
 
       {showBucketModal && (
         <BasePhotoBucketModal

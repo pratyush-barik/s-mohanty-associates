@@ -183,11 +183,7 @@ export default function ReportSetupWizard({
 
   return (
     <div className="w-full bg-[#f8f9fa] p-4 sm:p-6 lg:p-8 rounded-2xl border border-slate-200 text-slate-900">
-      <div
-        className={`${
-          selectingOrg ? 'w-full' : 'max-w-4xl mx-auto'
-        } text-center space-y-6 sm:space-y-8 transition-all duration-300`}
-      >
+      <div className="w-full text-center space-y-6 sm:space-y-8 transition-all duration-300">
         {/* Header Title & Code */}
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0f2038] tracking-tight">
@@ -219,7 +215,7 @@ export default function ReportSetupWizard({
 
         {/* Step 1: Choose client type (Individual vs Organisation) */}
         {!selectingOrg && (
-          <div className="max-w-3xl mx-auto grid md:grid-cols-2 gap-6 text-left">
+          <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
             {/* Individual Card */}
             <button
               type="button"

@@ -2215,9 +2215,9 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
   const aiAssistEnabled = process.env.NEXT_PUBLIC_AI_ASSIST_ENABLED === 'true';
 
   return (
-    <div className={`flex ${aiAssistEnabled ? 'gap-4' : 'gap-6'} items-start w-full`} ref={reportRef}>
+    <div className={`flex flex-col lg:flex-row ${aiAssistEnabled ? 'gap-4' : 'gap-5'} items-start w-full`} ref={reportRef}>
       {/* ── Main Form Column ── */}
-      <div className="flex-1 min-w-0 space-y-4">
+      <div className="flex-1 min-w-0 w-full space-y-4">
         {/* Standardized Universal Bank Report Header */}
         <BankReportHeader
           clientType={fields.clientType}
@@ -3052,7 +3052,7 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
         })()}
 
         {/* ── Action Buttons Footer ── */}
-        <div className="p-5 bg-[#556B2F] border-2 border-[#3F5021] rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-4 sticky bottom-4 z-40">
+        <div className="p-3 sm:p-4 bg-[#556B2F] border-2 border-[#3F5021] rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 sticky bottom-3 z-30">
           {status === 'MANAGER_REVIEW' && userRole === 'REPORT_EMPLOYEE' && (
             <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 font-semibold mb-2">
               <span>⏳ Currently Under Manager Review.</span>

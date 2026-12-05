@@ -518,7 +518,7 @@ export default function UjjivanSmallFinanceBank({
   return (
     <div className="space-y-6 pb-28 w-full">
       {/* Main Layout: Left Form & Right Floating Navigator */}
-      <div className="flex flex-col xl:flex-row gap-6 items-start w-full">
+      <div className="flex flex-col lg:flex-row gap-5 items-start w-full">
         {/* Left Form Column */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Bank Report Header */}
@@ -1994,24 +1994,24 @@ export default function UjjivanSmallFinanceBank({
             }}
             onReorderImages={(newImgs: string[], newNames: string[]) => setFields(p => ({ ...p, propertyImages: newImgs, propertyImageNames: newNames }))}
           />
+          {/* Sticky Action Bar */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={autoSaveStatus}
+            message={message}
+            loading={saving || submitting || previewing || !!uploading}
+            onSaveDraft={handleSaveDraft}
+            onSubmit={handleSubmit}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+          />
         </div>
 
         {/* Right Sections Nav Panel */}
         <FloatingNavigator sections={navSections} />
       </div>
 
-      {/* Sticky Action Bar */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={autoSaveStatus}
-        message={message}
-        loading={saving || submitting || previewing || !!uploading}
-        onSaveDraft={handleSaveDraft}
-        onSubmit={handleSubmit}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
 
       {/* Bucket Photo Picker Modal */}
       {showBucketModal && (

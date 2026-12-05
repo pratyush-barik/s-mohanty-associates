@@ -238,7 +238,7 @@ export default function DCBDesktop({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-32">
+    <div className="space-y-6 w-full text-slate-900 pb-28">
       {/* ── Universal Bank Report Header ── */}
       <BankReportHeader
         bankName="DCB BANK"
@@ -253,9 +253,9 @@ export default function DCBDesktop({
         projectCode={projectCode}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex gap-8">
+      <div className="w-full flex flex-col lg:flex-row gap-5 items-start">
         {/* Main Form Body */}
-        <div className="flex-1 space-y-8">
+        <div className="flex-1 min-w-0 w-full space-y-6">
           {/* Section 1: General & Loan Particulars */}
           <div id="sec-general">
             <Section number={1} title="General & Loan Particulars">
@@ -689,23 +689,23 @@ export default function DCBDesktop({
               }}
             />
           </div>
+
+          {/* Action Bar (Bottom) */}
+          <ReportActionBar
+            isReadOnly={isReadOnly}
+            userRole={userRole}
+            autoSaveStatus={autoSaveStatus}
+            message={message}
+            loading={saving || previewing}
+            onSaveDraft={handleSaveDraft}
+            onPreviewPDF={handlePreviewPDF}
+            onDownloadPDF={handleDownloadPDF}
+          />
         </div>
 
         {/* Floating Navigator (Right Sidebar) */}
         <FloatingNavigator sections={navSections} />
       </div>
-
-      {/* Action Bar (Bottom) */}
-      <ReportActionBar
-        isReadOnly={isReadOnly}
-        userRole={userRole}
-        autoSaveStatus={autoSaveStatus}
-        message={message}
-        loading={saving || previewing}
-        onSaveDraft={handleSaveDraft}
-        onPreviewPDF={handlePreviewPDF}
-        onDownloadPDF={handleDownloadPDF}
-      />
 
       {/* Bucket Picker Modal */}
       {showBucketModal && (
