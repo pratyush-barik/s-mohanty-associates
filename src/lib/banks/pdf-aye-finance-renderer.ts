@@ -304,8 +304,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('9', 'Contact Person Details', this.getF('contactPersonDetails'), false, 180);
     this.drawSlRow('10', 'Brief Description of Property', this.getF('briefDescriptionOfProperty', 'NA'), false, 180);
     this.drawSlRow('11', 'Nearby Landmark', this.getF('nearbyLandmark'), false, 180);
-    this.drawSlRow('12', 'Classification of Locality', this.getF('classificationOfLocality', 'Middle Class'), false, 180);
-    this.drawSlRow('13', 'Nature / Development (%)', this.getF('natureOfLocality'), false, 180);
+    this.drawSlRow('12', 'Classification of locality (Lower Class/ Middle Class / Upper Middle)', this.getF('classificationOfLocality', 'Middle Class'), false, 180);
+    this.drawSlRow('13', 'Nature of Locality / Total development in Area/Locality (%)', this.getF('natureOfLocality'), false, 180);
     this.drawSlRow(
       '14',
       'Any Negative to the Locality (Crematoriums, Slums, Riot prone, Gases & Chemical hazards, Mining site, Waste dump sites, High Tension line, community dominant, etc.)',
@@ -390,43 +390,59 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('25', 'Does Property have Electric / Water / Drainage Connection', this.getF('hasElectricWaterDrainage', 'Yes'), false, 180);
     this.drawSlRow('26', 'Access Road Width', this.getF('accessRoadWidth'), false, 180);
 
-    // SECTION II: DETAILS OF STRUCTURE AND SPECIFICATIONS (START)
-    this.drawSlSection('II', 'Details of Structure and Specifications :');
-    this.drawSl4Col('1', 'Type of Construction', this.getF('typeOfConstruction', 'RCC Frame'), '2', 'Year of Construction', this.getF('yearOfConstruction'), false, 120);
-    this.drawSl4Col('3', 'Age of the Property', this.getF('ageOfProperty'), '4', 'Estimated Future Life', this.getF('estimatedFutureLife'), false, 120);
-
     // ══════════════════════════════════════════════════════════════
-    // PAGE 3: STRUCTURE DETAILS (CONTD) & PROPERTY UNDER REFERENCE
+    // SECTION II: DETAILS OF STRUCTURE AND SPECIFICATIONS
     // ══════════════════════════════════════════════════════════════
     this.addNewPage();
-    this.drawSlSection('II', 'Details of Structure and Specifications (Contd.)');
-
-    this.drawSl4Col('5', 'Present Condition of Building', this.getF('presentConditionOfBuilding', 'Good'), '6', 'No. of Floors', this.getF('noOfFloors'), false, 125);
-    this.drawSl4Col('7', 'Permitted Use as per Plan', this.getF('permittedUseOfProperty'), '8', 'On Site Actual Use', this.getF('onSiteActualUse'), false, 125);
-    this.drawSl4Col('9', 'Stage of Construction (%)', this.getF('stageOfConstruction', '100%'), '10', 'No. of Units per Floor', this.getF('noOfUnitsPerFloor', 'NA'), false, 125);
+    this.drawSlSection('II', 'Details of Structure and Specifications :');
+    this.drawSlRow('1', 'Type of Construction', this.getF('typeOfConstruction', 'RCC Frame'), false, 180);
+    this.drawSlRow('2', 'Year of Construction', this.getF('yearOfConstruction'), false, 180);
+    this.drawSlRow('3', 'Age of the Property', this.getF('ageOfProperty'), false, 180);
+    this.drawSlRow('4', 'Estimated Future Life', this.getF('estimatedFutureLife'), false, 180);
+    this.drawSlRow('5', 'Present Condition of Building', this.getF('presentConditionOfBuilding', 'Good'), false, 180);
+    this.drawSlRow('6', 'No. of Floors', this.getF('noOfFloors'), false, 180);
+    this.drawSlRow('7', 'Permitted Use as per Plan', this.getF('permittedUseOfProperty'), false, 180);
+    this.drawSlRow('8', 'On Site Actual Use', this.getF('onSiteActualUse'), false, 180);
+    this.drawSlRow('9', 'Stage of Construction (%)', this.getF('stageOfConstruction', '100%'), false, 180);
+    this.drawSlRow('10', 'No. of Units per Floor', this.getF('noOfUnitsPerFloor', 'NA'), false, 180);
     this.drawSlRow('11', 'Accommodation Details (Floor-wise)', this.getF('accommodationDetails', 'NA'), false, 180);
 
     // 12. Setback Details Table
-    this.drawSlSection('12', 'Setback Details (in Ft.)');
-    const sbHeaders = ['Details', 'Front', 'LHS', 'RHS', 'Rear'];
-    const sbRows = [
-      [
-        'As per Bye Laws',
-        this.getF('setbackFrontByeLaws', 'NA'),
-        this.getF('setbackLhsByeLaws', 'NA'),
-        this.getF('setbackRhsByeLaws', 'NA'),
-        this.getF('setbackRearByeLaws', 'NA'),
-      ],
-      [
-        'On Site / Actual',
-        this.getF('setbackFrontActual', 'NA'),
-        this.getF('setbackLhsActual', 'NA'),
-        this.getF('setbackRhsActual', 'NA'),
-        this.getF('setbackRearActual', 'NA'),
-      ],
-    ];
-    const sbColW = [CONTENT_W * 0.32, CONTENT_W * 0.17, CONTENT_W * 0.17, CONTENT_W * 0.17, CONTENT_W * 0.17];
-    this.drawTable(sbHeaders, sbRows, sbColW, [], [0]);
+    const sbRightW = CONTENT_W - PDFAyeFinanceRenderer.SL_W;
+    const sbHalfW = sbRightW / 2;
+    const sbColW = sbRightW / 8;
+    this.checkPageBreak(90);
+    this.drawKeyValueRow([
+      { label: '12', value: '', labelWidth: PDFAyeFinanceRenderer.SL_W, valueWidth: 0, labelBold: true },
+      { label: 'Setback details (in Ft.)', value: '', labelWidth: sbRightW, valueWidth: 0, labelBold: true },
+    ]);
+    this.drawKeyValueRow([
+      { label: '', value: '', labelWidth: PDFAyeFinanceRenderer.SL_W, valueWidth: 0, labelBold: true },
+      { label: 'As per Building Bye Laws', value: '', labelWidth: sbHalfW, valueWidth: 0, labelBold: true },
+      { label: 'On Site/ Actual', value: '', labelWidth: sbHalfW, valueWidth: 0, labelBold: true },
+    ]);
+    this.drawKeyValueRow([
+      { label: '', value: '', labelWidth: PDFAyeFinanceRenderer.SL_W, valueWidth: 0, labelBold: true },
+      { label: 'Front', value: '', labelWidth: sbColW, valueWidth: 0, labelBold: true },
+      { label: 'LHS', value: '', labelWidth: sbColW, valueWidth: 0, labelBold: true },
+      { label: 'RHS', value: '', labelWidth: sbColW, valueWidth: 0, labelBold: true },
+      { label: 'Rear', value: '', labelWidth: sbColW, valueWidth: 0, labelBold: true },
+      { label: 'Front', value: '', labelWidth: sbColW, valueWidth: 0, labelBold: true },
+      { label: 'LHS', value: '', labelWidth: sbColW, valueWidth: 0, labelBold: true },
+      { label: 'RHS', value: '', labelWidth: sbColW, valueWidth: 0, labelBold: true },
+      { label: 'Rear', value: '', labelWidth: sbColW, valueWidth: 0, labelBold: true },
+    ]);
+    this.drawKeyValueRow([
+      { label: '', value: '', labelWidth: PDFAyeFinanceRenderer.SL_W, valueWidth: 0, labelBold: true },
+      { label: '', value: this.getF('setbackFrontByeLaws', 'NA'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackLhsByeLaws', 'NA'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackRhsByeLaws', 'NA'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackRearByeLaws', 'NA'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackFrontActual', 'NA'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackLhsActual', 'NA'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackRhsActual', 'NA'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackRearActual', 'NA'), labelWidth: 0, valueWidth: sbColW },
+    ]);
 
     // SECTION III: DETAILS OF PROPERTY UNDER REFERENCE
     this.drawSlSection('III', 'Details of the Property Under Reference :');
