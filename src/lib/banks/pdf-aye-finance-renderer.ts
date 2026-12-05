@@ -393,7 +393,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     // SECTION II: DETAILS OF STRUCTURE AND SPECIFICATIONS
     // ══════════════════════════════════════════════════════════════
-    this.addNewPage();
+    this.advanceCursor(10);
+    this.checkPageBreak(40);
     this.drawSlSection('II', 'Details of Structure and Specifications :');
     this.drawSlRow('1', 'Type of Construction', this.getF('typeOfConstruction', 'RCC Frame'), false, 180);
     this.drawSlRow('2', 'Year of Construction', this.getF('yearOfConstruction'), false, 180);
@@ -445,6 +446,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     ]);
 
     // SECTION III: DETAILS OF PROPERTY UNDER REFERENCE
+    this.advanceCursor(10);
+    this.checkPageBreak(40);
     this.drawSlSection('III', 'Details of the Property Under Reference :');
     this.drawSl4Col('1', 'Unit Configuration', this.getF('unitConfiguration', 'NA'), '2', 'Type of Roofing', this.getF('typeOfRoofing'), false, 120);
     this.drawSl4Col('3', 'Type of Flooring', this.getF('typeOfFlooring'), '4', 'Doors & Windows', this.getF('doorsWindows'), false, 120);
@@ -473,12 +476,6 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSl4Col('10', 'Final Carpet Area for Valuation', this.getF('finalCarpetAreaConsidered'), '10A', 'Considered BUA / SBUA', this.getF('consideredBuaSbua'), true, 125);
     this.drawSlRow('11', 'If Plans Not Available, Confirming to Local Byelaws', this.getF('structureConfirmingToByeLaws'), false, 220);
 
-    // ══════════════════════════════════════════════════════════════
-    // PAGE 4: PROPERTY DETAILS (CONTD) & SECTION IV (VALUATION)
-    // ══════════════════════════════════════════════════════════════
-    this.addNewPage();
-    this.drawSlSection('III', 'Property Details (Contd.)');
-
     this.drawSl4Col('12', 'Deviation from Byelaws', this.getF('deviationFromByeLaws', 'NA'), '13', 'Deviation Critical / Non-Critical', this.getF('deviationCriticalNonCritical', 'NA'), false, 120);
     this.drawSl4Col('14', 'Risk of Demolition', this.getF('riskOfDemolition', 'Low'), '15', 'Mixed Use Details', this.getF('mixedUseDetails'), true, 120);
     this.drawSl4Col('16', 'Occupied By', this.getF('propertyCurrentlyOccupiedBy', 'Self'), '17', 'Occupied Since When', this.getF('occupiedSinceWhen'), false, 120);
@@ -486,6 +483,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('20', 'Is the Estimate Given Valid or Not', this.getF('estimateValidOrNot', 'NA'), false, 180);
 
     // SECTION IV: VALUATION OF THE PROPERTY
+    this.advanceCursor(10);
+    this.checkPageBreak(40);
     this.drawSlSection('IV', 'Valuation of the Property :');
     this.drawSlSection('A', 'For Land + Building (Row Houses / Bungalow / Villa) :');
 
@@ -508,18 +507,13 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     // C. Related Values
     this.drawSlSection('C', 'Related Values :');
     this.drawSlRow('1', 'Government Value / Circle Value', this.getF('governmentCircleValue'), true, 220);
-
-    // ══════════════════════════════════════════════════════════════
-    // PAGE 5: VALUES (CONTD), MARKETABILITY, DOCS, REMARKS, DECLARATION
-    // ══════════════════════════════════════════════════════════════
-    this.addNewPage();
-    this.drawSlSection('IV', 'Valuation Summary & Benchmarks (Contd.)');
-
     this.drawSlRow('2', 'Insurance Value', this.getF('insuranceValue', 'NA'), false, 220);
     this.drawSlRow('3', 'Forced Sale Value (80% of FMV)', this.getF('forcedSaleValue'), true, 220);
     this.drawSlRow('4', 'Conservative Value (90% of FMV)', this.getF('conservativeValue'), true, 220);
 
     // SECTION V: MARKETABILITY
+    this.advanceCursor(10);
+    this.checkPageBreak(40);
     this.drawSlSection('V', 'Marketability :');
     const mHeaders = ['Parameter', 'Rating', 'Min', 'Max'];
     const mRows = [
@@ -531,6 +525,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawTable(mHeaders, mRows, mColW, [], [0]);
 
     // SECTION VI: DOCUMENTS SUBMITTED
+    this.advanceCursor(10);
+    this.checkPageBreak(40);
     this.drawSlSection('VI', 'Property Documents Submitted in Details :');
     const docsList = this.f.documentsSubmitted && this.f.documentsSubmitted.length > 0
       ? this.f.documentsSubmitted
@@ -541,6 +537,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     }
 
     // SECTION VII: REMARKS
+    this.advanceCursor(10);
+    this.checkPageBreak(40);
     this.drawSlSection('VII', 'Remarks & Observations :');
     const remText = this.getF('remarks', '-');
     this.drawWrappedTextAt(remText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
@@ -553,6 +551,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     }
 
     // SECTION VIII: DECLARATION
+    this.advanceCursor(10);
+    this.checkPageBreak(40);
     this.drawSlSection('VIII', 'Declaration :');
     const engName = this.getF('inspectingEngineerName');
     const inspDate = this.getF('inspectionDateDeclaration', visitDate);
