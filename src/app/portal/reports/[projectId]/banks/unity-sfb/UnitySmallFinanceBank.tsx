@@ -23,6 +23,7 @@ import { SignatureStampControl,
   formatReportDate,
   EarliestFieldVisitBadge,
   BasePhotoBucketModal,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -667,8 +668,12 @@ export default function UnitySmallFinanceBank({
               <Field label="15. Ownership Type">
                 <input type="text" className={inputCls} value={fields.ownershipType || ''} onChange={(e) => updateField('ownershipType', e.target.value)} disabled={isReadOnly} />
               </Field>
-              <Field label="16. Property Documents Verified">
-                <input type="text" className={inputCls} value={fields.documentsVerified || ''} onChange={(e) => updateField('documentsVerified', e.target.value)} disabled={isReadOnly} />
+              <Field label="16. Property Documents Verified" span={2}>
+                <DocumentsProvidedCheckboxGroup
+                  value={fields.documentsVerified}
+                  onChange={(val) => updateField('documentsVerified', val)}
+                  isReadOnly={isReadOnly}
+                />
               </Field>
               <Field label="17. Within Municipal Limits">
                 <input type="text" className={inputCls} value={fields.withinMunicipalLimits || ''} onChange={(e) => updateField('withinMunicipalLimits', e.target.value)} disabled={isReadOnly} />

@@ -23,6 +23,7 @@ import {
   formatReportDate,
   SignatureStampControl,
   useMapUploadHandlers,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { Lock, Plus, Trash2 } from 'lucide-react';
@@ -1061,58 +1062,16 @@ export default function StateBankOfIndiaFlatAndApartment({
           </div>
 
           {/* 3. List of documents produced for perusal [i), ii), iii)] */}
-          <Field label="3. List of documents produced for perusal [i), ii), iii)]">
-            <div className="space-y-2">
-              {(fields.sbiFlatDocumentsProduced || []).map((doc: string, idx: number) => {
-                const romanNumerals = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
-                const prefix = `${romanNumerals[idx] || (idx + 1)})`;
-                return (
-                  <div key={idx} className="flex items-center gap-2">
-                    <span className="w-8 text-xs font-bold text-blue-900 text-right">{prefix}</span>
-                    <input
-                      type="text"
-                      className={inputCls}
-                      value={doc}
-                      onChange={e => {
-                        const updated = [...(fields.sbiFlatDocumentsProduced || [])];
-                        updated[idx] = e.target.value;
-                        handleChange('sbiFlatDocumentsProduced', updated);
-                        handleChange('documentsProduced', updated);
-                      }}
-                      disabled={isReadOnly}
-                      placeholder={`Document ${prefix}`}
-                    />
-                    {!isReadOnly && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const updated = (fields.sbiFlatDocumentsProduced || []).filter((_: any, i: number) => i !== idx);
-                          handleChange('sbiFlatDocumentsProduced', updated);
-                          handleChange('documentsProduced', updated);
-                        }}
-                        className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors"
-                        title="Remove Document"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-              {!isReadOnly && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const updated = [...(fields.sbiFlatDocumentsProduced || []), ''];
-                    handleChange('sbiFlatDocumentsProduced', updated);
-                    handleChange('documentsProduced', updated);
-                  }}
-                  className="text-xs font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-1 mt-1 px-3 py-1.5 rounded-lg border border-blue-300 bg-white hover:bg-blue-50 transition-colors shadow-xs"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Document
-                </button>
-              )}
-            </div>
+          <Field label="3. List of documents produced for perusal [i), ii), iii)]" span={2}>
+            <DocumentsProvidedCheckboxGroup
+              value={fields.sbiFlatDocumentsProduced}
+              onChange={(val) => {
+                handleChange('sbiFlatDocumentsProduced', val);
+                handleChange('documentsProduced', val);
+              }}
+              valueType="array"
+              isReadOnly={isReadOnly}
+            />
           </Field>
 
           {/* 4. Name of the Owner and his / their address (es) with Phone no. */}

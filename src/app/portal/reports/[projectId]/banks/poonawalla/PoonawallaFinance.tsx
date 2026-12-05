@@ -3,7 +3,7 @@
 import React, { useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { Field, inputCls, BaseDateInput, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 import { PDFPoonawallaFinanceRenderer } from '@/lib/banks/pdf-poonawalla-finance-renderer';
 import {
   Building,
@@ -1663,30 +1663,17 @@ function SanctionPlanAndDocumentsSection({
             }
             span={2}
           >
-            <div className="p-4 bg-white rounded-lg border border-teal-200 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-              {PROPERTY_DOCUMENTS_LIST.map((doc) => {
-                const isChecked = checkedDocs.includes(doc);
-                return (
-                  <label
-                    key={doc}
-                    className={`flex items-center gap-2 p-2 rounded cursor-pointer transition-colors text-xs select-none ${
-                      isChecked
-                        ? 'bg-teal-50 border border-teal-300 text-teal-950 font-semibold'
-                        : 'hover:bg-gray-50 border border-transparent text-gray-700'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => handleDocToggle(doc)}
-                      disabled={isReadOnly}
-                      className="h-3.5 w-3.5 rounded border-gray-300 text-teal-600 focus:ring-teal-500"
-                    />
-                    <span>{doc}</span>
-                  </label>
-                );
-              })}
-            </div>
+            <DocumentsProvidedCheckboxGroup
+              value={checkedDocs}
+              onChange={(next: string[]) => {
+                handleChange('poonawallaPropertyDocsVerified', next);
+                handleChange('documentsVerified', next.join(', '));
+              }}
+              valueType="array"
+              options={PROPERTY_DOCUMENTS_LIST}
+              allowCustom={false}
+              isReadOnly={isReadOnly}
+            />
           </Field>
 
           {/* Is the property in demolition list, if yes Details: Radio Button (Yes/No) + Conditional Input Box with Variable Size */}

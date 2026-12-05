@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 import { Lock, FileText, CheckCircle2, Building, MapPin, Ruler, Compass, Home, Plus, Trash2, ShieldAlert, Leaf, Calculator, Navigation, Zap, Upload, Image as ImageIcon, Calendar } from 'lucide-react';
 
 // ─── Reusable Helper Components ─────────────────────────────────────────────
@@ -613,30 +613,14 @@ export function ValuationReportSection({
             <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-2">
               List of Documents received / verified
             </label>
-            <div className="p-4 bg-white rounded-lg border border-gray-300 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 mb-3">
-              {DOCUMENT_CHECKLIST_OPTIONS.map((docName) => {
-                const isChecked = checkedDocs.includes(docName);
-                return (
-                  <label
-                    key={docName}
-                    className={`flex items-start gap-2 p-2 rounded cursor-pointer transition-colors text-xs select-none ${
-                      isChecked
-                        ? 'bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium'
-                        : 'hover:bg-gray-50 border border-transparent text-gray-700'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => handleDocCheckboxToggle(docName)}
-                      disabled={isReadOnly}
-                      className="mt-0.5 h-3.5 w-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>{docName}</span>
-                  </label>
-                );
-              })}
-            </div>
+            <DocumentsProvidedCheckboxGroup
+              value={checkedDocs}
+              onChange={(val) => handleChange('ikfDocsReceivedChecked', val)}
+              valueType="array"
+              options={DOCUMENT_CHECKLIST_OPTIONS}
+              allowCustom={false}
+              isReadOnly={isReadOnly}
+            />
             <AutoResizeTextarea
               rows={2}
               placeholder="Additional details / notes on received and verified documents..."

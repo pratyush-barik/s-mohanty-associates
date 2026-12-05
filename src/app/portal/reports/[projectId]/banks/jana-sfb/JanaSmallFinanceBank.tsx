@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 import {
   Lock,
   Users,
@@ -1149,30 +1149,14 @@ function DocumentDetailsSection({
                     {!fields.janaOtherLegalDocNA ? (
                       <div className="space-y-2.5">
                         {/* Checkbox Group */}
-                        <div className="grid grid-cols-2 gap-2 pt-1">
-                          {otherLegalOptions.map((doc) => {
-                            const isChecked = selectedOtherDocs.includes(doc);
-                            return (
-                              <label
-                                key={doc}
-                                className={`flex items-center gap-1.5 p-1.5 rounded-md border text-[11px] font-medium cursor-pointer transition-colors ${
-                                  isChecked
-                                    ? 'bg-emerald-100/80 border-emerald-400 text-emerald-950 font-semibold'
-                                    : 'bg-white border-gray-200 text-gray-700 hover:bg-emerald-50/50'
-                                }`}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={isChecked}
-                                  onChange={() => handleToggleOtherDoc(doc)}
-                                  disabled={isReadOnly}
-                                  className="h-3.5 w-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-                                />
-                                <span className="truncate">{doc}</span>
-                              </label>
-                            );
-                          })}
-                        </div>
+                        <DocumentsProvidedCheckboxGroup
+                          value={selectedOtherDocs}
+                          onChange={(val) => handleChange('janaOtherLegalDocsSelected', val)}
+                          valueType="array"
+                          options={otherLegalOptions}
+                          allowCustom={false}
+                          isReadOnly={isReadOnly}
+                        />
                         {/* Additional / Custom Legal Document Input Box */}
                         <input
                           type="text"

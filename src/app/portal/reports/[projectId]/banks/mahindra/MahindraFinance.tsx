@@ -23,6 +23,7 @@ import { SignatureStampControl,
   formatReportDate,
   EarliestFieldVisitBadge,
   BasePhotoBucketModal,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -935,13 +936,11 @@ export default function MahindraFinance({
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="16. Property documents verified">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.documentsVerified || ''}
-                  onChange={e => handleFieldChange('documentsVerified', e.target.value)}
-                  disabled={isReadOnly}
+              <Field label="16. Property documents verified" span={2}>
+                <DocumentsProvidedCheckboxGroup
+                  value={fields.documentsVerified}
+                  onChange={(val) => handleFieldChange('documentsVerified', val)}
+                  isReadOnly={isReadOnly}
                 />
               </Field>
               <Field label="17. Is the property within Municipal Limits">

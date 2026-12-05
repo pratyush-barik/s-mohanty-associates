@@ -21,6 +21,7 @@ import {
   BaseDateInput,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { Lock } from 'lucide-react';
@@ -3826,13 +3827,11 @@ export default function ShriramFinance({
                 />
               </Field>
 
-              <Field label="16. Property documents verified">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.documentsVerified || ''}
-                  onChange={e => handleChange('documentsVerified', e.target.value)}
-                  disabled={isReadOnly}
+              <Field label="16. Property documents verified" span={2}>
+                <DocumentsProvidedCheckboxGroup
+                  value={fields.documentsVerified}
+                  onChange={(val) => handleChange('documentsVerified', val)}
+                  isReadOnly={isReadOnly}
                 />
               </Field>
 
@@ -4614,53 +4613,12 @@ export default function ShriramFinance({
                 </Field>
 
                 <Field span={2} label="16. Property documents verified">
-                  <div className="space-y-2.5 p-3 rounded-lg border border-[#dee2e6] bg-white">
-                    <div className="flex flex-wrap gap-x-5 gap-y-2.5">
-                      {PROPERTY_DOCUMENTS_VERIFIED_OPTIONS.map(opt => {
-                        const selectedList: string[] = Array.isArray(fields.documentsVerifiedList)
-                          ? fields.documentsVerifiedList
-                          : [];
-                        const isChecked = selectedList.includes(opt);
-                        return (
-                          <label key={opt} className="flex items-center gap-2 cursor-pointer select-none text-sm text-slate-800">
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={e => {
-                                const nextList = e.target.checked
-                                  ? [...selectedList, opt]
-                                  : selectedList.filter(x => x !== opt);
-                                handleChange('documentsVerifiedList', nextList);
-                              }}
-                              disabled={isReadOnly}
-                              className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-                            />
-                            <span>{opt}</span>
-                          </label>
-                        );
-                      })}
-                      <label className="flex items-center gap-2 cursor-pointer select-none text-sm font-medium text-slate-800">
-                        <input
-                          type="checkbox"
-                          checked={!!fields.documentsVerifiedCustomChecked}
-                          onChange={e => handleChange('documentsVerifiedCustomChecked', e.target.checked)}
-                          disabled={isReadOnly}
-                          className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-                        />
-                        <span>Custom</span>
-                      </label>
-                    </div>
-                    {!!fields.documentsVerifiedCustomChecked && (
-                      <input
-                        type="text"
-                        className={inputCls}
-                        value={fields.documentsVerifiedCustom || ''}
-                        onChange={e => handleChange('documentsVerifiedCustom', e.target.value)}
-                        disabled={isReadOnly}
-                        placeholder="Enter other verified document name(s)..."
-                      />
-                    )}
-                  </div>
+                  <DocumentsProvidedCheckboxGroup
+                    value={fields.documentsVerified}
+                    onChange={(val) => handleChange('documentsVerified', val)}
+                    options={PROPERTY_DOCUMENTS_VERIFIED_OPTIONS}
+                    isReadOnly={isReadOnly}
+                  />
                 </Field>
 
                 <Field label="17. Is the property within Municipal Limits">

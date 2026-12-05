@@ -27,6 +27,7 @@ import { SignatureStampControl,
   EarliestFieldVisitBadge,
   DEFAULT_DOCUMENT_LABEL,
   DEFAULT_PHOTO_LABEL,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
@@ -1024,11 +1025,10 @@ export default function IDFCFirstBank({
 
             <div className="md:col-span-2">
               <Field label="16. Property documents verified">
-                <input
-                  type="text"
-                  className={inputCls}
+                <DocumentsProvidedCheckboxGroup
                   value={formData.documents_verified_list}
-                  onChange={(e) => handleChange('documents_verified_list', e.target.value)}
+                  onChange={(val) => handleChange('documents_verified_list', val)}
+                  isReadOnly={isReadOnly}
                 />
               </Field>
             </div>

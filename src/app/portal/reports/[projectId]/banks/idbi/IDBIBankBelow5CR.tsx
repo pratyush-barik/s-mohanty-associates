@@ -20,6 +20,7 @@ import { SignatureStampControl,
   BasePhotographsSection,
   ActiveConfigBanner,
   useMapUploadHandlers,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -602,12 +603,11 @@ export default function IDBIBankBelow5CR({
             </div>
           </div>
 
-          <Field label="List of Documents Verified">
-            <textarea
-              rows={2}
+          <Field label="List of Documents Verified" span={2}>
+            <DocumentsProvidedCheckboxGroup
               value={fields.listOfDocuments}
-              onChange={e => updateField('listOfDocuments', e.target.value)}
-              className={inputCls}
+              onChange={(val) => updateField('listOfDocuments', val)}
+              isReadOnly={isReadOnly}
             />
           </Field>
         </div>

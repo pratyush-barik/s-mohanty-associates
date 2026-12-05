@@ -26,6 +26,7 @@ import { SignatureStampControl,
   formatReportDate,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -731,14 +732,11 @@ export default function SMFGIndiaFullerton({
               />
             </Field>
 
-            <Field label="6. Property Documents verified">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.documentsVerified || ''}
-                onChange={e => handleChange('documentsVerified', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="Copy of Sale Deed, ROR & Sketch map"
+            <Field label="6. Property Documents verified" span={2}>
+              <DocumentsProvidedCheckboxGroup
+                value={fields.documentsVerified}
+                onChange={(val) => handleChange('documentsVerified', val)}
+                isReadOnly={isReadOnly}
               />
             </Field>
 

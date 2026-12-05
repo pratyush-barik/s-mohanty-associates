@@ -23,6 +23,7 @@ import {
   formatReportDate,
   SignatureStampControl,
   useMapUploadHandlers,
+  DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { Lock } from 'lucide-react';
@@ -1318,14 +1319,11 @@ export default function StateBankOfIndiaLandAndBuilding({
           </div>
 
           {/* List of documents */}
-          <Field label="List of documents">
-            <textarea
-              className={inputCls}
-              rows={3}
-              value={fields.listOfDocuments || ''}
-              onChange={e => handleChange('listOfDocuments', e.target.value)}
-              disabled={isReadOnly}
-              placeholder="Xerox copy of Agreement for Sale, Sketch Map, Patta, Approval Letter"
+          <Field label="List of documents" span={2}>
+            <DocumentsProvidedCheckboxGroup
+              value={fields.listOfDocuments}
+              onChange={(val) => handleChange('listOfDocuments', val)}
+              isReadOnly={isReadOnly}
             />
           </Field>
         </div>

@@ -4,7 +4,7 @@ import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuild
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFIndianBankRenderer } from '@/lib/banks/pdf-indian-bank-renderer';
 import * as XLSX from 'xlsx';
-import { Field, inputCls, BaseDateInput, SignatureStampControl } from '../BaseBankReportComponents';
+import { Field, inputCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 import { Lock, Info } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 
@@ -1184,13 +1184,20 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                   const naKey = `${key}NA`;
                   const isNA = fields[naKey] === true;
                   return (
-                    <div key={num} className="flex gap-2 items-center bg-white rounded-lg p-3 border border-gray-100">
-                      <span className="text-sm text-gray-500 w-8 shrink-0">{num.toLowerCase()})</span>
-                      <MultiSelectDocs
-                        value={fields[key] || ''}
-                        onChange={v => handleChange(key, v)}
-                        disabled={isReadOnly || isNA}
-                      />
+                    <div key={num} className="flex flex-col sm:flex-row gap-3 items-start bg-white rounded-lg p-3 border border-gray-100">
+                      <span className="text-sm font-medium text-gray-500 w-8 shrink-0 pt-2">{num.toLowerCase()})</span>
+                      <div className="flex-1 min-w-0 w-full">
+                        {isNA ? (
+                          <input type="text" value="NA" disabled className={`${inputCls} bg-gray-100 text-gray-500 italic`} />
+                        ) : (
+                          <DocumentsProvidedCheckboxGroup
+                            value={fields[key] || ''}
+                            onChange={v => handleChange(key, v)}
+                            options={['Sale Deed', 'Patta', 'Road Agreement', 'Sketch Map', 'Approval Plan']}
+                            isReadOnly={isReadOnly}
+                          />
+                        )}
+                      </div>
                       <label className="flex items-center gap-1.5 cursor-pointer select-none shrink-0">
                         <input type="checkbox" checked={isNA}
                           onChange={e => { handleChange(naKey, e.target.checked); if (e.target.checked) { handleChange(key, 'NA'); } }}

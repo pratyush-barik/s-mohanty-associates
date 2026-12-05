@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 import { Lock, Unlock } from 'lucide-react';
 import { PDFKotakBbgRenderer } from '@/lib/banks/pdf-kotak-bbg-renderer';
 
@@ -968,37 +968,24 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             }>
               {!fields.kotakBbgOtherDocsNA ? (
                 <div className="space-y-3">
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                    {['Sale Deed', 'ROR', 'Approved Letter', 'Approved plan', 'Bhu-Naksha', 'Mutation Extract'].map(doc => {
-                      const list = fields.kotakBbgOtherDocsList || [];
-                      const isChecked = list.includes(doc);
-                      return (
-                        <label key={doc} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                            checked={isChecked}
-                            onChange={(e) => {
-                              const newList = e.target.checked ? [...list, doc] : list.filter((i: string) => i !== doc);
-                              handleChange('kotakBbgOtherDocsList', newList);
-                            }}
-                            disabled={isReadOnly}
-                          />
-                          {doc}
-                        </label>
-                      );
-                    })}
-                    <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                        checked={!!fields.kotakBbgOtherDocsCustomChecked}
-                        onChange={(e) => handleChange('kotakBbgOtherDocsCustomChecked', e.target.checked)}
-                        disabled={isReadOnly}
-                      />
-                      Custom
-                    </label>
-                  </div>
+                  <DocumentsProvidedCheckboxGroup
+                    value={fields.kotakBbgOtherDocsList || []}
+                    onChange={(val) => handleChange('kotakBbgOtherDocsList', val)}
+                    valueType="array"
+                    options={['Sale Deed', 'ROR', 'Approved Letter', 'Approved plan', 'Bhu-Naksha', 'Mutation Extract']}
+                    allowCustom={false}
+                    isReadOnly={isReadOnly}
+                  />
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                      checked={!!fields.kotakBbgOtherDocsCustomChecked}
+                      onChange={(e) => handleChange('kotakBbgOtherDocsCustomChecked', e.target.checked)}
+                      disabled={isReadOnly}
+                    />
+                    Other / Custom
+                  </label>
                   {fields.kotakBbgOtherDocsCustomChecked && (
                     <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgOtherDocsCustom || ''} onChange={e => handleChange('kotakBbgOtherDocsCustom', e.target.value)} disabled={isReadOnly} />
                   )}
