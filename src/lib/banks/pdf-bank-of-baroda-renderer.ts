@@ -1510,10 +1510,8 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
       'Caveats, limitations and disclaimers to the extent they explain or elucidate the limitations faced by valuers.',
     ];
 
-    const vName = this.fv('bobTSNoVillage') || '[Village]';
-    const pOffice = this.fv('bobWardTaluka') || '[Post Office]';
-    const dName = this.fv('bobMandalDistrict') || '[District]';
-    const generatedBackground = `The property is situated in a good developed Residential area of ${vName}, ${pOffice},${dName}`;
+    const locParts = [this.fv('bobTSNoVillage'), this.fv('bobWardTaluka'), this.fv('bobMandalDistrict')].map(s => (s || '').trim()).filter(Boolean);
+    const generatedBackground = locParts.length > 0 ? `The property is situated in a good developed Residential area of ${locParts.join(', ')}` : '';
 
     const bobPurpose = this.fv('bobPurposeOfValuation');
     const generatedPurpose = bobPurpose ? `${bobPurpose}. The Manager of above said bank is the Appointing authority.` : 'The Manager of above said bank is the Appointing authority.';

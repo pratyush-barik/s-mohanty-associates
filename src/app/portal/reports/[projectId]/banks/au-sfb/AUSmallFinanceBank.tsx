@@ -1552,8 +1552,8 @@ export default function AUSmallFinanceBank({
           title="Maps"
           sectionNumber={8}
           sectionId="sec-maps"
-          latitude={fields.latitude || '22.227415'}
-          longitude={fields.longitude || '84.853612'}
+          latitude={fields.latitude || ''}
+          longitude={fields.longitude || ''}
           technicalAddress={fields.propertyAddressActual || ''}
           propertyAddress={fields.propertyAddressDocs || fields.propertyAddressActual || ''}
           hasExternalCoordinatesField={true}

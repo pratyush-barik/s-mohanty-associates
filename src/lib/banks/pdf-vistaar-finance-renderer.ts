@@ -133,7 +133,7 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
       { label: 'Type of Locality', value: this.getF('typeOfLocality', ''), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Date of Inspection / Site visit', value: this.getF('inspectionDate', '04.03.2021'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Date of Inspection / Site visit', value: this.getF('inspectionDate'), labelWidth: 160, valueWidth: halfW - 160 },
       { label: 'Occupation Status', value: this.getF('occupationStatus', ''), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
@@ -161,7 +161,7 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
       { label: 'External Finishing', value: this.getF('externalFinishing', ''), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Construction Stage of the Property (in 100%)', value: this.getF('constructionStage', '100%'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Construction Stage of the Property (in 100%)', value: this.getF('constructionStage'), labelWidth: 160, valueWidth: halfW - 160 },
       { label: 'Year of Completion or Disbursement', value: this.getF('yearOfCompletion', ''), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
@@ -382,8 +382,7 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     this.checkPageBreak(120);
     this.drawVistaarSectionHeader('Property Specific Remarks & Observation');
 
-    const defaultRemarks =
-      'Subject property is a asbestos roofing house having land extent of 4356sqft (AC.0.100Decs, Homestead), having measured BUA 600sqft. Age of property is about 5-years. Copy of approved plan not provided. Property located within Bharatipur GP limit & surrounding areas are residential in nature. Property approaches 30-feet wide Road. This asbestos house is occupied by customer for resedential purpose. Valuation has been done for land component only. Asbestos roofing BUA value considered, as per internal policy of Vistar Finace. Note- As per sale deed, East & West side boundary are not mentioned';
+    const defaultRemarks = '';
 
     this.drawKeyValueRow([
       {
@@ -401,7 +400,7 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     this.drawVistaarSectionHeader('Valuer Certification');
 
     this.drawKeyValueRow([
-      { label: 'Date of Visit', value: this.getF('inspectionDate', '04.03.2021'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Date of Visit', value: this.getF('inspectionDate', ''), labelWidth: 160, valueWidth: halfW - 160 },
       { label: 'Date of Report Submission', value: this.getF('reportSubmissionDate', ''), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([

@@ -544,11 +544,11 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
 
     // SECTION I: FAIR MARKET VALUE & COSTING
     this.drawSectionHeader('I. FAIR MARKET VALUE & COSTING');
-    this.draw2Col('Valuation Methodology', this.getF('valuationMethodology', 'Land & Building Method'), true);
+    this.draw2Col('Valuation Methodology', this.getF('valuationMethodology'), true);
 
     // Land Valuation Calculation
-    const landArea = parseFloat(this.getF('landAreaSqft', '43560')) || 0;
-    const landRate = parseFloat(this.getF('landRatePerSqft', '450')) || 0;
+    const landArea = parseFloat(this.getF('landAreaSqft', '0')) || 0;
+    const landRate = parseFloat(this.getF('landRatePerSqft', '0')) || 0;
     const landVal = this.fields.calculatedLandValue ?? (this.fields.landValueManual ? Number(this.fields.landValueManual) : Math.round(landArea * landRate));
 
     this.drawKeyValueRow([
@@ -696,9 +696,9 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     ]);
     this.draw4Col(
       'Govt. Guideline Rate',
-      `Rs. ${this.getF('guidelineRate', '28')} / SqFt`,
+      `Rs. ${this.getF('guidelineRate')} / SqFt`,
       'Govt. Guideline Land Value',
-      `Rs. ${formatIndianCurrency(this.getF('guidelineLandValue', '1219680'))}/-`,
+      `Rs. ${formatIndianCurrency(this.getF('guidelineLandValue'))}/-`,
       true,
       true
     );

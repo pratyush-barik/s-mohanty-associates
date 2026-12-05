@@ -184,7 +184,7 @@ export default function SwarnaFinance({
       d.synthesisRemarks = '';
     }
     if (!d.reportDate) d.reportDate = d.refDate || formatReportDate(new Date());
-    if (!d.reportPlace) d.reportPlace = 'Bolangir';
+    if (!d.reportPlace) d.reportPlace = '';
 
     return d;
   });

@@ -1349,8 +1349,8 @@ export default function SamunnatiFinance({
           title="Maps"
           sectionNumber={8}
           sectionId="sec-maps"
-          latitude={fields.latitude || '19.801234'}
-          longitude={fields.longitude || '85.789123'}
+          latitude={fields.latitude || ''}
+          longitude={fields.longitude || ''}
           technicalAddress={fields.propertyAddressInspection || ''}
           propertyAddress={fields.propertyAddressDocs || fields.propertyAddressInspection || ''}
           hasExternalCoordinatesField={true}

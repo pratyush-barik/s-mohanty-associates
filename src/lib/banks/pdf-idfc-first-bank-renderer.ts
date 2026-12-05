@@ -98,7 +98,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     // Meta Grid: Branch Name, Type of Case, Valuer Name, Date of Visit, Case Ref No, Contact Person
     this.drawKeyValueRow([
       { label: 'Branch Name:', value: this.getF('branch_name', ''), labelWidth: 85, valueWidth: halfW - 85 },
-      { label: 'Type of Case:', value: this.getF('case_type', 'HL'), labelWidth: 85, valueWidth: halfW - 85 },
+      { label: 'Type of Case:', value: this.getF('case_type'), labelWidth: 85, valueWidth: halfW - 85 },
     ]);
     this.drawKeyValueRow([
       { label: 'Valuer Name:', value: this.getF('valuer_name', 'ER. SATYAJIT MOHANTY'), labelWidth: 85, valueWidth: halfW - 85 },
@@ -116,7 +116,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     // ==========================================
     this.drawIDFCSectionHeader('BASIC DETAILS');
     this.drawIDFCRow('1', 'Applicant/s Name/s', this.getF('applicant_name', ''));
-    this.drawIDFCRow('2', 'Type of property', `${this.getF('property_type_desc', '')} | Usage: ${this.getF('current_usage', 'Residential')}`);
+    this.drawIDFCRow('2', 'Type of property', `${this.getF('property_type_desc', '')} | Usage: ${this.getF('current_usage')}`);
     this.drawIDFCRow('3', 'Address at site', this.getF('property_address_site', ''));
     this.drawIDFCRow('', 'Address as per document', this.getF('property_address_doc', ''));
     this.drawIDFCRow('4', 'Has valuator done valuation of this property before? If yes, when/for whom?', this.getF('prior_valuation_done', 'No'));
@@ -127,10 +127,10 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     // SURROUNDING & LOCALITY DETAILS
     // ==========================================
     this.drawIDFCSectionHeader('SURROUNDING & LOCALITY DETAILS');
-    this.drawIDFCRow('5', 'Location - Approved Usage', this.getF('approved_usage', 'Residential'));
+    this.drawIDFCRow('5', 'Location - Approved Usage', this.getF('approved_usage'));
     this.drawIDFCRow('', 'Class of Locality', this.getF('class_of_locality', 'Middle'));
-    this.drawIDFCRow('', 'Site Status (Dev./Under Dev.)', this.getF('site_status', 'Developing'));
-    this.drawIDFCRow('', 'Proximity to civic amenities/public transport', this.getF('proximity_civic_amenities', 'Within 1-2Kms'));
+    this.drawIDFCRow('', 'Site Status (Dev./Under Dev.)', this.getF('site_status'));
+    this.drawIDFCRow('', 'Proximity to civic amenities/public transport', this.getF('proximity_civic_amenities'));
     this.drawIDFCRow('', 'Railway Station / Bus Stop', `Railway: ${this.getF('proximity_railway', 'NA')} | Bus: ${this.getF('proximity_bus', 'NA')}`);
     this.drawIDFCRow('6', 'Close Vicinity / Landmark', this.getF('landmark', ''));
     this.drawIDFCRow('7', 'Distance from City Centre', this.getF('distance_city_centre', ''));
@@ -142,22 +142,22 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     // PROPERTY & BUILDING DETAILS
     // ==========================================
     this.drawIDFCSectionHeader('PROPERTY DETAILS');
-    this.drawIDFCRow('9', 'Occupant', this.getF('occupant_status', 'Vacant / Under construction'));
+    this.drawIDFCRow('9', 'Occupant', this.getF('occupant_status'));
     this.drawIDFCRow('10', 'Building Details - Name of Occupant', this.getF('occupant_name', 'NA'));
     this.drawIDFCRow('', 'Relation with applicant', this.getF('relation_with_applicant', 'NA'));
     this.drawIDFCRow('', 'Property Demarcation', this.getF('property_demarcation', 'Yes'));
-    this.drawIDFCRow('', 'Property Identified through', this.getF('property_identified_through', 'Identified by documents (Sale deed, ROR)'));
-    this.drawIDFCRow('', 'Type of Structure', this.getF('type_of_structure', 'RCC'));
+    this.drawIDFCRow('', 'Property Identified through', this.getF('property_identified_through'));
+    this.drawIDFCRow('', 'Type of Structure', this.getF('type_of_structure'));
     this.drawIDFCRow('', 'Land / Plot Area', `${this.getF('land_area_sqft', '')} sqft (${this.getF('land_area_unit', '')}) [As per documents]`);
     this.drawIDFCRow('', 'No of Blocks / Wings / Units per floor', `Wings: ${this.getF('no_of_wings', 'NA')} | Units/Floor: ${this.getF('units_per_floor', 'NA')}`);
-    this.drawIDFCRow('', 'No. of Floors / No. of Lifts', `Floors: ${this.getF('no_of_floors', '1 (GF)')} | Lifts: ${this.getF('no_of_lifts', 'NA')}`);
+    this.drawIDFCRow('', 'No. of Floors / No. of Lifts', `Floors: ${this.getF('no_of_floors')} | Lifts: ${this.getF('no_of_lifts', 'NA')}`);
 
     this.drawIDFCRow('11', 'Unit Details - Located on Floor No.', this.getF('unit_floor_no', 'GF'));
-    this.drawIDFCRow('', 'No. of rooms / Road Facing', `Rooms: ${this.getF('no_of_rooms', '')} | Facing: ${this.getF('road_facing', 'South')}`);
+    this.drawIDFCRow('', 'No. of rooms / Road Facing', `Rooms: ${this.getF('no_of_rooms', '')} | Facing: ${this.getF('road_facing')}`);
     this.drawIDFCRow('', 'Carpet Area / Built-up Area', `Carpet: ${this.getF('carpet_area_measured', '')} sqft | Built-up: ${this.getF('builtup_area_measured', '')} sqft`);
 
-    this.drawIDFCRow('12', 'Quality of Construction', `Exteriors: ${this.getF('quality_exteriors', 'Under construction')} | Interiors: ${this.getF('quality_interiors', 'Under construction')}`);
-    this.drawIDFCRow('13', 'Age of the property / Residual life', `Age: ${this.getF('age_of_property', '0 Years')} | Residual: ${this.getF('residual_life', '60 Years')}`);
+    this.drawIDFCRow('12', 'Quality of Construction', `Exteriors: ${this.getF('quality_exteriors')} | Interiors: ${this.getF('quality_interiors')}`);
+    this.drawIDFCRow('13', 'Age of the property / Residual life', `Age: ${this.getF('age_of_property')} | Residual: ${this.getF('residual_life')}`);
 
     this.advanceCursor(4);
 
@@ -169,13 +169,13 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     this.drawIDFCRow('14A', 'Construction as per approved plan', this.getF('construction_as_per_plan', 'Yes'));
     this.drawIDFCRow('14B', 'Construction permission', this.getF('construction_permission', 'NA'));
     this.drawIDFCRow('14C', 'Number and Date', this.getF('permission_number_date', 'NA'));
-    this.drawIDFCRow('14D', 'Nature of the Land as per online records', this.getF('nature_of_land', 'Homestead'));
+    this.drawIDFCRow('14D', 'Nature of the Land as per online records', this.getF('nature_of_land'));
     this.drawIDFCRow('14E', 'Checked measurement & ownership online', this.getF('checked_online_records', 'Yes'));
-    this.drawIDFCRow('15', 'Ownership type', this.getF('ownership_type', 'Freehold'));
-    this.drawIDFCRow('16', 'Property documents verified', this.getF('documents_verified_list', 'Copy of Sale deed, ROR, Approved plan, Estimate'));
-    this.drawIDFCRow('17', 'Is property within Municipal Limits', this.getF('within_municipal_limits', 'No (Within GP limit)'));
-    this.drawIDFCRow('18', 'Permissible usage as per master plan', this.getF('permissible_master_plan', 'No (Master plan is not published)'));
-    this.drawIDFCRow('19', 'Surroundings Habitation', this.getF('surrounding_habitation', '30%'));
+    this.drawIDFCRow('15', 'Ownership type', this.getF('ownership_type'));
+    this.drawIDFCRow('16', 'Property documents verified', this.getF('documents_verified_list'));
+    this.drawIDFCRow('17', 'Is property within Municipal Limits', this.getF('within_municipal_limits'));
+    this.drawIDFCRow('18', 'Permissible usage as per master plan', this.getF('permissible_master_plan'));
+    this.drawIDFCRow('19', 'Surroundings Habitation', this.getF('surrounding_habitation'));
 
     this.advanceCursor(4);
 
@@ -192,10 +192,10 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     ]);
 
     const setbacks = [
-      { name: 'Front', plan: this.getF('setback_front_plan', "0'0\""), site: this.getF('setback_front_site', "0'0\"") },
-      { name: 'Side1 (Left)', plan: this.getF('setback_left_plan', "0'0\""), site: this.getF('setback_left_site', "0'0\"") },
-      { name: 'Side2 (Right)', plan: this.getF('setback_right_plan', "0'0\""), site: this.getF('setback_right_site', "0'0\"") },
-      { name: 'Rear', plan: this.getF('setback_rear_plan', "0'0\""), site: this.getF('setback_rear_site', "0'0\"") },
+      { name: 'Front', plan: this.getF('setback_front_plan'), site: this.getF('setback_front_site') },
+      { name: 'Side1 (Left)', plan: this.getF('setback_left_plan'), site: this.getF('setback_left_site') },
+      { name: 'Side2 (Right)', plan: this.getF('setback_right_plan'), site: this.getF('setback_right_site') },
+      { name: 'Rear', plan: this.getF('setback_rear_plan'), site: this.getF('setback_rear_site') },
     ];
     setbacks.forEach((s, idx) => {
       this.drawKeyValueRow([
@@ -317,7 +317,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     const total100 = landAmount + constAmount100;
     const totalCurrent = landAmount + stageAmount;
     const forcedSaleVal = parseFloat(this.getF('forced_sale_value', '0')) || (totalCurrent * 0.8);
-    const insuranceCost = parseFloat(this.getF('reconstruction_cost_insurance', '0')) || (buaArea * (parseFloat(this.getF('reconstruction_rate_sqft', '1500')) || 1500));
+    const insuranceCost = parseFloat(this.getF('reconstruction_cost_insurance', '0')) || (buaArea * (parseFloat(this.getF('reconstruction_rate_sqft', '0')) || 0));
 
     this.drawKeyValueRow([
       { label: 'Total Value by Land & Building (100% completion):', value: `Rs.${formatIndianCurrency(total100)}/- (Land: ${formatIndianCurrency(landAmount)} + Const: ${formatIndianCurrency(constAmount100)})`, labelWidth: 260, valueWidth: CONTENT_W - 260, labelBold: true },
@@ -399,7 +399,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
       { label: '', value: this.getF('boundary_south_site', 'NA'), labelWidth: 0, valueWidth: bndColW[4] },
     ]);
 
-    this.drawIDFCRow('', 'Boundaries Matching', this.getF('boundaries_matching', 'Yes'));
+    this.drawIDFCRow('', 'Boundaries Matching', this.getF('boundaries_matching'));
 
     // Remarks
     this.drawIDFCRow('', 'Remarks & Observations', this.getF('technical_remarks', ''));

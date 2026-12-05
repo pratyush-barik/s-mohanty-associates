@@ -886,8 +886,8 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     // 32
     let val32 = (fields.rateOfCostOfConstruction || '').trim();
     if (!val32 || fields.rateOfCostOfConstructionLocked !== false) {
-      const minNum = parseNum(fields.rateOfCostOfConstructionMin || fields.annexureMarketEnquiryMinRate || '1700');
-      const maxNum = parseNum(fields.rateOfCostOfConstructionMax || fields.annexureMarketEnquiryMaxRate || '1900');
+      const minNum = parseNum(fields.rateOfCostOfConstructionMin || fields.annexureMarketEnquiryMinRate || '');
+      const maxNum = parseNum(fields.rateOfCostOfConstructionMax || fields.annexureMarketEnquiryMaxRate || '');
       if (minNum > 0 && maxNum > 0 && minNum !== maxNum) {
         val32 = `Rs.${formatCurrencyINR(minNum)}/- to Rs.${formatCurrencyINR(maxNum)}/- per sqft`;
       } else if (minNum > 0 || maxNum > 0) {
@@ -1301,8 +1301,8 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const suppRows = [
       { l: 'Carpet Area: (Approx.)', v: fields.carpetAreaTotal || '' },
       { l: 'Built Up Area:', v: buaDisplay },
-      { l: 'Remarks on construction:(Good / Bad)', v: fields.remarksOnConstruction || 'Good' },
-      { l: 'Compliances with sanction plan:(Yes / No)', v: fields.complianceWithPlan || 'Not Applicable' },
+      { l: 'Remarks on construction:(Good / Bad)', v: fields.remarksOnConstruction || '' },
+      { l: 'Compliances with sanction plan:(Yes / No)', v: fields.complianceWithPlan || '' },
       { l: 'Quality of construction:(Good/ Bad)', v: fields.qualityOfConstruction || 'Good' },
       { l: 'Construction has been made as per Plan', v: fields.constructionAsPerPlan || 'NA' },
     ];
@@ -1597,7 +1597,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     const branchDisplay = fields.branchDetails || (fields.branchName ? fields.branchName.replace(/^The\s+Bandhan\s+Bank,?\s*|^Bandhan\s+Bank,?\s*/i, '').trim() : 'Bhubaneswar Branch');
     const introText = fields.annexureIntro ||
-      `Pursuant to the instructions received from Bandhan Bank, ${branchDisplay || 'Bhubaneswar Branch'}, to ascertain 'MARKET VALUE' (MV) of the above property, in favour of ${fields.customerName || 'Loan Applicant'} (Applicant Name), the site and its neighbourhood area had been inspected on ${fields.dateOfVisit || ''} in presence of the owner and the property had been identified by us with the help of available documents.`;
+      `Pursuant to the instructions received from Bandhan Bank, ${branchDisplay || 'Bhubaneswar Branch'}, to ascertain 'MARKET VALUE' (MV) of the above property, in favour of ${fields.customerName || ''} (Applicant Name), the site and its neighbourhood area had been inspected on ${fields.dateOfVisit || ''} in presence of the owner and the property had been identified by us with the help of available documents.`;
     this.drawParagraph(introText);
     this.cursorY += 8;
 
@@ -1607,7 +1607,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     this.cursorY += 8;
 
     // List of Documents for Verification
-    const docText = `LIST OF DOCUMENTS FOR VERIFICATION: ${fields.annexureDocsVerified || 'ROR, Copy of Sale deed & approved Plan'}`;
+    const docText = `LIST OF DOCUMENTS FOR VERIFICATION: ${fields.annexureDocsVerified || ''}`;
     this.drawHeadingText(docText, TABLE_FONT_SIZE, 'left');
     this.cursorY += 8;
 
@@ -1623,18 +1623,18 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
       ? 'a steel framed structure'
       : `an ${structName} framed structure`;
 
-    const gRate = fields.annexureGovtGuidelineRate || fields.govtRateLand || '286';
-    const minMkt = fields.annexureMarketEnquiryMinRate || fields.rateOfCostOfConstructionMin || '1700';
-    const maxMkt = fields.annexureMarketEnquiryMaxRate || fields.rateOfCostOfConstructionMax || '1900';
-    const cpwdBase = fields.annexureCpwdBaseRateNum || '1,300';
-    const locCity = fields.annexureLocationCity || 'Bhubaneswar';
-    const extraAmenities = fields.annexureExtraAmenitiesRate || '500';
+    const gRate = fields.annexureGovtGuidelineRate || fields.govtRateLand || '';
+    const minMkt = fields.annexureMarketEnquiryMinRate || fields.rateOfCostOfConstructionMin || '';
+    const maxMkt = fields.annexureMarketEnquiryMaxRate || fields.rateOfCostOfConstructionMax || '';
+    const cpwdBase = fields.annexureCpwdBaseRateNum || '';
+    const locCity = fields.annexureLocationCity || '';
+    const extraAmenities = fields.annexureExtraAmenitiesRate || '';
 
     const relPoints = [
       { prefix: 'i) PURPOSE OF VALUATION: ', text: fields.annexurePurpose || fields.purpose || 'Mortgage and Bank finance.' },
       { prefix: 'ii) Govt. guideline value of land: ', text: fields.annexureGovtGuideline || `Rs.${gRate}/- per sqft (As per IGR, Odisha Govt. Website)` },
-      { prefix: 'iii) ', text: fields.annexureMarketEnquiry || `From local enquiry and market investigation it reveals that the rate for vacant, developed BASTU land in-and-around the site varies between @Rs. ${minMkt} per sqft to @ Rs. ${maxMkt} per sqft, depending upon, location, sites, width of the abutting road, shape, size, neighbourhood area and other factors. Thus @Rs. ${fields.plotRate || '1800'} per sqft decimal reasonably be taken as land value for the above stated case for the purpose of valuation.` },
-      { prefix: 'iv) ', text: fields.annexureCpwdBaseRate || `The base rate of construction has been considered at ₹${cpwdBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional ₹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).` },
+      { prefix: 'iii) ', text: fields.annexureMarketEnquiry || `From local enquiry and market investigation it reveals that the rate for vacant, developed BASTU land in-and-around the site varies between @Rs. ${minMkt} per sqft to @ Rs. ${maxMkt} per sqft, depending upon, location, sites, width of the abutting road, shape, size, neighbourhood area and other factors. Thus @Rs. ${fields.plotRate || ''} per sqft decimal reasonably be taken as land value for the above stated case for the purpose of valuation.` },
+      { prefix: 'iv) ', text: fields.annexureCpwdBaseRate || `The base rate of construction has been considered at ₹${cpwdBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional ₹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || ''} per sq. ft. of Super built-up area (SBUA).` },
       { prefix: 'v) ', text: 'Considering the above CPWD rate, CPWD specification and the specification of the house under consideration, cost of construction for the above building may reasonably be taken as under: -' },
     ];
 
@@ -1760,7 +1760,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     // (A) Land Component
     this.drawHeadingText('(A) VALUATION OF LAND COMPONENT: -', TABLE_FONT_SIZE, 'left');
-    const adoptedRate = fields.annexureAdoptedLandRate || fields.plotRate || '1800';
+    const adoptedRate = fields.annexureAdoptedLandRate || fields.plotRate || '';
     this.drawParagraph(`Adopted land rate for this case as on date                              = Rs.${adoptedRate}/-`);
     this.cursorY += 3;
 
@@ -1772,7 +1772,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     const rateNum = parseNum(adoptedRate);
     const calcValNum = (parsedSqft > 0 && rateNum > 0) ? Math.round(parsedSqft * rateNum) : parseNum(fields.annexureLandValue || fields.netValueLand);
-    const cleanLandVal = calcValNum > 0 ? formatCurrencyINR(calcValNum) : (fields.annexureLandValue || '1,96,02,000');
+    const cleanLandVal = calcValNum > 0 ? formatCurrencyINR(calcValNum) : (fields.annexureLandValue || '');
 
     const landCalc = `Multiplying by the area of the land Component ${cleanAreaStr} (x) Rs.${adoptedRate}/- = Rs.${cleanLandVal}/-`;
     this.drawParagraph(landCalc, { bold: true });
@@ -1873,14 +1873,14 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const spanW = drcW1 + drcW2 + drcW3 + drcW4 + drcW5;
     const servText = 'ADD: - Depreciated Replacement Cost (DRC) of the water\narrangement, electrification & other building services etc.';
     const servH1 = this.cellHeight(servText, spanW, { bold: true, fontSize: FONT_SIZE_SMALL });
-    const servH2 = this.cellHeight(fields.drcServicesCost || 'Rs.0/-', drcW6 + drcW7, { fontSize: FONT_SIZE_SMALL });
-    const servH3 = this.cellHeight(fields.drcServicesValue || 'Rs.0/-', drcW8, { fontSize: FONT_SIZE_SMALL });
+    const servH2 = this.cellHeight(fields.drcServicesCost || '', drcW6 + drcW7, { fontSize: FONT_SIZE_SMALL });
+    const servH3 = this.cellHeight(fields.drcServicesValue || '', drcW8, { fontSize: FONT_SIZE_SMALL });
     const servRowH = Math.max(TABLE_MIN_ROW_H * 2, servH1, servH2, servH3);
 
     this.checkPageBreak(servRowH + TABLE_MIN_ROW_H);
     this.drawCell(MARGIN_L, this.cursorY, spanW, servRowH, servText, { bold: true, fontSize: FONT_SIZE_SMALL, align: 'left', vAlign: 'middle' });
-    this.drawCell(MARGIN_L + spanW, this.cursorY, drcW6 + drcW7, servRowH, fields.drcServicesCost || 'Rs.0/-', { bold: false, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
-    this.drawCell(MARGIN_L + spanW + drcW6 + drcW7, this.cursorY, drcW8, servRowH, fields.drcServicesValue || 'Rs.0/-', { bold: false, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
+    this.drawCell(MARGIN_L + spanW, this.cursorY, drcW6 + drcW7, servRowH, fields.drcServicesCost || '', { bold: false, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
+    this.drawCell(MARGIN_L + spanW + drcW6 + drcW7, this.cursorY, drcW8, servRowH, fields.drcServicesValue || '', { bold: false, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
     this.cursorY += servRowH;
 
     // DRC Total Row
@@ -1902,8 +1902,8 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const finalRealVal = fields.realisableValue || (mktNum > 0 ? `Rs.${formatCurrencyINR(Math.round((mktNum * (!isNaN(realPct) ? realPct : 100)) / 100))}/-` : 'Rs.2,46,73,400/-');
     const finalDistVal = fields.distressSaleValue || (mktNum > 0 ? `Rs.${formatCurrencyINR(Math.round((mktNum * (!isNaN(distPct) ? distPct : 100)) / 100))}/-` : 'Rs.2,33,74,800/-');
 
-    this.drawParagraph(`Land Value:                                                          Rs.${fields.summaryLandValue || fields.annexureLandValue || '1,96,02,000'} /- ......(A)`, { bold: true });
-    this.drawParagraph(`Value of the Building:                                                Rs.${fields.summaryBuildingValue || fields.drcTotalBuildingValue || '63,70,000'}/-.........(B)`, { bold: true });
+    this.drawParagraph(`Land Value:                                                          Rs.${fields.summaryLandValue || fields.annexureLandValue || ''} /- ......(A)`, { bold: true });
+    this.drawParagraph(`Value of the Building:                                                Rs.${fields.summaryBuildingValue || fields.drcTotalBuildingValue || ''}/-.........(B)`, { bold: true });
     this.cursorY += 4;
 
     this.drawParagraph(`So, MARKET VALUE (M.V) of the property as on date    ${finalMktValStr}`, { bold: true });

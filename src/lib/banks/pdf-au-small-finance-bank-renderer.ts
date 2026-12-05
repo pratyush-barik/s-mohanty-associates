@@ -76,10 +76,10 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
       { label: 'PROPERTY ADDRESS:', value: this.getF('propertyAddressActual', ''), labelWidth: 140, valueWidth: CONTENT_W - 140, labelBold: true },
     ]);
 
-    const marketVal = this.getF('marketValue', '0');
-    const distressVal = this.getF('distressValue', '0');
-    const conservativeVal = this.getF('conservativeValue', '0');
-    const insurableVal = this.getF('insurableValue', '0');
+    const marketVal = this.getF('marketValue');
+    const distressVal = this.getF('distressValue');
+    const conservativeVal = this.getF('conservativeValue');
+    const insurableVal = this.getF('insurableValue');
 
     this.drawKeyValueRow([
       { label: 'FAIR MARKET VALUE:', value: `Rs. ${formatIndianCurrency(marketVal)}/-`, labelWidth: 140, valueWidth: halfW - 140, labelBold: true, bold: true },
@@ -122,9 +122,9 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
     this.drawAURow('2.5', 'Nearest Civic Amenities', `Railway: ${this.getF('nearestRailway', '')} | Bus Stand: ${this.getF('nearestBus', '')} | Hospital: ${this.getF('nearestHospital', '')}`);
     this.drawAURow('2.6', 'Approach Road Width & Surface', `${this.getF('approachRoadWidth', '')} Feet Wide | Surface: ${this.getF('approachRoadType', 'Bitumen Road')}`);
     this.drawAURow('2.7', 'Nearby Landmark', this.getF('landmark', ''));
-    this.drawAURow('2.8', 'Hazard Zones (Seismic / Flood / Cyclone)', `Seismic: ${this.getF('seismicZone', 'Zone III')} | Flood: ${this.getF('floodZone', 'Safe / Non-flood')} | Cyclone: ${this.getF('cycloneZone', 'Moderate')}`);
-    this.drawAURow('2.9', 'Any Negative to Locality', this.getF('negativesToLocality', 'None observed'));
-    this.drawAURow('2.10', 'Basic Amenities Availability', this.getF('basicAmenitiesAvailable', 'Yes'));
+    this.drawAURow('2.8', 'Hazard Zones (Seismic / Flood / Cyclone)', `Seismic: ${this.getF('seismicZone', 'Zone III')} | Flood: ${this.getF('floodZone')} | Cyclone: ${this.getF('cycloneZone')}`);
+    this.drawAURow('2.9', 'Any Negative to Locality', this.getF('negativesToLocality'));
+    this.drawAURow('2.10', 'Basic Amenities Availability', this.getF('basicAmenitiesAvailable'));
 
     this.advanceCursor(4);
 
@@ -133,7 +133,7 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════
     this.drawAUHeader('3. PROPERTY DETAILS, DIMENSIONS & BOUNDARIES');
     this.drawAURow('3.1', 'Area of Land', `${this.getF('landAreaSqft', '')} Sq.ft (${this.getF('landAreaSqm', '')} Sq.m / ${this.getF('landAreaSqyd', '')} Sq.yd)`, true);
-    this.drawAURow('3.2', 'Property Usage & Nature', `${this.getF('propertyUsage', 'Commercial Building')} | Nature: ${this.getF('natureOfConstruction', 'RCC Framed Structure')}`);
+    this.drawAURow('3.2', 'Property Usage & Nature', `${this.getF('propertyUsage', 'Commercial Building')} | Nature: ${this.getF('natureOfConstruction')}`);
     this.drawAURow('3.3', 'Age of Property & Residual Life', `Age: ${this.getF('propertyAge', '')} Years | Residual Age: ${this.getF('residualAge', '')} Years`);
     this.drawAURow('3.4', 'Occupancy Details', `Occupant: ${this.getF('occupantName', '')} | Status: ${this.getF('occupancyStatusDetailed', '')}`);
     this.drawAURow('3.5', 'Plot Demarcated at Site', this.getF('plotDemarcated', 'Yes'));
@@ -174,7 +174,7 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════
     this.drawAUHeader('4. SPECIFICATION & MAINTENANCE');
     this.drawAURow('4.1', 'Type of Structure', this.getF('structureType', 'RCC Framed Structure'), true);
-    this.drawAURow('4.2', 'Foundation / Roof / Flooring', `Foundation: ${this.getF('foundationType', 'Column & Footing')} | Roof: ${this.getF('roofType', 'RCC Slab')} | Flooring: ${this.getF('flooringType', 'Vitrified Tiles')}`);
+    this.drawAURow('4.2', 'Foundation / Roof / Flooring', `Foundation: ${this.getF('foundationType', 'Column & Footing')} | Roof: ${this.getF('roofType', 'RCC Slab')} | Flooring: ${this.getF('flooringType')}`);
     this.drawAURow('4.3', 'Quality of Construction', `Exterior: ${this.getF('qualityExterior', 'Good')} | Interior: ${this.getF('qualityInterior', 'Good')}`);
     this.drawAURow('4.4', 'Maintenance Levels', this.getF('maintenanceLevel', 'Good'));
     this.drawAURow('4.5', 'Setbacks Observed', `Front: ${this.getF('setbackFront', '')} | Back: ${this.getF('setbackBack', '')} | Sides: ${this.getF('setbackSides', '')}`);
@@ -186,12 +186,12 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
     // SECTION 5: POLICY CHECKS & NEGATIVE TRIGGERS
     // ══════════════════════════════════════════
     this.drawAUHeader('5. POLICY CHECKS & NEGATIVE TRIGGERS');
-    this.drawAURow('5.1', 'Age > 45 Years Check', this.getF('checkAge45', 'No'));
-    this.drawAURow('5.2', 'Development < 30% Area Check', this.getF('checkDevelopment30', 'No'));
-    this.drawAURow('5.3', 'Legal vs Actual Area Mismatch > 20%', this.getF('checkAreaMismatch20', 'No'));
+    this.drawAURow('5.1', 'Age > 45 Years Check', this.getF('checkAge45'));
+    this.drawAURow('5.2', 'Development < 30% Area Check', this.getF('checkDevelopment30'));
+    this.drawAURow('5.3', 'Legal vs Actual Area Mismatch > 20%', this.getF('checkAreaMismatch20'));
     this.drawAURow('5.4', 'Valuer Selfie with Property Available', this.getF('checkValuerSelfie', 'Yes'), true);
-    this.drawAURow('5.5', 'Property Approach Road < 5 Ft', this.getF('checkRoadUnder5Ft', 'No'));
-    this.drawAURow('5.6', 'Direct Physical Access Available', this.getF('checkDirectAccess', 'Yes'));
+    this.drawAURow('5.5', 'Property Approach Road < 5 Ft', this.getF('checkRoadUnder5Ft'));
+    this.drawAURow('5.6', 'Direct Physical Access Available', this.getF('checkDirectAccess'));
 
     this.advanceCursor(4);
 
@@ -246,7 +246,7 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
 
     this.advanceCursor(2);
     this.drawAUHeader('Rates Confirmation & Marketability');
-    this.drawAURow('6.6', 'Price Confirmed From', this.getF('priceConfirmFrom', 'Local dealers, shop owners and sub-registrar guideline rates'));
+    this.drawAURow('6.6', 'Price Confirmed From', this.getF('priceConfirmFrom'));
     this.drawAURow('6.7', 'Local Realtor / Dealer Contact', this.getF('dealerContact', ''));
     this.drawAURow('6.8', 'Marketability Rating', this.getF('marketabilityRating', 'Good'));
 
@@ -290,8 +290,8 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
       ...(this.fields.maps || []),
     ];
     if (maps && maps.length > 0) {
-      const lat = this.getF('latitude', '22.227415');
-      const lng = this.getF('longitude', '84.853612');
+      const lat = this.getF('latitude');
+      const lng = this.getF('longitude');
       const mapTitle = `LOCATION MAP (LAT: ${lat}, LONG: ${lng})`;
       await this.drawMapGallery(maps, mapTitle);
     }

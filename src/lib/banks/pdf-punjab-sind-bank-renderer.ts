@@ -1410,10 +1410,8 @@ export class PDFPunjabSindBankRenderer extends PDFBankRenderer {
       'Caveats, limitations and disclaimers to the extent they explain or elucidate the limitations faced by valuers.',
     ];
 
-    const vName = this.fv('punjabSindTSNoVillage') || '[Village]';
-    const pOffice = this.fv('punjabSindWardTaluka') || '[Post Office]';
-    const dName = this.fv('punjabSindMandalDistrict') || '[District]';
-    const generatedBackground = `The property is situated in a good developed Residential area of ${vName}, ${pOffice},${dName}`;
+    const locParts = [this.fv('punjabSindTSNoVillage'), this.fv('punjabSindWardTaluka'), this.fv('punjabSindMandalDistrict')].map(s => (s || '').trim()).filter(Boolean);
+    const generatedBackground = locParts.length > 0 ? `The property is situated in a good developed Residential area of ${locParts.join(', ')}` : '';
 
     const punjabSindPurpose = this.fv('punjabSindPurposeOfValuation');
     const generatedPurpose = punjabSindPurpose ? `${punjabSindPurpose}. The Manager of above said bank is the Appointing authority.` : 'The Manager of above said bank is the Appointing authority.';

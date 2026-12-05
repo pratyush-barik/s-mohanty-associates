@@ -3062,10 +3062,8 @@ export const CANARA_BANK_CONFIG: BankConfig = {
           return dateString;
         };
 
-        const vName = fields.canaraTSNoVillage || '[Village]';
-        const pOffice = fields.canaraWardTaluka || '[Post Office]';
-        const dName = fields.canaraMandalDistrict || '[District]';
-        const generatedBackground = `The property is situated in a good developed Residential area of ${vName}, ${pOffice},${dName}`;
+        const locParts = [fields.canaraTSNoVillage, fields.canaraWardTaluka, fields.canaraMandalDistrict].map(s => (s || '').trim()).filter(Boolean);
+        const generatedBackground = locParts.length > 0 ? `The property is situated in a good developed Residential area of ${locParts.join(', ')}` : '';
 
         const generatedPurpose = fields.canaraPurposeOfValuation ? `${fields.canaraPurposeOfValuation}. The Manager of above said bank is the Appointing authority.` : 'The Manager of above said bank is the Appointing authority.';
         

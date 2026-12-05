@@ -160,8 +160,8 @@ export class PDFVarthanaFinanceRenderer extends PDFBankRenderer {
     ]);
 
     this.drawNumberedRow('17', 'Conversion order from Agri to Non Agri document details', this.getF('conversionOrderDetails', ''));
-    this.drawNumberedRow('18', 'a) Risk of Hi-Tension Towers / Wires (What is the safe distance maintained)', this.getF('riskHiTension', 'No'));
-    this.drawNumberedRow(' ', 'b) Risk of Water Body / Irrigation Canal / River (If yes, what is safe distance maintained)', this.getF('riskWaterBody', 'No'));
+    this.drawNumberedRow('18', 'a) Risk of Hi-Tension Towers / Wires (What is the safe distance maintained)', this.getF('riskHiTension'));
+    this.drawNumberedRow(' ', 'b) Risk of Water Body / Irrigation Canal / River (If yes, what is safe distance maintained)', this.getF('riskWaterBody'));
 
     // 19. Site boundaries table
     this.checkPageBreak(120);

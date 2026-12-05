@@ -107,7 +107,7 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
     // ── 3. Property Details ──────────────────────────────────────────────────
     this.drawSectionHeader('3. PROPERTY DETAILS');
     this.drawOptionRow('Usage Type', ['Residential', 'Commercial', 'Mixed (Resi + Comm)', 'Industrial', 'Institutional', 'Agricultural'], f.usageType);
-    this.drawSimpleRow('Additional Amenities Available', f.additionalAmenities || 'Not Applicable');
+    this.drawSimpleRow('Additional Amenities Available', f.additionalAmenities || '');
     this.drawOptionRow('Legal Status of Land', ['Freehold', 'Leasehold (Govt/BDA)', 'Leasehold (Private)', 'Possession Rights'], f.legalStatus);
     this.advanceCursor(8);
 
@@ -115,7 +115,7 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
     this.drawSectionHeader('4. SUBJECT PROPERTY DETAILS & BOUNDARIES');
     this.drawOptionRow('Premises Type', ['Independent House / Villa', 'Row House', 'Flat / Apartment', 'Commercial Unit / Shop', 'Industrial Shed', 'Vacant Plot'], f.premisesType);
     this.drawOptionRow('Occupancy Status', ['Self Occupied', 'Tenant Occupied', 'Vacant', 'Partially Self / Tenant'], f.occupiedBy);
-    this.drawSimpleRow('Property Taxation Status', f.propertyTaxation || 'Average');
+    this.drawSimpleRow('Property Taxation Status', f.propertyTaxation || '');
 
     // Land Boundaries Table
     this.drawTextBlock('Plot / Land Physical Boundaries:', { bold: true });
@@ -136,20 +136,20 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
     // ── 5. Structural Details ────────────────────────────────────────────────
     this.drawSectionHeader('5. STRUCTURAL DETAILS');
     this.drawOptionRow('Structure Type', ['RCC', 'Load Bearing', 'Steel Structure', 'Composite Structure', 'Industrial Shed', 'NA'], f.structureType);
-    this.drawSimpleRow('Number of Floors', f.numberOfFloors || '1');
-    this.drawSimpleRow('Internal Composition', f.internalComposition || 'Good');
+    this.drawSimpleRow('Number of Floors', f.numberOfFloors || '');
+    this.drawSimpleRow('Internal Composition', f.internalComposition || '');
     this.drawSimpleRow('Actual Age of Property', f.ageOfPropertyActual ? `${f.ageOfPropertyActual} Years` : 'N/A');
     this.drawOptionRow('Age Category', ['1-10 years', '11-25 years', '26-50 years', '>50 years'], f.ageOfProperty);
     this.drawSimpleRow('Estimated Future Life', f.estimatedFutureLife ? `${f.estimatedFutureLife} Years` : 'N/A');
     this.drawOptionRow('Quality of Construction', ['Superior', 'Good', 'Average', 'Poor'], f.qualityOfConstruction);
     this.drawOptionRow('Maintenance Condition', ['Good', 'Average', 'Needs Maintenance'], f.maintenanceCondition);
-    this.drawSimpleRow('Foundation Structure', f.foundation || 'RCC');
-    this.drawSimpleRow('Superstructure', f.superstructure || 'Brick Masonry');
-    this.drawSimpleRow('Flooring Type', f.flooringType || 'Tile Flooring');
+    this.drawSimpleRow('Foundation Structure', f.foundation || '');
+    this.drawSimpleRow('Superstructure', f.superstructure || '');
+    this.drawSimpleRow('Flooring Type', f.flooringType || '');
     this.drawSimpleRow('Roof Type', f.roofType || 'RCC Roofing');
-    this.drawSimpleRow('Doors & Windows', f.doorsWindows || 'Wooden/UPVC');
-    this.drawSimpleRow('Sanitary & Plumbing Fittings', f.sanitary || 'Standard');
-    this.drawSimpleRow('Electrification Installation', f.electrification || 'Concealed');
+    this.drawSimpleRow('Doors & Windows', f.doorsWindows || '');
+    this.drawSimpleRow('Sanitary & Plumbing Fittings', f.sanitary || '');
+    this.drawSimpleRow('Electrification Installation', f.electrification || '');
     this.advanceCursor(8);
 
     // ── 6. Plan Approvals & Compliance ───────────────────────────────────────
@@ -232,7 +232,7 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
     if (f.representativeFatherName) {
       this.drawSimpleRow("Representative Father's Name", f.representativeFatherName);
     }
-    this.drawSimpleRow('Valuer Observations & Remarks', f.remarks || 'Property observed in sound physical and structural condition.');
+    this.drawSimpleRow('Valuer Observations & Remarks', f.remarks || '');
 
     this.advanceCursor(6);
     this.drawDeclarationBox([

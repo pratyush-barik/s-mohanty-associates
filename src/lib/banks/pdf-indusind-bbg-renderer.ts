@@ -141,7 +141,7 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
       ]);
     }
 
-    this.drawBBGRow(5, 'Condition of approach road', this.getF('indusBBGApproachRoad', 'Good & Motorable'));
+    this.drawBBGRow(5, 'Condition of approach road', this.getF('indusBBGApproachRoad'));
     this.drawBBGRow(6, 'Plot demarcated at site (Yes/No)', this.getF('indusBBGPlotDemarcated', 'Yes'));
 
     // Boundaries Grid
@@ -173,14 +173,14 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     ]);
 
     this.drawBBGRow(9, 'Boundaries Matching (Yes/No)', this.getF('indusBBGBoundariesMatching', 'Yes'));
-    this.drawBBGRow(10, 'Property identified through', this.getF('indusBBGPropertyIdentified', 'Surrounding boundaries and customer presence'));
+    this.drawBBGRow(10, 'Property identified through', this.getF('indusBBGPropertyIdentified'));
 
     // ─────────────────────────────────────────────────────────────
     // C. PROPERTY DETAILS
     // ─────────────────────────────────────────────────────────────
     this.drawBBGSectionHeader('C', 'PROPERTY DETAILS');
     this.drawBBGRow(1, 'Description of property', this.getF('indusBBGPropertyDesc', ''));
-    this.drawBBGRow(2, 'Type of property', this.getF('indusBBGTypeOfProperty', 'Residential / Commercial'));
+    this.drawBBGRow(2, 'Type of property', this.getF('indusBBGTypeOfProperty'));
 
     // 3. Usage & 4. Accommodation sub-tables
     const floorList = [
@@ -233,11 +233,11 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
       { label: '', value: '', labelWidth: numW, valueWidth: 0 },
       { label: '', value: '', labelWidth: labelW, valueWidth: 0 },
       { label: 'Total', value: '', labelWidth: 70, valueWidth: 0, labelBold: true, highlight: true },
-      { label: '', value: `: ${this.getF('indusBBGPerm_Total', '0.00 sqft')}`, labelWidth: 0, valueWidth: valW - 70, valueBold: true },
+      { label: '', value: `: ${this.getF('indusBBGPerm_Total')}`, labelWidth: 0, valueWidth: valW - 70, valueBold: true },
     ]);
 
     this.drawBBGRow(10, 'Area as per sale Deed/Sale agreement', this.getF('indusBBGAreaSaleDeed', ''));
-    this.drawBBGRow(11, 'Adherence to sanction plan', this.getF('indusBBGAdherenceSanctionPlan', 'Yes / Deviated'));
+    this.drawBBGRow(11, 'Adherence to sanction plan', this.getF('indusBBGAdherenceSanctionPlan'));
 
     // 12. Deviations Table
     this.drawKeyValueRow([
@@ -277,16 +277,16 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
       ]);
     }
 
-    this.drawBBGRow(13, 'Risk of demolition (valuers views) (Low/High/Medium)', this.getF('indusBBGRiskDemolition', 'Low'));
-    this.drawBBGRow(14, 'Property currently occupied by (owner/self/tenant/vacant)', this.getF('indusBBGOccupiedBy', 'Owner'));
+    this.drawBBGRow(13, 'Risk of demolition (valuers views) (Low/High/Medium)', this.getF('indusBBGRiskDemolition'));
+    this.drawBBGRow(14, 'Property currently occupied by (owner/self/tenant/vacant)', this.getF('indusBBGOccupiedBy'));
     this.drawBBGRow(15, 'If occupied, then since ___ yrs', this.getF('indusBBGOccupiedSince', ''));
 
     // ─────────────────────────────────────────────────────────────
     // D. SUBJECT PROPERTY DETAILS
     // ─────────────────────────────────────────────────────────────
     this.drawBBGSectionHeader('D', 'SUBJECT PROPERTY DETAILS');
-    this.drawBBGRow(1, 'Land freehold or leasehold', this.getF('indusBBGLandTenure', 'Freehold'));
-    this.drawBBGRow(2, 'Approval for drawings / OC / ULC / FSI / TDR', this.getF('indusBBGDrawingApprovals', 'Approved as per BDA norms'));
+    this.drawBBGRow(1, 'Land freehold or leasehold', this.getF('indusBBGLandTenure'));
+    this.drawBBGRow(2, 'Approval for drawings / OC / ULC / FSI / TDR', this.getF('indusBBGDrawingApprovals'));
     this.drawBBGRow(3, 'Name of the co-operative housing society:', this.getF('indusBBGSocietyName', 'NA'));
     this.drawBBGRow(4, 'Registration no. of society:', this.getF('indusBBGSocietyRegNo', 'NA'));
     this.drawBBGRow(5, 'No. of shares held and certificate no.:', this.getF('indusBBGSharesCertificateNo', 'NA'));
@@ -296,22 +296,22 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     // E. STRUCTURAL DETAILS
     // ─────────────────────────────────────────────────────────────
     this.drawBBGSectionHeader('E', 'STRUCTURAL DETAILS');
-    this.drawBBGRow(1, 'Type of structure', this.getF('indusBBGStructureType', 'RCC Framed'));
-    this.drawBBGRow(2, 'No. of floors', this.getF('indusBBGNoOfFloors', 'G+2'));
-    this.drawBBGRow(3, 'No. of wings', this.getF('indusBBGNoOfWings', '1'));
-    this.drawBBGRow(4, 'No. of flats on each floor', this.getF('indusBBGFlatsPerFloor', '2'));
+    this.drawBBGRow(1, 'Type of structure', this.getF('indusBBGStructureType'));
+    this.drawBBGRow(2, 'No. of floors', this.getF('indusBBGNoOfFloors'));
+    this.drawBBGRow(3, 'No. of wings', this.getF('indusBBGNoOfWings'));
+    this.drawBBGRow(4, 'No. of flats on each floor', this.getF('indusBBGFlatsPerFloor'));
     this.drawBBGRow(5, 'No. of lifts in each wing', this.getF('indusBBGLiftsPerWing', 'NA'));
-    this.drawBBGRow(6, 'Age of the property', this.getF('indusBBGAgeOfProperty', '10 Years'));
-    this.drawBBGRow(7, 'Estimated future life (considering 60 yrs Building life)', this.getF('indusBBGFutureLife', '50 Years'));
+    this.drawBBGRow(6, 'Age of the property', this.getF('indusBBGAgeOfProperty'));
+    this.drawBBGRow(7, 'Estimated future life (considering 60 yrs Building life)', this.getF('indusBBGFutureLife'));
 
     // Quality of construction
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: numW, valueWidth: 0 },
       { label: 'Quality of construction', value: '', labelWidth: CONTENT_W - numW, valueWidth: 0, labelBold: true, highlight: true },
     ]);
-    this.drawBBGRow('A.1', 'Beam & column structure', this.getF('indusBBGBeamColumn', 'Sound & Stable'));
-    this.drawBBGRow('A.2', 'Appearance of the building', this.getF('indusBBGAppearance', 'Good'));
-    this.drawBBGRow('A.3', 'Maintenance of the building', this.getF('indusBBGMaintenance', 'Well Maintained'));
+    this.drawBBGRow('A.1', 'Beam & column structure', this.getF('indusBBGBeamColumn'));
+    this.drawBBGRow('A.2', 'Appearance of the building', this.getF('indusBBGAppearance'));
+    this.drawBBGRow('A.3', 'Maintenance of the building', this.getF('indusBBGMaintenance'));
 
     // Common areas remarks
     const caList = [
@@ -329,25 +329,25 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
       ]);
     }
 
-    this.drawBBGRow('B.1', 'Flooring (Interiors)', this.getF('indusBBGFlooringInteriors', 'Vitrified Tiles'));
-    this.drawBBGRow('B.2', 'Finishing (Interiors)', this.getF('indusBBGFinishingInteriors', 'Plastic Paint / Putty'));
-    this.drawBBGRow('B.3', 'Roofing & terracing', this.getF('indusBBGRoofingTerracing', 'RCC Slab with waterproofing'));
+    this.drawBBGRow('B.1', 'Flooring (Interiors)', this.getF('indusBBGFlooringInteriors'));
+    this.drawBBGRow('B.2', 'Finishing (Interiors)', this.getF('indusBBGFinishingInteriors'));
+    this.drawBBGRow('B.3', 'Roofing & terracing', this.getF('indusBBGRoofingTerracing'));
 
     // ─────────────────────────────────────────────────────────────
     // F. UNIT DETAILS
     // ─────────────────────────────────────────────────────────────
     this.drawBBGSectionHeader('F', 'UNIT DETAILS');
-    this.drawBBGRow(1, 'Situated on floor no.', this.getF('indusBBGUnitFloorNo', 'GF & FF'));
-    this.drawBBGRow(2, 'Internal composition', this.getF('indusBBGInternalComposition', 'Hall, Bedrooms, Kitchen, Bathrooms'));
-    this.drawBBGRow(3, 'Flooring', this.getF('indusBBGUnitFlooring', 'Vitrified Tiles'));
-    this.drawBBGRow(4, 'Quality of fittings', this.getF('indusBBGFittingsQuality', 'Standard Concealed'));
-    this.drawBBGRow(5, 'Woodwork', this.getF('indusBBGWoodwork', 'Flush doors & Sal wood frames'));
+    this.drawBBGRow(1, 'Situated on floor no.', this.getF('indusBBGUnitFloorNo'));
+    this.drawBBGRow(2, 'Internal composition', this.getF('indusBBGInternalComposition'));
+    this.drawBBGRow(3, 'Flooring', this.getF('indusBBGUnitFlooring'));
+    this.drawBBGRow(4, 'Quality of fittings', this.getF('indusBBGFittingsQuality'));
+    this.drawBBGRow(5, 'Woodwork', this.getF('indusBBGWoodwork'));
 
     // ─────────────────────────────────────────────────────────────
     // G. VALUATION
     // ─────────────────────────────────────────────────────────────
     this.drawBBGSectionHeader('G', 'VALUATION');
-    this.drawBBGRow(1, 'Drawings and approvals', this.getF('indusBBGValDrawingsApprovals', 'Approved'));
+    this.drawBBGRow(1, 'Drawings and approvals', this.getF('indusBBGValDrawingsApprovals'));
     this.drawBBGRow(2, 'Area considered for the purpose of valuation', this.getF('indusBBGValAreaConsidered', ''));
 
     // Age & Future Life 2-cell split
@@ -365,11 +365,11 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
       { label: '', value: this.getF('indusBBGFutureLifeYrs', ''), labelWidth: 0, valueWidth: ageHalfW },
     ]);
 
-    this.drawBBGRow(4, 'Present condition of property and structure', this.getF('indusBBGPresentCondition', 'Good & Sound'));
-    this.drawBBGRow(6, 'Comments on specifications & amenities', this.getF('indusBBGCommentsSpecs', 'All basic civic amenities available'));
+    this.drawBBGRow(4, 'Present condition of property and structure', this.getF('indusBBGPresentCondition'));
+    this.drawBBGRow(6, 'Comments on specifications & amenities', this.getF('indusBBGCommentsSpecs'));
     this.drawBBGRow(7, 'Market rates of properties in the vicinity and surrounding area', this.getF('indusBBGMarketRatesVicinity', ''));
-    this.drawBBGRow(8, 'Inquiries made from', this.getF('indusBBGInquiriesFrom', 'Local realtors and residents'));
-    this.drawBBGRow(9, 'Remarks (if any)', this.getF('indusBBGValRemarks', 'Valuation based on actual site observation'));
+    this.drawBBGRow(8, 'Inquiries made from', this.getF('indusBBGInquiriesFrom'));
+    this.drawBBGRow(9, 'Remarks (if any)', this.getF('indusBBGValRemarks'));
     this.drawBBGRow(10, 'Govt. Guideline value (Ready Reckoner/Circle Rate/ Jantri rate as for Stamp Duty', this.getF('indusBBGGovtGuidelineValue', ''));
 
     // (I) For Land & Building Table
@@ -449,14 +449,14 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     ]);
 
     this.drawBBGRow(11, 'Construction estimate given by the customer', this.getF('indusBBGConstructionEstimate', ''));
-    this.drawBBGRow(12, 'Is the estimate given by the customer valid', this.getF('indusBBGEstimateValid', 'Yes'));
+    this.drawBBGRow(12, 'Is the estimate given by the customer valid', this.getF('indusBBGEstimateValid'));
     this.drawBBGRow(13, 'Value of the property (i.e mortgage value)(as on date) (In Rs.)', `Rs.${formatIndianCurrency(parseFloat(this.getF('indusBBGMortgageValue', String(totalVal))) || 0)}/-`);
     this.drawBBGRow(14, 'Forced/distress sale value (In Rs.)', `Rs.${formatIndianCurrency(parseFloat(this.getF('indusBBGDistressValue', '0')) || 0)}/-`);
     this.drawBBGRow(15, 'Replacement value for insurance purposes (In Rs.)', `Rs.${formatIndianCurrency(parseFloat(this.getF('indusBBGInsuranceValue', '0')) || 0)}/-`);
 
-    this.drawBBGRow('1', 'For sale', this.getF('indusBBGForSale', 'Good Demand'));
-    this.drawBBGRow('2', 'For lease – estimated rental Income', this.getF('indusBBGForLeaseRental', 'Rs. 25,000/- per month'));
-    this.drawBBGRow('3', 'Volatility of property prices', this.getF('indusBBGVolatility', 'Stable'));
+    this.drawBBGRow('1', 'For sale', this.getF('indusBBGForSale'));
+    this.drawBBGRow('2', 'For lease – estimated rental Income', this.getF('indusBBGForLeaseRental'));
+    this.drawBBGRow('3', 'Volatility of property prices', this.getF('indusBBGVolatility'));
 
     // ─────────────────────────────────────────────────────────────
     // VII) Disclosure Statement
@@ -513,7 +513,7 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     const signW = CONTENT_W / 2;
     this.drawKeyValueRow([
       {
-        label: `Place : ${this.getF('indusBBGPlace', 'Bhubaneswar')}\nDate : ${this.getF('indusBBGReportDate', this.getF('valuationDate', ''))}`,
+        label: `Place : ${this.getF('indusBBGPlace')}\nDate : ${this.getF('indusBBGReportDate', this.getF('valuationDate', ''))}`,
         value: '',
         labelWidth: signW,
         valueWidth: 0,

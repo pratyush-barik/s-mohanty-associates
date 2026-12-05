@@ -816,7 +816,7 @@ export default function UnitySmallFinanceBank({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="Stage of Construction (%)">
-                <input type="text" className={inputCls} value={fields.stageOfConstruction || '100%'} onChange={(e) => updateField('stageOfConstruction', e.target.value)} disabled={isReadOnly} />
+                <input type="text" className={inputCls} value={fields.stageOfConstruction ?? ''} onChange={(e) => updateField('stageOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="100%" />
               </Field>
               <Field label="Approx. Rentals in case of 100% complete">
                 <input type="text" className={inputCls} value={fields.approxRentals || 'NA'} onChange={(e) => updateField('approxRentals', e.target.value)} disabled={isReadOnly} />

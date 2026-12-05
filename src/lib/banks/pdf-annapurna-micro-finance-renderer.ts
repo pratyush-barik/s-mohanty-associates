@@ -544,7 +544,7 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     ]);
     const subLegalH3 = calcSubH([
       { text: 'Property State', width: subCol1, isLabel: true },
-      { text: fields.propertyState || 'Odisha', width: subColFull },
+      { text: fields.propertyState || '', width: subColFull },
     ]);
     const subLegalH4 = calcSubH([
       { text: 'Property City', width: subCol1, isLabel: true },
@@ -573,7 +573,7 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     // Sub-row 3: Property State
     const topL3 = curY - subLegalH1 - subLegalH2;
     this.drawCleanCell(MARGIN_L + locSideW, topL3, subCol1, subLegalH3, 'Property State', { isLabel: true });
-    this.drawCleanCell(MARGIN_L + locSideW + subCol1, topL3, subColFull, subLegalH3, fields.propertyState || 'Odisha');
+    this.drawCleanCell(MARGIN_L + locSideW + subCol1, topL3, subColFull, subLegalH3, fields.propertyState || '');
 
     // Sub-row 4: Property City
     const topL4 = curY - subLegalH1 - subLegalH2 - subLegalH3;
@@ -618,13 +618,13 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     // Row 11: Property Occupied By (left half width matches Rows 9 & 10)
     this.drawCleanRow([
       { text: 'Property Occupied by (Self/Tenant/Vacant/Under Construction)', width: locLeftW, isLabel: true },
-      { text: fields.occupiedBy || fields.propertyOccupiedBy || 'Self', width: locRightW },
+      { text: fields.occupiedBy || fields.propertyOccupiedBy || '', width: locRightW },
     ], 18, 3);
 
     // Row 12: Type of the Property (full label from template)
     this.drawCleanRow([
       { text: 'Type of the Property (Flat/Independent House/Commercial Building/Commercial Unit/Industrial/Vacant Plot/Agricultural/Homestead)', width: locLeftW, isLabel: true },
-      { text: fields.propertyType || fields.propertyTypeCategory || 'Commercial Building', width: locRightW },
+      { text: fields.propertyType || fields.propertyTypeCategory || '', width: locRightW },
     ], 18, 3);
 
     // Row 13: Occupancy Status
@@ -648,25 +648,25 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     ], 18, 3);
     this.drawCleanRow([
       { text: 'North', width: schW1, isLabel: true },
-      { text: fields.northLegal || 'Not mentioned', width: schW2 },
+      { text: fields.northLegal || '', width: schW2 },
       { text: fields.northSite || 'NA', width: schW3 },
       { text: fields.northSketch || 'NA', width: schW4 },
     ], 18, 3);
     this.drawCleanRow([
       { text: 'East', width: schW1, isLabel: true },
-      { text: fields.eastLegal || 'Not mentioned', width: schW2 },
+      { text: fields.eastLegal || '', width: schW2 },
       { text: fields.eastSite || 'NA', width: schW3 },
       { text: fields.eastSketch || 'NA', width: schW4 },
     ], 18, 3);
     this.drawCleanRow([
       { text: 'West', width: schW1, isLabel: true },
-      { text: fields.westLegal || 'Not mentioned', width: schW2 },
+      { text: fields.westLegal || '', width: schW2 },
       { text: fields.westSite || 'NA', width: schW3 },
       { text: fields.westSketch || 'NA', width: schW4 },
     ], 18, 3);
     this.drawCleanRow([
       { text: 'South', width: schW1, isLabel: true },
-      { text: fields.southLegal || 'Not mentioned', width: schW2 },
+      { text: fields.southLegal || '', width: schW2 },
       { text: fields.southSite || 'NA', width: schW3 },
       { text: fields.southSketch || 'NA', width: schW4 },
     ], 18, 3);
@@ -678,7 +678,7 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     ], 18, 3);
     this.drawCleanRow([
       { text: 'Approach Road Size (<5ft/5-10ft/10-15ft/>15ft)', width: schW1 + schW2, isLabel: true },
-      { text: fields.approachRoadSize || '>20 FT', width: schW3 + schW4 },
+      { text: fields.approachRoadSize || '', width: schW3 + schW4 },
     ], 18, 3);
 
     // NDMA Parameters Section (Standard FONT_SIZE = 12 typography, 6 columns matching template)
@@ -813,7 +813,7 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     ]);
     this.drawCleanRow([
       { text: 'Accommodation details: Floor wise and Occupancy', width: 185, isLabel: true },
-      { text: fields.accommodationDetails || 'G+1', width: CONTENT_W - 185 },
+      { text: fields.accommodationDetails || '', width: CONTENT_W - 185 },
     ]);
 
     // Plot Area Details Table (continuous table within Technical Details)
@@ -1012,7 +1012,7 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
 
     // Row 2 (Values)
     const yRow2 = curY - hRow1;
-    this.drawCleanCell(MARGIN_L + statusW1, yRow2, statusW2, hRow2, fields.propertyStatus || 'COMPLETED', { align: 'center', vAlign: 'middle' });
+    this.drawCleanCell(MARGIN_L + statusW1, yRow2, statusW2, hRow2, fields.propertyStatus || '', { align: 'center', vAlign: 'middle' });
     this.drawCleanCell(MARGIN_L + statusW1 + statusW2, yRow2, statusW3, hRow2, fields.completedPct || '100%', { align: 'center', vAlign: 'middle' });
     this.drawCleanCell(MARGIN_L + statusW1 + statusW2 + statusW3, yRow2, statusW4, hRow2, fields.recommendedPct || '100%', { align: 'center', vAlign: 'middle' });
 
@@ -1080,7 +1080,7 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     // Remarks Box (Dynamically sized to eliminate wasted space and handle overflow)
     const remSideW = 120;
     const remContentW = CONTENT_W - remSideW;
-    const remarksText = fields.remarks || 'Subject property has been physically inspected. Boundary details match the title deed/ROR. Clear access available.';
+    const remarksText = fields.remarks || '';
     const remLines = this.wrapText(remarksText, remContentW - 8, FONT_SIZE);
     const remH = Math.max(32, remLines.length * FONT_SIZE * LINE_HEIGHT + 14);
 
@@ -1109,11 +1109,11 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     ]);
     this.drawCleanRow([
       { text: 'Distance from city centre in Kms', width: chkCol1, isLabel: true },
-      { text: fields.distanceFromCityCentre || '50 KMS', width: chkCol2 },
+      { text: fields.distanceFromCityCentre || '', width: chkCol2 },
     ]);
     this.drawCleanRow([
       { text: 'Distance from corporation limits in Kms/Bus stop', width: chkCol1, isLabel: true },
-      { text: fields.distanceFromCorpLimits || fields.distanceFromCorporationLimits || '5KMS', width: chkCol2 },
+      { text: fields.distanceFromCorpLimits || fields.distanceFromCorporationLimits || '', width: chkCol2 },
     ]);
     this.drawCleanRow([
       { text: 'Electricity (Available/Not available)', width: chkCol1, isLabel: true },
@@ -1145,7 +1145,7 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     ]);
 
     // Statutory Declaration Row
-    const rawEngName = fields.visitingEngineer || fields.declarationSiteEngineer || (fields.assignedEngineers && formatAssignedEngineers(fields.assignedEngineers)) || fields.personMetOnSite || 'Visiting Engineer';
+    const rawEngName = fields.visitingEngineer || fields.declarationSiteEngineer || (fields.assignedEngineers && formatAssignedEngineers(fields.assignedEngineers)) || fields.personMetOnSite || '';
     const isPlural = rawEngName.includes(' and ');
     const engPrefix = isPlural || rawEngName.startsWith('Mr.') ? '' : 'Mr. ';
     const engineerName = `${engPrefix}${rawEngName}`;

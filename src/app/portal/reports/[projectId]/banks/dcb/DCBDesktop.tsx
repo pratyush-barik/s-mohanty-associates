@@ -82,7 +82,7 @@ export default function DCBDesktop({
       valuationDate: saved.valuationDate || (earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date())),
       customerName: saved.customerName || pf.customerName || pf.borrowerName || '',
       propertyOwnerName: saved.propertyOwnerName || pf.propertyOwner || pf.documentHolderName || '',
-      valuationInitiatedBy: saved.valuationInitiatedBy || 'DCB Bank Limited',
+      valuationInitiatedBy: saved.valuationInitiatedBy || '',
       loanReferenceNumber: saved.loanReferenceNumber || pf.caseNo || '',
       propertyAddress: saved.propertyAddress || pf.propertyAddress || '',
       landAreaDesc: saved.landAreaDesc || '',

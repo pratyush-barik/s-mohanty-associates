@@ -3614,7 +3614,7 @@ export const GIC_HOUSING_CONFIG: BankConfig = {
     gicMarketability: 'Good',
     gicMarketabilityCustom: '',
     gicAgeOfBuilding: '',
-    gicFutureResidualLife: '55 Years',
+    gicFutureResidualLife: '',
     gicFloorSpaceIndex: '',
     gicFloorSpaceIndexNA: false,
     gicSpecificationDetails: '',

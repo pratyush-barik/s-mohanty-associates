@@ -98,7 +98,7 @@ export class PDFYesBankRenderer extends PDFBankRenderer {
       { label: 'Address as per Docs', value: this.getF('addressAsPerDoc', ''), labelWidth: 100, valueWidth: CONTENT_W - 100 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Has the valuer done valuation of this property before? If yes, for whom & when: -', value: this.getF('priorValuation', 'No'), labelWidth: 320, valueWidth: CONTENT_W - 320 },
+      { label: 'Has the valuer done valuation of this property before? If yes, for whom & when: -', value: this.getF('priorValuation'), labelWidth: 320, valueWidth: CONTENT_W - 320 },
     ]);
 
     this.advanceCursor(4);
@@ -150,7 +150,7 @@ export class PDFYesBankRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 80, valueWidth: 0 },
-      { label: 'Relation with applicant', value: this.getF('occupantRelation', 'Self'), labelWidth: 100, valueWidth: CONTENT_W - 180 },
+      { label: 'Relation with applicant', value: this.getF('occupantRelation'), labelWidth: 100, valueWidth: CONTENT_W - 180 },
     ]);
 
     // Building details
@@ -187,12 +187,12 @@ export class PDFYesBankRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 100, valueWidth: 0 },
-      { label: 'Remarks on view from property', value: this.getF('remarksView', 'No'), labelWidth: 140, valueWidth: CONTENT_W - 240 },
+      { label: 'Remarks on view from property', value: this.getF('remarksView'), labelWidth: 140, valueWidth: CONTENT_W - 240 },
     ]);
 
     // Present condition & Age
     this.drawKeyValueRow([
-      { label: 'Present condition of the property:', value: `Exterior:- ${this.getF('qualityExteriors', 'Good')} | Interior:- ${this.getF('qualityInteriors', 'Good')}`, labelWidth: 180, valueWidth: CONTENT_W - 180 },
+      { label: 'Present condition of the property:', value: `Exterior:- ${this.getF('qualityExteriors')} | Interior:- ${this.getF('qualityInteriors')}`, labelWidth: 180, valueWidth: CONTENT_W - 180 },
     ]);
     this.drawKeyValueRow([
       { label: 'Property Age (Yrs)', value: this.getF('ageOfProperty', ''), labelWidth: 120, valueWidth: halfW - 120 },
@@ -350,7 +350,7 @@ export class PDFYesBankRenderer extends PDFBankRenderer {
       { label: 'Value of Amenities if applicable', value: '', labelWidth: CONTENT_W, valueWidth: 0, labelBold: true, highlight: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'No of car parks', value: this.getF('noOfCarParks', 'NA.....Nos'), labelWidth: 120, valueWidth: 60 },
+      { label: 'No of car parks', value: this.getF('noOfCarParks'), labelWidth: 120, valueWidth: 60 },
       { label: 'Rate per car parking', value: this.getF('rateCarParking', 'NA'), labelWidth: 120, valueWidth: 60 },
       { label: 'Value of car park', value: this.getF('valCarPark', 'NA'), labelWidth: 100, valueWidth: CONTENT_W - 460 },
     ]);
@@ -421,8 +421,8 @@ export class PDFYesBankRenderer extends PDFBankRenderer {
     this.drawYesSectionHeader('7. Stage of Construction & 8. Remarks');
     this.drawKeyValueRow([
       { label: 'Details: Completed building', value: '', labelWidth: 180, valueWidth: 0 },
-      { label: `% Progress: ${this.getF('stageProgress', '100%')}`, value: '', labelWidth: 140, valueWidth: 0 },
-      { label: `% Recommendation: ${this.getF('stageReco', '100%')}`, value: '', labelWidth: CONTENT_W - 320, valueWidth: 0 },
+      { label: `% Progress: ${this.getF('stageProgress')}`, value: '', labelWidth: 140, valueWidth: 0 },
+      { label: `% Recommendation: ${this.getF('stageReco')}`, value: '', labelWidth: CONTENT_W - 320, valueWidth: 0 },
     ]);
 
     // Remarks table

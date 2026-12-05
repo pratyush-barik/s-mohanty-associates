@@ -766,7 +766,7 @@ export default function UtkarshSmallFinanceBank({
                 <input type="text" className={inputCls} value={fields.accoSF || ''} onChange={(e) => updateField('accoSF', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="Basement / Mezzanine">
-                <input type="text" className={inputCls} value={fields.accoBF || 'Nil'} onChange={(e) => updateField('accoBF', e.target.value)} disabled={isReadOnly} />
+                <input type="text" className={inputCls} value={fields.accoBF ?? ''} onChange={(e) => updateField('accoBF', e.target.value)} disabled={isReadOnly} placeholder="Nil" />
               </Field>
             </div>
 
@@ -883,10 +883,10 @@ export default function UtkarshSmallFinanceBank({
                 <input type="text" className={inputCls} value={fields.inDemolitionList || ''} onChange={(e) => updateField('inDemolitionList', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="In Negative Area?">
-                <input type="text" className={inputCls} value={fields.inNegativeArea || 'NO'} onChange={(e) => updateField('inNegativeArea', e.target.value)} disabled={isReadOnly} />
+                <input type="text" className={inputCls} value={fields.inNegativeArea ?? ''} onChange={(e) => updateField('inNegativeArea', e.target.value)} disabled={isReadOnly} placeholder="NO" />
               </Field>
               <Field label="Any Litigation Observed?">
-                <input type="text" className={inputCls} value={fields.litigationObserved || 'NO'} onChange={(e) => updateField('litigationObserved', e.target.value)} disabled={isReadOnly} />
+                <input type="text" className={inputCls} value={fields.litigationObserved ?? ''} onChange={(e) => updateField('litigationObserved', e.target.value)} disabled={isReadOnly} placeholder="NO" />
               </Field>
               <Field label="Deviations Accepted (LAP/BL)">
                 <input type="text" className={inputCls} value={fields.deviationsAccepted || 'NA'} onChange={(e) => updateField('deviationsAccepted', e.target.value)} disabled={isReadOnly} />

@@ -522,10 +522,9 @@ export default function KotakHLLAPLandAndBuilding({
                 <input
                   type="text"
                   className={inputCls}
-                  value={fields.depreciationPctPerYear || '1.5% per year'}
+                  value={fields.depreciationPctPerYear ?? ''}
                   onChange={(e) => handleChange('depreciationPctPerYear', e.target.value)}
-                  disabled={isReadOnly}
-                />
+                  disabled={isReadOnly} placeholder="1.5% per year" />
               </Field>
 
               <Field label="Total Depreciation Amount (in Rs.)">

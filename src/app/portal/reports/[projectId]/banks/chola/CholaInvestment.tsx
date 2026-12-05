@@ -217,12 +217,12 @@ export default function CholaInvestment({
       postalAddress: raw.postalAddress ?? prefill?.propertyAddress ?? '',
       addressAsPerDocument: raw.addressAsPerDocument ?? prefill?.propertyAddress ?? '',
       nearbyLandmark: raw.nearbyLandmark ?? (prefill as any)?.landmark ?? '',
-      situatedIn: raw.situatedIn ?? 'RESIDENTIAL AREA.',
+      situatedIn: raw.situatedIn ?? '',
       distanceRailway: raw.distanceRailway ?? '',
       distanceBusStand: raw.distanceBusStand ?? '',
       distanceAirport: raw.distanceAirport ?? '',
-      structure: raw.structure ?? 'R.C.C. FRAMED STRUCTURE',
-      usageOfProperty: raw.usageOfProperty ?? 'RESIDENTIAL',
+      structure: raw.structure ?? '',
+      usageOfProperty: raw.usageOfProperty ?? '',
       shareOfUsage: raw.shareOfUsage ?? '',
 
       // 3. Boundaries
@@ -288,7 +288,7 @@ export default function CholaInvestment({
 
       // 10. Risk & Benchmark
       demolitionRisk: raw.demolitionRisk ?? 'LOW',
-      demolitionRemark: raw.demolitionRemark ?? 'AS PER LOCAL BY-LAWS',
+      demolitionRemark: raw.demolitionRemark ?? '',
       govtBenchmarkValue: raw.govtBenchmarkValue ?? '',
 
       // 11. Checklist

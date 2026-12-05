@@ -161,7 +161,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
 
     const compPctRaw = this.fields.constructionAsOnDateNA
       ? 'NA'
-      : String(this.fields.completionStagePercent ?? '70').trim() || '70';
+      : String(this.fields.completionStagePercent ?? '').trim() || '70';
     const presentMarketLabel =
       compPctRaw.toUpperCase() === 'NA'
         ? 'PRESENT MARKET VALUE AS ON DATE(NA):'
@@ -258,7 +258,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     const colHalf = CONTENT_W / 2;
     this.drawKeyValueRow([
       { label: 'Branch Name', value: this.getF('branchName', 'Bhubaneswar'), labelWidth: 90, valueWidth: colHalf - 90, labelBold: true },
-      { label: 'Type of Case', value: this.getF('typeOfCase', 'NPA'), labelWidth: 90, valueWidth: colHalf - 90, labelBold: true },
+      { label: 'Type of Case', value: this.getF('typeOfCase'), labelWidth: 90, valueWidth: colHalf - 90, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'Valuer Name', value: this.getF('valuerName', 'Er. Satyajit Mohanty'), labelWidth: 90, valueWidth: colHalf - 90, labelBold: true },
@@ -295,7 +295,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
 
     this.drawShriramRow('3', 'Address at site', this.getF('addressAtSite', ''));
     this.drawShriramRow('', 'Address as per document', this.getF('addressAsPerDocument', ''));
-    this.drawShriramRow('4', 'Has the valuator done valuation of this property before this? If yes, when, for whom?', this.getF('previousValuation', 'No'));
+    this.drawShriramRow('4', 'Has the valuator done valuation of this property before this? If yes, when, for whom?', this.getF('previousValuation'));
 
     // ══════════════════════════════════════════
     // 2. SURROUNDING & LOCALITY DETAILS
@@ -303,7 +303,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     this.drawShriramSectionHeader('SURROUNDING & LOCALITY DETAILS');
     this.drawShriramRow('5', 'Location Type (Comm., Res, Ind, Mix)', this.getF('localityType', 'Residential'));
     this.drawShriramRow('', 'Class of Locality', this.getF('localityClass', 'Middle Class'));
-    this.drawShriramRow('', 'Site is (Dev, Under Dev)', this.getF('siteDevStatus', 'Developed'));
+    this.drawShriramRow('', 'Site is (Dev, Under Dev)', this.getF('siteDevStatus'));
     this.drawShriramRow('', 'Proximity to civic amenities/public transport', this.getF('proximityCivicAmenities', ''));
     this.drawShriramRow('', 'Railway Station', this.getF('railwayStationDistance', ''));
     this.drawShriramRow('', 'Bus Stop', this.getF('busStopDistance', ''));
@@ -342,8 +342,8 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: '13', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
-      { label: 'Age of the property', value: this.getF('propertyAge', 'Under construction'), labelWidth: 160, valueWidth: halfW - 184 },
-      { label: 'Residual life', value: this.getF('residualLife', '60-Years'), labelWidth: 80, valueWidth: halfW - 80 },
+      { label: 'Age of the property', value: this.getF('propertyAge'), labelWidth: 160, valueWidth: halfW - 184 },
+      { label: 'Residual life', value: this.getF('residualLife'), labelWidth: 80, valueWidth: halfW - 80 },
     ]);
 
     // ══════════════════════════════════════════
@@ -352,9 +352,9 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     this.drawShriramSectionHeader('SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS');
     this.drawShriramRow('14', 'Sanctioned plans verified with approval no', this.getF('sanctionPlanNo', ''));
     this.drawShriramRow('15', 'Ownership type (Leasehold/ Freehold)', this.getF('ownershipType', 'Freehold'));
-    this.drawShriramRow('16', 'Property documents verified', this.getF('documentsVerified', 'Copy of Agreement for sale & Allotment letter'));
-    this.drawShriramRow('17', 'Is the property within Municipal Limits', this.getF('withinMunicipalLimits', 'No(Within BDA limit)'));
-    this.drawShriramRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsage', 'Residential'));
+    this.drawShriramRow('16', 'Property documents verified', this.getF('documentsVerified'));
+    this.drawShriramRow('17', 'Is the property within Municipal Limits', this.getF('withinMunicipalLimits'));
+    this.drawShriramRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsage'));
 
     // Setbacks Table
     this.drawShriramSectionHeader('19. Setbacks Details');
@@ -364,7 +364,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
       { label: 'Actual at site', value: 'Deviation / Remarks', labelWidth: colWSetback, valueWidth: colWSetback, labelBold: true, bold: true },
     ]);
     const setbacks = [
-      { name: 'Front', plan: this.getF('setbackFrontPlan', 'N.A'), site: this.getF('setbackFrontSite', 'N.A'), dev: this.getF('setbackFrontDev', 'Nil'), rem: this.getF('setbackFrontRemarks', 'Plan not provided') },
+      { name: 'Front', plan: this.getF('setbackFrontPlan', 'N.A'), site: this.getF('setbackFrontSite', 'N.A'), dev: this.getF('setbackFrontDev', 'Nil'), rem: this.getF('setbackFrontRemarks') },
       { name: 'Side1(Left)', plan: this.getF('setbackSide1Plan', 'N.A'), site: this.getF('setbackSide1Site', 'N.A'), dev: this.getF('setbackSide1Dev', 'Nil'), rem: this.getF('setbackSide1Remarks', '') },
       { name: 'Side2(Right)', plan: this.getF('setbackSide2Plan', 'N.A'), site: this.getF('setbackSide2Site', 'N.A'), dev: this.getF('setbackSide2Dev', 'Nil'), rem: this.getF('setbackSide2Remarks', '') },
       { name: 'Rear', plan: this.getF('setbackRearPlan', 'N.A'), site: this.getF('setbackRearSite', 'N.A'), dev: this.getF('setbackRearDev', 'Nil'), rem: this.getF('setbackRearRemarks', '') },
@@ -388,13 +388,13 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: 'Permissible SBUA', value: this.getF('permBasement', 'NA'), labelWidth: colFloorW, valueWidth: colFloorW },
       { label: this.getF('permGround', 'NA'), value: this.getF('permFirst', 'NA'), labelWidth: colFloorW, valueWidth: colFloorW },
-      { label: this.getF('permSecond', 'NA'), value: this.getF('perm4th', '1159sqft'), labelWidth: colFloorW, valueWidth: colFloorW },
+      { label: this.getF('permSecond', 'NA'), value: this.getF('perm4th'), labelWidth: colFloorW, valueWidth: colFloorW },
       { label: this.getF('perm7th', 'NA'), value: '', labelWidth: colFloorW, valueWidth: 0 },
     ]);
     this.drawKeyValueRow([
       { label: 'Constructed SBUA', value: this.getF('constBasement', 'NA'), labelWidth: colFloorW, valueWidth: colFloorW },
       { label: this.getF('constGround', 'NA'), value: this.getF('constFirst', 'NA'), labelWidth: colFloorW, valueWidth: colFloorW },
-      { label: this.getF('constSecond', 'NA'), value: this.getF('const4th', '1159sqft'), labelWidth: colFloorW, valueWidth: colFloorW },
+      { label: this.getF('constSecond', 'NA'), value: this.getF('const4th'), labelWidth: colFloorW, valueWidth: colFloorW },
       { label: this.getF('const7th', 'NA'), value: '', labelWidth: colFloorW, valueWidth: 0 },
     ]);
 
@@ -424,14 +424,14 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
 
     this.drawShriramSectionHeader('(B) Value of Extra Amenities if applicable');
     this.drawKeyValueRow([
-      { label: 'Car Parking', value: this.getF('amenityCarParking', 'Including'), labelWidth: 90, valueWidth: 80 },
+      { label: 'Car Parking', value: this.getF('amenityCarParking'), labelWidth: 90, valueWidth: 80 },
       { label: 'PLC', value: this.getF('amenityPLC', 'NA'), labelWidth: 40, valueWidth: 50 },
       { label: 'IDC', value: this.getF('amenityIDC', 'NA'), labelWidth: 40, valueWidth: 50 },
       { label: 'EDC', value: this.getF('amenityEDC', 'NA'), labelWidth: 40, valueWidth: 50 },
       { label: 'Power Backup', value: this.getF('amenityPowerBackup', 'NA'), labelWidth: 80, valueWidth: CONTENT_W - 430 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Total Amenities charges', value: this.getF('totalAmenitiesCharges', 'Including'), labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true, bold: true },
+      { label: 'Total Amenities charges', value: this.getF('totalAmenitiesCharges'), labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true, bold: true },
     ]);
 
     this.advanceCursor(2);
@@ -462,9 +462,9 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
       { label: 'SOUTH', value: '', labelWidth: colBndW, valueWidth: 0, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'As per agreement to sale', value: this.getF('boundaryEastDoc', 'Not Mentioned'), labelWidth: colBndW, valueWidth: colBndW },
-      { label: this.getF('boundaryWestDoc', 'Not Mentioned'), value: this.getF('boundaryNorthDoc', 'Not Mentioned'), labelWidth: colBndW, valueWidth: colBndW },
-      { label: this.getF('boundarySouthDoc', 'Not Mentioned'), value: '', labelWidth: colBndW, valueWidth: 0 },
+      { label: 'As per agreement to sale', value: this.getF('boundaryEastDoc'), labelWidth: colBndW, valueWidth: colBndW },
+      { label: this.getF('boundaryWestDoc'), value: this.getF('boundaryNorthDoc'), labelWidth: colBndW, valueWidth: colBndW },
+      { label: this.getF('boundarySouthDoc'), value: '', labelWidth: colBndW, valueWidth: 0 },
     ]);
     this.drawKeyValueRow([
       { label: 'At site (Project Boundaries)', value: this.getF('boundaryEastSite', ''), labelWidth: colBndW, valueWidth: colBndW },
@@ -528,8 +528,8 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
       ...(this.fields.maps || []),
     ];
     if (maps && maps.length > 0) {
-      const lat = this.getF('latitude', '20.353400');
-      const lng = this.getF('longitude', '85.841866');
+      const lat = this.getF('latitude');
+      const lng = this.getF('longitude');
       const mapTitle = `LOCATION MAP (Latitude-${lat}, Longitude-${lng})`;
       await this.drawMapGallery(maps, mapTitle);
     }

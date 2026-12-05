@@ -144,7 +144,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
 
     // Accessibility & Demarcation
     this.drawKeyValueRow([
-      { label: 'Neighbourhood Type', value: this.getF('neighbourhoodType', 'Middle'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Neighbourhood Type', value: this.getF('neighbourhoodType'), labelWidth: 140, valueWidth: halfW - 140 },
       { label: 'Marketability', value: this.getF('marketability', 'Good'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
@@ -153,7 +153,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: 'Within Municipal Limits', value: this.getF('withinMunicipalLimits', 'Yes'), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Demarcation / Inquiries', value: `Demarcated: ${this.getF('plotDemarcation', 'Yes')}, Inquiry: ${this.getF('neighboursInquiry', 'Yes')}`, labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Demarcation / Inquiries', value: `Demarcated: ${this.getF('plotDemarcation', 'Yes')}, Inquiry: ${this.getF('neighboursInquiry')}`, labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
     // ==========================================
@@ -189,7 +189,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
       { label: 'Commencement Certificate Details', value: this.getF('commencementCertDetails', 'NA'), labelWidth: 180, valueWidth: valW },
     ]);
     this.drawKeyValueRow([
-      { label: 'Legal Docs Provided: - Yes/No', value: this.getF('legalDocsProvided', 'Yes'), labelWidth: 180, valueWidth: halfW - 180 },
+      { label: 'Legal Docs Provided: - Yes/No', value: this.getF('legalDocsProvided'), labelWidth: 180, valueWidth: halfW - 180 },
       { label: 'Details of the Legal Docs', value: this.getF('legalDocsDetails', ''), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
@@ -200,12 +200,12 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
     this.drawUtkarshSectionHeader('Technical Details');
 
     this.drawKeyValueRow([
-      { label: 'Type of property', value: this.getF('technicalPropertyType', 'Residential'), labelWidth: 120, valueWidth: 100 },
+      { label: 'Type of property', value: this.getF('technicalPropertyType'), labelWidth: 120, valueWidth: 100 },
       { label: 'No. Of Stories', value: this.getF('noOfStories', ''), labelWidth: 100, valueWidth: 90 },
-      { label: 'Tenement Position', value: this.getF('tenementPosition', 'Self occupied'), labelWidth: 110, valueWidth: CONTENT_W - 120 - 100 - 100 - 90 - 110 },
+      { label: 'Tenement Position', value: this.getF('tenementPosition'), labelWidth: 110, valueWidth: CONTENT_W - 120 - 100 - 100 - 90 - 110 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Construction Type', value: this.getF('constructionType', 'RCC'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Construction Type', value: this.getF('constructionType'), labelWidth: 160, valueWidth: halfW - 160 },
       { label: 'No. of lifts', value: this.getF('noOfLifts', 'Nil'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
 
@@ -250,7 +250,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
       { label: 'Details of commercial usage if any', value: this.getF('commercialUsageDetails', 'NA'), labelWidth: 160, valueWidth: valW },
     ]);
     this.drawKeyValueRow([
-      { label: 'Completion Status', value: this.getF('completionStatus', '100% Completed'), labelWidth: 140, valueWidth: 130 },
+      { label: 'Completion Status', value: this.getF('completionStatus'), labelWidth: 140, valueWidth: 130 },
       { label: 'Current Age', value: this.getF('currentAge', ''), labelWidth: 90, valueWidth: 80 },
       { label: 'Residual Age', value: this.getF('residualAge', ''), labelWidth: 90, valueWidth: CONTENT_W - 140 - 130 - 90 - 80 - 90 },
     ]);
@@ -319,7 +319,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
       { label: 'DISTRESSED / FORCED VALUE', value: this.getF('forcedValue', ''), labelWidth: 180, valueWidth: halfW - 180, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Valuation Done Earlier with date of Valuation', value: this.getF('valuationDoneEarlier', 'No'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
+      { label: 'Valuation Done Earlier with date of Valuation', value: this.getF('valuationDoneEarlier'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
     this.drawKeyValueRow([
       { label: 'In Municipal / Development Authority Demolition List', value: this.getF('inDemolitionList', 'No'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
@@ -328,7 +328,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
       { label: 'Is the property in negative area', value: this.getF('inNegativeArea', 'NO'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Any litigation observed on the property', value: this.getF('litigationObserved', 'NO'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
+      { label: 'Any litigation observed on the property', value: this.getF('litigationObserved'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
     this.drawKeyValueRow([
       { label: 'Property related Deviations accepted under LAP Advantage / BL Advantage Program', value: this.getF('deviationsAccepted', 'NA'), labelWidth: 260, valueWidth: CONTENT_W - 260 },

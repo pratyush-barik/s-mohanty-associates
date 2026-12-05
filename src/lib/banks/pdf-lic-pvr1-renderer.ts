@@ -252,8 +252,8 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
       { n: '6.', t: 'Whether address of the site tallies with\naddress at point number "5"', v: d.addressTallies || 'Yes' },
       { n: '7.', t: 'Location Sketch Verified', v: d.locationSketchVerified || '' },
       { n: '8.', t: 'Development of surrounding area with\nSpecial reference to population', v: d.surroundingDevelopmentClass || '' },
-      { n: '9..', t: 'Whether basic amenities like water,\nelectricity, sewerage, roads, telephone\nare available', v: d.basicAmenitiesAvailable || 'Yes' },
-      { n: '10.', t: 'Any negatives to the locality/property\n(Crematoriums, slums, riot prone ,\ngases, chemical hazards, nagbanaetc)', v: d.negativesToLocality || 'No' },
+      { n: '9..', t: 'Whether basic amenities like water,\nelectricity, sewerage, roads, telephone\nare available', v: d.basicAmenitiesAvailable || '' },
+      { n: '10.', t: 'Any negatives to the locality/property\n(Crematoriums, slums, riot prone ,\ngases, chemical hazards, nagbanaetc)', v: d.negativesToLocality || '' },
       { n: '11.', t: 'Any favourable consideration for\nadditional cost/value', v: d.favourableConsiderations || '' },
       { n: '12.', t: 'Details of the Nearby Landmark', v: d.nearbyLandmark || '' },
       { n: '13.', t: 'Any other features like board of other\nfinancier indicating mortgage, notice of\nCourt/any authority which may effect\nthe security.', v: d.otherFeaturesNotice || '' },
@@ -293,7 +293,7 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     this.cursorY += rowH;
 
     // 2. Do these boundaries & dimensions
-    this.drawSimple2ColRow('2. Do these boundaries & dimensions\nTally with the approved drawing? If not furnish details', d.boundariesTallyWithApprovedDrawing || 'Yes');
+    this.drawSimple2ColRow('2. Do these boundaries & dimensions\nTally with the approved drawing? If not furnish details', d.boundariesTallyWithApprovedDrawing || '');
 
     // 3. Nature of land use
     this.drawSubHeaderBox('3. Nature of land use\nResidential/Commercial/Industrial/Agricultural');
@@ -327,7 +327,7 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     this.drawSubHeaderBox('3. Estimate');
     this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'i)', "Cost as per Estimate provided by the Applicant (Rs.)", d.estimateCostApplicant || '');
     this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'ii)', "Cost per Sqft as per Applicant's estimate (Rs. per sqft.)", d.estimateCostPerSqft || '');
-    this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'iii)', 'Is estimate reasonable, if not give remarks', d.isEstimateReasonable || 'Yes');
+    this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'iii)', 'Is estimate reasonable, if not give remarks', d.isEstimateReasonable || '');
 
     // 4. Marketability
     this.drawSimple2ColRow('4. Marketability of the Property\nExcellent/Good/Average/Poor', d.marketabilityOfProperty || 'Good');
@@ -376,10 +376,10 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     this.cursorY += h4;
 
     // 5. NBC and NDMA
-    this.drawSimple2ColRow('5. a)Whether the Construction carried out / being carried out adheres to the Safety Specifications prescribed in the National Building Code of India 2005?\nAnd\nb)Guidelines issued by the National Disaster Management Authority (NDMA)?', d.nbcAndNdmaComplied || 'Yes');
+    this.drawSimple2ColRow('5. a)Whether the Construction carried out / being carried out adheres to the Safety Specifications prescribed in the National Building Code of India 2005?\nAnd\nb)Guidelines issued by the National Disaster Management Authority (NDMA)?', d.nbcAndNdmaComplied || '');
 
     // 6. High Tension line
-    this.drawSimple2ColRow('6. Whether any High Tension Wire Lines are passing through the property and if there is any adverse impact due to this?', d.highTensionLinePassing || 'No');
+    this.drawSimple2ColRow('6. Whether any High Tension Wire Lines are passing through the property and if there is any adverse impact due to this?', d.highTensionLinePassing || '');
   }
 
   private drawTotalValueAndCertificate(): void {
@@ -425,19 +425,19 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     }
 
     // 5. Source for arriving at Market Value
-    this.drawSimple2ColRow('5. State the source for arriving at Market Value', d.sourceForArrivingAtMarketValue || 'By analysis of rates of material, labour etc &\nfrom local market data of similar properties');
+    this.drawSimple2ColRow('5. State the source for arriving at Market Value', d.sourceForArrivingAtMarketValue || '');
 
     // 6. Usage of building
-    this.drawSimple2ColRow('6. Usage of building- Residential/ Commercial. If commercial, ratio of B/U area (commercial to residential )', d.usageOfBuilding || 'Residential');
+    this.drawSimple2ColRow('6. Usage of building- Residential/ Commercial. If commercial, ratio of B/U area (commercial to residential )', d.usageOfBuilding || '');
     this.cursorY += 14;
 
     // Narrative Bullet Points
     const bullets = [
       { t: 'Background information of the asset being valued:-', b: d.backgroundInformation || '' },
-      { t: 'Sources of information used for valuation of property:-', b: d.sourcesOfInformation || 'Recent transactions, Property Brokers, local market feedback.' },
-      { t: 'Procedures adopted in carrying out the valuation:-', b: d.proceduresAdopted || 'Land value arrived by comparing similar land parcels in that locality while building value arrived by cost incurred to construct a similar house as on date.' },
-      { t: 'Valuation methodology:-', b: d.valuationMethodology || 'Land & Building method of valuation adopted' },
-      { t: 'Major factors that influenced the valuation:-', b: d.majorFactorsInfluenced || 'Location & accessibility to civic amenities etc.' },
+      { t: 'Sources of information used for valuation of property:-', b: d.sourcesOfInformation || '' },
+      { t: 'Procedures adopted in carrying out the valuation:-', b: d.proceduresAdopted || '' },
+      { t: 'Valuation methodology:-', b: d.valuationMethodology || '' },
+      { t: 'Major factors that influenced the valuation:-', b: d.majorFactorsInfluenced || '' },
     ];
 
     for (const b of bullets) {
@@ -523,29 +523,29 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L, this.cursorY, wDesc, rowH, 'Amenities if any', { fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + wDesc, this.cursorY, wArea, rowH, '', { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + wDesc + wArea, this.cursorY, wRateMkt, rowH, '', { align: 'center', fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt, this.cursorY, wValMkt, rowH, d.annexureAmenitiesMarketValue || 'Included', { align: 'center', fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt, this.cursorY, wValMkt, rowH, d.annexureAmenitiesMarketValue || '', { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt + wValMkt, this.cursorY, wRateG, rowH, '', { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt + wValMkt + wRateG, this.cursorY, wValG, rowH, d.annexureAmenitiesGuidelineValue || '---', { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.cursorY += rowH;
 
     // Total Value row
     this.drawCell(MARGIN_L, this.cursorY, wDesc + wArea + wRateMkt, rowH, 'Total Value', { bold: true, fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt, this.cursorY, wValMkt, rowH, d.annexureTotalMarketValue || 'Rs.22,49,000/-', { bold: true, align: 'center', fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
+    this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt, this.cursorY, wValMkt, rowH, d.annexureTotalMarketValue || '', { bold: true, align: 'center', fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
     this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt + wValMkt, this.cursorY, wRateG, rowH, '', { fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt + wValMkt + wRateG, this.cursorY, wValG, rowH, d.annexureTotalGuidelineValue || 'Rs.14,31,980/-', { bold: true, align: 'center', fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
+    this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt + wValMkt + wRateG, this.cursorY, wValG, rowH, d.annexureTotalGuidelineValue || '', { bold: true, align: 'center', fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
     this.cursorY += rowH + 16;
 
     // Age / Life Points
     this.drawTextAt('1.      Year of Construction', MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
-    this.drawTextAt(`: ${d.annexureYearOfConstruction || 'Under Construction'}`, MARGIN_L + 180, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
+    this.drawTextAt(`: ${d.annexureYearOfConstruction || ''}`, MARGIN_L + 180, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
     this.cursorY += 14;
 
     this.drawTextAt('2.      Age of the Building and future life', MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
-    this.drawTextAt(`: ${d.annexureAgeAndFutureLife || '60-Years'}`, MARGIN_L + 180, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
+    this.drawTextAt(`: ${d.annexureAgeAndFutureLife || ''}`, MARGIN_L + 180, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
     this.cursorY += 60;
 
     // Sign off
-    this.drawTextAt(`Station: ${d.certificatePlace || 'Bhubaneswar.'}`, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
+    this.drawTextAt(`Station: ${d.certificatePlace || ''}`, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
     const sigValuer = 'SIGNATURE OF THE VALUER';
     const firmName = '(S MOHANTY ASSOCIATES)';
     const sW = this.fontBold.widthOfTextAtSize(sigValuer, FONT_SIZE_CAPTION);
@@ -554,7 +554,7 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
 
     this.drawTextAt(sigValuer, rightX, this.cursorY, { bold: true, fontSize: FONT_SIZE_CAPTION });
     this.cursorY += 14;
-    this.drawTextAt(`Date: ${d.certificateDate || '06/11/2020'}`, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
+    this.drawTextAt(`Date: ${d.certificateDate || ''}`, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
     this.drawTextAt(firmName, rightX, this.cursorY, { bold: true, fontSize: FONT_SIZE_CAPTION });
   }
 

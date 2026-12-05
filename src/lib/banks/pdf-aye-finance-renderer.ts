@@ -235,14 +235,14 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // ASC & Valuer Info Rows (Independent Lines)
     const valuer = this.getF('valuerName', 'S MOHANTY ASSOCIATES');
-    const asc = this.getF('ascCode', 'ASC -');
+    const asc = this.getF('ascCode');
     this.draw2Col('VALUER NAME', valuer, true, 160);
     this.draw2Col('ASC CODE', asc, false, 160);
 
     // Ref No, Site Visit Date, Report Date
-    const refNo = this.getF('refNo', 'AYE/03-26/05');
-    const visitDate = this.getF('dateOfSiteVisit', '24/03/2026');
-    const repDate = this.getF('dateOfReport', '24/03/2026');
+    const refNo = this.getF('refNo');
+    const visitDate = this.getF('dateOfSiteVisit');
+    const repDate = this.getF('dateOfReport');
 
     const colW3 = CONTENT_W / 3;
     this.drawKeyValueRow([
@@ -261,12 +261,12 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // SECTION I: GENERAL DETAILS
     this.drawSectionHeader('I. GENERAL DETAILS :', true);
-    this.draw2Col('1. APPLICATION NO.', this.getF('applicationNo', 'AYE-000003491226-LOS'), true, 200);
-    this.draw2Col('2. VALUATION REQUESTED BY BRANCH', this.getF('valuationRequestedByBranch', 'SAMBALPUR 6021'), false, 200);
-    this.draw2Col('3. TYPE OF LOAN', this.getF('typeOfLoan', 'ML GOLD PLUS FRESH'), false, 200);
+    this.draw2Col('1. APPLICATION NO.', this.getF('applicationNo'), true, 200);
+    this.draw2Col('2. VALUATION REQUESTED BY BRANCH', this.getF('valuationRequestedByBranch'), false, 200);
+    this.draw2Col('3. TYPE OF LOAN', this.getF('typeOfLoan'), false, 200);
     this.draw2Col(
       '4. NAME OF THE CUSTOMER / APPLICANT',
-      this.getF('nameOfCustomer', 'BHUBANESWAR KANTA'),
+      this.getF('nameOfCustomer'),
       true,
       200
     );
@@ -294,23 +294,23 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.draw2Col('6. NAME AS PER SOCIETY BOARD & NAME PLATE', this.getF('nameAsPerBoardPlate', 'NA'), false, 200);
     this.draw2Col(
       '7. NAME OF PROPERTY OWNER / HOLDER (AS PER TITLE DOCUMENTS)',
-      this.getF('nameOfPropertyOwner', 'Bhubaneswar Kanta, S/O- Rama Chandra Kanta'),
+      this.getF('nameOfPropertyOwner'),
       true,
       200
     );
     this.draw2Col(
       '8. APPROVAL AUTHORITY DETAILS (GP/ZP/MUNICIPALITY)',
-      this.getF('approvalAuthorityDetails', 'Within Sambalpur Municipality Limit'),
+      this.getF('approvalAuthorityDetails'),
       false,
       200
     );
-    this.draw2Col('9. CONTACT PERSON DETAILS', this.getF('contactPersonDetails', 'BHUBANESWAR KANTA, Mob No- 9337838276'), false, 200);
-    this.draw4Col('10. BRIEF DESCRIPTION OF PROPERTY', this.getF('briefDescriptionOfProperty', 'NA'), '11. NEARBY LANDMARK', this.getF('nearbyLandmark', 'Near Gopalji Temple, Naksapali'), false, 150);
+    this.draw2Col('9. CONTACT PERSON DETAILS', this.getF('contactPersonDetails'), false, 200);
+    this.draw4Col('10. BRIEF DESCRIPTION OF PROPERTY', this.getF('briefDescriptionOfProperty', 'NA'), '11. NEARBY LANDMARK', this.getF('nearbyLandmark'), false, 150);
     this.draw4Col(
       '12. CLASSIFICATION OF LOCALITY',
       this.getF('classificationOfLocality', 'Middle Class'),
       '13. NATURE / DEVELOPMENT (%)',
-      this.getF('natureOfLocality', '50% Developing Locality'),
+      this.getF('natureOfLocality'),
       false,
       150
     );
@@ -328,20 +328,20 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('I. GENERAL DETAILS (CONTD.)', false);
 
     this.draw2Col('15. PROXIMITY TO CIVIC AMENITIES', this.getF('proximityCivicAmenities', 'Yes'), true, 200);
-    this.draw2Col('   A. NEAREST RAILWAY STATION', this.getF('nearestRailwayStation', '4-Kms from Maneswar Railway Station'), false, 200);
-    this.draw2Col('   B. NEAREST BUS STOP', this.getF('nearestBusStop', '500-Mtrs from Naksapali Bus Stop'), false, 200);
-    this.draw2Col('   C. NEAREST HOSPITAL', this.getF('nearestHospital', '3-Kms from Dhanupali Govt. Hospital'), false, 200);
-    this.draw4Col('16. DISTANCE FROM CITY CENTER', this.getF('distanceFromCityCenter', '8-Kms from Sambalpur city centre'), '17. MODE OF TRANSPORT', this.getF('modeOfTransportAccessibility', '1-2 Kms'), false, 150);
-    this.draw4Col('18. LAND TENURE', this.getF('landTenure', 'Freehold'), '19. APPROVED PLAN & OC DETAILS', this.getF('approvedPlanDetails', 'Plan not provided'), false, 150);
+    this.draw2Col('   A. NEAREST RAILWAY STATION', this.getF('nearestRailwayStation'), false, 200);
+    this.draw2Col('   B. NEAREST BUS STOP', this.getF('nearestBusStop'), false, 200);
+    this.draw2Col('   C. NEAREST HOSPITAL', this.getF('nearestHospital'), false, 200);
+    this.draw4Col('16. DISTANCE FROM CITY CENTER', this.getF('distanceFromCityCenter'), '17. MODE OF TRANSPORT', this.getF('modeOfTransportAccessibility'), false, 150);
+    this.draw4Col('18. LAND TENURE', this.getF('landTenure', 'Freehold'), '19. APPROVED PLAN & OC DETAILS', this.getF('approvedPlanDetails'), false, 150);
 
     // 20. Boundaries Details Table
     this.drawSectionHeader('20. BOUNDARIES DETAILS', true);
     const bHeaders = ['DIRECTION', 'AS PER SALE DEED', 'AS PER SKETCH MAP', 'AS PER ACTUAL SITE'];
     const defaultBoundaries: AyeBoundaryRow[] = [
-      { direction: 'East', asPerSaleDeed: 'Plot No- 1892', asPerSketchMap: 'Plot no- 1796 Road', asPerActualSite: '20-ft wide Road' },
-      { direction: 'West', asPerSaleDeed: 'Plot No- 1882', asPerSketchMap: 'Plot No- 1892/4552', asPerActualSite: 'Vacant Land' },
-      { direction: 'North', asPerSaleDeed: 'Plot No- 1895', asPerSketchMap: 'Plot No- 1893 & 1894', asPerActualSite: 'Land of Binod Suhula' },
-      { direction: 'South', asPerSaleDeed: 'Plot No- 1891', asPerSketchMap: 'Plot No- 1891', asPerActualSite: 'Building of Sachin Bag' },
+      { direction: 'East', asPerSaleDeed: '', asPerSketchMap: '', asPerActualSite: '' },
+      { direction: 'West', asPerSaleDeed: '', asPerSketchMap: '', asPerActualSite: '' },
+      { direction: 'North', asPerSaleDeed: '', asPerSketchMap: '', asPerActualSite: '' },
+      { direction: 'South', asPerSaleDeed: '', asPerSketchMap: '', asPerActualSite: '' },
     ];
     const bData = this.f.boundaries && this.f.boundaries.length > 0 ? this.f.boundaries : defaultBoundaries;
     const bRows = bData.map(b => [b.direction, b.asPerSaleDeed, b.asPerSketchMap, b.asPerActualSite]);
@@ -355,14 +355,14 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       200
     );
 
-    this.draw4Col('21. FALLS IN MCD UNAUTHORIZED LIST', this.getF('propertyFallsInMcdList', 'NA'), '22. EASILY IDENTIFIABLE', this.getF('propertyEasilyIdentifiable', 'Yes (Identify by sketch map)'), false, 160);
-    this.draw4Col('23. IDENTIFIED ON OUR OWN', this.getF('identifiedOnOurOwn', 'Identified by the customer'), '24. PROPERTY IS DEMARCATED', this.getF('propertyDemarcated', 'No'), false, 160);
-    this.draw4Col('25. ELECTRIC / WATER / DRAINAGE', this.getF('hasElectricWaterDrainage', 'Yes'), '26. ACCESS ROAD WIDTH', this.getF('accessRoadWidth', '20-feet wide Road'), false, 160);
+    this.draw4Col('21. FALLS IN MCD UNAUTHORIZED LIST', this.getF('propertyFallsInMcdList', 'NA'), '22. EASILY IDENTIFIABLE', this.getF('propertyEasilyIdentifiable'), false, 160);
+    this.draw4Col('23. IDENTIFIED ON OUR OWN', this.getF('identifiedOnOurOwn'), '24. PROPERTY IS DEMARCATED', this.getF('propertyDemarcated', 'No'), false, 160);
+    this.draw4Col('25. ELECTRIC / WATER / DRAINAGE', this.getF('hasElectricWaterDrainage', 'Yes'), '26. ACCESS ROAD WIDTH', this.getF('accessRoadWidth'), false, 160);
 
     // SECTION II: DETAILS OF STRUCTURE AND SPECIFICATIONS (START)
     this.drawSectionHeader('II. DETAILS OF STRUCTURE AND SPECIFICATIONS :', true);
-    this.draw4Col('1. TYPE OF CONSTRUCTION', this.getF('typeOfConstruction', 'RCC Frame'), '2. YEAR OF CONSTRUCTION', this.getF('yearOfConstruction', '2017'), false, 150);
-    this.draw4Col('3. AGE OF THE PROPERTY', this.getF('ageOfProperty', '9-Years'), '4. ESTIMATED FUTURE LIFE', this.getF('estimatedFutureLife', '51-Years'), false, 150);
+    this.draw4Col('1. TYPE OF CONSTRUCTION', this.getF('typeOfConstruction', 'RCC Frame'), '2. YEAR OF CONSTRUCTION', this.getF('yearOfConstruction'), false, 150);
+    this.draw4Col('3. AGE OF THE PROPERTY', this.getF('ageOfProperty'), '4. ESTIMATED FUTURE LIFE', this.getF('estimatedFutureLife'), false, 150);
 
     // ══════════════════════════════════════════════════════════════
     // PAGE 3: STRUCTURE DETAILS (CONTD) & PROPERTY UNDER REFERENCE
@@ -370,8 +370,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.addNewPage();
     this.drawSectionHeader('II. DETAILS OF STRUCTURE AND SPECIFICATIONS (CONTD.)', false);
 
-    this.draw4Col('5. PRESENT CONDITION OF BUILDING', this.getF('presentConditionOfBuilding', 'Good'), '6. NO. OF FLOORS', this.getF('noOfFloors', '1 (GF)'), false, 160);
-    this.draw4Col('7. PERMITTED USE AS PER PLAN', this.getF('permittedUseOfProperty', 'Plan not provided'), '8. ON SITE ACTUAL USE', this.getF('onSiteActualUse', 'Residential'), false, 160);
+    this.draw4Col('5. PRESENT CONDITION OF BUILDING', this.getF('presentConditionOfBuilding', 'Good'), '6. NO. OF FLOORS', this.getF('noOfFloors'), false, 160);
+    this.draw4Col('7. PERMITTED USE AS PER PLAN', this.getF('permittedUseOfProperty'), '8. ON SITE ACTUAL USE', this.getF('onSiteActualUse'), false, 160);
     this.draw4Col('9. STAGE OF CONSTRUCTION (%)', this.getF('stageOfConstruction', '100%'), '10. NO. OF UNITS PER FLOOR', this.getF('noOfUnitsPerFloor', 'NA'), false, 160);
     this.draw2Col('11. ACCOMMODATION DETAILS (FLOOR-WISE)', this.getF('accommodationDetails', 'NA'), false, 200);
 
@@ -399,10 +399,10 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // SECTION III: DETAILS OF PROPERTY UNDER REFERENCE
     this.drawSectionHeader('III. DETAILS OF THE PROPERTY UNDER REFERENCE :', true);
-    this.draw4Col('1. UNIT CONFIGURATION', this.getF('unitConfiguration', 'NA'), '2. TYPE OF ROOFING', this.getF('typeOfRoofing', 'RCC'), false, 150);
-    this.draw4Col('3. TYPE OF FLOORING', this.getF('typeOfFlooring', 'As Flooring'), '4. DOORS & WINDOWS', this.getF('doorsWindows', 'Hard wood door'), false, 150);
-    this.draw4Col('5. KITCHEN PLATFORM & SINK', this.getF('kitchenPlatformSink', 'AS Platform & Stile sink'), '6. PLUMBING', this.getF('plumbingType', 'Concealed'), false, 150);
-    this.draw4Col('7. ELECTRICAL INSTALLATION', this.getF('electricalInstallation', 'Concealed'), '8. ANY OTHER AMENITIES', this.getF('anyOtherAmenities', 'NA'), false, 150);
+    this.draw4Col('1. UNIT CONFIGURATION', this.getF('unitConfiguration', 'NA'), '2. TYPE OF ROOFING', this.getF('typeOfRoofing'), false, 150);
+    this.draw4Col('3. TYPE OF FLOORING', this.getF('typeOfFlooring'), '4. DOORS & WINDOWS', this.getF('doorsWindows'), false, 150);
+    this.draw4Col('5. KITCHEN PLATFORM & SINK', this.getF('kitchenPlatformSink'), '6. PLUMBING', this.getF('plumbingType', 'Concealed'), false, 150);
+    this.draw4Col('7. ELECTRICAL INSTALLATION', this.getF('electricalInstallation'), '8. ANY OTHER AMENITIES', this.getF('anyOtherAmenities', 'NA'), false, 150);
 
     // 9. Area of Property Table
     this.drawSectionHeader('9. AREA OF PROPERTY (PERMITTED AS PER APPROVED PLAN / BYELAWS)', true);
@@ -413,18 +413,18 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       'CARPET AREA AS PER PLAN / BYE LAWS',
     ];
     const defaultAreaRows: AyeAreaRow[] = [
-      { floor: 'Ground', measuredCarpetArea: '357 sqft', buaAsPerDocuments: '420 sqft', carpetAreaAsPerPlan: 'NA' },
-      { floor: 'First', measuredCarpetArea: 'NA', buaAsPerDocuments: 'NA', carpetAreaAsPerPlan: 'NA' },
-      { floor: 'Second', measuredCarpetArea: 'NA', buaAsPerDocuments: 'NA', carpetAreaAsPerPlan: 'NA' },
-      { floor: 'Total', measuredCarpetArea: '357 sqft', buaAsPerDocuments: '420 sqft', carpetAreaAsPerPlan: 'NA' },
+      { floor: 'Ground', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
+      { floor: 'First', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
+      { floor: 'Second', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
+      { floor: 'Total', measuredCarpetArea: '', buaAsPerDocuments: '', carpetAreaAsPerPlan: '' },
     ];
     const aData = this.f.areaRows && this.f.areaRows.length > 0 ? this.f.areaRows : defaultAreaRows;
     const aRows = aData.map(r => [r.floor, r.measuredCarpetArea, r.buaAsPerDocuments, r.carpetAreaAsPerPlan]);
     const aColW = [CONTENT_W * 0.22, CONTENT_W * 0.26, CONTENT_W * 0.26, CONTENT_W * 0.26];
     this.drawTable(aHeaders, aRows, aColW, [aRows.length - 1], [0]);
 
-    this.draw4Col('10. FINAL CARPET AREA FOR VALUATION', this.getF('finalCarpetAreaConsidered', '357 sqft'), '10.A. CONSIDERED BUA / SBUA', this.getF('consideredBuaSbua', '420 sqft'), true, 160);
-    this.draw2Col('11. IF PLANS NOT AVAILABLE, CONFIRMING TO LOCAL BYELAWS', this.getF('structureConfirmingToByeLaws', 'Local bye laws'), false, 240);
+    this.draw4Col('10. FINAL CARPET AREA FOR VALUATION', this.getF('finalCarpetAreaConsidered'), '10.A. CONSIDERED BUA / SBUA', this.getF('consideredBuaSbua'), true, 160);
+    this.draw2Col('11. IF PLANS NOT AVAILABLE, CONFIRMING TO LOCAL BYELAWS', this.getF('structureConfirmingToByeLaws'), false, 240);
 
     // ══════════════════════════════════════════════════════════════
     // PAGE 4: PROPERTY DETAILS (CONTD) & SECTION IV (VALUATION)
@@ -433,8 +433,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('III. PROPERTY DETAILS (CONTD.)', false);
 
     this.draw4Col('12. DEVIATION FROM BYELAWS', this.getF('deviationFromByeLaws', 'NA'), '13. DEVIATION CRITICAL / NON-CRITICAL', this.getF('deviationCriticalNonCritical', 'NA'), false, 150);
-    this.draw4Col('14. RISK OF DEMOLITION', this.getF('riskOfDemolition', 'Low'), '15. MIXED USE DETAILS', this.getF('mixedUseDetails', 'Residential'), true, 150);
-    this.draw4Col('16. OCCUPIED BY', this.getF('propertyCurrentlyOccupiedBy', 'Self'), '17. OCCUPIED SINCE WHEN', this.getF('occupiedSinceWhen', 'Yes'), false, 150);
+    this.draw4Col('14. RISK OF DEMOLITION', this.getF('riskOfDemolition', 'Low'), '15. MIXED USE DETAILS', this.getF('mixedUseDetails'), true, 150);
+    this.draw4Col('16. OCCUPIED BY', this.getF('propertyCurrentlyOccupiedBy', 'Self'), '17. OCCUPIED SINCE WHEN', this.getF('occupiedSinceWhen'), false, 150);
     this.draw4Col('18. STRUCTURE CONCERNS (EARTHQUAKE)', this.getF('structureConcernsEarthquake', 'NA'), '19. ESTIMATE GIVEN BY CUSTOMER', this.getF('estimateGivenByCustomer', 'NA'), false, 150);
     this.draw2Col('20. IS THE ESTIMATE GIVEN VALID OR NOT', this.getF('estimateValidOrNot', 'NA'), false, 200);
 
@@ -442,23 +442,23 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('IV. VALUATION OF THE PROPERTY :', true);
     this.drawSectionHeader('A. FOR LAND + BUILDING (ROW HOUSES / BUNGALOW / VILLA) :', true);
 
-    this.draw2Col('1. LAND AREA / PLOT AREA (SQ.FT.)', this.getF('landAreaSqft', '3049 sqft'), false, 240);
-    this.draw2Col('2. LAND RATE ADOPTED FOR VALUATION (PER SQ.FT.)', this.getF('landRatePerSqft', 'Rs. 600/-'), false, 240);
-    this.draw2Col('3. LAND VALUE (1 * 2)', this.getF('landValueTotal', 'Rs. 18,29,400/-'), true, 240);
-    this.draw2Col('4. CONSIDERED BUA (SQ.FT.) (GF)', this.getF('consideredBuaGf', '420 sqft'), false, 240);
-    this.draw2Col('5. RATE FOR CONSTRUCTION OF BUILDING', this.getF('rateConstructionBuilding', 'Rs. 1600/-'), false, 240);
-    this.draw2Col('6. LESS: DEPRECIATION FOR PAST AGE @ 1.0% P.A (9%)', this.getF('depreciationRatePastAge', 'Rs. 1440/- (Net Rate)'), false, 240);
+    this.draw2Col('1. LAND AREA / PLOT AREA (SQ.FT.)', this.getF('landAreaSqft'), false, 240);
+    this.draw2Col('2. LAND RATE ADOPTED FOR VALUATION (PER SQ.FT.)', this.getF('landRatePerSqft'), false, 240);
+    this.draw2Col('3. LAND VALUE (1 * 2)', this.getF('landValueTotal'), true, 240);
+    this.draw2Col('4. CONSIDERED BUA (SQ.FT.) (GF)', this.getF('consideredBuaGf'), false, 240);
+    this.draw2Col('5. RATE FOR CONSTRUCTION OF BUILDING', this.getF('rateConstructionBuilding'), false, 240);
+    this.draw2Col('6. LESS: DEPRECIATION FOR PAST AGE @ 1.0% P.A (9%)', this.getF('depreciationRatePastAge'), false, 240);
     this.draw2Col('R. LESS: IMMEDIATE REPAIRS / PAINTING / STRUCTURAL', this.getF('lessImmediateRepairs', 'NA'), false, 240);
-    this.draw2Col('8. CONSTRUCTION VALUE OF BUILDING', this.getF('constructionValueBuilding', 'Rs. 6,04,800/-'), true, 240);
+    this.draw2Col('8. CONSTRUCTION VALUE OF BUILDING', this.getF('constructionValueBuilding'), true, 240);
     this.draw2Col(
       '9. PRESENT MARKET VALUE OF BUILDING / HOUSE (3 + 8)',
-      this.getF('presentMarketValueCombined', 'Rs. 18,29,400/- + Rs. 6,04,800/- = Rs. 24,34,200/-'),
+      this.getF('presentMarketValueCombined'),
       true,
       240
     );
     this.draw2Col(
       '10. MARKET VALUE OF PROPERTY AFTER 100% COMPLETION',
-      this.getF('marketValue100Percent', 'Rs. 24,34,200/-'),
+      this.getF('marketValue100Percent'),
       true,
       240
     );
@@ -470,7 +470,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // C. Related Values
     this.drawSectionHeader('C. RELATED VALUES :', true);
-    this.draw2Col('1. GOVERNMENT VALUE / CIRCLE VALUE', this.getF('governmentCircleValue', 'Rs. 528/- per sqft'), true, 240);
+    this.draw2Col('1. GOVERNMENT VALUE / CIRCLE VALUE', this.getF('governmentCircleValue'), true, 240);
 
     // ══════════════════════════════════════════════════════════════
     // PAGE 5: VALUES (CONTD), MARKETABILITY, DOCS, REMARKS, DECLARATION
@@ -479,8 +479,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('IV. VALUATION SUMMARY & BENCHMARKS (CONTD.)', false);
 
     this.draw2Col('2. INSURANCE VALUE', this.getF('insuranceValue', 'NA'), false, 240);
-    this.draw2Col('3. FORCED SALE VALUE (80% OF FMV)', this.getF('forcedSaleValue', 'Rs. 19,47,360/-'), true, 240);
-    this.draw2Col('4. CONSERVATIVE VALUE (90% OF FMV)', this.getF('conservativeValue', 'Rs. 21,90,780/-'), true, 240);
+    this.draw2Col('3. FORCED SALE VALUE (80% OF FMV)', this.getF('forcedSaleValue'), true, 240);
+    this.draw2Col('4. CONSERVATIVE VALUE (90% OF FMV)', this.getF('conservativeValue'), true, 240);
 
     // SECTION V: MARKETABILITY
     this.drawSectionHeader('V. MARKETABILITY :', true);
@@ -495,10 +495,9 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // SECTION VI: DOCUMENTS SUBMITTED
     this.drawSectionHeader('VI. PROPERTY DOCUMENTS SUBMITTED IN DETAILS :', true);
-    const defaultDocsList = ['1. Sale deed', '2. ROR', '3. Sketch map'];
     const docsList = this.f.documentsSubmitted && this.f.documentsSubmitted.length > 0
       ? this.f.documentsSubmitted
-      : defaultDocsList;
+      : ['-'];
     for (const d of docsList) {
       this.drawWrappedTextAt(d, MARGIN_L + 10, this.cursorY, CONTENT_W - 20);
       this.advanceCursor(14);
@@ -506,21 +505,19 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     // SECTION VII: REMARKS
     this.drawSectionHeader('VII. REMARKS & OBSERVATIONS :', true);
-    const defaultRemarks =
-      'Subject property is a single storied residential building, having land extent of 3049sqft, having measured BUA 420sqft. Approved plan is not provided. Property is located in developing area of Naksapali mouza & approaches 20-feet wide road. It is coming under Sambalpur municipality limit & surrounding areas are residential in nature. This building is occupied by the customer for residential purpose. Valuation has been done for land & measured BUA of GF only.';
-    const remText = this.getF('remarks', defaultRemarks);
+    const remText = this.getF('remarks', '-');
     this.drawWrappedTextAt(remText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
     this.advanceCursor(20);
 
-    const defaultNote =
-      'Note:- There is no provision for road in sale deed boundary & sketch map. The land is not converted to homestead & the present nature is Agri. Customer has submitted property sketch map for the identification & access road. Report is released basing upon the sketch map & the internal policy of Aye Finance.';
-    const noteText = this.getF('valuationNote', defaultNote);
-    this.drawWrappedTextAt(noteText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify', bold: true });
-    this.advanceCursor(22);
+    const noteText = this.getF('valuationNote', '');
+    if (noteText) {
+      this.drawWrappedTextAt(noteText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify', bold: true });
+      this.advanceCursor(22);
+    }
 
     // SECTION VIII: DECLARATION
     this.drawSectionHeader('VIII. DECLARATION :', true);
-    const engName = this.getF('inspectingEngineerName', 'Mr. Subhransu Sekhar Sa');
+    const engName = this.getF('inspectingEngineerName');
     const inspDate = this.getF('inspectionDateDeclaration', visitDate);
 
     const declarationPoints = [

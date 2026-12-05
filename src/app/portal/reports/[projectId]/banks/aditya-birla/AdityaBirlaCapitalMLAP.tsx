@@ -157,7 +157,7 @@ export default function AdityaBirlaCapitalMLAP({
     plotDemarcated: initialFields?.plotDemarcated || 'No',
     propertyIdentification: initialFields?.propertyIdentification || 'Yes',
     propertyType: initialFields?.propertyType || prefill?.propertyType || 'Residential',
-    propertySubType: initialFields?.propertySubType || 'Single / Multi-units building - R',
+    propertySubType: initialFields?.propertySubType || '',
     propertyHolding: initialFields?.propertyHolding || 'Freehold',
     propertyJurisdiction: initialFields?.propertyJurisdiction || 'Gram Panchayat',
     marketability: initialFields?.marketability || 'Average',
@@ -207,7 +207,7 @@ export default function AdityaBirlaCapitalMLAP({
     boundaryActualSouth: initialFields?.boundaryActualSouth || '',
     boundaryActualEast: initialFields?.boundaryActualEast || '',
     boundaryActualWest: initialFields?.boundaryActualWest || '',
-    boundariesMatching: initialFields?.boundariesMatching || 'Yes (Boundary matching as per sketch map)',
+    boundariesMatching: initialFields?.boundariesMatching || '',
 
     // Remarks & Signoff
     remarks: initialFields?.remarks || '',
@@ -1352,12 +1352,12 @@ export default function AdityaBirlaCapitalMLAP({
 
             {/* 6. Property Type */}
             <Field label="Property Type">
-              <input type="text" value={fields.propertyType || 'Residential'} onChange={e => handleChange('propertyType', e.target.value)} disabled={isReadOnly} className={inputCls} />
+              <input type="text" value={fields.propertyType ?? ''} onChange={e => handleChange('propertyType', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="Residential" />
             </Field>
 
             {/* 7. Property Sub Type */}
             <Field label="Property Sub Type">
-              <input type="text" value={fields.propertySubType || 'Single / Multi-units building - R'} onChange={e => handleChange('propertySubType', e.target.value)} disabled={isReadOnly} className={inputCls} />
+              <input type="text" value={fields.propertySubType ?? ''} onChange={e => handleChange('propertySubType', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="Single / Multi-units building - R" />
             </Field>
 
             {/* 8. Property Holding */}

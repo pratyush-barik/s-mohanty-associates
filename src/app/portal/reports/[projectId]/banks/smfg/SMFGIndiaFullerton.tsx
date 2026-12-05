@@ -1250,10 +1250,9 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaThird || 'Nil'}
+                          value={fields.permissibleBuaThird ?? ''}
                           onChange={e => handleChange('permissibleBuaThird', e.target.value)}
-                          disabled={isReadOnly}
-                        />
+                          disabled={isReadOnly} placeholder="Nil" />
                       </td>
                     </tr>
                     <tr>
@@ -1497,10 +1496,9 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.totalAmenitiesCharges || 'Nil'}
+                    value={fields.totalAmenitiesCharges ?? ''}
                     onChange={e => handleChange('totalAmenitiesCharges', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Nil" />
                 </Field>
                 <Field label="Approx. Rentals (100% complete):" className="md:col-span-2">
                   <input
@@ -1554,10 +1552,9 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.stageOfConstruction || '100%'}
+                    value={fields.stageOfConstruction ?? ''}
                     onChange={e => handleChange('stageOfConstruction', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="100%" />
                 </Field>
               </div>
             </div>
@@ -1572,46 +1569,41 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.seismicZone || 'III'}
+                    value={fields.seismicZone ?? ''}
                     onChange={e => handleChange('seismicZone', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="III" />
                 </Field>
                 <Field label="Type of Footing:">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.footingType || 'Independent Footing'}
+                    value={fields.footingType ?? ''}
                     onChange={e => handleChange('footingType', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Independent Footing" />
                 </Field>
                 <Field label="Type of Roof:">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.roofType || 'RCC slab'}
+                    value={fields.roofType ?? ''}
                     onChange={e => handleChange('roofType', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="RCC slab" />
                 </Field>
                 <Field label="Type of Masonry:">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.masonryType || 'Brick'}
+                    value={fields.masonryType ?? ''}
                     onChange={e => handleChange('masonryType', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Brick" />
                 </Field>
                 <Field label="Type of Soil:">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.soilType || 'Red soil'}
+                    value={fields.soilType ?? ''}
                     onChange={e => handleChange('soilType', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Red soil" />
                 </Field>
               </div>
             </div>

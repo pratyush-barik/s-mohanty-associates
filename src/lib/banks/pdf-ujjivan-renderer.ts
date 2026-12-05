@@ -104,7 +104,7 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
       { label: '5. Owner as per Document', value: this.getF('ownerNameAsPerDoc', ''), labelWidth: 160, valueWidth: CONTENT_W - 160, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: '6. Provided Documents for Valuation', value: this.getF('providedDocuments', 'Copy of Sale deed, ROR'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
+      { label: '6. Provided Documents for Valuation', value: this.getF('providedDocuments'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
     ]);
     this.drawKeyValueRow([
       { label: '7. Site No. / Door No / Property No.', value: this.getF('siteNoDoorNo', ''), labelWidth: 160, valueWidth: CONTENT_W - 160 },
@@ -138,8 +138,8 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
       { label: 'Jurisdiction', value: this.getF('jurisdiction', ''), labelWidth: 100, valueWidth: halfW - 100 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Shape of the Plot', value: this.getF('shapeOfPlot', 'Rectangular'), labelWidth: 130, valueWidth: halfW - 130 },
-      { label: '14. Zonal Classification', value: this.getF('zonalClassification', 'Residential'), labelWidth: 130, valueWidth: halfW - 130 },
+      { label: 'Shape of the Plot', value: this.getF('shapeOfPlot'), labelWidth: 130, valueWidth: halfW - 130 },
+      { label: '14. Zonal Classification', value: this.getF('zonalClassification'), labelWidth: 130, valueWidth: halfW - 130 },
     ]);
 
     this.advanceCursor(6);
@@ -153,7 +153,7 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: 'Water Facility', value: this.getF('waterFacility', 'Yes'), labelWidth: 90, valueWidth: col4W - 90 },
       { label: 'Underground Drainage', value: this.getF('undergroundDrainage', 'No'), labelWidth: 110, valueWidth: col4W - 110 },
-      { label: 'Type of Road', value: this.getF('typeOfRoad', 'Road'), labelWidth: 80, valueWidth: col4W - 80 },
+      { label: 'Type of Road', value: this.getF('typeOfRoad'), labelWidth: 80, valueWidth: col4W - 80 },
       { label: 'Electricity', value: this.getF('electricity', 'Yes'), labelWidth: 80, valueWidth: col4W - 80 },
     ]);
 
@@ -162,11 +162,11 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
       { label: 'Marketability', value: this.getF('marketability', 'GOOD'), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Surrounding Locality', value: this.getF('surroundingLocality', 'Developed'), labelWidth: 130, valueWidth: halfW - 130 },
-      { label: 'Surrounding Habitation (200m)', value: this.getF('surroundingHabitation', 'Yes(80%)'), labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Surrounding Locality', value: this.getF('surroundingLocality'), labelWidth: 130, valueWidth: halfW - 130 },
+      { label: 'Surrounding Habitation (200m)', value: this.getF('surroundingHabitation'), labelWidth: 150, valueWidth: halfW - 150 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Nearby Civic Amenities', value: this.getF('nearbyCivicAmenities', 'School, ATM, Bank, Market (within 1-2 kms)'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
+      { label: 'Nearby Civic Amenities', value: this.getF('nearbyCivicAmenities'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
     ]);
 
     this.advanceCursor(6);
@@ -218,8 +218,8 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: 'Amin Sketch (E-W)', value: this.getF('dimAminEW', 'NA'), labelWidth: 110, valueWidth: col4W - 110 },
       { label: 'Amin Sketch (N-S)', value: this.getF('dimAminNS', 'NA'), labelWidth: 110, valueWidth: col4W - 110 },
-      { label: 'Actual (E-W)', value: this.getF('dimActEW', '90\'-0"'), labelWidth: 90, valueWidth: col4W - 90 },
-      { label: 'Actual (N-S)', value: this.getF('dimActNS', '13\'-0"'), labelWidth: 90, valueWidth: col4W - 90 },
+      { label: 'Actual (E-W)', value: this.getF('dimActEW'), labelWidth: 90, valueWidth: col4W - 90 },
+      { label: 'Actual (N-S)', value: this.getF('dimActNS'), labelWidth: 90, valueWidth: col4W - 90 },
     ]);
 
     this.advanceCursor(6);
@@ -234,28 +234,28 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
       { label: '2. Quality of Construction', value: this.getF('qualityOfConstruction', 'Average'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
     this.drawKeyValueRow([
-      { label: '3. Electrical Fittings', value: this.getF('electricalFittings', 'Standard'), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Sanitary Fittings', value: this.getF('sanitaryFittings', 'Standard'), labelWidth: 120, valueWidth: halfW - 120 },
+      { label: '3. Electrical Fittings', value: this.getF('electricalFittings'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Sanitary Fittings', value: this.getF('sanitaryFittings'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
       { label: '4. Lifts', value: this.getF('lifts', 'No'), labelWidth: 140, valueWidth: halfW - 140 },
       { label: 'Compound Wall', value: this.getF('compoundWall', 'No'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: '5. Super Structure', value: this.getF('superStructure', 'RCC Framed structure'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: '5. Super Structure', value: this.getF('superStructure'), labelWidth: 140, valueWidth: halfW - 140 },
       { label: '6. Roof', value: this.getF('roofType', 'RCC Roof'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: '7. Doors & Windows', value: this.getF('doorsWindows', 'grilled door & window'), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: '8. Flooring', value: this.getF('flooring', 'Tile'), labelWidth: 120, valueWidth: halfW - 120 },
+      { label: '7. Doors & Windows', value: this.getF('doorsWindows'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: '8. Flooring', value: this.getF('flooring'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: '9. Year of Construction', value: this.getF('yearOfConstruction', '2026'), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: '10. Age of Building', value: `${this.getF('ageOfBuilding', '0')} Years`, labelWidth: 120, valueWidth: halfW - 120 },
+      { label: '9. Year of Construction', value: this.getF('yearOfConstruction'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: '10. Age of Building', value: `${this.getF('ageOfBuilding')} Years`, labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Future Life (RCC)', value: `${this.getF('futureLifeRcc', '60')} Years`, labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Future Life (AC Sheet)', value: `${this.getF('futureLifeAcSheet', '0')} Years`, labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Future Life (RCC)', value: `${this.getF('futureLifeRcc')} Years`, labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Future Life (AC Sheet)', value: `${this.getF('futureLifeAcSheet')} Years`, labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
     this.advanceCursor(6);
@@ -266,12 +266,12 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     this.drawUjjivanSectionHeader('Statutory & Floor Areas');
 
     this.drawKeyValueRow([
-      { label: '1. Site Area as per Schedule', value: this.getF('siteAreaSchedule', '1176sqft (As per ROR)'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: '1. Site Area as per Schedule', value: this.getF('siteAreaSchedule'), labelWidth: 160, valueWidth: halfW - 160 },
       { label: '2. Site Area as per Plan', value: this.getF('siteAreaPlan', 'NA'), labelWidth: 130, valueWidth: halfW - 130 },
     ]);
     this.drawKeyValueRow([
-      { label: '3. Site Area as per Actual', value: this.getF('siteAreaActual', '1176sqft (As per Actual)'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: '4. Statutory Approval Details', value: this.getF('statutoryApprovalDetails', 'Approval Plan not Provided'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: '3. Site Area as per Actual', value: this.getF('siteAreaActual'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: '4. Statutory Approval Details', value: this.getF('statutoryApprovalDetails'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
       { label: '5. Approval Number & Date', value: this.getF('approvalNumberAndDate', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
@@ -283,7 +283,7 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '9. Approved No. of Floors', value: this.getF('approvedFloors', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: '10. As Built No. of Floors', value: this.getF('asBuiltFloors', 'G+3'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: '10. As Built No. of Floors', value: this.getF('asBuiltFloors'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
     this.drawKeyValueRow([
       { label: '11. Adheres to NBC / BIS Code?', value: this.getF('adheresToNbcBis', 'Yes'), labelWidth: 170, valueWidth: halfW - 170 },
@@ -302,11 +302,11 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     ]);
 
     const floors = [
-      { name: 'Ground Floor', perm: this.getF('buaGfPerm', 'NA'), act: this.getF('buaGfAct', '1,162') },
-      { name: 'First Floor', perm: this.getF('buaFfPerm', 'NA'), act: this.getF('buaFfAct', '1,162') },
-      { name: 'Second Floor', perm: this.getF('buaSfPerm', 'NA'), act: this.getF('buaSfAct', '1,162') },
-      { name: 'Third Floor', perm: this.getF('buaTfPerm', 'NA'), act: this.getF('buaTfAct', '1,162') },
-      { name: 'Total Built-up Area', perm: this.getF('buaTotalPerm', 'NA'), act: this.getF('buaTotalAct', '4,648') },
+      { name: 'Ground Floor', perm: this.getF('buaGfPerm', 'NA'), act: this.getF('buaGfAct') },
+      { name: 'First Floor', perm: this.getF('buaFfPerm', 'NA'), act: this.getF('buaFfAct') },
+      { name: 'Second Floor', perm: this.getF('buaSfPerm', 'NA'), act: this.getF('buaSfAct') },
+      { name: 'Third Floor', perm: this.getF('buaTfPerm', 'NA'), act: this.getF('buaTfAct') },
+      { name: 'Total Built-up Area', perm: this.getF('buaTotalPerm', 'NA'), act: this.getF('buaTotalAct') },
     ];
 
     floors.forEach((f, idx) => {
@@ -319,7 +319,7 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     });
 
     this.drawKeyValueRow([
-      { label: 'Carpet Area', value: `${this.getF('carpetArea', '3950.8')} Sft`, labelWidth: 160, valueWidth: CONTENT_W - 160 },
+      { label: 'Carpet Area', value: `${this.getF('carpetArea')} Sft`, labelWidth: 160, valueWidth: CONTENT_W - 160 },
     ]);
     this.drawKeyValueRow([
       { label: '13. Adherence to Sanction Plan', value: this.getF('adherenceSanctionPlan', 'NA'), labelWidth: 180, valueWidth: CONTENT_W - 180 },
@@ -331,11 +331,11 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
       { label: '15. Demolition Risk', value: this.getF('riskOfDemolition', 'LOW'), labelWidth: 120, valueWidth: col4W - 120, valueBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: '16. Property Tenure', value: this.getF('propertyTenure', 'Free Hold'), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: '17. Internal Composition', value: this.getF('internalComposition', 'Good'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: '16. Property Tenure', value: this.getF('propertyTenure'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: '17. Internal Composition', value: this.getF('internalComposition'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
     this.drawKeyValueRow([
-      { label: '18. Present Occupancy', value: this.getF('presentOccupancy', 'Vacant (Under construction)'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
+      { label: '18. Present Occupancy', value: this.getF('presentOccupancy'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
     ]);
 
     this.advanceCursor(6);
@@ -346,10 +346,10 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     this.drawUjjivanSectionHeader('Valuation & Calculations');
 
     this.drawKeyValueRow([
-      { label: '19. Present Market Rates in Vicinity', value: `Rs. ${this.getF('vicinityMarketRateMin', '6,000')} to Rs. ${this.getF('vicinityMarketRateMax', '8,000')} per Sft`, labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: '19. Present Market Rates in Vicinity', value: `Rs. ${this.getF('vicinityMarketRateMin')} to Rs. ${this.getF('vicinityMarketRateMax')} per Sft`, labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
     this.drawKeyValueRow([
-      { label: '20. Sales / Rate Adopted for Land', value: `Rs. ${this.getF('adoptedSalesRate', '8,000')}/- per Sft`, labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true },
+      { label: '20. Sales / Rate Adopted for Land', value: `Rs. ${this.getF('adoptedSalesRate')}/- per Sft`, labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: '21. Customer Construction Estimate', value: this.getF('constructionEstimateCustomer', 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
@@ -408,13 +408,13 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'e. Others (Sump, Parapet, OHT)', value: this.getF('valOthers', 'Rs. 0/-'), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
+      { label: 'e. Others (Sump, Parapet, OHT)', value: this.getF('valOthers'), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
     ]);
     this.drawKeyValueRow([
-      { label: 'f. Elevation Treatment', value: this.getF('valElevation', 'Rs. 0/-'), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
+      { label: 'f. Elevation Treatment', value: this.getF('valElevation'), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
     ]);
     this.drawKeyValueRow([
-      { label: 'g. Interiors', value: this.getF('valInteriors', 'Rs. 0/-'), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
+      { label: 'g. Interiors', value: this.getF('valInteriors'), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
     ]);
     this.drawKeyValueRow([
       { label: 'h. Gross Construction Value in Rs.', value: `Rs. ${formatIndianCurrency(valStage)}/-`, labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
@@ -476,10 +476,10 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     this.drawUjjivanSectionHeader('Work Status & Recommendation');
 
     this.drawKeyValueRow([
-      { label: 'Geographical Location / GEO TAG', value: `Latitude: ${this.getF('geoTagLatitude', '19.804528')}   Longitude: ${this.getF('geoTagLongitude', '85.822250')}`, labelWidth: 180, valueWidth: CONTENT_W - 180, labelBold: true },
+      { label: 'Geographical Location / GEO TAG', value: `Latitude: ${this.getF('geoTagLatitude')}   Longitude: ${this.getF('geoTagLongitude')}`, labelWidth: 180, valueWidth: CONTENT_W - 180, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Description of Present Work Status', value: this.getF('workStatusDescription', 'G+3=plastering work completed.'), labelWidth: 180, valueWidth: CONTENT_W - 180 },
+      { label: 'Description of Present Work Status', value: this.getF('workStatusDescription'), labelWidth: 180, valueWidth: CONTENT_W - 180 },
     ]);
 
     this.advanceCursor(4);
@@ -492,13 +492,13 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: 'Civil Work', value: '', labelWidth: wsColW, valueWidth: 0 },
-      { label: '', value: `${this.getF('progressCivil', '80')}%`, labelWidth: 0, valueWidth: wsColW },
-      { label: '', value: `${this.getF('recommendedCivil', '85')}%`, labelWidth: 0, valueWidth: wsColW, valueBold: true },
+      { label: '', value: `${this.getF('progressCivil')}%`, labelWidth: 0, valueWidth: wsColW },
+      { label: '', value: `${this.getF('recommendedCivil')}%`, labelWidth: 0, valueWidth: wsColW, valueBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'Interiors', value: '', labelWidth: wsColW, valueWidth: 0 },
-      { label: '', value: `${this.getF('progressInteriors', '80')}%`, labelWidth: 0, valueWidth: wsColW },
-      { label: '', value: `${this.getF('recommendedInteriors', '85')}%`, labelWidth: 0, valueWidth: wsColW, valueBold: true },
+      { label: '', value: `${this.getF('progressInteriors')}%`, labelWidth: 0, valueWidth: wsColW },
+      { label: '', value: `${this.getF('recommendedInteriors')}%`, labelWidth: 0, valueWidth: wsColW, valueBold: true },
     ]);
 
     this.advanceCursor(6);

@@ -114,7 +114,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawMahindraRow(
       '4',
       'Has the valuator done valuation of this property before this? If yes, when, for whom?',
-      this.getF('priorValuation', 'No')
+      this.getF('priorValuation')
     );
 
     this.advanceCursor(4);
@@ -133,7 +133,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     const locRows = [
       { label: 'Type (Comm., Res, Ind, Mix)', val: this.getF('localityType', 'Commercial') },
       { label: 'Class of Locality', val: this.getF('localityClass', 'Middle Class') },
-      { label: 'Site is (Dev, Under Dev)', val: this.getF('siteStatus', 'Developing') },
+      { label: 'Site is (Dev, Under Dev)', val: this.getF('siteStatus') },
       { label: 'Proximity to civic amenities/public transport', val: this.getF('proximityAmenities', '') },
       { label: 'Railway Station', val: this.getF('railwayStation', '') },
       { label: 'Bus Stop', val: this.getF('busStop', '') },
@@ -165,7 +165,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
 
     // 9. Occupant
     const occRows = [
-      { label: 'Vacant/Occupied', val: this.getF('occupantStatus', 'Tenant') },
+      { label: 'Vacant/Occupied', val: this.getF('occupantStatus') },
       { label: 'Name of Occupant', val: this.getF('occupantName', '') },
       { label: 'Relation with applicant', val: this.getF('occupantRelation', '') },
     ];
@@ -213,7 +213,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     });
 
     // 12. Quality of construction
-    this.drawMahindraRow('12', 'Quality of construction (Good /Avg./ Bad)', `Exteriors: ${this.getF('qualityExteriors', 'Good')} | Interiors: ${this.getF('qualityInteriors', 'Good')}`);
+    this.drawMahindraRow('12', 'Quality of construction (Good /Avg./ Bad)', `Exteriors: ${this.getF('qualityExteriors')} | Interiors: ${this.getF('qualityInteriors')}`);
 
     // 13. Age of property & Residual life
     this.drawMahindraRow('13', 'Age of the property / Residual life', `Age: ${this.getF('ageOfProperty', '')} | Residual: ${this.getF('residualLife', '')}`);
@@ -227,10 +227,10 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     // ==========================================
     this.drawMahindraSectionHeader('SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS');
 
-    this.drawMahindraRow('14', 'Sanctioned plans verified with approval no', this.getF('sanctionApprovalNo', 'Plan not provided'));
+    this.drawMahindraRow('14', 'Sanctioned plans verified with approval no', this.getF('sanctionApprovalNo'));
     this.drawMahindraRow('15', 'Ownership type (Leasehold/ Freehold)', this.getF('ownershipType', 'Freehold'));
-    this.drawMahindraRow('16', 'Property documents verified', this.getF('documentsVerified', 'Copy of Sale deed, ROR & Sketch map'));
-    this.drawMahindraRow('17', 'Is the property within Municipal Limits', this.getF('municipalLimits', 'Yes'));
+    this.drawMahindraRow('16', 'Property documents verified', this.getF('documentsVerified'));
+    this.drawMahindraRow('17', 'Is the property within Municipal Limits', this.getF('municipalLimits'));
     this.drawMahindraRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsageMasterPlan', 'NA'));
 
     // 19. Setbacks Table
@@ -320,7 +320,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     ]);
 
     // Construction row
-    const constrDesc = this.getF('constructionDesc', 'Construction');
+    const constrDesc = this.getF('constructionDesc');
     const constrArea = this.getF('constructionAreaSqft', '');
     const constrRate = this.getF('constructionRateSqft', '');
     const constrVal = Number(this.getF('constructionValuationVal', 0));

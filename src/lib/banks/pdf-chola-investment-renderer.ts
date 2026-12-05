@@ -209,7 +209,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     // TOP REFERENCE & REPORT TITLE
     // ══════════════════════════════════════════════════════════════
     const refNo = this.getF('refNo', this.f.projectCode || '');
-    const repDate = this.getF('reportDate', '12/05/2026');
+    const repDate = this.getF('reportDate');
 
     this.drawKeyValueRow([
       {
@@ -239,12 +239,12 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     // 1. CUSTOMER DETAILS (Table without redundant header, matching format)
     // ══════════════════════════════════════════════════════════════
-    const custName = this.getF('customerName', 'BAJENDRA SAHU');
-    const appNo = this.getF('applicationNo', '61931532');
-    const visitDate = this.getF('dateOfVisit', '10/05/2026');
-    const ownerName = this.getF('nameOfOwner', 'SANJUKTA SAHU, W/O- BAJENDRA SAHU');
-    const contactNo = this.getF('contactNo', 'MOB:7008119899');
-    const personContacted = this.getF('personContacted', 'BAJENDRA SAHU, MOB- 7008119899');
+    const custName = this.getF('customerName');
+    const appNo = this.getF('applicationNo');
+    const visitDate = this.getF('dateOfVisit');
+    const ownerName = this.getF('nameOfOwner');
+    const contactNo = this.getF('contactNo');
+    const personContacted = this.getF('personContacted');
 
     this.drawKeyValueRow([
       { label: 'CUSTOMER NAME', value: custName, labelWidth: 120, valueWidth: 150, labelBold: true },
@@ -263,19 +263,19 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     this.drawSectionHeader('PROPERTY DETAILS:-');
     this.draw2Col('POSTAL ADDRESS', this.getF('postalAddress'));
     this.draw2Col('ADDRESS AS PER DOCUMENT (AS PER SALE DEED)', this.getF('addressAsPerDocument'), false, 200);
-    this.draw2Col('NEARBY LANDMARK:-', this.getF('nearbyLandmark', 'Near Shridi Sai Baba Temple'));
+    this.draw2Col('NEARBY LANDMARK:-', this.getF('nearbyLandmark'));
 
     // Situated in & Transit distances
-    this.draw4Col('THE PROPERTY IS SITUATED IN A', this.getF('situatedIn', 'RESIDENTIAL AREA.'), 'RAILWAY STATION', this.getF('distanceRailway', '7-KM'));
-    this.draw4Col('BUS STAND', this.getF('distanceBusStand', '1-KMS'), 'AIRPORT', this.getF('distanceAirport', '30-KMS'));
+    this.draw4Col('THE PROPERTY IS SITUATED IN A', this.getF('situatedIn'), 'RAILWAY STATION', this.getF('distanceRailway'));
+    this.draw4Col('BUS STAND', this.getF('distanceBusStand'), 'AIRPORT', this.getF('distanceAirport'));
 
     this.draw3Col(
       'STRUCTURE',
       this.getF('structure', 'R.C.C. FRAMED STRUCTURE'),
       'USAGE OF PROPERTY',
-      this.getF('usageOfProperty', 'RESIDENTIAL'),
+      this.getF('usageOfProperty'),
       'SHARE OF USAGE',
-      this.getF('shareOfUsage', 'UNDER CONSTRUCTION')
+      this.getF('shareOfUsage')
     );
 
     // ══════════════════════════════════════════════════════════════
@@ -286,17 +286,17 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     const boundRows = [
       [
         'AS PER SALE DEED',
-        this.getF('boundNorthSaleDeed', 'Road'),
-        this.getF('boundSouthSaleDeed', 'Drain'),
-        this.getF('boundEastSaleDeed', 'Sub Plot No-13'),
-        this.getF('boundWestSaleDeed', 'Sub Plot No-11'),
+        this.getF('boundNorthSaleDeed'),
+        this.getF('boundSouthSaleDeed'),
+        this.getF('boundEastSaleDeed'),
+        this.getF('boundWestSaleDeed'),
       ],
       [
         'AS PER ACTUAL',
-        this.getF('boundNorthActual', 'Road'),
-        this.getF('boundSouthActual', 'Vacant Land'),
-        this.getF('boundEastActual', 'Vacant Land'),
-        this.getF('boundWestActual', 'Vacant Land'),
+        this.getF('boundNorthActual'),
+        this.getF('boundSouthActual'),
+        this.getF('boundEastActual'),
+        this.getF('boundWestActual'),
       ],
       [
         'AS PER SKETCH MAP',
@@ -311,9 +311,9 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
 
     this.draw3Col(
       'AGE OF THE PROPERTY',
-      this.getF('ageOfProperty', '0-YEARS'),
+      this.getF('ageOfProperty'),
       'RESIDUAL AGE OF PROPERTY',
-      this.getF('residualAgeOfProperty', '60-YEARS'),
+      this.getF('residualAgeOfProperty'),
       'OCCUPIED BY',
       this.getF('occupiedBy', 'VACANT')
     );
@@ -326,8 +326,8 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     const uLevels = this.f.unitLevels && this.f.unitLevels.length > 0
       ? this.f.unitLevels
       : [
-          { level: 'GROUND FLOOR', rooms: 'NA', kitchenToilet: '1-KITCHEN', others: 'NA' },
-          { level: 'FIRST FLOOR', rooms: 'NA', kitchenToilet: 'NA', others: 'NA' },
+          { level: 'GROUND FLOOR', rooms: '', kitchenToilet: '', others: '' },
+          { level: 'FIRST FLOOR', rooms: '', kitchenToilet: '', others: '' },
         ];
     const uRows = uLevels.map(u => [u.level, u.rooms, u.kitchenToilet, u.others]);
     const uColW = [CONTENT_W * 0.28, CONTENT_W * 0.24, CONTENT_W * 0.28, CONTENT_W * 0.20];
@@ -339,7 +339,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     this.drawSectionHeader('STRUCTURE & INTERIORS');
     this.draw2Col(
       'STRUCTURE',
-      this.getF('structureFoundation', 'R.C.C. COLUMN FOUNDATION WITH BRICK MASONRY PARTITION WALLS'),
+      this.getF('structureFoundation'),
       false,
       130
     );
@@ -348,10 +348,10 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     const fHeaders = ['G.F. - R.C.C', 'F.F. - R.C.C', 'S.F.- R.C.C', 'T.F.- R.C.C'];
     const fRows = [
       [
-        this.getF('gfFlooring', 'FLOORING:- GROUND FLOOR- NOT DONE'),
-        this.getF('ffFlooring', 'FLOORING:- FIRST FLOOR- NOT DONE'),
-        this.getF('sfFlooring', 'FLOORING:- SECOND FLOOR- NA'),
-        this.getF('tfFlooring', 'FLOORING:- THIRD FLOOR- NA'),
+        this.getF('gfFlooring'),
+        this.getF('ffFlooring'),
+        this.getF('sfFlooring'),
+        this.getF('tfFlooring'),
       ],
     ];
     const fColW = [CONTENT_W * 0.25, CONTENT_W * 0.25, CONTENT_W * 0.25, CONTENT_W * 0.25];
@@ -376,75 +376,59 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     const defaultCostingRows: CholaCostingRow[] = [
       {
         description: 'LAND EXTENT',
-        areaPlan: '3484 SQFT',
-        areaActual: '3484 SQFT',
-        rate: '300/-',
-        amountPlan: '---',
-        amountActual: 'Rs. 10,45,200/-',
+        areaPlan: '',
+        areaActual: '',
+        rate: '',
+        amountPlan: '',
+        amountActual: '',
       },
       {
         description: 'CARPET AREA',
-        areaPlan: '--',
-        areaActual: '--',
-        rate: '--',
-        amountPlan: '--',
-        amountActual: '--',
+        areaPlan: '',
+        areaActual: '',
+        rate: '',
+        amountPlan: '',
+        amountActual: '',
       },
       {
         description: 'BUILT UP AREA',
-        areaPlan: 'MENTIONED BELOW',
-        areaActual: '--',
-        rate: '--',
-        amountPlan: '--',
-        amountActual: '--',
-      },
-      {
-        description: 'GROUND FLOOR (BUA) ON 100% COMPLETION',
-        areaPlan: '900 SQFT',
-        areaActual: '900 SQFT',
-        rate: '1500/-',
-        amountPlan: '------',
-        amountActual: 'Rs. 13,50,000/-',
-      },
-      {
-        description: 'GROUND FLOOR (BUA) AS ON DATE 10%',
-        areaPlan: '900 SQFT',
-        areaActual: '900 SQFT',
-        rate: '150/-',
-        amountPlan: '------',
-        amountActual: 'Rs. 1,35,000/-',
+        areaPlan: '',
+        areaActual: '',
+        rate: '',
+        amountPlan: '',
+        amountActual: '',
       },
       {
         description: 'TOTAL:',
-        areaPlan: '---',
-        areaActual: '---',
-        rate: '---',
-        amountPlan: '---',
-        amountActual: 'Rs. 11,80,200/-',
+        areaPlan: '',
+        areaActual: '',
+        rate: '',
+        amountPlan: '',
+        amountActual: '',
       },
       {
-        description: 'LESS: DEPRECIATION (0% PER YEAR)',
-        areaPlan: '---',
-        areaActual: '---',
-        rate: '---',
-        amountPlan: '---',
-        amountActual: 'Rs. 0/-',
+        description: 'LESS: DEPRECIATION',
+        areaPlan: '',
+        areaActual: '',
+        rate: '',
+        amountPlan: '',
+        amountActual: '',
       },
       {
         description: 'TOTAL AFTER DEPRECIATION:',
-        areaPlan: '---',
-        areaActual: '---',
-        rate: '---',
-        amountPlan: '---',
-        amountActual: 'Rs. 11,80,200/-',
+        areaPlan: '',
+        areaActual: '',
+        rate: '',
+        amountPlan: '',
+        amountActual: '',
       },
       {
         description: 'TOTAL VALUE OF PROPERTY:',
-        areaPlan: '---',
-        areaActual: '---',
-        rate: '---',
-        amountPlan: '---',
-        amountActual: 'Rs. 11,80,200/-',
+        areaPlan: '',
+        areaActual: '',
+        rate: '',
+        amountPlan: '',
+        amountActual: '',
       },
     ];
 
@@ -497,22 +481,18 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     );
     this.draw2Col(
       'TOTAL VALUE OF PROPERTY AS PER ACTUAL CONSTRUCTION:',
-      this.getF(
-        'totalValueActualConstruction',
-        'Rs. 11,80,200/- OR Say- RS. 11,80,000/- (ELEVEN LAKHS EIGHTY THOUSAND ONLY)'
-      ),
+      this.getF('totalValueActualConstruction'),
       true,
       300
     );
 
-    const confText = this.getF(
-      'marketableConfirmation',
-      'WE HEREBY CONFIRM THAT THE ABOVE MENTIONED PROPERTY HAS MARKETABLE AND RECOMMANDED TO ACCEPT AFTER VERIFICATION.'
-    );
-    this.drawWrappedTextAt(confText, MARGIN_L, this.cursorY, CONTENT_W, { bold: true });
-    this.advanceCursor(16);
+    const confText = this.getF('marketableConfirmation', '');
+    if (confText) {
+      this.drawWrappedTextAt(confText, MARGIN_L, this.cursorY, CONTENT_W, { bold: true });
+      this.advanceCursor(16);
+    }
 
-    const noteText = this.getF('valuationNote', 'NOTE:- MEASURED BUA AREA CONSIDER FOR VALUATION');
+    const noteText = this.getF('valuationNote');
     this.drawWrappedTextAt(noteText, MARGIN_L, this.cursorY, CONTENT_W, { bold: true });
     this.advanceCursor(16);
 
@@ -521,15 +501,9 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('DETAILS DOCUMENTS SUBMITTED:-');
     const docHeaders = ['SL NO.', 'DESCRIPTION', 'REFERENCE NO. & DATE'];
-    const defaultDocs: CholaDocSubmitted[] = [
-      { slNo: 1, description: 'SANCTION PLAN DETAILS', refNoDate: 'APPROVED PLAN IS NOT PROVIDED.' },
-      { slNo: 2, description: 'SALE DEED PROVIDED', refNoDate: 'YES' },
-      { slNo: 3, description: 'ROR', refNoDate: 'YES' },
-      { slNo: 4, description: 'ARC COPY', refNoDate: 'NO' },
-    ];
     const docsData = this.f.documentsSubmitted && this.f.documentsSubmitted.length > 0
       ? this.f.documentsSubmitted
-      : defaultDocs;
+      : [{ slNo: '-', description: '-', refNoDate: '-' }];
     const docRows = docsData.map(d => [String(d.slNo), d.description, d.refNoDate]);
     const docColW = [CONTENT_W * 0.12, CONTENT_W * 0.48, CONTENT_W * 0.40];
     this.drawTable(docHeaders, docRows, docColW, [], [1], [], [], [], ['center', 'left', 'left']);
@@ -538,10 +512,10 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     // 8. VISIT DETAILS
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('VISIT DETAILS:-');
-    this.draw4Col('NAME OF THE PERSON', this.getF('visitPersonName', 'MR. DIBYA'), 'CONTACT DETAILS', this.getF('visitContactDetails', 'MOB: NA'));
+    this.draw4Col('NAME OF THE PERSON', this.getF('visitPersonName'), 'CONTACT DETAILS', this.getF('visitContactDetails'));
     this.draw4Col(
       'VISITED TIME',
-      this.getF('visitDateTime', '04.23 PM, 10/05/2026'),
+      this.getF('visitDateTime'),
       'DISCREPANCIES / MISMATCH',
       this.getF('visitDiscrepancies', 'NA')
     );
@@ -550,7 +524,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     // 9. ELECTRICITY CONNECTION DETAILS
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('ELECTRICITY CONNECTION DETAILS:-');
-    this.draw2Col('CONNECTION IN THE NAME OF', this.getF('electricityConnectionName', 'ELECTRIC CONNECTION AVAILABLE. BILL NOT PROVIDED'), false, 180);
+    this.draw2Col('CONNECTION IN THE NAME OF', this.getF('electricityConnectionName'), false, 180);
     this.draw4Col('REFERENCE NUMBER', this.getF('electricityReferenceNo', 'NA'), 'LATEST BILL DATE AVAILABLE', this.getF('electricityLatestBillDate', 'NA'));
 
     // ══════════════════════════════════════════════════════════════
@@ -558,9 +532,9 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     this.addNewPage();
     this.drawSectionHeader('RISK OF DEMOLITION:-', false);
-    this.draw4Col('RISK OF DEMOLITION', this.getF('demolitionRisk', 'LOW'), 'REMARK', this.getF('demolitionRemark', 'AS PER LOCAL BY-LAWS'), true);
+    this.draw4Col('RISK OF DEMOLITION', this.getF('demolitionRisk', 'LOW'), 'REMARK', this.getF('demolitionRemark'), true);
     this.drawSectionHeader('BENCHMARK VALUE', true);
-    this.draw2Col('GOVT. BENCHMARK / GUIDELINE VALUE OF LAND PER SQFT.', this.getF('govtBenchmarkValue', 'RS. 189/- PER SQFT OF LAND.'), true, 260);
+    this.draw2Col('GOVT. BENCHMARK / GUIDELINE VALUE OF LAND PER SQFT.', this.getF('govtBenchmarkValue'), true, 260);
 
     // ══════════════════════════════════════════════════════════════
     // 11. CHECKLIST
@@ -568,13 +542,13 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     this.drawSectionHeader('CHECKLIST:-');
     const chkHeaders = ['#', 'CHECKLIST ITEM', 'STATUS', 'REMARKS'];
     const defaultChecklist: CholaChecklistItem[] = [
-      { slNo: 1, item: 'DOCUMENTS DETAILS MATCH WITH ACTUAL PROPERTY AT SITE', status: 'YES', remarks: 'MATCHING' },
-      { slNo: 2, item: 'DOCUMENTS SUBMITTED IS CLEAR AND LEGIBLE', status: 'YES', remarks: 'CLEAR' },
-      { slNo: 3, item: 'STAMP AND SEAL BY PROPER APPROVING AUTHORITY IS AVAILABLE', status: 'NA', remarks: 'NOT PROVIDED' },
-      { slNo: 4, item: 'ORIGINALS OF DOCUMENTS SUBMITTED IS VERIFIED', status: 'NO', remarks: 'COPY VERIFIED' },
-      { slNo: 5, item: 'OWNERSHIP CONFIRMED BY ANY OTHER DOCUMENTS', status: 'YES', remarks: 'AS PER ROR' },
-      { slNo: 6, item: 'CUSTOMER IS COOPERATIVE IN VALUATION', status: 'YES', remarks: 'COOPERATIVE' },
-      { slNo: 7, item: 'PROPER ACCESSIBILITY IS AVAILABLE TO REACH THE PROPERTY', status: 'YES', remarks: 'ACCESSIBLE' },
+      { slNo: 1, item: 'DOCUMENTS DETAILS MATCH WITH ACTUAL PROPERTY AT SITE', status: '', remarks: '' },
+      { slNo: 2, item: 'DOCUMENTS SUBMITTED IS CLEAR AND LEGIBLE', status: '', remarks: '' },
+      { slNo: 3, item: 'STAMP AND SEAL BY PROPER APPROVING AUTHORITY IS AVAILABLE', status: '', remarks: '' },
+      { slNo: 4, item: 'ORIGINALS OF DOCUMENTS SUBMITTED IS VERIFIED', status: '', remarks: '' },
+      { slNo: 5, item: 'OWNERSHIP CONFIRMED BY ANY OTHER DOCUMENTS', status: '', remarks: '' },
+      { slNo: 6, item: 'CUSTOMER IS COOPERATIVE IN VALUATION', status: '', remarks: '' },
+      { slNo: 7, item: 'PROPER ACCESSIBILITY IS AVAILABLE TO REACH THE PROPERTY', status: '', remarks: '' },
     ];
     const chkData = this.f.checklist && this.f.checklist.length > 0 ? this.f.checklist : defaultChecklist;
     const chkRows = chkData.map(c => [String(c.slNo), c.item, c.status, c.remarks]);
@@ -585,9 +559,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     // 12. REMARKS
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('REMARKS:-');
-    const defaultRemarks =
-      'Subject property is a single storied under construction building having land extent of 3484sqft. having measured BUA 900sqft. Approved plan is not provided. It is accessible with 20-feet wide road. The property is coming under Duarasuni GP limit. All civic amenities are present within 1-2 kms from the property. At present, GF piling work completed & present stage of construction is about 10%. Valuation has been done for land component only. BUA value is not considered as the approved plan & estimate is not provided.';
-    const remText = this.getF('remarks', defaultRemarks);
+    const remText = this.getF('remarks', '-');
     this.drawWrappedTextAt(remText, MARGIN_L, this.cursorY, CONTENT_W, {
       align: 'justify',
     });

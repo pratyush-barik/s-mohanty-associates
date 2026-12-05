@@ -115,7 +115,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     this.drawPNBRow(
       '4',
       'Has the valuator done valuation of this property before this? If yes, when, for whom?',
-      this.getF('priorValuation', 'No')
+      this.getF('priorValuation')
     );
 
     this.advanceCursor(4);
@@ -237,7 +237,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     this.drawPNBRow('15', 'Ownership type (Leasehold/ Freehold)', this.getF('ownershipType', ''));
     this.drawPNBRow('16', 'Property documents verified', this.getF('documentsVerified', ''));
     this.drawPNBRow('17', 'Is the property within Municipal Limits', this.getF('municipalLimits', ''));
-    this.drawPNBRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsageMasterPlan', 'Residential'));
+    this.drawPNBRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsageMasterPlan'));
 
     // 19. Setbacks Table
     this.drawKeyValueRow([
@@ -250,7 +250,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     ]);
 
     const setbackSides = [
-      { name: 'Front', plan: this.getF('setbackFrontPlan', ''), site: this.getF('setbackFrontSite', ''), dev: this.getF('setbackFrontDev', ''), rem: this.getF('setbackFrontRem', 'Not mentioned in plan') },
+      { name: 'Front', plan: this.getF('setbackFrontPlan', ''), site: this.getF('setbackFrontSite', ''), dev: this.getF('setbackFrontDev', ''), rem: this.getF('setbackFrontRem') },
       { name: 'Side1(Left)', plan: this.getF('setbackSide1Plan', ''), site: this.getF('setbackSide1Site', ''), dev: this.getF('setbackSide1Dev', ''), rem: this.getF('setbackSide1Rem', '') },
       { name: 'Side2(Right)', plan: this.getF('setbackSide2Plan', ''), site: this.getF('setbackSide2Site', ''), dev: this.getF('setbackSide2Dev', ''), rem: this.getF('setbackSide2Rem', '') },
       { name: 'Rear', plan: this.getF('setbackRearPlan', ''), site: this.getF('setbackRearSite', ''), dev: this.getF('setbackRearDev', ''), rem: this.getF('setbackRearRem', '') },
@@ -326,7 +326,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     ]);
 
     // Construction row
-    const constrDesc = this.getF('constructionDesc', 'Construction');
+    const constrDesc = this.getF('constructionDesc');
     const constrArea = this.getF('constructionAreaSqft', '');
     const constrRate = this.getF('constructionRateSqft', '');
     const constrVal = Number(this.getF('constructionValuationVal', 0));

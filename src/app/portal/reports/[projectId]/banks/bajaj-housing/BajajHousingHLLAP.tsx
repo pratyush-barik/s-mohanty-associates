@@ -399,7 +399,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
     bajajRealizableValue_isNA: false,
     bajajRealizableValue_isManual: false,
 
-    bajajGovernmentValue: 'Rs. 1603/- per sft',
+    bajajGovernmentValue: '',
     bajajGovernmentValue_isNA: false,
 
     bajajDistressedValue: '',
@@ -2762,32 +2762,68 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
           </div>
         );
 
-        // Auto-compile Remarks
+        // Auto-compile Remarks (only include clauses whose typed fields are provided; never bleed literal placeholder tokens)
         React.useEffect(() => {
           if (!fields.bajajRemarksIfAny_isManual && !fields.bajajRemarksIfAny_isNA) {
-            // "Subject property is a {Floor No.} storied {Nature of Building} building having land extent of {Land Area} sqft and, having total measured BUA for {Floor No.} storied building is {Total BUA}sqft. Age of the building is about {Age of Property}-years. All civic amenities are present within 1-2 km from the property. Property is accessible with {Road Width}-feet wide road & surrounding areas are {Surrounding Nature} in nature. Property is coming under {Jurisdiction} limit & it is coming under {Zone} zone. {Occupancy breakdown details}. Valuation has been done for land & measured BUA of {Floor No.} residential building. As approved plan is not provided, it is upto the sole discretion of {Bank/Client Name} to consider the BUA value or not."
-            const floorNo = fields.bajajPropertyNoOfFloors || '{Floor No.}';
-            const nature = fields.bajajPropertyNatureOfProperty || '{Nature of Building}';
-            const landArea = fields.bajajValuationLandArea || '{Land Area}';
-            const totalBua = fields.bajajTotalBUA || '{Total BUA}';
-            const age = fields.bajajAgeOfProperty || '{Age of Property}';
-            const roadWidth = fields.bajajPropertyRoadWidth || '{Road Width}';
-            const surrounding = fields.bajajSurroundingNature || '{Surrounding Nature}';
-            const jurisdiction = fields.bajajJurisdictionMunicipalBody || '{Jurisdiction}';
-            const zone = fields.bajajLocationZone || '{Zone}';
-            
+            const floorNo = (fields.bajajPropertyNoOfFloors || '').trim();
+            const nature = (fields.bajajPropertyNatureOfProperty || '').trim();
+            const landArea = (fields.bajajValuationLandArea || '').trim();
+            const totalBua = (fields.bajajTotalBUA || '').trim();
+            const age = (fields.bajajAgeOfProperty || '').trim();
+            const roadWidth = (fields.bajajPropertyRoadWidth || '').trim();
+            const surrounding = (fields.bajajSurroundingNature || '').trim();
+            const jurisdiction = (fields.bajajJurisdictionMunicipalBody || '').trim();
+            const zone = (fields.bajajLocationZone || '').trim();
             const bankName = fields.bankName || 'BAJAJ HOUSING FINANCE LTD';
-            let occupancy = fields.bajajPropertyOccupancyStatus || '{Occupancy breakdown details}';
-            if (fields.bajajPropertyOccupancyStatus === 'Self Occupied') {
-               occupancy = "Property is self occupied by the owner.";
-            } else if (fields.bajajPropertyOccupancyStatus === 'Tenanted') {
-               occupancy = "Property is tenanted.";
-            } else if (fields.bajajPropertyOccupancyStatus === 'Vacant') {
-               occupancy = "Property is currently vacant.";
+
+            let occupancy = (fields.bajajPropertyOccupancyStatus || '').trim();
+            if (occupancy === 'Self Occupied') {
+              occupancy = 'Property is self occupied by the owner.';
+            } else if (occupancy === 'Tenanted') {
+              occupancy = 'Property is tenanted.';
+            } else if (occupancy === 'Vacant') {
+              occupancy = 'Property is currently vacant.';
+            } else if (occupancy) {
+              occupancy = `${occupancy}.`;
             }
 
-            const autoRemarks = `Subject property is a ${floorNo} storied ${nature} building having land extent of ${landArea} sqft and, having total measured BUA for ${floorNo} storied building is ${totalBua}sqft. Age of the building is about ${age}-years. All civic amenities are present within 1-2 km from the property. Property is accessible with ${roadWidth}-feet wide road & surrounding areas are ${surrounding} in nature. Property is coming under ${jurisdiction} limit & it is coming under ${zone} zone. ${occupancy} Valuation has been done for land & measured BUA of ${floorNo} residential building. As approved plan is not provided, it is upto the sole discretion of ${bankName} to consider the BUA value or not.`;
-            
+            const hasAnyDetail = Boolean(
+              floorNo || nature || landArea || totalBua || age || roadWidth || surrounding || jurisdiction || zone || occupancy
+            );
+            if (!hasAnyDetail) {
+              if (fields.bajajRemarksIfAny) {
+                handleChange('bajajRemarksIfAny', '');
+              }
+              return;
+            }
+
+            const parts: string[] = [];
+            const subjectBits: string[] = [];
+            if (floorNo || nature) {
+              subjectBits.push(`Subject property is a ${[floorNo ? `${floorNo} storied` : '', nature, 'building'].filter(Boolean).join(' ')}`);
+            }
+            if (landArea) subjectBits.push(`having land extent of ${landArea} sqft`);
+            if (totalBua) subjectBits.push(`having total measured BUA${floorNo ? ` for ${floorNo} storied building` : ''} of ${totalBua} sqft`);
+            if (subjectBits.length > 0) parts.push(`${subjectBits.join(', ')}.`);
+            if (age) parts.push(`Age of the building is about ${age}-years.`);
+            if (roadWidth || surrounding) {
+              const accessParts: string[] = [];
+              if (roadWidth) accessParts.push(`accessible with ${roadWidth}-feet wide road`);
+              if (surrounding) accessParts.push(`surrounding areas are ${surrounding} in nature`);
+              parts.push(`Property is ${accessParts.join(' & ')}.`);
+            }
+            if (jurisdiction || zone) {
+              const locParts: string[] = [];
+              if (jurisdiction) locParts.push(`coming under ${jurisdiction} limit`);
+              if (zone) locParts.push(`it is coming under ${zone} zone`);
+              parts.push(`Property is ${locParts.join(' & ')}.`);
+            }
+            if (occupancy) parts.push(occupancy);
+            if (landArea || totalBua) {
+              parts.push(`Valuation has been done for ${[landArea ? 'land' : '', totalBua ? `measured BUA${floorNo ? ` of ${floorNo}` : ''}` : ''].filter(Boolean).join(' & ')}. As approved plan is not provided, it is upto the sole discretion of ${bankName} to consider the BUA value or not.`);
+            }
+
+            const autoRemarks = parts.join(' ');
             if (fields.bajajRemarksIfAny !== autoRemarks) {
               handleChange('bajajRemarksIfAny', autoRemarks);
             }

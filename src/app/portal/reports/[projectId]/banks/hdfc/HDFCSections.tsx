@@ -688,7 +688,7 @@ export function HDFCSubjectPropertySection({ fields, handleChange, isReadOnly = 
           <input
             type="text"
             className={inputCls}
-            value={fields.propertyTaxation || 'Average'}
+            value={fields.propertyTaxation ?? ''}
             onChange={(e) => handleChange('propertyTaxation', e.target.value)}
             disabled={isReadOnly}
             placeholder="e.g. Up to date / Paid"
@@ -821,7 +821,7 @@ export function HDFCStructuralDetailsSection({ fields, handleChange, isReadOnly 
           <input
             type="text"
             className={inputCls}
-            value={fields.numberOfFloors || '1'}
+            value={fields.numberOfFloors ?? ''}
             onChange={(e) => handleChange('numberOfFloors', e.target.value)}
             disabled={isReadOnly}
             placeholder="e.g. G+1 / G+2"
@@ -832,7 +832,7 @@ export function HDFCStructuralDetailsSection({ fields, handleChange, isReadOnly 
           <input
             type="text"
             className={inputCls}
-            value={fields.internalComposition || 'Good'}
+            value={fields.internalComposition ?? ''}
             onChange={(e) => handleChange('internalComposition', e.target.value)}
             disabled={isReadOnly}
             placeholder="e.g. 3 BHK Ground Floor, 2 BHK First Floor"
@@ -910,70 +910,63 @@ export function HDFCStructuralDetailsSection({ fields, handleChange, isReadOnly 
           <input
             type="text"
             className={inputCls}
-            value={fields.foundation || 'RCC'}
+            value={fields.foundation ?? ''}
             onChange={(e) => handleChange('foundation', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="RCC" />
         </Field>
 
         <Field label="Superstructure">
           <input
             type="text"
             className={inputCls}
-            value={fields.superstructure || 'Brick Masonry'}
+            value={fields.superstructure ?? ''}
             onChange={(e) => handleChange('superstructure', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Brick Masonry" />
         </Field>
 
         <Field label="Flooring Type">
           <input
             type="text"
             className={inputCls}
-            value={fields.flooringType || 'Tile Flooring'}
+            value={fields.flooringType ?? ''}
             onChange={(e) => handleChange('flooringType', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Tile Flooring" />
         </Field>
 
         <Field label="Roof Type">
           <input
             type="text"
             className={inputCls}
-            value={fields.roofType || 'RCC Roofing'}
+            value={fields.roofType ?? ''}
             onChange={(e) => handleChange('roofType', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="RCC Roofing" />
         </Field>
 
         <Field label="Doors &amp; Windows">
           <input
             type="text"
             className={inputCls}
-            value={fields.doorsWindows || 'Wooden/UPVC'}
+            value={fields.doorsWindows ?? ''}
             onChange={(e) => handleChange('doorsWindows', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Wooden/UPVC" />
         </Field>
 
         <Field label="Sanitary &amp; Plumbing">
           <input
             type="text"
             className={inputCls}
-            value={fields.sanitary || 'Standard'}
+            value={fields.sanitary ?? ''}
             onChange={(e) => handleChange('sanitary', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Standard" />
         </Field>
 
         <Field label="Electrification">
           <input
             type="text"
             className={inputCls}
-            value={fields.electrification || 'Concealed'}
+            value={fields.electrification ?? ''}
             onChange={(e) => handleChange('electrification', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Concealed" />
         </Field>
       </div>
     </Section>

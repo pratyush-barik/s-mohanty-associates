@@ -112,7 +112,7 @@ export default function AyeFinance({
       dateOfSiteVisit: visitDate,
       dateOfReport: repDate,
       purposeOfValuation: raw.purposeOfValuation || 'To Assess Fair Market Value for collateral security',
-      ascCode: raw.ascCode || 'ASC -',
+      ascCode: raw.ascCode || '',
       valuerName: raw.valuerName || 'S MOHANTY ASSOCIATES',
 
       // I. General Details
@@ -140,28 +140,28 @@ export default function AyeFinance({
       distanceFromCityCenter: raw.distanceFromCityCenter ?? '',
       modeOfTransportAccessibility: raw.modeOfTransportAccessibility ?? '',
       landTenure: raw.landTenure ?? 'Freehold',
-      approvedPlanDetails: raw.approvedPlanDetails ?? 'Plan not provided',
+      approvedPlanDetails: raw.approvedPlanDetails ?? '',
 
       // Boundaries
       boundaries: raw.boundaries || EMPTY_BOUNDARIES,
-      boundariesMatching: raw.boundariesMatching ?? 'Yes',
+      boundariesMatching: raw.boundariesMatching ?? '',
       propertyFallsInMcdList: raw.propertyFallsInMcdList ?? 'NA',
-      propertyEasilyIdentifiable: raw.propertyEasilyIdentifiable ?? 'Yes',
-      identifiedOnOurOwn: raw.identifiedOnOurOwn ?? 'Identified by the customer',
+      propertyEasilyIdentifiable: raw.propertyEasilyIdentifiable ?? '',
+      identifiedOnOurOwn: raw.identifiedOnOurOwn ?? '',
       propertyDemarcated: raw.propertyDemarcated ?? 'No',
       hasElectricWaterDrainage: raw.hasElectricWaterDrainage ?? 'Yes',
       accessRoadWidth: raw.accessRoadWidth ?? '',
 
       // II. Structure & Specifications
-      typeOfConstruction: raw.typeOfConstruction ?? 'RCC Frame',
+      typeOfConstruction: raw.typeOfConstruction ?? '',
       yearOfConstruction: raw.yearOfConstruction ?? '',
       ageOfProperty: raw.ageOfProperty ?? '',
       estimatedFutureLife: raw.estimatedFutureLife ?? '',
       presentConditionOfBuilding: raw.presentConditionOfBuilding ?? 'Good',
       noOfFloors: raw.noOfFloors ?? '',
-      permittedUseOfProperty: raw.permittedUseOfProperty ?? 'Plan not provided',
-      onSiteActualUse: raw.onSiteActualUse ?? 'Residential',
-      stageOfConstruction: raw.stageOfConstruction ?? '100%',
+      permittedUseOfProperty: raw.permittedUseOfProperty ?? '',
+      onSiteActualUse: raw.onSiteActualUse ?? '',
+      stageOfConstruction: raw.stageOfConstruction ?? '',
       noOfUnitsPerFloor: raw.noOfUnitsPerFloor ?? 'NA',
       accommodationDetails: raw.accommodationDetails ?? 'NA',
 
@@ -177,23 +177,23 @@ export default function AyeFinance({
 
       // III. Property Under Reference
       unitConfiguration: raw.unitConfiguration ?? 'NA',
-      typeOfRoofing: raw.typeOfRoofing ?? 'RCC',
+      typeOfRoofing: raw.typeOfRoofing ?? '',
       typeOfFlooring: raw.typeOfFlooring ?? '',
       doorsWindows: raw.doorsWindows ?? '',
       kitchenPlatformSink: raw.kitchenPlatformSink ?? '',
       plumbingType: raw.plumbingType ?? 'Concealed',
-      electricalInstallation: raw.electricalInstallation ?? 'Concealed',
+      electricalInstallation: raw.electricalInstallation ?? '',
       anyOtherAmenities: raw.anyOtherAmenities ?? 'NA',
 
       areaRows: raw.areaRows || EMPTY_AREA_ROWS,
       finalCarpetAreaConsidered: raw.finalCarpetAreaConsidered ?? '',
       consideredBuaSbua: raw.consideredBuaSbua ?? '',
-      structureConfirmingToByeLaws: raw.structureConfirmingToByeLaws ?? 'local bye laws',
+      structureConfirmingToByeLaws: raw.structureConfirmingToByeLaws ?? '',
 
       deviationFromByeLaws: raw.deviationFromByeLaws ?? 'NA',
       deviationCriticalNonCritical: raw.deviationCriticalNonCritical ?? 'NA',
       riskOfDemolition: raw.riskOfDemolition ?? 'Low',
-      mixedUseDetails: raw.mixedUseDetails ?? 'Residential',
+      mixedUseDetails: raw.mixedUseDetails ?? '',
       propertyCurrentlyOccupiedBy: raw.propertyCurrentlyOccupiedBy ?? 'Self',
       occupiedSinceWhen: raw.occupiedSinceWhen ?? '',
       structureConcernsEarthquake: raw.structureConcernsEarthquake ?? 'NA',

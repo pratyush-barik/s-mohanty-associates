@@ -102,8 +102,8 @@ export default function LICPVR5({
       deviationApprovedActual: raw.deviationApprovedActual || 'NA',
       deviationMinorMajor: raw.deviationMinorMajor || 'NA',
       deviationRevisedApproval: raw.deviationRevisedApproval || 'No',
-      safetySpecsComplied: raw.safetySpecsComplied || 'Yes',
-      highTensionLines: raw.highTensionLines || 'No',
+      safetySpecsComplied: raw.safetySpecsComplied || '',
+      highTensionLines: raw.highTensionLines || '',
 
       // C. Total Value
       landMarketValue: raw.landMarketValue || ((prefill as any)?.property?.plotArea && (prefill as any)?.property?.marketRate ? String(Math.round((prefill as any).property.plotArea * (prefill as any).property.marketRate)) : '0'),

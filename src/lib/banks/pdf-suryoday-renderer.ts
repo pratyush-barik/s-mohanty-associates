@@ -115,17 +115,17 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // B) SURROUNDING LOCALITY DETAILS
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('B', 'Surrounding locality details');
-    this.drawSuryodayRow('1', 'With in the Limitation of', this.getF('withinLimitationOf', 'Within CDA limit'));
-    this.drawSuryodayRow('2', 'Habitation & Vicinity ( Surrounding Area )', this.getF('habitationVicinity', 'Residential'));
-    this.drawSuryodayRow('3', 'Classification of locality.', this.getF('classificationLocality', 'Middle class'));
+    this.drawSuryodayRow('1', 'With in the Limitation of', this.getF('withinLimitationOf'));
+    this.drawSuryodayRow('2', 'Habitation & Vicinity ( Surrounding Area )', this.getF('habitationVicinity'));
+    this.drawSuryodayRow('3', 'Classification of locality.', this.getF('classificationLocality'));
     this.drawSuryodayRow('4', 'Condition of approach road along with road width', this.getF('approachRoadCondition', '10-Feet wide Road'));
-    this.drawSuryodayRow('5', 'Availability of Amenities such as Drinking water, Drainage Line, electricity, etc. and from.', this.getF('amenitiesAvailability', 'Within 1-2 Kms'));
+    this.drawSuryodayRow('5', 'Availability of Amenities such as Drinking water, Drainage Line, electricity, etc. and from.', this.getF('amenitiesAvailability'));
 
     // ═══════════════════════════════════════════════
     // C) PROPERTY DETAILS & BOUNDARIES
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('C', 'Property details');
-    this.drawSuryodayRow('1', 'Description of property', this.getF('propertyDescription', 'Subject property is a G+2 residential building'));
+    this.drawSuryodayRow('1', 'Description of property', this.getF('propertyDescription'));
     this.drawSuryodayRow('2', 'Type of property', this.getF('propertyType', 'Residential'));
     this.drawSuryodayRow('3', 'Type of usage of entire property', this.getF('propertyUsage', 'Residential'));
 
@@ -138,10 +138,10 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     ]);
 
     const boundDirections = [
-      { key: 'East', label: 'East', site: this.getF('boundaryEastSite', 'Others building(Plot no-667)'), deed: this.getF('boundaryEastDeed', 'Plot no-667') },
-      { key: 'West', label: 'West', site: this.getF('boundaryWestSite', '10-Feet wide Road'), deed: this.getF('boundaryWestDeed', 'Passage Road') },
-      { key: 'North', label: 'North', site: this.getF('boundaryNorthSite', 'Others building'), deed: this.getF('boundaryNorthDeed', 'Vijilance Colony') },
-      { key: 'South', label: 'South', site: this.getF('boundarySouthSite', 'Others building(Manmath Mohanty & Plot no-233)'), deed: this.getF('boundarySouthDeed', 'Manmath Mohanty & Plot no-233') },
+      { key: 'East', label: 'East', site: this.getF('boundaryEastSite'), deed: this.getF('boundaryEastDeed') },
+      { key: 'West', label: 'West', site: this.getF('boundaryWestSite'), deed: this.getF('boundaryWestDeed') },
+      { key: 'North', label: 'North', site: this.getF('boundaryNorthSite'), deed: this.getF('boundaryNorthDeed') },
+      { key: 'South', label: 'South', site: this.getF('boundarySouthSite'), deed: this.getF('boundarySouthDeed') },
     ];
 
     boundDirections.forEach(b => {
@@ -153,7 +153,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     });
 
     this.drawKeyValueRow([
-      { label: 'Any Remark on Boundaries', value: this.getF('boundaryRemark', 'Boundary matches as per sale deed'), labelWidth: 240, valueWidth: CONTENT_W - 240 },
+      { label: 'Any Remark on Boundaries', value: this.getF('boundaryRemark'), labelWidth: 240, valueWidth: CONTENT_W - 240 },
     ]);
 
     this.drawKeyValueRow([
@@ -165,14 +165,14 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('D', 'Structural details');
     this.drawSuryodayRow('1', 'Type of structure', this.getF('typeOfStructure', 'RCC framed structure'));
-    this.drawSuryodayRow('2', 'No. of floors as per site and as per Plan', this.getF('noOfFloorsSiteAndPlan', 'Plan not provide'));
+    this.drawSuryodayRow('2', 'No. of floors as per site and as per Plan', this.getF('noOfFloorsSiteAndPlan'));
     this.drawSuryodayRow('3', 'No. of wings', this.getF('noOfWings', 'NA'));
     this.drawSuryodayRow('4', 'No. of flats on each floor & Position of Unit', this.getF('noOfFlatsPerFloor', 'NA'));
     this.drawSuryodayRow('5', 'No. of lifts in Building', this.getF('noOfLifts', 'NA'));
 
     // Stage of Construction (Progress % and Recommend %)
-    const progressPct = this.getF('constructionProgress', '100%');
-    const recommendPct = this.getF('constructionRecommend', '100%');
+    const progressPct = this.getF('constructionProgress');
+    const recommendPct = this.getF('constructionRecommend');
     this.checkPageBreak(24);
     this.drawKeyValueRow([
       { label: '6  Stage of Construction\n(For Details Please refer Schedule I )', value: '', labelWidth: 240, valueWidth: 0, labelBold: true },
@@ -180,24 +180,24 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
       { label: 'Recommend', value: String(recommendPct), labelWidth: 80, valueWidth: CONTENT_W - 240 - 120 - 80, labelBold: true },
     ]);
 
-    this.drawSuryodayRow('7', 'Age of the property', this.getF('ageOfProperty', '12-Years'));
-    this.drawSuryodayRow('8', 'Future life of the property', this.getF('futureLife', '48-Years'));
+    this.drawSuryodayRow('7', 'Age of the property', this.getF('ageOfProperty'));
+    this.drawSuryodayRow('8', 'Future life of the property', this.getF('futureLife'));
     this.drawSuryodayRow('9', 'Quality of construction', this.getF('qualityOfConstruction', 'Good'));
 
     // ═══════════════════════════════════════════════
     // E) DOCUMENTS DETAILS
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('E', 'Documents details (Complete Details is to be mentioned)');
-    this.drawSuryodayRow('1', 'Sale Deed or Agreement for Sale or any other, Etc.\n( Input the details such as Agreement between, Dated,\nRegd. No., Sro No., Agreement Amount )', this.getF('saleDeedDetails', 'Copy of sale deed, ROR, Sketch map'));
-    this.drawSuryodayRow('2', 'Construction Permission\n(with Authority name & Sanction No.)', this.getF('constructionPermission', 'Plan not provide'));
+    this.drawSuryodayRow('1', 'Sale Deed or Agreement for Sale or any other, Etc.\n( Input the details such as Agreement between, Dated,\nRegd. No., Sro No., Agreement Amount )', this.getF('saleDeedDetails'));
+    this.drawSuryodayRow('2', 'Construction Permission\n(with Authority name & Sanction No.)', this.getF('constructionPermission'));
     this.drawSuryodayRow('3', 'Completion Certificate (with Authority name & Sanction No.)', this.getF('completionCertificate', 'NA'));
-    this.drawSuryodayRow('4', 'Approved Building Plan ( with Sanction No & Date )', this.getF('approvedBuildingPlan', 'Plan not provide'));
+    this.drawSuryodayRow('4', 'Approved Building Plan ( with Sanction No & Date )', this.getF('approvedBuildingPlan'));
     this.drawSuryodayRow('5', 'Land freehold or leasehold', this.getF('landTenure', 'Freehold'));
     this.drawSuryodayRow('6', 'Other Documents if any', this.getF('otherDocuments', 'NA'));
 
     // RERA row with sub-box
-    const reraApp = this.getF('reraApplicable', 'Not applicable');
-    const reraReg = this.getF('reraRegNo', 'REG No:-NA');
+    const reraApp = this.getF('reraApplicable');
+    const reraReg = this.getF('reraRegNo');
     this.checkPageBreak(22);
     this.drawKeyValueRow([
       { label: '7  RERA', value: '', labelWidth: 240, valueWidth: 0, labelBold: true },
@@ -209,9 +209,9 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // F) VALUATION
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('F', 'Valuation');
-    this.drawSuryodayRow('1', 'Ready Reckoner Rate', this.getF('readyReckonerRate', 'Not Available'));
-    this.drawSuryodayRow('2', 'Market rates (Range) of properties in the vicinity and surrounding area', this.getF('marketRateVicinity', 'Rs.3000/- to Rs.3500/- per sqft of land'));
-    this.drawSuryodayRow('3', 'Inquiries made from', this.getF('inquiriesFrom', 'Broker & Local Market'));
+    this.drawSuryodayRow('1', 'Ready Reckoner Rate', this.getF('readyReckonerRate'));
+    this.drawSuryodayRow('2', 'Market rates (Range) of properties in the vicinity and surrounding area', this.getF('marketRateVicinity'));
+    this.drawSuryodayRow('3', 'Inquiries made from', this.getF('inquiriesFrom'));
 
     this.advanceCursor(4);
     this.checkPageBreak(20);
@@ -223,10 +223,10 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // G) AREA DETAILS FOR LAND & BUILDING
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('G', 'Area details for Land & Building (Min. Area to be consider for Valuation )');
-    this.drawSuryodayRow('1', 'Land Area & BUA as per Approved Plan (Sq. Ft.)', this.getF('areaApprovedPlan', 'Plan not provide'));
-    this.drawSuryodayRow('2', 'Land Area & BUA as per Document. (Sq. Ft.)', this.getF('areaDocument', 'Land are=3484sqft'));
-    this.drawSuryodayRow('3', 'Land Area & BUA as per Site Measurement (Sq. Ft.)', this.getF('areaSiteMeasurement', 'Land are=3484sqft, GF-1311sqft, FF-1311sqft, SF-1311sqft'));
-    this.drawSuryodayRow('4', 'Area Considered for Valuation (Sq. Ft.)as per FAR=1.5', this.getF('areaConsideredFar', 'Land are=3484sqft, GF-1311sqft, FF-1311sqft, SF-1311sqft'));
+    this.drawSuryodayRow('1', 'Land Area & BUA as per Approved Plan (Sq. Ft.)', this.getF('areaApprovedPlan'));
+    this.drawSuryodayRow('2', 'Land Area & BUA as per Document. (Sq. Ft.)', this.getF('areaDocument'));
+    this.drawSuryodayRow('3', 'Land Area & BUA as per Site Measurement (Sq. Ft.)', this.getF('areaSiteMeasurement'));
+    this.drawSuryodayRow('4', 'Area Considered for Valuation (Sq. Ft.)as per FAR=1.5', this.getF('areaConsideredFar'));
     this.drawSuryodayRow('5', 'Deviation from sanction plan/building byelaws (if any)', this.getF('deviationSanctionPlan', 'NA'));
     this.drawSuryodayRow('6', 'Risk of demolition (valuers views) (Nil, Low/High/Medium)', this.getF('riskOfDemolition', 'Low'));
 
@@ -330,7 +330,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // I) AREA DETAILS FOR FLAT / SHOP / OFFICE / FLOOR
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('I', 'Area details for flat/shop/office/floor (Min. Area to be consider for Valuation )');
-    this.drawSuryodayRow('1', 'Area as per Approved Plan (Carpet) (Sq. Ft.)', this.getF('flatAreaApprovedPlan', '3343'));
+    this.drawSuryodayRow('1', 'Area as per Approved Plan (Carpet) (Sq. Ft.)', this.getF('flatAreaApprovedPlan'));
     this.drawSuryodayRow('2', 'Area as per Site Measurement (Carpet) (Sq. Ft.)', this.getF('flatAreaSiteMeasurement', 'NA'));
     this.drawSuryodayRow('3', 'Area as per Document (Capert/BUA/SBUA) (Sq. Ft.)', this.getF('flatAreaDocument', 'NA'));
     this.drawSuryodayRow('4', 'Super Built up Area (Sq. Ft.) based on ---- (Derive the calculation)', this.getF('flatSuperBuiltUpArea', 'NA'));
@@ -368,7 +368,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // K) OBSERVATION & L) REMARKS
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('K', 'Observation (if any)');
-    const obs = this.getF('observations', 'Subject property is well situated in a developed residential neighborhood with good connectivity.');
+    const obs = this.getF('observations');
     this.drawKeyValueRow([
       { label: obs, value: '', labelWidth: CONTENT_W, valueWidth: 0 },
     ]);
@@ -383,8 +383,8 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // M) MARKETABILITY
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('M', 'MARKETABILITY :');
-    this.drawSuryodayRow('1', 'For sale (Mention the period)', this.getF('marketabilityForSale', 'Average marketability with selling period in range of 1 to 6 months'));
-    this.drawSuryodayRow('2', 'For lease – estimated rental Income', this.getF('marketabilityForLease', 'NA-'));
+    this.drawSuryodayRow('1', 'For sale (Mention the period)', this.getF('marketabilityForSale'));
+    this.drawSuryodayRow('2', 'For lease – estimated rental Income', this.getF('marketabilityForLease'));
 
     // ═══════════════════════════════════════════════
     // N) DECLARATION
@@ -430,21 +430,21 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     this.advanceCursor(6);
 
     const defaultScheduleRows = [
-      { activity: 'Plinth', proposed: '20%', completed: 'Completed', progress: '20%', recommend: '20%' },
-      { activity: 'RCC', proposed: '40%', completed: 'Completed', progress: '40%', recommend: '40%' },
-      { activity: 'B/W', proposed: '10%', completed: 'Completed', progress: '10%', recommend: '10%' },
-      { activity: 'Plaster Internal', proposed: '5%', completed: 'Completed', progress: '5%', recommend: '5%' },
-      { activity: 'Plaster External', proposed: '5%', completed: 'Completed', progress: '5%', recommend: '5%' },
-      { activity: 'Flooring', proposed: '5%', completed: 'Completed', progress: '5%', recommend: '5%' },
-      { activity: 'Electrification', proposed: '5%', completed: 'Completed', progress: '5%', recommend: '5%' },
-      { activity: 'Plumbing', proposed: '5%', completed: 'Completed', progress: '5%', recommend: '5%' },
-      { activity: 'Woodwork', proposed: '3%', completed: 'Completed', progress: '3%', recommend: '3%' },
-      { activity: 'Painting Internal', proposed: '1%', completed: 'Completed', progress: '1%', recommend: '1%' },
-      { activity: 'Painting External', proposed: '1%', completed: 'Completed', progress: '1%', recommend: '1%' },
+      { activity: 'Plinth', proposed: '20%', completed: '', progress: '', recommend: '' },
+      { activity: 'RCC', proposed: '40%', completed: '', progress: '', recommend: '' },
+      { activity: 'B/W', proposed: '10%', completed: '', progress: '', recommend: '' },
+      { activity: 'Plaster Internal', proposed: '5%', completed: '', progress: '', recommend: '' },
+      { activity: 'Plaster External', proposed: '5%', completed: '', progress: '', recommend: '' },
+      { activity: 'Flooring', proposed: '5%', completed: '', progress: '', recommend: '' },
+      { activity: 'Electrification', proposed: '5%', completed: '', progress: '', recommend: '' },
+      { activity: 'Plumbing', proposed: '5%', completed: '', progress: '', recommend: '' },
+      { activity: 'Woodwork', proposed: '3%', completed: '', progress: '', recommend: '' },
+      { activity: 'Painting Internal', proposed: '1%', completed: '', progress: '', recommend: '' },
+      { activity: 'Painting External', proposed: '1%', completed: '', progress: '', recommend: '' },
     ];
 
     const schedRows = this.fields.scheduleIRows || defaultScheduleRows;
-    const workDesc = this.getF('scheduleWorkDescription', '100% completed.');
+    const workDesc = this.getF('scheduleWorkDescription', '');
 
     // Table Header
     this.drawKeyValueRow([
@@ -477,7 +477,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
       this.drawCenteredTitle('PROPERTY PHOTOS', 13, true);
       this.advanceCursor(4);
 
-      const photoList = this.getF('photoListNames', 'Approch road, Selfie of Engineer, Building, Name Board, Hall, Kitchen, Line Plan as per site.');
+      const photoList = this.getF('photoListNames');
       const custPhoto = this.getF('customerName', '');
       const addrPhoto = this.getF('propertyAddressDocs', '');
 

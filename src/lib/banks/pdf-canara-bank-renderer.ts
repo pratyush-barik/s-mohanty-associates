@@ -1410,10 +1410,8 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
       'Caveats, limitations and disclaimers to the extent they explain or elucidate the limitations faced by valuers.',
     ];
 
-    const vName = this.fv('canaraTSNoVillage') || '[Village]';
-    const pOffice = this.fv('canaraWardTaluka') || '[Post Office]';
-    const dName = this.fv('canaraMandalDistrict') || '[District]';
-    const generatedBackground = `The property is situated in a good developed Residential area of ${vName}, ${pOffice},${dName}`;
+    const locParts = [this.fv('canaraTSNoVillage'), this.fv('canaraWardTaluka'), this.fv('canaraMandalDistrict')].map(s => (s || '').trim()).filter(Boolean);
+    const generatedBackground = locParts.length > 0 ? `The property is situated in a good developed Residential area of ${locParts.join(', ')}` : '';
 
     const canaraPurpose = this.fv('canaraPurposeOfValuation');
     const generatedPurpose = canaraPurpose ? `${canaraPurpose}. The Manager of above said bank is the Appointing authority.` : 'The Manager of above said bank is the Appointing authority.';

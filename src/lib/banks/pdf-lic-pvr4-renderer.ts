@@ -40,7 +40,7 @@ export class PDFLICPVR4Renderer extends PDFBankRenderer {
     // Top Header Banner
     this.drawCenteredTitle('PVR-4', 13, true);
     this.drawCenteredTitle('LIC HOUSING FINANCE LIMITED', 14, true);
-    this.drawCenteredTitle(`Area Office: ${this.getF('areaOffice', 'Bhubaneswar')}.`, 10, false);
+    this.drawCenteredTitle(`Area Office: ${this.getF('areaOffice')}.`, 10, false);
     this.drawCenteredTitle('PURCHASE OF RESIDENTIAL PLOT', 11, true);
     this.advanceCursor(4);
     this.drawCenteredTitle('VALUATION REPORT BY PANEL VALUER FOR HOME LOAN', 10, true);
@@ -54,10 +54,10 @@ export class PDFLICPVR4Renderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '* Name of the Valuer:', value: this.getF('nameOfValuer', 'Er. Satyajit Mohanty'), labelWidth: 110, valueWidth: halfW - 110 },
-      { label: '* Code No.:', value: this.getF('codeNo', 'BH-AOV0078'), labelWidth: 80, valueWidth: halfW - 80 },
+      { label: '* Code No.:', value: this.getF('codeNo'), labelWidth: 80, valueWidth: halfW - 80 },
     ]);
     this.drawKeyValueRow([
-      { label: '* Appointing Authority:', value: this.getF('appointingAuthority', 'LIC HFL(BR-I)'), labelWidth: 110, valueWidth: halfW - 110 },
+      { label: '* Appointing Authority:', value: this.getF('appointingAuthority'), labelWidth: 110, valueWidth: halfW - 110 },
       { label: '* RERA No.(For Flats):', value: this.getF('reraNo', 'NA'), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
 
@@ -95,24 +95,24 @@ export class PDFLICPVR4Renderer extends PDFBankRenderer {
       { label: 'West/Right (side 2):', value: this.getF('boundaryWest', 'NA'), labelWidth: 100, valueWidth: bSubW - 100 },
     ]);
 
-    this.drawLICRow('1)', 'Location sketch verified', this.getF('locationSketchVerified', 'Yes'));
+    this.drawLICRow('1)', 'Location sketch verified', this.getF('locationSketchVerified'));
     this.drawLICRow('2)', 'Survey No., Village, Taluk', this.getF('surveyVillageTaluk', ''));
-    this.drawLICRow('3)', 'Character of locality', this.getF('characterOfLocality', 'Residential'));
+    this.drawLICRow('3)', 'Character of locality', this.getF('characterOfLocality'));
     this.drawLICRow('4)', 'Lay Out Approval by (Authority)', this.getF('layoutApprovalAuthority', ''));
     this.drawLICRow('', 'Layout Planning Approval No.', this.getF('layoutApprovalNo', ''));
-    this.drawLICRow('5)', 'Development of surrounding area', this.getF('surroundingDevelopment', 'Middle'));
-    this.drawLICRow('6)', 'Basic amenities (water, electricity, roads, telephone)', this.getF('basicAmenitiesAvailable', 'Yes'));
-    this.drawLICRow('7)', 'Level of plot relative to road', this.getF('levelRelativeToRoad', 'Road level is equal to plot level'));
-    this.drawLICRow('8)', 'Shape of plot', this.getF('shapeOfPlot', 'Regular'));
+    this.drawLICRow('5)', 'Development of surrounding area', this.getF('surroundingDevelopment'));
+    this.drawLICRow('6)', 'Basic amenities (water, electricity, roads, telephone)', this.getF('basicAmenitiesAvailable'));
+    this.drawLICRow('7)', 'Level of plot relative to road', this.getF('levelRelativeToRoad'));
+    this.drawLICRow('8)', 'Shape of plot', this.getF('shapeOfPlot'));
     this.drawLICRow('9)', 'Plot/Land demarcated, with proper boundaries', this.getF('plotDemarcated', 'Yes'));
-    this.drawLICRow('10)', 'Any other features like board of other financier', this.getF('otherFinancierNotice', 'No'));
+    this.drawLICRow('10)', 'Any other features like board of other financier', this.getF('otherFinancierNotice'));
     this.drawLICRow('11)', 'Approximate width of plot on road facing side', this.getF('widthOnRoadFacing', 'NA'));
-    this.drawLICRow('12)', 'Is it a corner plot', this.getF('isCornerPlot', 'No'));
-    this.drawLICRow('13)', 'Any negatives to locality/property', this.getF('negativesToLocality', 'No'));
-    this.drawLICRow('14)', 'Any favourable considerations for addl cost/value', this.getF('favourableConsiderations', 'All civic amenities like school, hospital, market area are within 1-2Kms.'));
+    this.drawLICRow('12)', 'Is it a corner plot', this.getF('isCornerPlot'));
+    this.drawLICRow('13)', 'Any negatives to locality/property', this.getF('negativesToLocality'));
+    this.drawLICRow('14)', 'Any favourable considerations for addl cost/value', this.getF('favourableConsiderations'));
     this.drawLICRow('15)', 'Marketability of the Property', this.getF('marketability', 'Good'));
-    this.drawLICRow('16)', 'Whether the plot has clear access', this.getF('clearAccess', 'Yes'));
-    this.drawLICRow('17)', 'Whether any High Tension Wire Lines passing through?', this.getF('highTensionLines', 'No'));
+    this.drawLICRow('16)', 'Whether the plot has clear access', this.getF('clearAccess'));
+    this.drawLICRow('17)', 'Whether any High Tension Wire Lines passing through?', this.getF('highTensionLines'));
     this.drawLICRow('18)', 'Area of plot in sqft', this.getF('plotAreaSqft', '') ? `${this.getF('plotAreaSqft')} sqft` : 'NA', true);
 
     this.advanceCursor(4);
@@ -146,7 +146,7 @@ export class PDFLICPVR4Renderer extends PDFBankRenderer {
     ]);
 
     this.drawLICRow('20)', 'Acceptable Mortgage Value', this.getF('acceptableMortgageValue', 'NA'));
-    this.drawLICRow('21)', 'State the source for arriving at Market Value', this.getF('marketValueSource', 'By analysis of rates of material, labour etc & from local market data of similar properties.'));
+    this.drawLICRow('21)', 'State the source for arriving at Market Value', this.getF('marketValueSource'));
     this.drawLICRow('22)', 'Other remarks', this.getF('otherRemarks', ''));
 
     this.advanceCursor(4);
@@ -154,11 +154,11 @@ export class PDFLICPVR4Renderer extends PDFBankRenderer {
     // 5 Mandatory Methodology Bullet Points
     this.drawSectionHeader('MANDATORY VALUATION METHODOLOGY STATEMENTS :');
     const statements = [
-      `• Background information of the asset being valued: ${this.getF('methodologyBackground', 'Subject property is a vacant residential plot located in a developing area.')}`,
-      `• Sources of information used for valuation of property: ${this.getF('methodologySources', 'Recent transactions, Property Brokers, local market feedback.')}`,
-      `• Procedures adopted in carrying out the valuation: ${this.getF('methodologyProcedures', 'Land value arrived by comparing similar land parcels in that locality.')}`,
-      `• Valuation methodology: ${this.getF('methodologyAdopted', 'Sales comparison method of valuation adopted.')}`,
-      `• Major factors that influenced the valuation: ${this.getF('methodologyFactors', 'Location & accessibility to civic amenities etc.')}`,
+      `• Background information of the asset being valued: ${this.getF('methodologyBackground')}`,
+      `• Sources of information used for valuation of property: ${this.getF('methodologySources')}`,
+      `• Procedures adopted in carrying out the valuation: ${this.getF('methodologyProcedures')}`,
+      `• Valuation methodology: ${this.getF('methodologyAdopted')}`,
+      `• Major factors that influenced the valuation: ${this.getF('methodologyFactors')}`,
     ];
     statements.forEach((stmt) => {
       this.drawKeyValueRow([
@@ -180,7 +180,7 @@ export class PDFLICPVR4Renderer extends PDFBankRenderer {
     this.advanceCursor(12);
 
     this.drawKeyValueRow([
-      { label: `Station: ${this.getF('valuationStation', 'Bhubaneswar')}.\nDate: ${this.getF('dateOfValuation', '')}`, value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
+      { label: `Station: ${this.getF('valuationStation')}.\nDate: ${this.getF('dateOfValuation', '')}`, value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
       { label: 'SIGNATURE OF THE VALUER\n(S MOHANTY ASSOCIATES)', value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
     ]);
 

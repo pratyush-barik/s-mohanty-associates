@@ -3062,10 +3062,8 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
           return dateString;
         };
 
-        const vName = fields.boiTSNoVillage || '[Village]';
-        const pOffice = fields.boiWardTaluka || '[Post Office]';
-        const dName = fields.boiMandalDistrict || '[District]';
-        const generatedBackground = `The property is situated in a good developed Residential area of ${vName}, ${pOffice},${dName}`;
+        const locParts = [fields.boiTSNoVillage, fields.boiWardTaluka, fields.boiMandalDistrict].map(s => (s || '').trim()).filter(Boolean);
+        const generatedBackground = locParts.length > 0 ? `The property is situated in a good developed Residential area of ${locParts.join(', ')}` : '';
 
         const generatedPurpose = fields.boiPurposeOfValuation ? `${fields.boiPurposeOfValuation}. The Manager of above said bank is the Appointing authority.` : 'The Manager of above said bank is the Appointing authority.';
         

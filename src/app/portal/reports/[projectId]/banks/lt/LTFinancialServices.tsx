@@ -83,8 +83,8 @@ export default function LTFinancialServices({
       // Section I
       customerName: raw.customerName || (prefill as any)?.applicantName || (prefill as any)?.contactName || '',
       lanNo: raw.lanNo || (prefill as any)?.loanAccountNo || (prefill as any)?.projectCode || '',
-      productType: raw.productType || 'LAP - TOPUP',
-      initiatedBy: raw.initiatedBy || 'L&T Finance',
+      productType: raw.productType || '',
+      initiatedBy: raw.initiatedBy || '',
 
       // Section II
       propertyShortAddress: raw.propertyShortAddress || (prefill as any)?.property?.propertyAddress || '',
@@ -103,10 +103,10 @@ export default function LTFinancialServices({
       boundaryEastSite: raw.boundaryEastSite || (prefill as any)?.property?.boundaries?.east?.asPerSite || (prefill as any)?.property?.eastBoundary || '',
       boundaryWestDoc: raw.boundaryWestDoc || (prefill as any)?.property?.boundaries?.west?.asPerDeed || (prefill as any)?.property?.westBoundary || '',
       boundaryWestSite: raw.boundaryWestSite || (prefill as any)?.property?.boundaries?.west?.asPerSite || (prefill as any)?.property?.westBoundary || '',
-      boundariesMatching: raw.boundariesMatching || 'Boundary is matching as per documents',
+      boundariesMatching: raw.boundariesMatching || '',
 
       // Section III
-      docDeedAuth: raw.docDeedAuth || 'Registering officer',
+      docDeedAuth: raw.docDeedAuth || '',
       docDeedDate: raw.docDeedDate || '',
       docDeedRef: raw.docDeedRef || '',
       docPlanAuth: raw.docPlanAuth || '',
@@ -118,27 +118,27 @@ export default function LTFinancialServices({
       ownershipAsPerDoc: raw.ownershipAsPerDoc || (prefill as any)?.ownerName || (prefill as any)?.applicantName || '',
 
       // Section IV
-      natureOfLocality: raw.natureOfLocality || 'Developed',
-      vicinity: raw.vicinity || 'Mixed',
-      classOfLocality: raw.classOfLocality || 'Middle class',
-      qualityInfrastructure: raw.qualityInfrastructure || 'Good',
-      publicTransport: raw.publicTransport || 'Good',
-      proximityCivicAmenities: raw.proximityCivicAmenities || 'Good',
+      natureOfLocality: raw.natureOfLocality || '',
+      vicinity: raw.vicinity || '',
+      classOfLocality: raw.classOfLocality || '',
+      qualityInfrastructure: raw.qualityInfrastructure || '',
+      publicTransport: raw.publicTransport || '',
+      proximityCivicAmenities: raw.proximityCivicAmenities || '',
 
       // Section V
-      approvedUse: raw.approvedUse || 'Residential',
-      propertyType: raw.propertyType || 'Row House',
-      structureType: raw.structureType || 'RCC',
+      approvedUse: raw.approvedUse || '',
+      propertyType: raw.propertyType || '',
+      structureType: raw.structureType || '',
       noOfFloors: raw.noOfFloors || '',
-      propertyHolding: raw.propertyHolding || 'Freehold',
+      propertyHolding: raw.propertyHolding || '',
       residualAge: raw.residualAge || '',
       propertyAge: raw.propertyAge || '',
       floorNo: raw.floorNo || '',
-      buildingStructure: raw.buildingStructure || 'RCC',
+      buildingStructure: raw.buildingStructure || '',
       noOfLifts: raw.noOfLifts || 'NA',
       noOfWings: raw.noOfWings || 'NA',
-      externalAppearance: raw.externalAppearance || 'Good',
-      maintenance: raw.maintenance || 'Good',
+      externalAppearance: raw.externalAppearance || '',
+      maintenance: raw.maintenance || '',
 
       cfgGfBed: raw.cfgGfBed || '',
       cfgGfKit: raw.cfgGfKit || '',
@@ -162,12 +162,12 @@ export default function LTFinancialServices({
       fprName: raw.fprName || '',
       fprRelation: raw.fprRelation || '',
       fprContact: raw.fprContact || '',
-      fprKyc: raw.fprKyc || 'Aadhar',
+      fprKyc: raw.fprKyc || '',
       societyBoardVerified: raw.societyBoardVerified || 'NA',
       ownerNameMatching: raw.ownerNameMatching || 'NA',
-      discrepancies: raw.discrepancies || 'No',
-      occupancyStatus: raw.occupancyStatus || 'Occupied',
-      occupiedBy: raw.occupiedBy || 'Self occupied',
+      discrepancies: raw.discrepancies || '',
+      occupancyStatus: raw.occupancyStatus || '',
+      occupiedBy: raw.occupiedBy || '',
       residingSince: raw.residingSince || '',
 
       // Section VII
@@ -183,9 +183,9 @@ export default function LTFinancialServices({
       distressRatioPct: raw.distressRatioPct || '80',
 
       // Section VIII & IX
-      stageProperty: raw.stageProperty || '100%',
-      progressProperty: raw.progressProperty || '100%',
-      recoProperty: raw.recoProperty || '100%',
+      stageProperty: raw.stageProperty || '',
+      progressProperty: raw.progressProperty || '',
+      recoProperty: raw.recoProperty || '',
       deviations: raw.deviations || 'NA',
       remarks: raw.remarks || '',
 
@@ -199,11 +199,11 @@ export default function LTFinancialServices({
 
       // Requirements
       reqSetbacks: raw.reqSetbacks || '',
-      reqSetbackDeviation: raw.reqSetbackDeviation || 'NIL / Minor within permissible limits',
+      reqSetbackDeviation: raw.reqSetbackDeviation || '',
       reqFloorBua: raw.reqFloorBua || '',
       reqExtraCoverage: raw.reqExtraCoverage || '',
-      reqAddressCheck: raw.reqAddressCheck || 'Matching with physical boundaries at site',
-      reqBoundariesMismatch: raw.reqBoundariesMismatch || 'No (Mismatch: NA)',
+      reqAddressCheck: raw.reqAddressCheck || '',
+      reqBoundariesMismatch: raw.reqBoundariesMismatch || '',
 
       // Attachments
       documentImages: raw.documentImages || [],

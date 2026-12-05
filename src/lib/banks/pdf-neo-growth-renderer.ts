@@ -115,7 +115,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     this.drawNeoRow(
       '4',
       'Has the valuator done valuation of this property before this? If yes, when, for whom?',
-      this.getF('priorValuation', 'No')
+      this.getF('priorValuation')
     );
 
     this.advanceCursor(4);
@@ -197,10 +197,10 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     // 11. Unit details
     const unitRows = [
       { label: 'Located on Floor No.', val: this.getF('unitFloorNo', 'NA') },
-      { label: 'No. of rooms', val: this.getF('unitRooms', 'GF-(3-Bed Room,2-Toilet,1-Kitchen)') },
-      { label: 'Built up area', val: this.getF('unitBuaMeasured', '1315sqft (GF) Actual\n2X1306sqft (G+1) Approval') },
-      { label: 'Carpet area(approx.)', val: this.getF('unitCarpetArea', '1110Sqft (Actual)') },
-      { label: 'Land freehold or leasehold', val: this.getF('landFreeholdLeasehold', 'Freehold') },
+      { label: 'No. of rooms', val: this.getF('unitRooms') },
+      { label: 'Built up area', val: this.getF('unitBuaMeasured') },
+      { label: 'Carpet area(approx.)', val: this.getF('unitCarpetArea') },
+      { label: 'Land freehold or leasehold', val: this.getF('landFreeholdLeasehold') },
     ];
     unitRows.forEach((r, idx) => {
       this.drawKeyValueRow([
@@ -238,7 +238,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     this.drawNeoRow('15', 'Ownership type (Leasehold/ Freehold)', this.getF('ownershipType', ''));
     this.drawNeoRow('16', 'Property documents verified', this.getF('documentsVerified', ''));
     this.drawNeoRow('17', 'Is the property within Municipal Limits', this.getF('municipalLimits', ''));
-    this.drawNeoRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsageMasterPlan', 'Residential'));
+    this.drawNeoRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsageMasterPlan'));
 
     // 19. Setbacks Table
     this.drawKeyValueRow([
@@ -327,7 +327,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     ]);
 
     // Construction row
-    const constrDesc = this.getF('constructionDesc', 'Construction');
+    const constrDesc = this.getF('constructionDesc');
     const constrArea = this.getF('constructionAreaSqft', '');
     const constrRate = this.getF('constructionRateSqft', '');
     const constrVal = Number(this.getF('constructionValuationVal', 2612000));

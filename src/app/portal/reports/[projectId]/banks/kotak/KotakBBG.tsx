@@ -1940,11 +1940,11 @@ The valuation has been carried out for both the land and the measured built-up a
       number: 10,
       defaultOpen: false,
       render: (fields, handleChange, isReadOnly) => {
-        const siteVisitDate = fields.kotakBbgDateOfValuation || '[Date from Section 1]';
+        const siteVisitDate = (fields.kotakBbgDateOfValuation || '').trim();
         const clausesText = `I hereby declare that -
 (a) the Valuation Report prepared and the information contained herein is true and correct to the best of my knowledge and belief :
 (b) I have no direct or indirect interest in the property valued;
-(c) I have personally inspected the property on / I have deputed my employed qualified/ experienced site engineer for inspecting the property on ${siteVisitDate}`;
+(c) I have personally inspected the property on / I have deputed my employed qualified/ experienced site engineer for inspecting the property${siteVisitDate ? ` on ${siteVisitDate}` : ''}`;
         
         const today = new Date().toISOString().split('T')[0];
 

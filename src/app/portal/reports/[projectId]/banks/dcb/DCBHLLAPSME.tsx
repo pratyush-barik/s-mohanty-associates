@@ -33,50 +33,50 @@ export const DCB_HL_LAP_SME_CONFIG: BankConfig = {
   displayName: 'DCB Bank — HL-LAP-SME',
   defaultValues: {
     purposeOfValuation: 'To assess fair market value for collateral security',
-    valuationRequestedBy: 'DCB Bank Limited',
-    typeOfLoan: 'Home Loan / Business loan',
+    valuationRequestedBy: '',
+    typeOfLoan: '',
     suburbName: 'NA',
     projectName: 'NA',
-    classificationOfLocality: 'Middle class',
-    modeOfTransport: 'Road transport',
+    classificationOfLocality: '',
+    modeOfTransport: '',
     landTenure: 'Freehold',
-    jurisdictionAuthority: 'BDA',
+    jurisdictionAuthority: '',
     unauthorizedPropertyList: 'NA',
-    propertyIdentifiable: 'Yes(Identified by customer&Documents)',
-    propertyIdentifiedOnOwn: 'Yes(Identified by Documents)',
-    accompaniedBy: 'Customer',
-    propertyDemarcated: 'Yes',
-    yearOfConstruction: 'Under construction',
-    ageOfProperty: '0-Years',
-    estimatedFutureLife: '60-years',
-    presentCondition: 'Good',
-    immediateRepairsRequired: 'No',
-    typeOfConstruction: 'RCC framed structure',
-    permittedUse: 'Residential',
-    actualUse: 'Residential',
-    noOfFloors: 'G+1',
-    noOfLifts: 'Nil',
+    propertyIdentifiable: '',
+    propertyIdentifiedOnOwn: '',
+    accompaniedBy: '',
+    propertyDemarcated: '',
+    yearOfConstruction: '',
+    ageOfProperty: '',
+    estimatedFutureLife: '',
+    presentCondition: '',
+    immediateRepairsRequired: '',
+    typeOfConstruction: '',
+    permittedUse: '',
+    actualUse: '',
+    noOfFloors: '',
+    noOfLifts: '',
     tanksPumps: 'NA',
     openSpaceFlooring: 'NA',
     compoundWallGate: 'NA',
-    buildingElevation: 'G+1',
+    buildingElevation: '',
     otherAmenities: 'NA',
     generalComments: 'NA',
     noOfFlatsEachFloor: 'NA',
     accGroundFloor: '',
     accFirstFloor: '',
     balconies: 'NA',
-    wallsPlasterPaint: 'completed',
+    wallsPlasterPaint: '',
     doorsWindows: 'NA',
-    typeOfFlooring: 'Note done',
-    toiletFlooringDado: 'Note done',
-    kitchenPlatformSink: 'Note done',
-    toiletsPlumbingFittings: 'Note done',
-    electricalInstallation: 'Note done',
+    typeOfFlooring: '',
+    toiletFlooringDado: '',
+    kitchenPlatformSink: '',
+    toiletsPlumbingFittings: '',
+    electricalInstallation: '',
     riskOfDemolition: 'Low',
     mixedUseArea: 'NA',
     mixedUsePermitted: 'NA',
-    occupiedBy: 'under construction',
+    occupiedBy: '',
     selfOccupiedSince: 'NA',
     landArea: '',
     landRate: '',
@@ -141,10 +141,10 @@ export default function DCBHLLAPSME({
       latitude: saved.latitude || pf.latitude || '',
       longitude: saved.longitude || pf.longitude || '',
       documentsSubmitted: saved.documentsSubmitted || '',
-      typeOfProperty: saved.typeOfProperty || 'Under Construction',
+      typeOfProperty: saved.typeOfProperty || '',
       nameOfAccessRoad: saved.nameOfAccessRoad || '',
       plotNoCtsNo: saved.plotNoCtsNo || pf.plotNo || '',
-      jurisdictionAuthority: saved.jurisdictionAuthority || 'BDA',
+      jurisdictionAuthority: saved.jurisdictionAuthority || '',
       approvalsDrawings: saved.approvalsDrawings || '',
       boundaryNorthDoc: saved.boundaryNorthDoc || pf.boundaryNorth || '',
       boundaryEastDoc: saved.boundaryEastDoc || pf.boundaryEast || '',
@@ -163,7 +163,7 @@ export default function DCBHLLAPSME({
       totalPermissibleArea: saved.totalPermissibleArea || '',
       builtUpAreaSummary: saved.builtUpAreaSummary || '',
       carpetAreaSummary: saved.carpetAreaSummary || '',
-      adherenceByelaws: saved.adherenceByelaws || 'Yes',
+      adherenceByelaws: saved.adherenceByelaws || '',
       deviationByelaws: saved.deviationByelaws || '',
       representativeName: saved.representativeName || '',
       documentImages: saved.documentImages || [],
@@ -551,28 +551,25 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.distRailwayStation || '15-Kms'}
+                    value={fields.distRailwayStation ?? ''}
                     onChange={(e) => handleChange('distRailwayStation', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="15-Kms" />
                 </Field>
                 <Field label="19. Bus Stand Distance">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.distBusStand || '5-Kms'}
+                    value={fields.distBusStand ?? ''}
                     onChange={(e) => handleChange('distBusStand', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="5-Kms" />
                 </Field>
                 <Field label="19. Hospital Distance">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.distHospital || '10-Kms'}
+                    value={fields.distHospital ?? ''}
                     onChange={(e) => handleChange('distHospital', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="10-Kms" />
                 </Field>
 
                 <Field label="21. Land Tenure">
@@ -751,19 +748,17 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.accompaniedBy || 'Customer'}
+                    value={fields.accompaniedBy ?? ''}
                     onChange={(e) => handleChange('accompaniedBy', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Customer" />
                 </Field>
                 <Field label="30. Property is Demarcated">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.propertyDemarcated || 'Yes'}
+                    value={fields.propertyDemarcated ?? ''}
                     onChange={(e) => handleChange('propertyDemarcated', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Yes" />
                 </Field>
                 <Field label="31. Geo-Coordinates (Lat, Long)">
                   <div className="grid grid-cols-2 gap-2">
@@ -806,85 +801,76 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.ageOfProperty || '0-Years'}
+                    value={fields.ageOfProperty ?? ''}
                     onChange={(e) => handleChange('ageOfProperty', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="0-Years" />
                 </Field>
                 <Field label="3. Estimated Future Life">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.estimatedFutureLife || '60-years'}
+                    value={fields.estimatedFutureLife ?? ''}
                     onChange={(e) => handleChange('estimatedFutureLife', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="60-years" />
                 </Field>
 
                 <Field label="4. Present Condition of Building">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.presentCondition || 'Good'}
+                    value={fields.presentCondition ?? ''}
                     onChange={(e) => handleChange('presentCondition', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Good" />
                 </Field>
                 <Field label="5. Immediate Repairs Required">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.immediateRepairsRequired || 'No'}
+                    value={fields.immediateRepairsRequired ?? ''}
                     onChange={(e) => handleChange('immediateRepairsRequired', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="No" />
                 </Field>
                 <Field label="6. Type of Construction">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.typeOfConstruction || 'RCC framed structure'}
+                    value={fields.typeOfConstruction ?? ''}
                     onChange={(e) => handleChange('typeOfConstruction', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="RCC framed structure" />
                 </Field>
 
                 <Field label="7. Permitted Use">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.permittedUse || 'Residential'}
+                    value={fields.permittedUse ?? ''}
                     onChange={(e) => handleChange('permittedUse', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Residential" />
                 </Field>
                 <Field label="8. Actual Use">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.actualUse || 'Residential'}
+                    value={fields.actualUse ?? ''}
                     onChange={(e) => handleChange('actualUse', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Residential" />
                 </Field>
                 <Field label="9. No. of Floors & Structures">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.noOfFloors || 'G+1'}
+                    value={fields.noOfFloors ?? ''}
                     onChange={(e) => handleChange('noOfFloors', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="G+1" />
                 </Field>
 
                 <Field label="10. Lifts Capacity & Type">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.noOfLifts || 'Nil'}
+                    value={fields.noOfLifts ?? ''}
                     onChange={(e) => handleChange('noOfLifts', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Nil" />
                 </Field>
                 <Field label="11. Overhead / Underground Tanks">
                   <input
@@ -918,10 +904,9 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.buildingElevation || 'G+1'}
+                    value={fields.buildingElevation ?? ''}
                     onChange={(e) => handleChange('buildingElevation', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="G+1" />
                 </Field>
                 <Field label="15. Other Amenities / Features">
                   <input
@@ -974,10 +959,9 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.wallsPlasterPaint || 'completed'}
+                    value={fields.wallsPlasterPaint ?? ''}
                     onChange={(e) => handleChange('wallsPlasterPaint', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="completed" />
                 </Field>
                 <Field label="3. Doors & Windows">
                   <input
@@ -993,47 +977,42 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.typeOfFlooring || 'Note done'}
+                    value={fields.typeOfFlooring ?? ''}
                     onChange={(e) => handleChange('typeOfFlooring', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Note done" />
                 </Field>
                 <Field label="5. Flooring in Toilets / W.C. / Dado">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.toiletFlooringDado || 'Note done'}
+                    value={fields.toiletFlooringDado ?? ''}
                     onChange={(e) => handleChange('toiletFlooringDado', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Note done" />
                 </Field>
                 <Field label="6. Kitchen Platform & Sink">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.kitchenPlatformSink || 'Note done'}
+                    value={fields.kitchenPlatformSink ?? ''}
                     onChange={(e) => handleChange('kitchenPlatformSink', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Note done" />
                 </Field>
 
                 <Field label="7. Toilets Plumbing & Fittings">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.toiletsPlumbingFittings || 'Note done'}
+                    value={fields.toiletsPlumbingFittings ?? ''}
                     onChange={(e) => handleChange('toiletsPlumbingFittings', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Note done" />
                 </Field>
                 <Field label="8. Electrical Concealed Wiring">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.electricalInstallation || 'Note done'}
+                    value={fields.electricalInstallation ?? ''}
                     onChange={(e) => handleChange('electricalInstallation', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="Note done" />
                 </Field>
                 <Field label="9. Risk of Demolition">
                   <select
@@ -1052,10 +1031,9 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.occupiedBy || 'under construction'}
+                    value={fields.occupiedBy ?? ''}
                     onChange={(e) => handleChange('occupiedBy', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+                    disabled={isReadOnly} placeholder="under construction" />
                 </Field>
                 <Field label="13. Self Occupied Since">
                   <input
@@ -1131,19 +1109,17 @@ export default function DCBHLLAPSME({
                             <input
                               type="text"
                               className={inputCls}
-                              value={fields.areaGroundActual || '1353'}
+                              value={fields.areaGroundActual ?? ''}
                               onChange={(e) => handleChange('areaGroundActual', e.target.value)}
-                              disabled={isReadOnly}
-                            />
+                              disabled={isReadOnly} placeholder="1353" />
                           </td>
                           <td className="p-2">
                             <input
                               type="text"
                               className={inputCls}
-                              value={fields.areaGroundPermissible || '1339'}
+                              value={fields.areaGroundPermissible ?? ''}
                               onChange={(e) => handleChange('areaGroundPermissible', e.target.value)}
-                              disabled={isReadOnly}
-                            />
+                              disabled={isReadOnly} placeholder="1339" />
                           </td>
                         </tr>
                         <tr>
@@ -1152,19 +1128,17 @@ export default function DCBHLLAPSME({
                             <input
                               type="text"
                               className={inputCls}
-                              value={fields.areaFirstActual || '1353'}
+                              value={fields.areaFirstActual ?? ''}
                               onChange={(e) => handleChange('areaFirstActual', e.target.value)}
-                              disabled={isReadOnly}
-                            />
+                              disabled={isReadOnly} placeholder="1353" />
                           </td>
                           <td className="p-2">
                             <input
                               type="text"
                               className={inputCls}
-                              value={fields.areaFirstPermissible || '1258'}
+                              value={fields.areaFirstPermissible ?? ''}
                               onChange={(e) => handleChange('areaFirstPermissible', e.target.value)}
-                              disabled={isReadOnly}
-                            />
+                              disabled={isReadOnly} placeholder="1258" />
                           </td>
                         </tr>
                         <tr className="bg-slate-50 font-bold">
@@ -1173,19 +1147,17 @@ export default function DCBHLLAPSME({
                             <input
                               type="text"
                               className={inputCls}
-                              value={fields.totalActualArea || '2706'}
+                              value={fields.totalActualArea ?? ''}
                               onChange={(e) => handleChange('totalActualArea', e.target.value)}
-                              disabled={isReadOnly}
-                            />
+                              disabled={isReadOnly} placeholder="2706" />
                           </td>
                           <td className="p-2">
                             <input
                               type="text"
                               className={inputCls}
-                              value={fields.totalPermissibleArea || '2597'}
+                              value={fields.totalPermissibleArea ?? ''}
                               onChange={(e) => handleChange('totalPermissibleArea', e.target.value)}
-                              disabled={isReadOnly}
-                            />
+                              disabled={isReadOnly} placeholder="2597" />
                           </td>
                         </tr>
                       </tbody>
@@ -1204,19 +1176,17 @@ export default function DCBHLLAPSME({
                       <input
                         type="text"
                         className={inputCls}
-                        value={fields.landArea || '2156'}
+                        value={fields.landArea ?? ''}
                         onChange={(e) => handleChange('landArea', e.target.value)}
-                        disabled={isReadOnly}
-                      />
+                        disabled={isReadOnly} placeholder="2156" />
                     </Field>
                     <Field label="Land Rate Adopted (₹/sq.ft)">
                       <input
                         type="text"
                         className={inputCls}
-                        value={fields.landRate || '1200'}
+                        value={fields.landRate ?? ''}
                         onChange={(e) => handleChange('landRate', e.target.value)}
-                        disabled={isReadOnly}
-                      />
+                        disabled={isReadOnly} placeholder="1200" />
                     </Field>
                     <Field label="Calculated Land Value (A)">
                       <div className="p-2 bg-white rounded border border-slate-300 font-bold text-slate-800 text-sm">
@@ -1228,10 +1198,9 @@ export default function DCBHLLAPSME({
                       <input
                         type="text"
                         className={inputCls}
-                        value={fields.bua100Rate || '1800'}
+                        value={fields.bua100Rate ?? ''}
                         onChange={(e) => handleChange('bua100Rate', e.target.value)}
-                        disabled={isReadOnly}
-                      />
+                        disabled={isReadOnly} placeholder="1800" />
                     </Field>
                     <Field label="Value of BUA @ 100% (2,597 sq.ft)">
                       <div className="p-2 bg-white rounded border border-slate-300 font-semibold text-slate-700 text-sm">
@@ -1242,7 +1211,7 @@ export default function DCBHLLAPSME({
                       <input
                         type="text"
                         className={inputCls}
-                        value={fields.percentageCompletion || '80'}
+                        value={fields.percentageCompletion ?? ''}
                         onChange={(e) => handleChange('percentageCompletion', e.target.value)}
                         disabled={isReadOnly}
                         placeholder="e.g. 80"
@@ -1293,7 +1262,7 @@ export default function DCBHLLAPSME({
                       <input
                         type="text"
                         className={inputCls}
-                        value={fields.percentageRecommended || '85'}
+                        value={fields.percentageRecommended ?? ''}
                         onChange={(e) => handleChange('percentageRecommended', e.target.value)}
                         disabled={isReadOnly}
                         placeholder="e.g. 85%"

@@ -177,7 +177,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
     canfinHomesDetailsOfUnit: '',
     canfinHomesDetailsOfUnitNA: false,
     canfinHomesAgeOfTheProperty: '',
-    canfinHomesEstimatedTotalLifespan: '60',
+    canfinHomesEstimatedTotalLifespan: '',
     canfinHomesEnableResidualAgeEdit: false,
     canfinHomesResidualAgeOfTheProperty: '',
     canfinHomesOccupancyDetails: 'Self occupied',

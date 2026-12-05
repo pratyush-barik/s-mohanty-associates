@@ -1396,7 +1396,7 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
 
     // Leasehold Details
     this.drawRow([
-      { text: `If the property is Leasehold (${fields.isLeasehold || 'The Property is Free Hold Land'})`, width: W, isHeader: true, bold: true },
+      { text: `If the property is Leasehold (${fields.isLeasehold || ''})`, width: W, isHeader: true, bold: true },
     ], 18, 4);
 
     this.drawRow([
@@ -1439,15 +1439,15 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
     this.drawRow([{ text: 'Approval Details:-', width: W, isHeader: true, bold: true }], 18, 4);
     this.drawRow([
       { text: 'RERA Registration Number', width: col4_w1, isLabel: true },
-      { text: fields.reraRegNo || 'Not Applicable.', width: col4_w2 },
+      { text: fields.reraRegNo || '', width: col4_w2 },
       { text: 'Occupancy Certificate', width: col4_w3, isLabel: true },
-      { text: fields.occupancyCertificate || 'Not Applicable.', width: col4_w4 },
+      { text: fields.occupancyCertificate || '', width: col4_w4 },
     ], 20, 4);
 
     // Layout Approval Row
     this.drawRow([
       { text: 'Layout Approval Number :', width: W * 0.5, isLabel: true },
-      { text: fields.layoutApprovalNo || 'Not Applicable.', width: W * 0.5 },
+      { text: fields.layoutApprovalNo || '', width: W * 0.5 },
     ], 20, 4);
 
     // Layout Date Box Row
@@ -1462,7 +1462,7 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
     // Building Plan Approval Row (no line break before)
     this.drawRow([
       { text: 'Building Plan Approval Number:', width: W * 0.5, isLabel: true },
-      { text: fields.buildingPlanApprovalNo || 'Not Applicable.', width: W * 0.5 },
+      { text: fields.buildingPlanApprovalNo || '', width: W * 0.5 },
     ], 20, 4);
 
     // Building Plan Date Box Row
@@ -1480,9 +1480,9 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Area of the Plot As per ROR', width: col4_w1, isLabel: true },
-      { text: fields.areaOfPlotRor || 'Not Available', width: col4_w2 },
+      { text: fields.areaOfPlotRor || '', width: col4_w2 },
       { text: 'Approved Built Up Area (In Sq.Ft.)', width: col4_w3, isLabel: true },
-      { text: fields.approvedBUA || 'Not Available', width: col4_w4 },
+      { text: fields.approvedBUA || '', width: col4_w4 },
     ], 28, 4);
 
     const formatActualBUA = (floors: AxisSmeFloorItem[]): string => {
@@ -1498,11 +1498,11 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
       return `${parts.join(' ')} Total BUA: ${total.toFixed(2)} Sft`;
     };
 
-    const actualBUADisplay = (fields.floors && fields.floors.length > 0 ? formatActualBUA(fields.floors) : '') || fields.actualBUA || 'Not Available';
+    const actualBUADisplay = (fields.floors && fields.floors.length > 0 ? formatActualBUA(fields.floors) : '') || fields.actualBUA || '';
 
     this.drawRow([
       { text: 'Area of the Plot As per Document', width: col4_w1, isLabel: true },
-      { text: fields.areaOfPlotDoc || 'Not Available', width: col4_w2 },
+      { text: fields.areaOfPlotDoc || '', width: col4_w2 },
       { text: 'Actual Built Up Area (In Sq.Ft.)', width: col4_w3, isLabel: true },
       { text: actualBUADisplay, width: col4_w4 },
     ], 28, 4);
@@ -1704,16 +1704,16 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
     });
     this.cursorY += 16;
 
-    const benchAcre = fields.govtBenchmarkRateAcre || 'Not Available';
-    const benchSft = fields.govtBenchmarkRateSft || 'Not Available';
+    const benchAcre = fields.govtBenchmarkRateAcre || '';
+    const benchSft = fields.govtBenchmarkRateSft || '';
     const landDec = fields.totalLandAreaDec || '';
     const landAcre = fields.totalLandAreaAcre || (fields.totalLandAreaDec && !isNaN(parseFloat(fields.totalLandAreaDec)) ? (parseFloat(fields.totalLandAreaDec) / 100).toString() : '');
-    const landSft = fields.totalLandAreaSft || 'Not Available';
-    const govtVal = fields.totalGovtValueLand || 'Not Available';
-    const mktMin = fields.prevailingMarketRateMin || 'Not Available';
-    const mktMax = fields.prevailingMarketRateMax || 'Not Available';
-    const adoptedRate = fields.adoptedMarketRateSft || 'Not Available';
-    const totalMktVal = fields.totalMarketValueLand || 'Not Available';
+    const landSft = fields.totalLandAreaSft || '';
+    const govtVal = fields.totalGovtValueLand || '';
+    const mktMin = fields.prevailingMarketRateMin || '';
+    const mktMax = fields.prevailingMarketRateMax || '';
+    const adoptedRate = fields.adoptedMarketRateSft || '';
+    const totalMktVal = fields.totalMarketValueLand || '';
 
     const landAreaDisplay = landAcre && landDec
       ? `AC. ${landAcre} (${landDec} DEC)`
@@ -1899,7 +1899,7 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
     this.addSectionBreak(6);
 
     // Narrative statements (rendered as text, removed from boxes)
-    const text1 = fields.realizableEstimationText || 'REALIZABLE ESTIMATION OF THE PROPERTY IN CASE OF DISTRESS SALE, IN CASE, THE BANK WILL SELL THE PROPERTY THROUGH PROCEEDINGS.';
+    const text1 = fields.realizableEstimationText || '';
     this.drawRichParagraph(text1, W, { bold: false, linePad: 4 });
 
     const mvLine = fields.marketValueTotal
@@ -2015,7 +2015,7 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
     const sigLines = [
       signatoryTitle,
       '(Name and Seal of the Agency)',
-      `Date: ${formatReportDate(fields.dateOfReportSubmission || fields.reportDate, '06.08.2026')}`,
+      `Date: ${formatReportDate(fields.dateOfReportSubmission || fields.reportDate, '')}`,
     ];
     const sigBlockW = 160;
     const sigBlockX = MARGIN_L + W - sigBlockW - 10;

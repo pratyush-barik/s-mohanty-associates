@@ -48,7 +48,7 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
     const halfW = CONTENT_W / 2;
     this.drawKeyValueRow([
       { label: 'Name of Customer:', value: this.getF('customerName', ''), labelWidth: 110, valueWidth: halfW - 110, labelBold: true },
-      { label: 'Product:', value: this.getF('productType', 'LAP - TOPUP'), labelWidth: 100, valueWidth: halfW - 100, labelBold: true },
+      { label: 'Product:', value: this.getF('productType'), labelWidth: 100, valueWidth: halfW - 100, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'LAN No.:', value: this.getF('lanNo', ''), labelWidth: 110, valueWidth: halfW - 110 },
@@ -67,7 +67,7 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Legal Address:', value: this.getF('legalAddress', ''), labelWidth: 90, valueWidth: 220 },
-      { label: `City: ${this.getF('city', 'Bhubaneswar')}\nState: ${this.getF('state', 'Odisha')}\nPincode: ${this.getF('pincode', '')}\nLandmark: ${this.getF('landmark', '')}\nProject: ${this.getF('projectName', 'NA')}`, value: '', labelWidth: CONTENT_W - 310, valueWidth: 0 },
+      { label: `City: ${this.getF('city')}\nState: ${this.getF('state')}\nPincode: ${this.getF('pincode', '')}\nLandmark: ${this.getF('landmark', '')}\nProject: ${this.getF('projectName', 'NA')}`, value: '', labelWidth: CONTENT_W - 310, valueWidth: 0 },
     ]);
 
     // Boundary Schedule
@@ -112,7 +112,7 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
     ]);
 
     const docs = [
-      { name: 'Lease cum Sale deed', auth: this.getF('docDeedAuth', 'Registering officer'), date: this.getF('docDeedDate', 'NA'), ref: this.getF('docDeedRef', 'NA') },
+      { name: 'Lease cum Sale deed', auth: this.getF('docDeedAuth'), date: this.getF('docDeedDate', 'NA'), ref: this.getF('docDeedRef', 'NA') },
       { name: 'Approved Plan', auth: this.getF('docPlanAuth', 'NA'), date: this.getF('docPlanDate', 'NA'), ref: this.getF('docPlanRef', 'NA') },
       { name: 'Occupancy certificate', auth: this.getF('docOccAuth', 'NA'), date: this.getF('docOccDate', 'NA'), ref: this.getF('docOccRef', 'NA') },
     ];
@@ -135,9 +135,9 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
     // IV. LOCATION & INFRASTRUCTURE
     // ==========================================
     this.drawSectionHeader('IV. LOCATION & INFRASTRUCTURE');
-    this.drawLTRow('Nature of locality:', this.getF('natureOfLocality', 'Developed'), 'Vicinity:', this.getF('vicinity', 'Mixed'));
-    this.drawLTRow('Class of locality:', this.getF('classOfLocality', 'Middle class'), 'Quality of Infrastructure:', this.getF('qualityInfrastructure', 'Good'));
-    this.drawLTRow('Public transportation:', this.getF('publicTransport', 'Good'), 'Proximity to Civic Amenities:', this.getF('proximityCivicAmenities', 'Good'));
+    this.drawLTRow('Nature of locality:', this.getF('natureOfLocality'), 'Vicinity:', this.getF('vicinity', 'Mixed'));
+    this.drawLTRow('Class of locality:', this.getF('classOfLocality', 'Middle class'), 'Quality of Infrastructure:', this.getF('qualityInfrastructure'));
+    this.drawLTRow('Public transportation:', this.getF('publicTransport'), 'Proximity to Civic Amenities:', this.getF('proximityCivicAmenities', 'Good'));
 
     this.advanceCursor(4);
 
@@ -145,13 +145,13 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
     // V. PROPERTY SPECIFICATIONS & CONFIGURATION
     // ==========================================
     this.drawSectionHeader('V. PROPERTY SPECIFICATIONS');
-    this.drawLTRow('Approved use:', this.getF('approvedUse', 'Residential'), 'Property type:', this.getF('propertyType', 'Row House'));
+    this.drawLTRow('Approved use:', this.getF('approvedUse'), 'Property type:', this.getF('propertyType', 'Row House'));
     this.drawLTRow('Structure type:', this.getF('structureType', 'RCC'), 'No. of Floors:', this.getF('noOfFloors', 'NA'));
     this.drawLTRow('Property holding:', this.getF('propertyHolding', 'Freehold'), 'Property Residual Age:', this.getF('residualAge', '') ? `${this.getF('residualAge')} Years` : 'NA');
     this.drawLTRow('Property Age:', this.getF('propertyAge', '') ? `${this.getF('propertyAge')} Years` : 'NA', 'Floor No.:', this.getF('floorNo', 'NA'));
-    this.drawLTRow('Building Structure:', this.getF('buildingStructure', 'RCC'), 'No. of Lifts:', this.getF('noOfLifts', 'NA'));
-    this.drawLTRow('No. of wings:', this.getF('noOfWings', 'NA'), 'External Appearance:', this.getF('externalAppearance', 'Good'));
-    this.drawLTRow('Maintenance:', this.getF('maintenance', 'Good'), '', '');
+    this.drawLTRow('Building Structure:', this.getF('buildingStructure'), 'No. of Lifts:', this.getF('noOfLifts', 'NA'));
+    this.drawLTRow('No. of wings:', this.getF('noOfWings', 'NA'), 'External Appearance:', this.getF('externalAppearance'));
+    this.drawLTRow('Maintenance:', this.getF('maintenance'), '', '');
 
     // Configuration Schedule
     this.drawSectionHeader('Configuration Schedule :');
@@ -188,9 +188,9 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
     // ==========================================
     this.drawSectionHeader('VI. ADDITIONAL DUE DILIGENCE');
     this.drawLTRow('Name of FPR met at site:', this.getF('fprName', ''), 'Relationship with Applicant:', this.getF('fprRelation', ''));
-    this.drawLTRow('Contact Number:', this.getF('fprContact', ''), 'KYC Reference:', this.getF('fprKyc', 'Aadhar'));
+    this.drawLTRow('Contact Number:', this.getF('fprContact', ''), 'KYC Reference:', this.getF('fprKyc'));
     this.drawLTRow('Society board verified:', this.getF('societyBoardVerified', 'NA'), 'Owner name matching:', this.getF('ownerNameMatching', 'NA'));
-    this.drawLTRow('Discrepancies if any:', this.getF('discrepancies', 'No'), 'Occupancy status:', this.getF('occupancyStatus', 'Occupied'));
+    this.drawLTRow('Discrepancies if any:', this.getF('discrepancies'), 'Occupancy status:', this.getF('occupancyStatus', 'Occupied'));
     this.drawLTRow('Occupied by:', this.getF('occupiedBy', 'Self occupied'), 'Residing since:', this.getF('residingSince', '') ? `${this.getF('residingSince')} Years` : 'NA');
 
     this.advanceCursor(4);
@@ -229,15 +229,15 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
 
     // Measured BUA
     this.drawKeyValueRow([
-      { label: '', value: `Built up Area Measured (${this.getF('measuredBuaDesc', 'As per site')})`, labelWidth: 0, valueWidth: vColW[0] },
-      { label: '', value: this.getF('measuredBuaSqft', '0'), labelWidth: 0, valueWidth: vColW[1] },
+      { label: '', value: `Built up Area Measured (${this.getF('measuredBuaDesc')})`, labelWidth: 0, valueWidth: vColW[0] },
+      { label: '', value: this.getF('measuredBuaSqft'), labelWidth: 0, valueWidth: vColW[1] },
       { label: '', value: '-', labelWidth: 0, valueWidth: vColW[2] },
       { label: '', value: '-', labelWidth: 0, valueWidth: vColW[3] },
     ]);
 
     // Plan BUA
     this.drawKeyValueRow([
-      { label: '', value: `Built up Area as per Plan (${this.getF('planBuaDesc', 'As per plan')})`, labelWidth: 0, valueWidth: vColW[0], valueBold: true },
+      { label: '', value: `Built up Area as per Plan (${this.getF('planBuaDesc')})`, labelWidth: 0, valueWidth: vColW[0], valueBold: true },
       { label: '', value: String(bldgPlanBua), labelWidth: 0, valueWidth: vColW[1] },
       { label: '', value: formatIndianCurrency(bldgRate), labelWidth: 0, valueWidth: vColW[2] },
       { label: '', value: formatIndianCurrency(bldgVal), labelWidth: 0, valueWidth: vColW[3], valueBold: true },
@@ -268,7 +268,7 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
     // VIII & IX. PROGRESS, DEVIATIONS & REMARKS
     // ==========================================
     this.drawSectionHeader('VIII. PROGRESS ASSESSMENT & IX. REMARKS');
-    this.drawLTRow('Property Construction Stage:', this.getF('stageProperty', '100%'), '% Progress / Reco:', `${this.getF('progressProperty', '100%')} / ${this.getF('recoProperty', '100%')}`);
+    this.drawLTRow('Property Construction Stage:', this.getF('stageProperty'), '% Progress / Reco:', `${this.getF('progressProperty')} / ${this.getF('recoProperty')}`);
     this.drawLTRow('Deviations if any:', this.getF('deviations', 'NA'), '', '');
 
     this.drawKeyValueRow([
@@ -293,11 +293,11 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
     this.drawSectionHeader('Requirement Details in Report Format :');
     const reqs = [
       '1. Setback as per measured / Permissible Bye Laws / Sanctioned Plan: ' + this.getF('reqSetbacks', 'NA'),
-      '2. Setback Deviation: ' + this.getF('reqSetbackDeviation', 'NIL / Minor within permissible limits'),
+      '2. Setback Deviation: ' + this.getF('reqSetbackDeviation'),
       '3. Each Floor BUA as per Measured / Bye Laws / Plan: ' + this.getF('reqFloorBua', 'NA'),
       '4. Extra Coverage Area on each Floor / Deviation: ' + this.getF('reqExtraCoverage', 'NA'),
-      '5. Property Address as per Site / Documents: ' + this.getF('reqAddressCheck', 'Matching with physical boundaries at site'),
-      '6. Property Boundaries Mismatch: ' + this.getF('reqBoundariesMismatch', 'No (Mismatch: NA)'),
+      '5. Property Address as per Site / Documents: ' + this.getF('reqAddressCheck'),
+      '6. Property Boundaries Mismatch: ' + this.getF('reqBoundariesMismatch'),
     ];
     reqs.forEach(r => {
       this.drawKeyValueRow([

@@ -459,7 +459,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     this.draw4Col('5. Occupancy Cert. available', this.getF('occupancyCertAvailable', 'No'), '6. Occupancy Cert. number & Date', this.getF('occupancyCertNoAndDate', 'NA'));
     this.draw2Col('7. Approving Authority Name', this.getF('approvingAuthorityName', 'NA'));
     this.draw4Col('8. Whether layout plan approved', this.getF('layoutPlanApproved', 'No'), '9. Authority authorized under TP Act', this.getF('authorityAuthorizedUnderTpAct', 'No'));
-    this.draw2Col('10. Whether property is non-Agricultural land', this.getF('propertyNonAgricultural', 'Homestead'));
+    this.draw2Col('10. Whether property is non-Agricultural land', this.getF('propertyNonAgricultural'));
     this.draw4Col('11. Non-Agri permission given by', this.getF('nonAgriPermissionGivenBy', 'NA'), '12. Docs for Non-Agri Permission', this.getF('docsCollectedForNonAgriPermission', 'NA'));
 
     this.advanceCursor(4);
@@ -475,9 +475,9 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
 
     this.advanceCursor(6);
     this.drawSectionHeader('Approval Details (Continued) & Work Stage');
-    this.draw4Col('g) Date of issue & validity of layout', this.getF('dateAndValidityOfApprovedPlan', 'No'), 'h) Approved plan issuing authority', this.getF('approvedPlanIssuingAuthority', 'NA'));
+    this.draw4Col('g) Date of issue & validity of layout', this.getF('dateAndValidityOfApprovedPlan'), 'h) Approved plan issuing authority', this.getF('approvedPlanIssuingAuthority', 'NA'));
     this.draw4Col('i) Genuineness verified', this.getF('planGenuinenessVerified', 'NA'), 'j) Valuer comments on authenticity', this.getF('commentsOnAuthenticOfPlan', 'NA'));
-    this.draw4Col('k) Stage of Construction', this.getF('stageOfConstruction', '100%'), 'l) Stage of Construction - Recommended', this.getF('stageOfConstructionRecommended', '100%'), true);
+    this.draw4Col('k) Stage of Construction', this.getF('stageOfConstruction', '100%'), 'l) Stage of Construction - Recommended', this.getF('stageOfConstructionRecommended'), true);
     this.advanceCursor(6);
 
     // ══════════════════════════════════════════════════════════════
@@ -499,7 +499,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // 5. PART - A (VALUATION OF LAND)
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('Part - A (Valuation of Land)');
-    this.draw4Col('1. Shape of plot', this.getF('sizeOfPlotShape', 'Rectangular'), 'Size of plot (Sqft)', this.getF('sizeOfPlotSqft'));
+    this.draw4Col('1. Shape of plot', this.getF('sizeOfPlotShape'), 'Size of plot (Sqft)', this.getF('sizeOfPlotSqft'));
     this.draw4Col('North & South', this.getF('sizeNorthSouth', 'NA'), 'East & West', this.getF('sizeEastWest', 'NA'));
     this.draw2Col('2. Total extent of the plot', this.getF('totalExtentOfPlot'));
     this.draw2Col('3. Prevailing market rate (details of 2 latest deals in area)', this.getF('prevailingMarketRateDetails', 'NA'));
@@ -513,9 +513,9 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // 6. PART - B (TECHNICAL DETAILS OF THE BUILDING & SPECS)
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('Part - B (Valuation of Building) — Technical Details');
-    this.draw4Col('a) Type of Building', this.getF('bldgType', 'Residential'), 'b) Type of construction', this.getF('bldgConstructionType', 'Load bearing Structure'));
-    this.draw4Col('c) Year of construction', this.getF('bldgYearOfConstruction', '07 – Years'), 'Residual age', this.getF('bldgResidualAge', '53– Years'));
-    this.draw2Col('d) Number of floors & height including basement', this.getF('bldgFloorsAndHeight', 'Single Storied 10\'6" Height'));
+    this.draw4Col('a) Type of Building', this.getF('bldgType'), 'b) Type of construction', this.getF('bldgConstructionType'));
+    this.draw4Col('c) Year of construction', this.getF('bldgYearOfConstruction'), 'Residual age', this.getF('bldgResidualAge'));
+    this.draw2Col('d) Number of floors & height including basement', this.getF('bldgFloorsAndHeight'));
     this.draw2Col('e) Plinth area floor-wise (Measured BUA)', this.getF('bldgPlinthAreaMeasured'));
     this.draw4Col('f) i) Condition Exterior', this.getF('bldgConditionExterior', 'Good'), 'ii) Condition Interior', this.getF('bldgConditionInterior', 'Good'));
 
@@ -523,26 +523,26 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('Specifications of Construction (Floor-wise)');
     const specHeaders = ['S.No.', 'Description', 'GF', 'FF'];
     const specRows = [
-      ['1.', 'Foundation', this.getF('specFoundationGF', 'Column Structure'), this.getF('specFoundationFF', '')],
-      ['2.', 'Basement', this.getF('specBasementGF', 'No'), this.getF('specBasementFF', '')],
-      ['3.', 'Superstructure', this.getF('specSuperstructureGF', 'K.B Bricks'), this.getF('specSuperstructureFF', '')],
-      ['4.', 'Joinery / Doors & Windows', this.getF('specJoineryGF', 'Country Wood'), this.getF('specJoineryFF', '')],
-      ['5.', 'RCC Works', this.getF('specRccWorksGF', 'Column, Lintel, Slab'), this.getF('specRccWorksFF', '')],
-      ['6.', 'Plastering', this.getF('specPlasteringGF', 'Cement Plastering'), this.getF('specPlasteringFF', '')],
-      ['7.', 'Flooring, Skirting, dadoing', this.getF('specFlooringGF', 'Tile Flooring'), this.getF('specFlooringFF', '')],
-      ['8.', 'Special finish (marble, granite, wooden paneling)', this.getF('specSpecialFinishGF', 'marble'), this.getF('specSpecialFinishFF', '')],
-      ['9.', 'Roofing including weather proof course', this.getF('specRoofingGF', 'RCC'), this.getF('specRoofingFF', '')],
-      ['10.', 'Drainage', this.getF('specDrainageGF', 'No'), this.getF('specDrainageFF', '')],
+      ['1.', 'Foundation', this.getF('specFoundationGF'), this.getF('specFoundationFF', '')],
+      ['2.', 'Basement', this.getF('specBasementGF'), this.getF('specBasementFF', '')],
+      ['3.', 'Superstructure', this.getF('specSuperstructureGF'), this.getF('specSuperstructureFF', '')],
+      ['4.', 'Joinery / Doors & Windows', this.getF('specJoineryGF'), this.getF('specJoineryFF', '')],
+      ['5.', 'RCC Works', this.getF('specRccWorksGF'), this.getF('specRccWorksFF', '')],
+      ['6.', 'Plastering', this.getF('specPlasteringGF'), this.getF('specPlasteringFF', '')],
+      ['7.', 'Flooring, Skirting, dadoing', this.getF('specFlooringGF'), this.getF('specFlooringFF', '')],
+      ['8.', 'Special finish (marble, granite, wooden paneling)', this.getF('specSpecialFinishGF'), this.getF('specSpecialFinishFF', '')],
+      ['9.', 'Roofing including weather proof course', this.getF('specRoofingGF'), this.getF('specRoofingFF', '')],
+      ['10.', 'Drainage', this.getF('specDrainageGF'), this.getF('specDrainageFF', '')],
     ];
     this.drawTable(specHeaders, specRows, [35, 230, 115, 115]);
 
     this.advanceCursor(4);
     this.drawSectionHeader('Compound Wall & Electrical / Plumbing Installation');
-    this.draw4Col('Compound wall', this.getF('specCompoundWallGF', 'No'), 'Height & Length', `${this.getF('specCompoundWallHeightGF', '10.6"')}, ${this.getF('specCompoundWallLengthGF', '-')}`);
-    this.draw4Col('Type of construction', this.getF('specCompoundWallTypeGF', 'RCC'), 'Type of wiring', this.getF('specTypeOfWiringGF', 'Yes'));
-    this.draw4Col('Class of fittings', this.getF('specClassOfFittingsGF', 'Ordinary'), 'Light & Fan points', `Light: ${this.getF('specLightPointsGF', 'NA')}, Fan: ${this.getF('specFanPointsGF', 'NA')}`);
-    this.draw4Col('Water closets & type', this.getF('specWaterClosetsGF', 'YES'), 'Wash basins & Urinals', `Basins: ${this.getF('specWashBasinsGF', '—')}, Urinals: ${this.getF('specUrinalsGF', '—')}`);
-    this.draw4Col('Bath tubs', this.getF('specBathTubsGF', '—'), 'Water meter, taps etc.', this.getF('specWaterMeterTapsGF', 'Yes'));
+    this.draw4Col('Compound wall', this.getF('specCompoundWallGF'), 'Height & Length', `${this.getF('specCompoundWallHeightGF')}, ${this.getF('specCompoundWallLengthGF', '-')}`);
+    this.draw4Col('Type of construction', this.getF('specCompoundWallTypeGF'), 'Type of wiring', this.getF('specTypeOfWiringGF'));
+    this.draw4Col('Class of fittings', this.getF('specClassOfFittingsGF'), 'Light & Fan points', `Light: ${this.getF('specLightPointsGF', 'NA')}, Fan: ${this.getF('specFanPointsGF', 'NA')}`);
+    this.draw4Col('Water closets & type', this.getF('specWaterClosetsGF'), 'Wash basins & Urinals', `Basins: ${this.getF('specWashBasinsGF')}, Urinals: ${this.getF('specUrinalsGF')}`);
+    this.draw4Col('Bath tubs', this.getF('specBathTubsGF'), 'Water meter, taps etc.', this.getF('specWaterMeterTapsGF'));
     this.advanceCursor(6);
 
     // ══════════════════════════════════════════════════════════════
@@ -588,7 +588,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
       ['Part- C', 'Extra Items', this.getF('partCTotal', 'NA')],
       ['Part- D', 'Amenities', this.getF('partDTotal', 'NA')],
       ['Part- E', 'Miscellaneous', this.getF('partETotal', 'NA')],
-      ['Part- F', 'Services', this.getF('partFTotal', 'YES')],
+      ['Part- F', 'Services', this.getF('partFTotal')],
       ['Total', 'Total Market Value', this.getF('totalMarketValue')],
     ];
     this.drawTable(absHeaders, absRows, [60, 275, 160]);
@@ -599,7 +599,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     const valSumRows = [
       ['1', 'Market Value', this.getF('totalMarketValue')],
       ['2', 'Realizable Value', this.getF('realizableValue')],
-      ['3', 'Govt Guideline Value', this.getF('govtGuidelineValue', 'Not Showing')],
+      ['3', 'Govt Guideline Value', this.getF('govtGuidelineValue')],
       ['4', 'Distress Value', this.getF('distressValue')],
     ];
     this.drawTable(valSumHeaders, valSumRows, [45, 290, 160]);
@@ -610,17 +610,17 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('NDMA (National Disaster Management Authority) Parameters');
     this.draw2Col('1. Seismic Zone Details', this.getF('ndmaSeismicZone', 'NA'));
-    this.draw2Col('2. Structure Type with flooring', this.getF('ndmaStructureType', 'Load Bearing structure GF Building- Tile Flooring'));
-    this.draw4Col('3. Foundation Type', this.getF('ndmaFoundationType', 'Concrete'), '4. Roof Type', this.getF('ndmaRoofType', 'RCC'));
-    this.draw4Col('5. Type of Masonry', this.getF('ndmaMasonryType', 'K.B Bricks'), '6. Soil Type', this.getF('ndmaSoilType', 'Red Soil'));
-    this.draw2Col('7. Demolition Risk if any with reasons', this.getF('ndmaDemolitionRisk', 'NO'));
+    this.draw2Col('2. Structure Type with flooring', this.getF('ndmaStructureType'));
+    this.draw4Col('3. Foundation Type', this.getF('ndmaFoundationType'), '4. Roof Type', this.getF('ndmaRoofType'));
+    this.draw4Col('5. Type of Masonry', this.getF('ndmaMasonryType'), '6. Soil Type', this.getF('ndmaSoilType'));
+    this.draw2Col('7. Demolition Risk if any with reasons', this.getF('ndmaDemolitionRisk'));
 
     this.advanceCursor(4);
     this.drawSectionHeader('Additional Details if Any');
-    this.draw4Col('1. Court order / Public Notices', this.getF('addlCourtOrderPublicNotices', 'No'), '2. Sensitive / Concentrated area', this.getF('addlSensitiveConcentratedArea', 'No'));
-    this.draw4Col('3. Construction work stopped', this.getF('addlConstructionWorkStopped', 'No'), '4. Fencing of Plot done', this.getF('addlProperFencingDone', 'No'));
-    this.draw4Col('5. Separate entrance available', this.getF('addlSeparateEntranceAvailable', 'Yes'), '6. Minimum road width 10 ft', this.getF('addlMinRoadWidthRequirement', 'Yes'));
-    this.draw4Col('7. Type of Road at present', this.getF('addlTypeOfRoadAvailable', '10 ft wide CC Road'), '8. Is it land-locked land?', this.getF('addlLandLocked', 'No'));
+    this.draw4Col('1. Court order / Public Notices', this.getF('addlCourtOrderPublicNotices'), '2. Sensitive / Concentrated area', this.getF('addlSensitiveConcentratedArea'));
+    this.draw4Col('3. Construction work stopped', this.getF('addlConstructionWorkStopped'), '4. Fencing of Plot done', this.getF('addlProperFencingDone'));
+    this.draw4Col('5. Separate entrance available', this.getF('addlSeparateEntranceAvailable'), '6. Minimum road width 10 ft', this.getF('addlMinRoadWidthRequirement'));
+    this.draw4Col('7. Type of Road at present', this.getF('addlTypeOfRoadAvailable'), '8. Is it land-locked land?', this.getF('addlLandLocked'));
     this.draw2Col('9. Special remarks (acquisition / CRZ / HT line)', this.getF('addlSpecialRemarks', 'NA'));
     this.advanceCursor(6);
 
@@ -628,7 +628,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // 11. ACKNOWLEDGMENT & REMAINING WORKS
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('Acknowledgment & Stage of Construction');
-    const ackText = `I/here by acknowledge that this structure is (${this.getF('ackStageOfConstruction', '100%')} stage of construction) completed and the works like (${this.getF('ackCompletedWorks', 'RCC Roof, Brick Masonry, Plastering, Flooring')}) are completed till now and remaining works to be completed are mentioned below:`;
+    const ackText = `I/here by acknowledge that this structure is (${this.getF('ackStageOfConstruction')} stage of construction) completed and the works like (${this.getF('ackCompletedWorks')}) are completed till now and remaining works to be completed are mentioned below:`;
     this.drawWrappedTextAt(ackText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
     this.advanceCursor(24);
 
@@ -636,7 +636,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     const remWorkRows = (this.f.remainingWorksRows && this.f.remainingWorksRows.length > 0)
       ? this.f.remainingWorksRows.map(r => [r.slNo, r.description, r.estimatedCost])
       : [
-          ['1', 'Estimated Cost After completion of the building', this.getF('ackTotalRemainingCost', 'Rs.0/-')],
+          ['1', 'Estimated Cost After completion of the building', this.getF('ackTotalRemainingCost')],
         ];
     this.drawTable(remWorkHeaders, remWorkRows, [50, 315, 130]);
     this.advanceCursor(4);
@@ -648,7 +648,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     this.checkPageBreak(120);
     this.drawSectionHeader('Remarks');
-    const remarksText = this.getF('remarks', 'Subject property is a single storied residential building.');
+    const remarksText = this.getF('remarks');
     this.drawWrappedTextAt(remarksText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
     this.advanceCursor(24);
 

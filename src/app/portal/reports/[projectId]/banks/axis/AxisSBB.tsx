@@ -96,12 +96,12 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbCivicAmenitiesEditOn: false,
     axisSbbLocalTransport: [],
     axisSbbLocalTransportIsNA: false,
-    axisSbbDistRailwayStationKm: '03',
+    axisSbbDistRailwayStationKm: '',
     axisSbbDistRailwayStationName: '',
     axisSbbDistRailwayStation: '',
     axisSbbDistRailwayStationIsNA: false,
     axisSbbDistRailwayStationEditOn: false,
-    axisSbbDistBusStopKm: '03',
+    axisSbbDistBusStopKm: '',
     axisSbbDistBusStopName: '',
     axisSbbDistBusStop: '',
     axisSbbDistBusStopIsNA: false,
@@ -119,10 +119,10 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbLandLockedArea: 'NO',
     axisSbbLandLockedAreaIsNA: false,
     axisSbbLandLockedAreaEditOn: false,
-    axisSbbCommunityDominatedArea: 'NO',
+    axisSbbCommunityDominatedArea: '',
     axisSbbCommunityDominatedAreaIsNA: false,
     axisSbbCommunityDominatedAreaEditOn: false,
-    axisSbbBoundariesMatchDocument: 'YES',
+    axisSbbBoundariesMatchDocument: '',
     axisSbbBoundariesMatchDocumentIsNA: false,
     axisSbbBoundariesMatchDocumentEditOn: false,
 
@@ -177,11 +177,11 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbTypeOfStructureIsNA: false,
     axisSbbTypeOfStructureEditOn: false,
 
-    axisSbbNoOfFloors: 'G+1',
+    axisSbbNoOfFloors: '',
     axisSbbNoOfFloorsIsNA: false,
     axisSbbNoOfFloorsEditOn: false,
     
-    axisSbbOccupancyDetails: 'SELF-OCCUPIED',
+    axisSbbOccupancyDetails: '',
     axisSbbOccupancyDetailsIsNA: false,
     axisSbbOccupancyDetailsEditOn: false,
     
@@ -223,11 +223,11 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbLayoutApprovalNumberIsNA: false,
     axisSbbLayoutApprovalNumberEditOn: false,
     
-    axisSbbLayoutApprovalDate: 'NOT PROVIDED',
+    axisSbbLayoutApprovalDate: '',
     axisSbbLayoutApprovalDateIsNA: false,
     axisSbbLayoutApprovalDateEditOn: false,
     
-    axisSbbLayoutExpiryDate: 'NOT PROVIDED',
+    axisSbbLayoutExpiryDate: '',
     axisSbbLayoutExpiryDateIsNA: false,
     axisSbbLayoutExpiryDateEditOn: false,
     
@@ -235,11 +235,11 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbBuildingPlanApprovalNumberIsNA: false,
     axisSbbBuildingPlanApprovalNumberEditOn: false,
 
-    axisSbbBuildingPlanApprovalDate: 'NOT PROVIDED',
+    axisSbbBuildingPlanApprovalDate: '',
     axisSbbBuildingPlanApprovalDateIsNA: false,
     axisSbbBuildingPlanApprovalDateEditOn: false,
 
-    axisSbbBuildingPlanExpiryDate: 'NOT PROVIDED',
+    axisSbbBuildingPlanExpiryDate: '',
     axisSbbBuildingPlanExpiryDateIsNA: false,
     axisSbbBuildingPlanExpiryDateEditOn: false,
 
@@ -260,13 +260,13 @@ export const AXIS_SBB_CONFIG: BankConfig = {
       { id: "1", floorName: "GROUND FLOOR RCC", constructedArea: null, constructedAreaIsNA: false, approvedArea: null, approvedAreaIsNA: true, permissibleArea: null, permissibleAreaIsNA: true, valuationArea: null, valuationAreaIsNA: false, accommodation: "", accommodationIsNA: true, usageStorage: false, usageParking: false, usageCommercial: false, usageResidential: false, usageIndustry: false },
       { id: "2", floorName: "1ST FLOOR* (RCC)", constructedArea: null, constructedAreaIsNA: false, approvedArea: null, approvedAreaIsNA: true, permissibleArea: null, permissibleAreaIsNA: true, valuationArea: null, valuationAreaIsNA: false, accommodation: "", accommodationIsNA: true, usageStorage: false, usageParking: false, usageCommercial: false, usageResidential: false, usageIndustry: false }
     ]),
-    axisSbbTotalConstructedArea: '0 SQFT',
+    axisSbbTotalConstructedArea: '',
     axisSbbTotalConstructedAreaEditOn: false,
-    axisSbbTotalValuationArea: '0 SQFT',
+    axisSbbTotalValuationArea: '',
     axisSbbTotalValuationAreaEditOn: false,
-    axisSbbTotalCarpetArea: '0 SQFT',
+    axisSbbTotalCarpetArea: '',
     axisSbbTotalCarpetAreaEditOn: false,
-    axisSbbTotalSaleableArea: '0 SQFT',
+    axisSbbTotalSaleableArea: '',
     axisSbbTotalSaleableAreaEditOn: false,
 
     axisSbbConstructionAsPerApprovedPlan: 'NOT APPLICABLE BYE LAWS',
@@ -305,11 +305,11 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbMaintenanceOfPropertyIsCustom: false,
     axisSbbMaintenanceOfPropertyEditOn: false,
 
-    axisSbbCurrentLifeOfStructure: '25-YEARS',
+    axisSbbCurrentLifeOfStructure: '',
     axisSbbCurrentLifeOfStructureIsNA: false,
     axisSbbCurrentLifeOfStructureEditOn: false,
 
-    axisSbbProjectedLifeOfStructure: '35-YEARS',
+    axisSbbProjectedLifeOfStructure: '',
     axisSbbProjectedLifeOfStructureIsNA: false,
     axisSbbProjectedLifeOfStructureEditOn: false,
 
@@ -358,7 +358,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbValuationLandAmount: '',
     axisSbbValuationLandAmountIsNA: false,
     axisSbbValuationLandAmountEditOn: false,
-    axisSbbValuationBuildingItemDescription: 'Building G+1',
+    axisSbbValuationBuildingItemDescription: '',
     axisSbbValuationBuildingFarLabel: '',
     axisSbbValuationBuildingArea: '',
     axisSbbValuationBuildingAreaIsNA: false,
@@ -415,7 +415,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbRemarks: '',
     axisSbbRemarksIsNA: false,
     axisSbbRemarksEditOn: false,
-    axisSbbRemarksNote: 'THE TIN-SHEET ROOF GODOWN HAS NOT BEEN CONSIDERED FOR VALUATION, AS IT IS A TEMPORARY STRUCTURE',
+    axisSbbRemarksNote: '',
     axisSbbRemarksNoteIsNA: false,
     axisSbbUndertakingIsNA: false,
     axisSbbUndertakingClause1: true,

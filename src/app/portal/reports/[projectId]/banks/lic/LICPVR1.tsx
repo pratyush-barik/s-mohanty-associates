@@ -83,8 +83,8 @@ export default function LICPVR1({
       addressTallies: saved.addressTallies || 'Yes',
       locationSketchVerified: saved.locationSketchVerified || '',
       surroundingDevelopmentClass: saved.surroundingDevelopmentClass || '',
-      basicAmenitiesAvailable: saved.basicAmenitiesAvailable || 'Yes',
-      negativesToLocality: saved.negativesToLocality || 'No',
+      basicAmenitiesAvailable: saved.basicAmenitiesAvailable || '',
+      negativesToLocality: saved.negativesToLocality || '',
       favourableConsiderations: saved.favourableConsiderations || '',
       nearbyLandmark: saved.nearbyLandmark || '',
       otherFeaturesNotice: saved.otherFeaturesNotice || '',
@@ -100,8 +100,8 @@ export default function LICPVR1({
       boundaryWestDim: saved.boundaryWestDim || '',
       totalExtentLandDecimal: saved.totalExtentLandDecimal || '',
       totalExtentLandSqft: saved.totalExtentLandSqft || '',
-      boundariesTallyWithApprovedDrawing: saved.boundariesTallyWithApprovedDrawing || 'Yes',
-      natureOfLandUse: saved.natureOfLandUse || 'Residential',
+      boundariesTallyWithApprovedDrawing: saved.boundariesTallyWithApprovedDrawing || '',
+      natureOfLandUse: saved.natureOfLandUse || '',
       landUseExistingBua: saved.landUseExistingBua || '',
       landUseProposedBua: saved.landUseProposedBua || '',
       naPermissionRequiredAndObtained: saved.naPermissionRequiredAndObtained || '',
@@ -126,7 +126,7 @@ export default function LICPVR1({
 
       estimateCostApplicant: saved.estimateCostApplicant || '',
       estimateCostPerSqft: saved.estimateCostPerSqft || '',
-      isEstimateReasonable: saved.isEstimateReasonable || 'Yes',
+      isEstimateReasonable: saved.isEstimateReasonable || '',
       marketabilityOfProperty: saved.marketabilityOfProperty || 'Good',
 
       // Section D: Inspection
@@ -142,8 +142,8 @@ export default function LICPVR1({
       deviationRevisedApprovalNecessary: saved.deviationRevisedApprovalNecessary || '',
       totalWorksCompletedPct: saved.totalWorksCompletedPct || '',
       totalWorksCompletedValue: saved.totalWorksCompletedValue || '',
-      nbcAndNdmaComplied: saved.nbcAndNdmaComplied || 'Yes',
-      highTensionLinePassing: saved.highTensionLinePassing || 'No',
+      nbcAndNdmaComplied: saved.nbcAndNdmaComplied || '',
+      highTensionLinePassing: saved.highTensionLinePassing || '',
 
       // Section E: Total Value
       valLandApplication: saved.valLandApplication || '',
@@ -162,15 +162,15 @@ export default function LICPVR1({
       valBldgCompletionGuideline: saved.valBldgCompletionGuideline || '',
       valBldgCompletionMarket: saved.valBldgCompletionMarket || '',
 
-      sourceForArrivingAtMarketValue: saved.sourceForArrivingAtMarketValue || 'By analysis of rates of material, labour etc & from local market data of similar properties',
-      usageOfBuilding: saved.usageOfBuilding || 'Residential',
+      sourceForArrivingAtMarketValue: saved.sourceForArrivingAtMarketValue || '',
+      usageOfBuilding: saved.usageOfBuilding || '',
 
       // Narratives
       backgroundInformation: saved.backgroundInformation || '',
-      sourcesOfInformation: saved.sourcesOfInformation || 'Recent transactions, Property Brokers, local market feedback.',
-      proceduresAdopted: saved.proceduresAdopted || 'Land value arrived by comparing similar land parcels in that locality while building value arrived by cost incurred to construct a similar house as on date.',
-      valuationMethodology: saved.valuationMethodology || 'Land & Building method of valuation adopted',
-      majorFactorsInfluenced: saved.majorFactorsInfluenced || 'Location & accessibility to civic amenities etc.',
+      sourcesOfInformation: saved.sourcesOfInformation || '',
+      proceduresAdopted: saved.proceduresAdopted || '',
+      valuationMethodology: saved.valuationMethodology || '',
+      majorFactorsInfluenced: saved.majorFactorsInfluenced || '',
 
       // Section F: Recommendation
       recommendationStageNo: saved.recommendationStageNo || '',
@@ -183,26 +183,26 @@ export default function LICPVR1({
       valuerSignatureName: saved.valuerSignatureName || 'Er. Satyajit Mohanty',
 
       // Annexure
-      annexureLandArea: saved.annexureLandArea || '915sqft',
-      annexureLandMarketRate: saved.annexureLandMarketRate || 'Rs.600/-',
-      annexureLandMarketValue: saved.annexureLandMarketValue || 'Rs.5,49,000/-',
-      annexureLandGuidelineRate: saved.annexureLandGuidelineRate || 'Rs.344.35/-',
-      annexureLandGuidelineValue: saved.annexureLandGuidelineValue || 'Rs.3,15,080/-',
+      annexureLandArea: saved.annexureLandArea || '',
+      annexureLandMarketRate: saved.annexureLandMarketRate || '',
+      annexureLandMarketValue: saved.annexureLandMarketValue || '',
+      annexureLandGuidelineRate: saved.annexureLandGuidelineRate || '',
+      annexureLandGuidelineValue: saved.annexureLandGuidelineValue || '',
 
-      annexureBldgArea: saved.annexureBldgArea || '850sqft',
-      annexureBldgMarketRate: saved.annexureBldgMarketRate || 'Rs.2000/-',
-      annexureBldgMarketValue: saved.annexureBldgMarketValue || 'Rs.17,00,000/-',
-      annexureBldgGuidelineRate: saved.annexureBldgGuidelineRate || 'Rs.1314.00',
-      annexureBldgGuidelineValue: saved.annexureBldgGuidelineValue || 'Rs.11,16,900/-',
+      annexureBldgArea: saved.annexureBldgArea || '',
+      annexureBldgMarketRate: saved.annexureBldgMarketRate || '',
+      annexureBldgMarketValue: saved.annexureBldgMarketValue || '',
+      annexureBldgGuidelineRate: saved.annexureBldgGuidelineRate || '',
+      annexureBldgGuidelineValue: saved.annexureBldgGuidelineValue || '',
 
-      annexureAmenitiesMarketValue: saved.annexureAmenitiesMarketValue || 'Included',
+      annexureAmenitiesMarketValue: saved.annexureAmenitiesMarketValue || '',
       annexureAmenitiesGuidelineValue: saved.annexureAmenitiesGuidelineValue || '---',
 
-      annexureTotalMarketValue: saved.annexureTotalMarketValue || 'Rs.22,49,000/-',
-      annexureTotalGuidelineValue: saved.annexureTotalGuidelineValue || 'Rs.14,31,980/-',
+      annexureTotalMarketValue: saved.annexureTotalMarketValue || '',
+      annexureTotalGuidelineValue: saved.annexureTotalGuidelineValue || '',
 
-      annexureYearOfConstruction: saved.annexureYearOfConstruction || 'Under Construction',
-      annexureAgeAndFutureLife: saved.annexureAgeAndFutureLife || '60-Years',
+      annexureYearOfConstruction: saved.annexureYearOfConstruction || '',
+      annexureAgeAndFutureLife: saved.annexureAgeAndFutureLife || '',
 
       // Attachments
       documentImages: saved.documentImages || [],

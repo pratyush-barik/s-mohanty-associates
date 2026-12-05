@@ -3062,10 +3062,8 @@ export const UNION_BANK_CONFIG: BankConfig = {
           return dateString;
         };
 
-        const vName = fields.ubiTSNoVillage || '[Village]';
-        const pOffice = fields.ubiWardTaluka || '[Post Office]';
-        const dName = fields.ubiMandalDistrict || '[District]';
-        const generatedBackground = `The property is situated in a good developed Residential area of ${vName}, ${pOffice},${dName}`;
+        const locParts = [fields.ubiTSNoVillage, fields.ubiWardTaluka, fields.ubiMandalDistrict].map(s => (s || '').trim()).filter(Boolean);
+        const generatedBackground = locParts.length > 0 ? `The property is situated in a good developed Residential area of ${locParts.join(', ')}` : '';
 
         const generatedPurpose = fields.ubiPurposeOfValuation ? `${fields.ubiPurposeOfValuation}. The Manager of above said bank is the Appointing authority.` : 'The Manager of above said bank is the Appointing authority.';
         

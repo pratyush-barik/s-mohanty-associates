@@ -164,9 +164,9 @@ export default function StateBankOfIndiaFlatAndApartment({
       // Header Address
       toAuthority: saved.toAuthority !== undefined ? saved.toAuthority : 'THE ASST. GENERAL MANAGER,',
       bankName: saved.bankName !== undefined ? saved.bankName : (pf.bankName || 'STATE BANK OF INDIA,'),
-      rboOffice: saved.rboOffice !== undefined ? saved.rboOffice : 'RBO, PURI, DIST: PURI, ODISHA',
+      rboOffice: saved.rboOffice !== undefined ? saved.rboOffice : '',
       branchAddress: saved.branchAddress !== undefined ? saved.branchAddress : '',
-      districtState: saved.districtState !== undefined ? saved.districtState : 'DIST: PURI, ODISHA',
+      districtState: saved.districtState !== undefined ? saved.districtState : '',
 
       // Metadata
       refNo: saved.refNo || projectCode || '',
@@ -218,10 +218,10 @@ export default function StateBankOfIndiaFlatAndApartment({
 
       // 8. City / Town (Residential/Commercial/Industrial Area)
       sbiFlatCityTownType: saved.sbiFlatCityTownType !== undefined ? saved.sbiFlatCityTownType : (saved.residentialArea || 'Residential Area'),
-      cityTown: saved.cityTown !== undefined ? saved.cityTown : 'City',
-      residentialArea: saved.residentialArea !== undefined ? saved.residentialArea : 'Residential Area',
-      commercialArea: saved.commercialArea !== undefined ? saved.commercialArea : 'Not Applicable',
-      industrialArea: saved.industrialArea !== undefined ? saved.industrialArea : 'Not Applicable',
+      cityTown: saved.cityTown !== undefined ? saved.cityTown : '',
+      residentialArea: saved.residentialArea !== undefined ? saved.residentialArea : '',
+      commercialArea: saved.commercialArea !== undefined ? saved.commercialArea : '',
+      industrialArea: saved.industrialArea !== undefined ? saved.industrialArea : '',
 
       // 9. Classification of the area (High/Middle/Poor, Urban/Semi Urban/Rural)
       sbiFlatClassOfLocality: saved.sbiFlatClassOfLocality !== undefined ? saved.sbiFlatClassOfLocality : (saved.classificationHighMiddlePoor || 'Middle Class'),
@@ -236,7 +236,7 @@ export default function StateBankOfIndiaFlatAndApartment({
       // 11 Whether covered under any State / Central Govt. enactments
       sbiFlatGovtEnactmentsCovered: saved.sbiFlatGovtEnactmentsCovered !== undefined ? saved.sbiFlatGovtEnactmentsCovered : (saved.govtEnactmentsCovered === 'Yes' || saved.govtEnactmentsCovered === true),
       sbiFlatGovtEnactmentsDetails: saved.sbiFlatGovtEnactmentsDetails || '',
-      govtEnactmentsCovered: saved.govtEnactmentsCovered !== undefined ? saved.govtEnactmentsCovered : 'No',
+      govtEnactmentsCovered: saved.govtEnactmentsCovered !== undefined ? saved.govtEnactmentsCovered : '',
 
       // 12 In case it is an agricultural land, any conversion to house site plots is contemplated
       sbiFlatAgriculturalConversion: saved.sbiFlatAgriculturalConversion !== undefined ? saved.sbiFlatAgriculturalConversion : (saved.agriculturalConversion || ''),
@@ -321,7 +321,7 @@ export default function StateBankOfIndiaFlatAndApartment({
       valuerCommentsOnPlan: saved.valuerCommentsOnPlan !== undefined ? saved.valuerCommentsOnPlan : '',
 
       // ── FLAT SPECIFIC DEFAULTS & SECTION II. APARTMENT BUILDING ──
-      natureOfApartment: saved.natureOfApartment !== undefined ? saved.natureOfApartment : 'Residential Apartment',
+      natureOfApartment: saved.natureOfApartment !== undefined ? saved.natureOfApartment : '',
       aptLocationTsNo: saved.aptLocationTsNo !== undefined ? saved.aptLocationTsNo : '',
       aptLocationBlockNo: saved.aptLocationBlockNo !== undefined ? saved.aptLocationBlockNo : '',
       aptLocationWardNo: saved.aptLocationWardNo !== undefined ? saved.aptLocationWardNo : '',
@@ -348,7 +348,7 @@ export default function StateBankOfIndiaFlatAndApartment({
       hasCompoundWall: saved.hasCompoundWall !== undefined ? saved.hasCompoundWall : true,
       hasPavement: saved.hasPavement !== undefined ? saved.hasPavement : true,
 
-      sbiFlatNatureOfApartment: saved.sbiFlatNatureOfApartment !== undefined ? saved.sbiFlatNatureOfApartment : (saved.natureOfApartment || 'Residential Apartment'),
+      sbiFlatNatureOfApartment: saved.sbiFlatNatureOfApartment !== undefined ? saved.sbiFlatNatureOfApartment : (saved.natureOfApartment || ''),
       sbiFlatLocalityDescription: saved.sbiFlatLocalityDescription !== undefined ? saved.sbiFlatLocalityDescription : (saved.localityDescription || 'Residential'),
       sbiFlatYearOfConstruction: saved.sbiFlatYearOfConstruction !== undefined ? saved.sbiFlatYearOfConstruction : (saved.yearOfConstruction || ''),
       sbiFlatNumberOfFloors: saved.sbiFlatNumberOfFloors !== undefined ? saved.sbiFlatNumberOfFloors : (saved.numberOfFloors || ''),
@@ -360,193 +360,193 @@ export default function StateBankOfIndiaFlatAndApartment({
 
       flatFloorNumber: saved.flatFloorNumber !== undefined ? saved.flatFloorNumber : '',
       flatDoorNumber: saved.flatDoorNumber !== undefined ? saved.flatDoorNumber : '',
-      specRoof: saved.specRoof !== undefined ? saved.specRoof : 'RCC Roof',
-      specFlooring: saved.specFlooring !== undefined ? saved.specFlooring : 'VT Flooring',
-      specDoors: saved.specDoors !== undefined ? saved.specDoors : 'Hard Ply wood doors',
-      specWindows: saved.specWindows !== undefined ? saved.specWindows : 'Aluminum frame with glass fitting windows',
-      specFittings: saved.specFittings !== undefined ? saved.specFittings : 'Superior',
-      specFinishing: saved.specFinishing !== undefined ? saved.specFinishing : 'Cement Plastering, Putty, Modular Kitchen, Roof Ceiling with Decorative Light, Cupboard, Wardrobes',
+      specRoof: saved.specRoof !== undefined ? saved.specRoof : '',
+      specFlooring: saved.specFlooring !== undefined ? saved.specFlooring : '',
+      specDoors: saved.specDoors !== undefined ? saved.specDoors : '',
+      specWindows: saved.specWindows !== undefined ? saved.specWindows : '',
+      specFittings: saved.specFittings !== undefined ? saved.specFittings : '',
+      specFinishing: saved.specFinishing !== undefined ? saved.specFinishing : '',
 
-      assessmentNumber: saved.assessmentNumber !== undefined ? saved.assessmentNumber : 'Not Verified',
-      taxPaidName: saved.taxPaidName !== undefined ? saved.taxPaidName : 'Not Verified',
-      taxAmount: saved.taxAmount !== undefined ? saved.taxAmount : 'Not Verified',
-      electricityConnectionNo: saved.electricityConnectionNo !== undefined ? saved.electricityConnectionNo : 'Not Verified',
-      meterCardName: saved.meterCardName !== undefined ? saved.meterCardName : 'Not Verified',
+      assessmentNumber: saved.assessmentNumber !== undefined ? saved.assessmentNumber : '',
+      taxPaidName: saved.taxPaidName !== undefined ? saved.taxPaidName : '',
+      taxAmount: saved.taxAmount !== undefined ? saved.taxAmount : '',
+      electricityConnectionNo: saved.electricityConnectionNo !== undefined ? saved.electricityConnectionNo : '',
+      meterCardName: saved.meterCardName !== undefined ? saved.meterCardName : '',
       flatMaintenanceCondition: saved.flatMaintenanceCondition !== undefined ? saved.flatMaintenanceCondition : 'Good',
-      saleDeedExecutedName: saved.saleDeedExecutedName !== undefined ? saved.saleDeedExecutedName : 'Mr. Srijit Mishra',
-      undividedLandArea: saved.undividedLandArea !== undefined ? saved.undividedLandArea : 'Ac.0.012 Dec i.e. 523.00 Sft',
-      superBuiltUpArea: saved.superBuiltUpArea !== undefined ? saved.superBuiltUpArea : '1375.00',
-      floorSpaceIndex: saved.floorSpaceIndex !== undefined ? saved.floorSpaceIndex : 'As per approval plan',
-      carpetArea: saved.carpetArea !== undefined ? saved.carpetArea : '948.00 Sft (Approx.)',
+      saleDeedExecutedName: saved.saleDeedExecutedName !== undefined ? saved.saleDeedExecutedName : '',
+      undividedLandArea: saved.undividedLandArea !== undefined ? saved.undividedLandArea : '',
+      superBuiltUpArea: saved.superBuiltUpArea !== undefined ? saved.superBuiltUpArea : '',
+      floorSpaceIndex: saved.floorSpaceIndex !== undefined ? saved.floorSpaceIndex : '',
+      carpetArea: saved.carpetArea !== undefined ? saved.carpetArea : '',
       poshClassMediumOrdinary: saved.poshClassMediumOrdinary !== undefined ? saved.poshClassMediumOrdinary : 'I Class',
       usageResidentialCommercial: saved.usageResidentialCommercial !== undefined ? saved.usageResidentialCommercial : 'Residential Purpose',
       flatOccupancyOwnerTenant: saved.flatOccupancyOwnerTenant !== undefined ? saved.flatOccupancyOwnerTenant : 'The Flat is occupied by Owner',
-      monthlyRentIfRented: saved.monthlyRentIfRented !== undefined ? saved.monthlyRentIfRented : 'Not Applicable',
+      monthlyRentIfRented: saved.monthlyRentIfRented !== undefined ? saved.monthlyRentIfRented : '',
 
       // Section 3 (III. FLAT) keys
-      sbiFlatFloorNumber: saved.sbiFlatFloorNumber !== undefined ? saved.sbiFlatFloorNumber : (saved.flatFloorNumber || '4th Floor'),
-      sbiFlatDoorNumber: saved.sbiFlatDoorNumber !== undefined ? saved.sbiFlatDoorNumber : (saved.flatDoorNumber || 'Flat No: A-041, Tower-A'),
+      sbiFlatFloorNumber: saved.sbiFlatFloorNumber !== undefined ? saved.sbiFlatFloorNumber : (saved.flatFloorNumber || ''),
+      sbiFlatDoorNumber: saved.sbiFlatDoorNumber !== undefined ? saved.sbiFlatDoorNumber : (saved.flatDoorNumber || ''),
       sbiFlatMaintenanceCondition: saved.sbiFlatMaintenanceCondition !== undefined ? saved.sbiFlatMaintenanceCondition : (saved.flatMaintenanceCondition || 'Good'),
-      sbiFlatSaleDeedExecutedName: saved.sbiFlatSaleDeedExecutedName !== undefined ? saved.sbiFlatSaleDeedExecutedName : (saved.saleDeedExecutedName || 'Mr. Srijit Mishra'),
-      sbiFlatUndividedLandArea: saved.sbiFlatUndividedLandArea !== undefined ? saved.sbiFlatUndividedLandArea : (saved.undividedLandArea || 'Ac.0.012 Dec i.e. 523.00 Sft'),
-      sbiFlatSuperBuiltUpArea: saved.sbiFlatSuperBuiltUpArea !== undefined ? saved.sbiFlatSuperBuiltUpArea : (saved.superBuiltUpArea || '1375.00'),
-      sbiFlatFloorSpaceIndex: saved.sbiFlatFloorSpaceIndex !== undefined ? saved.sbiFlatFloorSpaceIndex : (saved.floorSpaceIndex || 'As per approval plan'),
-      sbiFlatCarpetArea: saved.sbiFlatCarpetArea !== undefined ? saved.sbiFlatCarpetArea : (saved.carpetArea || '948.00 Sft (Approx.)'),
+      sbiFlatSaleDeedExecutedName: saved.sbiFlatSaleDeedExecutedName !== undefined ? saved.sbiFlatSaleDeedExecutedName : (saved.saleDeedExecutedName || ''),
+      sbiFlatUndividedLandArea: saved.sbiFlatUndividedLandArea !== undefined ? saved.sbiFlatUndividedLandArea : (saved.undividedLandArea || ''),
+      sbiFlatSuperBuiltUpArea: saved.sbiFlatSuperBuiltUpArea !== undefined ? saved.sbiFlatSuperBuiltUpArea : (saved.superBuiltUpArea || ''),
+      sbiFlatFloorSpaceIndex: saved.sbiFlatFloorSpaceIndex !== undefined ? saved.sbiFlatFloorSpaceIndex : (saved.floorSpaceIndex || ''),
+      sbiFlatCarpetArea: saved.sbiFlatCarpetArea !== undefined ? saved.sbiFlatCarpetArea : (saved.carpetArea || ''),
       sbiFlatPoshClassMediumOrdinary: saved.sbiFlatPoshClassMediumOrdinary !== undefined ? saved.sbiFlatPoshClassMediumOrdinary : (saved.poshClassMediumOrdinary || 'I Class'),
       sbiFlatUsageResidentialCommercial: saved.sbiFlatUsageResidentialCommercial !== undefined ? saved.sbiFlatUsageResidentialCommercial : (saved.usageResidentialCommercial || 'Residential Purpose'),
       sbiFlatOccupancyOwnerTenant: saved.sbiFlatOccupancyOwnerTenant !== undefined ? saved.sbiFlatOccupancyOwnerTenant : (saved.flatOccupancyOwnerTenant || 'The Flat is occupied by Owner'),
       sbiFlatMonthlyRentIfRented: saved.sbiFlatMonthlyRentIfRented !== undefined ? saved.sbiFlatMonthlyRentIfRented : (saved.monthlyRentIfRented || ''),
 
       marketabilityRating: saved.marketabilityRating !== undefined ? saved.marketabilityRating : 'Good',
-      factorsFavoringPotentialValue: saved.factorsFavoringPotentialValue !== undefined ? saved.factorsFavoringPotentialValue : 'The subject property located in a developed Residential area. All civic amenities are located within 2-3 Km radius.',
-      negativeFactorsObserved: saved.negativeFactorsObserved !== undefined ? saved.negativeFactorsObserved : 'Nothing Observed',
+      factorsFavoringPotentialValue: saved.factorsFavoringPotentialValue !== undefined ? saved.factorsFavoringPotentialValue : '',
+      negativeFactorsObserved: saved.negativeFactorsObserved !== undefined ? saved.negativeFactorsObserved : '',
       sbiFlatMarketabilityRating: saved.sbiFlatMarketabilityRating !== undefined ? saved.sbiFlatMarketabilityRating : (saved.marketabilityRating || 'Good'),
-      sbiFlatFactorsFavoringPotentialValue: saved.sbiFlatFactorsFavoringPotentialValue !== undefined ? saved.sbiFlatFactorsFavoringPotentialValue : (saved.factorsFavoringPotentialValue || 'The subject property located in a developed Residential area. All civic amenities are located within 2-3 Km radius.'),
-      sbiFlatNegativeFactorsObserved: saved.sbiFlatNegativeFactorsObserved !== undefined ? saved.sbiFlatNegativeFactorsObserved : (saved.negativeFactorsObserved || 'Nothing Observed'),
+      sbiFlatFactorsFavoringPotentialValue: saved.sbiFlatFactorsFavoringPotentialValue !== undefined ? saved.sbiFlatFactorsFavoringPotentialValue : (saved.factorsFavoringPotentialValue || ''),
+      sbiFlatNegativeFactorsObserved: saved.sbiFlatNegativeFactorsObserved !== undefined ? saved.sbiFlatNegativeFactorsObserved : (saved.negativeFactorsObserved || ''),
 
-      comparableSaleInstancesRate: saved.comparableSaleInstancesRate !== undefined ? saved.comparableSaleInstancesRate : 'Similar flats getting transacted in range of Rs.9800/- to Rs.10200/- Per Sft of SBA.',
-      adoptedBasicCompositeRate: saved.adoptedBasicCompositeRate !== undefined ? saved.adoptedBasicCompositeRate : 'We have considered the market value as Rs.10000/- Per Sft of SBA.',
-      rateBreakupBuildingServices: saved.rateBreakupBuildingServices !== undefined ? saved.rateBreakupBuildingServices : 'Rs.2500/- Per Sft',
-      rateBreakupLandOthers: saved.rateBreakupLandOthers !== undefined ? saved.rateBreakupLandOthers : 'Rs.7500/- Per Sft',
-      guidelineRateLandText: saved.guidelineRateLandText !== undefined ? saved.guidelineRateLandText : 'Rs.11,56,32,000/- Per Acre i.e. Rs.2655/- Per Sft | Total Value of UDS: 523.00 Sft X Rs.2655/- = Rs.13,88,565/-',
-      sbiFlatComparableSaleInstancesRate: saved.sbiFlatComparableSaleInstancesRate !== undefined ? saved.sbiFlatComparableSaleInstancesRate : (saved.comparableSaleInstancesRate || 'Similar flats getting transacted in range of Rs.9800/- to Rs.10200/- Per Sft of SBA.'),
-      sbiFlatAdoptedBasicCompositeRate: saved.sbiFlatAdoptedBasicCompositeRate !== undefined ? saved.sbiFlatAdoptedBasicCompositeRate : (saved.adoptedBasicCompositeRate || 'We have considered the market value as Rs.10000/- Per Sft of SBA.'),
-      sbiFlatRateBreakupBuildingServices: saved.sbiFlatRateBreakupBuildingServices !== undefined ? saved.sbiFlatRateBreakupBuildingServices : (saved.rateBreakupBuildingServices || '2500'),
-      sbiFlatRateBreakupLandOthers: saved.sbiFlatRateBreakupLandOthers !== undefined ? saved.sbiFlatRateBreakupLandOthers : (saved.rateBreakupLandOthers || '7500'),
-      sbiFlatGuidelineRateLandText: saved.sbiFlatGuidelineRateLandText !== undefined ? saved.sbiFlatGuidelineRateLandText : (saved.guidelineRateLandText || 'Rs.11,56,32,000/- Per Acre i.e. Rs.2655/- Per Sft | Total Value of UDS: 523.00 Sft X Rs.2655/- = Rs.13,88,565/-'),
+      comparableSaleInstancesRate: saved.comparableSaleInstancesRate !== undefined ? saved.comparableSaleInstancesRate : '',
+      adoptedBasicCompositeRate: saved.adoptedBasicCompositeRate !== undefined ? saved.adoptedBasicCompositeRate : '',
+      rateBreakupBuildingServices: saved.rateBreakupBuildingServices !== undefined ? saved.rateBreakupBuildingServices : '',
+      rateBreakupLandOthers: saved.rateBreakupLandOthers !== undefined ? saved.rateBreakupLandOthers : '',
+      guidelineRateLandText: saved.guidelineRateLandText !== undefined ? saved.guidelineRateLandText : '',
+      sbiFlatComparableSaleInstancesRate: saved.sbiFlatComparableSaleInstancesRate !== undefined ? saved.sbiFlatComparableSaleInstancesRate : (saved.comparableSaleInstancesRate || ''),
+      sbiFlatAdoptedBasicCompositeRate: saved.sbiFlatAdoptedBasicCompositeRate !== undefined ? saved.sbiFlatAdoptedBasicCompositeRate : (saved.adoptedBasicCompositeRate || ''),
+      sbiFlatRateBreakupBuildingServices: saved.sbiFlatRateBreakupBuildingServices !== undefined ? saved.sbiFlatRateBreakupBuildingServices : (saved.rateBreakupBuildingServices || ''),
+      sbiFlatRateBreakupLandOthers: saved.sbiFlatRateBreakupLandOthers !== undefined ? saved.sbiFlatRateBreakupLandOthers : (saved.rateBreakupLandOthers || ''),
+      sbiFlatGuidelineRateLandText: saved.sbiFlatGuidelineRateLandText !== undefined ? saved.sbiFlatGuidelineRateLandText : (saved.guidelineRateLandText || ''),
 
-      depreciatedBuildingRateAnnualFormula: saved.depreciatedBuildingRateAnnualFormula !== undefined ? saved.depreciatedBuildingRateAnnualFormula : '1.5% Per Annum (1.5% X 10 Yrs = 15%)',
-      replacementCostOfFlat: saved.replacementCostOfFlat !== undefined ? saved.replacementCostOfFlat : 'Rs.2500/- X 15% = Rs.375/- | Rs.2500.00 - Rs.375/- = Rs.2125/- Per Sft',
-      buildingAge: saved.buildingAge !== undefined ? saved.buildingAge : '10',
-      buildingLife: saved.buildingLife !== undefined ? saved.buildingLife : '50',
-      depreciationSalvagePercentage: saved.depreciationSalvagePercentage !== undefined ? saved.depreciationSalvagePercentage : 'Age: 10 Yrs, Useful Life: 60 Yrs. Salvage Value: 10%. Considering straight-line method of depreciation.',
-      depreciationRatio: saved.depreciationRatio !== undefined ? saved.depreciationRatio : '1.5% Per Annum',
+      depreciatedBuildingRateAnnualFormula: saved.depreciatedBuildingRateAnnualFormula !== undefined ? saved.depreciatedBuildingRateAnnualFormula : '',
+      replacementCostOfFlat: saved.replacementCostOfFlat !== undefined ? saved.replacementCostOfFlat : '',
+      buildingAge: saved.buildingAge !== undefined ? saved.buildingAge : '',
+      buildingLife: saved.buildingLife !== undefined ? saved.buildingLife : '',
+      depreciationSalvagePercentage: saved.depreciationSalvagePercentage !== undefined ? saved.depreciationSalvagePercentage : '',
+      depreciationRatio: saved.depreciationRatio !== undefined ? saved.depreciationRatio : '',
 
-      finalDepreciatedBuildingRate: saved.finalDepreciatedBuildingRate !== undefined ? saved.finalDepreciatedBuildingRate : '2125',
-      finalRateLandOther: saved.finalRateLandOther !== undefined ? saved.finalRateLandOther : '7500',
-      finalTotalCompositeRate: saved.finalTotalCompositeRate !== undefined ? saved.finalTotalCompositeRate : '9625',
-      sbiFlatDepreciatedBuildingRate: saved.sbiFlatDepreciatedBuildingRate !== undefined ? saved.sbiFlatDepreciatedBuildingRate : (saved.depreciatedBuildingRate || saved.finalDepreciatedBuildingRate || '2125'),
-      sbiFlatReplacementCostOfFlat: saved.sbiFlatReplacementCostOfFlat !== undefined ? saved.sbiFlatReplacementCostOfFlat : (saved.replacementCostOfFlat || '375'),
-      sbiFlatBuildingAge: saved.sbiFlatBuildingAge !== undefined ? saved.sbiFlatBuildingAge : (saved.buildingAge || '10'),
-      sbiFlatBuildingLife: saved.sbiFlatBuildingLife !== undefined ? saved.sbiFlatBuildingLife : (saved.buildingLife || '60'),
-      sbiFlatDepreciationSalvagePercentage: saved.sbiFlatDepreciationSalvagePercentage !== undefined ? saved.sbiFlatDepreciationSalvagePercentage : (saved.depreciationSalvagePercentage || '15%'),
-      sbiFlatDepreciationRatio: saved.sbiFlatDepreciationRatio !== undefined ? saved.sbiFlatDepreciationRatio : (saved.depreciationRatio || '1.5% Per Annum'),
-      sbiFlatTotalCompositeRateArrived: saved.sbiFlatTotalCompositeRateArrived !== undefined ? saved.sbiFlatTotalCompositeRateArrived : (saved.totalCompositeRateArrived || '9625'),
-      sbiFlatFinalDepreciatedBuildingRate: saved.sbiFlatFinalDepreciatedBuildingRate !== undefined ? saved.sbiFlatFinalDepreciatedBuildingRate : (saved.finalDepreciatedBuildingRate || '2125'),
-      sbiFlatFinalRateLandOther: saved.sbiFlatFinalRateLandOther !== undefined ? saved.sbiFlatFinalRateLandOther : (saved.finalRateLandOther || '7500'),
-      sbiFlatFinalTotalCompositeRate: saved.sbiFlatFinalTotalCompositeRate !== undefined ? saved.sbiFlatFinalTotalCompositeRate : (saved.finalTotalCompositeRate || '9625'),
-      sbiFlatRemarks: saved.sbiFlatRemarks !== undefined ? saved.sbiFlatRemarks : (saved.remarksText || 'The subject property is a residential flat situated in a developed and prominent residential area with all civic amenities.'),
+      finalDepreciatedBuildingRate: saved.finalDepreciatedBuildingRate !== undefined ? saved.finalDepreciatedBuildingRate : '',
+      finalRateLandOther: saved.finalRateLandOther !== undefined ? saved.finalRateLandOther : '',
+      finalTotalCompositeRate: saved.finalTotalCompositeRate !== undefined ? saved.finalTotalCompositeRate : '',
+      sbiFlatDepreciatedBuildingRate: saved.sbiFlatDepreciatedBuildingRate !== undefined ? saved.sbiFlatDepreciatedBuildingRate : (saved.depreciatedBuildingRate || saved.finalDepreciatedBuildingRate || ''),
+      sbiFlatReplacementCostOfFlat: saved.sbiFlatReplacementCostOfFlat !== undefined ? saved.sbiFlatReplacementCostOfFlat : (saved.replacementCostOfFlat || ''),
+      sbiFlatBuildingAge: saved.sbiFlatBuildingAge !== undefined ? saved.sbiFlatBuildingAge : (saved.buildingAge || ''),
+      sbiFlatBuildingLife: saved.sbiFlatBuildingLife !== undefined ? saved.sbiFlatBuildingLife : (saved.buildingLife || ''),
+      sbiFlatDepreciationSalvagePercentage: saved.sbiFlatDepreciationSalvagePercentage !== undefined ? saved.sbiFlatDepreciationSalvagePercentage : (saved.depreciationSalvagePercentage || ''),
+      sbiFlatDepreciationRatio: saved.sbiFlatDepreciationRatio !== undefined ? saved.sbiFlatDepreciationRatio : (saved.depreciationRatio || ''),
+      sbiFlatTotalCompositeRateArrived: saved.sbiFlatTotalCompositeRateArrived !== undefined ? saved.sbiFlatTotalCompositeRateArrived : (saved.totalCompositeRateArrived || ''),
+      sbiFlatFinalDepreciatedBuildingRate: saved.sbiFlatFinalDepreciatedBuildingRate !== undefined ? saved.sbiFlatFinalDepreciatedBuildingRate : (saved.finalDepreciatedBuildingRate || ''),
+      sbiFlatFinalRateLandOther: saved.sbiFlatFinalRateLandOther !== undefined ? saved.sbiFlatFinalRateLandOther : (saved.finalRateLandOther || ''),
+      sbiFlatFinalTotalCompositeRate: saved.sbiFlatFinalTotalCompositeRate !== undefined ? saved.sbiFlatFinalTotalCompositeRate : (saved.finalTotalCompositeRate || ''),
+      sbiFlatRemarks: saved.sbiFlatRemarks !== undefined ? saved.sbiFlatRemarks : (saved.remarksText || ''),
       sbiFlatFinalAppraisalText: saved.sbiFlatFinalAppraisalText !== undefined ? saved.sbiFlatFinalAppraisalText : (saved.finalAppraisalText || ''),
       particularsItems: saved.particularsItems || [],
 
       // Section 8: TOTAL ABSTRACT & BRANCH MANAGER VERIFICATION & DECLARATION FROM VALUERS
-      sbiFlatBmRemarks: saved.sbiFlatBmRemarks !== undefined ? saved.sbiFlatBmRemarks : (saved.sbiFlatRemarks || saved.remarksText || 'SUBJECT PROPERTY IS A 2 BHK FLAT, HAVING SUPER BUILT UP AREA: 1375.00 SFT. PROPERTY LOCATED IN A DEVELOPED RESIDENTIAL AREA. ALL CIVIC AMENITIES ARE PRESENT WITHIN 2-3 KMS FROM THE PROPERTY. VALUATION HAS BEEN DONE FOR FLAT ONLY.'),
+      sbiFlatBmRemarks: saved.sbiFlatBmRemarks !== undefined ? saved.sbiFlatBmRemarks : (saved.sbiFlatRemarks || saved.remarksText || ''),
       sbiFlatBmFinalAppraisalText: saved.sbiFlatBmFinalAppraisalText !== undefined ? saved.sbiFlatBmFinalAppraisalText : (saved.sbiFlatFinalAppraisalText || saved.finalAppraisalText || ''),
       sbiFlatValuerSignPlace: saved.sbiFlatValuerSignPlace !== undefined ? saved.sbiFlatValuerSignPlace : (saved.signaturePlace || 'Bhubaneswar'),
-      sbiFlatValuerSignDate: saved.sbiFlatValuerSignDate !== undefined ? saved.sbiFlatValuerSignDate : (saved.signatureDate || pf.reportDate || '06.08.2026'),
+      sbiFlatValuerSignDate: saved.sbiFlatValuerSignDate !== undefined ? saved.sbiFlatValuerSignDate : (saved.signatureDate || pf.reportDate || ''),
       sbiFlatBmVerificationStatement: saved.sbiFlatBmVerificationStatement !== undefined ? saved.sbiFlatBmVerificationStatement : (saved.bmVerificationStatement || ''),
       sbiFlatBmSignDate: saved.sbiFlatBmSignDate !== undefined ? saved.sbiFlatBmSignDate : (saved.bmSignatureDate || ''),
       sbiValuerDeclarations: saved.sbiValuerDeclarations || {},
-      sbiDeclarationSignDate: saved.sbiDeclarationSignDate !== undefined ? saved.sbiDeclarationSignDate : (saved.signatureDate || pf.reportDate || '06.08.2026'),
+      sbiDeclarationSignDate: saved.sbiDeclarationSignDate !== undefined ? saved.sbiDeclarationSignDate : (saved.signatureDate || pf.reportDate || ''),
       sbiDeclarationSignPlace: saved.sbiDeclarationSignPlace !== undefined ? saved.sbiDeclarationSignPlace : (saved.signaturePlace || 'Bhubaneswar'),
 
       // Section 9: VALUATION PARTICULARS, CODE OF CONDUCT & JUSTIFICATION
       sbiParticularsPurposeAppointing: saved.sbiParticularsPurposeAppointing !== undefined ? saved.sbiParticularsPurposeAppointing : 'To assess the present market value of the property for loan purpose. The Manager of above said bank is the Appointing authority.',
       sbiCodeOfConductChecks: saved.sbiCodeOfConductChecks || {},
-      sbiConductSignDate: saved.sbiConductSignDate !== undefined ? saved.sbiConductSignDate : (saved.signatureDate || pf.reportDate || '06.08.2026'),
+      sbiConductSignDate: saved.sbiConductSignDate !== undefined ? saved.sbiConductSignDate : (saved.signatureDate || pf.reportDate || ''),
       sbiConductSignPlace: saved.sbiConductSignPlace !== undefined ? saved.sbiConductSignPlace : (saved.signaturePlace || 'Bhubaneswar'),
       sbiJustificationBankAddress: saved.sbiJustificationBankAddress !== undefined ? saved.sbiJustificationBankAddress : '',
       sbiJustificationSubject: saved.sbiJustificationSubject !== undefined ? saved.sbiJustificationSubject : (saved.justificationLetterSubject || ''),
       sbiJustificationPropertyDesc: saved.sbiJustificationPropertyDesc !== undefined ? saved.sbiJustificationPropertyDesc : '',
-      sbiJustificationStatement: saved.sbiJustificationStatement !== undefined ? saved.sbiJustificationStatement : (saved.justificationLetterBody || 'There is a very high difference between Govt. Value and market Value. Govt. Benchmark Value is not revised for that locality recently and to avoid high stamp Duty/Registration Charges Sale Deed are generally executed in under-valued rate.\n\nSo, the value given by us is justified considering the present market scenario.'),
-      sbiJustificationSignDate: saved.sbiJustificationSignDate !== undefined ? saved.sbiJustificationSignDate : (saved.signatureDate || pf.reportDate || '06.08.2026'),
+      sbiJustificationStatement: saved.sbiJustificationStatement !== undefined ? saved.sbiJustificationStatement : (saved.justificationLetterBody || ''),
+      sbiJustificationSignDate: saved.sbiJustificationSignDate !== undefined ? saved.sbiJustificationSignDate : (saved.signatureDate || pf.reportDate || ''),
       sbiJustificationSignPlace: saved.sbiJustificationSignPlace !== undefined ? saved.sbiJustificationSignPlace : (saved.signaturePlace || 'Bhubaneswar'),
 
-      // Flat 10-item breakdown
-      valFlatPresentValue: saved.valFlatPresentValue !== undefined ? saved.valFlatPresentValue : 'Rs. 1,32,34,375/-',
-      valCarParking: saved.valCarParking !== undefined ? saved.valCarParking : '0',
-      valWardrobes: saved.valWardrobes !== undefined ? saved.valWardrobes : '0',
-      valModularKitchen: saved.valModularKitchen !== undefined ? saved.valModularKitchen : '0',
-      valCupboard: saved.valCupboard !== undefined ? saved.valCupboard : '0',
-      valInteriorDecorations: saved.valInteriorDecorations !== undefined ? saved.valInteriorDecorations : '0',
-      valElectricityDeposits: saved.valElectricityDeposits !== undefined ? saved.valElectricityDeposits : '0',
-      valExtraGrillCollapsible: saved.valExtraGrillCollapsible !== undefined ? saved.valExtraGrillCollapsible : '0',
-      valPotentialValue: saved.valPotentialValue !== undefined ? saved.valPotentialValue : '0',
-      valOthers: saved.valOthers !== undefined ? saved.valOthers : '0',
-      valTotalEstimated: saved.valTotalEstimated !== undefined ? saved.valTotalEstimated : 'Rs. 1,32,34,375/-',
+      // Flat breakdown
+      valFlatPresentValue: saved.valFlatPresentValue !== undefined ? saved.valFlatPresentValue : '',
+      valCarParking: saved.valCarParking !== undefined ? saved.valCarParking : '',
+      valWardrobes: saved.valWardrobes !== undefined ? saved.valWardrobes : '',
+      valModularKitchen: saved.valModularKitchen !== undefined ? saved.valModularKitchen : '',
+      valCupboard: saved.valCupboard !== undefined ? saved.valCupboard : '',
+      valInteriorDecorations: saved.valInteriorDecorations !== undefined ? saved.valInteriorDecorations : '',
+      valElectricityDeposits: saved.valElectricityDeposits !== undefined ? saved.valElectricityDeposits : '',
+      valExtraGrillCollapsible: saved.valExtraGrillCollapsible !== undefined ? saved.valExtraGrillCollapsible : '',
+      valPotentialValue: saved.valPotentialValue !== undefined ? saved.valPotentialValue : '',
+      valOthers: saved.valOthers !== undefined ? saved.valOthers : '',
+      valTotalEstimated: saved.valTotalEstimated !== undefined ? saved.valTotalEstimated : '',
 
-      // ── LAND & BUILDING SPECIFIC DEFAULTS ──
-      siteClassificationLocality: saved.siteClassificationLocality || 'Developed',
-      siteDevelopmentSurrounding: saved.siteDevelopmentSurrounding || 'The surrounding area has been developed with Residential cum Commercial buildings.',
-      siteFloodingPossibility: saved.siteFloodingPossibility || 'No',
-      siteCivicAmenities: saved.siteCivicAmenities || 'All the civic amenities are within 2-3 km radious from the site.',
-      siteTopographicalLevel: saved.siteTopographicalLevel || 'Leveled and Plain',
-      siteShapeOfLand: saved.siteShapeOfLand || 'Regular in Size.',
-      siteTypePutUse: saved.siteTypePutUse || 'Residential Purpose',
-      siteUsageRestriction: saved.siteUsageRestriction || 'Industrial',
-      siteTownPlanningApproved: saved.siteTownPlanningApproved || 'No',
-      siteCornerOrIntermittent: saved.siteCornerOrIntermittent || 'Intermittent Plot',
-      siteRoadFacilities: saved.siteRoadFacilities || 'Yes, Available at the site',
-      siteRoadTypeAvailable: saved.siteRoadTypeAvailable || 'CC Road',
-      siteRoadWidth: saved.siteRoadWidth || '15 ft Wide Road',
-      siteLandLocked: saved.siteLandLocked || 'No, It is free land',
-      siteWaterPotentiality: saved.siteWaterPotentiality || 'Good',
-      siteUndergroundSewerage: saved.siteUndergroundSewerage || 'Yes, Available at the site',
-      sitePowerSupply: saved.sitePowerSupply || 'Yes, Available at the site',
-      siteAdvantage: saved.siteAdvantage || 'The subject property is situated within a developed Residential cum Commercial Area. All civic amenities within 2-3 Km.',
-      siteSpecialRemarksCRZ: saved.siteSpecialRemarksCRZ || 'On enquiry at site, we have not observed or inspected any public acquisition or road widening.',
+      // ── LAND & BUILDING SPECIFIC FIELDS ──
+      siteClassificationLocality: saved.siteClassificationLocality || '',
+      siteDevelopmentSurrounding: saved.siteDevelopmentSurrounding || '',
+      siteFloodingPossibility: saved.siteFloodingPossibility || '',
+      siteCivicAmenities: saved.siteCivicAmenities || '',
+      siteTopographicalLevel: saved.siteTopographicalLevel || '',
+      siteShapeOfLand: saved.siteShapeOfLand || '',
+      siteTypePutUse: saved.siteTypePutUse || '',
+      siteUsageRestriction: saved.siteUsageRestriction || '',
+      siteTownPlanningApproved: saved.siteTownPlanningApproved || '',
+      siteCornerOrIntermittent: saved.siteCornerOrIntermittent || '',
+      siteRoadFacilities: saved.siteRoadFacilities || '',
+      siteRoadTypeAvailable: saved.siteRoadTypeAvailable || '',
+      siteRoadWidth: saved.siteRoadWidth || '',
+      siteLandLocked: saved.siteLandLocked || '',
+      siteWaterPotentiality: saved.siteWaterPotentiality || '',
+      siteUndergroundSewerage: saved.siteUndergroundSewerage || '',
+      sitePowerSupply: saved.sitePowerSupply || '',
+      siteAdvantage: saved.siteAdvantage || '',
+      siteSpecialRemarksCRZ: saved.siteSpecialRemarksCRZ || '',
 
-      landSizeNorthSouth: saved.landSizeNorthSouth || "N: 85'-0\", S: 60'-0\"",
-      landSizeEastWest: saved.landSizeEastWest || "E: 73'-0\", W: 70'-0\"",
-      landTotalExtent: saved.landTotalExtent || 'Total Area: Ac.0.115 Dec i.e. 5009.00 Sft',
-      landPrevailingMarketRate: saved.landPrevailingMarketRate || 'Rs.3400/- to Rs.3600/- Per Sft',
-      landGuidelineRate: saved.landGuidelineRate || 'Govt. Benchmark Value: Rs.6,00,00,000/- Per Acre i.e. Rs.1377/- Per Sft',
-      landAdoptedRate: saved.landAdoptedRate || 'Rs.3500/- Per Sft',
-      landEstimatedMarketValue: saved.landEstimatedMarketValue || 'Rs.1,75,31,500/-',
+      landSizeNorthSouth: saved.landSizeNorthSouth || '',
+      landSizeEastWest: saved.landSizeEastWest || '',
+      landTotalExtent: saved.landTotalExtent || '',
+      landPrevailingMarketRate: saved.landPrevailingMarketRate || '',
+      landGuidelineRate: saved.landGuidelineRate || '',
+      landAdoptedRate: saved.landAdoptedRate || '',
+      landEstimatedMarketValue: saved.landEstimatedMarketValue || '',
 
-      bldgType: saved.bldgType || 'Residential Building',
-      bldgTypeConstruction: saved.bldgTypeConstruction || 'RCC Frame',
-      bldgYearConstruction: saved.bldgYearConstruction || 'Year of construction- 2010\nYear of complete - 2015',
-      bldgNumberFloorsHeight: saved.bldgNumberFloorsHeight || "G+3 Storied Building & Height: 10'-6\" each",
-      bldgPlinthActualText: saved.bldgPlinthActualText || 'RCC Ground Floor: 4149.00 Sft, First Floor: 4149.00 Sft, Second: 4149.00 Sft, Third: 1500.00 Sft. Total: 13947.00 Sft',
-      bldgConditionExterior: saved.bldgConditionExterior || 'Good',
-      bldgConditionInterior: saved.bldgConditionInterior || 'Good',
-      bldgApprovedPlanDateValidity: saved.bldgApprovedPlanDateValidity || 'Date of Issue: 02.09.2010, Validity: 5 Yrs',
-      bldgApprovedPlanAuthority: saved.bldgApprovedPlanAuthority || 'Approved by Regional Improvement Trust',
-      bldgApprovedPlanGenuineness: saved.bldgApprovedPlanGenuineness || 'No such verification done',
-      bldgValuerCommentsPlan: saved.bldgValuerCommentsPlan || 'Not Applicable',
-      bldgAge: saved.bldgAge || '11 Yrs',
-      bldgResidualLife: saved.bldgResidualLife || '54 Yrs',
+      bldgType: saved.bldgType || '',
+      bldgTypeConstruction: saved.bldgTypeConstruction || '',
+      bldgYearConstruction: saved.bldgYearConstruction || '',
+      bldgNumberFloorsHeight: saved.bldgNumberFloorsHeight || '',
+      bldgPlinthActualText: saved.bldgPlinthActualText || '',
+      bldgConditionExterior: saved.bldgConditionExterior || '',
+      bldgConditionInterior: saved.bldgConditionInterior || '',
+      bldgApprovedPlanDateValidity: saved.bldgApprovedPlanDateValidity || '',
+      bldgApprovedPlanAuthority: saved.bldgApprovedPlanAuthority || '',
+      bldgApprovedPlanGenuineness: saved.bldgApprovedPlanGenuineness || '',
+      bldgValuerCommentsPlan: saved.bldgValuerCommentsPlan || '',
+      bldgAge: saved.bldgAge || '',
+      bldgResidualLife: saved.bldgResidualLife || '',
 
       // Land & Bldg Abstract Matrix
-      abstractGovtLand: saved.abstractGovtLand || 'Rs. 68,97,393.00',
-      abstractMarketLand: saved.abstractMarketLand || 'Rs. 1,75,31,500.00',
-      abstractRealizableLand: saved.abstractRealizableLand || 'Rs. 1,66,54,925.00',
-      abstractDistressLand: saved.abstractDistressLand || 'Rs. 1,49,01,775.00',
-      abstractGovtBldg: saved.abstractGovtBldg || 'Rs. 0.00',
-      abstractMarketBldg: saved.abstractMarketBldg || 'Rs. 1,27,02,792.00',
-      abstractRealizableBldg: saved.abstractRealizableBldg || 'Rs. 1,20,67,652.40',
-      abstractDistressBldg: saved.abstractDistressBldg || 'Rs. 1,07,97,373.20',
-      abstractGovtTotal: saved.abstractGovtTotal || 'Rs. 68,97,393.00',
-      abstractMarketTotal: saved.abstractMarketTotal || 'Rs. 3,02,34,292.00',
-      abstractRealizableTotal: saved.abstractRealizableTotal || 'Rs. 2,87,22,577.40',
-      abstractDistressTotal: saved.abstractDistressTotal || 'Rs. 2,56,99,148.20',
+      abstractGovtLand: saved.abstractGovtLand || '',
+      abstractMarketLand: saved.abstractMarketLand || '',
+      abstractRealizableLand: saved.abstractRealizableLand || '',
+      abstractDistressLand: saved.abstractDistressLand || '',
+      abstractGovtBldg: saved.abstractGovtBldg || '',
+      abstractMarketBldg: saved.abstractMarketBldg || '',
+      abstractRealizableBldg: saved.abstractRealizableBldg || '',
+      abstractDistressBldg: saved.abstractDistressBldg || '',
+      abstractGovtTotal: saved.abstractGovtTotal || '',
+      abstractMarketTotal: saved.abstractMarketTotal || '',
+      abstractRealizableTotal: saved.abstractRealizableTotal || '',
+      abstractDistressTotal: saved.abstractDistressTotal || '',
 
       // Shared Total Abstract
-      abstractGovtValueLand: saved.abstractGovtValueLand !== undefined ? saved.abstractGovtValueLand : 'Rs. 13,88,565/-',
-      abstractMarketValue: saved.abstractMarketValue !== undefined ? saved.abstractMarketValue : 'Rs. 1,32,34,000/-',
+      abstractGovtValueLand: saved.abstractGovtValueLand !== undefined ? saved.abstractGovtValueLand : '',
+      abstractMarketValue: saved.abstractMarketValue !== undefined ? saved.abstractMarketValue : '',
       abstractRealizablePct: saved.abstractRealizablePct !== undefined ? saved.abstractRealizablePct : '95',
-      abstractRealizableValue: saved.abstractRealizableValue !== undefined ? saved.abstractRealizableValue : 'Rs. 1,25,73,000/-',
+      abstractRealizableValue: saved.abstractRealizableValue !== undefined ? saved.abstractRealizableValue : '',
       abstractDistressPct: saved.abstractDistressPct !== undefined ? saved.abstractDistressPct : '85',
-      abstractDistressValue: saved.abstractDistressValue !== undefined ? saved.abstractDistressValue : 'Rs. 1,12,49,000/-',
-      abstractOrSayGovtLand: saved.abstractOrSayGovtLand !== undefined ? saved.abstractOrSayGovtLand : 'Rs. 13,89,000/-',
-      abstractOrSayMarket: saved.abstractOrSayMarket !== undefined ? saved.abstractOrSayMarket : 'Rs. 1,32,34,000/-',
-      abstractOrSayRealizable: saved.abstractOrSayRealizable !== undefined ? saved.abstractOrSayRealizable : 'Rs. 1,25,73,000/-',
-      abstractOrSayDistress: saved.abstractOrSayDistress !== undefined ? saved.abstractOrSayDistress : 'Rs. 1,12,49,000/-',
+      abstractDistressValue: saved.abstractDistressValue !== undefined ? saved.abstractDistressValue : '',
+      abstractOrSayGovtLand: saved.abstractOrSayGovtLand !== undefined ? saved.abstractOrSayGovtLand : '',
+      abstractOrSayMarket: saved.abstractOrSayMarket !== undefined ? saved.abstractOrSayMarket : '',
+      abstractOrSayRealizable: saved.abstractOrSayRealizable !== undefined ? saved.abstractOrSayRealizable : '',
+      abstractOrSayDistress: saved.abstractOrSayDistress !== undefined ? saved.abstractOrSayDistress : '',
 
       // Method of Valuation (Dual container)
-      methodOfValuationProcedure: saved.methodOfValuationProcedure || 'Here, the procedure adopted for arriving at the valuation has to be highlighted. The valuer may consider various approaches of property valuation and state explicitly the reasons for adoption of a particular approach and the basis on which the final valuation judgment is arrived at. A detailed analysis and descriptive account of the approaches, assumptions made, basis adopted, supporting data (in terms of comparable sales), reconciliation of various factors, departures, final valuation arrived at has to be presented here',
-      methodOfValuationText: saved.methodOfValuationText || 'Valuation of the assets under consideration is carried out on the basis of our perception about the macro & micro economic factors presently governing the real estate industry, location of property, existing market conditions, degree of development of infrastructure in the area, Demand-supply conditions, internal amenities, common amenities etc.\n\nLand & Building method of valuation has been adopted for finding the fair market value of the Property',
+      methodOfValuationProcedure: saved.methodOfValuationProcedure || '',
+      methodOfValuationText: saved.methodOfValuationText || '',
 
       // Remarks & Opinions
       remarksText: saved.remarksText !== undefined ? saved.remarksText : '',
@@ -789,17 +789,19 @@ export default function StateBankOfIndiaFlatAndApartment({
     fields.sbiFlatSuperBuiltUpArea || fields.superBuiltUpArea ? `having Super Built-up Area of ${fields.sbiFlatSuperBuiltUpArea || fields.superBuiltUpArea}` : '',
   ].filter(Boolean).join(', ');
 
-  const marketValStr = fields.abstractOrSayMarket || fields.abstractMarketValue || 'Rs. 1,32,34,000/-';
-  const realizableValStr = fields.abstractOrSayRealizable || fields.abstractRealizableValue || 'Rs. 1,25,73,000/-';
-  const forcedSaleValStr = fields.abstractOrSayDistress || fields.abstractDistressValue || 'Rs. 1,12,49,000/-';
+  const marketValStr = fields.abstractOrSayMarket || fields.abstractMarketValue || '';
+  const realizableValStr = fields.abstractOrSayRealizable || fields.abstractRealizableValue || '';
+  const forcedSaleValStr = fields.abstractOrSayDistress || fields.abstractDistressValue || '';
 
-  const autoAppraisalText = `As a result of physical inspection, appraisal and analysis of ${specParts || 'the subject property'}, it is our considered opinion that the PRESENT MARKET VALUE of the property is ${marketValStr}. The REALIZABLE VALUE is ${realizableValStr} and the FORCED SALE VALUE is ${forcedSaleValStr}.`;
+  const autoAppraisalText = marketValStr
+    ? `As a result of physical inspection, appraisal and analysis of ${specParts || 'the subject property'}, it is our considered opinion that the PRESENT MARKET VALUE of the property is ${marketValStr}.${realizableValStr ? ` The REALIZABLE VALUE is ${realizableValStr}` : ''}${forcedSaleValStr ? `${realizableValStr ? ' and' : ' The'} FORCED SALE VALUE is ${forcedSaleValStr}` : ''}.`
+    : '';
 
   const COMPLIANCE_ITEMS = [
     {
       num: 1,
       title: '1. Background information of the asset being valued;',
-      defaultComment: fields.propertyDescription || 'The property is situated in a good developed Residential area of Dumuduma, Bhubaneswar.',
+      defaultComment: fields.propertyDescription || '',
     },
     {
       num: 2,
@@ -819,7 +821,7 @@ export default function StateBankOfIndiaFlatAndApartment({
     {
       num: 5,
       title: '5. Date of appointment, valuation date and date of report;',
-      defaultComment: `Date of Appointment: ${fields.inspectionDate || '03.08.2026'}\nValuation Date: ${fields.inspectionDate || '03.08.2026'}\nDate of Report: ${fields.reportDate || '06.08.2026'}`,
+      defaultComment: `Date of Appointment: ${fields.inspectionDate || ''}\nValuation Date: ${fields.inspectionDate || ''}\nDate of Report: ${fields.reportDate || ''}`,
     },
     {
       num: 6,
@@ -867,8 +869,10 @@ export default function StateBankOfIndiaFlatAndApartment({
   };
 
   // ── Section 8: TOTAL ABSTRACT & BRANCH MANAGER VERIFICATION & DECLARATIONS ──
-  const bmInspDate = fields.bmInspectionDate || fields.sbiFlatInspectionDate || fields.inspectionDate || '03.08.2026';
-  const autoBmVerificationStatement = `The undersigned has inspected the property detailed in the Valuation Report on dated ${bmInspDate}. We are satisfied that the fair and reasonable market value of the property is ${marketValStr}.`;
+  const bmInspDate = fields.bmInspectionDate || fields.sbiFlatInspectionDate || fields.inspectionDate || '';
+  const autoBmVerificationStatement = bmInspDate && marketValStr
+    ? `The undersigned has inspected the property detailed in the Valuation Report on dated ${bmInspDate}. We are satisfied that the fair and reasonable market value of the property is ${marketValStr}.`
+    : '';
 
   const DECLARATION_STATEMENTS: { id: string; text: string }[] = [
     { id: 'a', text: 'I am citizen of India.' },
@@ -968,7 +972,7 @@ export default function StateBankOfIndiaFlatAndApartment({
     handleChange('sbiCodeOfConductChecks', { ...conductChecksMap, [num]: checked });
   };
 
-  const fallbackBankAddressBlock = `TO,\nTHE ASST. GENERAL MANAGER,\n${fields.bankName || 'STATE BANK OF INDIA,'}\n${fields.rboOffice || fields.branchAddress || 'RBO, PURI, DIST: PURI, ODISHA'}`;
+  const fallbackBankAddressBlock = `TO,\nTHE ASST. GENERAL MANAGER,\n${fields.bankName || 'STATE BANK OF INDIA,'}${fields.rboOffice || fields.branchAddress ? `\n${fields.rboOffice || fields.branchAddress}` : ''}`;
   const ownerNameStr = fields.saleDeedExecutedName || fields.borrowerName || fields.sbiFlatSaleDeedExecutedName || '';
   const autoJustificationSub = ownerNameStr ? `Sub: - Justification of valuation Report of ${ownerNameStr}.` : 'Sub: - Justification of valuation Report.';
   const autoPropertyDescBlock = `The subject property bearing Khata No:${fields.khataNo || fields.sbiFlatKhataNo || ''}, Flat No: ${fields.flatDoorNumber || fields.sbiFlatDoorNumber || ''} in name & style Apartment "${fields.apartmentBuildingName || fields.sbiFlatApartmentName || ''}" having Super Built up Area: ${fields.superBuiltUpArea || fields.sbiFlatSuperBuiltUpArea || ''} Sft in Mouza: ${fields.mouza || fields.sbiFlatMouza || ''}, Ps- ${fields.policeStation || fields.sbiFlatPoliceStation || ''}, Ts: ${fields.tahasil || fields.sbiFlatTahasil || ''}, Dist-${fields.district || fields.sbiFlatDistrict || ''}, Odisha.`;
@@ -1045,7 +1049,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               }}
               isReadOnly={isReadOnly}
               tooltip='>>Prefill from section COVER PAGE, "DATE:"<<'
-              fallbackValue={fields.valuationDate || fields.reportDate || pf.reportDate || '06.08.2026'}
+              fallbackValue={fields.valuationDate || fields.reportDate || pf.reportDate || ''}
             />
           </div>
 
@@ -2599,7 +2603,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                 <input
                   type="number"
                   className={inputCls}
-                  value={fields.sbiFlatBuildingLife !== undefined ? fields.sbiFlatBuildingLife : (fields.buildingLife || '60')}
+                  value={fields.sbiFlatBuildingLife !== undefined ? fields.sbiFlatBuildingLife : (fields.buildingLife || '')}
                   onChange={e => {
                     handleChange('sbiFlatBuildingLife', e.target.value);
                     handleChange('buildingLife', e.target.value);
@@ -2679,7 +2683,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                 }}
                 isReadOnly={isReadOnly}
                 tooltip='>>Prefill from section V. RATE, "3. Break - up for the rate (Land + Others)"<<'
-                fallbackValue={fields.sbiFlatRateBreakupLandOthers || fields.rateBreakupLandOthers || '7500'}
+                fallbackValue={fields.sbiFlatRateBreakupLandOthers || fields.rateBreakupLandOthers || ''}
               />
 
               {/* 2 d) Total Composite Rate */}
@@ -2844,7 +2848,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                 }}
                 isReadOnly={isReadOnly}
                 tooltip='>>Prefill from section COVER PAGE, "DATE:"<<'
-                fallbackValue={fields.signatureDate || fields.reportDate || pf.reportDate || '06.08.2026'}
+                fallbackValue={fields.signatureDate || fields.reportDate || pf.reportDate || ''}
               />
             </div>
 
@@ -2969,7 +2973,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                 }}
                 isReadOnly={isReadOnly}
                 tooltip='>>Prefill from section COVER PAGE, "DATE:"<<'
-                fallbackValue={fields.signatureDate || fields.reportDate || pf.reportDate || '06.08.2026'}
+                fallbackValue={fields.signatureDate || fields.reportDate || pf.reportDate || ''}
               />
 
               <PrefillField
@@ -3019,7 +3023,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               <Field label="1 Background information of the asset being valued;">
                 <textarea
                   className={inputCls + ' min-h-20 text-xs bg-white'}
-                  value={getParticularsVal(0, fields.propertyDescription || 'The property is situated in a good developed Residential area of Dumuduma, Bhubaneswar.')}
+                  value={getParticularsVal(0, fields.propertyDescription || '')}
                   onChange={e => handleParticularsChange(0, e.target.value)}
                   disabled={isReadOnly}
                   rows={3}
@@ -3212,7 +3216,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                 }}
                 isReadOnly={isReadOnly}
                 tooltip='>>Prefill from section COVER PAGE, "DATE:"<<'
-                fallbackValue={fields.signatureDate || fields.reportDate || pf.reportDate || '06.08.2026'}
+                fallbackValue={fields.signatureDate || fields.reportDate || pf.reportDate || ''}
               />
 
               <PrefillField
@@ -3297,7 +3301,7 @@ export default function StateBankOfIndiaFlatAndApartment({
             <Field label="Justification Statement (Govt. Value vs Market Value rationale)">
               <textarea
                 className={inputCls + ' min-h-24 bg-white'}
-                value={fields.sbiJustificationStatement !== undefined ? fields.sbiJustificationStatement : (fields.justificationLetterBody || 'There is a very high difference between Govt. Value and market Value. Govt. Benchmark Value is not revised for that locality recently and to avoid high stamp Duty/Registration Charges Sale Deed are generally executed in under-valued rate.\n\nSo, the value given by us is justified considering the present market scenario.')}
+                value={fields.sbiJustificationStatement !== undefined ? fields.sbiJustificationStatement : (fields.justificationLetterBody || '')}
                 onChange={e => {
                   handleChange('sbiJustificationStatement', e.target.value);
                   handleChange('justificationLetterBody', e.target.value);
@@ -3319,7 +3323,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                 }}
                 isReadOnly={isReadOnly}
                 tooltip='>>Prefill from section COVER PAGE, "DATE:"<<'
-                fallbackValue={fields.signatureDate || fields.reportDate || pf.reportDate || '06.08.2026'}
+                fallbackValue={fields.signatureDate || fields.reportDate || pf.reportDate || ''}
               />
 
               <PrefillField

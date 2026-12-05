@@ -414,10 +414,9 @@ export function KotakPropertySection({
             <input
               type="text"
               className={inputCls}
-              value={fields.amenitiesAvailable || 'Roads'}
+              value={fields.amenitiesAvailable ?? ''}
               onChange={(e) => handleChange('amenitiesAvailable', e.target.value)}
-              disabled={isReadOnly}
-            />
+              disabled={isReadOnly} placeholder="Roads" />
           </Field>
 
           <Field label="Encroachment on public land">
@@ -760,10 +759,9 @@ export function KotakSurroundingsSection({
           <input
             type="text"
             className={inputCls}
-            value={fields.plotDemarcatedAtSite || 'Yes, bounded by boundary walls'}
+            value={fields.plotDemarcatedAtSite ?? ''}
             onChange={(e) => handleChange('plotDemarcatedAtSite', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Yes, bounded by boundary walls" />
         </Field>
       </div>
 
@@ -772,10 +770,9 @@ export function KotakSurroundingsSection({
           <input
             type="text"
             className={inputCls}
-            value={fields.propertyIdentifiedThrough || 'Boundaries matching site inspection & deed'}
+            value={fields.propertyIdentifiedThrough ?? ''}
             onChange={(e) => handleChange('propertyIdentifiedThrough', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Boundaries matching site inspection &amp; deed" />
         </Field>
       </div>
 
@@ -893,10 +890,9 @@ export function KotakSurroundingsSection({
             <input
               type="text"
               className={inputCls}
-              value={fields.discrepancyInBoundaries || 'No discrepancy noticed'}
+              value={fields.discrepancyInBoundaries ?? ''}
               onChange={(e) => handleChange('discrepancyInBoundaries', e.target.value)}
-              disabled={isReadOnly}
-            />
+              disabled={isReadOnly} placeholder="No discrepancy noticed" />
           </Field>
         </div>
       </div>
@@ -919,20 +915,18 @@ export function KotakConstructionSection({
           <input
             type="text"
             className={inputCls}
-            value={fields.natureOfSoil || 'Ordinary Soil'}
+            value={fields.natureOfSoil ?? ''}
             onChange={(e) => handleChange('natureOfSoil', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Ordinary Soil" />
         </Field>
 
         <Field label="Type of Construction">
           <input
             type="text"
             className={inputCls}
-            value={fields.typeOfConstruction || 'RCC Framed Structure'}
+            value={fields.typeOfConstruction ?? ''}
             onChange={(e) => handleChange('typeOfConstruction', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="RCC Framed Structure" />
         </Field>
       </div>
 
@@ -941,17 +935,16 @@ export function KotakConstructionSection({
           <input
             type="text"
             className={inputCls}
-            value={fields.majorStructuralIrregularities || 'No structural cracks or irregularities observed'}
+            value={fields.majorStructuralIrregularities ?? ''}
             onChange={(e) => handleChange('majorStructuralIrregularities', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="No structural cracks or irregularities observed" />
         </Field>
 
         <Field label="Improvement / Interior Decoration Done">
           <input
             type="text"
             className={inputCls}
-            value={fields.improvementInteriorDecoration || 'No / Standard interior works done'}
+            value={fields.improvementInteriorDecoration ?? ''}
             onChange={(e) => handleChange('improvementInteriorDecoration', e.target.value)}
             disabled={isReadOnly}
             placeholder="e.g. No / yes (POP / wall decor / texture / furniture)"
@@ -964,10 +957,9 @@ export function KotakConstructionSection({
           <input
             type="text"
             className={inputCls}
-            value={fields.natureOfWaterSupply || 'Overhead tank & pump / Borewell & Municipal'}
+            value={fields.natureOfWaterSupply ?? ''}
             onChange={(e) => handleChange('natureOfWaterSupply', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Overhead tank &amp; pump / Borewell &amp; Municipal" />
         </Field>
 
         <Field label="Quality of Construction">
@@ -988,10 +980,9 @@ export function KotakConstructionSection({
           <input
             type="text"
             className={inputCls}
-            value={fields.exteriorsFinishing || 'Weather coat paint'}
+            value={fields.exteriorsFinishing ?? ''}
             onChange={(e) => handleChange('exteriorsFinishing', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Weather coat paint" />
         </Field>
       </div>
 
@@ -1000,30 +991,27 @@ export function KotakConstructionSection({
           <input
             type="text"
             className={inputCls}
-            value={fields.interiorsFinishing || 'Plastic emulsion paint with vitrified tiles'}
+            value={fields.interiorsFinishing ?? ''}
             onChange={(e) => handleChange('interiorsFinishing', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Plastic emulsion paint with vitrified tiles" />
         </Field>
 
         <Field label="Type of finishing (Paint)">
           <input
             type="text"
             className={inputCls}
-            value={fields.typeOfFinishingPaint || 'Premium Acrylic Emulsion'}
+            value={fields.typeOfFinishingPaint ?? ''}
             onChange={(e) => handleChange('typeOfFinishingPaint', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Premium Acrylic Emulsion" />
         </Field>
 
         <Field label="Type of Specification used">
           <input
             type="text"
             className={inputCls}
-            value={fields.typeOfSpecificationUsed || 'First class building specifications'}
+            value={fields.typeOfSpecificationUsed ?? ''}
             onChange={(e) => handleChange('typeOfSpecificationUsed', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="First class building specifications" />
         </Field>
       </div>
 
@@ -1032,30 +1020,27 @@ export function KotakConstructionSection({
           <input
             type="text"
             className={inputCls}
-            value={fields.amenitiesProvidedInBuilding || 'Lift, 24x7 Power Backup, Security'}
+            value={fields.amenitiesProvidedInBuilding ?? ''}
             onChange={(e) => handleChange('amenitiesProvidedInBuilding', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="Lift, 24x7 Power Backup, Security" />
         </Field>
 
         <Field label="Construction progress up to / Stage in %">
           <input
             type="text"
             className={inputCls}
-            value={fields.constructionProgressUpTo || '100% Complete'}
+            value={fields.constructionProgressUpTo ?? ''}
             onChange={(e) => handleChange('constructionProgressUpTo', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="100% Complete" />
         </Field>
 
         <Field label="Projected Residual Life">
           <input
             type="text"
             className={inputCls}
-            value={fields.projectedResidualLife || '55 Years'}
+            value={fields.projectedResidualLife ?? ''}
             onChange={(e) => handleChange('projectedResidualLife', e.target.value)}
-            disabled={isReadOnly}
-          />
+            disabled={isReadOnly} placeholder="55 Years" />
         </Field>
 
         <Field label="Encroachment on public land">

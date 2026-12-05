@@ -503,7 +503,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       'TO,',
       d.toAuthority || 'THE ASST. GENERAL MANAGER,',
       d.bankName || 'STATE BANK OF INDIA,',
-      d.rboOffice || 'RBO, PURI, DIST: PURI, ODISHA',
+      d.rboOffice || '',
     ];
 
     for (const line of toLines) {
@@ -516,7 +516,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.cursorY += 8;
 
     const refNo = d.refNo || d.reportRefNo || this.projectCode || 'SMA/08/2026/01';
-    const repDate = d.reportDate || d.dateOfValuation || '06.08.2026';
+    const repDate = d.reportDate || d.dateOfValuation || '';
     this.drawTextAt(`REF. NO: ${refNo}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE });
     const dtW = this.fontBold.widthOfTextAtSize(`DATE: ${repDate}`, FONT_SIZE);
     this.drawTextAt(`DATE: ${repDate}`, MARGIN_L + CONTENT_W - dtW, this.cursorY, { bold: true, fontSize: FONT_SIZE });
@@ -527,8 +527,8 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.draw2ColRow('1.', 'Purpose for which the valuation is made', d.sbiFlatPurposeOfValuation || d.purposeOfValuation || d.purpose || 'To assess the present Market Value of the Property for Loan purpose');
 
     this.drawSubTableRow('2.', [
-      { label: 'a) Date of inspection', value: d.sbiFlatInspectionDate || d.inspectionDate || '03.08.2026' },
-      { label: 'b) Date on which the valuation is made', value: d.sbiFlatValuationDate || d.valuationDate || d.reportDate || '06.08.2026' },
+      { label: 'a) Date of inspection', value: d.sbiFlatInspectionDate || d.inspectionDate || '' },
+      { label: 'b) Date on which the valuation is made', value: d.sbiFlatValuationDate || d.valuationDate || d.reportDate || '' },
     ]);
 
     const docs = (d.sbiFlatDocumentsProduced && d.sbiFlatDocumentsProduced.length > 0)
@@ -554,10 +554,10 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.draw2ColRow('7.', 'Postal address of the property', d.sbiFlatPostalAddress || d.postalAddress || 'NA');
 
     this.drawSubTableRow('8.', [
-      { label: 'City', value: d.cityTown || 'City' },
-      { label: 'Residential Area', value: d.sbiFlatCityTownType || d.residentialArea || 'Residential Area' },
-      { label: 'Commercial Area', value: d.commercialArea || 'Not Applicable' },
-      { label: 'Industrial Area', value: d.industrialArea || 'Not Applicable' },
+      { label: 'City', value: d.cityTown || '' },
+      { label: 'Residential Area', value: d.sbiFlatCityTownType || d.residentialArea || '' },
+      { label: 'Commercial Area', value: d.commercialArea || '' },
+      { label: 'Industrial Area', value: d.industrialArea || '' },
     ], 'City / Town');
 
     this.drawSubTableRow('9.', [
@@ -565,12 +565,12 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       { label: 'ii) Urban / Semi Urban / Rural', value: d.sbiFlatUrbanRural || d.classificationUrbanRural || 'Urban Area' },
     ], 'Classification of the area');
 
-    this.draw2ColRow('10', 'Coming under Corporation limit/ Village Panchayat / Municipality', d.sbiFlatLocalBodyLimit || d.localBodyLimit || 'Bhubaneswar Municipal Corporation area limit');
+    this.draw2ColRow('10', 'Coming under Corporation limit/ Village Panchayat / Municipality', d.sbiFlatLocalBodyLimit || d.localBodyLimit || '');
     const govtEnactText = d.sbiFlatGovtEnactmentsCovered !== undefined
       ? (d.sbiFlatGovtEnactmentsCovered ? `Yes${d.sbiFlatGovtEnactmentsDetails ? ` (${d.sbiFlatGovtEnactmentsDetails})` : ''}` : 'No')
-      : (d.govtEnactmentsCovered || 'No');
+      : (d.govtEnactmentsCovered || '');
     this.draw2ColRow('11', 'Whether covered under any State / Central Govt. enactments (e.g. Urban Land Ceiling Act) or notified under agency area / scheduled area / cantonment area', govtEnactText);
-    this.draw2ColRow('12', 'In case it is an agricultural land, any conversion to house site plots is contemplated', d.sbiFlatAgriculturalConversion || d.agriculturalConversion || 'The Plot is already converted to Homestead');
+    this.draw2ColRow('12', 'In case it is an agricultural land, any conversion to house site plots is contemplated', d.sbiFlatAgriculturalConversion || d.agriculturalConversion || '');
 
     this.drawBoundariesTable(d);
     this.drawDimensionsTable(d, true);
@@ -579,10 +579,10 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.draw2ColRow('14.2', 'Latitude, Longitude and Coordinates of the site', coordsStr);
 
     this.draw2ColRow('15', 'Extent of the site of the Project', d.sbiFlatExtentOfSiteProject || d.extentOfProjectSite || 'NA');
-    this.draw2ColRow('16', 'Extent of the site considered for valuation (least of 14 A & 14 B)', d.sbiFlatExtentOfSiteValuation || d.extentConsideredValuation || 'Not Applicable');
+    this.draw2ColRow('16', 'Extent of the site considered for valuation (least of 14 A & 14 B)', d.sbiFlatExtentOfSiteValuation || d.extentConsideredValuation || '');
     this.draw2ColRow('17', 'Whether occupied by the owner / tenant? If occupied by tenant, since how long? Rent Received per month.', d.sbiFlatOccupancyStatus || d.occupancyStatusOwnerTenant || 'The Flat is occupied by Owner');
-    this.draw2ColRow('18', 'Date of issue and validity of layout of approved map / plan', d.sbiFlatApprovedPlanDateValidity || d.approvedPlanValidity || 'Date of Issue: 29.07.2010\nValidity: 3 Yrs from the approval');
-    this.draw2ColRow('19', 'Approved map / plan issuing authority', d.sbiFlatApprovedPlanAuthority || d.approvedPlanAuthority || 'Plan has been approved by BDA');
+    this.draw2ColRow('18', 'Date of issue and validity of layout of approved map / plan', d.sbiFlatApprovedPlanDateValidity || d.approvedPlanValidity || '');
+    this.draw2ColRow('19', 'Approved map / plan issuing authority', d.sbiFlatApprovedPlanAuthority || d.approvedPlanAuthority || '');
     const planAuthVerified = d.sbiFlatPlanAuthenticityVerified !== undefined
       ? (d.sbiFlatPlanAuthenticityVerified ? 'Yes, Verified from the authenticated authority' : 'No')
       : (d.approvedPlanAuthenticity || 'Yes, Verified from the authenticated authority');
@@ -591,21 +591,21 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     // ── SECTION II. APARTMENT BUILDING ──
     this.drawSectionHeaderRow('II.', 'APARTMENT BUILDING');
-    this.draw2ColRow('1.', 'Nature of the Apartment', d.sbiFlatNatureOfApartment || d.natureOfApartment || 'Residential Apartment');
+    this.draw2ColRow('1.', 'Nature of the Apartment', d.sbiFlatNatureOfApartment || d.natureOfApartment || '');
 
     this.drawSubTableRow('2.', [
       { label: 'T.S. No', value: d.sbiFlatAptLocationTsNo || d.aptLocationTsNo || 'NA' },
-      { label: 'Block No', value: d.sbiFlatAptLocationBlockNo || d.aptLocationBlockNo || 'Tower-A' },
-      { label: 'Ward No', value: d.sbiFlatAptLocationWardNo || d.aptLocationWardNo || 'Not Applicable' },
-      { label: 'Village/Municipality/Corporation', value: d.sbiFlatAptLocationVillageCorp || d.aptLocationVillageCorp || 'Within Municipal Corporation area limit' },
+      { label: 'Block No', value: d.sbiFlatAptLocationBlockNo || d.aptLocationBlockNo || '' },
+      { label: 'Ward No', value: d.sbiFlatAptLocationWardNo || d.aptLocationWardNo || '' },
+      { label: 'Village/Municipality/Corporation', value: d.sbiFlatAptLocationVillageCorp || d.aptLocationVillageCorp || '' },
       { label: 'Door No., Street or Road (Pin Code)', value: d.sbiFlatAptLocationDoorRoadPin || d.aptLocationDoorRoadPin || 'NA' },
     ], 'Location');
 
     this.draw2ColRow('3.', 'Description of the locality Residential / Commercial / Mixed', d.sbiFlatLocalityDescription || d.localityDescription || 'Residential');
-    this.draw2ColRow('4.', 'Year of Construction', d.sbiFlatYearOfConstruction || d.yearOfConstruction || '2010');
-    this.draw2ColRow('5.', 'Number of Floors', d.sbiFlatNumberOfFloors || d.numberOfFloors || 'B+G+16 Storied');
+    this.draw2ColRow('4.', 'Year of Construction', d.sbiFlatYearOfConstruction || d.yearOfConstruction || '');
+    this.draw2ColRow('5.', 'Number of Floors', d.sbiFlatNumberOfFloors || d.numberOfFloors || '');
     this.draw2ColRow('6.', 'Type of Structure', d.sbiFlatTypeOfStructure || d.typeOfStructure || 'RCC Frame Structure');
-    this.draw2ColRow('7.', 'Number of Dwelling units in the building', d.sbiFlatDwellingUnitsCount || d.dwellingUnitsCount || 'Not Verified');
+    this.draw2ColRow('7.', 'Number of Dwelling units in the building', d.sbiFlatDwellingUnitsCount || d.dwellingUnitsCount || '');
     this.draw2ColRow('8.', 'Quality of Construction', d.sbiFlatQualityOfConstruction || d.qualityOfConstruction || 'Good');
     this.draw2ColRow('9.', 'Appearance of the Building', d.sbiFlatAppearanceOfBuilding || d.appearanceOfBuilding || 'Good');
     this.draw2ColRow('10.', 'Maintenance of the Building', d.sbiFlatMaintenanceOfBuilding || d.maintenanceOfBuilding || 'Good');
@@ -621,67 +621,67 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     // ── SECTION III. FLAT ──
     this.drawSectionHeaderRow('III.', 'FLAT');
-    this.draw2ColRow('1', 'The floor on which the flat is situated', d.sbiFlatFloorNumber || d.flatFloorNumber || '4th Floor');
-    this.draw2ColRow('2', 'Door No of the Flat', d.sbiFlatDoorNumber || d.flatDoorNumber || 'Flat No: A-041, Tower-A');
+    this.draw2ColRow('1', 'The floor on which the flat is situated', d.sbiFlatFloorNumber || d.flatFloorNumber || '');
+    this.draw2ColRow('2', 'Door No of the Flat', d.sbiFlatDoorNumber || d.flatDoorNumber || '');
 
     this.drawSubTableRow('3', [
-      { label: 'Roof', value: d.sbiFlatSpecRoof || d.specRoof || 'RCC Roof' },
-      { label: 'Flooring', value: d.sbiFlatSpecFlooring || d.specFlooring || 'VT Flooring' },
-      { label: 'Doors', value: d.sbiFlatSpecDoors || d.specDoors || 'Hard Ply wood doors' },
-      { label: 'Windows', value: d.sbiFlatSpecWindows || d.specWindows || 'Aluminum frame with glass fitting windows' },
-      { label: 'Fittings', value: d.sbiFlatSpecFittings || d.specFittings || 'Superior' },
-      { label: 'Finishing', value: d.sbiFlatSpecFinishing || d.specFinishing || 'Cement Plastering, Putty, Modular Kitchen, Roof Ceiling with Decorative Light, Cupboard, Wardrobes' },
+      { label: 'Roof', value: d.sbiFlatSpecRoof || d.specRoof || '' },
+      { label: 'Flooring', value: d.sbiFlatSpecFlooring || d.specFlooring || '' },
+      { label: 'Doors', value: d.sbiFlatSpecDoors || d.specDoors || '' },
+      { label: 'Windows', value: d.sbiFlatSpecWindows || d.specWindows || '' },
+      { label: 'Fittings', value: d.sbiFlatSpecFittings || d.specFittings || '' },
+      { label: 'Finishing', value: d.sbiFlatSpecFinishing || d.specFinishing || '' },
     ], 'Specifications of the flat');
 
     this.drawSubTableRow('4', [
-      { label: 'Assessment No', value: d.sbiFlatAssessmentNumber || d.assessmentNumber || 'Not Verified' },
-      { label: 'Tax paid in name of', value: d.sbiFlatTaxPaidName || d.taxPaidName || 'Not Verified' },
-      { label: 'Tax Amount', value: d.sbiFlatTaxAmount || d.taxAmount || 'Not Verified' },
+      { label: 'Assessment No', value: d.sbiFlatAssessmentNumber || d.assessmentNumber || '' },
+      { label: 'Tax paid in name of', value: d.sbiFlatTaxPaidName || d.taxPaidName || '' },
+      { label: 'Tax Amount', value: d.sbiFlatTaxAmount || d.taxAmount || '' },
     ]);
 
     this.drawSubTableRow('5', [
-      { label: 'Electricity Service Connection No', value: d.sbiFlatElectricityConnectionNo || d.electricityConnectionNo || 'Not Verified' },
-      { label: 'Meter Card in name of', value: d.sbiFlatMeterCardName || d.meterCardName || 'Not Verified' },
+      { label: 'Electricity Service Connection No', value: d.sbiFlatElectricityConnectionNo || d.electricityConnectionNo || '' },
+      { label: 'Meter Card in name of', value: d.sbiFlatMeterCardName || d.meterCardName || '' },
     ]);
 
     this.draw2ColRow('6', 'How is the maintenance of the flat?', d.sbiFlatMaintenanceCondition || d.flatMaintenanceCondition || 'Good');
     this.draw2ColRow('7', 'Sale Deed executed in the name of', d.sbiFlatSaleDeedExecutedName || d.saleDeedExecutedName || 'NA');
-    this.draw2ColRow('8', 'What is the undivided area of land as per Sale Deed?', d.sbiFlatUndividedLandArea || d.undividedLandArea || 'Ac.0.012 Dec i.e. 523.00 Sft');
-    this.draw2ColRow('9', 'What is the Super Built up Area of the flat?', d.sbiFlatSuperBuiltUpArea || d.superBuiltUpArea || 'Super Built up Area: 1375.00 Sft');
-    this.draw2ColRow('10', 'What is the floor space index (app.)', d.sbiFlatFloorSpaceIndex || d.floorSpaceIndex || 'As per approval plan');
-    this.draw2ColRow('11', 'What is the Carpet Area of the flat?', d.sbiFlatCarpetArea || d.carpetArea || '948.00 Sft (Approx.)');
+    this.draw2ColRow('8', 'What is the undivided area of land as per Sale Deed?', d.sbiFlatUndividedLandArea || d.undividedLandArea || '');
+    this.draw2ColRow('9', 'What is the Super Built up Area of the flat?', d.sbiFlatSuperBuiltUpArea || d.superBuiltUpArea || '');
+    this.draw2ColRow('10', 'What is the floor space index (app.)', d.sbiFlatFloorSpaceIndex || d.floorSpaceIndex || '');
+    this.draw2ColRow('11', 'What is the Carpet Area of the flat?', d.sbiFlatCarpetArea || d.carpetArea || '');
     this.draw2ColRow('12', 'Is it Posh/ I class / Medium / Ordinary?', d.sbiFlatPoshClassMediumOrdinary || d.poshClassMediumOrdinary || 'I Class');
     this.draw2ColRow('13', 'Is it being used for Residential or Commercial purpose?', d.sbiFlatUsageResidentialCommercial || d.usageResidentialCommercial || 'Residential Purpose');
     this.draw2ColRow('14', 'Is it Owner-occupied or let out?', d.sbiFlatOccupancyOwnerTenant || d.flatOccupancyOwnerTenant || 'The Flat is occupied by Owner');
-    this.draw2ColRow('15', 'If rented, what is the monthly rent?', d.sbiFlatMonthlyRentIfRented || d.monthlyRentIfRented || 'Not Applicable');
+    this.draw2ColRow('15', 'If rented, what is the monthly rent?', d.sbiFlatMonthlyRentIfRented || d.monthlyRentIfRented || '');
 
     // ── SECTION IV. MARKETABILITY ──
     this.drawSectionHeaderRow('IV.', 'MARKETABILITY');
     this.draw2ColRow('1', 'How is the marketability?', d.sbiFlatMarketabilityRating || d.marketabilityRating || 'Good');
-    this.draw2ColRow('2', 'What are the factors favoring for an extra Potential Value?', d.sbiFlatFactorsFavoringPotentialValue || d.factorsFavoringPotentialValue || 'The subject property located in a developed Residential area. All civic amenities are located within 2-3 Km radious.');
-    this.draw2ColRow('3', 'Any negative factors are observed which affect the market value in general?', d.sbiFlatNegativeFactorsObserved || d.negativeFactorsObserved || 'Nothing Observed');
+    this.draw2ColRow('2', 'What are the factors favoring for an extra Potential Value?', d.sbiFlatFactorsFavoringPotentialValue || d.factorsFavoringPotentialValue || '');
+    this.draw2ColRow('3', 'Any negative factors are observed which affect the market value in general?', d.sbiFlatNegativeFactorsObserved || d.negativeFactorsObserved || '');
 
     // ── SECTION V. RATE ──
     this.drawSectionHeaderRow('V.', 'RATE');
-    this.draw2ColRow('1', 'After analyzing the comparable sale instances, what is the composite rate for a similar flat with same specifications in the adjoining locality?', d.sbiFlatComparableSaleInstancesRate || d.comparableSaleInstancesRate || 'Similar flats getting transacted in range of Rs.9800/- to Rs.10200/- Per Sft of SBA.');
-    this.draw2ColRow('2', 'Assuming it is a new construction, what is the adopted basic composite rate of the flat under valuation after comparing with specifications and other factors', d.sbiFlatAdoptedBasicCompositeRate || d.adoptedBasicCompositeRate || 'We have considered the market value as Rs.10000/- Per Sft of SBA.');
+    this.draw2ColRow('1', 'After analyzing the comparable sale instances, what is the composite rate for a similar flat with same specifications in the adjoining locality?', d.sbiFlatComparableSaleInstancesRate || d.comparableSaleInstancesRate || '');
+    this.draw2ColRow('2', 'Assuming it is a new construction, what is the adopted basic composite rate of the flat under valuation after comparing with specifications and other factors', d.sbiFlatAdoptedBasicCompositeRate || d.adoptedBasicCompositeRate || '');
 
     this.drawSubTableRow('3.', [
-      { label: 'i Building + Services', value: d.sbiFlatRateBreakupBuildingServices || d.rateBreakupBuildingServices || 'Rs.2500/- Per Sft' },
-      { label: 'ii Land + Others', value: d.sbiFlatRateBreakupLandOthers || d.rateBreakupLandOthers || 'Rs.7500/- Per Sft' },
+      { label: 'i Building + Services', value: d.sbiFlatRateBreakupBuildingServices || d.rateBreakupBuildingServices || '' },
+      { label: 'ii Land + Others', value: d.sbiFlatRateBreakupLandOthers || d.rateBreakupLandOthers || '' },
     ], 'Break - up for the rate');
 
-    this.draw2ColRow('4.', "Guideline rate obtained from the Registrar's office (an evidence thereof to be enclosed)", d.sbiFlatGuidelineRateLandText || d.guidelineRateLandText || 'Rs.11,56,32,000/- Per Acre i.e. Rs.2655/- Per Sft\nTotal Value of UDS: 523.00 Sft X Rs.2655/- = Rs.13,88,565/-');
+    this.draw2ColRow('4.', "Guideline rate obtained from the Registrar's office (an evidence thereof to be enclosed)", d.sbiFlatGuidelineRateLandText || d.guidelineRateLandText || '');
 
     // ── SECTION VI. COMPOSITE RATE ADOPTED AFTER DEPRECIATION ──
     this.drawSectionHeaderRow('VI', 'COMPOSITE RATE ADOPTED AFTER DEPRECIATION');
     this.drawSubTableRow('1', [
-      { label: 'a) Depreciated building rate', value: d.sbiFlatDepreciatedBuildingRate ? `Rs.${d.sbiFlatDepreciatedBuildingRate}/- Per Sft` : (d.depreciatedBuildingRateAnnualFormula || '1.5% Per Annum (1.5% X 10 Yrs = 15%)') },
-      { label: 'b) Replacement cost of flat with Services', value: d.sbiFlatReplacementCostOfFlat ? `Rs.${d.sbiFlatReplacementCostOfFlat}/- Per Sft` : (d.replacementCostOfFlat || 'Rs.2500/- X 15% = Rs.375/-\nRs.2500.00 - Rs.375/- = Rs.2125/- Per Sft') },
+      { label: 'a) Depreciated building rate', value: d.sbiFlatDepreciatedBuildingRate ? `Rs.${d.sbiFlatDepreciatedBuildingRate}/- Per Sft` : (d.depreciatedBuildingRateAnnualFormula || '') },
+      { label: 'b) Replacement cost of flat with Services', value: d.sbiFlatReplacementCostOfFlat ? `Rs.${d.sbiFlatReplacementCostOfFlat}/- Per Sft` : (d.replacementCostOfFlat || '') },
       { label: 'c) Age of the building', value: d.sbiFlatBuildingAge ? `${d.sbiFlatBuildingAge} Yrs` : (d.buildingAge ? `${d.buildingAge} Yrs` : '10 Yrs') },
       { label: 'd) Life of the building estimated', value: d.sbiFlatBuildingLife ? `${d.sbiFlatBuildingLife} Yrs` : (d.buildingLife ? `${d.buildingLife} Yrs` : '60 Yrs') },
       { label: 'e) Depreciation percentage assuming salvage value as 10%', value: d.sbiFlatDepreciationSalvagePercentage || d.depreciationSalvagePercentage || 'Age: 10 Yrs, Useful Life: 60 Yrs. Salvage Value: 10%. Considering straight-line method of depreciation.' },
-      { label: 'f) Depreciated Ratio of the building', value: d.sbiFlatDepreciationRatio || d.depreciationRatio || '1.5% Per Annum' },
+      { label: 'f) Depreciated Ratio of the building', value: d.sbiFlatDepreciationRatio || d.depreciationRatio || '' },
     ]);
 
     this.drawSubTableRow('2', [
@@ -712,7 +712,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       'TO,',
       d.toAuthority || 'THE BRANCH HEAD,',
       d.bankName || 'IDBI BANK, JHARSUGUDA BRANCH,',
-      d.branchAddress || 'DIST: JHARSUGUDA, ODISHA',
+      d.branchAddress || '',
     ];
 
     for (const line of toLines) {
@@ -725,7 +725,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.cursorY += 8;
 
     const refNo = d.refNo || d.reportRefNo || this.projectCode || 'SMA/06/2026/06';
-    const repDate = d.reportDate || d.dateOfValuation || '26.06.2026';
+    const repDate = d.reportDate || d.dateOfValuation || '';
     this.drawTextAt(`REF. NO: ${refNo}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE });
     const dtW = this.fontBold.widthOfTextAtSize(`DATE: ${repDate}`, FONT_SIZE);
     this.drawTextAt(`DATE: ${repDate}`, MARGIN_L + CONTENT_W - dtW, this.cursorY, { bold: true, fontSize: FONT_SIZE });
@@ -736,8 +736,8 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.draw2ColRow('1.', 'Purpose for which the valuation is made', d.purposeOfValuation || 'To assess the present Market Value of the Property');
 
     this.drawSubTableRow('2.', [
-      { label: 'a) Date of inspection', value: d.inspectionDate || '24.06.2026' },
-      { label: 'b) Date on which the valuation is made', value: d.valuationDate || d.reportDate || '26.06.2026' },
+      { label: 'a) Date of inspection', value: d.inspectionDate || '' },
+      { label: 'b) Date on which the valuation is made', value: d.valuationDate || d.reportDate || '' },
     ]);
 
     const docs = d.documentsProduced && d.documentsProduced.length > 0 ? d.documentsProduced : ['ROR, Sale Deed', 'Previous Valuation Report, Approval Letter', 'Sketch Map, Conversion Fees Deposit Receipt'];
@@ -761,10 +761,10 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.draw2ColRow('7.', 'Postal address of the property', d.postalAddress || 'NA');
 
     this.drawSubTableRow('8.', [
-      { label: 'Town', value: d.cityTown || 'Town' },
-      { label: 'Residential Area', value: d.residentialArea || 'Residential Area' },
-      { label: 'Commercial Area', value: d.commercialArea || 'Commercial Area' },
-      { label: 'Industrial Area', value: d.industrialArea || 'Not Applicable' },
+      { label: 'Town', value: d.cityTown || '' },
+      { label: 'Residential Area', value: d.residentialArea || '' },
+      { label: 'Commercial Area', value: d.commercialArea || '' },
+      { label: 'Industrial Area', value: d.industrialArea || '' },
     ], 'City / Town');
 
     this.drawSubTableRow('9.', [
@@ -772,9 +772,9 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       { label: 'ii) Urban / Semi Urban / Rural', value: d.classificationUrbanRural || 'Urban Area' },
     ], 'Classification of the area');
 
-    this.draw2ColRow('10', 'Coming under Corporation limit/ Village Panchayat / Municipality', d.localBodyLimit || 'Jharsuguda Municipality Area Limit');
-    this.draw2ColRow('11', 'Whether covered under any State / Central Govt. enactments or notified under agency area / scheduled area / cantonment area', d.govtEnactmentsCovered || 'No');
-    this.draw2ColRow('12', 'In case it is an agricultural land, any conversion to house site plots is contemplated', d.agriculturalConversion || 'The Plot is already converted to Homestead,');
+    this.draw2ColRow('10', 'Coming under Corporation limit/ Village Panchayat / Municipality', d.localBodyLimit || '');
+    this.draw2ColRow('11', 'Whether covered under any State / Central Govt. enactments or notified under agency area / scheduled area / cantonment area', d.govtEnactmentsCovered || '');
+    this.draw2ColRow('12', 'In case it is an agricultural land, any conversion to house site plots is contemplated', d.agriculturalConversion || '');
 
     this.drawBoundariesTable(d);
     this.drawDimensionsTable(d, false);
@@ -782,59 +782,59 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const coordsStr = d.coordinatesText || (d.latitude && d.longitude ? `Latitude: ${d.latitude}, Longitude: ${d.longitude}` : 'NA');
     this.draw2ColRow('14.2', 'Latitude, Longitude and Coordinates of the site', coordsStr);
 
-    this.draw2ColRow('15', 'Extent of the site', d.extentOfProjectSite || 'Total Area: Ac.0.115 Dec i.e. 5009.00 Sft');
-    this.draw2ColRow('16', 'Extent of the site considered for valuation (least of 14 A & 14 B)', d.extentConsideredValuation || 'Total Area: Ac.0.115 Dec i.e. 5009.00 Sft');
+    this.draw2ColRow('15', 'Extent of the site', d.extentOfProjectSite || '');
+    this.draw2ColRow('16', 'Extent of the site considered for valuation (least of 14 A & 14 B)', d.extentConsideredValuation || '');
     this.draw2ColRow('17', 'Whether occupied by the owner / tenant? Ifoccupied by tenant, since how long? Rent Received per month.', d.occupancyStatusOwnerTenant || 'The Building is occupied by Owner');
 
     // ── SECTION II. CHARACTERISTICS OF THE SITE (19 Pts) ──
     this.drawSectionHeaderRow('II.', 'CHARACTERISTICS OF THE SITE');
-    this.draw2ColRow('1.', 'Classification of locality', d.siteClassificationLocality || 'Developed');
-    this.draw2ColRow('2.', 'Development of surrounding areas', d.siteDevelopmentSurrounding || 'The surrounding area has been developed with Residential cum Commercial buildings.');
-    this.draw2ColRow('3.', 'Possibility of frequent flooding / sub-merging', d.siteFloodingPossibility || 'No');
-    this.draw2ColRow('4.', 'Feasibility to the Civic amenities like school, hospital, bus stop, market etc.', d.siteCivicAmenities || 'All the civic amenities are within 2-3 km radious from the site.');
-    this.draw2ColRow('5.', 'Level of land with topographical Conditions', d.siteTopographicalLevel || 'Leveled and Plain');
-    this.draw2ColRow('6.', 'Shape of land', d.siteShapeOfLand || 'Regular in Size.');
-    this.draw2ColRow('7.', 'Type of use to which it can be put', d.siteTypePutUse || 'Residential Purpose');
-    this.draw2ColRow('8.', 'Any usage restriction', d.siteUsageRestriction || 'Industrial');
-    this.draw2ColRow('9.', 'Is plot in town planning approved layout?', d.siteTownPlanningApproved || 'No');
-    this.draw2ColRow('10.', 'Corner plot or intermittent plot?', d.siteCornerOrIntermittent || 'Intermittent Plot');
-    this.draw2ColRow('11.', 'Road facilities', d.siteRoadFacilities || 'Yes, Available at the site');
-    this.draw2ColRow('12.', 'Type of road available at present', d.siteRoadTypeAvailable || 'CC Road');
-    this.draw2ColRow('13.', 'Width of road – is it below 20 ft. or more than 20 ft.', d.siteRoadWidth || '15 ft Wide Road');
-    this.draw2ColRow('14.', 'Is it a land – locked land?', d.siteLandLocked || 'No, It is free land');
-    this.draw2ColRow('15.', 'Water potentiality', d.siteWaterPotentiality || 'Good');
-    this.draw2ColRow('16.', 'Underground sewerage system', d.siteUndergroundSewerage || 'Yes, Available at the site');
-    this.draw2ColRow('17.', 'Is power supply available at the site?', d.sitePowerSupply || 'Yes, Available at the site');
-    this.draw2ColRow('18.', 'Advantage of the site', d.siteAdvantage || 'The subject property is situated within a developed Residential cum Commercial Area. All civic amenities are within 2-3 Km radious. Good force sale value.');
-    this.draw2ColRow('19.', 'Special remarks, if any, like threat of acquisition of land for public service purposes, road widening etc.', d.siteSpecialRemarksCRZ || 'On enquiry at site, we have not observed or inspected any such type of information like public acquisition and road widening');
+    this.draw2ColRow('1.', 'Classification of locality', d.siteClassificationLocality || '');
+    this.draw2ColRow('2.', 'Development of surrounding areas', d.siteDevelopmentSurrounding || '');
+    this.draw2ColRow('3.', 'Possibility of frequent flooding / sub-merging', d.siteFloodingPossibility || '');
+    this.draw2ColRow('4.', 'Feasibility to the Civic amenities like school, hospital, bus stop, market etc.', d.siteCivicAmenities || '');
+    this.draw2ColRow('5.', 'Level of land with topographical Conditions', d.siteTopographicalLevel || '');
+    this.draw2ColRow('6.', 'Shape of land', d.siteShapeOfLand || '');
+    this.draw2ColRow('7.', 'Type of use to which it can be put', d.siteTypePutUse || '');
+    this.draw2ColRow('8.', 'Any usage restriction', d.siteUsageRestriction || '');
+    this.draw2ColRow('9.', 'Is plot in town planning approved layout?', d.siteTownPlanningApproved || '');
+    this.draw2ColRow('10.', 'Corner plot or intermittent plot?', d.siteCornerOrIntermittent || '');
+    this.draw2ColRow('11.', 'Road facilities', d.siteRoadFacilities || '');
+    this.draw2ColRow('12.', 'Type of road available at present', d.siteRoadTypeAvailable || '');
+    this.draw2ColRow('13.', 'Width of road – is it below 20 ft. or more than 20 ft.', d.siteRoadWidth || '');
+    this.draw2ColRow('14.', 'Is it a land – locked land?', d.siteLandLocked || '');
+    this.draw2ColRow('15.', 'Water potentiality', d.siteWaterPotentiality || '');
+    this.draw2ColRow('16.', 'Underground sewerage system', d.siteUndergroundSewerage || '');
+    this.draw2ColRow('17.', 'Is power supply available at the site?', d.sitePowerSupply || '');
+    this.draw2ColRow('18.', 'Advantage of the site', d.siteAdvantage || '');
+    this.draw2ColRow('19.', 'Special remarks, if any, like threat of acquisition of land for public service purposes, road widening etc.', d.siteSpecialRemarksCRZ || '');
 
     // ── Part – A (Valuation of land) ──
     this.drawSectionHeaderRow('Part – A', 'Valuation of land');
     this.drawSubTableRow('1.', [
-      { label: 'North & South', value: d.landSizeNorthSouth || "N: 85'-0\", S: 60'-0\"" },
-      { label: 'East & West', value: d.landSizeEastWest || "E: 73'-0\", W: 70'-0\"" },
+      { label: 'North & South', value: d.landSizeNorthSouth || "" },
+      { label: 'East & West', value: d.landSizeEastWest || "" },
     ], 'Size of plot');
-    this.draw2ColRow('2.', 'Total extent of the plot', d.landTotalExtent || 'Total Area: Ac.0.115 Dec i.e. 5009.00 Sft');
-    this.draw2ColRow('3.', 'Prevailing market rate', d.landPrevailingMarketRate || 'Rs.3400/- to Rs.3600/- Per Sft including all developmental charges');
-    this.draw2ColRow('4.', "Guideline rate obtained from Registrar's Office", d.landGuidelineRate || 'Govt. Benchmark Value: Rs.6,00,00,000/- Per Acre i.e. Rs.1377/- Per Sft\nGuideline Value of Land= 5009.00 Sft X Rs.1377/- Per Sft =Rs.68,97,393/-');
-    this.draw2ColRow('5.', 'Assessed / adopted rate of valuation', d.landAdoptedRate || 'Adopted market rate of the land is Rs.3500/- Per Sft for valuation purpose');
-    this.draw2ColRow('6.', 'Estimated value of land', d.landEstimatedMarketValue || 'Total Market Value of Land: 5009.00 Sft X Rs.3500/- Per Sft = Rs.1,75,31,500/-');
+    this.draw2ColRow('2.', 'Total extent of the plot', d.landTotalExtent || '');
+    this.draw2ColRow('3.', 'Prevailing market rate', d.landPrevailingMarketRate || '');
+    this.draw2ColRow('4.', "Guideline rate obtained from Registrar's Office", d.landGuidelineRate || '');
+    this.draw2ColRow('5.', 'Assessed / adopted rate of valuation', d.landAdoptedRate || '');
+    this.draw2ColRow('6.', 'Estimated value of land', d.landEstimatedMarketValue || '');
 
     // ── Part – B (Valuation of Building) ──
     this.drawSectionHeaderRow('Part – B', 'Valuation of Building');
     this.drawSubTableRow('1.', [
-      { label: 'a) Type of Building (Residential / Commercial/ Industrial)', value: d.bldgType || 'Residential Building' },
-      { label: 'b) Type of construction (Load bearing / RCC/ Steel Framed)', value: d.bldgTypeConstruction || 'RCC Frame' },
-      { label: 'c) Year of construction', value: d.bldgYearConstruction || 'Year of construction- 2010\nYear of complete - 2015' },
-      { label: 'd) Number of floors and height of each floor', value: d.bldgNumberFloorsHeight || "G+3 Storied Building & Height: 10'-6\" each" },
-      { label: 'e) Plinth area floor-wise', value: d.bldgPlinthActualText || 'As per Actual:\nRCC Ground Floor Area: 4149.00 Sft\nRCC First Floor Area: 4149.00 Sft\nRCC Second Floor Area: 4149.00 Sft\nRCC Third Floor Area: 1500.00 Sft (Approx.)\nTotal= 13947.00 Sft' },
+      { label: 'a) Type of Building (Residential / Commercial/ Industrial)', value: d.bldgType || '' },
+      { label: 'b) Type of construction (Load bearing / RCC/ Steel Framed)', value: d.bldgTypeConstruction || '' },
+      { label: 'c) Year of construction', value: d.bldgYearConstruction || '' },
+      { label: 'd) Number of floors and height of each floor', value: d.bldgNumberFloorsHeight || "" },
+      { label: 'e) Plinth area floor-wise', value: d.bldgPlinthActualText || '' },
       { label: 'f) Condition of the building', value: `Exterior: ${d.bldgConditionExterior || 'Good'}\nInterior: ${d.bldgConditionInterior || 'Good'}` },
-      { label: 'g) Date of issue and validity of approved plan', value: d.bldgApprovedPlanDateValidity || 'Date of Issue: 02.09.2010\nValidity: 5 Yrs from the approval' },
-      { label: 'h) Approved map / plan issuing authority', value: d.bldgApprovedPlanAuthority || 'Approved by Regional Improvement Trust' },
-      { label: 'i) Genuineness of approved plan verified', value: d.bldgApprovedPlanGenuineness || 'No such verification done' },
+      { label: 'g) Date of issue and validity of approved plan', value: d.bldgApprovedPlanDateValidity || '' },
+      { label: 'h) Approved map / plan issuing authority', value: d.bldgApprovedPlanAuthority || '' },
+      { label: 'i) Genuineness of approved plan verified', value: d.bldgApprovedPlanGenuineness || '' },
       { label: 'j) Empanelled valuers comment on plan', value: d.bldgValuerCommentsPlan || 'Not Applicable' },
-      { label: 'k) Age of the Building', value: d.bldgAge || '11 Yrs' },
-      { label: 'l) Residual life of the building', value: d.bldgResidualLife || '54 Yrs' },
+      { label: 'k) Age of the Building', value: d.bldgAge || '' },
+      { label: 'l) Residual life of the building', value: d.bldgResidualLife || '' },
     ], 'Technical details of the building');
 
     // Floor-wise construction specifications table
@@ -872,10 +872,10 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.cursorY += rowH;
 
     const rows = [
-      { dir: 'East', doc: d.sbiFlatBoundaryEastDoc || d.boundaryEastDocument || 'Plot No-4254(Part)', verif: d.sbiFlatBoundaryEastVerif || d.boundaryEastVerification || 'Vacant Land' },
-      { dir: 'West', doc: d.sbiFlatBoundaryWestDoc || d.boundaryWestDocument || 'Plot No-4254(Part)', verif: d.sbiFlatBoundaryWestVerif || d.boundaryWestVerification || 'Vacant Land' },
-      { dir: 'North', doc: d.sbiFlatBoundaryNorthDoc || d.boundaryNorthDocument || 'Plot No-6940', verif: d.sbiFlatBoundaryNorthVerif || d.boundaryNorthVerification || 'Others Building' },
-      { dir: 'South', doc: d.sbiFlatBoundarySouthDoc || d.boundarySouthDocument || 'Road', verif: d.sbiFlatBoundarySouthVerif || d.boundarySouthVerification || 'Road' },
+      { dir: 'East', doc: d.sbiFlatBoundaryEastDoc || d.boundaryEastDocument || '', verif: d.sbiFlatBoundaryEastVerif || d.boundaryEastVerification || '' },
+      { dir: 'West', doc: d.sbiFlatBoundaryWestDoc || d.boundaryWestDocument || '', verif: d.sbiFlatBoundaryWestVerif || d.boundaryWestVerification || '' },
+      { dir: 'North', doc: d.sbiFlatBoundaryNorthDoc || d.boundaryNorthDocument || '', verif: d.sbiFlatBoundaryNorthVerif || d.boundaryNorthVerification || '' },
+      { dir: 'South', doc: d.sbiFlatBoundarySouthDoc || d.boundarySouthDocument || '', verif: d.sbiFlatBoundarySouthVerif || d.boundarySouthVerification || '' },
     ];
 
     for (const r of rows) {
@@ -913,10 +913,10 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     if (isFlat) {
       const rows = [
-        { dir: 'East', deed: d.sbiFlatDimEastDeed || d.dimensionEastDeed || 'Not Applicable (Flat)', act: d.sbiFlatDimEastActual || d.dimensionEastActual || '' },
-        { dir: 'West', deed: d.sbiFlatDimWestDeed || d.dimensionWestDeed || 'Not Applicable (Flat)', act: d.sbiFlatDimWestActual || d.dimensionWestActual || '' },
-        { dir: 'North', deed: d.sbiFlatDimNorthDeed || d.dimensionNorthDeed || 'Not Applicable (Flat)', act: d.sbiFlatDimNorthActual || d.dimensionNorthActual || '' },
-        { dir: 'South', deed: d.sbiFlatDimSouthDeed || d.dimensionSouthDeed || 'Not Applicable (Flat)', act: d.sbiFlatDimSouthActual || d.dimensionSouthActual || '' },
+        { dir: 'East', deed: d.sbiFlatDimEastDeed || d.dimensionEastDeed || '', act: d.sbiFlatDimEastActual || d.dimensionEastActual || '' },
+        { dir: 'West', deed: d.sbiFlatDimWestDeed || d.dimensionWestDeed || '', act: d.sbiFlatDimWestActual || d.dimensionWestActual || '' },
+        { dir: 'North', deed: d.sbiFlatDimNorthDeed || d.dimensionNorthDeed || '', act: d.sbiFlatDimNorthActual || d.dimensionNorthActual || '' },
+        { dir: 'South', deed: d.sbiFlatDimSouthDeed || d.dimensionSouthDeed || '', act: d.sbiFlatDimSouthActual || d.dimensionSouthActual || '' },
       ];
       for (const r of rows) {
         this.drawCell(MARGIN_L, this.cursorY, wSl, rowH, '', { fillColor: LBL_BG });
@@ -927,10 +927,10 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       }
     } else {
       const rows = [
-        { dir: 'East', deed: d.dimensionEastDeed || "73'-0\"", act: d.dimensionEastActual || '' },
-        { dir: 'West', deed: d.dimensionWestDeed || "70'-0\"", act: d.dimensionWestActual || '' },
-        { dir: 'North', deed: d.dimensionNorthDeed || "85'-0\"", act: d.dimensionNorthActual || '' },
-        { dir: 'South', deed: d.dimensionSouthDeed || "60'-0\"", act: d.dimensionSouthActual || '' },
+        { dir: 'East', deed: d.dimensionEastDeed || "", act: d.dimensionEastActual || '' },
+        { dir: 'West', deed: d.dimensionWestDeed || "", act: d.dimensionWestActual || '' },
+        { dir: 'North', deed: d.dimensionNorthDeed || "", act: d.dimensionNorthActual || '' },
+        { dir: 'South', deed: d.dimensionSouthDeed || "", act: d.dimensionSouthActual || '' },
       ];
       for (const r of rows) {
         this.drawCell(MARGIN_L, this.cursorY, wSl, rowH, '', { fillColor: LBL_BG });
@@ -953,16 +953,16 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const headers = ['SL. No.', 'Description', 'Ground floor', 'First floors'];
     const colW = [40, 215, 120, 126.28];
     const rows = [
-      ['1.', 'Foundation', d.specFoundationGF || 'Column Foundation', d.specFoundationFF || 'Column Foundation'],
-      ['2.', 'Basement', d.specBasementGF || 'No', ''],
-      ['3.', 'Superstructure', d.specSuperstructureGF || 'Brick Masonary Wall', d.specSuperstructureFF || 'Brick Masonary Wall'],
-      ['4.', 'Joinery / Doors & Windows', d.specJoineryGF || 'Wooden Penal With Doors & Windows', d.specJoineryFF || 'Wooden Penal With Doors & Windows'],
-      ['5.', 'RCC works', d.specRccWorksGF || 'Lintel, Chajja, Beam', d.specRccWorksFF || 'Lintel, Chajja, Beam'],
-      ['6.', 'Plastering', d.specPlasteringGF || 'Cement Plastering', d.specPlasteringFF || 'Cement Plastering'],
-      ['7.', 'Flooring, Skirting, dadoing', d.specFlooringGF || 'Plain Flooring', d.specFlooringFF || 'VT Flooring'],
-      ['8.', 'Special finish as marble, granite etc.', d.specSpecialFinishGF || 'No', d.specSpecialFinishFF || 'No'],
-      ['9.', 'Roofing including weather proof course', d.specRoofingGF || 'RCC', d.specRoofingFF || 'RCC'],
-      ['10.', 'Drainage', d.specDrainageGF || 'Surface Drainage', ''],
+      ['1.', 'Foundation', d.specFoundationGF || '', d.specFoundationFF || ''],
+      ['2.', 'Basement', d.specBasementGF || '', ''],
+      ['3.', 'Superstructure', d.specSuperstructureGF || '', d.specSuperstructureFF || ''],
+      ['4.', 'Joinery / Doors & Windows', d.specJoineryGF || '', d.specJoineryFF || ''],
+      ['5.', 'RCC works', d.specRccWorksGF || '', d.specRccWorksFF || ''],
+      ['6.', 'Plastering', d.specPlasteringGF || '', d.specPlasteringFF || ''],
+      ['7.', 'Flooring, Skirting, dadoing', d.specFlooringGF || '', d.specFlooringFF || ''],
+      ['8.', 'Special finish as marble, granite etc.', d.specSpecialFinishGF || '', d.specSpecialFinishFF || ''],
+      ['9.', 'Roofing including weather proof course', d.specRoofingGF || '', d.specRoofingFF || ''],
+      ['10.', 'Drainage', d.specDrainageGF || '', ''],
     ];
 
     this.drawTable(headers, rows, colW, [0], [0, 1], [], [], [], ['center', 'left', 'left', 'left'], ['center', 'center', 'center', 'center']);
@@ -979,9 +979,9 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const headersC = ['SL.', 'PARTICULARS', 'STATUS / DETAILS'];
     const colWC = [35, 230, CONTENT_W - 35 - 230];
     const rowsC = [
-      ['1', 'Compound wall exist?', d.compoundWallExist || 'Yes'],
-      ['2', 'Electrical installation wiring type', d.elecWiringType || 'Concealed'],
-      ['3', 'Class of electrical fittings', d.elecClassFittings || 'Superior'],
+      ['1', 'Compound wall exist?', d.compoundWallExist || ''],
+      ['2', 'Electrical installation wiring type', d.elecWiringType || ''],
+      ['3', 'Class of electrical fittings', d.elecClassFittings || ''],
       ['4', 'Plumbing installation', 'Yes'],
     ];
     this.drawTable(headersC, rowsC, colWC, [0], [0, 1], [], [], [], ['center', 'left', 'left'], ['center', 'center', 'center']);
@@ -1035,16 +1035,16 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const headers = ['Sl. No', 'Description', 'Area', 'Rate per unit in Rs.', 'Estimated Value in Rs'];
     const colW = [36, 180, 75, 95, 101.28];
     const rows = [
-      ['1', 'Present value of the flat', d.superBuiltUpArea || '1375.00', d.finalTotalCompositeRate || 'Rs. 9,625.00', d.valFlatPresentValue || 'Rs. 13,234,375.00'],
-      ['2', 'Car Parking Space in LS', '', '', d.valCarParking || 'Rs. 0.00'],
-      ['3', 'Wardrobes in LS', '', '', d.valWardrobes || 'Rs. 0.00'],
-      ['4', 'Modular Kitchen Arrangements in LS', '', '', d.valModularKitchen || 'Rs. 0.00'],
-      ['5', 'Cupboard in LS', '', '', d.valCupboard || 'Rs. 0.00'],
-      ['6', 'Interior Decorations in LS', '', '', d.valInteriorDecorations || 'Rs. 0.00'],
-      ['7', 'Electricity deposits / electrical fittings, etc.,', '', '', d.valElectricityDeposits || 'Rs. 0.00'],
-      ['8', 'Extra collapsible gates / grill works etc.', '', '', d.valExtraGrillCollapsible || 'Rs. 0.00'],
-      ['9', 'Potential value, if any', '', '', d.valPotentialValue || 'Rs. 0.00'],
-      ['10', 'Others', '', '', d.valOthers || 'Rs. 0.00'],
+      ['1', 'Present value of the flat', d.superBuiltUpArea || '', d.finalTotalCompositeRate || '', d.valFlatPresentValue || ''],
+      ['2', 'Car Parking Space in LS', '', '', d.valCarParking || ''],
+      ['3', 'Wardrobes in LS', '', '', d.valWardrobes || ''],
+      ['4', 'Modular Kitchen Arrangements in LS', '', '', d.valModularKitchen || ''],
+      ['5', 'Cupboard in LS', '', '', d.valCupboard || ''],
+      ['6', 'Interior Decorations in LS', '', '', d.valInteriorDecorations || ''],
+      ['7', 'Electricity deposits / electrical fittings, etc.,', '', '', d.valElectricityDeposits || ''],
+      ['8', 'Extra collapsible gates / grill works etc.', '', '', d.valExtraGrillCollapsible || ''],
+      ['9', 'Potential value, if any', '', '', d.valPotentialValue || ''],
+      ['10', 'Others', '', '', d.valOthers || ''],
     ];
 
     this.drawTable(headers, rows, colW, [0], [0, 1], [], [], [], ['center', 'left', 'right', 'right', 'right'], ['center', 'left', 'center', 'center', 'center']);
@@ -1052,7 +1052,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const rowH = 18;
     const totalW = colW[0] + colW[1] + colW[2] + colW[3];
     this.drawCell(MARGIN_L, this.cursorY, totalW, rowH, 'Total', { bold: true, align: 'right', fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + totalW, this.cursorY, colW[4], rowH, d.valTotalEstimated || 'Rs. 13,234,375.00', { bold: true, align: 'right', fillColor: OPT_BG });
+    this.drawCell(MARGIN_L + totalW, this.cursorY, colW[4], rowH, d.valTotalEstimated || '', { bold: true, align: 'right', fillColor: OPT_BG });
     this.cursorY += rowH + 12;
   }
 
@@ -1076,22 +1076,16 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     ];
     const colW = [75, 45, 40, 45, 65, 75, 65, 77.28];
 
-    const defaultItems = [
-      ['GROUND FLOOR (RCC)', '2,504.00', "10'-6\"", '11 YRS', 'Rs. 2,000.00', 'Rs. 50,08,000.00', 'Rs. 5,50,880.00', 'Rs. 44,57,120.00'],
-      ['FIRST FLOOR(RCC)', '2,504.00', "10'-6\"", '11 YRS', 'Rs. 1,800.00', 'Rs. 45,07,200.00', 'Rs. 4,95,792.00', 'Rs. 40,11,408.00'],
-      ['SECOND FLOOR(RCC)', '2,504.00', "10'-6\"", '11 YRS', 'Rs. 1,900.00', 'Rs. 47,57,600.00', 'Rs. 5,23,336.00', 'Rs. 42,34,264.00'],
-    ];
-
     const rows = d.valItems && d.valItems.length > 0
       ? d.valItems.map(it => [it.particulars, it.plinthArea, it.roofHeight, it.age, it.rate, it.cost, it.depreciation, it.netValue])
-      : defaultItems;
+      : [['-', '-', '-', '-', '-', '-', '-', '-']];
 
     this.drawTable(headers, rows, colW, [0], [0, 1], [], [], [], ['left', 'right', 'center', 'center', 'right', 'right', 'right', 'right'], ['center', 'center', 'center', 'center', 'center', 'center', 'center', 'center']);
 
     const rowH = 18;
     const totW = colW[0] + colW[1] + colW[2] + colW[3] + colW[4];
     this.drawCell(MARGIN_L, this.cursorY, totW, rowH, 'TOTAL :', { bold: true, align: 'right', fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + totW, this.cursorY, colW[5] + colW[6] + colW[7], rowH, d.valTotalNetValue || 'Rs. 1,27,02,792.00', { bold: true, align: 'right', fillColor: OPT_BG });
+    this.drawCell(MARGIN_L + totW, this.cursorY, colW[5] + colW[6] + colW[7], rowH, d.valTotalNetValue || '-', { bold: true, align: 'right', fillColor: OPT_BG });
     this.cursorY += rowH + 16;
   }
 
@@ -1118,17 +1112,17 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const rows = [
       [
         'TOTAL FLAT COST',
-        d.abstractGovtValueLand || 'Rs. 1,388,565.00',
-        d.abstractMarketValue || 'Rs. 13,234,375.00',
-        d.abstractRealizableValue || 'Rs. 12,572,656.25',
-        d.abstractDistressValue || 'Rs. 11,249,218.75',
+        d.abstractGovtValueLand || '-',
+        d.abstractMarketValue || '-',
+        d.abstractRealizableValue || '-',
+        d.abstractDistressValue || '-',
       ],
       [
         'OR SAY',
-        d.abstractOrSayGovtLand || 'Rs. 1,389,000.00',
-        d.abstractOrSayMarket || 'Rs. 13,234,000.00',
-        d.abstractOrSayRealizable || 'Rs. 12,573,000.00',
-        d.abstractOrSayDistress || 'Rs. 11,249,000.00',
+        d.abstractOrSayGovtLand || '-',
+        d.abstractOrSayMarket || '-',
+        d.abstractOrSayRealizable || '-',
+        d.abstractOrSayDistress || '-',
       ],
     ];
 
@@ -1157,14 +1151,14 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const colW = [105, 96, 96, 95.28, 95];
 
     const rows = [
-      ['LAND', d.abstractGovtLand || 'Rs. 68,97,393.00', d.abstractMarketLand || 'Rs. 1,75,31,500.00', d.abstractRealizableLand || 'Rs. 1,66,54,925.00', d.abstractDistressLand || 'Rs. 1,49,01,775.00'],
-      ['BUILDING', d.abstractGovtBldg || 'Rs. 0.00', d.abstractMarketBldg || 'Rs. 1,27,02,792.00', d.abstractRealizableBldg || 'Rs. 1,20,67,652.40', d.abstractDistressBldg || 'Rs. 1,07,97,373.20'],
-      ['EXTRA ITEMS', d.abstractGovtExtra || 'Rs. 0.00', d.abstractMarketExtra || 'Rs. 0.00', d.abstractRealizableExtra || 'Rs. 0.00', d.abstractDistressExtra || 'Rs. 0.00'],
-      ['AMENITIES', d.abstractGovtAmenities || 'Rs. 0.00', d.abstractMarketAmenities || 'Rs. 0.00', d.abstractRealizableAmenities || 'Rs. 0.00', d.abstractDistressAmenities || 'Rs. 0.00'],
-      ['MISCELLANEOUS', d.abstractGovtMisc || 'Rs. 0.00', d.abstractMarketMisc || 'Rs. 0.00', d.abstractRealizableMisc || 'Rs. 0.00', d.abstractDistressMisc || 'Rs. 0.00'],
-      ['SERVICES', d.abstractGovtServices || 'Rs. 0.00', d.abstractMarketServices || 'Rs. 0.00', d.abstractRealizableServices || 'Rs. 0.00', d.abstractDistressServices || 'Rs. 0.00'],
-      ['TOTAL', d.abstractGovtTotal || 'Rs. 68,97,393.00', d.abstractMarketTotal || 'Rs. 3,02,34,292.00', d.abstractRealizableTotal || 'Rs. 2,87,22,577.40', d.abstractDistressTotal || 'Rs. 2,56,99,148.20'],
-      ['OR SAY', d.abstractGovtOrSay || 'Rs. 68,97,000.00', d.abstractMarketOrSay || 'Rs. 3,02,34,000.00', d.abstractRealizableOrSay || 'Rs. 2,87,23,000.00', d.abstractDistressOrSay || 'Rs. 2,56,99,000.00'],
+      ['LAND', d.abstractGovtLand || '-', d.abstractMarketLand || '-', d.abstractRealizableLand || '-', d.abstractDistressLand || '-'],
+      ['BUILDING', d.abstractGovtBldg || '-', d.abstractMarketBldg || '-', d.abstractRealizableBldg || '-', d.abstractDistressBldg || '-'],
+      ['EXTRA ITEMS', d.abstractGovtExtra || '-', d.abstractMarketExtra || '-', d.abstractRealizableExtra || '-', d.abstractDistressExtra || '-'],
+      ['AMENITIES', d.abstractGovtAmenities || '-', d.abstractMarketAmenities || '-', d.abstractRealizableAmenities || '-', d.abstractDistressAmenities || '-'],
+      ['MISCELLANEOUS', d.abstractGovtMisc || '-', d.abstractMarketMisc || '-', d.abstractRealizableMisc || '-', d.abstractDistressMisc || '-'],
+      ['SERVICES', d.abstractGovtServices || '-', d.abstractMarketServices || '-', d.abstractRealizableServices || '-', d.abstractDistressServices || '-'],
+      ['TOTAL', d.abstractGovtTotal || '-', d.abstractMarketTotal || '-', d.abstractRealizableTotal || '-', d.abstractDistressTotal || '-'],
+      ['OR SAY', d.abstractGovtOrSay || '-', d.abstractMarketOrSay || '-', d.abstractRealizableOrSay || '-', d.abstractDistressOrSay || '-'],
     ];
 
     this.drawTable(headers, rows, colW, [0, 6, 7], [0, 1], [], [], [], ['left', 'right', 'right', 'right', 'right'], ['center', 'center', 'center', 'center', 'center']);
@@ -1182,17 +1176,17 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.cursorY += 12;
 
     const colW = (CONTENT_W - 10) / 2;
-    const defaultGuidance = 'Here, the procedure adopted for arriving at the valuation has to be highlighted. The valuer may consider various approaches of property valuation and state explicitly the reasons for adoption of a particular approach and the basis on which the final valuation judgment is arrived at. A detailed analysis and descriptive account of the approaches, assumptions made, basis adopted, supporting data (in terms of comparable sales), reconciliation of various factors, departures, final valuation arrived at has to be presented here';
-    const defaultText = d.methodOfValuationText || 'Valuation of the assets under consideration is carried out on the basis of our perception about the macro & micro economic factors presently governing the real estate industry, location of property, existing market conditions, degree of development of infrastructure in the area, Demand-supply conditions, internal amenities, common amenities etc.\n\nLand & Building method of valuation has been adopted for finding the fair market value of the Property';
+    const procText = d.methodOfValuationProcedure || '-';
+    const valText = d.methodOfValuationText || '-';
 
-    const linesL = this.wrapText(d.methodOfValuationProcedure || defaultGuidance, colW - 12, FONT_SIZE_CAPTION);
-    const linesR = this.wrapText(defaultText, colW - 12, FONT_SIZE_CAPTION);
+    const linesL = this.wrapText(procText, colW - 12, FONT_SIZE_CAPTION);
+    const linesR = this.wrapText(valText, colW - 12, FONT_SIZE_CAPTION);
     const maxL = Math.max(linesL.length, linesR.length);
     const boxH = Math.max(90, maxL * FONT_SIZE_CAPTION * LINE_HEIGHT + 14);
 
     this.checkPageBreak(boxH + 10);
-    this.drawCell(MARGIN_L, this.cursorY, colW, boxH, d.methodOfValuationProcedure || defaultGuidance, { fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + colW, this.cursorY, colW, boxH, defaultText, { fontSize: FONT_SIZE_CAPTION, fillColor: OPT_BG });
+    this.drawCell(MARGIN_L, this.cursorY, colW, boxH, procText, { fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
+    this.drawCell(MARGIN_L + colW, this.cursorY, colW, boxH, valText, { fontSize: FONT_SIZE_CAPTION, fillColor: OPT_BG });
     this.cursorY += boxH + 16;
   }
 
@@ -1205,11 +1199,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.drawTextAt('REMARKS', MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL + 1 });
     this.cursorY += 12;
 
-    const defaultRemarks = isFlat
-      ? `SUBJECT PROPERTY IS A 2 BHK FLAT, HAVING SUPER BUILT UP AREA: ${d.superBuiltUpArea || '1375.00 SFT'}. PROPERTY LOCATED IN A DEVELOPED RESIDENTIAL AREA. ALL CIVIC AMENITIES ARE PRESENT WITHIN 2-3 KMS FROM THE PROPERTY. VALUATION HAS BEEN DONE FOR FLAT ONLY.`
-      : `THIS IS AN NPA CASE. THE SUBJECT PROPERTY IS A G+3 STORIED RESIDENTIAL BUILDING, LAND EXTENT OF (AC.0.115 DEC I.E. 5009.00 SFT). THE PROPERTY IS LOCATED IN A WELL-DEVELOPED RESIDENTIAL-CUM-COMMERCIAL LOCALITY. ALL CIVIC AMENITIES ARE WITHIN 2-3 KM RADIUS. VALUATION HAS BEEN CARRIED OUT CONSIDERING THE LAND COMPONENT AND APPROVED BUA OF G+2 STORIED BUILDING.`;
-
-    const remarks = d.sbiFlatBmRemarks || d.sbiFlatRemarks || d.remarksText || defaultRemarks;
+    const remarks = d.sbiFlatBmRemarks || d.sbiFlatRemarks || d.remarksText || '-';
     const rLines = this.wrapText(remarks, CONTENT_W, FONT_SIZE_SMALL);
     for (const l of rLines) {
       this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_SMALL });
@@ -1218,21 +1208,21 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.cursorY += 8;
 
     // Bullets summary
-    const fmv = d.abstractOrSayMarket || d.abstractMarketValue || d.abstractMarketTotal || 'Rs. 1,32,34,000/-';
-    const rsv = d.abstractOrSayRealizable || d.abstractRealizableValue || d.abstractRealizableTotal || 'Rs. 1,25,73,000/-';
-    const dsv = d.abstractOrSayDistress || d.abstractDistressValue || d.abstractDistressTotal || 'Rs. 1,12,49,000/-';
-    const bookLand = d.abstractOrSayGovtLand || d.abstractGovtValueLand || d.abstractGovtTotal || 'Rs. 13,89,000/-';
-
-    const defaultAppraisalBullet = `• As a result of my appraisal and analysis, it is my considered opinion that the present Fair Market Value of the above property in the prevailing condition with aforesaid specifications is ${fmv} (${d.opinionMarketValueWords || 'Rupees ...'}). The Realizable Value is ${rsv} (${d.opinionRealizableValueWords || 'Rupees ...'}). The book value as of Land is ${bookLand} (${d.opinionGovtLandValueWords || 'Rupees ...'}) and the distress value is ${dsv} (${d.opinionDistressValueWords || 'Rupees ...'}).`;
+    const fmv = d.abstractOrSayMarket || d.abstractMarketValue || d.abstractMarketTotal || '-';
+    const rsv = d.abstractOrSayRealizable || d.abstractRealizableValue || d.abstractRealizableTotal || '-';
+    const dsv = d.abstractOrSayDistress || d.abstractDistressValue || d.abstractDistressTotal || '-';
+    const bookLand = d.abstractOrSayGovtLand || d.abstractGovtValueLand || d.abstractGovtTotal || '-';
 
     const customAppraisal = d.sbiFlatBmFinalAppraisalText || d.sbiFlatFinalAppraisalText || d.finalAppraisalText;
-    const appraisalBullet = customAppraisal ? `• ${customAppraisal.replace(/^•\s*/, '')}` : defaultAppraisalBullet;
+    const appraisalBullet = customAppraisal
+      ? `• ${customAppraisal.replace(/^•\s*/, '')}`
+      : (fmv !== '-' ? `• As a result of my appraisal and analysis, it is my considered opinion that the present Fair Market Value of the above property in the prevailing condition with aforesaid specifications is ${fmv}${d.opinionMarketValueWords ? ` (${d.opinionMarketValueWords})` : ''}. The Realizable Value is ${rsv}${d.opinionRealizableValueWords ? ` (${d.opinionRealizableValueWords})` : ''}. The book value as of Land is ${bookLand}${d.opinionGovtLandValueWords ? ` (${d.opinionGovtLandValueWords})` : ''} and the distress value is ${dsv}${d.opinionDistressValueWords ? ` (${d.opinionDistressValueWords})` : ''}.` : '');
 
     const bullets = [
       `• The Fair Market value of the Property (FMV): ${fmv}`,
       `• The Realizable Sale Value of the Property (RSV): ${rsv}`,
       `• The Distress Sale value of the Property (DSV): ${dsv}`,
-      appraisalBullet,
+      ...(appraisalBullet ? [appraisalBullet] : []),
     ];
 
     for (const b of bullets) {
@@ -1257,11 +1247,11 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const _sbiFlatVNameTop = this.cursorY;
     this.drawSignatureAndStamp(MARGIN_L + CONTENT_W - sigW, sigW, _sbiFlatVSigTop, _sbiFlatVNameTop, 95, 27, 55, 55, false);
     this.cursorY += 12;
-    this.drawTextAt(`Date: ${d.sbiFlatValuerSignDate || d.signatureDate || d.reportDate || '06.08.2026'}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
+    this.drawTextAt(`Date: ${d.sbiFlatValuerSignDate || d.signatureDate || d.reportDate || ''}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.cursorY += 35;
 
     // Branch Manager Counter-Inspection Box
-    const defaultBmP = `The undersigned has inspected the property detailed in the Valuation Report on dated ${d.bmInspectionDate || d.inspectionDate || '___________'}. We are satisfied that the fair and reasonable market value of the property is Rs.${d.bmSatisfiedValue || d.abstractOrSayMarket || '___________'}${d.bmSatisfiedWords ? ` (Rupees ${d.bmSatisfiedWords})` : ''}.`;
+    const defaultBmP = `The undersigned has inspected the property detailed in the Valuation Report on dated ${d.bmInspectionDate || d.inspectionDate || ''}. We are satisfied that the fair and reasonable market value of the property is Rs.${d.bmSatisfiedValue || d.abstractOrSayMarket || ''}${d.bmSatisfiedWords ? ` (Rupees ${d.bmSatisfiedWords})` : ''}.`;
     const bmP = d.sbiFlatBmVerificationStatement || d.bmVerificationStatement || defaultBmP;
     const bmL = this.wrapText(bmP, CONTENT_W, FONT_SIZE_SMALL);
     for (const l of bmL) {
@@ -1272,7 +1262,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     const bmSig = '(Name of the Branch Manager with Official seal)';
     const bmSigW = this.fontBold.widthOfTextAtSize(bmSig, FONT_SIZE_SMALL);
-    this.drawTextAt(`Date: ${d.sbiFlatBmSignDate || d.bmSignatureDate || '__________'}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
+    this.drawTextAt(`Date: ${d.sbiFlatBmSignDate || d.bmSignatureDate || ''}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt('Signature', MARGIN_L + CONTENT_W - bmSigW, this.cursorY - 14, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt(bmSig, MARGIN_L + CONTENT_W - bmSigW, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     // Draw manager signature and stamp
@@ -1304,8 +1294,8 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const col1Sections = [
       { id: 'a.', text: 'I am citizen of India.' },
       { id: 'b.', text: 'I will not undertake valuation of any assets in which I have a direct or indirect interest or become so interested at any time during a period of three years prior to my appointments as valuer or three years after the valuation of assets was conducted by me.' },
-      { id: 'c.', text: `The information furnished in my valuation report dated ${d.reportDate || '06.08.2026'} is true & correct to the best of my knowledge & belief & I have made an impartial & true valuation of the property.` },
-      { id: 'd.', text: `I have personally inspected the property ${d.inspectionDate || '03.08.2026'} & I have valued the property which is identified by customer. The work is not sub-contracted to any other valuer & carried out by myself.` },
+      { id: 'c.', text: `The information furnished in my valuation report dated ${d.reportDate || ''} is true & correct to the best of my knowledge & belief & I have made an impartial & true valuation of the property.` },
+      { id: 'd.', text: `I have personally inspected the property ${d.inspectionDate || ''} & I have valued the property which is identified by customer. The work is not sub-contracted to any other valuer & carried out by myself.` },
       { id: 'e.', text: 'Valuation report is submitted in the format as prescribed by the bank.' },
       { id: 'f.', text: 'I have not been depanelled by any other bank and in case any such depanelment by other banks during my empanelment with you, I will inform you within three days of such depanelment.' },
       { id: 'g.', text: 'I have not been removed from service earlier.' },
@@ -1364,7 +1354,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     // Bottom Valuer Sign-off with membership details
     const valuerSig = '(Name and Official seal of the Approved Valuer)';
     const sigW = this.fontBold.widthOfTextAtSize(valuerSig, FONT_SIZE_SMALL);
-    this.drawTextAt(`Date: ${d.sbiDeclarationSignDate || d.signatureDate || d.reportDate || '06.08.2026'}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
+    this.drawTextAt(`Date: ${d.sbiDeclarationSignDate || d.signatureDate || d.reportDate || ''}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt('Signature', MARGIN_L + CONTENT_W - sigW, this.cursorY - 14, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt(valuerSig, MARGIN_L + CONTENT_W - sigW, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.cursorY += 12;
@@ -1391,11 +1381,11 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const colW = [30, 225, CONTENT_W - 30 - 225];
 
     const defaultComments = [
-      d.propertyDescription || 'The property is situated in a good developed Residential area of Dumuduma, Bhubaneswar.',
+      d.propertyDescription || '-',
       `To assess the present market value of the property for loan purpose. The Manager of above said bank is the Appointing authority.`,
       `As it is a land & building valuation (We are authorized Valuers for L& B). So, there is no need to appoint an expert for this valuation.`,
       `No such interest is involved`,
-      `Date of Appointment: ${d.inspectionDate || '03.08.2026'}\nValuation Date: ${d.inspectionDate || '03.08.2026'}\nDate of Report: ${d.reportDate || '06.08.2026'}`,
+      `Date of Appointment: ${d.inspectionDate || '-'}\nValuation Date: ${d.inspectionDate || '-'}\nDate of Report: ${d.reportDate || '-'}`,
       `We Identify the property by customer`,
       `Market transaction values are collected from nearby Builder, Brokers, Local People regarding land value & cost of construction of the building has been derived on basis of CPWD/OPWD rate & Contractors information.`,
       `Land & Building Method. Land value arrived by comparing similar land parcels in that locality while building value arrived by cost incurred to construct a similar house as on date`,
@@ -1561,7 +1551,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     const valuerSig = 'Signature of the Approved Valuer and Seal';
     const sigW = this.fontBold.widthOfTextAtSize(valuerSig, FONT_SIZE_SMALL);
-    this.drawTextAt(`Date: ${d.sbiConductSignDate || d.signatureDate || d.reportDate || '06.08.2026'}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
+    this.drawTextAt(`Date: ${d.sbiConductSignDate || d.signatureDate || d.reportDate || ''}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt('Signature', MARGIN_L + CONTENT_W - sigW, this.cursorY - 14, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt(valuerSig, MARGIN_L + CONTENT_W - sigW, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.cursorY += 12;
@@ -1586,13 +1576,13 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
             'TO,',
             d.toAuthority || 'THE BRANCH HEAD,',
             d.bankName || 'IDBI BANK, JHARSUGUDA BRANCH,',
-            d.branchAddress || 'DIST: JHARSUGUDA, ODISHA',
+            d.branchAddress || '',
           ]
         : [
             'TO,',
             d.toAuthority || 'THE ASST. GENERAL MANAGER,',
             d.bankName || 'STATE BANK OF INDIA,',
-            d.rboOffice || 'RBO, PURI, DIST: PURI, ODISHA',
+            d.rboOffice || '',
           ]);
 
     for (const line of toLines) {
@@ -1612,11 +1602,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       ? `${d.sbiJustificationPropertyDesc || ''}\n\n${d.sbiJustificationStatement || ''}`.trim()
       : null;
 
-    const defaultBody = combinedCustomBody || d.justificationLetterBody || (
-      isLandAndBldg
-        ? `The subject property bearing Khata No: 1212/2894, Plot No: 4254/8796 & 4254/9148, Total Area: Ac.0.115 Dec i.e. 5009.00 Sft, Kissam: Gharabari in Mz: Jharsuguda Unit No- 5 Jharsuguda, Dist: Jharsuguda, Odisha.\n\nThere is a very high difference between Govt. Value and market Value. Govt. Benchmark Value is not revised for that locality recently and to avoid high stamp Duty/Registration Charges Sale Deed are generally executed in under-valued rate.\n\nSo, the value given by us is justified considering the present market scenario.`
-        : `The subject property bearing Khata No:432/1656, 432/1661, Flat No: A-041, 4th Floor, Tower-A, 2BHK in name & style Apartment "THE COSMOPOLIS" having Super Built up Area: 1375.00 Sft in Mouza: Dumuduma, Ps- Khandagiri No-4, Ts: Bhubaneswar, Dist-Khurda, Odisha.\n\nThere is a very high difference between Govt. Value and market Value. Govt. Benchmark Value is not revised for that locality recently and to avoid high stamp Duty/Registration Charges Sale Deed are generally executed in under-valued rate.\n\nSo, the value given by us is justified considering the present market scenario.`
-    );
+    const defaultBody = combinedCustomBody || d.justificationLetterBody || '';
 
     const bodyParagraphs = defaultBody.split('\n\n');
     for (const para of bodyParagraphs) {
@@ -1632,7 +1618,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     const valuerSig = 'Er. Satyajit Mohanty';
     const sigW = this.fontBold.widthOfTextAtSize(valuerSig, FONT_SIZE);
-    this.drawTextAt(`Date: ${d.sbiJustificationSignDate || d.signatureDate || d.reportDate || '06.08.2026'}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE });
+    this.drawTextAt(`Date: ${d.sbiJustificationSignDate || d.signatureDate || d.reportDate || ''}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE });
     this.drawTextAt('Valuer', MARGIN_L + CONTENT_W - sigW, this.cursorY - 18, { bold: true, fontSize: FONT_SIZE });
     this.drawTextAt(valuerSig, MARGIN_L + CONTENT_W - sigW, this.cursorY, { bold: true, fontSize: FONT_SIZE });
     this.cursorY += 14;

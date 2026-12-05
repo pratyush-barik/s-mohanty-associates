@@ -1354,34 +1354,34 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
 
     // 2. Title, Ownership & Rent
     this.drawBandhanRow('2.1', 'TITLE OF THE PROPERTY FREE HOLD / LEASE HOLD:', fields.titleFreeholdLeasehold || 'It is a free hold land', true, false, TABLE_FONT_SIZE, LBL_BG);
-    this.drawBandhanRow('A.', 'OWNERSHIP OF THE PROPERTY:', fields.ownershipOfProperty || 'Single Ownership');
-    this.drawBandhanRow('B.', 'IN CASE OF JOINT OWNERSHIP WHETHER SHARE IS UNDIVIDED/DIVIDED. IF UNDIVIDED, SHARE OF EACH OWNER:', fields.jointOwnershipShare || 'Not Applicable');
-    this.drawBandhanRow('C.', 'TAXES PAID UP TO:', fields.taxesPaidUpTo || 'We have not verified any recent rent receipt');
-    this.drawBandhanRow('D.', 'LAND REVENUE:', fields.landRevenue || 'We have not verified any recent rent receipt');
-    this.drawBandhanRow('E.', 'LAND/BUILDING MUNICIPAL TAXES:', fields.landBuildingMunicipalTaxes || 'We have not verified any recent rent receipt');
-    this.drawBandhanRow('F.', 'WEALTH TAX ASSESSED/PAID, IF ANY:', fields.wealthTaxAssessedPaid || 'Not Applicable');
+    this.drawBandhanRow('A.', 'OWNERSHIP OF THE PROPERTY:', fields.ownershipOfProperty || '');
+    this.drawBandhanRow('B.', 'IN CASE OF JOINT OWNERSHIP WHETHER SHARE IS UNDIVIDED/DIVIDED. IF UNDIVIDED, SHARE OF EACH OWNER:', fields.jointOwnershipShare || '');
+    this.drawBandhanRow('C.', 'TAXES PAID UP TO:', fields.taxesPaidUpTo || '');
+    this.drawBandhanRow('D.', 'LAND REVENUE:', fields.landRevenue || '');
+    this.drawBandhanRow('E.', 'LAND/BUILDING MUNICIPAL TAXES:', fields.landBuildingMunicipalTaxes || '');
+    this.drawBandhanRow('F.', 'WEALTH TAX ASSESSED/PAID, IF ANY:', fields.wealthTaxAssessedPaid || '');
 
     // 2.2 If Leasehold
     this.drawBandhanSpannedRow('2.2', 'IF LEASE HOLD:', TABLE_FONT_SIZE, LBL_BG);
-    this.drawBandhanRow('A.', 'NAME OF THE LESSOR:', fields.lessorName || 'Not Applicable');
-    this.drawBandhanRow('B.', 'NAME OF THE LESSEE:', fields.lesseeName || 'Not Applicable');
-    this.drawBandhanRow('C.', 'NATURE OF LEASE:', fields.natureOfLease || 'Not Applicable');
-    this.drawBandhanRow('D.', 'DATE OF COMMENCEMENT OF LEASE:', fields.dateCommencementLease || 'Not Applicable');
-    this.drawBandhanRow('E.', 'PERIOD OF LEASE:', fields.periodOfLease || 'Not Applicable');
-    this.drawBandhanRow('F.', 'TERMS OF RENEWAL:', fields.termsOfRenewal || 'Not Applicable');
-    this.drawBandhanRow('G.', 'LEASE PREMIUM / RENT PER ANNUM:', fields.leasePremiumRentPerAnnum || 'Not Applicable');
-    this.drawBandhanRow('H.', 'UN-EXPIRED PERIOD OF LEASE:', fields.unexpiredPeriodOfLease || 'Not Applicable');
-    this.drawBandhanRow('I.', 'INITIAL PREMIUM:', fields.initialPremium || 'Not Applicable');
-    this.drawBandhanRow('J.', 'GROUND RENT PAYABLE PER ANNUM:', fields.groundRentPerAnnum || 'Not Applicable');
-    this.drawBandhanRow('K.', 'UNEARNED INCREASE PAYABLE TO THE LESSOR IN THE EVENT OF SALE OR TRANSFER:', fields.unearnedIncreasePayable || 'Not Applicable');
-    this.drawBandhanRow('L.', 'WHETHER LEASE AGREEMENT PERMITS CREATION OF MORTGAGE:', fields.leasePermitsMortgage || 'Not Applicable');
+    this.drawBandhanRow('A.', 'NAME OF THE LESSOR:', fields.lessorName || '');
+    this.drawBandhanRow('B.', 'NAME OF THE LESSEE:', fields.lesseeName || '');
+    this.drawBandhanRow('C.', 'NATURE OF LEASE:', fields.natureOfLease || '');
+    this.drawBandhanRow('D.', 'DATE OF COMMENCEMENT OF LEASE:', fields.dateCommencementLease || '');
+    this.drawBandhanRow('E.', 'PERIOD OF LEASE:', fields.periodOfLease || '');
+    this.drawBandhanRow('F.', 'TERMS OF RENEWAL:', fields.termsOfRenewal || '');
+    this.drawBandhanRow('G.', 'LEASE PREMIUM / RENT PER ANNUM:', fields.leasePremiumRentPerAnnum || '');
+    this.drawBandhanRow('H.', 'UN-EXPIRED PERIOD OF LEASE:', fields.unexpiredPeriodOfLease || '');
+    this.drawBandhanRow('I.', 'INITIAL PREMIUM:', fields.initialPremium || '');
+    this.drawBandhanRow('J.', 'GROUND RENT PAYABLE PER ANNUM:', fields.groundRentPerAnnum || '');
+    this.drawBandhanRow('K.', 'UNEARNED INCREASE PAYABLE TO THE LESSOR IN THE EVENT OF SALE OR TRANSFER:', fields.unearnedIncreasePayable || '');
+    this.drawBandhanRow('L.', 'WHETHER LEASE AGREEMENT PERMITS CREATION OF MORTGAGE:', fields.leasePermitsMortgage || '');
 
     // 2.3 Rent Details
     this.drawBandhanRow('2.3', 'RENT:', fields.rentOccupationStatus || 'The Plot is occupied by Owner', true, false, TABLE_FONT_SIZE, LBL_BG);
-    this.drawBandhanRow('A.', 'NAMES OF TENANTS/LESSEES / LICENSEES, ETC.:', fields.tenantNames || 'Not Applicable');
-    this.drawBandhanRow('B.', 'PORTION IN THEIR OCCUPATION:', fields.tenantPortionOccupied || 'Not Applicable');
-    this.drawBandhanRow('C.', 'MONTHLY OR ANNUAL RENT / COMPENSATION / LICENSE FEE, ETC. PAID BY EACH:', fields.monthlyAnnualRentPaid || 'Not Applicable');
-    this.drawBandhanRow('D.', 'GROSS AMOUNT RECEIVED FOR THE WHOLE PROPERTY:', fields.grossRentReceived || 'Not Applicable');
+    this.drawBandhanRow('A.', 'NAMES OF TENANTS/LESSEES / LICENSEES, ETC.:', fields.tenantNames || '');
+    this.drawBandhanRow('B.', 'PORTION IN THEIR OCCUPATION:', fields.tenantPortionOccupied || '');
+    this.drawBandhanRow('C.', 'MONTHLY OR ANNUAL RENT / COMPENSATION / LICENSE FEE, ETC. PAID BY EACH:', fields.monthlyAnnualRentPaid || '');
+    this.drawBandhanRow('D.', 'GROSS AMOUNT RECEIVED FOR THE WHOLE PROPERTY:', fields.grossRentReceived || '');
 
     // 3. Brief Description of Property
     this.drawBandhanSpannedRow('3.', 'BRIEF DESCRIPTION OF THE PROPERTY:', TABLE_FONT_SIZE, LBL_BG);
@@ -1398,16 +1398,16 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawBandhanRow('K.', 'POLICE STATION (P.S):', fields.policeStation || '');
     this.drawBandhanRow('L.', 'VILLAGE/TOWN/CITY:', fields.villageTownCity || 'City');
     this.drawBandhanRow('M.', 'DISTRICT:', fields.district || '');
-    this.drawBandhanRow('N.', 'STATE:', fields.state || 'Odisha');
+    this.drawBandhanRow('N.', 'STATE:', fields.state || '');
 
     // O. Dimensions & Extent
     this.drawBandhanSpannedRow('O.', 'DIMENSIONS & EXTENT OF THE SITE:');
     this.drawBandhanSpannedRow('1)', 'DIMENSIONS OF THE SITE AS PER DOCUMENT:');
-    this.drawBandhanRow('(a)', 'EAST TO WEST:', fields.dimensionDocEastWest || 'As per Sketch Map');
-    this.drawBandhanRow('(b)', 'NORTH TO SOUTH:', fields.dimensionDocNorthSouth || 'As per Sketch Map');
+    this.drawBandhanRow('(a)', 'EAST TO WEST:', fields.dimensionDocEastWest || '');
+    this.drawBandhanRow('(b)', 'NORTH TO SOUTH:', fields.dimensionDocNorthSouth || '');
     this.drawBandhanSpannedRow('2)', 'DIMENSIONS OF THE SITE AS PER MEASUREMENT:');
-    this.drawBandhanRow('(a)', 'EAST TO WEST:', fields.dimensionMeasEastWest || 'As per Sketch Map');
-    this.drawBandhanRow('(b)', 'NORTH TO SOUTH:', fields.dimensionMeasNorthSouth || 'As per Sketch Map');
+    this.drawBandhanRow('(a)', 'EAST TO WEST:', fields.dimensionMeasEastWest || '');
+    this.drawBandhanRow('(b)', 'NORTH TO SOUTH:', fields.dimensionMeasNorthSouth || '');
     this.drawBandhanRow('3)', 'EXTENT OF SITE:', fields.extentOfSite || '');
     this.drawBandhanRow('4)', 'EXTENT OF SITE CONSIDERED FOR VALUATION PURPOSE:', fields.extentConsideredValuation || '');
 
@@ -1418,26 +1418,26 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawBandhanSpannedRow('4.', 'CHARACTERISTICS OF THE SITE:', TABLE_FONT_SIZE, LBL_BG);
     this.drawBandhanRow('A.', 'LEVEL OF LAND WITH TOPOGRAPHICAL CONDITION:', fields.levelOfLand || 'Leveled and Plain');
     this.drawBandhanRow('B.', 'USE TO WHICH IT CAN BE PUT:', fields.useToWhichCanBePut || 'Residential cum Commercial Purpose');
-    this.drawBandhanRow('C.', 'IS THERE ANY AGREEMENT OF EASEMENTS (ENCROACHMENTS)? IF SO, DETAILS:', fields.easementAgreements || 'No such agreement verified');
-    this.drawBandhanRow('D.', 'IS THERE ANY RESTRICTIVE COVENANT IN REGARD TO USE OF LAND? IF SO, ATTACH A COPY OF THE COVENANT:', fields.restrictiveCovenant || 'No');
-    this.drawBandhanRow('E.', 'APPROVAL LETTER NO.& DATE OF DEVELOPMENT AGENCIES / MUNICIPALITY ETC. AUTHORIZING CONSTRUCTION:', fields.approvalLetterNoDateDevelopment || 'Not Applicable');
-    this.drawBandhanRow('F.', 'WHETHER BUILDING USE CERTIFICATE FROM THE DEVELOPMENT AUTHORITIES / MUNICIPALITY ETC. HAS BEEN OBTAINED:', fields.buildingUseCertificateObtained || 'Not Applicable');
+    this.drawBandhanRow('C.', 'IS THERE ANY AGREEMENT OF EASEMENTS (ENCROACHMENTS)? IF SO, DETAILS:', fields.easementAgreements || '');
+    this.drawBandhanRow('D.', 'IS THERE ANY RESTRICTIVE COVENANT IN REGARD TO USE OF LAND? IF SO, ATTACH A COPY OF THE COVENANT:', fields.restrictiveCovenant || '');
+    this.drawBandhanRow('E.', 'APPROVAL LETTER NO.& DATE OF DEVELOPMENT AGENCIES / MUNICIPALITY ETC. AUTHORIZING CONSTRUCTION:', fields.approvalLetterNoDateDevelopment || '');
+    this.drawBandhanRow('F.', 'WHETHER BUILDING USE CERTIFICATE FROM THE DEVELOPMENT AUTHORITIES / MUNICIPALITY ETC. HAS BEEN OBTAINED:', fields.buildingUseCertificateObtained || '');
     this.drawBandhanRow('G.', 'DOES THE LAND FALL IN AN AREA INCLUDED IN ANY TOWN PLANNING SCHEME OR DEVELOPMENT PLAN OF GOVERNMENT/STATUTORY BODY?:', fields.townPlanningSchemeInclusion || '');
     this.drawBandhanRow('H.', 'CORNER OR INTERMITTENT PLOT:', fields.cornerOrIntermittentPlot || 'Intermittent Plot');
     this.drawBandhanRow('I.', 'IS A LAND LOCKED LAND?:', fields.isLandLocked || 'No');
-    this.drawBandhanRow('', 'WHETHER THE LAND IS HAVING FREE ACCESS:', fields.hasFreeAccess || 'Yes (15 ft wide CC Road)');
-    this.drawBandhanRow('J.', 'MEANS AND PROXIMITY TO SURFACE COMMUNICATION BY WHICH THE LOCALITY IS SERVED:', fields.surfaceCommunicationProximity || fields.freeAccessAndProximity || 'Bike, Car, Auto, Bus');
+    this.drawBandhanRow('', 'WHETHER THE LAND IS HAVING FREE ACCESS:', fields.hasFreeAccess || '');
+    this.drawBandhanRow('J.', 'MEANS AND PROXIMITY TO SURFACE COMMUNICATION BY WHICH THE LOCALITY IS SERVED:', fields.surfaceCommunicationProximity || fields.freeAccessAndProximity || '');
     this.drawBandhanRow('K.', 'ROAD FACILITIES:', fields.roadFacilities || 'Yes, Available at site');
     this.drawBandhanRow('L.', 'ROAD (KIND OF ROAD AND WIDTH):', fields.roadKindAndWidth || '15 ft wide BT Road');
     this.drawBandhanRow('M.', 'IF THE PROPERTY IS NOT WITHIN THE CITY/TOWN/MUNICIPAL LIMIT THEN STATE THE DISTANCE OF THE PROPERTY FROM THE:', fields.distMunicipalLimitStatus || '');
-    this.drawBandhanRow('1)', 'MUNICIPAL OFFICE:', fields.distMunicipalOffice || 'Bhubaneswar');
-    this.drawBandhanRow('2)', 'MUNICIPAL LIMITS:', fields.distMunicipalLimits || 'Bhubaneswar Municipal Corporation');
-    this.drawBandhanRow('N.', 'WATER POTENTIALITIES:', fields.waterPotentialities || 'Good');
-    this.drawBandhanRow('O.', 'POSSIBILITY OF FREQUENT FLOODING:', fields.possibilityFlooding || 'No');
-    this.drawBandhanRow('P.', 'UNDERGROUND SEWERAGE SYSTEM AVAILABILITY:', fields.undergroundSewerageAvailable || 'No');
-    this.drawBandhanRow('Q.', 'DRAINAGE SYSTEMS AVAILABLE:', fields.drainageSystemsAvailable || 'Surface Drainage');
-    this.drawBandhanRow('R.', 'IS POWER SUPPLY AVAILABLE IN THE SITE?:', fields.powerSupplyAvailable || 'Yes');
-    this.drawBandhanRow('S.', 'DEVELOPMENT OF SURROUNDING AREAS:', fields.surroundingDevelopment || 'Residential Buildings');
+    this.drawBandhanRow('1)', 'MUNICIPAL OFFICE:', fields.distMunicipalOffice || '');
+    this.drawBandhanRow('2)', 'MUNICIPAL LIMITS:', fields.distMunicipalLimits || '');
+    this.drawBandhanRow('N.', 'WATER POTENTIALITIES:', fields.waterPotentialities || '');
+    this.drawBandhanRow('O.', 'POSSIBILITY OF FREQUENT FLOODING:', fields.possibilityFlooding || '');
+    this.drawBandhanRow('P.', 'UNDERGROUND SEWERAGE SYSTEM AVAILABILITY:', fields.undergroundSewerageAvailable || '');
+    this.drawBandhanRow('Q.', 'DRAINAGE SYSTEMS AVAILABLE:', fields.drainageSystemsAvailable || '');
+    this.drawBandhanRow('R.', 'IS POWER SUPPLY AVAILABLE IN THE SITE?:', fields.powerSupplyAvailable || '');
+    this.drawBandhanRow('S.', 'DEVELOPMENT OF SURROUNDING AREAS:', fields.surroundingDevelopment || '');
 
     // Proximity to Civic Amenities
     this.drawBandhanSpannedRow('T.', 'PROXIMITY TO CIVIC AMENITIES:');
@@ -1455,23 +1455,23 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     // 5. Location Advantages & Disadvantages
     this.drawBandhanSpannedRow('5.', 'LOCATION ADVANTAGES & DISADVANTAGES:', TABLE_FONT_SIZE, LBL_BG);
     this.drawBandhanRow('A.', 'LOCATION ADVANTAGES:', fields.locationAdvantages || '');
-    this.drawBandhanRow('B.', 'LOCATION DISADVANTAGES (DETAILS):', fields.locationDisadvantages || 'Nothing Observed');
+    this.drawBandhanRow('B.', 'LOCATION DISADVANTAGES (DETAILS):', fields.locationDisadvantages || '');
 
     // 6. Other Issues / Points
     this.drawBandhanSpannedRow('6.', 'OTHER ISSUES/POINTS:', TABLE_FONT_SIZE, LBL_BG);
-    this.drawBandhanRow('A.', 'HAS THE WHOLE OR PART OF THE LAND BEEN NOTIFIED FOR ACQUISITION BY GOVERNMENT OR ANY STATUTORY BODY?:', fields.landAcquisitionNotification || 'No such documents verified');
-    this.drawBandhanRow('B.', 'HAS ANY CONTRIBUTION BEEN MADE TOWARDS DEVELOPMENT OR IS ANY DEMAND FOR SUCH CONTRIBUTION STILL OUTSTANDING:', fields.developmentContributionDemanded || 'No such documents verified');
-    this.drawBandhanRow('C.', 'WHETHER COVERED UNDER ANY STATE/CENTRAL GOVT ENACTMENTS (E.G URBAN LAND CEILING ACT) OR NOTIFIED UNDER AGENCY/CANTONMENT AREA:', fields.landCeilingEnactments || 'No such documents verified');
+    this.drawBandhanRow('A.', 'HAS THE WHOLE OR PART OF THE LAND BEEN NOTIFIED FOR ACQUISITION BY GOVERNMENT OR ANY STATUTORY BODY?:', fields.landAcquisitionNotification || '');
+    this.drawBandhanRow('B.', 'HAS ANY CONTRIBUTION BEEN MADE TOWARDS DEVELOPMENT OR IS ANY DEMAND FOR SUCH CONTRIBUTION STILL OUTSTANDING:', fields.developmentContributionDemanded || '');
+    this.drawBandhanRow('C.', 'WHETHER COVERED UNDER ANY STATE/CENTRAL GOVT ENACTMENTS (E.G URBAN LAND CEILING ACT) OR NOTIFIED UNDER AGENCY/CANTONMENT AREA:', fields.landCeilingEnactments || '');
     this.drawBandhanSpannedRow('D.', 'SALES:');
-    this.drawBandhanRow('1)', 'GIVE INSTANCES OF SALES OF IMMOVABLE PROPERTY IN THE LOCALITY, IF AVAILABLE, INDICATING THE NAME AND ADDRESS OF THE PROPERTY, REGISTRATION NO., SALE PRICE AND AREA OF THE LAND SOLD:', fields.salesInstancesInLocality || 'Transactions of the property are not available in the locality');
-    this.drawBandhanRow('2)', 'IF SALE INSTANCES ARE NOT AVAILABLE OR NOT RELIED UPON, PLEASE FURNISH THE BASIS OF ARRIVING AT THE LAND RATE:', fields.salesBasisArrivingLandRate || 'The present market rate of land confirmed through local enquiry and property dealers and found to be acceptable.');
+    this.drawBandhanRow('1)', 'GIVE INSTANCES OF SALES OF IMMOVABLE PROPERTY IN THE LOCALITY, IF AVAILABLE, INDICATING THE NAME AND ADDRESS OF THE PROPERTY, REGISTRATION NO., SALE PRICE AND AREA OF THE LAND SOLD:', fields.salesInstancesInLocality || '');
+    this.drawBandhanRow('2)', 'IF SALE INSTANCES ARE NOT AVAILABLE OR NOT RELIED UPON, PLEASE FURNISH THE BASIS OF ARRIVING AT THE LAND RATE:', fields.salesBasisArrivingLandRate || '');
     this.drawBandhanRow('3)', 'LAND RATE ADOPTED IN THIS VALUATION:', fields.adoptedLandRateRationale || '');
 
     // 7. Valuation of Land
     this.drawBandhanSpannedRow('7.', 'VALUATION:', TABLE_FONT_SIZE, LBL_BG);
-    this.drawBandhanRow('A.', 'PREVIOUS VALUATION DETAILS:', fields.previousValuationDetails || 'Not Available');
+    this.drawBandhanRow('A.', 'PREVIOUS VALUATION DETAILS:', fields.previousValuationDetails || '');
     this.drawBandhanSpannedRow('B.', 'PRESENT VALUATION DETAILS:');
-    this.drawBandhanRow('', '(HERE THE REGISTERED VALUER SHOULD DISCUSS IN DETAIL HIS APPROACH IN VALUATION OF THE PROPERTY AND INDICATE HOW THE VALUE HAS BEEN ARRIVED AT, SUPPORTED BY NECESSARY CALCULATIONS.):', fields.presentValuationApproachDetails || 'Land & Building Method has been adopted for valuation purpose.');
+    this.drawBandhanRow('', '(HERE THE REGISTERED VALUER SHOULD DISCUSS IN DETAIL HIS APPROACH IN VALUATION OF THE PROPERTY AND INDICATE HOW THE VALUE HAS BEEN ARRIVED AT, SUPPORTED BY NECESSARY CALCULATIONS.):', fields.presentValuationApproachDetails || '');
     this.drawBandhanRow('1)', 'VALUATION OF LAND:', fields.landAreaTotal || fields.extentOfSite || '');
     this.drawBandhanRow('2)', 'GOVT. VALUE:', fields.landGovtValueTotal || '', true, true);
     this.drawBandhanRow('3)', 'MARKET VALUE:', fields.landMarketValueTotal || '', true, true);
@@ -1490,7 +1490,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     const deedPlots = (fields.documentPlotBoundaries && fields.documentPlotBoundaries.length > 0)
       ? fields.documentPlotBoundaries
       : [
-          { plotNo: fields.plotNo || 'Schedule 1', east: 'As per deed', west: 'As per deed', north: 'Road', south: 'As per deed' }
+          { plotNo: fields.plotNo || '', east: 'As per deed', west: 'As per deed', north: 'Road', south: 'As per deed' }
         ];
 
     this.drawBandhanSpannedRow('P.', 'BOUNDARIES OF THE PROPERTY:');
@@ -1524,7 +1524,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
       this.drawBandhanRow('(iv)', 'SOUTH:', south, true, false);
     }
 
-    this.drawBandhanRow('3)', '(SKETCH FOR LOCATION OF THE PROPERTY ENCLOSED):', fields.sketchEnclosed || 'Yes, Enclosed', true, false);
+    this.drawBandhanRow('3)', '(SKETCH FOR LOCATION OF THE PROPERTY ENCLOSED):', fields.sketchEnclosed || '', true, false);
   }
 
   // ==========================================================================
@@ -1546,15 +1546,15 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawBandhanRow('B.', 'YEAR OF COMMENCEMENT OF CONSTRUCTION AND YEAR OF COMPLETION:', derivedYears || fields.yearCommencementCompletion || '');
     this.drawBandhanRow('C.', 'TYPE OF CONSTRUCTION-LOAD BEARING WALLS/RCC FRAMES/STEEL FRAME:', fields.typeOfConstruction || 'RCC Frames');
     this.drawBandhanRow('D.', 'ESTIMATED FUTURE LIFE:', fields.estimatedFutureLife ? (fields.estimatedFutureLife.toLowerCase().includes('yr') ? fields.estimatedFutureLife : `${fields.estimatedFutureLife} Yrs`) : '60 Yrs');
-    this.drawBandhanRow('E.', 'WHAT IS THE FLOOR SPACE INDEX PERMISSIBLE AND PERCENTAGE ACTUALLY UTILIZED?:', fields.farFsiPermissibleUtilized || 'FAR: 3.46');
+    this.drawBandhanRow('E.', 'WHAT IS THE FLOOR SPACE INDEX PERMISSIBLE AND PERCENTAGE ACTUALLY UTILIZED?:', fields.farFsiPermissibleUtilized || '');
     this.drawBandhanRow('F.', 'APPROVAL LETTER NO & DATE OF DEVELOPMENT AUTHORITY/MUNICIPALITY/LOCAL BODY AUTHORISING CONSTRUCTION:', fields.buildingApprovalAuthorityDetails || '');
     this.drawBandhanRow('G.', 'WHETHER THE CONSTRUCTION HAS BEEN MADE AS PER APPROVED PLAN? (DEVIATIONS IF ANY):', fields.constructionAsPerPlanDeviations || 'Yes');
 
     const defaultFloors: BandhanSMEFloorDetail[] = [
-      { floorName: 'Ground Floor', height: fields.floorHeightGF || "10'-6\"", plinthArea: fields.plinthAreaGF || '', doorsWindows: fields.doorsWindowsGF || 'Iron Shutter', flooring: fields.flooringGF || 'VT Flooring', wallFinishing: fields.wallFinishingGF || 'Cement Plastering, Putty, Painting' },
-      { floorName: 'First Floor', height: fields.floorHeightFF || 'Do', plinthArea: fields.plinthAreaFF || '', doorsWindows: fields.doorsWindowsFF || 'Sal wood choukath with non sal wood shutter', flooring: fields.flooringFF || 'Do', wallFinishing: fields.wallFinishingFF || 'Do' },
-      { floorName: 'Second Floor', height: fields.floorHeightSF || 'Do', plinthArea: fields.plinthAreaSF || '', doorsWindows: fields.doorsWindowsSF || 'Do', flooring: fields.flooringSF || 'Do', wallFinishing: fields.wallFinishingSF || 'Do' },
-      { floorName: 'Third Floor', height: fields.floorHeightTF || 'Do', plinthArea: fields.plinthAreaTF || '', doorsWindows: fields.doorsWindowsTF || 'Do', flooring: fields.flooringTF || 'Do', wallFinishing: fields.wallFinishingTF || 'Do' },
+      { floorName: 'Ground Floor', height: fields.floorHeightGF || "", plinthArea: fields.plinthAreaGF || '', doorsWindows: fields.doorsWindowsGF || '', flooring: fields.flooringGF || '', wallFinishing: fields.wallFinishingGF || '' },
+      { floorName: 'First Floor', height: fields.floorHeightFF || '', plinthArea: fields.plinthAreaFF || '', doorsWindows: fields.doorsWindowsFF || '', flooring: fields.flooringFF || '', wallFinishing: fields.wallFinishingFF || '' },
+      { floorName: 'Second Floor', height: fields.floorHeightSF || '', plinthArea: fields.plinthAreaSF || '', doorsWindows: fields.doorsWindowsSF || '', flooring: fields.flooringSF || '', wallFinishing: fields.wallFinishingSF || '' },
+      { floorName: 'Third Floor', height: fields.floorHeightTF || '', plinthArea: fields.plinthAreaTF || '', doorsWindows: fields.doorsWindowsTF || '', flooring: fields.flooringTF || '', wallFinishing: fields.wallFinishingTF || '' },
     ];
 
     const floors = Array.isArray(fields.floorDetails) ? fields.floorDetails : defaultFloors;
@@ -1579,12 +1579,12 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
 
     // Points I to AB (Occupancy & Statutory details)
     this.drawBandhanRow('I.', 'IS THE BUILDING OWNER-OCCUPIED / TENANTED / BOTH?:', fields.buildingOwnerOccupiedTenanted || 'Owner Occupied');
-    this.drawBandhanRow('J.', 'IF THE PARTLY OWNER - OCCUPIED SPECIFY PORTION AND EXTENT OF AREA UNDER OWNERS -OCCUPATION:', fields.ownerOccupiedPortion || 'Not Applicable');
+    this.drawBandhanRow('J.', 'IF THE PARTLY OWNER - OCCUPIED SPECIFY PORTION AND EXTENT OF AREA UNDER OWNERS -OCCUPATION:', fields.ownerOccupiedPortion || '');
     this.drawBandhanRow('K.', 'WHETHER THE PROPERTY IS UNDER RENT CONTROL ACT:', fields.isUnderRentControlAct || 'No');
-    this.drawBandhanRow('L.', 'NAMES OF TENANTS / LESSEE / LICENSEES, ETC:', fields.buildingTenantNames || 'Not Applicable');
-    this.drawBandhanRow('M.', 'PORTIONS IN THEIR OCCUPATION:', fields.buildingTenantPortions || 'Not Applicable');
-    this.drawBandhanRow('N.', 'MONTHLY OR ANNUAL RENT/COMPENSATION /LICENSE FEE, ETC. PAID BY EACH:', fields.buildingMonthlyRent || 'Not Applicable');
-    this.drawBandhanRow('O.', 'GROSS AMOUNT RECEIVED FOR THE WHOLE PROPERTY:', fields.buildingGrossRent || 'Not Applicable');
+    this.drawBandhanRow('L.', 'NAMES OF TENANTS / LESSEE / LICENSEES, ETC:', fields.buildingTenantNames || '');
+    this.drawBandhanRow('M.', 'PORTIONS IN THEIR OCCUPATION:', fields.buildingTenantPortions || '');
+    this.drawBandhanRow('N.', 'MONTHLY OR ANNUAL RENT/COMPENSATION /LICENSE FEE, ETC. PAID BY EACH:', fields.buildingMonthlyRent || '');
+    this.drawBandhanRow('O.', 'GROSS AMOUNT RECEIVED FOR THE WHOLE PROPERTY:', fields.buildingGrossRent || '');
     this.drawBandhanRow('P.', 'ARE ANY OF THE OCCUPANTS RELATED TO, OR CLOSE BUSINESS ASSOCIATES OF THE OWNER?:', fields.occupantsRelatedToOwner || 'Not Applicable');
     this.drawBandhanRow('Q.', 'FIXTURES (FANS, GEYSERS, COOKING RANGES) CHARGES BORNE BY OWNER:', fields.fixturesAmountRecovered || 'Borne by Owner');
     this.drawBandhanRow('R.', 'DETAILS OF WATER AND ELECTRICITY CHARGES BORNE BY OWNER:', fields.waterElectricityChargesBorneBy || 'Borne by Owner');
@@ -1594,14 +1594,14 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawBandhanRow('V.', 'IF A LIFT IS INSTALLED, WHO IS TO BEAR THE COST OF MAINTENANCE AND OPERATIONS-OWNER OR TENANT?:', fields.liftMaintenanceBorneBy || 'Not Applicable');
     this.drawBandhanRow('W.', 'IF A PUMP IS INSTALLED, WHO IS TO BEAR THE COST OF MAINTENANCE AND OPERATIONS-OWNER OR TENANT?:', fields.pumpMaintenanceBorneBy || 'Borne by Owner');
     this.drawBandhanRow('X.', 'WHO HAS TO BEAR THE COST OF ELECTRICITY CHARGES FOR LIGHTING OF COMMON SPACE?:', fields.commonElectricityBorneBy || 'Borne by Owner');
-    this.drawBandhanRow('Y.', 'WHAT IS THE AMOUNT OF PROPERTY TAX? WHO IS TO BEAR IT?:', fields.propertyTaxAmountBorneBy || 'No such document is verified');
-    this.drawBandhanRow('Z.', 'IS THE BUILDING INSURED? (POLICY NO., AMOUNT, RISKS, PREMIUM):', fields.isBuildingInsuredDetails || 'No such document is verified');
+    this.drawBandhanRow('Y.', 'WHAT IS THE AMOUNT OF PROPERTY TAX? WHO IS TO BEAR IT?:', fields.propertyTaxAmountBorneBy || '');
+    this.drawBandhanRow('Z.', 'IS THE BUILDING INSURED? (POLICY NO., AMOUNT, RISKS, PREMIUM):', fields.isBuildingInsuredDetails || '');
     this.drawBandhanRow('AA.', 'WHETHER UP TO DATE STATUTORY DUES SUCH AS PROPERTY TAX HAVE BEEN PAID:', fields.statutoryDuesPaid || 'No such document is verified');
     this.drawBandhanRow('AB.', 'WHETHER THE BUILDING IS HAVING FREE ACCESS:', fields.buildingFreeAccess || 'Yes');
 
     // 2. Technical Details of Building
     this.drawBandhanSpannedRow('2.', 'TECHNICAL DETAILS OF THE BUILDING:', TABLE_FONT_SIZE, LBL_BG);
-    this.drawBandhanRow('A.', 'NUMBER OF FLOORS & HEIGHT OF EACH FLOOR INCLUDING BASEMENTS, IF ANY:', fields.numberOfFloorsAndHeight || "G+3 Storied Building & Height: 10'-6\"");
+    this.drawBandhanRow('A.', 'NUMBER OF FLOORS & HEIGHT OF EACH FLOOR INCLUDING BASEMENTS, IF ANY:', fields.numberOfFloorsAndHeight || "");
 
     const romans = ['i)', 'ii)', 'iii)', 'iv)', 'v)', 'vi)', 'vii)', 'viii)', 'ix)', 'x)', 'xi)', 'xii)', 'xiii)', 'xiv)', 'xv)', 'xvi)', 'xvii)', 'xviii)', 'xix)', 'xx)'];
 
@@ -1668,14 +1668,14 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawBandhanRow('A.', 'FOUNDATION:', fields.specFoundation || 'Column Foundation');
     this.drawBandhanRow('B.', 'BASEMENT:', fields.specBasement || 'No');
     this.drawBandhanRow('C.', 'SUPERSTRUCTURE:', fields.specSuperstructure || 'Brick Masonry Super Structure');
-    this.drawBandhanRow('D.', 'JOINERY/DOORS & WINDOWS:', fields.specJoineryDoorsWindows || 'Sal wood choukath with non sal wood shutter');
-    this.drawBandhanRow('E.', 'RCC WORKS:', fields.specRccWorks || 'Lintel, Chajja, Beam');
+    this.drawBandhanRow('D.', 'JOINERY/DOORS & WINDOWS:', fields.specJoineryDoorsWindows || '');
+    this.drawBandhanRow('E.', 'RCC WORKS:', fields.specRccWorks || '');
     this.drawBandhanRow('F.', 'PLASTERING:', fields.specPlastering || 'Cement Plastering');
     this.drawBandhanRow('G.', 'FLOORING, SKIRTING, DADOING:', fields.specFlooringSkirting || 'VT Flooring');
     this.drawBandhanRow('H.', 'SPECIAL FINISHING (MARBLE, GRANITE, WOODEN PANELING, GRILLS):', fields.specSpecialFinishing || 'Yes');
     this.drawBandhanRow('I.', 'ROOFING INCLUDING WEATHER PROOF COURSE:', fields.specRoofing || 'RCC Roof');
     this.drawBandhanRow('J.', 'DRAINAGE:', fields.specDrainage || 'Surface Drainage');
-    this.drawBandhanRow('K.', 'SPECIAL ARCHITECTURAL OR DECORATIVE FEATURES:', fields.specDecorativeFeatures || 'Interior work is done on Second & Third Floor');
+    this.drawBandhanRow('K.', 'SPECIAL ARCHITECTURAL OR DECORATIVE FEATURES:', fields.specDecorativeFeatures || '');
 
     // L. Internal Wiring & Electrical Installations
     this.drawBandhanSpannedRow('L.', 'INTERNAL WIRING & ELECTRICAL INSTALLATIONS:');
@@ -1683,27 +1683,27 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawBandhanRow('2)', 'CLASS OF FITTINGS: SUPERIOR/ORDINARY:', fields.specWiringFittingsClass || 'Superior');
 
     this.drawBandhanRow('M.', 'SANITARY INSTALLATION:', fields.specSanitaryInstallation || 'Yes');
-    this.drawBandhanRow('N.', 'NO. OF GEYSERS:', fields.specNoOfGeysers || 'Not Verified');
+    this.drawBandhanRow('N.', 'NO. OF GEYSERS:', fields.specNoOfGeysers || '');
     this.drawBandhanRow('O.', 'CLASS OF FITTING: SUPERIOR / ORDINARY:', fields.specSanitaryFittingsClass || 'Superior');
 
     // P. Compound Wall
     this.drawBandhanSpannedRow('P.', 'COMPOUND WALL DETAILS:');
     this.drawBandhanRow('1)', 'COMPOUND WALL:', fields.specCompoundWall || 'Yes');
-    this.drawBandhanRow('2)', 'HEIGHT AND LENGTH:', fields.specCompoundWallHeightLength || "Height: 5'-0\", Length: 150'-0\"");
+    this.drawBandhanRow('2)', 'HEIGHT AND LENGTH:', fields.specCompoundWallHeightLength || "");
     this.drawBandhanRow('3)', 'TYPE OF CONSTRUCTION:', fields.specCompoundWallType || 'Brick Masonry Wall with Iron Gate');
 
-    this.drawBandhanRow('Q.', 'NO OF LIFTS AND CAPACITY:', fields.specLiftsCapacity || 'No');
-    this.drawBandhanRow('R.', 'UNDERGROUND SUMP -CAPACITY AND TYPE OF CONSTRUCTION:', fields.specUndergroundSump || 'Not Available');
+    this.drawBandhanRow('Q.', 'NO OF LIFTS AND CAPACITY:', fields.specLiftsCapacity || '');
+    this.drawBandhanRow('R.', 'UNDERGROUND SUMP -CAPACITY AND TYPE OF CONSTRUCTION:', fields.specUndergroundSump || '');
 
     // S. Overhead Tank
     this.drawBandhanSpannedRow('S.', 'OVERHEAD TANK DETAILS:');
     this.drawBandhanRow('1)', 'OVERHEAD TANK:', fields.specOverheadTank || 'Yes');
-    this.drawBandhanRow('2)', 'WHERE LOCATED:', fields.specOverheadTankLocation || 'On the top of the roof');
-    this.drawBandhanRow('3)', 'CAPACITY:', fields.specOverheadTankCapacity || '2000 Liters');
+    this.drawBandhanRow('2)', 'WHERE LOCATED:', fields.specOverheadTankLocation || '');
+    this.drawBandhanRow('3)', 'CAPACITY:', fields.specOverheadTankCapacity || '');
 
-    this.drawBandhanRow('T.', 'PUMPS - NO. AND THEIR HORSE POWER:', fields.specPumpsHp || '1 Nos & 1 HP Pump');
+    this.drawBandhanRow('T.', 'PUMPS - NO. AND THEIR HORSE POWER:', fields.specPumpsHp || '');
     this.drawBandhanRow('U.', 'ROADS AND PAVING WITHIN THE COMPOUND:', fields.specRoadsPavingCompound || 'No');
-    this.drawBandhanRow('V.', 'SEWAGE DISPOSAL (PUBLIC SEWERS / SEPTIC TANK):', fields.specSewageDisposal || 'Connected to Public Sewers');
+    this.drawBandhanRow('V.', 'SEWAGE DISPOSAL (PUBLIC SEWERS / SEPTIC TANK):', fields.specSewageDisposal || '');
     this.drawBandhanRow('W.', 'QUALITY / CLASS OF CONSTRUCTION:', fields.specQualityClassConstruction || 'Good');
     if (fields.specWaterSupply) {
       this.drawBandhanRow('X.', 'WATER SUPPLY (BOREWELL / MUNICIPAL):', fields.specWaterSupply);
@@ -1886,11 +1886,11 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     // Abstract rows
     const abstractRows = [
       { name: 'LAND', govt: fields.abstractGovtLand, mkt: fields.abstractMarketLand, real: fields.abstractRealLand, dist: fields.abstractDistressLand },
-      { name: 'BUILDING', govt: fields.abstractGovtBuilding || 'Rs. 0.00', mkt: fields.abstractMarketBuilding, real: fields.abstractRealBuilding, dist: fields.abstractDistressBuilding },
-      { name: 'EXTRA ITEMS', govt: fields.abstractGovtExtra || 'Rs. 0.00', mkt: fields.abstractMarketExtra || 'Rs. 0.00', real: fields.abstractRealExtra || 'Rs. 0.00', dist: fields.abstractDistressExtra || 'Rs. 0.00' },
-      { name: 'AMENITIES', govt: fields.abstractGovtAmenities || 'Rs. 0.00', mkt: fields.abstractMarketAmenities || 'Rs. 0.00', real: fields.abstractRealAmenities || 'Rs. 0.00', dist: fields.abstractDistressAmenities || 'Rs. 0.00' },
-      { name: 'MISCELLANEOUS', govt: fields.abstractGovtMisc || 'Rs. 0.00', mkt: fields.abstractMarketMisc || 'Rs. 0.00', real: fields.abstractRealMisc || 'Rs. 0.00', dist: fields.abstractDistressMisc || 'Rs. 0.00' },
-      { name: 'SERVICES', govt: fields.abstractGovtServices || 'Rs. 0.00', mkt: fields.abstractMarketServices || 'Rs. 0.00', real: fields.abstractRealServices || 'Rs. 0.00', dist: fields.abstractDistressServices || 'Rs. 0.00' },
+      { name: 'BUILDING', govt: fields.abstractGovtBuilding || '', mkt: fields.abstractMarketBuilding, real: fields.abstractRealBuilding, dist: fields.abstractDistressBuilding },
+      { name: 'EXTRA ITEMS', govt: fields.abstractGovtExtra || '', mkt: fields.abstractMarketExtra || '', real: fields.abstractRealExtra || '', dist: fields.abstractDistressExtra || '' },
+      { name: 'AMENITIES', govt: fields.abstractGovtAmenities || '', mkt: fields.abstractMarketAmenities || '', real: fields.abstractRealAmenities || '', dist: fields.abstractDistressAmenities || '' },
+      { name: 'MISCELLANEOUS', govt: fields.abstractGovtMisc || '', mkt: fields.abstractMarketMisc || '', real: fields.abstractRealMisc || '', dist: fields.abstractDistressMisc || '' },
+      { name: 'SERVICES', govt: fields.abstractGovtServices || '', mkt: fields.abstractMarketServices || '', real: fields.abstractRealServices || '', dist: fields.abstractDistressServices || '' },
       { name: 'TOTAL', govt: fields.abstractGovtTotal, mkt: fields.abstractMarketTotal, real: fields.abstractRealTotal, dist: fields.abstractDistressTotal, isTotal: true },
       { name: 'OR SAY', govt: fields.abstractGovtSay, mkt: fields.abstractMarketSay, real: fields.abstractRealSay, dist: fields.abstractDistressSay, isTotal: true },
     ];
@@ -1941,7 +1941,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.cursorY += 8;
 
     // Basis of Valuation Statement (Unboxed, uncoloured, non-bolded)
-    const rawBasis = fields.basisOfValuationStatement || '(LAND & BUILDING METHOD OF VALUATION HAS BEEN ADOPTED FOR FINDING THE FAIR MARKET VALUE OF THE PROPERTY)';
+    const rawBasis = fields.basisOfValuationStatement || '';
     const basisText = rawBasis.trim().startsWith('(') ? rawBasis.trim() : `(${rawBasis.trim()})`;
     const basisH = this.cellHeight(basisText, CONTENT_W, { bold: false, fontSize: TABLE_FONT_SIZE });
     this.checkPageBreak(basisH + 4);
@@ -1956,7 +1956,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.cursorY += basisH + 8;
 
     // Valuation Opinion Paragraph (Unboxed, uncoloured, non-bolded)
-    const opinionPara = `As a result of my appraisal and analysis, it is my considered opinion that the present Fair Market Value of the above property in the prevailing condition with aforesaid specifications is ${fields.fairMarketValue || 'Rs. 0/-'} (${fields.fairMarketValueWords || 'Rupees Zero Only'}). The Realizable Value is ${fields.realisableValue || 'Rs. 0/-'} (${fields.realisableValueWords || 'Rupees Zero Only'}). The book value of the above property as of Land is ${fields.bookValueOfLand || 'Rs. 0/-'} (${fields.bookValueOfLandWords || 'Rupees Zero Only'}) and the Distress Value ${fields.distressValue || 'Rs. 0/-'} (${fields.distressValueWords || 'Rupees Zero Only'}) And Insurable Value of the Property is ${fields.insurableValueOfProperty || 'Rs. 0/-'}.`;
+    const opinionPara = `As a result of my appraisal and analysis, it is my considered opinion that the present Fair Market Value of the above property in the prevailing condition with aforesaid specifications is ${fields.fairMarketValue || ''} (${fields.fairMarketValueWords || ''}). The Realizable Value is ${fields.realisableValue || ''} (${fields.realisableValueWords || ''}). The book value of the above property as of Land is ${fields.bookValueOfLand || ''} (${fields.bookValueOfLandWords || ''}) and the Distress Value ${fields.distressValue || ''} (${fields.distressValueWords || ''}) And Insurable Value of the Property is ${fields.insurableValueOfProperty || ''}.`;
 
     const opH = this.cellHeight(opinionPara, CONTENT_W, { bold: false, fontSize: TABLE_FONT_SIZE });
     this.checkPageBreak(opH + 6);
@@ -1991,14 +1991,14 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     });
     this.cursorY += introH;
 
-    const computedPages = explicitPageCount || fields.reportPagesCount || '26';
+    const computedPages = explicitPageCount || fields.reportPagesCount || '';
     const reportPagesCount = fields.reportPagesCountLocked ? (fields.reportPagesCount || computedPages) : computedPages;
 
     const defaultDeclarations = [
       'A. THE INFORMATION FURNISHED ABOVE IS TRUE TO THE BEST OF MY / OUR KNOWLEDGE AND BELIEF.',
       'B. NEITHER ME/WE NOR MY/ OUR ASSOCIATE HAVE ANY DIRECT OR INDIRECT INTEREST IN THE ADVANCE OR ASSETS VALUED.',
       'C. I/WE ARE NEITHER RELATED TO THE OWNER OF THE PROPERTY WHICH IS BEING VALUED NOR THE OFFICIALS OF THE BRANCH FROM WHICH THE BORROWER PROPOSES TO MORTGAGE THE PROPERTY BEING VALUED / ALREADY MORTGAGED TO THE BRANCH.',
-      `D. THE PROPERTY WAS PHYSICALLY INSPECTED BY ME/US ON ${fields.dateOfVisit || fields.reportDate || 'THE INSPECTION DATE'} ALONG WITH (NAME OF THE BANK OFFICIAL ACCOMPANIED, IF ANY).`,
+      `D. THE PROPERTY WAS PHYSICALLY INSPECTED BY ME/US ON ${fields.dateOfVisit || fields.reportDate || ''} ALONG WITH (NAME OF THE BANK OFFICIAL ACCOMPANIED, IF ANY).`,
       'E. THE TITLE DEED (S) OF THE PROPERTY UNDER VALUATION IS AVAILABLE WITH THE BANK.',
       'F. THE PROPERTY IS IDENTIFIED BY DOCUMENTS & HELP OF CUSTOMER.',
       'G. THIS VALUATION IS PREPARED WITHOUT ANY PREJUDICE OR BIAS TO ANY PERSON OR INSTITUTION.',
@@ -2007,10 +2007,10 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
       'J. THE VALUE OF LAND IS TAKEN INTO ACCOUNT BY MAKING DUE ENQUIRIES IN THE LOCALITY AND ASCERTAINING THE SALES VALUE OF THE PROPERTIES IN THE LOCALITY.',
       'K. ANY ADDITIONS / ALTERATIONS MADE TO THE PROPERTY AFTER THE DATE OF VALUATIONS SHALL NOT FALL UNDER THE SCOPE OF THIS REPORT.',
       'L. WE ARE NEITHER THE AUDITORS TO THE OWNER OF THE PROPERTY (IES) NOR THEIR FIRMS, ASSOCIATES NOR ARE WE THE STATUTORY AUDITORS TO THE BRANCH FROM WHICH THE LOAN IS PROPOSED TO BE AVAILED / ALREADY AVAILED.',
-      `M. IT IS HEREBY CERTIFIED THAT THE PRESENT MARKET VALUE OF THE ABOVE PROPERTY IS, IN MY OPINION/OUR OPINION ${fields.fairMarketValue || 'Rs.0/-'} AND THE ESTIMATED REALIZABLE VALUE UNDER DISTRESS SALE WILL BE ${fields.distressValue || 'Rs.0/-'}.`,
+      `M. IT IS HEREBY CERTIFIED THAT THE PRESENT MARKET VALUE OF THE ABOVE PROPERTY IS, IN MY OPINION/OUR OPINION ${fields.fairMarketValue || ''} AND THE ESTIMATED REALIZABLE VALUE UNDER DISTRESS SALE WILL BE ${fields.distressValue || ''}.`,
       'N. I HAVE NOT BEEN DISMISSED OR REMOVED FROM GOVT. SERVICE OR CONVICTED OF AN OFFENCE CONNECTED WITH ANY PROCEEDINGS OF INCOME TAX ACT, WEALTH TAX ACT OR GIFT TAX ACT OR HAVE BEEN BLACKLISTED BY ANY BANK/FINANCIAL INSTITUTION/ GOVT. DEPARTMENT/PUBLIC SECTOR ENTERPRISE/BODY CORPORATE ETC.',
       `O. THIS VALUATION REPORT CONTAINS ${reportPagesCount} PAGES ONLY.`,
-      `P. NAME OF SITE ENGINEER: ${fields.siteEngineerName || 'MR. SIBA BEHERA'}`,
+      `P. NAME OF SITE ENGINEER: ${fields.siteEngineerName || ''}`,
       'Q. PHOTOGRAPHS OF THE ASSET VALUED ENCLOSED.',
     ];
 

@@ -131,15 +131,15 @@ export default function SuryodaySmallFinanceBank({
 
       // Section B: Surrounding locality details
       withinLimitationOf: f.withinLimitationOf || '',
-      habitationVicinity: f.habitationVicinity || 'Residential',
-      classificationLocality: f.classificationLocality || 'Middle class',
+      habitationVicinity: f.habitationVicinity || '',
+      classificationLocality: f.classificationLocality || '',
       approachRoadCondition: f.approachRoadCondition || '',
       amenitiesAvailability: f.amenitiesAvailability || '',
 
       // Section C: Property details
       propertyDescription: f.propertyDescription || '',
       propertyType: f.propertyType || prefill?.propertyType || 'Residential',
-      propertyUsage: f.propertyUsage || 'Residential',
+      propertyUsage: f.propertyUsage || '',
 
       // Boundaries
       boundaryEastSite: f.boundaryEastSite || p.boundaryEast || '',
@@ -150,35 +150,35 @@ export default function SuryodaySmallFinanceBank({
       boundaryNorthDeed: f.boundaryNorthDeed || p.boundaryNorth || '',
       boundarySouthSite: f.boundarySouthSite || p.boundarySouth || '',
       boundarySouthDeed: f.boundarySouthDeed || p.boundarySouth || '',
-      boundaryRemark: f.boundaryRemark || 'Boundary matches as per sale deed',
+      boundaryRemark: f.boundaryRemark || '',
       plotDemarcated: f.plotDemarcated || 'No',
 
       // Section D: Structural details
-      typeOfStructure: f.typeOfStructure || 'RCC framed structure',
+      typeOfStructure: f.typeOfStructure || '',
       noOfFloorsSiteAndPlan: f.noOfFloorsSiteAndPlan || '',
       noOfWings: f.noOfWings || 'NA',
       noOfFlatsPerFloor: f.noOfFlatsPerFloor || 'NA',
       noOfLifts: f.noOfLifts || 'NA',
-      constructionProgress: f.constructionProgress || '100%',
-      constructionRecommend: f.constructionRecommend || '100%',
+      constructionProgress: f.constructionProgress || '',
+      constructionRecommend: f.constructionRecommend || '',
       ageOfProperty: f.ageOfProperty || '',
       residualAge: f.residualAge || '',
 
       // Section E: Document details
-      documentsProduced: f.documentsProduced || 'Sale deed, Mutation, Electricity Bill, Legal Opinion',
-      ownershipType: f.ownershipType || 'Free hold',
+      documentsProduced: f.documentsProduced || '',
+      ownershipType: f.ownershipType || '',
       approvedPlanStatus: f.approvedPlanStatus || 'No',
 
       // Section F: Valuation & Market Rates
       marketRateLand: f.marketRateLand || '',
       guidelineRateLand: f.guidelineRateLand || '',
-      natureOfLand: f.natureOfLand || 'Homestead',
+      natureOfLand: f.natureOfLand || '',
 
       // Section G: Area Details (Land & Building)
       deedArea: f.deedArea || p.plotArea || '',
       actualArea: f.actualArea || p.plotArea || '',
       consideredArea: f.consideredArea || p.plotArea || '',
-      landMeasurementRemark: f.landMeasurementRemark || 'As per deed, converted into sqft',
+      landMeasurementRemark: f.landMeasurementRemark || '',
 
       carpetAreaPlan: f.carpetAreaPlan || 'NA',
       carpetAreaSite: f.carpetAreaSite || '',
@@ -191,7 +191,7 @@ export default function SuryodaySmallFinanceBank({
       // Section H: Valuation Details (Land & Building Method)
       landArea: f.landArea !== undefined ? String(f.landArea) : (p.plotArea || ''),
       landRate: f.landRate !== undefined ? String(f.landRate) : '',
-      landRemark: f.landRemark || 'Adopted market rate',
+      landRemark: f.landRemark || '',
 
       buildingRows: f.buildingRows || [
         { id: '1', floor: 'GF', area: '', rate: '', stage: '100' },
@@ -218,12 +218,12 @@ export default function SuryodaySmallFinanceBank({
       salesInsuranceVal: f.salesInsuranceVal || '',
 
       // Section K & L: Observation & Remarks
-      observations: f.observations || 'Subject property is well situated in a developed residential neighborhood with good connectivity.',
+      observations: f.observations || '',
       remarks: f.remarks || '',
 
       // Section M: Marketability
-      marketabilityForSale: f.marketabilityForSale || 'Average marketability with selling period in range of 1 to 6 months',
-      marketabilityForLease: f.marketabilityForLease || 'NA-',
+      marketabilityForSale: f.marketabilityForSale || '',
+      marketabilityForLease: f.marketabilityForLease || '',
 
       // Section N: Declaration
       inspectingEngineer: f.inspectingEngineer || p.firstFieldAgentName || '',
@@ -233,10 +233,10 @@ export default function SuryodaySmallFinanceBank({
 
       // Schedule I
       scheduleIRows: f.scheduleIRows || DEFAULT_SCHEDULE_ROWS,
-      scheduleWorkDescription: f.scheduleWorkDescription || '100% completed.',
+      scheduleWorkDescription: f.scheduleWorkDescription || '',
 
       // Media Annexures
-      photoListNames: f.photoListNames || 'Approch road, Selfie of Engineer, Building, Name Board, Hall, Kitchen, Line Plan as per site.',
+      photoListNames: f.photoListNames || '',
       propertyImages: f.propertyImages || [],
       propertyImageNames: f.propertyImageNames || [],
       documentImages: f.documentImages || [],

@@ -125,16 +125,16 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     this.drawSMFGRow('', 'Address as per document', this.getF('addressAsPerDocument', this.getF('addressAtSite', '')));
 
     // 4. Prior valuation
-    this.drawSMFGRow('4.', 'Has valuator done valuation of this property before this? If yes, when, for whom?', this.getF('previousValuation', 'No'));
+    this.drawSMFGRow('4.', 'Has valuator done valuation of this property before this? If yes, when, for whom?', this.getF('previousValuation'));
 
     // SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS
     this.drawSMFGHeader('SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS:');
-    this.drawSMFGRow('5.', 'Sanctioned plans verified with approval no', this.getF('sanctionPlanDetails', 'Plan no. NA, Structure: NA, Authority: NA, Area: NA'));
-    this.drawSMFGRow('6.', 'Property Documents verified', this.getF('documentsVerified', 'Copy of Sale Deed, ROR & Sketch map'));
+    this.drawSMFGRow('5.', 'Sanctioned plans verified with approval no', this.getF('sanctionPlanDetails'));
+    this.drawSMFGRow('6.', 'Property Documents verified', this.getF('documentsVerified'));
     this.drawSMFGRow('7.', 'Ownership type', this.getF('ownershipType', 'Freehold'));
     this.drawSMFGRow('8.', 'Construction as per approved Building plan/Bye Laws', this.getF('constructionCompliance', 'Bye Laws'));
-    this.drawSMFGRow('9.', 'Permissible usage allows as per master plan', this.getF('permissibleUsage', 'Master Plan not Publish'));
-    this.drawSMFGRow('10.', 'Is the property in demolition list, if yes Details', this.getF('demolitionList', 'Not observed'));
+    this.drawSMFGRow('9.', 'Permissible usage allows as per master plan', this.getF('permissibleUsage'));
+    this.drawSMFGRow('10.', 'Is the property in demolition list, if yes Details', this.getF('demolitionList'));
 
     // 11. Boundaries
     this.drawSMFGHeader('11. Boundaries as Per Documents & Site:');
@@ -165,12 +165,12 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '12.', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
       { label: 'Occupant Details', value: this.getF('occupancyStatus', 'Occupied'), labelWidth: 110, valueWidth: halfW - 134, labelBold: true },
-      { label: 'Name of Occupant', value: this.getF('occupantName', 'Self occupied'), labelWidth: 110, valueWidth: halfW - 110 },
+      { label: 'Name of Occupant', value: this.getF('occupantName'), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: 'Occupied from', value: this.getF('occupiedFrom', 'Self occupied'), labelWidth: 110, valueWidth: halfW - 134 },
-      { label: 'Relation with applicant', value: this.getF('occupantRelation', 'Customer'), labelWidth: 110, valueWidth: halfW - 110 },
+      { label: 'Occupied from', value: this.getF('occupiedFrom'), labelWidth: 110, valueWidth: halfW - 134 },
+      { label: 'Relation with applicant', value: this.getF('occupantRelation'), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
 
     // 13. Building details
@@ -225,7 +225,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Class of Locality', value: this.getF('localityClass', 'Middle class'), labelWidth: 110, valueWidth: halfW - 134 },
-      { label: 'Site is', value: this.getF('siteDevStatus', 'Developing'), labelWidth: 110, valueWidth: halfW - 110 },
+      { label: 'Site is', value: this.getF('siteDevStatus'), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
     this.drawSMFGRow('', 'Proximity to civic amenities', this.getF('proximityAmenities', ''));
 
@@ -243,14 +243,14 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '19.', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
       { label: 'Site Access (Road Width)', value: this.getF('siteAccessRoad', ''), labelWidth: 145, valueWidth: halfW - 169 },
-      { label: 'Availability of basic amenities', value: this.getF('basicAmenitiesAvailable', 'Yes'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Availability of basic amenities', value: this.getF('basicAmenitiesAvailable'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
     // 20. Marketability
     this.drawKeyValueRow([
       { label: '20.', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
       { label: 'Marketability', value: this.getF('marketability', 'Good'), labelWidth: 110, valueWidth: halfW - 134 },
-      { label: 'Electricity Meter No.', value: this.getF('electricityMeterNo', 'Not seen'), labelWidth: 120, valueWidth: halfW - 120 },
+      { label: 'Electricity Meter No.', value: this.getF('electricityMeterNo'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
 
     // 21. Floor Wise Area (In Sqft.) Table
@@ -330,8 +330,8 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Stage of construction:', value: this.getF('stageOfConstruction', '100%'), labelWidth: 120, valueWidth: 70, labelBold: true },
-      { label: 'Stage %:', value: this.getF('stagePercent', '100%'), labelWidth: 65, valueWidth: 55, labelBold: true },
-      { label: 'Recommended %:', value: this.getF('recommendedPercent', '100%'), labelWidth: 95, valueWidth: CONTENT_W - (120 + 70 + 65 + 55 + 95), labelBold: true },
+      { label: 'Stage %:', value: this.getF('stagePercent'), labelWidth: 65, valueWidth: 55, labelBold: true },
+      { label: 'Recommended %:', value: this.getF('recommendedPercent'), labelWidth: 95, valueWidth: CONTENT_W - (120 + 70 + 65 + 55 + 95), labelBold: true },
     ]);
     this.drawSMFGRow('', 'Total Building Value', this.getF('buildingValue', '') ? `Rs. ${formatIndianCurrency(this.getF('buildingValue', ''))}/-` : '', true);
 
@@ -392,12 +392,12 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     this.drawSMFGHeader('FLOORWISE DETAILS OF USAGE OF PROPERTY:');
     const defaultFloorRows = [
-      ['Basement', 'NA', '', '', ''],
-      ['Ground', 'Residential', '', 'Self', 'NA'],
-      ['First', 'NA', '', 'NA', 'NA'],
-      ['Second', 'NA', '', 'NA', 'NA'],
-      ['Third', 'NA', '', '', ''],
-      ['4th/above', 'NA', '', '', ''],
+      ['Basement', '', '', '', ''],
+      ['Ground', '', '', '', ''],
+      ['First', '', '', '', ''],
+      ['Second', '', '', '', ''],
+      ['Third', '', '', '', ''],
+      ['4th/above', '', '', '', ''],
     ];
     const usageRows = Array.isArray(this.fields.floorwiseUsageRows) && this.fields.floorwiseUsageRows.length > 0
       ? this.fields.floorwiseUsageRows.map((r: any) => [

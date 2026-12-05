@@ -79,9 +79,9 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     const pA = [
       { n: '1', l: 'Purpose of valuation', v: this.getF('purposeOfValuation', 'TO ASSESS THE FMV OF THE PROPERTY') },
       { n: '2', l: 'Date of inspection and valuation', v: this.getF('inspectionDate', '') },
-      { n: '3', l: 'Valuer code', v: this.getF('valuerCode', 'SMA/11-25/01') },
+      { n: '3', l: 'Valuer code', v: this.getF('valuerCode') },
       { n: '4', l: 'Suburb name', v: this.getF('suburbName', 'NA') },
-      { n: '5', l: 'Cluster id', v: this.getF('clusterId', 'Not Provided') },
+      { n: '5', l: 'Cluster id', v: this.getF('clusterId') },
       { n: '6', l: 'Customer name', v: this.getF('customerName', '') },
       { n: '7', l: 'Project name (if any)', v: this.getF('projectName', 'NA') },
       { n: '8', l: 'Name of the owners of the property', v: this.getF('ownerName', '') },
@@ -93,7 +93,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
       { n: '14', l: 'Classification of locality', v: this.getF('classificationOfLocality', 'Middle Class') },
       { n: '15', l: 'Proximity to civic amenities', v: this.getF('proximityCivicAmenities', '') },
       { n: '16', l: 'Nearest railway station and distance', v: this.getF('nearestRailwayStation', '') },
-      { n: '17', l: 'Modes of transport', v: this.getF('modesOfTransport', 'By Road') },
+      { n: '17', l: 'Modes of transport', v: this.getF('modesOfTransport') },
       { n: '18', l: 'Name of the road for access', v: this.getF('roadAccessName', '') },
       { n: '19', l: 'Area of the land and other details', v: this.getF('landAreaOtherDetails', '') },
       { n: '20', l: 'Land tenure', v: this.getF('landTenure', 'Freehold') },
@@ -114,9 +114,9 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     // ==========================================
     this.drawTataPartHeader('B', 'Details of Structure and Specification');
 
-    this.drawTataRow('1', 'Year of construction', this.getF('yearOfConstruction', 'New Constructed'));
-    this.drawTataRow('2', 'Age of the building and anticipated future life', this.getF('ageAndLife', 'New / Anticipated Life: 60-Years'));
-    this.drawTataRow('3', 'Present condition of flat & building and maintenance & repair required, if any', this.getF('presentCondition', 'Good / NA'));
+    this.drawTataRow('1', 'Year of construction', this.getF('yearOfConstruction'));
+    this.drawTataRow('2', 'Age of the building and anticipated future life', this.getF('ageAndLife'));
+    this.drawTataRow('3', 'Present condition of flat & building and maintenance & repair required, if any', this.getF('presentCondition'));
     this.drawTataRow('4', 'Type of construction', this.getF('typeOfConstruction', 'RCC Roofing'));
 
     // Boundary Comparison Table
@@ -156,12 +156,12 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
       { n: '1', l: 'Estimated date of completion', v: this.getF('estimatedDateCompletion', 'NA') },
       { n: '2', l: 'Permitted use', v: this.getF('permittedUse', 'NA') },
       { n: '3', l: 'Actual use', v: this.getF('actualUse', 'Commercial') },
-      { n: '4', l: 'No. of floors', v: this.getF('noOfFloors', '1 (GF)') },
+      { n: '4', l: 'No. of floors', v: this.getF('noOfFloors') },
       { n: '5', l: 'No. of lifts', v: this.getF('noOfLifts', 'Nil') },
       { n: '6', l: 'Tanks & pumps', v: this.getF('tanksAndPumps', 'NA') },
       { n: '7', l: 'Flooring open spaces & common staircase', v: this.getF('flooringOpenSpaces', 'NA') },
-      { n: '8', l: 'Compound wall & gates', v: this.getF('compoundWallGates', 'Yes') },
-      { n: '9', l: 'Elevation', v: this.getF('elevation', 'Good') },
+      { n: '8', l: 'Compound wall & gates', v: this.getF('compoundWallGates') },
+      { n: '9', l: 'Elevation', v: this.getF('elevation') },
       { n: '10', l: 'Amenities', v: this.getF('amenities', 'NA') },
       { n: '11', l: 'Comments on specification', v: this.getF('commentsOnSpecification', 'NA') },
     ];
@@ -175,7 +175,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     this.drawSubSectionHeader('FLAT / UNIT SPECIFIC CHECKLIST (IF APPLICABLE)');
 
     const pCUnit = [
-      { n: '1', l: 'No. of floors and flats', v: this.getF('unitFloorsFlats', '1 / NA') },
+      { n: '1', l: 'No. of floors and flats', v: this.getF('unitFloorsFlats') },
       { n: '2', l: 'Rooms', v: this.getF('unitRooms', 'NA') },
       { n: '3', l: 'Balconies', v: this.getF('unitBalconies', 'NA') },
       { n: '4', l: 'Walls and plaster finish', v: this.getF('unitWallsPlaster', 'NA') },
@@ -185,14 +185,14 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
       { n: '8', l: 'Kitchen sink & fittings', v: this.getF('unitKitchenSink', 'NA') },
       { n: '9', l: 'Plumbing', v: this.getF('unitPlumbing', 'NA') },
       { n: '10', l: 'Electrical', v: this.getF('unitElectrical', 'NA') },
-      { n: '11', l: 'Actual area (carpet/SBU/saleable)', v: this.getF('unitActualArea', '4743 sqft') },
-      { n: '12', l: 'Permitted area (carpet/SBU/saleable)', v: this.getF('unitPermittedArea', '4032 sqft') },
+      { n: '11', l: 'Actual area (carpet/SBU/saleable)', v: this.getF('unitActualArea') },
+      { n: '12', l: 'Permitted area (carpet/SBU/saleable)', v: this.getF('unitPermittedArea') },
       { n: '13', l: 'Sale agreement area', v: this.getF('unitSaleAgreementArea', 'NA') },
-      { n: '14', l: 'Adherence to sanction plan', v: this.getF('unitAdherencePlan', 'Adhered to plan') },
+      { n: '14', l: 'Adherence to sanction plan', v: this.getF('unitAdherencePlan') },
       { n: '15', l: 'Deviation observed', v: this.getF('unitDeviationObserved', 'Nil') },
       { n: '16', l: 'Risk of demolition', v: this.getF('unitDemolitionRisk', 'Low') },
-      { n: '17', l: 'Occupied by', v: this.getF('unitOccupiedBy', 'Occupied by customer') },
-      { n: '18', l: 'If self-occupied since when', v: this.getF('unitSelfOccupiedSince', '2025') },
+      { n: '17', l: 'Occupied by', v: this.getF('unitOccupiedBy') },
+      { n: '18', l: 'If self-occupied since when', v: this.getF('unitSelfOccupiedSince') },
     ];
 
     pCUnit.forEach(item => {
@@ -210,8 +210,8 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
       { n: '1', l: 'Drawings and approvals', v: this.getF('drawingsAndApprovals', '') },
       { n: '2', l: 'Area considered for valuation', v: this.getF('areaConsideredValuation', '') },
       { n: '3', l: 'Age of building and future life', v: this.getF('ageFutureLife', '') },
-      { n: '4', l: 'Present condition', v: this.getF('presentConditionBasis', 'Good') },
-      { n: '5', l: 'Comments on specification', v: this.getF('commentsOnSpecificationBasis', 'RCC Roofing') },
+      { n: '4', l: 'Present condition', v: this.getF('presentConditionBasis') },
+      { n: '5', l: 'Comments on specification', v: this.getF('commentsOnSpecificationBasis') },
       { n: '6', l: 'Market rates of properties in vicinity', v: this.getF('marketRatesVicinity', '') },
     ];
 
@@ -263,7 +263,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     const insuranceValue = parseFloat(String(this.getF('insuranceValue', Math.round(totalConstructionValueB * 0.85))).replace(/,/g, '')) || Math.round(totalConstructionValueB * 0.85);
 
     this.drawTataRow('1', 'Land Area', `${landArea.toLocaleString('en-IN')} sqft`);
-    this.drawTataRow('2', 'Current Government Approved Rates', this.getF('govtApprovedLandRateText', `Rs.${this.getF('govtApprovedLandRate', '298')}/- per sqft of land`));
+    this.drawTataRow('2', 'Current Government Approved Rates', this.getF('govtApprovedLandRateText', `Rs.${this.getF('govtApprovedLandRate')}/- per sqft of land`));
     this.drawTataRow('3', 'Recommended Rate and Basis of Recommendation', `Rs.${recommendedLandRate.toLocaleString('en-IN')}/- per sqft\nBasis: ${this.getF('basisRecommendation', '')}`);
     this.drawTataRow('4', 'Land value (A)', `Rs. ${formatIndianCurrency(landValueA)}/-`);
     this.drawTataRow('5', 'Approved BUA of Building (GF)', `${approvedBuaSqft.toLocaleString('en-IN')} sqft`);

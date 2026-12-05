@@ -274,7 +274,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // Ref No & Date Header Banner
     const refNo = d.refNo || this.projectCode || 'SMA/IDBI/07-2026/09';
-    const repDate = d.reportDate || '24.07.2026';
+    const repDate = d.reportDate || '';
     const refText = `REF. NO: ${refNo}`;
     const dateText = `DATE: ${repDate}`;
     this.drawTextAt(refText, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE });
@@ -289,7 +289,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     // ── SECTION 2: Property Details ──
     this.drawBrownSectionHeader('2', 'Property Details');
     this.draw2ColRowCustom(120, 'Address', d.propertyAddress || 'NA');
-    const lm = d.nearbyLandmark || 'The subject property is situated nearer to landmark.';
+    const lm = d.nearbyLandmark || '';
     const coords = d.coordinatesText || (d.latitude && d.longitude ? `Latitude: ${d.latitude}, Longitude: ${d.longitude}` : '');
     const fullLm = coords ? `${lm}\n\n${coords}` : lm;
     this.draw2ColRowCustom(120, 'Nearby landmark', fullLm);
@@ -297,7 +297,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     // ── SECTION 3: Document Details ──
     this.drawBrownSectionHeader('3', 'Document Details');
     this.drawDocumentDetailsTable(d);
-    this.draw2ColRowCustom(120, 'List of documents', d.listOfDocuments || 'Xerox copy of Agreement for Sale, Sketch Map, Patta, Approval Letter');
+    this.draw2ColRowCustom(120, 'List of documents', d.listOfDocuments || '');
 
     // ── SECTION 4: Physical Details ──
     this.drawBrownSectionHeader('4', 'Physical Details');
@@ -319,11 +319,11 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // ── SECTION 6: Stage of construction ──
     this.drawBrownSectionHeader('6', 'Stage of construction');
-    this.draw2ColRowCustom(140, 'Stage of construction', d.stageOfConstruction || 'Ground Floor Completed (85%), First Floor Completed (80%)');
+    this.draw2ColRowCustom(140, 'Stage of construction', d.stageOfConstruction || '');
 
     // ── SECTION 7: Violations, if any, observed ──
     this.drawBrownSectionHeader('7', 'Violations, if any, observed');
-    this.draw2ColRowCustom(140, 'Nature and extent of violations', d.natureExtentViolations || 'Horizontal Deviation-93%');
+    this.draw2ColRowCustom(140, 'Nature and extent of violations', d.natureExtentViolations || '');
 
     // ── SECTION 8: Area details of the property ──
     this.drawBrownSectionHeader('8', 'Area details of the property');
@@ -347,15 +347,15 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // ── SECTION 13: List of documents enclosed ──
     this.drawBrownSectionHeader('13', 'List of documents enclosed');
-    this.drawTextBlockRow(d.listDocumentsEnclosed || 'Valuation Report, Benchmark Valuation, GPS Map, Photographs');
+    this.drawTextBlockRow(d.listDocumentsEnclosed || '');
 
     // ── SECTION 14: List of photos enclosed ──
     this.drawBrownSectionHeader('14', 'List of photos enclosed');
-    this.drawTextBlockRow(d.listPhotosEnclosed || 'Bed Room, Dinning, Drawing, Kitchen, Building with Road');
+    this.drawTextBlockRow(d.listPhotosEnclosed || '');
 
     // ── SECTION 15: Marketability of the property ──
     this.drawBrownSectionHeader('15', 'Marketability of the property');
-    this.drawTextBlockRow(d.marketabilityNarrative || 'Valuation of the assets under consideration is carried out on the basis of our perception about the macro & micro economic factors presently governing the real estate industry, location of property, existing market conditions, degree of development of infrastructure in the area, Demand-supply conditions, internal amenities, common amenities etc.\n\nLand & building method of valuation has been adopted for finding the fair market value of the property.');
+    this.drawTextBlockRow(d.marketabilityNarrative || '');
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -374,7 +374,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L, this.cursorY, wLbl1, rowH, 'Name of the Owner', { bold: true });
     this.drawCell(MARGIN_L + wLbl1, this.cursorY, wVal1, rowH, d.ownerNameAndAddress || 'NA');
     this.drawCell(MARGIN_L + wLbl1 + wVal1, this.cursorY, wLbl2, rowH, 'Appl. No.', { bold: true });
-    this.drawCell(MARGIN_L + wLbl1 + wVal1 + wLbl2, this.cursorY, wVal2, rowH, d.applicationNo || 'Not Available');
+    this.drawCell(MARGIN_L + wLbl1 + wVal1 + wLbl2, this.cursorY, wVal2, rowH, d.applicationNo || '');
     this.cursorY += rowH;
 
     // Row 2: Case Type & Identified by & Mob No
@@ -393,20 +393,20 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
       {
         item: 'Layout plan',
         avail: d.layoutPlanAvailable || 'Yes/ No',
-        auth: d.layoutPlanAuthority || 'Bhubaneswar Development Authority',
-        appNo: d.layoutPlanApprovalNo || 'Vide Letter No: BP/BDA/009678 on dated 07.05.2024 for construction of a G+2 storied (Block-1 & 2) Residential Building',
+        auth: d.layoutPlanAuthority || '',
+        appNo: d.layoutPlanApprovalNo || '',
       },
       {
         item: 'Building plan',
         avail: d.buildingPlanAvailable || 'Yes/ No',
-        auth: d.buildingPlanAuthority || 'Bhubaneswar Development Authority',
-        appNo: d.buildingPlanApprovalNo || 'BP/BDA/009678',
+        auth: d.buildingPlanAuthority || '',
+        appNo: d.buildingPlanApprovalNo || '',
       },
       {
         item: 'Construction permission',
         avail: d.constructionPermissionAvailable || 'Yes/ No',
-        auth: d.constructionPermissionAuthority || 'Bhubaneswar Development Authority',
-        appNo: d.constructionPermissionApprovalNo || 'BP/BDA/009678',
+        auth: d.constructionPermissionAuthority || '',
+        appNo: d.constructionPermissionApprovalNo || '',
       },
       {
         item: 'Legal documents',
@@ -449,10 +449,10 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     this.cursorY += rowH;
 
     const dirs = [
-      { dir: 'East:', doc: d.boundaryEastDoc || 'Sub Plot No-1153', verif: d.boundaryEastVerif || 'Sub Plot No-1153' },
-      { dir: 'West:', doc: d.boundaryWestDoc || 'Road', verif: d.boundaryWestVerif || 'Road' },
-      { dir: 'North:', doc: d.boundaryNorthDoc || 'Revenue Plot No-767', verif: d.boundaryNorthVerif || 'Revenue Plot No-767' },
-      { dir: 'South:', doc: d.boundarySouthDoc || 'Road', verif: d.boundarySouthVerif || 'Road' },
+      { dir: 'East:', doc: d.boundaryEastDoc || '', verif: d.boundaryEastVerif || '' },
+      { dir: 'West:', doc: d.boundaryWestDoc || '', verif: d.boundaryWestVerif || '' },
+      { dir: 'North:', doc: d.boundaryNorthDoc || '', verif: d.boundaryNorthVerif || '' },
+      { dir: 'South:', doc: d.boundarySouthDoc || '', verif: d.boundarySouthVerif || '' },
     ];
 
     for (const r of dirs) {
@@ -481,7 +481,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L + w1 + w2, this.cursorY, w3, rowH, 'Plot demarcated', { fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + w1 + w2 + w3, this.cursorY, w4, rowH, d.plotDemarcated || 'Yes/ No', { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + w1 + w2 + w3 + w4, this.cursorY, w5, rowH, 'Approved land use', { fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + w1 + w2 + w3 + w4 + w5, this.cursorY, w6, rowH, d.approvedLandUse || 'Residential', { align: 'center', fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + w1 + w2 + w3 + w4 + w5, this.cursorY, w6, rowH, d.approvedLandUse || '', { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + w1 + w2 + w3 + w4 + w5 + w6, this.cursorY, w7, rowH, d.typeOfProperty || 'Land & Building', { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.cursorY += rowH;
   }
@@ -492,10 +492,10 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     const colW = CONTENT_W / 5;
 
     this.drawCell(MARGIN_L, this.cursorY, colW, rowH, 'Number of rooms', { bold: true, fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + colW, this.cursorY, colW, rowH, `Living/ Dining: ${d.numberOfRoomsLiving || '2 Nos'}`, { fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + colW * 2, this.cursorY, colW, rowH, `Bed rooms: ${d.numberOfRoomsBed || '5 Nos'}`, { fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + colW * 3, this.cursorY, colW, rowH, `Toilets: ${d.numberOfRoomsToilets || '3 Nos'}`, { fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + colW * 4, this.cursorY, colW, rowH, `Kitchens: ${d.numberOfRoomsKitchens || '1 Nos'}`, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + colW, this.cursorY, colW, rowH, `Living/ Dining: ${d.numberOfRoomsLiving || ''}`, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + colW * 2, this.cursorY, colW, rowH, `Bed rooms: ${d.numberOfRoomsBed || ''}`, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + colW * 3, this.cursorY, colW, rowH, `Toilets: ${d.numberOfRoomsToilets || ''}`, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + colW * 4, this.cursorY, colW, rowH, `Kitchens: ${d.numberOfRoomsKitchens || ''}`, { fontSize: FONT_SIZE_CAPTION });
     this.cursorY += rowH;
   }
 
@@ -504,10 +504,10 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     this.checkPageBreak(rowH + 10);
     const colW = CONTENT_W / 5;
 
-    this.drawCell(MARGIN_L, this.cursorY, colW, rowH, `Total number of floors: ${d.totalNumberOfFloors || 'G+1 Storied'}`, { fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + colW, this.cursorY, colW, rowH, `Area on which located: ${d.areaPropertyLocated || 'Kalyani Vihar Scheme'}`, { fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + colW * 2, this.cursorY, colW, rowH, `Approx. age: ${d.approxAgeProperty || 'New'}`, { fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + colW * 3, this.cursorY, colW, rowH, `Residential age: ${d.residualLifeProperty || '65 Yrs'}`, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L, this.cursorY, colW, rowH, `Total number of floors: ${d.totalNumberOfFloors || ''}`, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + colW, this.cursorY, colW, rowH, `Area on which located: ${d.areaPropertyLocated || ''}`, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + colW * 2, this.cursorY, colW, rowH, `Approx. age: ${d.approxAgeProperty || ''}`, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + colW * 3, this.cursorY, colW, rowH, `Residential age: ${d.residualLifeProperty || ''}`, { fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + colW * 4, this.cursorY, colW, rowH, `Type of structure: ${d.typeOfStructure || 'RCC Frame'}`, { fontSize: FONT_SIZE_CAPTION });
     this.cursorY += rowH;
   }
@@ -528,23 +528,23 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // Row 1: Site Area vs Plinth Area (As per Approval)
     this.drawCell(MARGIN_L, this.cursorY, wLbl, rowH1, 'Site Area', { bold: true });
-    this.drawCell(MARGIN_L + wLbl, this.cursorY, wVal1, rowH1, d.siteAreaText || 'Ac.0.055 Dec i.e. 2400.00 Sft');
+    this.drawCell(MARGIN_L + wLbl, this.cursorY, wVal1, rowH1, d.siteAreaText || '');
     this.drawCell(MARGIN_L + wLbl + wVal1, this.cursorY, wLbl2, rowH1, 'Plinth Area (As per Approval)', { bold: true, fontSize: FONT_SIZE_CAPTION });
-    const appText = d.plinthAreaApprovalText || 'Block-1: Ground: 746 Sft, First: 746 Sft, Second: 746 Sft\nBlock-2: Ground: 746 Sft, First: 746 Sft, Second: 746 Sft';
+    const appText = d.plinthAreaApprovalText || '';
     this.drawCell(MARGIN_L + wLbl + wVal1 + wLbl2, this.cursorY, wVal2, rowH1, appText, { fontSize: FONT_SIZE_CAPTION });
     this.cursorY += rowH1;
 
     // Row 2: Carpet Area vs Plinth Area (As per Actual)
     this.drawCell(MARGIN_L, this.cursorY, wLbl, rowH2, 'Carpet Area', { bold: true });
-    this.drawCell(MARGIN_L + wLbl, this.cursorY, wVal1, rowH2, d.carpetAreaText || '2440.00 Sft (Approx.)');
+    this.drawCell(MARGIN_L + wLbl, this.cursorY, wVal1, rowH2, d.carpetAreaText || '');
     this.drawCell(MARGIN_L + wLbl + wVal1, this.cursorY, wLbl2, rowH2, 'Plinth Area (As per Actual)', { bold: true, fontSize: FONT_SIZE_CAPTION });
-    const actText = d.plinthAreaActualText || 'Block-1: Ground: 1440.00 Sft, First: 1440.00 Sft\nTotal: 2880.00 Sft';
+    const actText = d.plinthAreaActualText || '';
     this.drawCell(MARGIN_L + wLbl + wVal1 + wLbl2, this.cursorY, wVal2, rowH2, actText, { fontSize: FONT_SIZE_CAPTION });
     this.cursorY += rowH2;
 
     // Row 3: Saleable Area
     this.drawCell(MARGIN_L, this.cursorY, wLbl, rowH3, 'Saleable Area', { bold: true });
-    this.drawCell(MARGIN_L + wLbl, this.cursorY, CONTENT_W - wLbl, rowH3, d.saleableAreaText || '2400.00 Sft (Land) & 2880.00 Sft (Building)');
+    this.drawCell(MARGIN_L + wLbl, this.cursorY, CONTENT_W - wLbl, rowH3, d.saleableAreaText || '');
     this.cursorY += rowH3;
   }
 
@@ -559,7 +559,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
   }
 
   private drawDeclaration3Points(d: SBIBelow5CRFields): void {
-    const text = d.declarationText || `1) The property was inspected by the undersigned on ${d.signatureDate || '24.07.2026'}\n2) The undersigned does not have any direct/indirect interest in the above property.\n3) The information furnished herein is true and correct to the best of our knowledge.`;
+    const text = d.declarationText || `1) The property was inspected by the undersigned on ${d.signatureDate || ''}\n2) The undersigned does not have any direct/indirect interest in the above property.\n3) The information furnished herein is true and correct to the best of our knowledge.`;
     this.drawTextBlockRow(text);
   }
 
@@ -576,7 +576,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L + wLbl, this.cursorY, wVal, rowH, valuerDetails, { fontSize: FONT_SIZE_CAPTION });
 
     this.drawCell(MARGIN_L + wLbl + wVal, this.cursorY, wSig, rowH / 2, 'Signature', { bold: true, align: 'center' });
-    this.drawCell(MARGIN_L + wLbl + wVal, this.cursorY + rowH / 2, wSig, rowH / 2, `Date: ${d.signatureDate || '24.07.2026'}`, { align: 'center', fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + wLbl + wVal, this.cursorY + rowH / 2, wSig, rowH / 2, `Date: ${d.signatureDate || ''}`, { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.cursorY += rowH;
   }
 
@@ -604,14 +604,9 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     ];
     const colW = [75, 45, 40, 45, 65, 75, 65, 77.28];
 
-    const defaultItems = [
-      ['RCC GROUND FLOOR (BLOCK-1)', '746.00', "10'-6\"", 'New', 'Rs. 2,000.00', 'Rs. 1,492,000.00', 'Rs. 0.00', 'Rs. 1,492,000.00'],
-      ['RCC FIRST FLOOR (BLOCK-1)', '746.00', "10'-6\"", 'New', 'Rs. 1,500.00', 'Rs. 1,119,000.00', 'Rs. 0.00', 'Rs. 1,119,000.00'],
-    ];
-
     const rows = d.valItems && d.valItems.length > 0
       ? d.valItems.map(it => [it.particulars, it.plinthArea, it.roofHeight, it.age, it.rate, it.cost, it.depreciation, it.netValue])
-      : defaultItems;
+      : [['-', '-', '-', '-', '-', '-', '-', '-']];
 
     this.drawTable(headers, rows, colW, [0], [0, 1], [], [], [], ['left', 'right', 'center', 'center', 'right', 'right', 'right', 'right'], ['center', 'center', 'center', 'center', 'center', 'center', 'center', 'center']);
 
@@ -619,7 +614,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     const rowH = 18;
     const totW = colW[0] + colW[1] + colW[2] + colW[3] + colW[4];
     this.drawCell(MARGIN_L, this.cursorY, totW, rowH, 'TOTAL :', { bold: true, align: 'right', fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + totW, this.cursorY, colW[5] + colW[6] + colW[7], rowH, d.valTotalNetValue || 'Rs. 2,611,000.00', { bold: true, align: 'right', fillColor: OPT_BG });
+    this.drawCell(MARGIN_L + totW, this.cursorY, colW[5] + colW[6] + colW[7], rowH, d.valTotalNetValue || '-', { bold: true, align: 'right', fillColor: OPT_BG });
     this.cursorY += rowH + 20;
 
     // ── VALUE OF THE PROPERTY (4-Row x 4-Column Table) ──
@@ -635,31 +630,31 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     const valRows = [
       [
         'GOVT. GUIDE LINE VALUE',
-        d.abstractGovtLand || 'Rs. 933,600.00',
-        d.abstractGovtBldg || 'Rs. 1,958,250.00',
-        d.abstractGovtTotal || 'Rs. 2,891,850.00',
-        d.abstractGovtOrSay || 'Rs. 2,892,000.00',
+        d.abstractGovtLand || '',
+        d.abstractGovtBldg || '',
+        d.abstractGovtTotal || '',
+        d.abstractGovtOrSay || '',
       ],
       [
         'MARKET VALUE IN RS',
-        d.abstractMarketLand || 'Rs. 6,000,000.00',
-        d.abstractMarketBldg || 'Rs. 2,611,000.00',
-        d.abstractMarketTotal || 'Rs. 8,611,000.00',
-        d.abstractMarketOrSay || 'Rs. 8,611,000.00',
+        d.abstractMarketLand || '',
+        d.abstractMarketBldg || '',
+        d.abstractMarketTotal || '',
+        d.abstractMarketOrSay || '',
       ],
       [
         `REALISABLE VALUE (${rPct}%)`,
-        d.abstractRealizableLand || 'Rs. 5,700,000.00',
-        d.abstractRealizableBldg || 'Rs. 2,480,450.00',
-        d.abstractRealizableTotal || 'Rs. 8,180,450.00',
-        d.abstractRealizableOrSay || 'Rs. 8,180,000.00',
+        d.abstractRealizableLand || '',
+        d.abstractRealizableBldg || '',
+        d.abstractRealizableTotal || '',
+        d.abstractRealizableOrSay || '',
       ],
       [
         `DISTRESS/FORCED SALE VALUE (${dPct}%)`,
-        d.abstractDistressLand || 'Rs. 5,100,000.00',
-        d.abstractDistressBldg || 'Rs. 2,219,350.00',
-        d.abstractDistressTotal || 'Rs. 7,319,350.00',
-        d.abstractDistressOrSay || 'Rs. 7,319,000.00',
+        d.abstractDistressLand || '',
+        d.abstractDistressBldg || '',
+        d.abstractDistressTotal || '',
+        d.abstractDistressOrSay || '',
       ],
     ];
 
@@ -675,15 +670,15 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
   private drawEnclosuresChecklist(d: SBIBelow5CRFields): void {
     const list = [
-      { id: 'a)', item: 'Layout plan sketch of the area in which the property is located with latitude and longitude', status: d.encLayoutSketch || 'Enclosed' },
-      { id: 'b)', item: 'Building Plan', status: d.encBuildingPlan || 'Enclosed' },
-      { id: 'c)', item: 'Floor Plan', status: d.encFloorPlan || 'Enclosed' },
-      { id: 'd)', item: "Photograph of the property (including geo-stamping with date) and owner (in case of housing loans, if borrower is available) including a 'Selfie' of the Valuer at the site", status: d.encPhotographGeo || 'Enclosed' },
-      { id: 'e)', item: 'Certified copy of the approved / sanctioned plan wherever applicable from the concerned office', status: d.encCertifiedApprovedPlan || 'Enclosed' },
-      { id: 'f)', item: 'Google Map location of the property and Longitude/Latitude and co-ordinates of the property', status: d.encGoogleMapCoords || 'Enclosed' },
-      { id: 'g)', item: 'Price trend of the Property in the locality/city from property search sites viz Magickbricks.com, 99Acres.com, Makan.com etc', status: d.encPriceTrendPortals || 'Enclosed' },
-      { id: 'h)', item: 'Guideline rate mentioned in the valuation report must be supported by documentary evidence i.e. latest guideline rate published in district website, Registrar Office etc should be printed and signed by the concerned valuer as an evidence of authenticity', status: d.encGuidelineRateEvidence || 'Enclosed' },
-      { id: 'i)', item: 'Any other relevant documents/ extracts', status: d.encOtherDocuments || 'No' },
+      { id: 'a)', item: 'Layout plan sketch of the area in which the property is located with latitude and longitude', status: d.encLayoutSketch || '' },
+      { id: 'b)', item: 'Building Plan', status: d.encBuildingPlan || '' },
+      { id: 'c)', item: 'Floor Plan', status: d.encFloorPlan || '' },
+      { id: 'd)', item: "Photograph of the property (including geo-stamping with date) and owner (in case of housing loans, if borrower is available) including a 'Selfie' of the Valuer at the site", status: d.encPhotographGeo || '' },
+      { id: 'e)', item: 'Certified copy of the approved / sanctioned plan wherever applicable from the concerned office', status: d.encCertifiedApprovedPlan || '' },
+      { id: 'f)', item: 'Google Map location of the property and Longitude/Latitude and co-ordinates of the property', status: d.encGoogleMapCoords || '' },
+      { id: 'g)', item: 'Price trend of the Property in the locality/city from property search sites viz Magickbricks.com, 99Acres.com, Makan.com etc', status: d.encPriceTrendPortals || '' },
+      { id: 'h)', item: 'Guideline rate mentioned in the valuation report must be supported by documentary evidence i.e. latest guideline rate published in district website, Registrar Office etc should be printed and signed by the concerned valuer as an evidence of authenticity', status: d.encGuidelineRateEvidence || '' },
+      { id: 'i)', item: 'Any other relevant documents/ extracts', status: d.encOtherDocuments || '' },
     ];
 
     const wItem = CONTENT_W - 80;
@@ -703,14 +698,14 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
   private drawOpinionAndSignatures(d: SBIBelow5CRFields): void {
     this.checkPageBreak(120);
 
-    const mVal = d.abstractMarketOrSay || d.abstractMarketTotal || 'Rs.8,611,000/-';
-    const mWords = d.opinionMarketWords || 'Eighty Six Lakhs Eleven Thousand only';
-    const rVal = d.abstractRealizableOrSay || d.abstractRealizableTotal || 'Rs.8,180,000/-';
-    const rWords = d.opinionRealizableWords || 'Eighty One Lakhs Eighty Thousand only';
-    const gVal = d.abstractGovtOrSay || d.abstractGovtTotal || 'Rs.2,892,000/-';
-    const gWords = d.opinionGovtLandWords || 'Twenty Eight Lakhs Ninety Two Thousand only';
-    const dVal = d.abstractDistressOrSay || d.abstractDistressTotal || 'Rs.7,319,000/-';
-    const dWords = d.opinionDistressWords || 'Seventy Three Lakhs Nineteen Thousand only';
+    const mVal = d.abstractMarketOrSay || d.abstractMarketTotal || '';
+    const mWords = d.opinionMarketWords || '';
+    const rVal = d.abstractRealizableOrSay || d.abstractRealizableTotal || '';
+    const rWords = d.opinionRealizableWords || '';
+    const gVal = d.abstractGovtOrSay || d.abstractGovtTotal || '';
+    const gWords = d.opinionGovtLandWords || '';
+    const dVal = d.abstractDistressOrSay || d.abstractDistressTotal || '';
+    const dWords = d.opinionDistressWords || '';
 
     const opP = `As a result of my appraisal and analysis, it is my considered opinion that the present Fair Market Value of the above property in the prevailing condition with aforesaid specifications is ${mVal} (Rupees ${mWords}). The Realizable Value of the above Property is ${rVal} (Rupees ${rWords}). The book value of the above property as of Land is ${gVal} (Rupees ${gWords}) and the distress value ${dVal} (Rupees ${dWords}).`;
 
@@ -723,7 +718,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     const valuerSig = 'Signature of the Approved Valuer and Seal';
     const sigW = this.fontBold.widthOfTextAtSize(valuerSig, FONT_SIZE_SMALL);
-    this.drawTextAt(`Date: ${d.signatureDate || '24.07.2026'}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
+    this.drawTextAt(`Date: ${d.signatureDate || ''}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt('Signature', MARGIN_L + CONTENT_W - sigW, this.cursorY - 14, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt(valuerSig, MARGIN_L + CONTENT_W - sigW, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     // Draw signature and stamp
@@ -755,8 +750,8 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     const clauses = [
       { id: 'a.', text: 'I am citizen of India.' },
       { id: 'b.', text: 'I will not undertake valuation of any assets in which I have a direct or indirect interest or become so interested at any time during a period of three years prior to my appointments as valuer or three years after the valuation of assets was conducted by me.' },
-      { id: 'c.', text: `The information furnished in my valuation report dated ${d.reportDate || '24.07.2026'} is true & correct to the best of my knowledge & belief & I have made an impartial & true valuation of the property.` },
-      { id: 'd.', text: `I have personally inspected the property on ${d.signatureDate || '24.07.2026'} & I have valued the property which is identified by documents & help of customer. The work is not sub-contracted to any other valuer & carried out by myself.` },
+      { id: 'c.', text: `The information furnished in my valuation report dated ${d.reportDate || ''} is true & correct to the best of my knowledge & belief & I have made an impartial & true valuation of the property.` },
+      { id: 'd.', text: `I have personally inspected the property on ${d.signatureDate || ''} & I have valued the property which is identified by documents & help of customer. The work is not sub-contracted to any other valuer & carried out by myself.` },
       { id: 'e.', text: 'Valuation report is submitted in the format as prescribed by the bank.' },
       { id: 'f.', text: 'I have not been depanelled by any other bank and in case any such depanelment by other banks during my empanelment with you, I will inform you within three days of such depanelment.' },
       { id: 'g.', text: 'I have not been removed from service earlier.' },
@@ -813,7 +808,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     const valuerSig = 'Signature of the Approved Valuer and Seal';
     const sigW = this.fontBold.widthOfTextAtSize(valuerSig, FONT_SIZE_SMALL);
-    this.drawTextAt(`Date: ${d.signatureDate || '24.07.2026'}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
+    this.drawTextAt(`Date: ${d.signatureDate || ''}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt('Signature', MARGIN_L + CONTENT_W - sigW, this.cursorY - 14, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt(valuerSig, MARGIN_L + CONTENT_W - sigW, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     // Draw signature and stamp
@@ -922,7 +917,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     const valuerSig = 'Signature of the Approved Valuer and Seal';
     const sigW = this.fontBold.widthOfTextAtSize(valuerSig, FONT_SIZE_SMALL);
-    this.drawTextAt(`Date: ${d.signatureDate || '24.07.2026'}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
+    this.drawTextAt(`Date: ${d.signatureDate || ''}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt('Signature', MARGIN_L + CONTENT_W - sigW, this.cursorY - 14, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.drawTextAt(valuerSig, MARGIN_L + CONTENT_W - sigW, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     // Draw signature and stamp
@@ -946,7 +941,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
       'TO,',
       d.toAuthority || 'THE CHIEF MANAGER / BRANCH HEAD,',
       d.bankName || 'STATE BANK OF INDIA,',
-      d.branchAddress || 'JHARSUGUDA BRANCH, DIST: JHARSUGUDA, ODISHA',
+      d.branchAddress || '',
     ];
 
     for (const line of toLines) {
@@ -955,7 +950,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     }
     this.cursorY += 14;
 
-    const sub = d.justificationLetterSubject || `Sub: - Justification of valuation Report of ${d.borrowerName || d.ownerNameAndAddress || 'Customer'}.`;
+    const sub = d.justificationLetterSubject || `Sub: - Justification of valuation Report of ${d.borrowerName || d.ownerNameAndAddress || ''}.`;
     this.drawTextAt(sub, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
     this.cursorY += 20;
 
@@ -978,7 +973,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     const valuerSig = 'Er. Satyajit Mohanty';
     const sigW = this.fontBold.widthOfTextAtSize(valuerSig, FONT_SIZE);
-    this.drawTextAt(`Date: ${d.signatureDate || '24.07.2026'}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE });
+    this.drawTextAt(`Date: ${d.signatureDate || ''}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE });
     this.drawTextAt('Valuer', MARGIN_L + CONTENT_W - sigW, this.cursorY - 18, { bold: true, fontSize: FONT_SIZE });
     this.drawTextAt(valuerSig, MARGIN_L + CONTENT_W - sigW, this.cursorY, { bold: true, fontSize: FONT_SIZE });
     this.cursorY += 14;

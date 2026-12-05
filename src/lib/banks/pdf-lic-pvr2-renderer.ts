@@ -243,10 +243,10 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
       { n: '3.', t: 'Name of the Builder/Developer', v: d.builderDeveloperName || '' },
       { n: '4.', t: 'Documents produced for perusal', v: d.documentsProduced || '' },
       { n: '5.', t: '*Location of the property\nFlat No/ Floor No.\nBlock No./Door No. /Street\nName of the apartment\nPlot No. /S.F. No./T.S.No. /R.S.No.\nVillage/Block No./Taluk/Ward No.\nDistrict/Corporation/Municipality', v: [d.flatNoFloorNo || '', d.apartmentName ? `"${d.apartmentName}"` : '', d.plotNoKhataNo || '', d.villageTalukWard || '', d.districtPin || ''].filter(Boolean).join('\n') },
-      { n: '6.', t: 'Location Sketch Verified (Yes/No)', v: d.locationSketchVerified || 'Yes' },
+      { n: '6.', t: 'Location Sketch Verified (Yes/No)', v: d.locationSketchVerified || '' },
       { n: '7.', t: 'Development of surrounding area with\nSpecial reference to population\n(Lower class/ Middle/ Upper Middle/Posh)', v: d.surroundingDevelopmentClass || '' },
-      { n: '8.', t: 'Whether basic amenities like water,\nelectricity, roads, sewerage, telephone\nare available', v: d.basicAmenitiesAvailable || 'Yes' },
-      { n: '9.', t: 'Any negatives to the locality/ property\n(Crematoriums, slums, riot prone, gases\nChemical hazards, nagbana etc)', v: d.negativesToLocality || 'No' },
+      { n: '8.', t: 'Whether basic amenities like water,\nelectricity, roads, sewerage, telephone\nare available', v: d.basicAmenitiesAvailable || '' },
+      { n: '9.', t: 'Any negatives to the locality/ property\n(Crematoriums, slums, riot prone, gases\nChemical hazards, nagbana etc)', v: d.negativesToLocality || '' },
       { n: '10.', t: 'Any favorable considerations for addl.\nvalue', v: d.favourableConsiderations || '' },
       { n: '11.', t: 'Any other features like board of other\nfinancier indicating mortgage, notice of\nCourt/any authority which may affect the\nsecurity.', v: d.otherFeaturesNotice || '' },
     ];
@@ -294,12 +294,12 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
 
     // 3. Do land dimensions tally
     this.drawSubHeaderBox('3. Do the land dimensions at site tally with');
-    this.drawSimple2ColRow('a) Approved plan?', d.landDimensionsTallyPlan || 'Yes');
+    this.drawSimple2ColRow('a) Approved plan?', d.landDimensionsTallyPlan || '');
     this.drawSimple2ColRow('b) Sale deed/Sale agreement', d.landDimensionsTallyDeed || '');
 
     // 4 & 5
-    this.drawSimple2ColRow('4. Whether N.A. Permission obtained', d.naPermissionObtained || 'Yes');
-    this.drawSimple2ColRow('5. Whether Environment Clearance Required, If\nyes, whether obtained (Yes/No)', d.environmentClearanceObtained || 'No');
+    this.drawSimple2ColRow('4. Whether N.A. Permission obtained', d.naPermissionObtained || '');
+    this.drawSimple2ColRow('5. Whether Environment Clearance Required, If\nyes, whether obtained (Yes/No)', d.environmentClearanceObtained || '');
     this.cursorY += 10;
 
     // C. DRAWING APPROVAL
@@ -307,7 +307,7 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
     this.draw3ColTableRow(wItem, wDesc, wVal, '1.', 'Layout planning approval no./Planning\npermit no./Building permission No.', d.planningPermitNoDate || '');
     this.draw3ColTableRow(wItem, wDesc, wVal, '2.', 'Validity is up to', d.validityUpto || '');
     this.draw3ColTableRow(wItem, wDesc, wVal, '3.', 'If validity is expired, whether it is renewed?\nPlinth certificate/C.C./O.C. is obtained', d.validityExpiredRenewed || 'NA');
-    this.draw3ColTableRow(wItem, wDesc, wVal, '4.', 'Is plan for residential purpose?', d.isPlanForResidential || 'Yes');
+    this.draw3ColTableRow(wItem, wDesc, wVal, '4.', 'Is plan for residential purpose?', d.isPlanForResidential || '');
     this.draw3ColTableRow(wItem, wDesc, wVal, '5.', 'Approval was given by (Authority)', d.approvalAuthority || '');
     this.cursorY += 10;
 
@@ -363,18 +363,18 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
       { n: '4.', t: 'Cost of Land+TDR(Purchase cost)', v: d.costOfLandTdrPurchaseCost || '' },
       { n: '5.', t: 'Construction Cost of the project', v: d.constructionCostOfProject || '' },
       { n: '6.', t: 'Total Cost of the Project\n(Land + Const.+ all other Charges)\ni) Unit Rate for flat\nii) Market Value of flat\niii) Guideline Rate of flat\niv) Guideline Value of flat', v: `Unit Rate for flat: ${d.unitRateForFlatMarket || ''}\nMarket Value of flat: ${d.marketValueOfFlat || ''}\nGuideline Rate: ${d.guidelineRateForFlat || ''}\nGuideline Value: ${d.guidelineValueOfFlat || ''}` },
-      { n: '7.', t: 'State the Source for arriving at Market Value', v: d.sourceForArrivingAtMarketValue || 'By local market feedback & transaction of similar properties' },
+      { n: '7.', t: 'State the Source for arriving at Market Value', v: d.sourceForArrivingAtMarketValue || '' },
       { n: '8.', t: 'Rate per sqft for construction', v: d.ratePerSqftForConstruction || '' },
-      { n: '9.', t: 'Water resources:-', v: d.waterResources || 'Yes(Bore Well)' },
-      { n: '10.', t: 'Sewerage System', v: d.sewerageSystem || 'Yes' },
-      { n: '11.', t: 'Electricity Connection', v: d.electricityConnection || 'Yes' },
+      { n: '9.', t: 'Water resources:-', v: d.waterResources || '' },
+      { n: '10.', t: 'Sewerage System', v: d.sewerageSystem || '' },
+      { n: '11.', t: 'Electricity Connection', v: d.electricityConnection || '' },
       { n: '12.', t: 'No. of Lifts', v: d.noOfLifts || '' },
       { n: '13.', t: 'Date of Commencement of project', v: d.dateOfCommencement || '' },
       { n: '14.', t: 'Proposed date of Completion', v: d.proposedDateOfCompletion || '' },
       { n: '15.', t: 'Whether construction is as per approved plan (Yes/No):', v: d.isConstructionAsPerApprovedPlan || 'Yes' },
-      { n: '16.', t: 'Deviations\ni) What are the deviations between approved drawing & actual?\nii) Whether deviations are minor/major nature?\niii) Whether revised approval is reqd.', v: `i) ${d.deviationBetweenDrawingAndActual || 'NA'}\nii) ${d.deviationMinorMajorNature || 'NA'}\niii) ${d.deviationRevisedApprovalReqd || 'No'}` },
+      { n: '16.', t: 'Deviations\ni) What are the deviations between approved drawing & actual?\nii) Whether deviations are minor/major nature?\niii) Whether revised approval is reqd.', v: `i) ${d.deviationBetweenDrawingAndActual || 'NA'}\nii) ${d.deviationMinorMajorNature || 'NA'}\niii) ${d.deviationRevisedApprovalReqd || ''}` },
       { n: '17.', t: 'Progress of work\ni) Entire project\nBlock wise progress and floor wise progress', v: `${d.progressEntireProject || ''}\n${d.progressBlockFloorWise || ''}`.trim() },
-      { n: '18.', t: 'a) Adheres to Safety Specs in National Building Code 2005 & NDMA?\nb) High Tension Wire Lines passing through property?', v: `a) ${d.nbcAndNdmaAdhered || 'Yes'}\nb) ${d.highTensionLinePassing || 'No'}` },
+      { n: '18.', t: 'a) Adheres to Safety Specs in National Building Code 2005 & NDMA?\nb) High Tension Wire Lines passing through property?', v: `a) ${d.nbcAndNdmaAdhered || ''}\nb) ${d.highTensionLinePassing || ''}` },
     ];
 
     for (const item of inspItems) {
@@ -396,8 +396,8 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
 
     const flatRows = [
       { n: '1.', t: 'Sale deed\ni) Undivided share of land as per sale deed\nii) Value of undivided share of land\niii) Applicant UDS in proportion to BUA\niv) If no, what should be correct UDS', v: `i) ${d.udsAsPerSaleDeed || 'NA'}\nii) ${d.valueOfUds || 'NA'}\niii) ${d.isUdsInProportionToBuiltUp || 'NA'}\niv) ${d.correctUdsIfNotProportion || 'NA'}` },
-      { n: '2.', t: 'Construction agreement\ni) Specification of flat: Roof / Flooring\nii) Super Built-up area of the flat\niii) Carpet area of the flat\niv) Cost of flat as per agreement', v: `Roof: ${d.specRoof || 'R.C.C'}\nFlooring: ${d.specFlooring || ''}\nSuper BUA: ${d.superBuiltUpAreaFlat || ''}\nCarpet: ${d.carpetAreaFlat || ''}\nCost: ${d.costOfFlatAgreement || ''}` },
-      { n: '3.', t: 'Genuineness of rate\ni) Total cost of flat (1(ii) + 2(iv))\nii) Composite rate per Sft.\niii) Is rate genuine?\niv) If no, genuine rate?\nv) Marketability of Property', v: `Total: ${d.totalCostOfFlatTotal || ''}\nComposite rate: ${d.compositeRatePerSqft || ''}\nGenuine: ${d.isRateGenuine || 'Yes'}\n${d.genuineRateIfNot ? `Genuine rate: ${d.genuineRateIfNot}\n` : ''}Marketability: ${d.marketabilityOfProperty || 'Good'}` },
+      { n: '2.', t: 'Construction agreement\ni) Specification of flat: Roof / Flooring\nii) Super Built-up area of the flat\niii) Carpet area of the flat\niv) Cost of flat as per agreement', v: `Roof: ${d.specRoof || ''}\nFlooring: ${d.specFlooring || ''}\nSuper BUA: ${d.superBuiltUpAreaFlat || ''}\nCarpet: ${d.carpetAreaFlat || ''}\nCost: ${d.costOfFlatAgreement || ''}` },
+      { n: '3.', t: 'Genuineness of rate\ni) Total cost of flat (1(ii) + 2(iv))\nii) Composite rate per Sft.\niii) Is rate genuine?\niv) If no, genuine rate?\nv) Marketability of Property', v: `Total: ${d.totalCostOfFlatTotal || ''}\nComposite rate: ${d.compositeRatePerSqft || ''}\nGenuine: ${d.isRateGenuine || ''}\n${d.genuineRateIfNot ? `Genuine rate: ${d.genuineRateIfNot}\n` : ''}Marketability: ${d.marketabilityOfProperty || 'Good'}` },
     ];
 
     for (const r of flatRows) {
@@ -414,7 +414,7 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
     this.draw3ColTableRow(wS, wL, wV, '1.', 'Stage of Works Completed', `Percentage: ${d.valStageWorksPct || ''}\nValue: ${d.valStageWorksValue || ''}`);
     this.draw3ColTableRow(wS, wL, wV, '2.', 'Value of undivided share of Land as per sale deed (if applicable)', d.valUdsAsPerSaleDeed || 'NA');
     this.draw3ColTableRow(wS, wL, wV, '3.', 'Total stage value of flat as on date', d.valTotalStageValueOfFlat || '');
-    this.draw3ColTableRow(wS, wL, wV, '4.', 'Usage of the Building (Residential / Commercial- if commercial- ratio)', d.valUsageOfBuilding || 'Residential');
+    this.draw3ColTableRow(wS, wL, wV, '4.', 'Usage of the Building (Residential / Commercial- if commercial- ratio)', d.valUsageOfBuilding || '');
     this.cursorY += 10;
 
     // G. RECOMMENDATION
@@ -435,15 +435,15 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
 
     // H. Background information
     this.drawLeftSectionTitle('H. Background information of the asset being valued:-');
-    const introText = d.narrativeBackground || 'Subject property is a 3-BHK residential flat. There is a very high difference between Govt. value and market value. Govt. benchmark value not revised for that locality recently and to avoid high stamp duty/registration charges sale deed executed in under-valued Rate.';
+    const introText = d.narrativeBackground || '';
     this.drawTextWrapped(introText, CONTENT_W);
     this.cursorY += 10;
 
     const bullets = [
-      { t: 'Sources of information used for valuation of property:-', b: d.narrativeSources || 'Recent transactions, Property brokers, local market feedback & web-sites.' },
-      { t: 'Procedures adopted in carrying out the valuation:-', b: d.narrativeProcedures || 'Sales comparison method adopted by comparing the per Sqft CA rate of similar flats in that locality.' },
-      { t: 'Valuation methodology:-', b: d.narrativeMethodology || 'Composite method adopted.' },
-      { t: 'Major factors that influenced the valuation:-', b: d.narrativeFactors || 'Location & Accessibility to civic amenities' },
+      { t: 'Sources of information used for valuation of property:-', b: d.narrativeSources || '' },
+      { t: 'Procedures adopted in carrying out the valuation:-', b: d.narrativeProcedures || '' },
+      { t: 'Valuation methodology:-', b: d.narrativeMethodology || '' },
+      { t: 'Major factors that influenced the valuation:-', b: d.narrativeFactors || '' },
     ];
 
     for (const b of bullets) {
@@ -454,12 +454,12 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
 
     // 9. CERTIFICATE
     this.drawLeftSectionTitle('9.      CERTIFICATE');
-    const certText = `I declare that I am not associated with the builder or with any of his associate companies or with the borrower directly or indirectly in the past or in the present and this report has been prepared by me with highest professional integrity.\n\nI further declare that I have personally inspected the site and building on ${d.certificateDate || '30/07/2025'}.\n\nI further declare that all the above particulars and information given in this report are true to the best of my knowledge and belief.`;
+    const certText = `I declare that I am not associated with the builder or with any of his associate companies or with the borrower directly or indirectly in the past or in the present and this report has been prepared by me with highest professional integrity.\n\nI further declare that I have personally inspected the site and building on ${d.certificateDate || ''}.\n\nI further declare that all the above particulars and information given in this report are true to the best of my knowledge and belief.`;
     this.drawTextWrapped(certText, CONTENT_W);
     this.cursorY += 40;
 
     // Signature Block
-    this.drawTextAt(`Station: ${d.certificatePlace || 'Bhubaneswar.'}`, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
+    this.drawTextAt(`Station: ${d.certificatePlace || ''}`, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
     const sigValuer = 'SIGNATURE OF THE VALUER';
     const firmName = '(S MOHANTY ASSOCIATES)';
     const sW = this.fontBold.widthOfTextAtSize(sigValuer, FONT_SIZE_CAPTION);
@@ -468,7 +468,7 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
 
     this.drawTextAt(sigValuer, rightX, this.cursorY, { bold: true, fontSize: FONT_SIZE_CAPTION });
     this.cursorY += 14;
-    this.drawTextAt(`Date: ${d.certificateDate || '30/07/2025'}`, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
+    this.drawTextAt(`Date: ${d.certificateDate || ''}`, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
     this.drawTextAt(firmName, rightX, this.cursorY, { bold: true, fontSize: FONT_SIZE_CAPTION });
   }
 

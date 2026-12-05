@@ -77,8 +77,8 @@ export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
       { label: 'PROPERTY ADDRESS:', value: this.getF('propertyAddressDocs', 'NA'), labelWidth: 140, valueWidth: CONTENT_W - 140, labelBold: true },
     ]);
 
-    const totalVal = this.getF('totalPropertyValue', '0');
-    const distressVal = this.getF('forcedSaleValue', '0');
+    const totalVal = this.getF('totalPropertyValue');
+    const distressVal = this.getF('forcedSaleValue');
     this.drawKeyValueRow([
       { label: 'TOTAL MARKET VALUE:', value: `Rs. ${formatIndianCurrency(totalVal)}/-`, labelWidth: 150, valueWidth: halfW - 150, labelBold: true, bold: true },
       { label: 'DISTRESS SALE VALUE:', value: `Rs. ${formatIndianCurrency(distressVal)}/-`, labelWidth: 150, valueWidth: halfW - 150, labelBold: true, bold: true },
@@ -198,7 +198,7 @@ export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
     // SECTION 6: VALUATION, COSTING & DECLARATIONS
     // ══════════════════════════════════════════
     this.drawSammunatiHeader('6. VALUATION, COSTING & DECLARATIONS');
-    this.drawSammunatiRow('6.1', 'Area considered for valuation', `${this.getF('areaConsidered', '0')} Sq. ft`, true);
+    this.drawSammunatiRow('6.1', 'Area considered for valuation', `${this.getF('areaConsidered')} Sq. ft`, true);
     this.drawSammunatiRow('6.2', 'Market prevailing rate in locality', this.getF('prevailingMarketRate', 'NA'));
     this.drawSammunatiRow('6.3', 'Inquiries made from', this.getF('inquiriesSource', 'NA'));
 

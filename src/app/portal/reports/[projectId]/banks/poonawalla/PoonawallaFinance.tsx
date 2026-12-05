@@ -3850,7 +3850,7 @@ function ConstructedAreaRatesSection({
                 min={0}
                 max={100}
                 className={inputCls}
-                value={fields.poonawallaStagePercent ?? '100'}
+                value={fields.poonawallaStagePercent ?? ''}
                 onChange={(e) => {
                   handleChange('poonawallaStagePercent', e.target.value);
                   handleChange('stagePercent', e.target.value);
@@ -3879,7 +3879,7 @@ function ConstructedAreaRatesSection({
                 min={0}
                 max={100}
                 className={inputCls}
-                value={fields.poonawallaRecommendedPercent ?? '100'}
+                value={fields.poonawallaRecommendedPercent ?? ''}
                 onChange={(e) => {
                   handleChange('poonawallaRecommendedPercent', e.target.value);
                   handleChange('recommendedPercent', e.target.value);
@@ -5513,16 +5513,16 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     poonawallaTypeOfCase: 'Standard',
     poonawallaPropertyType: 'G+2 storied commercial building',
     poonawallaCurrentUsage: 'Commercial',
-    poonawallaDoneValuationBefore: 'No',
+    poonawallaDoneValuationBefore: '',
     poonawallaStructure: 'RCC',
     poonawallaAuthority: 'CDA',
     poonawallaOwnershipType: 'Freehold',
     poonawallaConstructionCompliance: 'Approved Plan',
-    poonawallaPropertyInDemolitionList: 'No',
+    poonawallaPropertyInDemolitionList: '',
     poonawallaBoundariesMatching: 'Matching',
     boundariesMatching: 'Matching',
     poonawallaOccupancyStatus: 'Occupied',
-    occupancyStatus: 'Occupied',
+    occupancyStatus: '',
     poonawallaRelationWithApplicant: 'Self',
     poonawallaPropertyDemarcation: 'Demarcated',
     poonawallaTypeOfStructure: 'RCC',
@@ -5531,12 +5531,12 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     poonawallaLocationType: 'Commercial',
     poonawallaClassOfLocality: 'Middle class',
     poonawallaSiteDevelopmentStatus: 'Developed',
-    poonawallaPropertyWithinMunicipalLimits: 'Yes',
+    poonawallaPropertyWithinMunicipalLimits: '',
     poonawallaMarketability: 'Good',
     poonawallaBasicAmenities: ['Water', 'Sewer', 'Electrical', 'Road'],
     poonawallaStageOfConstruction: 'Completed',
-    poonawallaStagePercent: '100',
-    poonawallaRecommendedPercent: '100',
+    poonawallaStagePercent: '',
+    poonawallaRecommendedPercent: '',
     poonawallaSeismicZone: 'III',
     poonawallaStructureTypeSpecs: 'RCC',
     poonawallaFootingType: 'Independent Footing',

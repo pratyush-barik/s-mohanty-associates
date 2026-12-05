@@ -124,7 +124,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     this.drawIndusSectionHeader('1', 'GENERAL DETAILS');
     this.drawIndusRow('A', 'Valuation request given by', this.getF('indusValuationRequestedBy', 'Indusind Bank Ltd.'));
     this.drawIndusRow('B', 'The property is occupied by', this.getF('indusPropertyOccupiedBy', 'Vacant'));
-    this.drawIndusRow('C', 'Purpose of valuation', this.getF('indusPurposeOfValuation', 'To assess fair market value for collateral security'));
+    this.drawIndusRow('C', 'Purpose of valuation', this.getF('indusPurposeOfValuation'));
     this.drawIndusRow('D', 'Date of Valuation report', this.getF('indusDateOfReport', this.getF('valuationDate', '')));
     this.drawIndusRow(
       'E',
@@ -213,9 +213,9 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
       `Approval date & No: ${this.getF('indusConstDateNumber', '')}`
     );
 
-    this.drawIndusRow('D', 'Type of approved usage as per plan', this.getF('indusApprovedUsage', 'Residential'));
-    this.drawIndusRow('E', 'Type of Usage at site', this.getF('indusUsageAtSite', 'Residential'));
-    this.drawIndusRow('F', 'List of property document produced for perusal', this.getF('indusDocListPerusal', 'Copy of Sale deed & Approved plan'));
+    this.drawIndusRow('D', 'Type of approved usage as per plan', this.getF('indusApprovedUsage'));
+    this.drawIndusRow('E', 'Type of Usage at site', this.getF('indusUsageAtSite'));
+    this.drawIndusRow('F', 'List of property document produced for perusal', this.getF('indusDocListPerusal'));
 
     // ─────────────────────────────────────────────────────────────
     // 5 PHYSICAL DETAILS
@@ -262,19 +262,19 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
       { label: 'Boundaries Matching', value: '', labelWidth: labelW, valueWidth: 0 },
       { label: '', value: this.getF('indusBoundariesMatching', 'Yes'), labelWidth: 0, valueWidth: bMatchW, valueBold: true },
       { label: 'Remarks', value: '', labelWidth: bRemLabelW, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusBoundariesRemarks', 'Boundary matching as per document'), labelWidth: 0, valueWidth: bRemValW },
+      { label: '', value: this.getF('indusBoundariesRemarks'), labelWidth: 0, valueWidth: bRemValW },
     ]);
 
     this.drawIndusRow('C', 'Plot details as per document', this.getF('indusPlotDetailsDoc', ''));
     this.drawIndusRow('D', 'Flat / Plot demarcated at site', this.getF('indusPlotDemarcated', 'Yes / No'));
-    this.drawIndusRow('E', 'Approved Land/Building Use', this.getF('indusApprovedLandUse', 'Residential/ Commercial / Industrial/ Agriculture/NA'));
-    this.drawIndusRow('F', 'Infrastructure of the surrounding area', this.getF('indusSurroundingInfrastructure', 'Residential-developed / Commercial-developed / Mixed-developed'));
-    this.drawIndusRow('G', 'Nature of Locality', this.getF('indusNatureOfLocality', 'Developed/ Developing / Under Developed'));
-    this.drawIndusRow('H', 'Class of Locality', this.getF('indusClassOfLocality', 'Posh / Upper Middle Class / Middle Class / Lower Middle Class'));
-    this.drawIndusRow('I', 'Property Location', this.getF('indusPropertyLocationLimit', 'B.D.A. Limit/ Nagar Nigam/ Municipal Limit / Gram Panchayat'));
+    this.drawIndusRow('E', 'Approved Land/Building Use', this.getF('indusApprovedLandUse'));
+    this.drawIndusRow('F', 'Infrastructure of the surrounding area', this.getF('indusSurroundingInfrastructure'));
+    this.drawIndusRow('G', 'Nature of Locality', this.getF('indusNatureOfLocality'));
+    this.drawIndusRow('H', 'Class of Locality', this.getF('indusClassOfLocality'));
+    this.drawIndusRow('I', 'Property Location', this.getF('indusPropertyLocationLimit'));
     this.drawIndusRow('J', 'Distance from Indusind office (Km)', this.getF('indusDistanceFromOffice', ''));
-    this.drawIndusRow('K', 'Electricity service connection', this.getF('indusElectricityConnection', 'Residential / Commercial'));
-    this.drawIndusRow('L', 'Type of Property', this.getF('indusTypeOfProperty', 'Residential / Commercial / Industrial / Land'));
+    this.drawIndusRow('K', 'Electricity service connection', this.getF('indusElectricityConnection'));
+    this.drawIndusRow('L', 'Type of Property', this.getF('indusTypeOfProperty'));
 
     // 5.M Property description (Floor-wise) Table
     const fTitleW = 120;
@@ -306,7 +306,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
       ]);
     }
 
-    this.drawIndusRow('N', 'Type of Structure', this.getF('indusTypeOfStructure', 'RCC Framed'));
+    this.drawIndusRow('N', 'Type of Structure', this.getF('indusTypeOfStructure'));
 
     // 5.O Interiors and Exteriors
     const intLabelW = 90;
@@ -316,12 +316,12 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: 'O', value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
       { label: 'Interiors finishing', value: '', labelWidth: intLabelW, valueWidth: 0 },
-      { label: '', value: this.getF('indusInteriorsFinishing', 'Good'), labelWidth: 0, valueWidth: intValW, valueBold: true },
+      { label: '', value: this.getF('indusInteriorsFinishing'), labelWidth: 0, valueWidth: intValW, valueBold: true },
       { label: 'Exteriors', value: '', labelWidth: extLabelW, valueWidth: 0 },
-      { label: '', value: this.getF('indusExteriorsFinishing', 'Good'), labelWidth: 0, valueWidth: extValW, valueBold: true },
+      { label: '', value: this.getF('indusExteriorsFinishing'), labelWidth: 0, valueWidth: extValW, valueBold: true },
     ]);
 
-    this.drawIndusRow('P', 'Maintenance level', this.getF('indusMaintenanceLevel', 'Good'));
+    this.drawIndusRow('P', 'Maintenance level', this.getF('indusMaintenanceLevel'));
 
     // 5.Q Age and Residual Age
     const ageW = 140;
@@ -349,21 +349,21 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Status of Occupancy (Mention floor wise)', value: '', labelWidth: occCol1W, valueWidth: 0 },
-      { label: '', value: this.getF('indusOccupancyStatus', 'Occupied'), labelWidth: 0, valueWidth: occVal1W },
+      { label: '', value: this.getF('indusOccupancyStatus'), labelWidth: 0, valueWidth: occVal1W },
       { label: 'Occupied by', value: '', labelWidth: occCol2W, valueWidth: 0 },
-      { label: '', value: this.getF('indusOccupiedBy', 'Owner'), labelWidth: 0, valueWidth: occVal2W },
+      { label: '', value: this.getF('indusOccupiedBy'), labelWidth: 0, valueWidth: occVal2W },
     ]);
 
     this.drawKeyValueRow([
       { label: 'Relationship of Occupant with customer', value: '', labelWidth: occCol1W, valueWidth: 0 },
-      { label: '', value: this.getF('indusRelationshipOccupant', 'Self'), labelWidth: 0, valueWidth: occVal1W },
+      { label: '', value: this.getF('indusRelationshipOccupant'), labelWidth: 0, valueWidth: occVal1W },
       { label: 'Since', value: '', labelWidth: occCol2W, valueWidth: 0 },
       { label: '', value: this.getF('indusOccupantSince', 'NA'), labelWidth: 0, valueWidth: occVal2W },
     ]);
 
     this.drawKeyValueRow([
       { label: 'Completion Status of building / property', value: '', labelWidth: occCol1W, valueWidth: 0 },
-      { label: '', value: this.getF('indusCompletionStatus', '100%'), labelWidth: 0, valueWidth: occVal1W },
+      { label: '', value: this.getF('indusCompletionStatus'), labelWidth: 0, valueWidth: occVal1W },
       { label: 'Rental value', value: '', labelWidth: occCol2W, valueWidth: 0 },
       { label: '', value: this.getF('indusRentalValue', 'NA'), labelWidth: 0, valueWidth: occVal2W },
     ]);
@@ -375,7 +375,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: 'Specific comments on property :-',
-        value: this.getF('indusSpecificComments', 'Subject property is a G+2 residential apartments.'),
+        value: this.getF('indusSpecificComments'),
         labelWidth: 170,
         valueWidth: CONTENT_W - 170,
       },
@@ -599,7 +599,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     // Setbacks sub-header & rows
     this.drawKeyValueRow([
       { label: 'Setbacks:', value: '', labelWidth: devCol1W, valueWidth: 0, labelBold: true },
-      { label: this.getF('indusSetbackPlanNote', 'Plan details not provided'), value: '', labelWidth: CONTENT_W - devCol1W, valueWidth: 0 },
+      { label: this.getF('indusSetbackPlanNote'), value: '', labelWidth: CONTENT_W - devCol1W, valueWidth: 0 },
     ]);
 
     const setbackRows = [
@@ -677,7 +677,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: sigLabelW, valueWidth: 0 },
       { label: 'Place:', value: '', labelWidth: dateLabelW, valueWidth: 0 },
-      { label: this.getF('indusValuationPlace', 'Bhubaneswar'), value: '', labelWidth: dateValW, valueWidth: 0 },
+      { label: this.getF('indusValuationPlace'), value: '', labelWidth: dateValW, valueWidth: 0 },
     ]);
 
     // ─────────────────────────────────────────────────────────────

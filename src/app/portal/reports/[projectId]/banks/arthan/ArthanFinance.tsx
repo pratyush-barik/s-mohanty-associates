@@ -115,7 +115,7 @@ export default function ArthanFinance({
       addressAsPerTRF: raw.addressAsPerTRF || raw.propertyAddress || prefill?.propertyAddress || '',
       addressAsPerDocument: raw.addressAsPerDocument || raw.propertyAddress || prefill?.propertyAddress || '',
       addressAsPerActualSite: raw.addressAsPerActualSite || raw.propertyAddress || prefill?.propertyAddress || '',
-      documentsProvided: raw.documentsProvided || 'Copy of ROR & Sketch map',
+      documentsProvided: raw.documentsProvided || '',
 
       // Section 2 — Locational & Property Specific Details
       statusOfLandHolding: raw.statusOfLandHolding === 'Freehold(Homestead)' ? '' : (raw.statusOfLandHolding || ''),
@@ -144,10 +144,10 @@ export default function ArthanFinance({
       futurePhysicalLife: raw.futurePhysicalLife || '',
 
       // Section 3 — Boundaries
-      boundaryNorthDocs: raw.boundaryNorthDocs || 'Not provided',
-      boundarySouthDocs: raw.boundarySouthDocs || 'Not provided',
-      boundaryEastDocs: raw.boundaryEastDocs || 'Not provided',
-      boundaryWestDocs: raw.boundaryWestDocs || 'Not provided',
+      boundaryNorthDocs: raw.boundaryNorthDocs || '',
+      boundarySouthDocs: raw.boundarySouthDocs || '',
+      boundaryEastDocs: raw.boundaryEastDocs || '',
+      boundaryWestDocs: raw.boundaryWestDocs || '',
       boundaryNorthSketch: raw.boundaryNorthSketch || '',
       boundarySouthSketch: raw.boundarySouthSketch || '',
       boundaryEastSketch: raw.boundaryEastSketch || '',
@@ -207,7 +207,7 @@ export default function ArthanFinance({
       // Section 9 — Valuation
       landAreaSqft: raw.landAreaSqft || '',
       adoptableBuiltUpArea: raw.adoptableBuiltUpArea || '',
-      adoptableBUASpec: raw.adoptableBUASpec !== undefined ? raw.adoptableBUASpec : 'GF RCC',
+      adoptableBUASpec: raw.adoptableBUASpec !== undefined ? raw.adoptableBUASpec : '',
       currentMarketRateRange: raw.currentMarketRateRange || '',
       constructionCostPerSqft: raw.constructionCostPerSqft || '',
       recommendedRateOfLand: raw.recommendedRateOfLand || '',

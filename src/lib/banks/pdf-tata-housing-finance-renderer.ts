@@ -89,7 +89,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     const col3W = CONTENT_W / 3;
     this.drawKeyValueRow([
       { label: 'City', value: this.getF('city', ''), labelWidth: 60, valueWidth: col3W - 60 },
-      { label: 'State', value: this.getF('state', 'Odisha'), labelWidth: 60, valueWidth: col3W - 60 },
+      { label: 'State', value: this.getF('state'), labelWidth: 60, valueWidth: col3W - 60 },
       { label: 'Pin Code', value: this.getF('pinCode', ''), labelWidth: 70, valueWidth: col3W - 70 },
     ]);
 
@@ -104,7 +104,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Monthly Rentals', value: this.getF('monthlyRentals', 'Rs.(NA) Under construction'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Monthly Rentals', value: this.getF('monthlyRentals'), labelWidth: 140, valueWidth: halfW - 140 },
       { label: 'Name of Lease', value: this.getF('nameOfLease', 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
@@ -155,7 +155,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     });
 
     this.drawKeyValueRow([
-      { label: 'Abutting Road Width 1', value: this.getF('roadWidth1', "12'-0\""), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Abutting Road Width 1', value: this.getF('roadWidth1'), labelWidth: 140, valueWidth: halfW - 140 },
       { label: 'Abutting Road Width 2', value: this.getF('roadWidth2', 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
@@ -165,7 +165,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Urban / Rural Classification', value: this.getF('urbanRuralClassification', 'Rural'), labelWidth: 170, valueWidth: CONTENT_W - 170 },
+      { label: 'Urban / Rural Classification', value: this.getF('urbanRuralClassification'), labelWidth: 170, valueWidth: CONTENT_W - 170 },
     ]);
 
     this.advanceCursor(6);
@@ -181,7 +181,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Approval Plan Date', value: this.getF('approvalPlanDate', ''), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Approval No.', value: this.getF('approvalNo', 'Not Mentioned'), labelWidth: 120, valueWidth: halfW - 120 },
+      { label: 'Approval No.', value: this.getF('approvalNo'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
 
     this.drawKeyValueRow([
@@ -195,8 +195,8 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Date of Starting Const.', value: this.getF('dateStartingConstruction', 'Under-construction'), labelWidth: 150, valueWidth: halfW - 150 },
-      { label: 'Expected Life of Structure', value: this.getF('expectedLifeOfStructure', '60-Years'), labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Date of Starting Const.', value: this.getF('dateStartingConstruction'), labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Expected Life of Structure', value: this.getF('expectedLifeOfStructure'), labelWidth: 150, valueWidth: halfW - 150 },
     ]);
 
     this.drawKeyValueRow([
@@ -277,7 +277,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
 
     const completionVal = sumDecimals([landVal, constrVal]);
 
-    const stagePct = parseSafeFloat(this.getF('percentWorkCompleted', '0'));
+    const stagePct = parseSafeFloat(this.getF('percentWorkCompleted'));
     const stageConstVal = calculatePercentageValue(constrVal, stagePct);
     const currentVal = sumDecimals([landVal, stageConstVal]);
 
@@ -308,14 +308,14 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
       { label: 'Recommended Construction Cost (B)', value: `Rs. ${formatIndianCurrency(constrVal)}/-`, labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Material & Finishing Details', value: this.getF('materialFinishingDetails', 'Marble flooring, Flush door, Aluminum Panel window, Distempering, weather coat, Bore well etc.'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
+      { label: 'Material & Finishing Details', value: this.getF('materialFinishingDetails'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
     ]);
     this.drawKeyValueRow([
       { label: 'Total Value on 100% Completion (A + B)', value: `Rs. ${formatIndianCurrency(completionVal)}/-`, labelWidth: 240, valueWidth: CONTENT_W - 240, labelBold: true, valueBold: true, highlight: true },
     ]);
     this.drawKeyValueRow([
       { label: 'Percentage of Work Completed', value: `${stagePct}%`, labelWidth: 170, valueWidth: halfW - 170 },
-      { label: 'Disbursement Recommended', value: `${this.getF('percentDisbursementRecommended', '55')}%`, labelWidth: 170, valueWidth: halfW - 170, labelBold: true },
+      { label: 'Disbursement Recommended', value: `${this.getF('percentDisbursementRecommended')}%`, labelWidth: 170, valueWidth: halfW - 170, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'CURRENT VALUE OF PROPERTY (Land + Stage Constr)', value: `Rs. ${formatIndianCurrency(currentVal)}/-`, labelWidth: 260, valueWidth: CONTENT_W - 260, labelBold: true, valueBold: true, highlight: true },

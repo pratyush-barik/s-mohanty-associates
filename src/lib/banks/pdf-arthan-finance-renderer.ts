@@ -1159,10 +1159,10 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'As per Documents\n(Sale Deed)', width: bW1, isLabel: true, bold: false },
-      { text: fields.boundaryNorthDocs || 'Not provided', width: bW2, align: 'center' },
-      { text: fields.boundarySouthDocs || 'Not provided', width: bW3, align: 'center' },
-      { text: fields.boundaryEastDocs || 'Not provided', width: bW4, align: 'center' },
-      { text: fields.boundaryWestDocs || 'Not provided', width: bW5, align: 'center' },
+      { text: fields.boundaryNorthDocs || '', width: bW2, align: 'center' },
+      { text: fields.boundarySouthDocs || '', width: bW3, align: 'center' },
+      { text: fields.boundaryEastDocs || '', width: bW4, align: 'center' },
+      { text: fields.boundaryWestDocs || '', width: bW5, align: 'center' },
     ], 20, 4);
 
     this.drawRow([
@@ -1186,7 +1186,7 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
     const isMatching = (fields.boundariesMatching || 'Yes').trim().toLowerCase() === 'yes';
     const reasonText = isMatching
       ? 'Boundary is matching as per sketch map'
-      : (fields.boundariesNotMatchingReason || 'Boundary is not matching');
+      : (fields.boundariesNotMatchingReason || '');
 
     this.drawRow([
       { text: 'Boundaries Matching', width: bW1, isLabel: true, bold: false },

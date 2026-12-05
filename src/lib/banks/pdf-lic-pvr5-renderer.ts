@@ -40,7 +40,7 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
     // Top Header Banner
     this.drawCenteredTitle('PVR-5', 13, true);
     this.drawCenteredTitle('LIC HOUSING FINANCE LIMITED', 14, true);
-    this.drawCenteredTitle(`Area Office: ${this.getF('areaOffice', 'Bhubaneswar')}.`, 10, false);
+    this.drawCenteredTitle(`Area Office: ${this.getF('areaOffice')}.`, 10, false);
     this.drawCenteredTitle('HOUSE CONSTRUCTION', 11, true);
     this.advanceCursor(4);
     this.drawCenteredTitle('SUBSEQUENT VALUATION REPORT BY PANEL VALUER FOR HOME LOAN', 10, true);
@@ -54,7 +54,7 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '* Name of the Valuer:', value: this.getF('nameOfValuer', 'Er. Satyajit Mohanty'), labelWidth: 110, valueWidth: halfW - 110 },
-      { label: '* Code No.:', value: this.getF('codeNo', 'BH-AOV0078'), labelWidth: 80, valueWidth: halfW - 80 },
+      { label: '* Code No.:', value: this.getF('codeNo'), labelWidth: 80, valueWidth: halfW - 80 },
     ]);
 
     this.advanceCursor(4);
@@ -98,8 +98,8 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: 'iii) No. Of dwelling units', labelWidth: 0, valueWidth: cColW[0] },
-      { label: '', value: this.getF('unitsApproved', '1'), labelWidth: 0, valueWidth: cColW[1] },
-      { label: '', value: this.getF('unitsActual', '1'), labelWidth: 0, valueWidth: cColW[2] },
+      { label: '', value: this.getF('unitsApproved'), labelWidth: 0, valueWidth: cColW[1] },
+      { label: '', value: this.getF('unitsActual'), labelWidth: 0, valueWidth: cColW[2] },
     ]);
 
     this.drawLICRow('2', 'Whether construction is as per approved plan?', this.getF('constructionAsPerPlan', 'Yes'));
@@ -107,8 +107,8 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
     this.drawLICRow('', 'i) What are deviations between approved & actual?', this.getF('deviationApprovedActual', 'NA'));
     this.drawLICRow('', 'ii) Whether deviation are minor/major nature', this.getF('deviationMinorMajor', 'NA'));
     this.drawLICRow('', 'iii) Whether revised approval is necessary', this.getF('deviationRevisedApproval', 'No'));
-    this.drawLICRow('4', 'Safety specs adherence (NBC 2005)?', this.getF('safetySpecsComplied', 'Yes'));
-    this.drawLICRow('5', 'High Tension Wire Lines passing through?', this.getF('highTensionLines', 'No'));
+    this.drawLICRow('4', 'Safety specs adherence (NBC 2005)?', this.getF('safetySpecsComplied'));
+    this.drawLICRow('5', 'High Tension Wire Lines passing through?', this.getF('highTensionLines'));
 
     this.advanceCursor(4);
 
@@ -181,7 +181,7 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
     this.advanceCursor(12);
 
     this.drawKeyValueRow([
-      { label: `Station: ${this.getF('valuationStation', 'Bhubaneswar')}.\nDate: ${this.getF('dateOfValuation', '')}`, value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
+      { label: `Station: ${this.getF('valuationStation')}.\nDate: ${this.getF('dateOfValuation', '')}`, value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
       { label: 'SIGNATURE OF THE VALUER\n(S MOHANTY ASSOCIATES)', value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
     ]);
 

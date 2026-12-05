@@ -303,11 +303,11 @@ export default function AdityaBirlaCapitalSTSL({
     latitude: initialFields?.latitude || '',
     longitude: initialFields?.longitude || '',
     typeOfProperty: normalizeOption(initialFields?.typeOfProperty || initialFields?.propertyType, STSL_OPTIONS.propertyType, 'Residential'),
-    currentUsage: initialFields?.currentUsage || 'Residential',
+    currentUsage: initialFields?.currentUsage || '',
     valuedBefore: normalizeOption(initialFields?.valuedBefore, ['No', 'Yes'], 'No'),
     valuedBeforeDate: initialFields?.valuedBeforeDate || '',
     propertyType: normalizeOption(initialFields?.propertyType || initialFields?.typeOfProperty, STSL_OPTIONS.propertyType, 'Residential'),
-    propertySubType: initialFields?.propertySubType || 'Row House',
+    propertySubType: initialFields?.propertySubType || '',
     localityDevelopment: normalizeOption(initialFields?.localityDevelopment, STSL_OPTIONS.localityDevelopment, 'Developing'),
     propertyJurisdiction: normalizeOption(initialFields?.propertyJurisdiction, STSL_OPTIONS.propertyJurisdiction, 'Gram Panchayat'),
     surroundingOccupancy: normalizeOption(initialFields?.surroundingOccupancy, STSL_OPTIONS.surroundingOccupancy, 'Densely Populated'),
@@ -342,7 +342,7 @@ export default function AdityaBirlaCapitalSTSL({
     liftFacility: normalizeOption(initialFields?.liftFacility, STSL_OPTIONS.liftFacility, 'No'),
     amenities: normalizeOption(initialFields?.amenities, STSL_OPTIONS.amenities, 'Good'),
     marketability: normalizeOption(initialFields?.marketability, STSL_OPTIONS.marketability, 'Average'),
-    viewOfProperty: initialFields?.viewOfProperty || 'Residential',
+    viewOfProperty: initialFields?.viewOfProperty || '',
     parkingFacility: normalizeOption(initialFields?.parkingFacility, STSL_OPTIONS.parkingFacility, 'Yes'),
     qualityOfConstruction: normalizeOption(initialFields?.qualityOfConstruction, STSL_OPTIONS.qualityOfConstruction, 'Class B'),
     typeOfParking: normalizeOption(initialFields?.typeOfParking, STSL_OPTIONS.typeOfParking, 'Open CP'),
@@ -357,13 +357,13 @@ export default function AdityaBirlaCapitalSTSL({
     cautiousLocations: normalizeOption(initialFields?.cautiousLocations, STSL_OPTIONS.cautiousLocations, 'No'),
 
     // Accommodation
-    unitTypeHeader: initialFields?.unitTypeHeader || 'Building',
+    unitTypeHeader: initialFields?.unitTypeHeader || '',
     accommodationDetails: initialFields?.accommodationDetails || '',
     accommodationRows: initialFields?.accommodationRows || DEFAULT_ACCOM_ROWS,
 
     // Documentation Details
     docSaleDeedStatus: normalizeOption(initialFields?.docSaleDeedStatus, STSL_OPTIONS.docStatus, 'Fully Available'),
-    docSaleDeedDetails: initialFields?.docSaleDeedDetails || 'Copy of Sale deed, ROR',
+    docSaleDeedDetails: initialFields?.docSaleDeedDetails || '',
     docSanctionPlanStatus: normalizeOption(initialFields?.docSanctionPlanStatus, STSL_OPTIONS.docStatus, 'Not Available'),
     docSanctionPlanDetails: initialFields?.docSanctionPlanDetails || 'NA',
     docCCOCStatus: normalizeOption(initialFields?.docCCOCStatus, STSL_OPTIONS.docStatus, 'Not Available'),
@@ -398,7 +398,7 @@ export default function AdityaBirlaCapitalSTSL({
     buaNorms: initialFields?.buaNorms !== undefined ? initialFields.buaNorms : 'NA',
     buaNormsRate: initialFields?.buaNormsRate || '',
     buaNormsValue: initialFields?.buaNormsValue || '',
-    buaMeasurementLabel: initialFields?.buaMeasurementLabel || 'Built Up Area (as per measurement)',
+    buaMeasurementLabel: initialFields?.buaMeasurementLabel || '',
     buaStructureSuffix: initialFields?.buaStructureSuffix ?? '',
     buaMeasurementArea: initialFields?.buaMeasurementArea !== undefined ? initialFields.buaMeasurementArea : '',
     buaMeasurementRate: initialFields?.buaMeasurementRate || '',
@@ -422,8 +422,8 @@ export default function AdityaBirlaCapitalSTSL({
     setbackSide2Actual: initialFields?.setbackSide2Actual || 'M',
     setbackRearPlan: initialFields?.setbackRearPlan || 'M',
     setbackRearActual: initialFields?.setbackRearActual || 'M',
-    setbackUsageDeviation: initialFields?.setbackUsageDeviation || 'Usage Deviation',
-    setbackRemarks: initialFields?.setbackRemarks || 'Plan not provided',
+    setbackUsageDeviation: initialFields?.setbackUsageDeviation || '',
+    setbackRemarks: initialFields?.setbackRemarks || '',
 
     totalValuationFormula: initialFields?.totalValuationFormula || '',
     totalPropertyValuation: initialFields?.totalPropertyValuation || '',
@@ -431,8 +431,8 @@ export default function AdityaBirlaCapitalSTSL({
     distressPct: initialFields?.distressPct || '80',
     insuranceValue: initialFields?.insuranceValue || '',
     govtLandRate: initialFields?.govtLandRate || '',
-    percentageCompletion: initialFields?.percentageCompletion || '100%',
-    percentageRecommendation: initialFields?.percentageRecommendation || '100%',
+    percentageCompletion: initialFields?.percentageCompletion || '',
+    percentageRecommendation: initialFields?.percentageRecommendation || '',
 
     // Boundary Details
     boundaryDeedNorth: initialFields?.boundaryDeedNorth || '',
@@ -447,7 +447,7 @@ export default function AdityaBirlaCapitalSTSL({
     boundaryActualSouth: initialFields?.boundaryActualSouth || '',
     boundaryActualEast: initialFields?.boundaryActualEast || '',
     boundaryActualWest: initialFields?.boundaryActualWest || '',
-    boundariesMatching: initialFields?.boundariesMatching || 'Boundary matching as per documents',
+    boundariesMatching: initialFields?.boundariesMatching || '',
 
     // Remarks & Sign-off
     remarks: initialFields?.remarks || '',
@@ -1619,7 +1619,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Current Usage">
-                  <input type="text" value={fields.currentUsage || 'Residential'} onChange={e => handleChange('currentUsage', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Residential" />
+                  <input type="text" value={fields.currentUsage ?? ''} onChange={e => handleChange('currentUsage', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Residential" />
                 </Field>
               </div>
             </div>
@@ -1690,7 +1690,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </p>
                 </Field>
                 <Field label="Property Sub Type">
-                  <input type="text" value={fields.propertySubType || 'Row House'} onChange={e => handleChange('propertySubType', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Row House / Bungalow / Flat" />
+                  <input type="text" value={fields.propertySubType ?? ''} onChange={e => handleChange('propertySubType', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Row House / Bungalow / Flat" />
                 </Field>
               </div>
             </div>
@@ -1980,7 +1980,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="View of the Property" span={2}>
-                  <input type="text" value={fields.viewOfProperty || 'Residential'} onChange={e => handleChange('viewOfProperty', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Residential / Road View" />
+                  <input type="text" value={fields.viewOfProperty ?? ''} onChange={e => handleChange('viewOfProperty', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Residential / Road View" />
                 </Field>
               </div>
             </div>
@@ -2113,7 +2113,7 @@ export default function AdityaBirlaCapitalSTSL({
         <Section title="Accommodation Details" number={4}>
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Unit Header Category">
-              <input type="text" value={fields.unitTypeHeader || 'Building'} onChange={e => handleChange('unitTypeHeader', e.target.value)} disabled={isReadOnly} className={inputCls} />
+              <input type="text" value={fields.unitTypeHeader ?? ''} onChange={e => handleChange('unitTypeHeader', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="Building" />
             </Field>
             <Field label="Ground Floor Accommodation Summary">
               <input type="text" value={fields.accommodationDetails || ''} onChange={e => handleChange('accommodationDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 1 Hall, 2 Bedrooms, Kitchen" />
@@ -2136,7 +2136,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Details">
-                  <input type="text" value={fields.docSaleDeedDetails || 'Copy of Sale deed, ROR'} onChange={e => handleChange('docSaleDeedDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Copy of Sale deed, ROR" />
+                  <input type="text" value={fields.docSaleDeedDetails ?? ''} onChange={e => handleChange('docSaleDeedDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Copy of Sale deed, ROR" />
                 </Field>
               </div>
             </div>
@@ -2710,7 +2710,7 @@ export default function AdityaBirlaCapitalSTSL({
                     <td className="px-2 py-1.5 border-b border-[#e9ecef]">
                       <input
                         type="text"
-                        value={fields.setbackFrontPlan || 'M'}
+                        value={fields.setbackFrontPlan ?? ''}
                         onChange={e => handleChange('setbackFrontPlan', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1 text-xs text-center'}
@@ -2720,7 +2720,7 @@ export default function AdityaBirlaCapitalSTSL({
                     <td className="px-2 py-1.5 border-b border-[#e9ecef]">
                       <input
                         type="text"
-                        value={fields.setbackFrontActual || 'M'}
+                        value={fields.setbackFrontActual ?? ''}
                         onChange={e => handleChange('setbackFrontActual', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1 text-xs text-center'}
@@ -2730,7 +2730,7 @@ export default function AdityaBirlaCapitalSTSL({
                     <td rowSpan={4} className="px-2 py-2 border-b border-[#e9ecef] bg-neutral-50/40 align-middle">
                       <textarea
                         rows={5}
-                        value={fields.setbackUsageDeviation || 'Usage Deviation'}
+                        value={fields.setbackUsageDeviation ?? ''}
                         onChange={e => handleChange('setbackUsageDeviation', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1.5 text-xs resize-none text-center font-medium'}
@@ -2740,7 +2740,7 @@ export default function AdityaBirlaCapitalSTSL({
                     <td rowSpan={4} className="px-2 py-2 border-b border-[#e9ecef] bg-neutral-50/40 align-middle">
                       <textarea
                         rows={5}
-                        value={fields.setbackRemarks || 'Plan not provided'}
+                        value={fields.setbackRemarks ?? ''}
                         onChange={e => handleChange('setbackRemarks', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1.5 text-xs resize-none font-medium'}
@@ -2755,7 +2755,7 @@ export default function AdityaBirlaCapitalSTSL({
                     <td className="px-2 py-1.5 border-b border-[#e9ecef]">
                       <input
                         type="text"
-                        value={fields.setbackSide1Plan || 'M'}
+                        value={fields.setbackSide1Plan ?? ''}
                         onChange={e => handleChange('setbackSide1Plan', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1 text-xs text-center'}
@@ -2765,7 +2765,7 @@ export default function AdityaBirlaCapitalSTSL({
                     <td className="px-2 py-1.5 border-b border-[#e9ecef]">
                       <input
                         type="text"
-                        value={fields.setbackSide1Actual || 'M'}
+                        value={fields.setbackSide1Actual ?? ''}
                         onChange={e => handleChange('setbackSide1Actual', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1 text-xs text-center'}
@@ -2780,7 +2780,7 @@ export default function AdityaBirlaCapitalSTSL({
                     <td className="px-2 py-1.5 border-b border-[#e9ecef]">
                       <input
                         type="text"
-                        value={fields.setbackSide2Plan || 'M'}
+                        value={fields.setbackSide2Plan ?? ''}
                         onChange={e => handleChange('setbackSide2Plan', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1 text-xs text-center'}
@@ -2790,7 +2790,7 @@ export default function AdityaBirlaCapitalSTSL({
                     <td className="px-2 py-1.5 border-b border-[#e9ecef]">
                       <input
                         type="text"
-                        value={fields.setbackSide2Actual || 'M'}
+                        value={fields.setbackSide2Actual ?? ''}
                         onChange={e => handleChange('setbackSide2Actual', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1 text-xs text-center'}
@@ -2805,7 +2805,7 @@ export default function AdityaBirlaCapitalSTSL({
                     <td className="px-2 py-1.5 border-b-2 border-neutral-300">
                       <input
                         type="text"
-                        value={fields.setbackRearPlan || 'M'}
+                        value={fields.setbackRearPlan ?? ''}
                         onChange={e => handleChange('setbackRearPlan', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1 text-xs text-center'}
@@ -2815,7 +2815,7 @@ export default function AdityaBirlaCapitalSTSL({
                     <td className="px-2 py-1.5 border-b-2 border-neutral-300">
                       <input
                         type="text"
-                        value={fields.setbackRearActual || 'M'}
+                        value={fields.setbackRearActual ?? ''}
                         onChange={e => handleChange('setbackRearActual', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1 text-xs text-center'}
@@ -2990,7 +2990,7 @@ export default function AdityaBirlaCapitalSTSL({
             </div>
 
             <Field label="Boundary Matching (Status)">
-              <input type="text" value={fields.boundariesMatching || 'Boundary matching as per documents'} onChange={e => handleChange('boundariesMatching', e.target.value)} disabled={isReadOnly} className={inputCls} />
+              <input type="text" value={fields.boundariesMatching ?? ''} onChange={e => handleChange('boundariesMatching', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="Boundary matching as per documents" />
             </Field>
           </div>
         </Section>

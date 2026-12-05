@@ -107,10 +107,10 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
     this.drawPurpleRow('g.', 'Pincode', this.getF('pincode', ''));
     this.drawPurpleRow('h.', 'Nearby Landmark', this.getF('nearbyLandmark', ''));
     this.drawPurpleRow('i.', 'Distance from City Center', this.getF('distanceFromCityCenter', ''));
-    this.drawPurpleRow('j.', 'Availability of Local Transport: Metro/Train/Bus', this.getF('localTransport', 'Taxi, Auto'));
-    this.drawPurpleRow('k.', 'Level of land with topographical conditions', this.getF('landLevelCondition', 'Regular level land'));
+    this.drawPurpleRow('j.', 'Availability of Local Transport: Metro/Train/Bus', this.getF('localTransport'));
+    this.drawPurpleRow('k.', 'Level of land with topographical conditions', this.getF('landLevelCondition'));
     this.drawPurpleRow('l.', 'Class of Locality', this.getF('classOfLocality', 'Middle Class'));
-    this.drawPurpleRow('m.', 'Quality of Infrastructure in the vicinity', this.getF('qualityInfrastructure', 'Average'));
+    this.drawPurpleRow('m.', 'Quality of Infrastructure in the vicinity', this.getF('qualityInfrastructure'));
 
     // Boundaries Sub-table (n)
     this.drawPurpleHeader('n. Boundaries of Property (As per Sale Deed vs Actual at Site)');
@@ -140,9 +140,9 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
     this.drawPurpleRow('t.', 'Type of Structure: LoadBearing/RCC/Aluform', this.getF('typeOfStructure', 'RCC'));
     this.drawPurpleRow('u.', 'No of Floors', this.getF('noOfFloors', ''));
     this.drawPurpleRow('v.', 'Occupancy Details: Self Occupied/Rented/Vacant', this.getF('occupancyDetails', 'Self-Occupied'));
-    this.drawPurpleRow('w.', 'Does property have Electricity/Water/Drainage', this.getF('utilitiesConnection', 'Yes'));
-    this.drawPurpleRow('x.', 'Proximity to civic amenities', this.getF('proximityAmenities', 'Within 1-2kms range'));
-    this.drawPurpleRow('y.', 'Development of surrounding area', this.getF('developmentSurrounding', 'Residential development found in surrounding areas.'));
+    this.drawPurpleRow('w.', 'Does property have Electricity/Water/Drainage', this.getF('utilitiesConnection'));
+    this.drawPurpleRow('x.', 'Proximity to civic amenities', this.getF('proximityAmenities'));
+    this.drawPurpleRow('y.', 'Development of surrounding area', this.getF('developmentSurrounding'));
     this.drawPurpleRow('z.', 'Coordinates (Latitude / Longitude)', `Lat: ${this.getF('latitude', 'NA')}, Long: ${this.getF('longitude', 'NA')}`);
 
     // 3. Approval Details
@@ -150,11 +150,11 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
     this.drawPurpleRow('5.a', 'Layout Approval No', this.getF('layoutApprovalNo', 'NA'));
     this.drawPurpleRow('b.', 'Date of Approval', this.getF('layoutDateApproval', 'NA'));
     this.drawPurpleRow('c.', 'Expiry Date', this.getF('layoutExpiryDate', 'NA'));
-    this.drawPurpleRow('d.', 'Building Plan Approval No', this.getF('buildingPlanNo', 'Plan not provided'));
+    this.drawPurpleRow('d.', 'Building Plan Approval No', this.getF('buildingPlanNo'));
     this.drawPurpleRow('e.', 'Date of Approval', this.getF('buildingDateApproval', 'NA'));
     this.drawPurpleRow('f.', 'Expiry Date', this.getF('buildingExpiryDate', 'NA'));
-    this.drawPurpleRow('g.', 'Date of Commencement of Construction', this.getF('commencementDate', 'Not known'));
-    this.drawPurpleRow('h.', 'Expected Completion', this.getF('expectedCompletion', '100% Completed building'));
+    this.drawPurpleRow('g.', 'Date of Commencement of Construction', this.getF('commencementDate'));
+    this.drawPurpleRow('h.', 'Expected Completion', this.getF('expectedCompletion'));
 
     // 4. Construction Details
     this.drawPurpleHeader('4. CONSTRUCTION DETAILS');
@@ -177,13 +177,13 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
     this.drawPurpleRow('b.', 'Value of the Plot/Flat (Approved)', this.getF('plotValue', ''), true);
     this.drawPurpleRow('d.', 'Total Cost of construction (Measured GF RCC)', this.getF('constructionValue', ''), true);
     this.drawPurpleRow('e.', 'Stage of Construction', this.getF('stageOfConstruction', '100%'));
-    this.drawPurpleRow('f.', '% Work completed', this.getF('percentWorkCompleted', '100%'));
-    this.drawPurpleRow('g.', '% Disbursement Recommended', this.getF('percentDisbursement', '100%'));
+    this.drawPurpleRow('f.', '% Work completed', this.getF('percentWorkCompleted'));
+    this.drawPurpleRow('g.', '% Disbursement Recommended', this.getF('percentDisbursement'));
     this.drawPurpleRow('h.', 'Current Value of the Property (Plot + construction)', this.getF('currentTotalValue', ''), true);
     this.drawPurpleRow('i.', 'Date of Property Visit', this.getF('dateOfVisit', ''));
     this.drawPurpleRow('8.', 'Valuation as per Government reckoner rates', this.getF('govtReckonerRate', ''));
     this.drawPurpleRow('9.', 'Distressed valuation of the Property', this.getF('distressValue', ''), true);
-    this.drawPurpleRow('10.', 'Rental value per month', this.getF('rentalValue', 'Not observed'));
+    this.drawPurpleRow('10.', 'Rental value per month', this.getF('rentalValue'));
 
     // 6. Remarks, Undertaking & Declaration
     this.drawPurpleHeader('6. REMARKS & UNDERTAKING');

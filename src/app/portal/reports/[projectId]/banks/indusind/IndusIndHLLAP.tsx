@@ -91,7 +91,7 @@ export default function IndusIndHLLAP({
       refNo: raw.refNo || projectCode || '',
 
       // 1 General
-      indusValuationRequestedBy: raw.indusValuationRequestedBy || 'Indusind Bank Ltd.',
+      indusValuationRequestedBy: raw.indusValuationRequestedBy || '',
       indusPropertyOccupiedBy: raw.indusPropertyOccupiedBy || 'Vacant',
       indusPurposeOfValuation: raw.indusPurposeOfValuation || raw.purpose || 'To assess fair market value for collateral security',
       indusDateOfReport: raw.indusDateOfReport || raw.valuationDate || '',
@@ -120,9 +120,9 @@ export default function IndusIndHLLAP({
       indusConstPermissionProvided: raw.indusConstPermissionProvided || 'Yes/No',
       indusConstAuthority: raw.indusConstAuthority || '',
       indusConstDateNumber: raw.indusConstDateNumber || '',
-      indusApprovedUsage: raw.indusApprovedUsage || 'Residential',
-      indusUsageAtSite: raw.indusUsageAtSite || 'Residential',
-      indusDocListPerusal: raw.indusDocListPerusal || 'Copy of Sale deed & Approved plan',
+      indusApprovedUsage: raw.indusApprovedUsage || '',
+      indusUsageAtSite: raw.indusUsageAtSite || '',
+      indusDocListPerusal: raw.indusDocListPerusal || '',
 
       // 5 Physical
       indusBoundaryEastDoc: raw.indusBoundaryEastDoc || prefill?.boundaryEast || '',
@@ -134,36 +134,36 @@ export default function IndusIndHLLAP({
       indusBoundarySouthDoc: raw.indusBoundarySouthDoc || prefill?.boundarySouth || '',
       indusBoundarySouthSite: raw.indusBoundarySouthSite || prefill?.boundarySouth || '',
       indusBoundariesMatching: raw.indusBoundariesMatching || 'Yes',
-      indusBoundariesRemarks: raw.indusBoundariesRemarks || 'Boundary matching as per document',
+      indusBoundariesRemarks: raw.indusBoundariesRemarks || '',
       indusPlotDetailsDoc: raw.indusPlotDetailsDoc || '',
       indusPlotDemarcated: raw.indusPlotDemarcated || 'Yes',
-      indusApprovedLandUse: raw.indusApprovedLandUse || 'Residential',
-      indusSurroundingInfrastructure: raw.indusSurroundingInfrastructure || 'Residential-developed',
-      indusNatureOfLocality: raw.indusNatureOfLocality || 'Developed',
-      indusClassOfLocality: raw.indusClassOfLocality || 'Middle Class',
-      indusPropertyLocationLimit: raw.indusPropertyLocationLimit || 'Municipal Limit',
+      indusApprovedLandUse: raw.indusApprovedLandUse || '',
+      indusSurroundingInfrastructure: raw.indusSurroundingInfrastructure || '',
+      indusNatureOfLocality: raw.indusNatureOfLocality || '',
+      indusClassOfLocality: raw.indusClassOfLocality || '',
+      indusPropertyLocationLimit: raw.indusPropertyLocationLimit || '',
       indusDistanceFromOffice: raw.indusDistanceFromOffice || '',
-      indusElectricityConnection: raw.indusElectricityConnection || 'Residential',
-      indusTypeOfProperty: raw.indusTypeOfProperty || 'Residential',
+      indusElectricityConnection: raw.indusElectricityConnection || '',
+      indusTypeOfProperty: raw.indusTypeOfProperty || '',
 
       indusFloorDescriptionItems: raw.indusFloorDescriptionItems || [
         { floor: 'Ground Floor', rooms: '', kitchens: '', bathrooms: '', halls: '', usage: 'Residential' },
       ],
 
-      indusTypeOfStructure: raw.indusTypeOfStructure || 'RCC Framed',
-      indusInteriorsFinishing: raw.indusInteriorsFinishing || 'Good',
-      indusExteriorsFinishing: raw.indusExteriorsFinishing || 'Good',
-      indusMaintenanceLevel: raw.indusMaintenanceLevel || 'Good',
+      indusTypeOfStructure: raw.indusTypeOfStructure || '',
+      indusInteriorsFinishing: raw.indusInteriorsFinishing || '',
+      indusExteriorsFinishing: raw.indusExteriorsFinishing || '',
+      indusMaintenanceLevel: raw.indusMaintenanceLevel || '',
       indusAgeOfProperty: raw.indusAgeOfProperty || '',
       indusResidualAge: raw.indusResidualAge || '',
       indusAmenities: raw.indusAmenities || '',
 
       // 6 Occupancy
-      indusOccupancyStatus: raw.indusOccupancyStatus || 'Occupied',
-      indusOccupiedBy: raw.indusOccupiedBy || 'Owner',
-      indusRelationshipOccupant: raw.indusRelationshipOccupant || 'Self',
+      indusOccupancyStatus: raw.indusOccupancyStatus || '',
+      indusOccupiedBy: raw.indusOccupiedBy || '',
+      indusRelationshipOccupant: raw.indusRelationshipOccupant || '',
       indusOccupantSince: raw.indusOccupantSince || '',
-      indusCompletionStatus: raw.indusCompletionStatus || '100%',
+      indusCompletionStatus: raw.indusCompletionStatus || '',
       indusRentalValue: raw.indusRentalValue || '',
 
       // 7 Specific comments
@@ -189,12 +189,12 @@ export default function IndusIndHLLAP({
       indusDepreciationPctText: raw.indusDepreciationPctText || '',
 
       // 8.b Flat / Shop
-      indusFlatApp_UDS: raw.indusFlatApp_UDS || 'N.A.',
-      indusFlatAct_UDS: raw.indusFlatAct_UDS || 'N.A.',
-      indusFlatApp_BUA: raw.indusFlatApp_BUA || 'N.A.',
-      indusFlatAct_BUA: raw.indusFlatAct_BUA || 'N.A.',
-      indusFlatApp_Terrace: raw.indusFlatApp_Terrace || 'N.A.',
-      indusFlatAct_Terrace: raw.indusFlatAct_Terrace || 'N.A.',
+      indusFlatApp_UDS: raw.indusFlatApp_UDS || '',
+      indusFlatAct_UDS: raw.indusFlatAct_UDS || '',
+      indusFlatApp_BUA: raw.indusFlatApp_BUA || '',
+      indusFlatAct_BUA: raw.indusFlatAct_BUA || '',
+      indusFlatApp_Terrace: raw.indusFlatApp_Terrace || '',
+      indusFlatAct_Terrace: raw.indusFlatAct_Terrace || '',
       indusFlatApp_SBUA: raw.indusFlatApp_SBUA || 'NA',
       indusFlatAct_SBUA: raw.indusFlatAct_SBUA || 'NA',
       indusFlatPrevailingRate: raw.indusFlatPrevailingRate || 'NA',
@@ -218,7 +218,7 @@ export default function IndusIndHLLAP({
         { detail: 'FSI', app: 'N.A.', site: '', dev: 'N.A.', pct: 'N.A.' },
         { detail: 'Plot Coverage', app: 'N.A.', site: '', dev: 'N.A.', pct: 'N.A.' },
       ],
-      indusSetbackPlanNote: raw.indusSetbackPlanNote || 'Plan details not provided',
+      indusSetbackPlanNote: raw.indusSetbackPlanNote || '',
 
       // 10 Remarks & Declaration
       indusSynthesizedRemarks: raw.indusSynthesizedRemarks || '',

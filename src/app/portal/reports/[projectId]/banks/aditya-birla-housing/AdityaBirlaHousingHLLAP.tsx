@@ -1304,7 +1304,7 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
   defaultValues: {
     to: 'ADITYA BIRLA HOUSING FINANCE LTD',
     purpose: 'Home Loan / LAP',
-    state: 'Odisha',
+    state: '',
     valuerName: 'Er. Satyajit Mohanty',
   },
 };

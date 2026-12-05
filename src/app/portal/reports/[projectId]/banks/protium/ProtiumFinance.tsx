@@ -99,7 +99,7 @@ export default function ProtiumFinance({
       distanceHospital: raw.distanceHospital || '',
       distanceRailway: raw.distanceRailway || '',
       siteAccess: raw.siteAccess || 'NA',
-      planProvidedStatus: raw.planProvidedStatus || 'Plan not provided.',
+      planProvidedStatus: raw.planProvidedStatus || '',
       corporationLimit: raw.corporationLimit || 'NA',
       municipalityLimit: raw.municipalityLimit || '',
       panchayatUnion: raw.panchayatUnion || 'NA',
@@ -129,7 +129,7 @@ export default function ProtiumFinance({
       boundaryWestSite: raw.boundaryWestSite || '',
       boundaryWestPlan: raw.boundaryWestPlan || 'NA',
 
-      boundariesMatching: raw.boundariesMatching || 'Yes (Boundary matching as per document)',
+      boundariesMatching: raw.boundariesMatching || '',
       propertyIdentifiedThrough: raw.propertyIdentifiedThrough || 'Shown by Applicant',
       plotDemarcatedAtSite: raw.plotDemarcatedAtSite || 'Yes',
       amenities: raw.amenities || '',
@@ -151,11 +151,11 @@ export default function ProtiumFinance({
       buaItems: raw.buaItems || [],
       totalMeasuredBua: raw.totalMeasuredBua || '',
       floorDetailsSummary: raw.floorDetailsSummary || '',
-      propertyType: raw.propertyType || 'Row house',
-      occupancyStatus: raw.occupancyStatus || 'Self',
+      propertyType: raw.propertyType || '',
+      occupancyStatus: raw.occupancyStatus || '',
 
       // Section D: Structural Details
-      typeOfStructure: raw.typeOfStructure || 'RCC',
+      typeOfStructure: raw.typeOfStructure || '',
       structuralFloorsSummary: raw.structuralFloorsSummary || '',
       noOfWings: raw.noOfWings || 'NA',
       noOfUnitsPerFloor: raw.noOfUnitsPerFloor || 'NA',
@@ -164,13 +164,13 @@ export default function ProtiumFinance({
       configuration: raw.configuration || 'NA',
 
       // Section E: Interiors
-      flooringFinishing: raw.flooringFinishing || 'Tile / Flooring',
-      roofingTerracing: raw.roofingTerracing || 'RCC / GCI roofing',
+      flooringFinishing: raw.flooringFinishing || '',
+      roofingTerracing: raw.roofingTerracing || '',
       qualityOfFixtures: raw.qualityOfFixtures || 'Good',
-      doorsWindows: raw.doorsWindows || 'Hard Wood',
+      doorsWindows: raw.doorsWindows || '',
 
       // Section F: Plan Approval Details
-      constructionAsPerApprovedPlan: raw.constructionAsPerApprovedPlan || 'Plan not provided',
+      constructionAsPerApprovedPlan: raw.constructionAsPerApprovedPlan || '',
       detailsOfApprovedPlan: raw.detailsOfApprovedPlan || 'NA',
       constructionPermissionNoDate: raw.constructionPermissionNoDate || 'NA',
       violationsRiskOfDemolition: raw.violationsRiskOfDemolition || 'NA',
@@ -185,7 +185,7 @@ export default function ProtiumFinance({
       selfConstructionOthers: raw.selfConstructionOthers || 'NA',
 
       // Section I: Fair Market Value & Costing
-      valuationMethodology: raw.valuationMethodology || 'Land & Building Method',
+      valuationMethodology: raw.valuationMethodology || '',
       landAreaSqft: raw.landAreaSqft || '',
       landRatePerSqft: raw.landRatePerSqft || '',
       landValueManual: raw.landValueManual || '',

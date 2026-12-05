@@ -1293,8 +1293,8 @@ export default function PurpleFinance({
           title="Maps"
           sectionNumber={8}
           sectionId="sec-maps"
-          latitude={fields.latitude || '19.785472'}
-          longitude={fields.longitude || '85.611083'}
+          latitude={fields.latitude || ''}
+          longitude={fields.longitude || ''}
           technicalAddress={fields.propertyDetails || ''}
           propertyAddress={fields.propertyDetails || ''}
           hasExternalCoordinatesField={true}

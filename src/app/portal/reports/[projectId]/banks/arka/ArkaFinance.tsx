@@ -1638,17 +1638,17 @@ export default function ArkaFinance({
                 <textarea 
                   className={inputCls} 
                   rows={3} 
-                  value={fields.commentOn ?? '(Comment on - resistance for valuation if any from the current occupants for rented property, if the property falls in a community dominated areas, if the approach road to the building is small and will not be able to accommodate a fire extinguisher, does the property falls under land locked area or is prone to frequent floods & any other critical observation.)'} 
+                  value={fields.commentOn ?? ''} 
                   onChange={e => handleChange('commentOn', e.target.value)} 
                   disabled={isReadOnly} 
-                  placeholder="Enter comments..." 
+                  placeholder="(Comment on - resistance for valuation if any from the current occupants for rented property, if the property falls in a community dominated areas, if the approach road to the building is small and will not be able to accommodate a fire extinguisher, does the property falls under land locked area or is prone to frequent floods & any other critical observation.)" 
                 />
               </Field>
               <Field label="Remarks Details">
                 <textarea 
                   className={inputCls} 
                   rows={4} 
-                  value={fields.remarksDetails ?? 'Subject property is a single storied residential cum commercial building, land extent of 2613sqft, having total measured BUA 923sqft (RCC-663sqft & ACC-260sqft). Approved plan is not provided. Property is accessible with 30-Feet wide road. All civic amenities are within 1-2 Kms & about 27 Kms from Nayagarh city centre. This plot is coming Ranganipatna GP limit. This Building is occupied by the customer for residential cum commercial purpose. Valuation has been done for land & measured BUA of RCC GF only. As approved plan is not provided, it is up to sole discretion of Arka Finance to consider the BUA value or not.'} 
+                  value={fields.remarksDetails ?? ''} 
                   onChange={e => handleChange('remarksDetails', e.target.value)} 
                   disabled={isReadOnly} 
                   placeholder="Enter remarks details..." 

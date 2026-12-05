@@ -115,7 +115,7 @@ export class PDFNavdhanFinanceRenderer extends PDFBankRenderer {
     this.drawNavdhanRow(
       '4',
       'Has the valuator done valuation of this property before this? If yes, when, for whom?',
-      this.getF('priorValuation', 'No')
+      this.getF('priorValuation')
     );
 
     this.advanceCursor(4);
@@ -315,8 +315,8 @@ export class PDFNavdhanFinanceRenderer extends PDFBankRenderer {
     ]);
 
     // Land row
-    const landArea = this.getF('landAreaSqft', '2395');
-    const landRate = this.getF('landRateSqft', '600');
+    const landArea = this.getF('landAreaSqft');
+    const landRate = this.getF('landRateSqft');
     const landVal = Number(this.getF('landValuationVal', 1437000));
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
@@ -327,9 +327,9 @@ export class PDFNavdhanFinanceRenderer extends PDFBankRenderer {
     ]);
 
     // Construction row
-    const constrDesc = this.getF('constructionDesc', 'Construction');
-    const constrArea = this.getF('constructionAreaSqft', '1508');
-    const constrRate = this.getF('constructionRateSqft', '1200');
+    const constrDesc = this.getF('constructionDesc');
+    const constrArea = this.getF('constructionAreaSqft');
+    const constrRate = this.getF('constructionRateSqft');
     const constrVal = Number(this.getF('constructionValuationVal', 1809600));
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },

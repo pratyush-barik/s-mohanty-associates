@@ -82,19 +82,19 @@ export default function LICPVR3({
       fileNo: raw.fileNo || (prefill as any)?.loanAccountNo || (prefill as any)?.projectCode || '',
       nameOfValuer: raw.nameOfValuer || 'Er. Satyajit Mohanty',
       codeNo: raw.codeNo || 'BH-AOV0078',
-      appointingAuthority: raw.appointingAuthority || 'LIC HFL(Cuttack)',
+      appointingAuthority: raw.appointingAuthority || '',
       dateOfValuation: raw.dateOfValuation || formatReportDate(new Date().toISOString()),
       reraNo: raw.reraNo || 'NA',
       areaOffice: raw.areaOffice || 'Bhubaneswar',
 
       // 1. Property Details
       applicantName: raw.applicantName || (prefill as any)?.applicantName || (prefill as any)?.contactName || '',
-      documentPerused: raw.documentPerused || 'Copy of Sale Deed, ROR, Rent receipt & Approved Plan',
+      documentPerused: raw.documentPerused || '',
       surveyNumber: raw.surveyNumber || (prefill as any)?.property?.plotNo || '',
       blockVillage: raw.blockVillage || (prefill as any)?.property?.mouza || '',
       wardTaluk: raw.wardTaluk || (prefill as any)?.property?.tahasil || '',
       districtMunicipality: raw.districtMunicipality || (prefill as any)?.property?.district || '',
-      locationSketchVerified: raw.locationSketchVerified || 'Yes',
+      locationSketchVerified: raw.locationSketchVerified || '',
 
       boundaryNorth: raw.boundaryNorth || (prefill as any)?.property?.boundaries?.north?.asPerDeed || (prefill as any)?.property?.northBoundary || '',
       boundarySouth: raw.boundarySouth || (prefill as any)?.property?.boundaries?.south?.asPerDeed || (prefill as any)?.property?.southBoundary || '',
@@ -105,36 +105,36 @@ export default function LICPVR3({
       approvedBua: raw.approvedBua || '',
       measuredBua: raw.measuredBua || '',
 
-      propertyType: raw.propertyType || 'Bungalow',
-      occupantStatus: raw.occupantStatus || 'Self-Occupied',
-      occupantName: raw.occupantName || 'Self',
-      buildingUsage: raw.buildingUsage || 'Residential',
+      propertyType: raw.propertyType || '',
+      occupantStatus: raw.occupantStatus || '',
+      occupantName: raw.occupantName || '',
+      buildingUsage: raw.buildingUsage || '',
       landmark: raw.landmark || (prefill as any)?.property?.landmark || '',
-      surroundingDevelopment: raw.surroundingDevelopment || 'Middle Class',
-      basicAmenitiesAvailable: raw.basicAmenitiesAvailable || 'Yes',
-      negativesToLocality: raw.negativesToLocality || 'No',
-      favourableConsiderations: raw.favourableConsiderations || 'All civic amenities like school, hospital, market area are within 1-2Kms.',
-      otherFinancierNotice: raw.otherFinancierNotice || 'Not Observed',
+      surroundingDevelopment: raw.surroundingDevelopment || '',
+      basicAmenitiesAvailable: raw.basicAmenitiesAvailable || '',
+      negativesToLocality: raw.negativesToLocality || '',
+      favourableConsiderations: raw.favourableConsiderations || '',
+      otherFinancierNotice: raw.otherFinancierNotice || '',
 
       // 2. Drawing
-      approvedDrawingAvailable: raw.approvedDrawingAvailable || 'Yes.',
+      approvedDrawingAvailable: raw.approvedDrawingAvailable || '',
       approvalNoDate: raw.approvalNoDate || '',
       constructionAsPerPlan: raw.constructionAsPerPlan || 'Yes',
       deviationsDrawingActual: raw.deviationsDrawingActual || 'NA',
       deviationsNature: raw.deviationsNature || 'NA',
 
       // 3. Building Details
-      marketability: raw.marketability || 'Good',
+      marketability: raw.marketability || '',
       ageOfBuilding: raw.ageOfBuilding || '',
       residualLife: raw.residualLife || '',
       fsiApproved: raw.fsiApproved || '',
       fsiActual: raw.fsiActual || '',
-      specFoundation: raw.specFoundation || 'R.C.C. Framed Structure',
-      specRoof: raw.specRoof || 'R.C.C',
-      specFlooring: raw.specFlooring || 'Marble/Tile Flooring',
-      qualityConstruction: raw.qualityConstruction || 'Good',
-      safetySpecsComplied: raw.safetySpecsComplied || 'Yes',
-      highTensionLines: raw.highTensionLines || 'No',
+      specFoundation: raw.specFoundation || '',
+      specRoof: raw.specRoof || '',
+      specFlooring: raw.specFlooring || '',
+      qualityConstruction: raw.qualityConstruction || '',
+      safetySpecsComplied: raw.safetySpecsComplied || '',
+      highTensionLines: raw.highTensionLines || '',
 
       // 4. Valuation Point 4
       landAreaSqft: raw.landAreaSqft || ((prefill as any)?.property?.plotArea ? String((prefill as any).property.plotArea) : '0'),
@@ -151,7 +151,7 @@ export default function LICPVR3({
 
       extraAmenitiesValue: raw.extraAmenitiesValue || '0',
       extraAmenitiesGuideVal: raw.extraAmenitiesGuideVal || '0',
-      marketValueSource: raw.marketValueSource || 'By analysis of rates of material, labour etc & from local market data of similar properties.',
+      marketValueSource: raw.marketValueSource || '',
 
       // 5 & 6 Improvements
       improvementDesc: raw.improvementDesc || 'NA',
@@ -162,10 +162,10 @@ export default function LICPVR3({
       // 8. Remarks & Methodology
       technicalRemarks: raw.technicalRemarks || '',
       methodologyBackground: raw.methodologyBackground || '',
-      methodologySources: raw.methodologySources || 'Recent transactions, Property Brokers, local market feedback.',
-      methodologyProcedures: raw.methodologyProcedures || 'Land value arrived by comparing similar land parcels in that locality while building value arrived by cost incurred to construct a similar house as on date.',
-      methodologyAdopted: raw.methodologyAdopted || 'Land & Building method of valuation adopted',
-      methodologyFactors: raw.methodologyFactors || 'Location & accessibility to civic amenities etc.',
+      methodologySources: raw.methodologySources || '',
+      methodologyProcedures: raw.methodologyProcedures || '',
+      methodologyAdopted: raw.methodologyAdopted || '',
+      methodologyFactors: raw.methodologyFactors || '',
 
       // 9. Certificate
       inspectionDate: raw.inspectionDate || earliestVisit?.date || '',

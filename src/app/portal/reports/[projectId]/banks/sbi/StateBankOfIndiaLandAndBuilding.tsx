@@ -161,7 +161,7 @@ export default function StateBankOfIndiaLandAndBuilding({
       subjectType: saved.subjectType || pf.subjectType || 'HOME_LOAN_VALUATION',
 
       // Top Header / COVER PAGE & BANK DETAILS
-      reportOnValuationOf: saved.reportOnValuationOf !== undefined ? saved.reportOnValuationOf : 'LAND & BUILDING',
+      reportOnValuationOf: saved.reportOnValuationOf !== undefined ? saved.reportOnValuationOf : '',
       branchAddressDetails: saved.branchAddressDetails !== undefined ? saved.branchAddressDetails : (saved.branchAddress || ''),
       asOnDate: saved.asOnDate !== undefined ? saved.asOnDate : '',
       toAuthority: saved.toAuthority !== undefined ? saved.toAuthority : 'THE CHIEF MANAGER / BRANCH HEAD,',
@@ -221,7 +221,7 @@ export default function StateBankOfIndiaLandAndBuilding({
 
       matchingBoundaries: saved.matchingBoundaries !== undefined ? saved.matchingBoundaries : 'Yes/ No',
       plotDemarcated: saved.plotDemarcated !== undefined ? saved.plotDemarcated : 'Yes/ No',
-      approvedLandUse: saved.approvedLandUse !== undefined ? saved.approvedLandUse : 'Residential',
+      approvedLandUse: saved.approvedLandUse !== undefined ? saved.approvedLandUse : '',
       typeOfProperty: saved.typeOfProperty !== undefined ? saved.typeOfProperty : 'Land & Building',
       numberOfRoomsLiving: saved.numberOfRoomsLiving !== undefined ? saved.numberOfRoomsLiving : '',
       numberOfRoomsBed: saved.numberOfRoomsBed !== undefined ? saved.numberOfRoomsBed : '',
@@ -241,7 +241,7 @@ export default function StateBankOfIndiaLandAndBuilding({
 
       // 6. Stage of construction
       stageOfConstruction: saved.stageOfConstruction !== undefined ? saved.stageOfConstruction : '',
-      underConstructionExtent: saved.underConstructionExtent !== undefined ? saved.underConstructionExtent : 'Not Applicable',
+      underConstructionExtent: saved.underConstructionExtent !== undefined ? saved.underConstructionExtent : '',
 
       // 7. Violations
       natureExtentViolations: saved.natureExtentViolations !== undefined ? saved.natureExtentViolations : '',
@@ -278,11 +278,11 @@ export default function StateBankOfIndiaLandAndBuilding({
       signatureDate: saved.signatureDate !== undefined ? saved.signatureDate : (pf.reportDate || (earliestVisit ? formatReportDate(earliestVisit.date) : '')),
 
       // 13 & 14 Enclosures
-      listDocumentsEnclosed: saved.listDocumentsEnclosed || 'Valuation Report, Benchmark Valuation, GPS Map, Photographs',
-      listPhotosEnclosed: saved.listPhotosEnclosed || 'Bed Room, Dinning, Drawing, Kitchen, Building with Road',
+      listDocumentsEnclosed: saved.listDocumentsEnclosed || '',
+      listPhotosEnclosed: saved.listPhotosEnclosed || '',
 
       // 15 Marketability
-      marketabilityNarrative: saved.marketabilityNarrative || 'Valuation of the assets under consideration is carried out on the basis of our perception about the macro & micro economic factors presently governing the real estate industry, location of property, existing market conditions, degree of development of infrastructure in the area, Demand-supply conditions, internal amenities, common amenities etc.\n\nLand & building method of valuation has been adopted for finding the fair market value of the property.',
+      marketabilityNarrative: saved.marketabilityNarrative || '',
 
       // Valuation Computation
       plinthAreaVal: saved.plinthAreaVal !== undefined ? saved.plinthAreaVal : '',
@@ -322,15 +322,15 @@ export default function StateBankOfIndiaLandAndBuilding({
       abstractDistressOrSay: saved.abstractDistressOrSay !== undefined ? saved.abstractDistressOrSay : '',
 
       // ENCLOSURES & APPRAISAL STATEMENT
-      encLayoutSketch: saved.encLayoutSketch !== undefined ? saved.encLayoutSketch : 'Enclosed',
-      encBuildingPlan: saved.encBuildingPlan !== undefined ? saved.encBuildingPlan : 'Enclosed',
-      encFloorPlan: saved.encFloorPlan !== undefined ? saved.encFloorPlan : 'Enclosed',
-      encPhotographGeo: saved.encPhotographGeo !== undefined ? saved.encPhotographGeo : 'Enclosed',
-      encCertifiedApprovedPlan: saved.encCertifiedApprovedPlan !== undefined ? saved.encCertifiedApprovedPlan : 'Enclosed',
-      encGoogleMapCoords: saved.encGoogleMapCoords !== undefined ? saved.encGoogleMapCoords : 'Enclosed',
-      encPriceTrendPortals: saved.encPriceTrendPortals !== undefined ? saved.encPriceTrendPortals : 'Enclosed',
-      encGuidelineRateEvidence: saved.encGuidelineRateEvidence !== undefined ? saved.encGuidelineRateEvidence : 'Enclosed',
-      encOtherDocuments: saved.encOtherDocuments !== undefined ? saved.encOtherDocuments : 'No',
+      encLayoutSketch: saved.encLayoutSketch !== undefined ? saved.encLayoutSketch : '',
+      encBuildingPlan: saved.encBuildingPlan !== undefined ? saved.encBuildingPlan : '',
+      encFloorPlan: saved.encFloorPlan !== undefined ? saved.encFloorPlan : '',
+      encPhotographGeo: saved.encPhotographGeo !== undefined ? saved.encPhotographGeo : '',
+      encCertifiedApprovedPlan: saved.encCertifiedApprovedPlan !== undefined ? saved.encCertifiedApprovedPlan : '',
+      encGoogleMapCoords: saved.encGoogleMapCoords !== undefined ? saved.encGoogleMapCoords : '',
+      encPriceTrendPortals: saved.encPriceTrendPortals !== undefined ? saved.encPriceTrendPortals : '',
+      encGuidelineRateEvidence: saved.encGuidelineRateEvidence !== undefined ? saved.encGuidelineRateEvidence : '',
+      encOtherDocuments: saved.encOtherDocuments !== undefined ? saved.encOtherDocuments : '',
 
       finalAppraisalText: saved.finalAppraisalText !== undefined ? saved.finalAppraisalText : '',
 
@@ -569,8 +569,9 @@ export default function StateBankOfIndiaLandAndBuilding({
   }, [totalMarketVal]);
 
   const approxAgeStr = useMemo(() => {
+    const occYear = parseInt(String(fields.yearOfOccupancy || '').replace(/[^0-9]/g, ''), 10);
+    if (!occYear) return '';
     const curYear = new Date().getFullYear();
-    const occYear = parseInt(String(fields.yearOfOccupancy || '2024').replace(/[^0-9]/g, '')) || 2024;
     const diff = Math.max(0, curYear - occYear);
     return diff === 0 ? '0 Years (New)' : `${diff} Years`;
   }, [fields.yearOfOccupancy]);
@@ -608,11 +609,12 @@ export default function StateBankOfIndiaLandAndBuilding({
   };
 
   const autoAppraisalText = useMemo(() => {
-    const spec = fields.valuationPropertyDesc || fields.propertyAddress || 'the subject property';
+    const spec = fields.valuationPropertyDesc || fields.propertyAddress || '';
     const mVal = fields.abstractMarketOrSay || fields.abstractMarketTotal || presentMarketValueStr;
     const rVal = fields.abstractRealizableOrSay || fields.abstractRealizableTotal || realizableValueStr;
     const fVal = fields.abstractDistressOrSay || fields.abstractDistressTotal || forcedSaleValueStr;
-    return `As a result of physical inspection, appraisal and analysis of ${spec}, it is our considered opinion that the PRESENT MARKET VALUE of the property is ${mVal}. The REALIZABLE VALUE is ${rVal} and the FORCED SALE VALUE is ${fVal}.`;
+    if (!spec && !totalMarketVal) return '';
+    return `As a result of physical inspection, appraisal and analysis of ${spec || 'the subject property'}, it is our considered opinion that the PRESENT MARKET VALUE of the property is ${mVal}. The REALIZABLE VALUE is ${rVal} and the FORCED SALE VALUE is ${fVal}.`;
   }, [
     fields.valuationPropertyDesc,
     fields.propertyAddress,
@@ -781,8 +783,8 @@ export default function StateBankOfIndiaLandAndBuilding({
 
   // ── JUSTIFICATION OF VALUATION REPORT Memos ──
   const fallbackJustificationBankAddress = useMemo(() => {
-    const branchInfo = fields.branchAddressDetails || fields.branchAddress || 'SAMBALPUR MAIN BRANCH, DIST: SAMBALPUR, ODISHA';
-    return `TO,\nTHE CHIEF MANAGER / BRANCH HEAD,\n${fields.bankName || 'STATE BANK OF INDIA,'}\n${branchInfo}`;
+    const branchInfo = fields.branchAddressDetails || fields.branchAddress || '';
+    return `TO,\nTHE CHIEF MANAGER / BRANCH HEAD,\n${fields.bankName || 'STATE BANK OF INDIA,'}${branchInfo ? `\n${branchInfo}` : ''}`;
   }, [fields.branchAddressDetails, fields.branchAddress, fields.bankName]);
 
   const autoJustificationSub = useMemo(() => {
@@ -1959,7 +1961,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                   />
                 </Field>
                 <div className="text-xs text-amber-900 bg-amber-50 p-2.5 rounded-lg border border-amber-200 font-medium">
-                  Inspection recorded for: <strong>{fields.inspectionDate || fields.signatureDate || '24.07.2026'}</strong>
+                  Inspection recorded for: <strong>{fields.inspectionDate || fields.signatureDate || '-'}</strong>
                 </div>
               </div>
 
@@ -2010,7 +2012,7 @@ export default function StateBankOfIndiaLandAndBuilding({
               onChange={(val: string) => handleChange('signatureDate', val)}
               isReadOnly={isReadOnly}
               tooltip='>>Prefill from section COVER PAGE, "DATE:"<<'
-              fallbackValue={fields.coverDate || fields.reportDate || '24.07.2026'}
+              fallbackValue={fields.coverDate || fields.reportDate || ''}
             />
           </div>
         </div>
@@ -2485,7 +2487,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                 onChange={(val: string) => handleChange('signatureDate', val)}
                 isReadOnly={isReadOnly}
                 tooltip='>>Prefill from section COVER PAGE, "DATE:"<<'
-                fallbackValue={fields.coverDate || fields.reportDate || '24.07.2026'}
+                fallbackValue={fields.coverDate || fields.reportDate || ''}
               />
 
               <PrefillField
@@ -2578,7 +2580,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                 onChange={(val: string) => handleChange('declarationSignDate', val)}
                 isReadOnly={isReadOnly}
                 tooltip='>>Prefill from section COVER PAGE, "DATE:"<<'
-                fallbackValue={fields.coverDate || fields.reportDate || '24.07.2026'}
+                fallbackValue={fields.coverDate || fields.reportDate || ''}
               />
 
               <PrefillField
@@ -2666,7 +2668,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                 onChange={(val: string) => handleChange('conductSignDate', val)}
                 isReadOnly={isReadOnly}
                 tooltip='>>Prefill from section COVER PAGE, "DATE:"<<'
-                fallbackValue={fields.coverDate || fields.reportDate || '24.07.2026'}
+                fallbackValue={fields.coverDate || fields.reportDate || ''}
               />
 
               <PrefillField
@@ -2758,7 +2760,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                 onChange={(val: string) => handleChange('justificationSignDate', val)}
                 isReadOnly={isReadOnly}
                 tooltip='>>Prefill from section COVER PAGE, "DATE:"<<'
-                fallbackValue={fields.coverDate || fields.reportDate || '24.07.2026'}
+                fallbackValue={fields.coverDate || fields.reportDate || ''}
               />
 
               <PrefillField

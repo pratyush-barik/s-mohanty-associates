@@ -3062,10 +3062,8 @@ export const UCO_BANK_CONFIG: BankConfig = {
           return dateString;
         };
 
-        const vName = fields.ucoTSNoVillage || '[Village]';
-        const pOffice = fields.ucoWardTaluka || '[Post Office]';
-        const dName = fields.ucoMandalDistrict || '[District]';
-        const generatedBackground = `The property is situated in a good developed Residential area of ${vName}, ${pOffice},${dName}`;
+        const locParts = [fields.ucoTSNoVillage, fields.ucoWardTaluka, fields.ucoMandalDistrict].map(s => (s || '').trim()).filter(Boolean);
+        const generatedBackground = locParts.length > 0 ? `The property is situated in a good developed Residential area of ${locParts.join(', ')}` : '';
 
         const generatedPurpose = fields.ucoPurposeOfValuation ? `${fields.ucoPurposeOfValuation}. The Manager of above said bank is the Appointing authority.` : 'The Manager of above said bank is the Appointing authority.';
         

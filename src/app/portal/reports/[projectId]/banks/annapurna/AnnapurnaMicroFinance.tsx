@@ -105,7 +105,7 @@ export default function AnnapurnaMicroFinance({
       personMetOnSite: raw.personMetOnSite || '',
       ownerName: raw.ownerName || raw.propertyOwner || prefill?.contactName || '',
       propertyOwner: raw.ownerName || raw.propertyOwner || prefill?.contactName || '',
-      documentsProvided: raw.documentsProvided || 'Sale deed, ROR & Sketch map',
+      documentsProvided: raw.documentsProvided || '',
 
       // Section 2: Location Details
       propertyAddressSite: raw.propertyAddressSite || raw.addressAsPerSite || raw.propertyAddress || prefill?.propertyAddress || '',
@@ -133,21 +133,21 @@ export default function AnnapurnaMicroFinance({
       occupancyStatus: raw.occupancyStatus || 'SORP',
 
       // Section 3: Schedule of Property
-      northLegal: raw.northLegal || 'Not mentioned',
+      northLegal: raw.northLegal || '',
       northSite: raw.northSite || '',
       northSketch: raw.northSketch || '',
-      eastLegal: raw.eastLegal || 'Not mentioned',
+      eastLegal: raw.eastLegal || '',
       eastSite: raw.eastSite || '',
       eastSketch: raw.eastSketch || '',
-      westLegal: raw.westLegal || 'Not mentioned',
+      westLegal: raw.westLegal || '',
       westSite: raw.westSite || '',
       westSketch: raw.westSketch || '',
-      southLegal: raw.southLegal || 'Not mentioned',
+      southLegal: raw.southLegal || '',
       southSite: raw.southSite || '',
       southSketch: raw.southSketch || '',
-      boundariesMatching: raw.boundariesMatching || 'Boundary is matching',
+      boundariesMatching: raw.boundariesMatching || '',
       propertyIdentified: raw.propertyIdentified || 'Yes',
-      approachRoadSize: raw.approachRoadSize || '>20 FT',
+      approachRoadSize: raw.approachRoadSize || '',
 
       // Section 4: NDMA Parameters
       natureOfBuilding: raw.natureOfBuilding || 'NA',
@@ -216,8 +216,8 @@ export default function AnnapurnaMicroFinance({
       actualConstructionBua: raw.actualConstructionBua || 'NA',
       considerConstructionBua: raw.considerConstructionBua || 'NA',
       riskOfDemolition: raw.riskOfDemolition || 'LOW',
-      propertyStatus: raw.propertyStatus !== undefined ? raw.propertyStatus : (raw.isCompleted || 'COMPLETED'),
-      isCompleted: raw.isCompleted !== undefined ? raw.isCompleted : (raw.propertyStatus || 'COMPLETED'),
+      propertyStatus: raw.propertyStatus !== undefined ? raw.propertyStatus : (raw.isCompleted || ''),
+      isCompleted: raw.isCompleted !== undefined ? raw.isCompleted : (raw.propertyStatus || ''),
       completedPct: raw.completedPct !== undefined ? raw.completedPct : '100%',
       recommendedPct: raw.recommendedPct !== undefined ? raw.recommendedPct : '100%',
       currentAge: raw.currentAge || '',
@@ -1015,7 +1015,7 @@ export default function AnnapurnaMicroFinance({
               <input className={inputCls} value={fields.floorNo || ''} onChange={e => handleChange('floorNo', e.target.value)} disabled={isReadOnly} placeholder="e.g. NA / GF / G+1" />
             </Field>
             <Field label="Property State">
-              <input className={inputCls} value={fields.propertyState || 'Odisha'} onChange={e => handleChange('propertyState', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.propertyState ?? ''} onChange={e => handleChange('propertyState', e.target.value)} disabled={isReadOnly} placeholder="Odisha" />
             </Field>
             <Field label="Property City">
               <input className={inputCls} value={fields.propertyCity || ''} onChange={e => handleChange('propertyCity', e.target.value)} disabled={isReadOnly} placeholder="e.g. Cuttack" />
@@ -1115,7 +1115,7 @@ export default function AnnapurnaMicroFinance({
 
               <div className="grid md:grid-cols-3 gap-4 pt-2">
                 <Field label="Boundaries Matching (Yes/No)">
-                  <input className={inputCls} value={fields.boundariesMatching || 'Boundary is matching'} onChange={e => handleChange('boundariesMatching', e.target.value)} disabled={isReadOnly} />
+                  <input className={inputCls} value={fields.boundariesMatching ?? ''} onChange={e => handleChange('boundariesMatching', e.target.value)} disabled={isReadOnly} placeholder="Boundary is matching" />
                 </Field>
                 <Field label="Property Identified (Yes/No)">
                   <select className={selectCls} value={fields.propertyIdentified || 'Yes'} onChange={e => handleChange('propertyIdentified', e.target.value)} disabled={isReadOnly}>
@@ -1124,7 +1124,7 @@ export default function AnnapurnaMicroFinance({
                   </select>
                 </Field>
                 <Field label="Approach Road Size">
-                  <input className={inputCls} value={fields.approachRoadSize || '>20 FT'} onChange={e => handleChange('approachRoadSize', e.target.value)} disabled={isReadOnly} />
+                  <input className={inputCls} value={fields.approachRoadSize ?? ''} onChange={e => handleChange('approachRoadSize', e.target.value)} disabled={isReadOnly} placeholder=">20 FT" />
                 </Field>
               </div>
             </div>

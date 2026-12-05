@@ -322,18 +322,18 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     ]);
 
     // 4. Prior valuation
-    this.drawPoonawallaRow('4.', 'Has the valuator done valuation of this property before this? If yes, when, for whom?', this.getF('previousValuation', 'No'));
+    this.drawPoonawallaRow('4.', 'Has the valuator done valuation of this property before this? If yes, when, for whom?', this.getF('previousValuation'));
 
     // SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS (Items 5 to 10)
     this.drawPoonawallaHeader('SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS:');
 
     // 5. Sanctioned plans verified
     const planDetailStr = this.getF('sanctionPlanDetails') ||
-      `Plan no. ${this.getF('sanctionPlanNo', 'NA')}\nStructure : ${this.getF('sanctionStructure', 'NA')}\nAuthority: ${this.getF('sanctionAuthority', 'CDA')}\nArea: ${this.getF('sanctionArea', 'NA')}`;
+      `Plan no. ${this.getF('sanctionPlanNo', 'NA')}\nStructure : ${this.getF('sanctionStructure', 'NA')}\nAuthority: ${this.getF('sanctionAuthority')}\nArea: ${this.getF('sanctionArea', 'NA')}`;
     this.drawPoonawallaRow('5.', 'Sanctioned plans verified with approval no', planDetailStr);
 
     // 6. Property Documents verified
-    this.drawPoonawallaRow('6.', 'Property Documents verified', this.getF('documentsVerified', 'Copy of Sale Deed, Gift deed, ROR, Approved plan'));
+    this.drawPoonawallaRow('6.', 'Property Documents verified', this.getF('documentsVerified'));
 
     // 7. Ownership type
     this.drawPoonawallaRow('7.', 'Ownership type', this.getF('ownershipType', 'Freehold'));
@@ -342,10 +342,10 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     this.drawPoonawallaRow('8.', 'Construction as per approved Building plan/Bye Laws', this.getF('constructionCompliance', 'Bye Laws'));
 
     // 9. Permissible usage
-    this.drawPoonawallaRow('9.', 'Permissible usage allows as per master plan', this.getF('permissibleUsage', 'Master Plan not publish'));
+    this.drawPoonawallaRow('9.', 'Permissible usage allows as per master plan', this.getF('permissibleUsage'));
 
     // 10. Demolition list
-    this.drawPoonawallaRow('10.', 'Is the property in demolition list, if yes Details', this.getF('demolitionList', 'Not observed'));
+    this.drawPoonawallaRow('10.', 'Is the property in demolition list, if yes Details', this.getF('demolitionList'));
 
     // 11. Boundaries as Per Documents & Site
     this.drawPoonawallaHeader('11. Boundaries as Per Documents & Site:');
@@ -378,7 +378,7 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     this.drawPoonawallaHeader('12. Occupant Details');
     this.drawKeyValueRow([
       { label: 'Vacant/Occupied/Tenant', value: this.getF('occupancyStatus', 'Occupied'), labelWidth: 150, valueWidth: halfW - 150, labelBold: true },
-      { label: 'Name of Occupant', value: this.getF('occupantName', 'Partly self occupied & Partly rented'), labelWidth: 130, valueWidth: halfW - 130, labelBold: true },
+      { label: 'Name of Occupant', value: this.getF('occupantName'), labelWidth: 130, valueWidth: halfW - 130, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'Occupied from', value: this.getF('occupiedFrom', 'NA'), labelWidth: 150, valueWidth: halfW - 150, labelBold: true },
@@ -396,8 +396,8 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
       { label: 'Plot Area', value: this.getF('plotArea', '') ? `${this.getF('plotArea')} sqft` : '', labelWidth: 80, valueWidth: halfW - 80, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'No. of Floors', value: this.getF('noOfFloors', 'G+2'), labelWidth: 110, valueWidth: halfW - 110, labelBold: true },
-      { label: 'Floor Valued', value: this.getF('floorValued', 'G+2'), labelWidth: 80, valueWidth: halfW - 80, labelBold: true },
+      { label: 'No. of Floors', value: this.getF('noOfFloors'), labelWidth: 110, valueWidth: halfW - 110, labelBold: true },
+      { label: 'Floor Valued', value: this.getF('floorValued'), labelWidth: 80, valueWidth: halfW - 80, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'No. of unit per floor', value: this.getF('unitsPerFloor', 'NA'), labelWidth: 130, valueWidth: halfW - 130, labelBold: true },
@@ -406,7 +406,7 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
 
     // 14. Unit details
     this.drawPoonawallaHeader('14. Unit Details');
-    this.drawPoonawallaRow('', 'No. of rooms', this.getF('unitRooms', 'GF--Godown, 2-Toilets, FF-- 1-Office (The new India assurance co. Ltd.)'));
+    this.drawPoonawallaRow('', 'No. of rooms', this.getF('unitRooms'));
     this.drawKeyValueRow([
       { label: 'Super Built up area (Permissible Area)', value: this.getF('sbuaPermissible', 'NA'), labelWidth: 220, valueWidth: halfW - 220 + 20, labelBold: true },
       { label: 'Carpet area (Of Actual Area)', value: this.getF('carpetArea', '') ? `${this.getF('carpetArea')} (Actual)` : 'NA', labelWidth: 170, valueWidth: halfW - 170 - 20, labelBold: true },
@@ -430,7 +430,7 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     // 16. Age of the property & Location
     this.drawKeyValueRow([
       { label: '16.', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
-      { label: 'Age of the property', value: this.getF('propertyAge', '30-Years'), labelWidth: 140, valueWidth: CONTENT_W - 24 - 140, labelBold: true },
+      { label: 'Age of the property', value: this.getF('propertyAge'), labelWidth: 140, valueWidth: CONTENT_W - 24 - 140, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
@@ -439,8 +439,8 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: 'Site is (Dev, Under Dev)', value: this.getF('siteDevStatus', 'Developed'), labelWidth: 170, valueWidth: halfW - 194 + 40, labelBold: true },
-      { label: 'Proximity to civic amenities', value: this.getF('proximityAmenities', 'All civic amenities are within 1-2Kms'), labelWidth: 150, valueWidth: halfW - 150 - 40, labelBold: true },
+      { label: 'Site is (Dev, Under Dev)', value: this.getF('siteDevStatus'), labelWidth: 170, valueWidth: halfW - 194 + 40, labelBold: true },
+      { label: 'Proximity to civic amenities', value: this.getF('proximityAmenities'), labelWidth: 150, valueWidth: halfW - 150 - 40, labelBold: true },
     ]);
 
     // 17. Close Vicinity / Landmark
@@ -449,22 +449,22 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     // 18. Property within Municipal Limits
     this.drawKeyValueRow([
       { label: '18.', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
-      { label: 'Property within Municipal Limits', value: this.getF('municipalLimits', 'Yes (Within CDA limit)'), labelWidth: 180, valueWidth: halfW - 204 + 30, labelBold: true },
-      { label: 'Name of Municipal Corp.', value: this.getF('municipalCorporationName', 'Cuttack Municipal Corporation'), labelWidth: 140, valueWidth: halfW - 140 - 30, labelBold: true },
+      { label: 'Property within Municipal Limits', value: this.getF('municipalLimits'), labelWidth: 180, valueWidth: halfW - 204 + 30, labelBold: true },
+      { label: 'Name of Municipal Corp.', value: this.getF('municipalCorporationName'), labelWidth: 140, valueWidth: halfW - 140 - 30, labelBold: true },
     ]);
 
     // 19. Site Access & Basic amenities
     this.drawKeyValueRow([
       { label: '19.', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
-      { label: 'Site Access', value: this.getF('siteAccessRoad', '15-ft wide WBM road'), labelWidth: 90, valueWidth: halfW - 114, labelBold: true },
-      { label: 'Basic amenities (Water, Sewer, Elec, Road)', value: this.getF('basicAmenitiesAvailable', 'Yes'), labelWidth: 210, valueWidth: halfW - 210, labelBold: true },
+      { label: 'Site Access', value: this.getF('siteAccessRoad'), labelWidth: 90, valueWidth: halfW - 114, labelBold: true },
+      { label: 'Basic amenities (Water, Sewer, Elec, Road)', value: this.getF('basicAmenitiesAvailable'), labelWidth: 210, valueWidth: halfW - 210, labelBold: true },
     ]);
 
     // 20. Marketability & Electricity Meter No.
     this.drawKeyValueRow([
       { label: '20.', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
       { label: 'Marketability', value: this.getF('marketability', 'Good'), labelWidth: 90, valueWidth: halfW - 114, labelBold: true },
-      { label: 'Electricity Meter No.', value: this.getF('electricityMeterNo', 'Not seen'), labelWidth: 130, valueWidth: halfW - 130, labelBold: true },
+      { label: 'Electricity Meter No.', value: this.getF('electricityMeterNo'), labelWidth: 130, valueWidth: halfW - 130, labelBold: true },
     ]);
 
     // 21. Floor Wise Area (In SqFt) Table
@@ -552,8 +552,8 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Stage of construction', value: this.getF('stageOfConstruction', '100%'), labelWidth: 140, valueWidth: thirdW - 140, labelBold: true },
-      { label: 'Stage %', value: this.getF('stagePercent', '100%'), labelWidth: 60, valueWidth: thirdW - 60, labelBold: true },
-      { label: 'Recommended %', value: this.getF('recommendedPercent', '100%'), labelWidth: 100, valueWidth: thirdW - 100, labelBold: true },
+      { label: 'Stage %', value: this.getF('stagePercent'), labelWidth: 60, valueWidth: thirdW - 60, labelBold: true },
+      { label: 'Recommended %', value: this.getF('recommendedPercent'), labelWidth: 100, valueWidth: thirdW - 100, labelBold: true },
     ]);
     this.drawSMFGSubRow('', 'Total Building Value (A+B)', bldgAmtFormatted, true);
 
@@ -631,12 +631,12 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     this.drawPoonawallaHeader('FLOORWISE DETAILS OF USAGE OF PROPERTY:');
     const defaultFloorRows = [
-      ['Basement', 'NA', '', '', ''],
-      ['Ground', 'Commercial', '', 'Self', 'NA'],
-      ['First', 'NA', '', 'NA', 'NA'],
-      ['Second', 'NA', '', 'NA', 'NA'],
-      ['Third', 'NA', '', '', ''],
-      ['4th/above', 'NA', '', '', ''],
+      ['Basement', '', '', '', ''],
+      ['Ground', '', '', '', ''],
+      ['First', '', '', '', ''],
+      ['Second', '', '', '', ''],
+      ['Third', '', '', '', ''],
+      ['4th/above', '', '', '', ''],
     ];
     const usageRows = (this.fields.floorwiseUsageRows && this.fields.floorwiseUsageRows.length > 0)
       ? this.fields.floorwiseUsageRows.map(r => [

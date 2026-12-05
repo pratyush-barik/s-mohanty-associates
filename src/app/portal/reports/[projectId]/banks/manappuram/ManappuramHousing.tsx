@@ -119,7 +119,7 @@ export default function ManappuramHousing({
       applicationNo: raw.applicationNo ?? '',
       dateOfTechnicalRequest: raw.dateOfTechnicalRequest || repDate,
       dateOfReport: raw.dateOfReport || repDate,
-      purposeOfLoan: raw.purposeOfLoan ?? 'LAP',
+      purposeOfLoan: raw.purposeOfLoan ?? '',
       purposeOfValuation:
         raw.purposeOfValuation ??
         'HL/Home construction/ Home improvement/Home extension/ Business/ commercial purchase/Mortgage Loan/NPA',
@@ -134,29 +134,29 @@ export default function ManappuramHousing({
       ownerName: raw.ownerName || p.contactName || '',
       typeOfProperty: raw.typeOfProperty ?? 'Residential',
       approvedUsageOfProperty: raw.approvedUsageOfProperty ?? 'NA',
-      actualUseOfProperty: raw.actualUseOfProperty ?? 'Residential',
+      actualUseOfProperty: raw.actualUseOfProperty ?? '',
       propertyOccupancyDetails: raw.propertyOccupancyDetails ?? 'Self Occupied',
-      withinMunicipalGpLimit: raw.withinMunicipalGpLimit ?? 'Gram Panchayat',
-      occupantName: raw.occupantName ?? 'Self',
+      withinMunicipalGpLimit: raw.withinMunicipalGpLimit ?? '',
+      occupantName: raw.occupantName ?? '',
       tenantNameAndRent: raw.tenantNameAndRent ?? 'NA',
       rentReceived: raw.rentReceived ?? 'NA',
-      occupantRelationship: raw.occupantRelationship ?? 'Self',
+      occupantRelationship: raw.occupantRelationship ?? '',
       personMetSiteDetails: raw.personMetSiteDetails || p.applicantName || '',
       houseDoorSocietyBoard: raw.houseDoorSocietyBoard ?? 'NA',
 
       // Proximities
-      proximitySchool: raw.proximitySchool ?? '1-Kms',
-      proximityHospital: raw.proximityHospital ?? '2-Kms',
-      proximityCollege: raw.proximityCollege ?? '2-Kms',
+      proximitySchool: raw.proximitySchool ?? '',
+      proximityHospital: raw.proximityHospital ?? '',
+      proximityCollege: raw.proximityCollege ?? '',
 
       // Distances
       distanceFromMahofinBranch: raw.distanceFromMahofinBranch ?? '',
-      distanceFromPanchayatRoad: raw.distanceFromPanchayatRoad ?? '1-Kms',
+      distanceFromPanchayatRoad: raw.distanceFromPanchayatRoad ?? '',
       distanceFromNearestStateHighway: raw.distanceFromNearestStateHighway ?? '',
       distanceFromNearestNationalHighway: raw.distanceFromNearestNationalHighway ?? '',
 
       // Documents checklist
-      documentsProvidedForValuation: raw.documentsProvidedForValuation ?? 'Copy of ROR, Sketch map & Sale deed',
+      documentsProvidedForValuation: raw.documentsProvidedForValuation ?? '',
       docTitleDeedWithSro: raw.docTitleDeedWithSro ?? 'NA',
       docLandTaxReceipt: raw.docLandTaxReceipt ?? 'NA',
       docPossessionCertificate: raw.docPossessionCertificate ?? 'NA',
@@ -183,7 +183,7 @@ export default function ManappuramHousing({
       approvingAuthorityName: raw.approvingAuthorityName ?? 'NA',
       layoutPlanApproved: raw.layoutPlanApproved ?? 'No',
       authorityAuthorizedUnderTpAct: raw.authorityAuthorizedUnderTpAct ?? 'No',
-      propertyNonAgricultural: raw.propertyNonAgricultural ?? 'Homestead',
+      propertyNonAgricultural: raw.propertyNonAgricultural ?? '',
       nonAgriPermissionGivenBy: raw.nonAgriPermissionGivenBy ?? 'NA',
       docsCollectedForNonAgriPermission: raw.docsCollectedForNonAgriPermission ?? 'NA',
 
@@ -206,12 +206,12 @@ export default function ManappuramHousing({
       boundWestSiteVisit: raw.boundWestSiteVisit || p.boundaryWest || '',
 
       // Approval details continued
-      dateAndValidityOfApprovedPlan: raw.dateAndValidityOfApprovedPlan ?? 'No',
+      dateAndValidityOfApprovedPlan: raw.dateAndValidityOfApprovedPlan ?? '',
       approvedPlanIssuingAuthority: raw.approvedPlanIssuingAuthority ?? 'NA',
       planGenuinenessVerified: raw.planGenuinenessVerified ?? 'NA',
       commentsOnAuthenticOfPlan: raw.commentsOnAuthenticOfPlan ?? 'NA',
-      stageOfConstruction: raw.stageOfConstruction ?? '100%',
-      stageOfConstructionRecommended: raw.stageOfConstructionRecommended ?? '100%',
+      stageOfConstruction: raw.stageOfConstruction ?? '',
+      stageOfConstructionRecommended: raw.stageOfConstructionRecommended ?? '',
 
       // 5. Dimensions & Extent
       dimNorthSite: raw.dimNorthSite ?? '',
@@ -225,7 +225,7 @@ export default function ManappuramHousing({
       extentOfPropertyConsidered: raw.extentOfPropertyConsidered ?? '',
 
       // 6. Part - A (Valuation of Land)
-      sizeOfPlotShape: raw.sizeOfPlotShape ?? 'Rectangular',
+      sizeOfPlotShape: raw.sizeOfPlotShape ?? '',
       sizeOfPlotSqft: raw.sizeOfPlotSqft ?? '',
       sizeNorthSouth: raw.sizeNorthSouth ?? 'NA',
       sizeEastWest: raw.sizeEastWest ?? 'NA',
@@ -237,53 +237,53 @@ export default function ManappuramHousing({
       estimatedValueOfLand: raw.estimatedValueOfLand ?? '',
 
       // 7. Part - B (Technical details of the building)
-      bldgType: raw.bldgType ?? 'Residential',
-      bldgConstructionType: raw.bldgConstructionType ?? 'Load bearing Structure',
-      bldgYearOfConstruction: raw.bldgYearOfConstruction ?? '07 – Years',
-      bldgResidualAge: raw.bldgResidualAge ?? '53– Years',
-      bldgFloorsAndHeight: raw.bldgFloorsAndHeight ?? 'Single Storied 10\'6" Height',
+      bldgType: raw.bldgType ?? '',
+      bldgConstructionType: raw.bldgConstructionType ?? '',
+      bldgYearOfConstruction: raw.bldgYearOfConstruction ?? '',
+      bldgResidualAge: raw.bldgResidualAge ?? '',
+      bldgFloorsAndHeight: raw.bldgFloorsAndHeight ?? '',
       bldgPlinthAreaMeasured: raw.bldgPlinthAreaMeasured ?? '',
       bldgConditionExterior: raw.bldgConditionExterior ?? 'Good',
       bldgConditionInterior: raw.bldgConditionInterior ?? 'Good',
 
       // Specifications GF / FF
-      specFoundationGF: raw.specFoundationGF ?? 'Column Structure',
+      specFoundationGF: raw.specFoundationGF ?? '',
       specFoundationFF: raw.specFoundationFF ?? '',
-      specBasementGF: raw.specBasementGF ?? 'No',
+      specBasementGF: raw.specBasementGF ?? '',
       specBasementFF: raw.specBasementFF ?? '',
-      specSuperstructureGF: raw.specSuperstructureGF ?? 'K.B Bricks',
+      specSuperstructureGF: raw.specSuperstructureGF ?? '',
       specSuperstructureFF: raw.specSuperstructureFF ?? '',
-      specJoineryGF: raw.specJoineryGF ?? 'Country Wood',
+      specJoineryGF: raw.specJoineryGF ?? '',
       specJoineryFF: raw.specJoineryFF ?? '',
-      specRccWorksGF: raw.specRccWorksGF ?? 'Column, Lintel, Slab',
+      specRccWorksGF: raw.specRccWorksGF ?? '',
       specRccWorksFF: raw.specRccWorksFF ?? '',
-      specPlasteringGF: raw.specPlasteringGF ?? 'Cement Plastering',
+      specPlasteringGF: raw.specPlasteringGF ?? '',
       specPlasteringFF: raw.specPlasteringFF ?? '',
-      specFlooringGF: raw.specFlooringGF ?? 'Tile Flooring',
+      specFlooringGF: raw.specFlooringGF ?? '',
       specFlooringFF: raw.specFlooringFF ?? '',
-      specSpecialFinishGF: raw.specSpecialFinishGF ?? 'marble',
+      specSpecialFinishGF: raw.specSpecialFinishGF ?? '',
       specSpecialFinishFF: raw.specSpecialFinishFF ?? '',
-      specRoofingGF: raw.specRoofingGF ?? 'RCC',
+      specRoofingGF: raw.specRoofingGF ?? '',
       specRoofingFF: raw.specRoofingFF ?? '',
-      specDrainageGF: raw.specDrainageGF ?? 'No',
+      specDrainageGF: raw.specDrainageGF ?? '',
       specDrainageFF: raw.specDrainageFF ?? '',
 
       // Compound wall & Electrical
-      specCompoundWallGF: raw.specCompoundWallGF ?? 'No',
+      specCompoundWallGF: raw.specCompoundWallGF ?? '',
       specCompoundWallOther: raw.specCompoundWallOther ?? '',
       specCompoundWallHeightGF: raw.specCompoundWallHeightGF ?? '10.6"',
       specCompoundWallHeightOther: raw.specCompoundWallHeightOther ?? '',
       specCompoundWallLengthGF: raw.specCompoundWallLengthGF ?? '',
       specCompoundWallLengthOther: raw.specCompoundWallLengthOther ?? '',
-      specCompoundWallTypeGF: raw.specCompoundWallTypeGF ?? 'RCC',
+      specCompoundWallTypeGF: raw.specCompoundWallTypeGF ?? '',
       specCompoundWallTypeOther: raw.specCompoundWallTypeOther ?? '',
       specElectricalInstallationGF: raw.specElectricalInstallationGF ?? '',
       specElectricalInstallationOther: raw.specElectricalInstallationOther ?? '',
-      specTypeOfWiringGF: raw.specTypeOfWiringGF ?? 'Yes',
+      specTypeOfWiringGF: raw.specTypeOfWiringGF ?? '',
       specTypeOfWiringOther: raw.specTypeOfWiringOther ?? '',
 
       // Class of fittings
-      specClassOfFittingsGF: raw.specClassOfFittingsGF ?? 'Ordinary',
+      specClassOfFittingsGF: raw.specClassOfFittingsGF ?? '',
       specClassOfFittingsOther: raw.specClassOfFittingsOther ?? '',
       specLightPointsGF: raw.specLightPointsGF ?? 'NA',
       specLightPointsOther: raw.specLightPointsOther ?? '',
@@ -295,7 +295,7 @@ export default function ManappuramHousing({
       specAnyOtherElectricalOther: raw.specAnyOtherElectricalOther ?? '',
 
       // Plumbing installation
-      specWaterClosetsGF: raw.specWaterClosetsGF ?? 'YES',
+      specWaterClosetsGF: raw.specWaterClosetsGF ?? '',
       specWaterClosetsOther: raw.specWaterClosetsOther ?? '',
       specWashBasinsGF: raw.specWashBasinsGF ?? '—',
       specWashBasinsOther: raw.specWashBasinsOther ?? '',
@@ -303,7 +303,7 @@ export default function ManappuramHousing({
       specUrinalsOther: raw.specUrinalsOther ?? '',
       specBathTubsGF: raw.specBathTubsGF ?? '—',
       specBathTubsOther: raw.specBathTubsOther ?? '',
-      specWaterMeterTapsGF: raw.specWaterMeterTapsGF ?? 'Yes',
+      specWaterMeterTapsGF: raw.specWaterMeterTapsGF ?? '',
       specWaterMeterTapsOther: raw.specWaterMeterTapsOther ?? '',
       specAnyOtherPlumbingGF: raw.specAnyOtherPlumbingGF ?? 'NA',
       specAnyOtherPlumbingOther: raw.specAnyOtherPlumbingOther ?? '',
@@ -318,12 +318,12 @@ export default function ManappuramHousing({
       partCVerandah: raw.partCVerandah ?? 'NA',
       partCOverheadWaterTank: raw.partCOverheadWaterTank ?? 'NA',
       partCCollapsibleGates: raw.partCCollapsibleGates ?? 'NA',
-      partCTotal: raw.partCTotal ?? 'Nil',
+      partCTotal: raw.partCTotal ?? '',
 
       // Part D - Amenities
       partDWardrobes: raw.partDWardrobes ?? 'NA',
       partDGlazedTiles: raw.partDGlazedTiles ?? 'NA',
-      partDExtraSinksBathTub: raw.partDExtraSinksBathTub ?? 'NO',
+      partDExtraSinksBathTub: raw.partDExtraSinksBathTub ?? '',
       partDMarbleCeramicFlooring: raw.partDMarbleCeramicFlooring ?? 'NA',
       partDInteriorDecorations: raw.partDInteriorDecorations ?? 'NA',
       partDElevationWorks: raw.partDElevationWorks ?? 'NA',
@@ -331,14 +331,14 @@ export default function ManappuramHousing({
       partDAluminumWorks: raw.partDAluminumWorks ?? 'NA',
       partDAluminumHandRails: raw.partDAluminumHandRails ?? 'NA',
       partDFalseCeiling: raw.partDFalseCeiling ?? 'NA',
-      partDTotal: raw.partDTotal ?? 'Nil',
+      partDTotal: raw.partDTotal ?? '',
 
       // Part E - Miscellaneous
       partESeparateToilet: raw.partESeparateToilet ?? 'NA',
       partELumberRoom: raw.partELumberRoom ?? 'NA',
       partEWaterTankSump: raw.partEWaterTankSump ?? 'NA',
       partETreesGardening: raw.partETreesGardening ?? 'NA',
-      partETotal: raw.partETotal ?? 'Nil',
+      partETotal: raw.partETotal ?? '',
 
       // Part F - Services
       partFWaterSupply: raw.partFWaterSupply ?? 'NA',
@@ -346,42 +346,42 @@ export default function ManappuramHousing({
       partFCompoundWall: raw.partFCompoundWall ?? 'NA',
       partFCbDeposits: raw.partFCbDeposits ?? 'NA',
       partFPavement: raw.partFPavement ?? 'NA',
-      partFTotal: raw.partFTotal ?? 'Nil',
+      partFTotal: raw.partFTotal ?? '',
 
       // Total Abstract & Summaries
       partATotal: raw.partATotal ?? '',
       partBTotal: raw.partBTotal ?? '',
       totalMarketValue: raw.totalMarketValue ?? '',
       realizableValue: raw.realizableValue ?? '',
-      govtGuidelineValue: raw.govtGuidelineValue ?? 'Not Showing',
+      govtGuidelineValue: raw.govtGuidelineValue ?? '',
       distressValue: raw.distressValue ?? '',
 
       // NDMA Parameters
       ndmaSeismicZone: raw.ndmaSeismicZone ?? 'NA',
-      ndmaStructureType: raw.ndmaStructureType ?? 'Load Bearing structure GF Building- Tile Flooring',
-      ndmaFoundationType: raw.ndmaFoundationType ?? 'Concrete',
-      ndmaRoofType: raw.ndmaRoofType ?? 'RCC',
-      ndmaMasonryType: raw.ndmaMasonryType ?? 'K.B Bricks',
-      ndmaSoilType: raw.ndmaSoilType ?? 'Red Soil',
-      ndmaDemolitionRisk: raw.ndmaDemolitionRisk ?? 'NO',
+      ndmaStructureType: raw.ndmaStructureType ?? '',
+      ndmaFoundationType: raw.ndmaFoundationType ?? '',
+      ndmaRoofType: raw.ndmaRoofType ?? '',
+      ndmaMasonryType: raw.ndmaMasonryType ?? '',
+      ndmaSoilType: raw.ndmaSoilType ?? '',
+      ndmaDemolitionRisk: raw.ndmaDemolitionRisk ?? '',
 
       // Additional Details
-      addlCourtOrderPublicNotices: raw.addlCourtOrderPublicNotices ?? 'No',
-      addlSensitiveConcentratedArea: raw.addlSensitiveConcentratedArea ?? 'No',
-      addlConstructionWorkStopped: raw.addlConstructionWorkStopped ?? 'No',
+      addlCourtOrderPublicNotices: raw.addlCourtOrderPublicNotices ?? '',
+      addlSensitiveConcentratedArea: raw.addlSensitiveConcentratedArea ?? '',
+      addlConstructionWorkStopped: raw.addlConstructionWorkStopped ?? '',
       addlLongitudeLatitude: raw.addlLongitudeLatitude ?? '',
-      addlProperFencingDone: raw.addlProperFencingDone ?? 'No',
-      addlSeparateEntranceAvailable: raw.addlSeparateEntranceAvailable ?? 'Yes',
-      addlMinRoadWidthRequirement: raw.addlMinRoadWidthRequirement ?? '10 ft',
-      addlTypeOfRoadAvailable: raw.addlTypeOfRoadAvailable ?? '10 ft wide CC Road',
-      addlLandLocked: raw.addlLandLocked ?? 'No',
+      addlProperFencingDone: raw.addlProperFencingDone ?? '',
+      addlSeparateEntranceAvailable: raw.addlSeparateEntranceAvailable ?? '',
+      addlMinRoadWidthRequirement: raw.addlMinRoadWidthRequirement ?? '',
+      addlTypeOfRoadAvailable: raw.addlTypeOfRoadAvailable ?? '',
+      addlLandLocked: raw.addlLandLocked ?? '',
       addlSpecialRemarks: raw.addlSpecialRemarks ?? 'NA',
 
       // Acknowledgment
-      ackStageOfConstruction: raw.ackStageOfConstruction ?? '100%',
-      ackCompletedWorks: raw.ackCompletedWorks ?? 'RCC Roof, Brick Masonry, Plastering, Flooring',
+      ackStageOfConstruction: raw.ackStageOfConstruction ?? '',
+      ackCompletedWorks: raw.ackCompletedWorks ?? '',
       remainingWorksRows: raw.remainingWorksRows || DEFAULT_REMAINING_WORKS_ROWS,
-      ackTotalRemainingCost: raw.ackTotalRemainingCost ?? 'Rs.0/-',
+      ackTotalRemainingCost: raw.ackTotalRemainingCost ?? '',
 
       // Remarks & Notes
       remarks:
@@ -1136,18 +1136,16 @@ export default function ManappuramHousing({
               <Field label="k) Stage of Construction">
                 <input
                   type="text"
-                  value={fields.stageOfConstruction || '100%'}
+                  value={fields.stageOfConstruction ?? ''}
                   onChange={(e) => handleChange('stageOfConstruction', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="100%" />
               </Field>
               <Field label="l) Stage of Construction - Recommended">
                 <input
                   type="text"
-                  value={fields.stageOfConstructionRecommended || '100%'}
+                  value={fields.stageOfConstructionRecommended ?? ''}
                   onChange={(e) => handleChange('stageOfConstructionRecommended', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="100%" />
               </Field>
             </div>
           </Section>
@@ -1206,10 +1204,9 @@ export default function ManappuramHousing({
               <Field label="1. Shape of Plot">
                 <input
                   type="text"
-                  value={fields.sizeOfPlotShape || 'Rectangular'}
+                  value={fields.sizeOfPlotShape ?? ''}
                   onChange={(e) => handleChange('sizeOfPlotShape', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="Rectangular" />
               </Field>
               <Field label="Plot Size (Sq. ft.)">
                 <input
@@ -1303,42 +1300,37 @@ export default function ManappuramHousing({
               <Field label="a) Type of Building">
                 <input
                   type="text"
-                  value={fields.bldgType || 'Residential'}
+                  value={fields.bldgType ?? ''}
                   onChange={(e) => handleChange('bldgType', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="Residential" />
               </Field>
               <Field label="b) Type of Construction">
                 <input
                   type="text"
-                  value={fields.bldgConstructionType || 'Load bearing Structure'}
+                  value={fields.bldgConstructionType ?? ''}
                   onChange={(e) => handleChange('bldgConstructionType', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="Load bearing Structure" />
               </Field>
               <Field label="c) Year of Construction">
                 <input
                   type="text"
-                  value={fields.bldgYearOfConstruction || '07 – Years'}
+                  value={fields.bldgYearOfConstruction ?? ''}
                   onChange={(e) => handleChange('bldgYearOfConstruction', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="07 – Years" />
               </Field>
               <Field label="Residual Age">
                 <input
                   type="text"
-                  value={fields.bldgResidualAge || '53– Years'}
+                  value={fields.bldgResidualAge ?? ''}
                   onChange={(e) => handleChange('bldgResidualAge', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="53– Years" />
               </Field>
               <Field label="d) Number of Floors & Height">
                 <input
                   type="text"
-                  value={fields.bldgFloorsAndHeight || 'Single Storied 10\'6" Height'}
+                  value={fields.bldgFloorsAndHeight ?? ''}
                   onChange={(e) => handleChange('bldgFloorsAndHeight', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="Single Storied 10'6&quot; Height" />
               </Field>
               <Field label="e) Plinth Area Floor-wise (Measured BUA)">
                 <input
@@ -1507,7 +1499,7 @@ export default function ManappuramHousing({
               <Field label="Part C - Extra Items Total">
                 <input
                   type="text"
-                  value={fields.partCTotal || 'Nil'}
+                  value={fields.partCTotal ?? ''}
                   onChange={(e) => handleChange('partCTotal', e.target.value)}
                   placeholder="e.g. Nil or amount"
                   className={inputCls}
@@ -1516,7 +1508,7 @@ export default function ManappuramHousing({
               <Field label="Part D - Amenities Total">
                 <input
                   type="text"
-                  value={fields.partDTotal || 'Nil'}
+                  value={fields.partDTotal ?? ''}
                   onChange={(e) => handleChange('partDTotal', e.target.value)}
                   placeholder="e.g. Nil or amount"
                   className={inputCls}
@@ -1525,7 +1517,7 @@ export default function ManappuramHousing({
               <Field label="Part E - Miscellaneous Total">
                 <input
                   type="text"
-                  value={fields.partETotal || 'Nil'}
+                  value={fields.partETotal ?? ''}
                   onChange={(e) => handleChange('partETotal', e.target.value)}
                   placeholder="e.g. Nil or amount"
                   className={inputCls}
@@ -1534,7 +1526,7 @@ export default function ManappuramHousing({
               <Field label="Part F - Services Total">
                 <input
                   type="text"
-                  value={fields.partFTotal || 'Nil'}
+                  value={fields.partFTotal ?? ''}
                   onChange={(e) => handleChange('partFTotal', e.target.value)}
                   placeholder="e.g. Nil or amount"
                   className={inputCls}
@@ -1660,50 +1652,44 @@ export default function ManappuramHousing({
               <Field label="2. Structure Type with Flooring">
                 <input
                   type="text"
-                  value={fields.ndmaStructureType || 'Load Bearing structure GF Building- Tile Flooring'}
+                  value={fields.ndmaStructureType ?? ''}
                   onChange={(e) => handleChange('ndmaStructureType', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="Load Bearing structure GF Building- Tile Flooring" />
               </Field>
               <Field label="3. Foundation Type">
                 <input
                   type="text"
-                  value={fields.ndmaFoundationType || 'Concrete'}
+                  value={fields.ndmaFoundationType ?? ''}
                   onChange={(e) => handleChange('ndmaFoundationType', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="Concrete" />
               </Field>
               <Field label="4. Roof Type">
                 <input
                   type="text"
-                  value={fields.ndmaRoofType || 'RCC'}
+                  value={fields.ndmaRoofType ?? ''}
                   onChange={(e) => handleChange('ndmaRoofType', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="RCC" />
               </Field>
               <Field label="5. Type of Masonry">
                 <input
                   type="text"
-                  value={fields.ndmaMasonryType || 'K.B Bricks'}
+                  value={fields.ndmaMasonryType ?? ''}
                   onChange={(e) => handleChange('ndmaMasonryType', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="K.B Bricks" />
               </Field>
               <Field label="6. Soil Type">
                 <input
                   type="text"
-                  value={fields.ndmaSoilType || 'Red Soil'}
+                  value={fields.ndmaSoilType ?? ''}
                   onChange={(e) => handleChange('ndmaSoilType', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="Red Soil" />
               </Field>
               <Field label="7. Demolition Risk if Any" span={2}>
                 <input
                   type="text"
-                  value={fields.ndmaDemolitionRisk || 'NO'}
+                  value={fields.ndmaDemolitionRisk ?? ''}
                   onChange={(e) => handleChange('ndmaDemolitionRisk', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="NO" />
               </Field>
             </div>
 
@@ -1712,66 +1698,58 @@ export default function ManappuramHousing({
               <Field label="1. Court Order / Public Notices">
                 <input
                   type="text"
-                  value={fields.addlCourtOrderPublicNotices || 'No'}
+                  value={fields.addlCourtOrderPublicNotices ?? ''}
                   onChange={(e) => handleChange('addlCourtOrderPublicNotices', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="No" />
               </Field>
               <Field label="2. Sensitive / Concentrated Area">
                 <input
                   type="text"
-                  value={fields.addlSensitiveConcentratedArea || 'No'}
+                  value={fields.addlSensitiveConcentratedArea ?? ''}
                   onChange={(e) => handleChange('addlSensitiveConcentratedArea', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="No" />
               </Field>
               <Field label="3. Construction Work Stopped">
                 <input
                   type="text"
-                  value={fields.addlConstructionWorkStopped || 'No'}
+                  value={fields.addlConstructionWorkStopped ?? ''}
                   onChange={(e) => handleChange('addlConstructionWorkStopped', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="No" />
               </Field>
               <Field label="5. Proper Fencing of Plot Done">
                 <input
                   type="text"
-                  value={fields.addlProperFencingDone || 'No'}
+                  value={fields.addlProperFencingDone ?? ''}
                   onChange={(e) => handleChange('addlProperFencingDone', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="No" />
               </Field>
               <Field label="6. Separate Entrance Available">
                 <input
                   type="text"
-                  value={fields.addlSeparateEntranceAvailable || 'Yes'}
+                  value={fields.addlSeparateEntranceAvailable ?? ''}
                   onChange={(e) => handleChange('addlSeparateEntranceAvailable', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="Yes" />
               </Field>
               <Field label="7. Minimum Road Width (10 ft)">
                 <input
                   type="text"
-                  value={fields.addlMinRoadWidthRequirement || '10 ft'}
+                  value={fields.addlMinRoadWidthRequirement ?? ''}
                   onChange={(e) => handleChange('addlMinRoadWidthRequirement', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="10 ft" />
               </Field>
               <Field label="8. Type of Road at Present">
                 <input
                   type="text"
-                  value={fields.addlTypeOfRoadAvailable || '10 ft wide CC Road'}
+                  value={fields.addlTypeOfRoadAvailable ?? ''}
                   onChange={(e) => handleChange('addlTypeOfRoadAvailable', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="10 ft wide CC Road" />
               </Field>
               <Field label="9. Is it a Land-Locked Land?">
                 <input
                   type="text"
-                  value={fields.addlLandLocked || 'No'}
+                  value={fields.addlLandLocked ?? ''}
                   onChange={(e) => handleChange('addlLandLocked', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="No" />
               </Field>
               <Field label="10. Special Remarks (threat of acquisition, CRZ, HT lines)" span={2}>
                 <input
@@ -1790,26 +1768,23 @@ export default function ManappuramHousing({
               <Field label="Stage of Construction Percentage">
                 <input
                   type="text"
-                  value={fields.ackStageOfConstruction || '100%'}
+                  value={fields.ackStageOfConstruction ?? ''}
                   onChange={(e) => handleChange('ackStageOfConstruction', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="100%" />
               </Field>
               <Field label="Completed Works Description">
                 <input
                   type="text"
-                  value={fields.ackCompletedWorks || 'RCC Roof, Brick Masonry, Plastering, Flooring'}
+                  value={fields.ackCompletedWorks ?? ''}
                   onChange={(e) => handleChange('ackCompletedWorks', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="RCC Roof, Brick Masonry, Plastering, Flooring" />
               </Field>
               <Field label="Remaining Works Estimated Cost">
                 <input
                   type="text"
-                  value={fields.ackTotalRemainingCost || 'Rs.0/-'}
+                  value={fields.ackTotalRemainingCost ?? ''}
                   onChange={(e) => handleChange('ackTotalRemainingCost', e.target.value)}
-                  className={inputCls}
-                />
+                  className={inputCls} placeholder="Rs.0/-" />
               </Field>
             </div>
           </Section>

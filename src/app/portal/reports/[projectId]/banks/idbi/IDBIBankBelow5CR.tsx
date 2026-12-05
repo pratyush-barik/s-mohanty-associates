@@ -77,7 +77,7 @@ export default function IDBIBankBelow5CR({
 
       // 1. Customer Details
       ownerNameAndAddress: saved.ownerNameAndAddress !== undefined ? saved.ownerNameAndAddress : (pf.contactName ? `${pf.contactName}${pf.fatherName ? `, S/o: ${pf.fatherName}` : ''}${pf.propertyAddress ? `, At: ${pf.propertyAddress}` : ''}` : ''),
-      applicationNo: saved.applicationNo !== undefined ? saved.applicationNo : (pf.loanAccountNo || 'Not Available'),
+      applicationNo: saved.applicationNo !== undefined ? saved.applicationNo : (pf.loanAccountNo || ''),
       caseType: saved.caseType !== undefined ? saved.caseType : 'Fresh Valuation',
       identifiedByAndMobNo: saved.identifiedByAndMobNo !== undefined ? saved.identifiedByAndMobNo : (pf.contactName ? `${pf.contactName}${pf.contactPhone ? `, Mob-${pf.contactPhone}` : ''}` : ''),
 
@@ -89,19 +89,19 @@ export default function IDBIBankBelow5CR({
       longitude: saved.longitude !== undefined ? saved.longitude : (pf.longitude || ''),
 
       // 3. Document Details
-      layoutPlanAvailable: saved.layoutPlanAvailable !== undefined ? saved.layoutPlanAvailable : 'Yes/ No',
+      layoutPlanAvailable: saved.layoutPlanAvailable !== undefined ? saved.layoutPlanAvailable : '',
       layoutPlanAuthority: saved.layoutPlanAuthority !== undefined ? saved.layoutPlanAuthority : '',
       layoutPlanApprovalNo: saved.layoutPlanApprovalNo !== undefined ? saved.layoutPlanApprovalNo : '',
-      buildingPlanAvailable: saved.buildingPlanAvailable !== undefined ? saved.buildingPlanAvailable : 'Yes/ No',
+      buildingPlanAvailable: saved.buildingPlanAvailable !== undefined ? saved.buildingPlanAvailable : '',
       buildingPlanAuthority: saved.buildingPlanAuthority !== undefined ? saved.buildingPlanAuthority : '',
       buildingPlanApprovalNo: saved.buildingPlanApprovalNo !== undefined ? saved.buildingPlanApprovalNo : '',
-      constructionPermissionAvailable: saved.constructionPermissionAvailable !== undefined ? saved.constructionPermissionAvailable : 'Yes/ No',
+      constructionPermissionAvailable: saved.constructionPermissionAvailable !== undefined ? saved.constructionPermissionAvailable : '',
       constructionPermissionAuthority: saved.constructionPermissionAuthority !== undefined ? saved.constructionPermissionAuthority : '',
       constructionPermissionApprovalNo: saved.constructionPermissionApprovalNo !== undefined ? saved.constructionPermissionApprovalNo : '',
-      legalDocumentsAvailable: saved.legalDocumentsAvailable !== undefined ? saved.legalDocumentsAvailable : 'Yes/ No',
+      legalDocumentsAvailable: saved.legalDocumentsAvailable !== undefined ? saved.legalDocumentsAvailable : '',
       legalDocumentsAuthority: saved.legalDocumentsAuthority !== undefined ? saved.legalDocumentsAuthority : '',
       legalDocumentsApprovalNo: saved.legalDocumentsApprovalNo !== undefined ? saved.legalDocumentsApprovalNo : '',
-      listOfDocuments: saved.listOfDocuments !== undefined ? saved.listOfDocuments : 'Xerox copy of Agreement for Sale, Sketch Map, Patta, Approval Letter',
+      listOfDocuments: saved.listOfDocuments !== undefined ? saved.listOfDocuments : '',
 
       // 4. Physical Details
       boundaryEastDoc: saved.boundaryEastDoc !== undefined ? saved.boundaryEastDoc : (pf.eastBoundary || ''),
@@ -113,34 +113,34 @@ export default function IDBIBankBelow5CR({
       boundarySouthDoc: saved.boundarySouthDoc !== undefined ? saved.boundarySouthDoc : (pf.southBoundary || ''),
       boundarySouthVerif: saved.boundarySouthVerif !== undefined ? saved.boundarySouthVerif : (pf.southBoundary || ''),
 
-      matchingBoundaries: saved.matchingBoundaries !== undefined ? saved.matchingBoundaries : 'Yes/ No',
-      plotDemarcated: saved.plotDemarcated !== undefined ? saved.plotDemarcated : 'Yes/ No',
-      approvedLandUse: saved.approvedLandUse !== undefined ? saved.approvedLandUse : 'Residential',
-      typeOfProperty: saved.typeOfProperty !== undefined ? saved.typeOfProperty : (pf.propertyType || 'Land & Building'),
+      matchingBoundaries: saved.matchingBoundaries !== undefined ? saved.matchingBoundaries : '',
+      plotDemarcated: saved.plotDemarcated !== undefined ? saved.plotDemarcated : '',
+      approvedLandUse: saved.approvedLandUse !== undefined ? saved.approvedLandUse : '',
+      typeOfProperty: saved.typeOfProperty !== undefined ? saved.typeOfProperty : (pf.propertyType || ''),
 
       numberOfRoomsLiving: saved.numberOfRoomsLiving !== undefined ? saved.numberOfRoomsLiving : '',
       numberOfRoomsBed: saved.numberOfRoomsBed !== undefined ? saved.numberOfRoomsBed : '',
       numberOfRoomsToilets: saved.numberOfRoomsToilets !== undefined ? saved.numberOfRoomsToilets : '',
       numberOfRoomsKitchens: saved.numberOfRoomsKitchens !== undefined ? saved.numberOfRoomsKitchens : '',
 
-      totalNumberOfFloors: saved.totalNumberOfFloors !== undefined ? saved.totalNumberOfFloors : (pf.floors || 'G+1 Storied'),
+      totalNumberOfFloors: saved.totalNumberOfFloors !== undefined ? saved.totalNumberOfFloors : (pf.floors || ''),
       areaPropertyLocated: saved.areaPropertyLocated !== undefined ? saved.areaPropertyLocated : (pf.mouza || ''),
-      approxAgeProperty: saved.approxAgeProperty !== undefined ? saved.approxAgeProperty : (pf.buildingAge || 'New'),
-      residualLifeProperty: saved.residualLifeProperty !== undefined ? saved.residualLifeProperty : (pf.residualLife || '60 Yrs'),
-      typeOfStructure: saved.typeOfStructure !== undefined ? saved.typeOfStructure : 'RCC Frame',
+      approxAgeProperty: saved.approxAgeProperty !== undefined ? saved.approxAgeProperty : (pf.buildingAge || ''),
+      residualLifeProperty: saved.residualLifeProperty !== undefined ? saved.residualLifeProperty : (pf.residualLife || ''),
+      typeOfStructure: saved.typeOfStructure !== undefined ? saved.typeOfStructure : '',
 
       // 5. Tenure/ Occupancy Details
-      statusOfTenure: saved.statusOfTenure !== undefined ? saved.statusOfTenure : 'Freehold',
-      occupiedBy: saved.occupiedBy !== undefined ? saved.occupiedBy : 'Owner',
-      numberOfYearsOccupied: saved.numberOfYearsOccupied !== undefined ? saved.numberOfYearsOccupied : 'Self',
-      tenantRelationshipToOwner: saved.tenantRelationshipToOwner !== undefined ? saved.tenantRelationshipToOwner : 'Self Occupied',
+      statusOfTenure: saved.statusOfTenure !== undefined ? saved.statusOfTenure : '',
+      occupiedBy: saved.occupiedBy !== undefined ? saved.occupiedBy : '',
+      numberOfYearsOccupied: saved.numberOfYearsOccupied !== undefined ? saved.numberOfYearsOccupied : '',
+      tenantRelationshipToOwner: saved.tenantRelationshipToOwner !== undefined ? saved.tenantRelationshipToOwner : '',
 
       // 6. Stage of Construction
-      stageOfConstruction: saved.stageOfConstruction !== undefined ? saved.stageOfConstruction : 'Completed',
-      extentOfCompletion: saved.extentOfCompletion !== undefined ? saved.extentOfCompletion : '100%',
+      stageOfConstruction: saved.stageOfConstruction !== undefined ? saved.stageOfConstruction : '',
+      extentOfCompletion: saved.extentOfCompletion !== undefined ? saved.extentOfCompletion : '',
 
       // 7. Violations
-      violationsObserved: saved.violationsObserved !== undefined ? saved.violationsObserved : 'No Violations observed as per standard building norms.',
+      violationsObserved: saved.violationsObserved !== undefined ? saved.violationsObserved : '',
 
       // 8. Area Details (Section 8)
       siteAreaApproved: saved.siteAreaApproved !== undefined ? saved.siteAreaApproved : (pf.plotArea ? `${pf.plotArea} Sqft` : ''),
@@ -167,10 +167,10 @@ export default function IDBIBankBelow5CR({
       plinthTotalActual: saved.plinthTotalActual !== undefined ? saved.plinthTotalActual : (pf.builtUpArea ? `${pf.builtUpArea} Sqft` : ''),
 
       // 9. Valuation (The Land Rate Adopted Narrative)
-      adoptedLandRateNarrative: saved.adoptedLandRateNarrative !== undefined ? saved.adoptedLandRateNarrative : 'The land rate adopted in this valuation is based on local inquiries and prevailing market trends.',
+      adoptedLandRateNarrative: saved.adoptedLandRateNarrative !== undefined ? saved.adoptedLandRateNarrative : '',
 
       // 10. Remarks
-      assumptionsRemarks: saved.assumptionsRemarks !== undefined ? saved.assumptionsRemarks : '1. The property is identified on the basis of physical verification and boundaries.\n2. The valuation is carried out considering the current market potential.',
+      assumptionsRemarks: saved.assumptionsRemarks !== undefined ? saved.assumptionsRemarks : '',
 
       // 11. Declaration Clauses
       declarationClause1: saved.declarationClause1 !== undefined ? saved.declarationClause1 : 'The information furnished in this report is true and correct to the best of my knowledge and belief.',
@@ -185,16 +185,16 @@ export default function IDBIBankBelow5CR({
       signatureDate: saved.signatureDate !== undefined ? saved.signatureDate : (pf.reportDate || formatReportDate(new Date().toISOString())),
 
       // 13 & 14. Enclosures
-      listEnclosedDocuments: saved.listEnclosedDocuments !== undefined ? saved.listEnclosedDocuments : 'Copy of Agreement for Sale, Sketch Map, Patta, Approval Plan',
-      listEnclosedPhotos: saved.listEnclosedPhotos !== undefined ? saved.listEnclosedPhotos : 'Elevation photograph, Surroundings, Approach road',
+      listEnclosedDocuments: saved.listEnclosedDocuments !== undefined ? saved.listEnclosedDocuments : '',
+      listEnclosedPhotos: saved.listEnclosedPhotos !== undefined ? saved.listEnclosedPhotos : '',
 
       // 15. Marketability
-      marketabilityProcedural: saved.marketabilityProcedural !== undefined ? saved.marketabilityProcedural : 'Good marketability in the surrounding locality.',
-      marketabilityNarrative: saved.marketabilityNarrative !== undefined ? saved.marketabilityNarrative : 'The property is situated in an accessible residential cluster with adequate physical infrastructure.',
+      marketabilityProcedural: saved.marketabilityProcedural !== undefined ? saved.marketabilityProcedural : '',
+      marketabilityNarrative: saved.marketabilityNarrative !== undefined ? saved.marketabilityNarrative : '',
 
       // DETAILS OF VALUATION (Floor-wise / Block-wise Grid)
       valFloorRows: saved.valFloorRows !== undefined ? saved.valFloorRows : [
-        { floor: 'Ground Floor', plinthArea: pf.builtUpArea || '', roofHeight: "10'", age: pf.buildingAge || 'New', replacementRate: pf.constructionRate || '', cost: '', depPct: '0%', netValue: '' },
+        { floor: 'Ground Floor', plinthArea: pf.builtUpArea || '', roofHeight: '', age: pf.buildingAge || '', replacementRate: pf.constructionRate || '', cost: '', depPct: '', netValue: '' },
       ],
       totalBuildingNetValue: saved.totalBuildingNetValue !== undefined ? saved.totalBuildingNetValue : '',
 
@@ -220,15 +220,15 @@ export default function IDBIBankBelow5CR({
       valTableDistressOrSay: saved.valTableDistressOrSay !== undefined ? saved.valTableDistressOrSay : (pf.distressValue || ''),
 
       // Enclosures Checklist (a to i)
-      encSaleDeedTitle: saved.encSaleDeedTitle !== undefined ? saved.encSaleDeedTitle : 'Yes/ No',
-      encSketchMap: saved.encSketchMap !== undefined ? saved.encSketchMap : 'Yes/ No',
-      encBhuNaksha: saved.encBhuNaksha !== undefined ? saved.encBhuNaksha : 'Yes/ No',
-      encApprovalPlanBDA: saved.encApprovalPlanBDA !== undefined ? saved.encApprovalPlanBDA : 'Yes/ No',
-      encBuildingPermissionLetter: saved.encBuildingPermissionLetter !== undefined ? saved.encBuildingPermissionLetter : 'Yes/ No',
-      encPropertyPhotographs: saved.encPropertyPhotographs !== undefined ? saved.encPropertyPhotographs : 'Yes/ No',
-      encPriceTrendPortals: saved.encPriceTrendPortals !== undefined ? saved.encPriceTrendPortals : 'Yes/ No',
-      encGuidelineRateEvidence: saved.encGuidelineRateEvidence !== undefined ? saved.encGuidelineRateEvidence : 'Yes/ No',
-      encOtherDocuments: saved.encOtherDocuments !== undefined ? saved.encOtherDocuments : 'Yes/ No',
+      encSaleDeedTitle: saved.encSaleDeedTitle !== undefined ? saved.encSaleDeedTitle : '',
+      encSketchMap: saved.encSketchMap !== undefined ? saved.encSketchMap : '',
+      encBhuNaksha: saved.encBhuNaksha !== undefined ? saved.encBhuNaksha : '',
+      encApprovalPlanBDA: saved.encApprovalPlanBDA !== undefined ? saved.encApprovalPlanBDA : '',
+      encBuildingPermissionLetter: saved.encBuildingPermissionLetter !== undefined ? saved.encBuildingPermissionLetter : '',
+      encPropertyPhotographs: saved.encPropertyPhotographs !== undefined ? saved.encPropertyPhotographs : '',
+      encPriceTrendPortals: saved.encPriceTrendPortals !== undefined ? saved.encPriceTrendPortals : '',
+      encGuidelineRateEvidence: saved.encGuidelineRateEvidence !== undefined ? saved.encGuidelineRateEvidence : '',
+      encOtherDocuments: saved.encOtherDocuments !== undefined ? saved.encOtherDocuments : '',
 
       // Opinion Words
       opinionMarketWords: saved.opinionMarketWords !== undefined ? saved.opinionMarketWords : '',
@@ -238,7 +238,7 @@ export default function IDBIBankBelow5CR({
 
       // Justification Letter
       justificationLetterSubject: saved.justificationLetterSubject !== undefined ? saved.justificationLetterSubject : '',
-      justificationLetterBody: saved.justificationLetterBody !== undefined ? saved.justificationLetterBody : 'The subject property is located in a developed residential area. There is variation between Market value and Guideline value because Guideline rates are not revised regularly and to avoid high stamp duty/registration charges sale deeds are executed at under-valued rates.\n\nSo, the value given by us is justified considering the present market scenario.',
+      justificationLetterBody: saved.justificationLetterBody !== undefined ? saved.justificationLetterBody : '',
 
       // Enclosures / Attachments
       documentImages: saved.documentImages || [],

@@ -94,7 +94,7 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
     this.drawUnityRow(
       '4',
       'Has the valuator done valuation of this property before this? If yes, when, for whom?',
-      this.getF('priorValuation', 'No')
+      this.getF('priorValuation')
     );
 
     this.advanceCursor(4);
@@ -112,7 +112,7 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
     const locRows = [
       { label: 'Type(Comm., Res, Ind, Mix)', val: this.getF('localityType', 'Mixed') },
       { label: 'Class of Locality', val: this.getF('localityClass', 'Middle Class') },
-      { label: 'Site is (Dev, Under Dev)', val: this.getF('siteStatus', 'Developed') },
+      { label: 'Site is (Dev, Under Dev)', val: this.getF('siteStatus') },
       { label: 'Proximity to civic amenities/public transport', val: this.getF('proximityAmenities', '') },
       { label: 'Railway Station', val: this.getF('railwayStation', '') },
       { label: 'Bus Stop', val: this.getF('busStop', '') },
@@ -194,7 +194,7 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
       ]);
     });
 
-    this.drawUnityRow('12', 'Quality of construction (Good /Avg./ Bad)', `Exteriors: ${this.getF('qualityExteriors', 'Good')} | Interiors: ${this.getF('qualityInteriors', 'Good')}`);
+    this.drawUnityRow('12', 'Quality of construction (Good /Avg./ Bad)', `Exteriors: ${this.getF('qualityExteriors')} | Interiors: ${this.getF('qualityInteriors')}`);
     this.drawUnityRow('13', 'Age of the property / Residual life', `Age: ${this.getF('ageOfProperty', '')} | Residual: ${this.getF('residualLife', '')}`);
 
     this.advanceCursor(4);
@@ -205,11 +205,11 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
     this.checkPageBreak(120);
     this.drawUnitySectionHeader('SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS');
 
-    this.drawUnityRow('14', 'Sanctioned plans verified with approval no', this.getF('sanctionPlanVerified', 'Sanctioned plan not provided'));
+    this.drawUnityRow('14', 'Sanctioned plans verified with approval no', this.getF('sanctionPlanVerified'));
     this.drawUnityRow('15', 'Ownership type (Leasehold/ Freehold)', this.getF('ownershipType', 'Freehold'));
-    this.drawUnityRow('16', 'Property documents verified', this.getF('documentsVerified', 'Copy of Sale deed, ROR & Sketch map'));
+    this.drawUnityRow('16', 'Property documents verified', this.getF('documentsVerified'));
     this.drawUnityRow('17', 'Is the property within Municipal Limits', this.getF('withinMunicipalLimits', 'Within GP limit'));
-    this.drawUnityRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsageMasterPlan', 'Master Plan not published'));
+    this.drawUnityRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsageMasterPlan'));
 
     // 19. Setbacks Table
     const sbNumW = 24;
@@ -327,7 +327,7 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: 'Recommended Construction Value', value: this.getF('recConstValue', '100%'), labelWidth: descColW, valueWidth: CONTENT_W - 24 - descColW },
+      { label: 'Recommended Construction Value', value: this.getF('recConstValue'), labelWidth: descColW, valueWidth: CONTENT_W - 24 - descColW },
     ]);
 
     // Extra Amenities
@@ -359,11 +359,11 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
     // Market Value Summary
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: 'Total Market Value of Property (100%)', value: this.getF('totalMarketValue', 'Rs.0/-'), labelWidth: 270, valueWidth: CONTENT_W - 294, labelBold: true, bold: true },
+      { label: 'Total Market Value of Property (100%)', value: this.getF('totalMarketValue'), labelWidth: 270, valueWidth: CONTENT_W - 294, labelBold: true, bold: true },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: 'Forced Sale Value(80%)', value: this.getF('forcedSaleValue', 'Rs.0/-'), labelWidth: 270, valueWidth: CONTENT_W - 294, labelBold: true, bold: true },
+      { label: 'Forced Sale Value(80%)', value: this.getF('forcedSaleValue'), labelWidth: 270, valueWidth: CONTENT_W - 294, labelBold: true, bold: true },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
@@ -415,8 +415,7 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
     // REMARKS & DECLARATION
     // ==========================================
     this.checkPageBreak(140);
-    const defaultRemarks =
-      'Remarks:- Subject property visited and inspected. Property boundaries are demarcated. Valuation done based on prevailing local market rates.';
+    const defaultRemarks = '';
 
     this.drawKeyValueRow([
       { label: 'Remarks / Observations', value: this.getF('remarks', defaultRemarks), labelWidth: 140, valueWidth: CONTENT_W - 140 },
