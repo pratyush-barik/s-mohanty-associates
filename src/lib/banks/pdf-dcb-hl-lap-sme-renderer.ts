@@ -508,11 +508,11 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     ];
     if (maps.length > 0) {
       this.addNewPage();
-      this.drawSectionHeader(`ANNEXURE: LOCATION & MASTER PLAN MAPS (LAT: ${this.dcb.latitude || '20.246750'}, LONG: ${this.dcb.longitude || '-85.899194'})`);
+      this.drawSectionHeader('ANNEXURE: LOCATION & MASTER PLAN MAPS');
       for (let i = 0; i < maps.length; i++) {
         const bytes = await fetchBytes(maps[i]);
         if (bytes) {
-          await this.drawImageSection(bytes, `Site Location & Approvals Map ${i + 1}`, 240);
+          await this.drawImageSection(bytes, '', 240);
         }
       }
     }

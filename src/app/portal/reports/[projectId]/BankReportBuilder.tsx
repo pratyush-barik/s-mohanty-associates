@@ -1654,13 +1654,10 @@ export default function BankReportBuilder({
 
       // ── 1. Google Satellite Map (Location Map) ──
       if (locationBytesList && locationBytesList.length > 0) {
-        const latLongStr = (fields.latitude || fields.longitude)
-          ? ` (LAT: ${fields.latitude || 'N/A'}, LONG: ${fields.longitude || 'N/A'})`
-          : '';
         for (let i = 0; i < locationBytesList.length; i++) {
           const lBytes = locationBytesList[i];
           if (lBytes) {
-            drawMapHeader(`GOOGLE SATELLITE MAP${locationBytesList.length > 1 ? ` ${i + 1}` : ''}${i === 0 ? latLongStr : ''}`);
+            drawMapHeader(`GOOGLE SATELLITE MAP${locationBytesList.length > 1 ? ` ${i + 1}` : ''}`);
             r.advanceCursor(8);
             await r.drawImageBlock(lBytes, {
               maxWidth: 450, maxHeight: 300, centered: true,

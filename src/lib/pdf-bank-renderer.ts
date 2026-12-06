@@ -1080,9 +1080,8 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
     this.advanceCursor(8);
 
     for (let i = 0; i < normalized.length; i++) {
-      const { bytes, caption } = normalized[i];
-      const imgCaption = caption || (normalized.length > 1 ? `${title} — Image ${i + 1} of ${normalized.length}` : '');
-      await this.drawImageSection(bytes, imgCaption, maxImageH, true);
+      const { bytes } = normalized[i];
+      await this.drawImageSection(bytes, '', maxImageH, true);
       this.advanceCursor(10);
     }
   }

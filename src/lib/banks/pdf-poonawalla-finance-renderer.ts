@@ -724,9 +724,7 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
       }
     }
 
-    const lat = this.getF('latitude', '');
-    const lng = this.getF('longitude', '');
-    const locMapTitle = lat && lng ? `LOCATION MAP (LAT: ${lat}, LONG: ${lng})` : 'LOCATION MAP';
+    const locMapTitle = 'LOCATION MAP';
 
     const mapCategories: { title: string; urls: string[] }[] = [
       { title: locMapTitle, urls: this.fields.locationMapImages || [] },

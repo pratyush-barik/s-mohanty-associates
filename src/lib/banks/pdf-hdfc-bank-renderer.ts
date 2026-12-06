@@ -293,7 +293,9 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
       for (const m of mapList) {
         const mBytes = await fetchBytes(m.url);
         if (mBytes) {
-          await this.drawImageSection(mBytes, m.label, 320, true);
+          this.drawSectionHeader(m.label.toUpperCase(), false);
+          this.advanceCursor(6);
+          await this.drawImageSection(mBytes, '', 320, true);
           this.advanceCursor(10);
         }
       }

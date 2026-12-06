@@ -707,10 +707,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
 
     // 2. Location & Sketch Maps
     if (maps && maps.length > 0) {
-      const lat = this.getF('latitude');
-      const lng = this.getF('longitude');
-      const mapTitle = lat && lng ? `LOCATION MAP (LAT: ${lat}, LNG: ${lng})` : 'LOCATION MAP';
-      await this.drawMapGallery(maps, mapTitle);
+      await this.drawMapGallery(maps, 'LOCATION MAP');
     }
 
     // 3. Site Photographs (Always on a fresh page)

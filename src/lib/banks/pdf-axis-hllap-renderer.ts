@@ -1189,10 +1189,7 @@ export class PDFAxisHLLAPRenderer extends PDFBankRenderer {
     }
 
     // 2. Maps Section (continues after documents with line break, no page break)
-    const latLongStr = (fields.latitude || fields.longitude)
-      ? ` (LAT: ${fields.latitude || ''}, LONG: ${fields.longitude || ''})`
-      : '';
-    const locTitle = `LOCATION MAP${latLongStr}`;
+    const locTitle = 'LOCATION MAP';
     const validLocMaps = (images.locationMaps || []).filter(m => (m as any)?.bytes ? (m as any).bytes.length > 0 : (m && (m as Uint8Array).length > 0));
     if (validLocMaps.length > 0) {
       await this.drawMapGallery(validLocMaps, locTitle, 260, false);

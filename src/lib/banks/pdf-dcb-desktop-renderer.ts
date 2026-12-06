@@ -333,7 +333,7 @@ export class PDFDcbDesktopRenderer extends PDFBankRenderer {
       for (let i = 0; i < maps.length; i++) {
         const bytes = await fetchBytes(maps[i]);
         if (bytes) {
-          await this.drawImageSection(bytes, `Site Location Map ${i + 1}`, 240);
+          await this.drawImageSection(bytes, '', 240);
         }
       }
     }

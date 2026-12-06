@@ -749,9 +749,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     // ATTACHMENTS: MAPS, DOCUMENTS, PHOTOGRAPHS
     // ══════════════════════════════════════════════════════════════
-    const lat = this.getF('latitude');
-    const lng = this.getF('longitude');
-    const mapTitle = lat && lng ? `LOCATION MAP:- (LATITUDE- ${lat}, LONGITUDE- ${lng})` : 'LOCATION MAP';
+    const mapTitle = 'LOCATION MAP';
 
     const fAny = this.f as any;
     const maps = [

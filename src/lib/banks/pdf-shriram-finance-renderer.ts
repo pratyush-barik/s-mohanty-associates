@@ -529,10 +529,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
       ...(this.fields.maps || []),
     ];
     if (maps && maps.length > 0) {
-      const lat = this.getF('latitude');
-      const lng = this.getF('longitude');
-      const mapTitle = `LOCATION MAP (Latitude-${lat}, Longitude-${lng})`;
-      await this.drawMapGallery(maps, mapTitle);
+      await this.drawMapGallery(maps, 'LOCATION MAP');
     }
 
     // ══════════════════════════════════════════

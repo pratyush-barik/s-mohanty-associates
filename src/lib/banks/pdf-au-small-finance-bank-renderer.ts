@@ -293,10 +293,7 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
       ...(this.fields.maps || []),
     ];
     if (maps && maps.length > 0) {
-      const lat = this.getF('latitude');
-      const lng = this.getF('longitude');
-      const mapTitle = `LOCATION MAP (LAT: ${lat}, LONG: ${lng})`;
-      await this.drawMapGallery(maps, mapTitle);
+      await this.drawMapGallery(maps, 'LOCATION MAP');
     }
 
     const photos = this.fields.propertyImages || this.fields.photographs || [];

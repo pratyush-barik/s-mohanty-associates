@@ -774,11 +774,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     // ATTACHMENTS: MAPS, DOCUMENTS, PHOTOGRAPHS
     // ══════════════════════════════════════════════════════════════
-    const lat = this.getF('latitude');
-    const lng = this.getF('longitude');
-    const mapTitle = (lat && lng)
-      ? `LOCATION MAP:- (LATITUDE- ${lat}, LONGITUDE- ${lng})`
-      : 'LOCATION MAP';
+    const mapTitle = 'LOCATION MAP';
 
     const fAny = this.fields as any;
     const maps = [
