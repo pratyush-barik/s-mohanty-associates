@@ -28,6 +28,8 @@ import { SignatureStampControl,
   Field,
   Section,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -1081,11 +1083,12 @@ export default function KarurVysyaBank({
             <Section title="Survey of Construction" number={4} defaultOpen={true}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="Type of Construction">
-                  <input
-                    type="text"
+                  <SelectWithCustom
                     className={inputCls}
                     value={form.typeOfConstruction}
-                    onChange={e => updateField('typeOfConstruction', e.target.value)}
+                    onChange={val => updateField('typeOfConstruction', val)}
+                    options={STANDARD_STRUCTURE_OPTIONS}
+                    includeNA
                     disabled={isReadOnly}
                   />
                 </Field>

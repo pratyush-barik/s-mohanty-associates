@@ -13,6 +13,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -804,11 +806,12 @@ export default function IDFCFirstBank({
               </Field>
             </div>
             <Field label="Type of Structure">
-              <input
-                type="text"
-                className={inputCls}
-                value={formData.type_of_structure}
-                onChange={(e) => handleChange('type_of_structure', e.target.value)}
+              <SelectWithCustom
+                options={STANDARD_STRUCTURE_OPTIONS}
+                includeNA
+                value={formData.type_of_structure || ''}
+                onChange={(val) => handleChange('type_of_structure', val)}
+                disabled={isReadOnly}
               />
             </Field>
             <Field label="Land/Plot Area (sqft & units)">

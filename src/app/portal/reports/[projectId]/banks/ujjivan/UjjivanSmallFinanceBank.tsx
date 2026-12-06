@@ -13,6 +13,10 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  STANDARD_ROOF_OPTIONS,
+  YearInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -1076,12 +1080,13 @@ export default function UjjivanSmallFinanceBank({
           <Section title="Technical Details" id="ujjivan-sec-tech" number={4}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Field label="Type of Construction">
-                <input
-                  type="text"
+                <SelectWithCustom
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.typeOfConstruction || ''}
-                  onChange={e => handleFieldChange('typeOfConstruction', e.target.value)}
+                  onChange={val => handleFieldChange('typeOfConstruction', val)}
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
                 />
               </Field>
 
@@ -1153,12 +1158,13 @@ export default function UjjivanSmallFinanceBank({
               </Field>
 
               <Field label="Roof Type">
-                <input
-                  type="text"
+                <SelectWithCustom
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.roofType || ''}
-                  onChange={e => handleFieldChange('roofType', e.target.value)}
+                  onChange={val => handleFieldChange('roofType', val)}
+                  options={STANDARD_ROOF_OPTIONS}
+                  includeNA
                 />
               </Field>
 
@@ -1183,12 +1189,12 @@ export default function UjjivanSmallFinanceBank({
               </Field>
 
               <Field label="Year of Construction">
-                <input
-                  type="text"
+                <YearInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.yearOfConstruction || ''}
-                  onChange={e => handleFieldChange('yearOfConstruction', sanitizePositiveInt(e.target.value, 4))}
+                  onChange={val => handleFieldChange('yearOfConstruction', val)}
+                  naToggle
                 />
               </Field>
 

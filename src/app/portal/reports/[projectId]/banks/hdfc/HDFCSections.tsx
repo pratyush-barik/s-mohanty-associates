@@ -5,6 +5,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_ROOF_OPTIONS,
   inputCls,
   selectCls,
   textareaCls,
@@ -805,18 +807,13 @@ export function HDFCStructuralDetailsSection({ fields, handleChange, isReadOnly 
     <Section title="5. Structural Details" number={5} defaultOpen={true}>
       <div className="grid md:grid-cols-3 gap-4 mb-4">
         <Field label="Structure Type">
-          <select
-            className={selectCls}
+          <SelectWithCustom
+            options={STRUCTURE_TYPE_OPTIONS}
+            includeNA
             value={fields.structureType || 'RCC'}
-            onChange={(e) => handleChange('structureType', e.target.value)}
+            onChange={(val) => handleChange('structureType', val)}
             disabled={isReadOnly}
-          >
-            {STRUCTURE_TYPE_OPTIONS.map((st) => (
-              <option key={st} value={st}>
-                {st}
-              </option>
-            ))}
-          </select>
+          />
         </Field>
 
         <Field label="Number of Floors">
@@ -935,12 +932,13 @@ export function HDFCStructuralDetailsSection({ fields, handleChange, isReadOnly 
         </Field>
 
         <Field label="Roof Type">
-          <input
-            type="text"
-            className={inputCls}
+          <SelectWithCustom
+            options={STANDARD_ROOF_OPTIONS}
+            includeNA
             value={fields.roofType ?? ''}
-            onChange={(e) => handleChange('roofType', e.target.value)}
-            disabled={isReadOnly} placeholder="RCC Roofing" />
+            onChange={(val) => handleChange('roofType', val)}
+            disabled={isReadOnly}
+          />
         </Field>
 
         <Field label="Doors &amp; Windows">

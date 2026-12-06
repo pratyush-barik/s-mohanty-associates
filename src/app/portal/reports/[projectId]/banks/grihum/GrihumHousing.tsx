@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput } from '../BaseBankReportComponents';
 import { Lock, Scale, ShieldCheck, FileText, Plus, Trash2, IndianRupee } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import PDFGrihumHousingRenderer from '@/lib/banks/pdf-grihum-housing-renderer';
@@ -2414,14 +2414,10 @@ export function EngineeringAspectsSection({
 
           {/* Year of Completion of Property */}
           <Field label={<span className="font-semibold text-gray-700">YEAR OF COMPLETION OF PROPERTY</span>}>
-            <input
-              type="number"
-              min="1900"
-              max="2100"
+            <YearInput
               className={inputCls}
               value={fields.grihamYearOfCompletion || ''}
-              onChange={(e) => {
-                const val = e.target.value;
+              onChange={(val) => {
                 handleChange('grihamYearOfCompletion', val);
                 const yr = parseInt(val, 10);
                 if (!fields.grihamPresentAgeEditOn) {

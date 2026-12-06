@@ -13,6 +13,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -620,7 +622,14 @@ export default function UnitySmallFinanceBank({
                 <input type="text" className={inputCls} value={fields.propertyIdentifiedThrough || ''} onChange={(e) => updateField('propertyIdentifiedThrough', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="Type of Structure">
-                <input type="text" className={inputCls} value={fields.structureType || ''} onChange={(e) => updateField('structureType', e.target.value)} disabled={isReadOnly} />
+                <SelectWithCustom
+                  className={inputCls}
+                  value={fields.structureType || ''}
+                  onChange={(val) => updateField('structureType', val)}
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
+                  disabled={isReadOnly}
+                />
               </Field>
               <Field label="Land / Plot Area">
                 <input type="text" className={inputCls} value={fields.landPlotArea || ''} onChange={(e) => updateField('landPlotArea', e.target.value)} disabled={isReadOnly} />

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput } from '../BaseBankReportComponents';
 import { Lock, Unlock } from 'lucide-react';
 import { PDFKotakBbgRenderer } from '@/lib/banks/pdf-kotak-bbg-renderer';
 
@@ -1147,7 +1147,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               </div>
             }>
               {!fields.kotakBbgYearOfConstructionNA ? (
-                <input type="number" className={inputCls} min="1000" max={currentYear} value={fields.kotakBbgYearOfConstruction || ''} onChange={e => handleChange('kotakBbgYearOfConstruction', e.target.value)} disabled={isReadOnly} />
+                <YearInput className={inputCls} value={fields.kotakBbgYearOfConstruction || ''} onChange={val => handleChange('kotakBbgYearOfConstruction', val)} disabled={isReadOnly} />
               ) : (
                 <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
               )}

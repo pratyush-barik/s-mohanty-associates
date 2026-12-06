@@ -10,6 +10,10 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  STANDARD_ROOF_OPTIONS,
+  YearInput,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -1010,23 +1014,20 @@ export default function AyeFinance({
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <Field label="1. Type of Construction">
-                <input
-                  type="text"
-                  className={inputCls}
+                <SelectWithCustom
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
                   value={fields.typeOfConstruction || ''}
-                  onChange={(e) => handleChange('typeOfConstruction', e.target.value)}
+                  onChange={(val) => handleChange('typeOfConstruction', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. RCC Frame"
                 />
               </Field>
               <Field label="2. Year of Construction">
-                <input
-                  type="text"
-                  className={inputCls}
+                <YearInput
+                  naToggle
                   value={fields.yearOfConstruction || ''}
-                  onChange={(e) => handleChange('yearOfConstruction', e.target.value)}
+                  onChange={(val) => handleChange('yearOfConstruction', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 2017"
                 />
               </Field>
               <Field label="3. Age of the Property">
@@ -1245,14 +1246,13 @@ export default function AyeFinance({
                   placeholder="e.g. 1RK, 1BHK, 2BHK"
                 />
               </Field>
-              <Field label="2. Type of Roofing (RCC Slab / Manglore / GI Sheet / AC Sheet, etc)">
-                <input
-                  type="text"
-                  className={inputCls}
+              <Field label="2. Type of Roofing">
+                <SelectWithCustom
+                  options={STANDARD_ROOF_OPTIONS}
+                  includeNA
                   value={fields.typeOfRoofing || ''}
-                  onChange={(e) => handleChange('typeOfRoofing', e.target.value)}
+                  onChange={(val) => handleChange('typeOfRoofing', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. RCC"
                 />
               </Field>
               <Field label="3. Type of Flooring">

@@ -24,6 +24,8 @@ import { SignatureStampControl,
   usePhotoUploadHandlers,
   DocumentsProvidedCheckboxGroup,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -814,11 +816,12 @@ export default function IDBIBankBelow5CR({
               />
             </Field>
             <Field label="Structure Type">
-              <input
-                type="text"
-                value={fields.typeOfStructure}
-                onChange={e => updateField('typeOfStructure', e.target.value)}
-                className={inputCls}
+              <SelectWithCustom
+                options={STANDARD_STRUCTURE_OPTIONS}
+                includeNA
+                value={fields.typeOfStructure || ''}
+                onChange={val => updateField('typeOfStructure', val)}
+                disabled={isReadOnly}
               />
             </Field>
           </div>

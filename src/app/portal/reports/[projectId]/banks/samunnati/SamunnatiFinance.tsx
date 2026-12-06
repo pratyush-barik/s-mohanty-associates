@@ -12,6 +12,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -1032,13 +1034,13 @@ export default function SamunnatiFinance({
         <Section id="sec-structural" number={5} title="Structural & Construction Details">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Type of Structure">
-              <input
-                type="text"
+              <SelectWithCustom
                 value={fields.structureType || ''}
-                onChange={(e) => updateField('structureType', e.target.value)}
+                onChange={(val) => updateField('structureType', val)}
+                options={STANDARD_STRUCTURE_OPTIONS}
+                includeNA
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="NA / RCC Framed / Industrial Shed"
               />
             </Field>
 

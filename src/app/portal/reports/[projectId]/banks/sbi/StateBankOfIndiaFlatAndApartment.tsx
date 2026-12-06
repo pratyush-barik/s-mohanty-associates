@@ -27,6 +27,8 @@ import {
   usePhotoUploadHandlers,
   DocumentsProvidedCheckboxGroup,
   UnitInput,
+  SelectWithCustom,
+  YearInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { Lock, Plus, Trash2 } from 'lucide-react';
@@ -1711,14 +1713,14 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* 4. Year of Construction, 5. Number of Floors, 6. Type of Structure, 7. Dwelling units */}
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             <Field label="4. Year of Construction">
-              <input
-                type="number"
+              <YearInput
                 className={inputCls}
                 value={fields.sbiFlatYearOfConstruction || fields.yearOfConstruction || ''}
-                onChange={e => {
-                  handleChange('sbiFlatYearOfConstruction', e.target.value);
-                  handleChange('yearOfConstruction', e.target.value);
+                onChange={val => {
+                  handleChange('sbiFlatYearOfConstruction', val);
+                  handleChange('yearOfConstruction', val);
                 }}
+                naToggle
                 disabled={isReadOnly}
                 placeholder="e.g. 2010"
               />
@@ -1739,20 +1741,17 @@ export default function StateBankOfIndiaFlatAndApartment({
             </Field>
 
             <Field label="6. Type of Structure">
-              <select
+              <SelectWithCustom
                 className={selectCls}
                 value={fields.sbiFlatTypeOfStructure || fields.typeOfStructure || 'RCC Frame Structure'}
-                onChange={e => {
-                  handleChange('sbiFlatTypeOfStructure', e.target.value);
-                  handleChange('typeOfStructure', e.target.value);
+                onChange={val => {
+                  handleChange('sbiFlatTypeOfStructure', val);
+                  handleChange('typeOfStructure', val);
                 }}
+                options={['RCC Frame Structure', 'Load Bearing Structure', 'Steel Frame Structure', 'Composite Structure']}
+                includeNA
                 disabled={isReadOnly}
-              >
-                <option value="RCC Frame Structure">RCC Frame Structure</option>
-                <option value="Load Bearing Structure">Load Bearing Structure</option>
-                <option value="Steel Frame Structure">Steel Frame Structure</option>
-                <option value="Composite Structure">Composite Structure</option>
-              </select>
+              />
             </Field>
 
             <Field label="7. Number of Dwelling units in the building">

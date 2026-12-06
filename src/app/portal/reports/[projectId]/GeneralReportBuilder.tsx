@@ -12,6 +12,7 @@ import type { Suggestion } from '@/lib/ai/predictor';
 import { decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 import { sanitizeFilenameCode } from '@/lib/utils';
 import { UnitInput } from '@/components/UnitInput';
+import { SelectWithCustom, STANDARD_ROOF_OPTIONS } from '@/components/SelectWithCustom';
 import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue } from '@/lib/unit-input-formatters';
 // @ts-ignore
 import * as XLSX from 'xlsx';
@@ -5136,7 +5137,15 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
           <p className="text-xs font-semibold text-[#495057] uppercase tracking-wider mt-4">Interiors</p>
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Flooring & Finishing"><input className={inputCls} value={fields.flooringType} onChange={e => handleChange('flooringType', e.target.value)} disabled={isReadOnly} /></Field>
-            <Field label="Roofing & Terracing"><input className={inputCls} value={fields.roofType} onChange={e => handleChange('roofType', e.target.value)} disabled={isReadOnly} /></Field>
+            <Field label="Roofing & Terracing">
+              <SelectWithCustom
+                options={STANDARD_ROOF_OPTIONS}
+                includeNA
+                value={fields.roofType}
+                onChange={val => handleChange('roofType', val)}
+                disabled={isReadOnly}
+              />
+            </Field>
             <Field label="Quality of Fixtures & Fittings"><input className={inputCls} value={fields.qualityOfFixtures} onChange={e => handleChange('qualityOfFixtures', e.target.value)} disabled={isReadOnly} /></Field>
           </div>
         </div>

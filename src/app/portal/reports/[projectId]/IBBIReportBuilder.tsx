@@ -24,6 +24,8 @@ import AiAssistPanel from '@/components/AiAssistPanel';
 import type { Suggestion } from '@/lib/ai/predictor';
 import { BasePhotographsSection, BaseDateInput, formatReportDate, getEarliestFieldVisit, EarliestFieldVisitBadge } from './banks/BaseBankReportComponents';
 import { UnitInput } from '@/components/UnitInput';
+import { SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, STANDARD_ROOF_OPTIONS } from '@/components/SelectWithCustom';
+import { YearInput } from '@/components/YearInput';
 import { decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 import { formatYearsValue } from '@/lib/unit-input-formatters';
 import { sanitizeFilenameCode } from '@/lib/utils';
@@ -3829,7 +3831,17 @@ Our valuation is based on information obtained from the client and on data gathe
           {/* ── Section 12: Engineering ── */}
           <Section title="Engineering Aspects of the Property" number={12}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Field label="01 Type of construction"><input type="text" value={fields.constructionType} onChange={e => handleChange('constructionType', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE." disabled={isReadOnly} /></Field>
+              <Field label="01 Type of construction">
+                <SelectWithCustom
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
+                  naToggle
+                  naValue="None at site"
+                  value={fields.constructionType}
+                  onChange={v => handleChange('constructionType', v)}
+                  disabled={isReadOnly}
+                />
+              </Field>
               <Field label="02 Material and technology used"><input type="text" value={fields.materialsUsed} onChange={e => handleChange('materialsUsed', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE.." disabled={isReadOnly} /></Field>
               <Field label="03 Specifications"><input type="text" value={fields.specifications} onChange={e => handleChange('specifications', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE." disabled={isReadOnly} /></Field>
               <Field label="04 Maintenance issues"><input type="text" value={fields.maintenanceIssues} onChange={e => handleChange('maintenanceIssues', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE." disabled={isReadOnly} /></Field>
@@ -3842,12 +3854,30 @@ Our valuation is based on information obtained from the client and on data gathe
               <Field label="11 Visible damage in the building"><input type="text" value={fields.visibleDamage} onChange={e => handleChange('visibleDamage', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE." disabled={isReadOnly} /></Field>
               <Field label="12 System of air-conditioning"><input type="text" value={fields.airConditioning || ''} onChange={e => handleChange('airConditioning', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>
               <Field label="13 Provision of fire-fighting"><input type="text" value={fields.fireFighting || ''} onChange={e => handleChange('fireFighting', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>
-              <Field label="14 Year of construction"><input type="text" value={fields.yearOfConstruction || ''} onChange={e => handleChange('yearOfConstruction', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>
+              <Field label="14 Year of construction">
+                <YearInput
+                  naToggle
+                  naValue="None at site"
+                  value={fields.yearOfConstruction || ''}
+                  onChange={v => handleChange('yearOfConstruction', v)}
+                  disabled={isReadOnly}
+                />
+              </Field>
               <Field label="15 Type of foundation"><input type="text" value={fields.foundationType || ''} onChange={e => handleChange('foundationType', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>
               <Field label="16 Superstructure"><input type="text" value={fields.superstructure || ''} onChange={e => handleChange('superstructure', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE." disabled={isReadOnly} /></Field>
               <Field label="17 Type of building"><input type="text" value={fields.buildingType || ''} onChange={e => handleChange('buildingType', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>
               <Field label="18 No.of floors"><input type="text" value={fields.numberOfFloors || ''} onChange={e => handleChange('numberOfFloors', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE." disabled={isReadOnly} /></Field>
-              <Field label="19 Type of roof"><input type="text" value={fields.roofType || ''} onChange={e => handleChange('roofType', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>
+              <Field label="19 Type of roof">
+                <SelectWithCustom
+                  options={STANDARD_ROOF_OPTIONS}
+                  includeNA
+                  naToggle
+                  naValue="None at site"
+                  value={fields.roofType || ''}
+                  onChange={v => handleChange('roofType', v)}
+                  disabled={isReadOnly}
+                />
+              </Field>
               <Field label="20 Roof height"><input type="text" value={fields.roofHeight || ''} onChange={e => handleChange('roofHeight', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>
               <Field label="21 Type of flooring"><input type="text" value={fields.flooringType || ''} onChange={e => handleChange('flooringType', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>
               <Field label="22 Type of joineries (Door/Windows)"><input type="text" value={fields.joineriesType || ''} onChange={e => handleChange('joineriesType', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>

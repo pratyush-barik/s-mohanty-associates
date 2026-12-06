@@ -27,6 +27,8 @@ import { SignatureStampControl,
   Field,
   Section,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -898,11 +900,12 @@ export default function SuryodaySmallFinanceBank({
             <Section title="Structural Details" number={4} defaultOpen={true}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Type of Structure">
-                  <input
-                    type="text"
+                  <SelectWithCustom
                     className={inputCls}
                     value={form.typeOfStructure}
-                    onChange={e => updateField('typeOfStructure', e.target.value)}
+                    onChange={val => updateField('typeOfStructure', val)}
+                    options={STANDARD_STRUCTURE_OPTIONS}
+                    includeNA
                     disabled={isReadOnly}
                   />
                 </Field>

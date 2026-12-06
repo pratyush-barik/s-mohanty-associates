@@ -34,6 +34,9 @@ import {
   DEFAULT_PHOTO_LABEL,
   SignatureStampControl,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  STANDARD_ROOF_OPTIONS,
 } from './banks/BaseBankReportComponents';
 import {
   formatYearsValue,
@@ -2661,18 +2664,29 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
               {!isFieldHidden('structureType') && (
                 <div>
                   <Field label="Type of Structure">
-                    <select className={selectCls} value={fields.structureType || 'RCC'} onChange={e => handleChange('structureType', e.target.value)} disabled={isReadOnly}>
-                      <option value="RCC">RCC</option>
-                      <option value="Load Bearing">Load Bearing</option>
-                      <option value="Steel Structure">Steel Structure</option>
-                      <option value="Composite Structure">Composite Structure</option>
-                      <option value="Industrial Shed">Industrial Shed</option>
-                    </select>
+                    <SelectWithCustom
+                      options={STANDARD_STRUCTURE_OPTIONS}
+                      includeNA
+                      value={fields.structureType || 'RCC'}
+                      onChange={val => handleChange('structureType', val)}
+                      disabled={isReadOnly}
+                    />
                   </Field>
                   <p className="text-[11px] text-indigo-700/80 mt-1 font-medium">
                     ⚡ Automatically sets default foundation, roofing, and construction details
                   </p>
                 </div>
+              )}
+              {!isFieldHidden('roofType') && (
+                <Field label="Roofing & Terracing">
+                  <SelectWithCustom
+                    options={STANDARD_ROOF_OPTIONS}
+                    includeNA
+                    value={fields.roofType || ''}
+                    onChange={val => handleChange('roofType', val)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
               )}
               {!isFieldHidden('numberOfFloors') && (
                 <Field label="No. of Floors">

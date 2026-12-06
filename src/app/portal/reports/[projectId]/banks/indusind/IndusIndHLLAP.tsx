@@ -12,6 +12,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -1062,7 +1064,13 @@ export default function IndusIndHLLAP({
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Field label="Type of Structure">
-                  <input type="text" className={inputCls} value={fields.indusTypeOfStructure} onChange={(e) => updateField('indusTypeOfStructure', e.target.value)} />
+                  <SelectWithCustom
+                    className={inputCls}
+                    value={fields.indusTypeOfStructure}
+                    onChange={(val) => updateField('indusTypeOfStructure', val)}
+                    options={STANDARD_STRUCTURE_OPTIONS}
+                    includeNA
+                  />
                 </Field>
                 <Field label="Interiors Finishing">
                   <input type="text" className={inputCls} value={fields.indusInteriorsFinishing} onChange={(e) => updateField('indusInteriorsFinishing', e.target.value)} />

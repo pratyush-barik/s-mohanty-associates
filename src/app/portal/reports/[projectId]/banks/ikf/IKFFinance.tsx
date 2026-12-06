@@ -3,7 +3,8 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, SelectWithCustom, STANDARD_ROOF_OPTIONS } from '../BaseBankReportComponents';
+import { sanitizePositiveInt } from '@/lib/bank-input-constraints';
 import { Lock, FileText, CheckCircle2, Building, MapPin, Ruler, Compass, Home, Plus, Trash2, ShieldAlert, Leaf, Calculator, Navigation, Zap, Upload, Image as ImageIcon, Calendar } from 'lucide-react';
 import { PDFIKFFinanceRenderer } from '@/lib/banks/pdf-ikf-finance-renderer';
 
@@ -1309,7 +1310,9 @@ export function StructureAndSpecificationsSection({
               }`}
               placeholder="e.g. 2018"
               value={fields.ikfYearOfConstructionNA ? 'NA' : (fields.ikfYearOfConstruction || '')}
-              onChange={(e) => handleChange('ikfYearOfConstruction', e.target.value)}
+              onChange={(e) => handleChange('ikfYearOfConstruction', sanitizePositiveInt(e.target.value, 4))}
+              inputMode="numeric"
+              maxLength={4}
               disabled={isReadOnly || !!fields.ikfYearOfConstructionNA}
             />
           </Field>
@@ -2667,15 +2670,21 @@ export function NdmaParametersSection({
               </div>
             }
           >
-            <input
-              type="text"
-              className={`${inputCls} ${
-                fields.ikfRoofTypeNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
-              placeholder="e.g. R.C.C. Slab / Flat Roof"
+            <SelectWithCustom
+              options={STANDARD_ROOF_OPTIONS}
+              includeNA
               value={fields.ikfRoofTypeNA ? 'NA' : (fields.ikfRoofType || '')}
-              onChange={(e) => handleChange('ikfRoofType', e.target.value)}
+              onChange={(val) => {
+                if (val === 'NA') {
+                  handleChange('ikfRoofTypeNA', true);
+                  handleChange('ikfRoofType', 'NA');
+                } else {
+                  if (fields.ikfRoofTypeNA) handleChange('ikfRoofTypeNA', false);
+                  handleChange('ikfRoofType', val);
+                }
+              }}
               disabled={isReadOnly || !!fields.ikfRoofTypeNA}
+              selectClassName={fields.ikfRoofTypeNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
             />
           </Field>
 

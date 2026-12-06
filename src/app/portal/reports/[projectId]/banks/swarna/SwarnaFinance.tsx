@@ -13,6 +13,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_ROOF_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -905,12 +907,13 @@ export default function SwarnaFinance({
               </Field>
 
               <Field label="8. Roofing & Terracing">
-                <input
-                  type="text"
+                <SelectWithCustom
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.roofingTerracing || ''}
-                  onChange={e => handleFieldChange('roofingTerracing', e.target.value)}
+                  onChange={val => handleFieldChange('roofingTerracing', val)}
+                  options={STANDARD_ROOF_OPTIONS}
+                  includeNA
                 />
               </Field>
             </div>

@@ -30,6 +30,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  YearInput,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -1254,15 +1256,13 @@ export default function ArthanFinance({
                   </select>
                 </Field>
                 <Field label="Type of Structure">
-                  <select className={selectCls} value={fields.typeOfStructure || ''} onChange={e => handleChange('typeOfStructure', e.target.value)} disabled={isReadOnly}>
-                    <option value="">Select...</option>
-                    <option value="RCC">RCC</option>
-                    <option value="Load Bearing">Load Bearing</option>
-                    <option value="Pre-Engineered">Pre-Engineered</option>
-                    <option value="Steel">Steel</option>
-                    <option value="Timber">Timber</option>
-                    <option value="NA">NA</option>
-                  </select>
+                  <SelectWithCustom
+                    options={['RCC', 'Load Bearing', 'Pre-Engineered', 'Steel', 'Timber']}
+                    includeNA
+                    value={fields.typeOfStructure || ''}
+                    onChange={val => handleChange('typeOfStructure', val)}
+                    disabled={isReadOnly}
+                  />
                 </Field>
                 <Field label="No. of Floors in the building">
                   <input className={inputCls} value={fields.noOfFloors || ''} onChange={e => handleChange('noOfFloors', e.target.value)} disabled={isReadOnly} placeholder="e.g. GF, G+1 / NA" />
@@ -1295,7 +1295,12 @@ export default function ArthanFinance({
             <div className="bg-rose-50/70 p-4 rounded-xl border border-rose-200/80 shadow-xs text-black [&_label]:!text-black">
               <div className="grid md:grid-cols-3 gap-4">
                 <Field label="Year of Completion of Property">
-                  <input type="text" inputMode="numeric" className={inputCls} value={fields.yearOfCompletion || ''} onChange={e => handleChange('yearOfCompletion', e.target.value)} disabled={isReadOnly} placeholder="e.g. 2018 / NA" />
+                  <YearInput
+                    naToggle
+                    value={fields.yearOfCompletion || ''}
+                    onChange={val => handleChange('yearOfCompletion', val)}
+                    disabled={isReadOnly}
+                  />
                 </Field>
                 <Field label="Construction Stage of the Property (in 100%)">
                   <input type="text" inputMode="decimal" className={inputCls} value={fields.constructionStage || ''} onChange={e => handleChange('constructionStage', e.target.value)} disabled={isReadOnly} placeholder="e.g. 100%" />

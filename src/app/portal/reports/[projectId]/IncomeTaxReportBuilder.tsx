@@ -9,6 +9,8 @@ import { generateIncomeTaxPDF } from '@/lib/pdf-it-renderer';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { BasePhotographsSection, BaseDateInput, formatReportDate, getEarliestFieldVisit, EarliestFieldVisitBadge } from './banks/BaseBankReportComponents';
 import { UnitInput } from '@/components/UnitInput';
+import { SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, STANDARD_ROOF_OPTIONS } from '@/components/SelectWithCustom';
+import { YearInput } from '@/components/YearInput';
 import { formatYearsValue } from '@/lib/unit-input-formatters';
 import { decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 import * as XLSX from 'xlsx';
@@ -2200,10 +2202,10 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                 <span className="text-xs font-bold text-[#b8860b] uppercase tracking-wider block">38 — Year of Commencement of Construction and Year of Completion</span>
                 <div className="grid md:grid-cols-2 gap-4">
                   <Field label="(I) Year of Commencement of Construction">
-                    <input className={inputCls} value={fields.constructionStartYear} onChange={e => handleChange('constructionStartYear', e.target.value.replace(/[^0-9-]/g, ''))} disabled={isReadOnly} placeholder="2006" />
+                    <YearInput naToggle naValue="NOT APPLICABLE" value={fields.constructionStartYear} onChange={val => handleChange('constructionStartYear', val)} disabled={isReadOnly} placeholder="2006" />
                   </Field>
                   <Field label="(II) Year of Completion">
-                    <input className={inputCls} value={fields.constructionEndYear} onChange={e => handleChange('constructionEndYear', e.target.value.replace(/[^0-9-]/g, ''))} disabled={isReadOnly} placeholder="2008" />
+                    <YearInput naToggle naValue="NOT APPLICABLE" value={fields.constructionEndYear} onChange={val => handleChange('constructionEndYear', val)} disabled={isReadOnly} placeholder="2008" />
                   </Field>
                 </div>
               </div>
@@ -2251,7 +2253,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
               <input className={inputCls} value={fields.valuationYear} onChange={e => handleChange('valuationYear', e.target.value.replace(/[^0-9-]/g, ''))} disabled={isReadOnly} placeholder="2008-2009" />
             </Field>
             <Field label="Completion Year">
-              <input className={inputCls} value={fields.completionYear} onChange={e => handleChange('completionYear', e.target.value.replace(/[^0-9-]/g, ''))} disabled={isReadOnly} placeholder="2008" />
+              <YearInput naToggle naValue="NOT APPLICABLE" value={fields.completionYear} onChange={val => handleChange('completionYear', val)} disabled={isReadOnly} placeholder="2008" />
             </Field>
             <div className="md:col-span-2">
               <label className="flex items-center gap-2 mb-3 cursor-pointer">
@@ -2441,10 +2443,10 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                 <span className="text-xs font-bold text-[#b8860b] uppercase tracking-wider block">03. Year of Construction & Completion</span>
                 <div className="grid md:grid-cols-2 gap-4">
                   <Field label="03 (A). Year of Construction">
-                    <input className={inputCls} value={fields.techYearConstruction} onChange={e => handleChange('techYearConstruction', e.target.value)} disabled={isReadOnly} placeholder="2006" />
+                    <YearInput naToggle naValue="NOT APPLICABLE" value={fields.techYearConstruction} onChange={val => handleChange('techYearConstruction', val)} disabled={isReadOnly} placeholder="2006" />
                   </Field>
                   <Field label="03 (B). Year of Completion">
-                    <input className={inputCls} value={fields.techYearCompletion || ''} onChange={e => handleChange('techYearCompletion', e.target.value)} disabled={isReadOnly} placeholder="2008" />
+                    <YearInput naToggle naValue="NOT APPLICABLE" value={fields.techYearCompletion || ''} onChange={val => handleChange('techYearCompletion', val)} disabled={isReadOnly} placeholder="2008" />
                   </Field>
                 </div>
               </div>
@@ -2452,7 +2454,15 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                 <UnitInput className={inputCls} value={fields.techFutureLife} onChange={val => handleChange('techFutureLife', val)} disabled={isReadOnly} suffix="Years" naToggle />
               </Field>
               <Field label="05. Construction Type">
-                <input className={inputCls} value={fields.techConstructionType} onChange={e => handleChange('techConstructionType', e.target.value)} disabled={isReadOnly} placeholder="RCC FRAMED" />
+                <SelectWithCustom
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
+                  naToggle
+                  naValue="NOT APPLICABLE"
+                  value={fields.techConstructionType}
+                  onChange={val => handleChange('techConstructionType', val)}
+                  disabled={isReadOnly}
+                />
               </Field>
               <Field label="06. Foundation Type">
                 <input className={inputCls} value={fields.techFoundation} onChange={e => handleChange('techFoundation', e.target.value)} disabled={isReadOnly} placeholder="COLUMN FOUNDATION" />
@@ -2484,7 +2494,15 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                 <span className="text-xs font-bold text-[#b8860b] uppercase tracking-wider block">12. Roofing & Terracing & Architectural Features</span>
                 <div className="grid md:grid-cols-2 gap-4">
                   <Field label="12 (A). Roofing & Terracing">
-                    <input className={inputCls} value={fields.techRoofing} onChange={e => handleChange('techRoofing', e.target.value)} disabled={isReadOnly} />
+                    <SelectWithCustom
+                      options={STANDARD_ROOF_OPTIONS}
+                      includeNA
+                      naToggle
+                      naValue="NOT APPLICABLE"
+                      value={fields.techRoofing}
+                      onChange={val => handleChange('techRoofing', val)}
+                      disabled={isReadOnly}
+                    />
                   </Field>
                   <Field label="12 (B). Special Architectural or Decorative Features">
                     <input className={inputCls} value={fields.techArchitecturalFeatures} onChange={e => handleChange('techArchitecturalFeatures', e.target.value)} disabled={isReadOnly} />

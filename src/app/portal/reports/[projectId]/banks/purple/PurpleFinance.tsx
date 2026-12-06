@@ -12,6 +12,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -706,13 +708,13 @@ export default function PurpleFinance({
               </Field>
 
               <Field label="t. Type of Structure">
-                <input
-                  type="text"
+                <SelectWithCustom
                   className={inputCls}
                   value={fields.typeOfStructure || ''}
-                  onChange={e => handleChange('typeOfStructure', e.target.value)}
+                  onChange={val => handleChange('typeOfStructure', val)}
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
                   disabled={isReadOnly}
-                  placeholder="RCC / Load Bearing"
                 />
               </Field>
 

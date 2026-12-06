@@ -13,6 +13,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -588,7 +590,13 @@ export default function LTFinancialServices({
               <input type="text" className={inputCls} value={formData.propertyType} onChange={(e) => handleChange('propertyType', e.target.value)} />
             </Field>
             <Field label="Structure Type">
-              <input type="text" className={inputCls} value={formData.structureType} onChange={(e) => handleChange('structureType', e.target.value)} />
+              <SelectWithCustom
+                className={inputCls}
+                value={formData.structureType}
+                onChange={(val) => handleChange('structureType', val)}
+                options={STANDARD_STRUCTURE_OPTIONS}
+                includeNA
+              />
             </Field>
             <Field label="No. of Floors">
               <input type="text" className={inputCls} value={formData.noOfFloors} onChange={(e) => handleChange('noOfFloors', e.target.value)} />

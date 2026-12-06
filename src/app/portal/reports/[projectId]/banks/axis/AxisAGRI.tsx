@@ -12,6 +12,7 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -2188,18 +2189,15 @@ export default function AxisAGRI({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <Field label="Type of Structure">
-                <select
+                <SelectWithCustom
                   className={selectCls}
                   value={fields.typeOfStructure || ''}
-                  onChange={e => handleChange('typeOfStructure', e.target.value)}
+                  onChange={val => handleChange('typeOfStructure', val)}
+                  options={['Load Bearing', 'RCC', 'GCI', 'Aluform shuttering', 'Steel Structure', 'Composite Structure']}
+                  includeNA
+                  placeholder="Select Structure Type"
                   disabled={isReadOnly}
-                >
-                  <option value="">Select Structure Type</option>
-                  <option value="Load Bearing">Load Bearing</option>
-                  <option value="RCC">RCC</option>
-                  <option value="GCI">GCI</option>
-                  <option value="Aluform shuttering">Aluform shuttering</option>
-                </select>
+                />
               </Field>
 
               <Field label="No of Floors">

@@ -12,6 +12,9 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  STANDARD_ROOF_OPTIONS,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -1243,13 +1246,13 @@ export default function ProtiumFinance({
         <Section number={4} id="sec-structural" title="Structural Details">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="Type of Structure">
-              <input
-                type="text"
+              <SelectWithCustom
                 className={inputCls}
                 value={fields.typeOfStructure || ''}
-                onChange={e => handleChange('typeOfStructure', e.target.value)}
+                onChange={val => handleChange('typeOfStructure', val)}
+                options={STANDARD_STRUCTURE_OPTIONS}
+                includeNA
                 disabled={isReadOnly}
-                placeholder="RCC/Load Bearing/Stone Slab/GCI Sheet/Temporary"
               />
             </Field>
 
@@ -1340,13 +1343,13 @@ export default function ProtiumFinance({
             </Field>
 
             <Field label="Roofing & Terracing">
-              <input
-                type="text"
+              <SelectWithCustom
                 className={inputCls}
                 value={fields.roofingTerracing || ''}
-                onChange={e => handleChange('roofingTerracing', e.target.value)}
+                onChange={val => handleChange('roofingTerracing', val)}
+                options={STANDARD_ROOF_OPTIONS}
+                includeNA
                 disabled={isReadOnly}
-                placeholder="RCC / GCI roofing"
               />
             </Field>
 

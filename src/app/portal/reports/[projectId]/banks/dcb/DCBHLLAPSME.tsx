@@ -12,6 +12,9 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  YearInput,
   inputCls,
   selectCls,
   textareaCls,
@@ -810,11 +813,10 @@ export default function DCBHLLAPSME({
             <Section title="Structure & Specifications" number={3} defaultOpen={false}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="1. Year of Construction">
-                  <input
-                    type="text"
-                    className={inputCls}
+                  <YearInput
+                    naToggle
                     value={fields.yearOfConstruction || ''}
-                    onChange={(e) => handleChange('yearOfConstruction', e.target.value)}
+                    onChange={(val) => handleChange('yearOfConstruction', val)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -856,12 +858,13 @@ export default function DCBHLLAPSME({
                     disabled={isReadOnly} placeholder="No" />
                 </Field>
                 <Field label="6. Type of Construction">
-                  <input
-                    type="text"
-                    className={inputCls}
+                  <SelectWithCustom
+                    options={STANDARD_STRUCTURE_OPTIONS}
+                    includeNA
                     value={fields.typeOfConstruction ?? ''}
-                    onChange={(e) => handleChange('typeOfConstruction', e.target.value)}
-                    disabled={isReadOnly} placeholder="RCC framed structure" />
+                    onChange={(val) => handleChange('typeOfConstruction', val)}
+                    disabled={isReadOnly}
+                  />
                 </Field>
 
                 <Field label="7. Permitted Use">

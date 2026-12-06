@@ -7,7 +7,28 @@ import { DEFAULT_LETTERHEAD_PATH, fetchDefaultLetterhead, fetchBytes, formatRepo
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { SERVICES_LIST } from '../constants';
 import { UnitInput, type UnitInputProps } from '@/components/UnitInput';
-export { DEFAULT_LETTERHEAD_PATH, fetchDefaultLetterhead, fetchBytes, formatReportDate, SERVICES_LIST, UnitInput, type UnitInputProps };
+import {
+  SelectWithCustom,
+  type SelectWithCustomProps,
+  STANDARD_STRUCTURE_OPTIONS,
+  STANDARD_ROOF_OPTIONS,
+} from '@/components/SelectWithCustom';
+import { YearInput, type YearInputProps } from '@/components/YearInput';
+export {
+  DEFAULT_LETTERHEAD_PATH,
+  fetchDefaultLetterhead,
+  fetchBytes,
+  formatReportDate,
+  SERVICES_LIST,
+  UnitInput,
+  type UnitInputProps,
+  SelectWithCustom,
+  type SelectWithCustomProps,
+  STANDARD_STRUCTURE_OPTIONS,
+  STANDARD_ROOF_OPTIONS,
+  YearInput,
+  type YearInputProps,
+};
 
 // ─── Dynamic Floor Naming (Pure Algorithmic Ordinal Generator) ───────────
 const ORDINALS_MAP: Record<number, string> = {

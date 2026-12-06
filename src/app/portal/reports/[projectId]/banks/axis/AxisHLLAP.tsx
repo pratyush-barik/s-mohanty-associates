@@ -12,6 +12,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -1336,11 +1338,11 @@ export default function AxisHLLAP({
             <div className="border border-teal-200 bg-[#F0FDFA] rounded-xl p-4 sm:p-5 shadow-2xs">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="t. Type of Structure">
-                  <input
-                    type="text"
-                    value={fields.typeOfStructure}
-                    onChange={e => handleChange('typeOfStructure', e.target.value)}
-                    className={inputCls}
+                  <SelectWithCustom
+                    options={STANDARD_STRUCTURE_OPTIONS}
+                    includeNA
+                    value={fields.typeOfStructure || ''}
+                    onChange={val => handleChange('typeOfStructure', val)}
                     disabled={isReadOnly}
                   />
                 </Field>

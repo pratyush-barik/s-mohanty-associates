@@ -27,6 +27,7 @@ import {
   usePhotoUploadHandlers,
   DocumentsProvidedCheckboxGroup,
   UnitInput,
+  SelectWithCustom,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { Lock } from 'lucide-react';
@@ -1565,18 +1566,14 @@ export default function StateBankOfIndiaLandAndBuilding({
             </Field>
 
             <Field label="Type of structure - RCC framed/ Stone">
-              <select
+              <SelectWithCustom
                 className={inputCls}
                 value={fields.typeOfStructure || 'RCC framed'}
-                onChange={e => handleChange('typeOfStructure', e.target.value)}
+                onChange={val => handleChange('typeOfStructure', val)}
+                options={['RCC framed', 'Stone', 'Load Bearing', 'Steel Frame', 'Composite Structure']}
+                includeNA
                 disabled={isReadOnly}
-              >
-                <option value="RCC framed">RCC framed</option>
-                <option value="Stone">Stone</option>
-                <option value="Load Bearing">Load Bearing</option>
-                <option value="Steel Frame">Steel Frame</option>
-                <option value="Composite Structure">Composite Structure</option>
-              </select>
+              />
             </Field>
           </div>
         </div>

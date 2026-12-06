@@ -13,6 +13,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -896,16 +898,14 @@ export default function TataHousingFinance({
               </Field>
 
               <Field label="Type of Structure">
-                <select
+                <SelectWithCustom
                   disabled={isReadOnly}
                   className={selectCls}
-                  value={fields.typeOfStructure || 'RCC'}
-                  onChange={e => handleFieldChange('typeOfStructure', e.target.value)}
-                >
-                  <option value="RCC">RCC</option>
-                  <option value="Load bearing">Load bearing</option>
-                  <option value="Steel">Steel</option>
-                </select>
+                  value={fields.typeOfStructure || ''}
+                  onChange={val => handleFieldChange('typeOfStructure', val)}
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
+                />
               </Field>
 
               <Field label="Number of Floors">

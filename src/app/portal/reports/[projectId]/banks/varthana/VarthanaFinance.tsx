@@ -13,6 +13,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -823,7 +825,14 @@ export default function VarthanaFinance({
                 <input type="text" className={inputCls} value={fields.tenementPosition || ''} onChange={(e) => updateField('tenementPosition', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="Construction Type">
-                <input type="text" className={inputCls} value={fields.constructionType || ''} onChange={(e) => updateField('constructionType', e.target.value)} disabled={isReadOnly} />
+                <SelectWithCustom
+                  className={inputCls}
+                  value={fields.constructionType || ''}
+                  onChange={(val) => updateField('constructionType', val)}
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
+                  disabled={isReadOnly}
+                />
               </Field>
               <Field label="No. of Lifts">
                 <input type="text" className={inputCls} value={fields.noOfLifts || ''} onChange={(e) => updateField('noOfLifts', e.target.value)} disabled={isReadOnly} />

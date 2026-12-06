@@ -11,6 +11,10 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  STANDARD_ROOF_OPTIONS,
+  YearInput,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -1328,18 +1332,21 @@ export default function ManappuramHousing({
                   className={inputCls} placeholder="Residential" />
               </Field>
               <Field label="b) Type of Construction">
-                <input
-                  type="text"
+                <SelectWithCustom
                   value={fields.bldgConstructionType ?? ''}
-                  onChange={(e) => handleChange('bldgConstructionType', e.target.value)}
-                  className={inputCls} placeholder="Load bearing Structure" />
+                  onChange={(val) => handleChange('bldgConstructionType', val)}
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
+                  className={selectCls}
+                />
               </Field>
               <Field label="c) Year of Construction">
-                <input
-                  type="text"
+                <YearInput
                   value={fields.bldgYearOfConstruction ?? ''}
-                  onChange={(e) => handleChange('bldgYearOfConstruction', e.target.value)}
-                  className={inputCls}/>
+                  onChange={(val) => handleChange('bldgYearOfConstruction', val)}
+                  naToggle
+                  className={inputCls}
+                />
               </Field>
               <Field label="Residual Age">
                 <UnitInput
@@ -1675,11 +1682,13 @@ export default function ManappuramHousing({
                 />
               </Field>
               <Field label="2. Structure Type with Flooring">
-                <input
-                  type="text"
+                <SelectWithCustom
                   value={fields.ndmaStructureType ?? ''}
-                  onChange={(e) => handleChange('ndmaStructureType', e.target.value)}
-                  className={inputCls} placeholder="Load Bearing structure GF Building- Tile Flooring" />
+                  onChange={(val) => handleChange('ndmaStructureType', val)}
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
+                  className={selectCls}
+                />
               </Field>
               <Field label="3. Foundation Type">
                 <input
@@ -1689,11 +1698,13 @@ export default function ManappuramHousing({
                   className={inputCls} placeholder="Concrete" />
               </Field>
               <Field label="4. Roof Type">
-                <input
-                  type="text"
+                <SelectWithCustom
                   value={fields.ndmaRoofType ?? ''}
-                  onChange={(e) => handleChange('ndmaRoofType', e.target.value)}
-                  className={inputCls} placeholder="RCC" />
+                  onChange={(val) => handleChange('ndmaRoofType', val)}
+                  options={STANDARD_ROOF_OPTIONS}
+                  includeNA
+                  className={selectCls}
+                />
               </Field>
               <Field label="5. Type of Masonry">
                 <input

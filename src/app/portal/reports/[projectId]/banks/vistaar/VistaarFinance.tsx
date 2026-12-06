@@ -13,6 +13,9 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  YearInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -725,11 +728,12 @@ export default function VistaarFinance({
                 />
               </Field>
               <Field label="Type of Structure">
-                <input
-                  type="text"
+                <SelectWithCustom
                   className={inputCls}
                   value={fields.typeOfStructure || ''}
-                  onChange={(e) => updateField('typeOfStructure', e.target.value)}
+                  onChange={(val) => updateField('typeOfStructure', val)}
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
                   disabled={isReadOnly}
                 />
               </Field>
@@ -779,11 +783,11 @@ export default function VistaarFinance({
                 />
               </Field>
               <Field label="Year of Completion">
-                <input
-                  type="text"
+                <YearInput
                   className={inputCls}
                   value={fields.yearOfCompletion || ''}
-                  onChange={(e) => updateField('yearOfCompletion', e.target.value)}
+                  onChange={(val) => updateField('yearOfCompletion', val)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>

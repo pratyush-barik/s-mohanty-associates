@@ -18,6 +18,8 @@ import { SignatureStampControl,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
 } from '../BaseBankReportComponents';
 import {
   KotakHLLAPFields,
@@ -923,12 +925,14 @@ export function KotakConstructionSection({
         </Field>
 
         <Field label="Type of Construction">
-          <input
-            type="text"
+          <SelectWithCustom
             className={inputCls}
             value={fields.typeOfConstruction ?? ''}
-            onChange={(e) => handleChange('typeOfConstruction', e.target.value)}
-            disabled={isReadOnly} placeholder="RCC Framed Structure" />
+            onChange={(val) => handleChange('typeOfConstruction', val)}
+            options={STANDARD_STRUCTURE_OPTIONS}
+            includeNA
+            disabled={isReadOnly}
+          />
         </Field>
       </div>
 

@@ -12,6 +12,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -874,13 +876,12 @@ export default function CholaInvestment({
             {/* Structure & Usage */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Field label="Structure">
-                <input
-                  type="text"
-                  className={inputCls}
+                <SelectWithCustom
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
                   value={fields.structure || ''}
-                  onChange={(e) => handleChange('structure', e.target.value)}
+                  onChange={(val) => handleChange('structure', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. R.C.C. FRAMED STRUCTURE"
                 />
               </Field>
               <Field label="Usage of Property">

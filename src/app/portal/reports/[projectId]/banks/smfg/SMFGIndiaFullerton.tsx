@@ -12,6 +12,9 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  STANDARD_ROOF_OPTIONS,
   inputCls,
   selectCls,
   textareaCls,
@@ -914,13 +917,13 @@ export default function SMFGIndiaFullerton({
           <div className="space-y-6">
             <div className="grid md:grid-cols-3 gap-4">
               <Field label="Type of Structure:">
-                <input
-                  type="text"
+                <SelectWithCustom
                   className={inputCls}
                   value={fields.structureType || ''}
-                  onChange={e => handleChange('structureType', e.target.value)}
+                  onChange={val => handleChange('structureType', val)}
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
                   disabled={isReadOnly}
-                  placeholder="RCC / Load Bearing"
                 />
               </Field>
 
@@ -1581,12 +1584,14 @@ export default function SMFGIndiaFullerton({
                     disabled={isReadOnly} placeholder="Independent Footing" />
                 </Field>
                 <Field label="Type of Roof:">
-                  <input
-                    type="text"
+                  <SelectWithCustom
                     className={inputCls}
                     value={fields.roofType ?? ''}
-                    onChange={e => handleChange('roofType', e.target.value)}
-                    disabled={isReadOnly} placeholder="RCC slab" />
+                    onChange={val => handleChange('roofType', val)}
+                    options={STANDARD_ROOF_OPTIONS}
+                    includeNA
+                    disabled={isReadOnly}
+                  />
                 </Field>
                 <Field label="Type of Masonry:">
                   <input

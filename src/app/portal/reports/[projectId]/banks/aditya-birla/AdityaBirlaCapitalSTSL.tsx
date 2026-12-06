@@ -38,6 +38,7 @@ import { SignatureStampControl,
   DEFAULT_DOCUMENT_LABEL,
   DEFAULT_PHOTO_LABEL,
   UnitInput,
+  SelectWithCustom,
 } from '../BaseBankReportComponents';
 import { formatYearsValue } from '@/lib/bank-input-constraints';
 import { reorderAndLabelAnnexures, AnnexureItem, decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/bank-fields';
@@ -1935,11 +1936,14 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Type of Structure">
-                  <select value={fields.structureType || 'RCC'} onChange={e => handleChange('structureType', e.target.value)} disabled={isReadOnly} className={selectCls}>
-                    <option value="RCC">RCC</option>
-                    <option value="Load Bearing">Load Bearing</option>
-                    <option value="Steel Structure">Steel Structure</option>
-                  </select>
+                  <SelectWithCustom
+                    value={fields.structureType || 'RCC'}
+                    onChange={val => handleChange('structureType', val)}
+                    options={['RCC', 'Load Bearing', 'Steel Structure', 'Composite Structure']}
+                    includeNA
+                    disabled={isReadOnly}
+                    className={selectCls}
+                  />
                 </Field>
                 <Field label="Area of Flat">
                   <UnitInput

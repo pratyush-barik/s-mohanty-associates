@@ -26,6 +26,7 @@ import { SignatureStampControl,
   DEFAULT_PHOTO_LABEL,
   DEFAULT_DOCUMENT_LABEL,
   UnitInput,
+  SelectWithCustom,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { formatIndianCurrency } from '@/lib/numberToWords';
@@ -1897,17 +1898,14 @@ export default function BandhanHLLAP({
 
                 <div>
                   <Field label="21. Type of Structure:">
-                    <select
+                    <SelectWithCustom
                       className={selectCls}
                       value={fields.typeOfStructure || 'RCC'}
-                      onChange={(e) => handleChange('typeOfStructure', e.target.value)}
+                      onChange={(val) => handleChange('typeOfStructure', val)}
+                      options={['RCC', 'Load bearing', 'Aluform shuttering', 'Steel Structure']}
+                      includeNA
                       disabled={isReadOnly}
-                    >
-                      <option value="RCC">RCC</option>
-                      <option value="Load bearing">Load bearing</option>
-                      <option value="Aluform shuttering">Aluform shuttering</option>
-                      <option value="Steel Structure">Steel Structure</option>
-                    </select>
+                    />
                   </Field>
                   <p className="text-[11px] text-indigo-700/80 mt-1 flex items-center gap-1 font-medium">
                     <span>âš¡ Automatically sets default structure values in Pt 25, Pt 34, &amp; Pt 41</span>

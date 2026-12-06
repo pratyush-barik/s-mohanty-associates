@@ -19,6 +19,9 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  STANDARD_ROOF_OPTIONS,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -1148,7 +1151,13 @@ export default function AnnapurnaMicroFinance({
               <input className={inputCls} value={fields.planAspectRatio || 'NA'} onChange={e => handleChange('planAspectRatio', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Structure Type">
-              <input className={inputCls} value={fields.structureType || 'NA'} onChange={e => handleChange('structureType', e.target.value)} disabled={isReadOnly} />
+              <SelectWithCustom
+                options={STANDARD_STRUCTURE_OPTIONS}
+                includeNA
+                value={fields.structureType || 'NA'}
+                onChange={val => handleChange('structureType', val)}
+                disabled={isReadOnly}
+              />
             </Field>
             <Field label="Projected Parts Available">
               <input className={inputCls} value={fields.projectedParts || 'NA'} onChange={e => handleChange('projectedParts', e.target.value)} disabled={isReadOnly} />
@@ -1160,7 +1169,13 @@ export default function AnnapurnaMicroFinance({
               <input className={inputCls} value={fields.expansionJoints || 'NA'} onChange={e => handleChange('expansionJoints', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Roof Type">
-              <input className={inputCls} value={fields.roofType || 'NA'} onChange={e => handleChange('roofType', e.target.value)} disabled={isReadOnly} />
+              <SelectWithCustom
+                options={STANDARD_ROOF_OPTIONS}
+                includeNA
+                value={fields.roofType || 'NA'}
+                onChange={val => handleChange('roofType', val)}
+                disabled={isReadOnly}
+              />
             </Field>
             <Field label="Steel Grade">
               <input className={inputCls} value={fields.steelGrade || 'NA'} onChange={e => handleChange('steelGrade', e.target.value)} disabled={isReadOnly} />

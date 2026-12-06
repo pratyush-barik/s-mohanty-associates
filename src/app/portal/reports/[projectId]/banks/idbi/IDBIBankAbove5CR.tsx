@@ -23,6 +23,9 @@ import { SignatureStampControl,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  YearInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -700,10 +703,10 @@ export default function IDBIBankAbove5CR({
                 />
               </Field>
               <Field label="Year of Construction">
-                <input
-                  className={inputCls}
-                  value={fields.yearOfConstruction}
-                  onChange={(e) => handleChange('yearOfConstruction', e.target.value)}
+                <YearInput
+                  naToggle
+                  value={fields.yearOfConstruction || ''}
+                  onChange={(val) => handleChange('yearOfConstruction', val)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -716,10 +719,11 @@ export default function IDBIBankAbove5CR({
                 />
               </Field>
               <Field label="Type of Structure">
-                <input
-                  className={inputCls}
-                  value={fields.typeOfStructure}
-                  onChange={(e) => handleChange('typeOfStructure', e.target.value)}
+                <SelectWithCustom
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
+                  value={fields.typeOfStructure || ''}
+                  onChange={(val) => handleChange('typeOfStructure', val)}
                   disabled={isReadOnly}
                 />
               </Field>

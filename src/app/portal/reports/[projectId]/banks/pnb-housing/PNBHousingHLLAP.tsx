@@ -13,6 +13,8 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -760,11 +762,12 @@ export default function PNBHousingHLLAP({
                   />
                 </Field>
                 <Field label="Type of structure">
-                  <input
-                    type="text"
+                  <SelectWithCustom
                     className={inputCls}
                     value={fields.structureType || ''}
-                    onChange={e => handleFieldChange('structureType', e.target.value)}
+                    onChange={val => handleFieldChange('structureType', val)}
+                    options={STANDARD_STRUCTURE_OPTIONS}
+                    includeNA
                     disabled={isReadOnly}
                   />
                 </Field>

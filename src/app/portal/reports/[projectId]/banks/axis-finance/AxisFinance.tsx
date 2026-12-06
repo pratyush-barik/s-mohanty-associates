@@ -3,7 +3,7 @@ import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFAxisFinanceRenderer } from '@/lib/banks/pdf-axis-finance-renderer';
-import { Field, UnitInput, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { Field, UnitInput, SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, YearInput, inputCls, BaseDateInput } from '../BaseBankReportComponents';
 import { sanitizePositiveFloatWithNA } from '@/lib/bank-input-constraints';
 
 export const AXIS_FINANCE_CONFIG: BankConfig = {
@@ -707,8 +707,8 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="Age of Building (Years)"><UnitInput className={inputCls} value={fields.axisAgeOfBuilding || ''} onChange={val => handleChange('axisAgeOfBuilding', val)} disabled={isReadOnly} suffix="Years" naToggle /></Field>
                 <Field label="Estimated Life of Building (Years)"><UnitInput className={inputCls} value={fields.axisEstimatedLifeOfBuilding || ''} onChange={val => handleChange('axisEstimatedLifeOfBuilding', val)} disabled={isReadOnly} suffix="Years" naToggle /></Field>
-                <Field label="Construction Year"><input className={inputCls} value={fields.axisConstructionYear || ''} onChange={e => handleChange('axisConstructionYear', e.target.value)} disabled={isReadOnly} /></Field>
-                <Field label="Construction Type (e.g., RCC, Load Bearing)"><input className={inputCls} value={fields.axisConstructionType || ''} onChange={e => handleChange('axisConstructionType', e.target.value)} disabled={isReadOnly} /></Field>
+                <Field label="Construction Year"><YearInput naToggle value={fields.axisConstructionYear || ''} onChange={val => handleChange('axisConstructionYear', val)} disabled={isReadOnly} /></Field>
+                <Field label="Construction Type"><SelectWithCustom options={STANDARD_STRUCTURE_OPTIONS} includeNA naToggle value={fields.axisConstructionType || ''} onChange={val => handleChange('axisConstructionType', val)} disabled={isReadOnly} /></Field>
                 {renderDropdownWithCustom('Comments on Feasibility', 'axisCommentsOnFeasibility', ['Good', 'Satisfactory', 'Feasible', 'Poor', 'Not Feasible', 'NA', 'Custom'])}
                 <Field label="Depreciation%"><UnitInput className={inputCls} value={fields.axisDepreciationPercentage || ''} onChange={val => handleChange('axisDepreciationPercentage', val)} disabled={isReadOnly} suffix="%" naToggle /></Field>
                 <Field label="No Of Floors (As per Plan)"><input className={inputCls} value={fields.axisNoOfFloorsPlan || ''} onChange={e => handleChange('axisNoOfFloorsPlan', e.target.value)} disabled={isReadOnly} /></Field>

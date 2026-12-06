@@ -13,6 +13,9 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  YearInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -122,10 +125,10 @@ export default function TataCapitalSMEBLG({
     if (!d.visitedBy) d.visitedBy = earliestVisit?.engineerName || p.firstFieldAgentName || 'Er. Satyajit Mohanty';
 
     // PART B: Structure & Boundaries
-    if (!d.yearOfConstruction) d.yearOfConstruction = 'New Constructed';
+    if (!d.yearOfConstruction) d.yearOfConstruction = '';
     if (!d.ageAndLife) d.ageAndLife = 'New / Anticipated Life: 60-Years';
     if (!d.presentCondition) d.presentCondition = 'Good / NA';
-    if (!d.typeOfConstruction) d.typeOfConstruction = 'RCC Roofing';
+    if (!d.typeOfConstruction) d.typeOfConstruction = '';
 
     if (!d.boundarySketchNorth) d.boundarySketchNorth = '';
     if (!d.boundarySketchEast) d.boundarySketchEast = '';
@@ -741,12 +744,12 @@ export default function TataCapitalSMEBLG({
           <Section title="Structure & Boundaries" id="tata-sec-structure" number={2}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Field label="1. Year of construction">
-                <input
-                  type="text"
+                <YearInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.yearOfConstruction || ''}
-                  onChange={e => handleFieldChange('yearOfConstruction', e.target.value)}
+                  onChange={val => handleFieldChange('yearOfConstruction', val)}
+                  naToggle
                 />
               </Field>
 
@@ -771,12 +774,13 @@ export default function TataCapitalSMEBLG({
               </Field>
 
               <Field label="4. Type of construction">
-                <input
-                  type="text"
+                <SelectWithCustom
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.typeOfConstruction || ''}
-                  onChange={e => handleFieldChange('typeOfConstruction', e.target.value)}
+                  onChange={val => handleFieldChange('typeOfConstruction', val)}
+                  options={STANDARD_STRUCTURE_OPTIONS}
+                  includeNA
                 />
               </Field>
             </div>

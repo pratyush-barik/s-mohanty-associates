@@ -13,6 +13,9 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
+  STANDARD_STRUCTURE_OPTIONS,
+  STANDARD_ROOF_OPTIONS,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -856,13 +859,12 @@ export default function AUSmallFinanceBank({
             </Field>
 
             <Field label="Nature of Construction">
-              <input
-                type="text"
+              <SelectWithCustom
+                options={STANDARD_STRUCTURE_OPTIONS}
+                includeNA
                 value={fields.natureOfConstruction || ''}
-                onChange={(e) => updateField('natureOfConstruction', e.target.value)}
+                onChange={(val) => updateField('natureOfConstruction', val)}
                 disabled={isReadOnly}
-                className={inputCls}
-                placeholder="RCC Framed Structure (G+2)"
               />
             </Field>
 
@@ -1135,13 +1137,12 @@ export default function AUSmallFinanceBank({
         <Section id="sec-specifications" number={4} title="Specification & Maintenance">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Structure Type *">
-              <input
-                type="text"
+              <SelectWithCustom
+                options={STANDARD_STRUCTURE_OPTIONS}
+                includeNA
                 value={fields.structureType || ''}
-                onChange={(e) => updateField('structureType', e.target.value)}
+                onChange={(val) => updateField('structureType', val)}
                 disabled={isReadOnly}
-                className={inputCls}
-                placeholder="RCC Framed Structure (G+2 Floors)"
               />
             </Field>
 
@@ -1157,13 +1158,12 @@ export default function AUSmallFinanceBank({
             </Field>
 
             <Field label="Roof Type">
-              <input
-                type="text"
+              <SelectWithCustom
+                options={STANDARD_ROOF_OPTIONS}
+                includeNA
                 value={fields.roofType || ''}
-                onChange={(e) => updateField('roofType', e.target.value)}
+                onChange={(val) => updateField('roofType', val)}
                 disabled={isReadOnly}
-                className={inputCls}
-                placeholder="RCC Slab"
               />
             </Field>
 
