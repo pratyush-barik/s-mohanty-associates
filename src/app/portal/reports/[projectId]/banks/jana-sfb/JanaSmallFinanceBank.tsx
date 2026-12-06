@@ -3,6 +3,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
+import { PDFJanaSmallFinanceBankRenderer } from '@/lib/banks/pdf-jana-small-finance-bank-renderer';
 import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
 import {
   Lock,
@@ -5626,6 +5627,8 @@ export const JANA_SMALL_FINANCE_BANK_CONFIG: BankConfig = {
   bankId: 'JANA SMALL FINANCE BANK',
   subTemplateId: '',
   displayName: 'Jana Small Finance Bank',
+  getPDFRenderer: (fields: any, projectCode?: string) =>
+    new PDFJanaSmallFinanceBankRenderer({ ...fields, projectCode }),
   hiddenSections: [
     'section-1', // Replaced by Section 1: CUSTOMER DETAILS
     'section-2', // Replaced by Section 2: PROPERTY DETAILS

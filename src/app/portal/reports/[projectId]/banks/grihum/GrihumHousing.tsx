@@ -6,6 +6,7 @@ import { BankConfig } from '@/lib/bank-fields';
 import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
 import { Lock, Scale, ShieldCheck, FileText, Plus, Trash2, IndianRupee } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import PDFGrihumHousingRenderer from '@/lib/banks/pdf-grihum-housing-renderer';
 
 // ─── Reusable Helper Components ─────────────────────────────────────────────
 
@@ -3597,6 +3598,8 @@ export const GRIHUM_HOUSING_CONFIG: BankConfig = {
   bankId: 'GRIHUM HOUSING FINANCE',
   subTemplateId: '',
   displayName: 'Grihum Housing Finance',
+  getPDFRenderer: (fields: any, projectCode?: string) =>
+    new PDFGrihumHousingRenderer({ ...fields, projectCode }),
   hiddenSections: [
     'section-1',
     'section-1a',

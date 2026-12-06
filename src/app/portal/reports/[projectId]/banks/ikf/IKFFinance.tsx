@@ -5,6 +5,7 @@ import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuild
 import { BankConfig } from '@/lib/bank-fields';
 import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
 import { Lock, FileText, CheckCircle2, Building, MapPin, Ruler, Compass, Home, Plus, Trash2, ShieldAlert, Leaf, Calculator, Navigation, Zap, Upload, Image as ImageIcon, Calendar } from 'lucide-react';
+import { PDFIKFFinanceRenderer } from '@/lib/banks/pdf-ikf-finance-renderer';
 
 // ─── Reusable Helper Components ─────────────────────────────────────────────
 
@@ -4560,6 +4561,7 @@ export const IKF_FINANCE_CONFIG: BankConfig = {
     ikfDeclInspectionPerformed: true,
     ikfDeclNoAssistanceReceived: true,
   },
+  getPDFRenderer: (fields: any, projectCode?: string) => new PDFIKFFinanceRenderer({ ...fields, projectCode }),
 };
 
 export default function IKFFinance(props: BankReportBuilderProps) {

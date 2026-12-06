@@ -6,6 +6,7 @@ import { BankConfig } from '@/lib/bank-fields';
 import { Field, inputCls, UnitInput } from '../BaseBankReportComponents';
 import { Lock, Plus, Trash2 } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
+import { PDFGICHousingRenderer } from '@/lib/banks/pdf-gic-housing-renderer';
 
 // ─── Reusable Helper Components ─────────────────────────────────────────────
 
@@ -3482,6 +3483,7 @@ export const GIC_HOUSING_CONFIG: BankConfig = {
   bankId: 'GIC HOUSING FINANCE',
   subTemplateId: '',
   displayName: 'GIC Housing Finance Ltd',
+  getPDFRenderer: (fields: any, projectCode?: string) => new PDFGICHousingRenderer({ ...fields, projectCode }),
   hiddenSections: [
     'section-1',
     'section-1a',

@@ -10,7 +10,7 @@ This document tracks all 60 Bank and Financial Institution report templates and 
 
 | :--- | :---: | :--- |
 | **✅ Completed** | **16 templates** | Full interactive report draft builder UI + dedicated PDF renderer complete |
-| **🔨 In Progress** | **60 templates** | Base structure created with draft UI components; dedicated PDF renderers implemented for most templates, while GIC, Grihum, HDB, IKF, ISFC, and Jana SFB currently fall back to `PDFBankRenderer` (`src/lib/pdf-bank-renderer.ts`) pending dedicated renderers |
+| **🔨 In Progress** | **60 templates** | Base structure created with draft UI components & dedicated PDF renderers undergoing section/field verification across all tracked templates |
 | **⏳ Not Started** | **0 formats** | All formats have base components created |
 | **Total Tracked** | **61 institutions** (77 formats) | Full coverage of Indian Banks & NBFCs |
 
@@ -148,20 +148,20 @@ Templates with base structure & draft UI files created, currently undergoing fie
 | **18** | CLIX CAPITAL LTD | `Standard` | `src/app/portal/reports/[projectId]/banks/clix/ClixCapital.tsx` | `src/lib/banks/pdf-clix-capital-renderer.ts` | 🔨 In Progress |
 | **19.1** | DCB BANK | `Desktop valuation format` | `src/app/portal/reports/[projectId]/banks/dcb/DCBDesktop.tsx` | `src/lib/banks/pdf-dcb-desktop-renderer.ts` | 🔨 In Progress |
 | **19.2** | DCB BANK | `HL-LAP-SME` | `src/app/portal/reports/[projectId]/banks/dcb/DCBHLLAPSME.tsx` | `src/lib/banks/pdf-dcb-hl-lap-sme-renderer.ts` | 🔨 In Progress |
-| **20** | GIC HOUSING FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/gic/GICHousing.tsx` | `src/lib/pdf-bank-renderer.ts` *(Fallback via `BankReportBuilder.tsx`; dedicated renderer not yet created)* | 🔨 In Progress |
-| **21** | GRIHUM HOUSING FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/grihum/GrihumHousing.tsx` | `src/lib/pdf-bank-renderer.ts` *(Fallback via `BankReportBuilder.tsx`; dedicated renderer not yet created)* | 🔨 In Progress |
-| **22** | HDB FINANCIAL SERVICES | `Standard` | `src/app/portal/reports/[projectId]/banks/hdb/HDBFinancial.tsx` | `src/lib/pdf-bank-renderer.ts` *(Fallback via `BankReportBuilder.tsx`; dedicated renderer not yet created)* | 🔨 In Progress |
+| **20** | GIC HOUSING FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/gic/GICHousing.tsx` | `src/lib/banks/pdf-gic-housing-renderer.ts` | 🔨 In Progress |
+| **21** | GRIHUM HOUSING FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/grihum/GrihumHousing.tsx` | `src/lib/banks/pdf-grihum-housing-renderer.ts` | 🔨 In Progress |
+| **22** | HDB FINANCIAL SERVICES | `Standard` | `src/app/portal/reports/[projectId]/banks/hdb/HDBFinancial.tsx` | `src/lib/banks/pdf-hdb-financial-renderer.ts` | 🔨 In Progress |
 | **24.1** | ICICI BANK | `HL-LAP-BBG` (`icici-hllap-bbg`) | `src/app/portal/reports/[projectId]/banks/icici/ICICIBankHLLAPBBG.tsx` | `src/lib/banks/pdf-icici-bank-hllap-bbg-renderer.ts` | 🔨 In Progress |
 | **24.2** | ICICI BANK | `NPA` (`icici-npa`) | `src/app/portal/reports/[projectId]/banks/icici/ICICIBankNPA.tsx` | `src/lib/banks/pdf-icici-bank-npa-renderer.ts` | 🔨 In Progress |
 | **25.1** | IDBI BANK | `Land & Building` / `BELOW 5CR` | `src/app/portal/reports/[projectId]/banks/idbi/IDBIBankBelow5CR.tsx` | `src/lib/banks/pdf-sbi-land-and-building-renderer.ts` | 🔨 In Progress |
 | **25.2** | IDBI BANK | `Flat & Apartment` / `ABOVE 5CR` | `src/app/portal/reports/[projectId]/banks/idbi/IDBIBankAbove5CR.tsx` | `src/lib/banks/pdf-sbi-flat-and-apartment-renderer.ts` | 🔨 In Progress |
 | **26** | IDFC FIRST BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/idfc/IDFCFirstBank.tsx` | `src/lib/banks/pdf-idfc-first-bank-renderer.ts` | 🔨 In Progress |
-| **27** | IKF FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/ikf/IKFFinance.tsx` | `src/lib/pdf-bank-renderer.ts` *(Fallback via `BankReportBuilder.tsx`; dedicated renderer not yet created)* | 🔨 In Progress |
+| **27** | IKF FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/ikf/IKFFinance.tsx` | `src/lib/banks/pdf-ikf-finance-renderer.ts` | 🔨 In Progress |
 | **28** | INDIAN BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/indian-bank/IndianBank.tsx` | `src/lib/banks/pdf-indian-bank-renderer.ts` | 🔨 In Progress |
 | **29.1** | INDUSIND BANK | `HL-LAP` | `src/app/portal/reports/[projectId]/banks/indusind/IndusIndHLLAP.tsx` | `src/lib/banks/pdf-indusind-hllap-renderer.ts` | 🔨 In Progress |
 | **29.2** | INDUSIND BANK | `BBG` | `src/app/portal/reports/[projectId]/banks/indusind/IndusIndBBG.tsx` | `src/lib/banks/pdf-indusind-bbg-renderer.ts` | 🔨 In Progress |
-| **30** | ISFC | `Standard` | `src/app/portal/reports/[projectId]/banks/isfc/ISFC.tsx` | `src/lib/pdf-bank-renderer.ts` *(Fallback via `BankReportBuilder.tsx`; dedicated renderer not yet created)* | 🔨 In Progress |
-| **31** | JANA SMALL FINANCE BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/jana-sfb/JanaSmallFinanceBank.tsx` | `src/lib/pdf-bank-renderer.ts` *(Fallback via `BankReportBuilder.tsx`; dedicated renderer not yet created)* | 🔨 In Progress |
+| **30** | ISFC | `Standard` | `src/app/portal/reports/[projectId]/banks/isfc/ISFC.tsx` | `src/lib/banks/pdf-isfc-renderer.ts` | 🔨 In Progress |
+| **31** | JANA SMALL FINANCE BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/jana-sfb/JanaSmallFinanceBank.tsx` | `src/lib/banks/pdf-jana-small-finance-bank-renderer.ts` | 🔨 In Progress |
 | **32.1** | KOTAK MAHINDRA BANK | `BUSINESS BANKING GROUP` (`kotak-bbg`) | `src/app/portal/reports/[projectId]/banks/kotak/KotakBBG.tsx` | `src/lib/banks/pdf-kotak-bbg-renderer.ts` | 🔨 In Progress |
 | **32.2** | KOTAK MAHINDRA BANK | `HL-LAP` (5 Sub-Builders: Flat, Industrial, L&B, Resi-Comm, Vacant Land) | `src/app/portal/reports/[projectId]/banks/kotak/KotakHLLAP.tsx` (selector) + `src/app/portal/reports/[projectId]/banks/kotak/KotakHLLAPFlat.tsx`, `src/app/portal/reports/[projectId]/banks/kotak/KotakHLLAPIndustrial.tsx`, `src/app/portal/reports/[projectId]/banks/kotak/KotakHLLAPLandAndBuilding.tsx`, `src/app/portal/reports/[projectId]/banks/kotak/KotakHLLAPResiCumComm.tsx`, `src/app/portal/reports/[projectId]/banks/kotak/KotakHLLAPVacantLand.tsx`, `src/app/portal/reports/[projectId]/banks/kotak/KotakHLLAPSections.tsx` | `src/lib/banks/pdf-kotak-hllap-base-renderer.ts`, `src/lib/banks/pdf-kotak-hllap-flat-renderer.ts`, `src/lib/banks/pdf-kotak-hllap-industrial-renderer.ts`, `src/lib/banks/pdf-kotak-hllap-land-building-renderer.ts`, `src/lib/banks/pdf-kotak-hllap-resi-comm-renderer.ts`, `src/lib/banks/pdf-kotak-hllap-vacant-land-renderer.ts` | 🔨 In Progress |
 | **33** | L&T FINANCIAL SERVICES | `Standard` | `src/app/portal/reports/[projectId]/banks/lt/LTFinancialServices.tsx` | `src/lib/banks/pdf-lt-financial-services-renderer.ts` | 🔨 In Progress |
@@ -206,16 +206,16 @@ Templates with base structure & draft UI files created, currently undergoing fie
 
 - **ISFC (Indian School Finance Company) (`Standard`)**:
   - **Report Draft UI**: `src/app/portal/reports/[projectId]/banks/isfc/ISFC.tsx` — **🔨 In Progress** (Sections 1 through 7 custom draft UI implemented with dedicated container palettes: Section 1 VALUATION OF IMMOVABLE PROPERTY [`#f5f5f5`], Section 2 APPLICATION DETAILS [`#e3f2fd`], Section 3 TECHNICAL DETAILS [`#e8f5e9`], Section 4 COMPLETION STATUS [`#fffde7`], Section 5 VALUATION [`#f3e5f5`], Section 6 NET MORTGAGABLE VALUATION [`#e0f7fa`], Section 7 DECLARATION [`#f1f8e9`]).
-  - **PDF Renderer**: Currently falls back to `src/lib/pdf-bank-renderer.ts` via `BankReportBuilder.tsx` — **🔨 In Progress** (Dedicated ISFC renderer not yet created).
+  - **Dedicated PDF Renderer**: `src/lib/banks/pdf-isfc-renderer.ts` — **🔨 In Progress** (Dedicated 7-section renderer wired via `getPDFRenderer`).
 - **IKF Finance (`Standard`)**:
   - **Report Draft UI**: `src/app/portal/reports/[projectId]/banks/ikf/IKFFinance.tsx` — **🔨 In Progress** (Sections 1 through 8 custom draft UI implemented with dedicated container palettes: Section 1 VALUATION REPORT, Section 2 DETAILS OF STRUCTURE AND SPECIFICATIONS, Section 3 DETAILS FOR THE PROPERTY UNDER REFERENCE, Section 4 NDMA Parameters, Section 5 ESG Monitoring Parameters, Section 6 CONCLUSION AND VALUATION OF THE PROPERTY, Section 7 Other Critical Check - Points, Section 8 NOTE & Declaration).
-  - **PDF Renderer**: Currently falls back to `src/lib/pdf-bank-renderer.ts` via `BankReportBuilder.tsx` — **🔨 In Progress** (Dedicated IKF renderer not yet created).
+  - **Dedicated PDF Renderer**: `src/lib/banks/pdf-ikf-finance-renderer.ts` — **🔨 In Progress** (Dedicated 8-section + NDMA/ESG renderer wired via `getPDFRenderer`).
 - **HDB Financial Services (`Standard`)**:
   - **Report Draft UI**: `src/app/portal/reports/[projectId]/banks/hdb/HDBFinancial.tsx` — **🔨 In Progress**.
-  - **PDF Renderer**: Currently falls back to `src/lib/pdf-bank-renderer.ts` via `BankReportBuilder.tsx` — **🔨 In Progress** (Dedicated HDB renderer not yet created).
+  - **Dedicated PDF Renderer**: `src/lib/banks/pdf-hdb-financial-renderer.ts` — **🔨 In Progress** (Dedicated renderer wired via `getPDFRenderer`).
 - **Jana Small Finance Bank (`Standard`)**:
   - **Report Draft UI**: `src/app/portal/reports/[projectId]/banks/jana-sfb/JanaSmallFinanceBank.tsx` — **🔨 In Progress** (Sections 1 through 11 custom draft UI components implemented with customized container palettes, lock UIs, and calculations).
-  - **PDF Renderer**: Currently falls back to `src/lib/pdf-bank-renderer.ts` via `BankReportBuilder.tsx` — **🔨 In Progress** (Dedicated Jana SFB renderer not yet created).
+  - **Dedicated PDF Renderer**: `src/lib/banks/pdf-jana-small-finance-bank-renderer.ts` — **🔨 In Progress** (Dedicated 11-section renderer wired via `getPDFRenderer`).
 - **Poonawalla Finance (`Standard`)**:
   - **Report Draft UI**: `src/app/portal/reports/[projectId]/banks/poonawalla/PoonawallaFinance.tsx` — **🔨 In Progress** (Sections 1 through 13 custom draft UI implemented with dedicated container palettes: Section 1 VALUATION OF IMMOVABLE PROPERTY [`#e3f2fd`], Section 2 VALUE OF THE PROPERTY [`#e8f5e9`], Section 3 PURPOSE OF VALUATION [`#fffde7`], Section 4 PREPARED BY [`#fff3e0`], Section 5 SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS [`#e0f2f1`], Section 6 Boundaries as Per Documents & Site [`#e0f7fa` & `#ffebee`], Section 7 Building details [`#fce4ec` & `#f3e5f5`], Section 8 Floor Wise Area [`#e8eaf6` & `#fff8e1`], Section 9 Description of Constructed Area and Rates [`#ffe0b2` & `#ede7f6`], Section 10 Value of Extra Amenities [`#e6f9f0` & `#f9fbe7`], Section 11 FLOORWISE DETAILS OF USAGE OF PROPERTY [`#e1f5fe`], Section 12 REMARKS [`#fff9c4`], Section 13 Declaration [`#fce4e4`]).
   - **Dedicated PDF Renderer**: `src/lib/banks/pdf-poonawalla-finance-renderer.ts` — **🔨 In Progress** (Undergoing section/field verification).

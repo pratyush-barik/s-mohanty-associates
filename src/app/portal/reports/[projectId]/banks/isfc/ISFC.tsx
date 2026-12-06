@@ -5,6 +5,7 @@ import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuild
 import { BankConfig } from '@/lib/bank-fields';
 import { Field, inputCls, UnitInput } from '../BaseBankReportComponents';
 import { numberToWords } from '@/lib/numberToWords';
+import { PDFISFCRenderer } from '@/lib/banks/pdf-isfc-renderer';
 import {
   Lock,
   Building,
@@ -4175,6 +4176,7 @@ export const ISFC_CONFIG: BankConfig = {
   bankId: 'ISFC',
   subTemplateId: '',
   displayName: 'Indian School Finance Company (ISFC)',
+  getPDFRenderer: (fields: any, projectCode?: string) => new PDFISFCRenderer({ ...fields, projectCode }),
   hiddenSections: [
     'section-1', // Replaced by Section 1: VALUATION OF IMMOVABLE PROPERTY
     'section-2', // Replaced by Section 2: APPLICATION DETAILS

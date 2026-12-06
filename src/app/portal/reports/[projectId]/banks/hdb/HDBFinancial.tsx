@@ -6,6 +6,7 @@ import { BankConfig } from '@/lib/bank-fields';
 import { Field, inputCls, UnitInput } from '../BaseBankReportComponents';
 import { Lock, FileText, CheckCircle2, Plus } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import PDFHDBFinancialRenderer from '@/lib/banks/pdf-hdb-financial-renderer';
 
 // ─── Reusable Helper Components ─────────────────────────────────────────────
 
@@ -3824,6 +3825,8 @@ export const HDB_FINANCIAL_CONFIG: BankConfig = {
   bankId: 'HDB FINANCIAL SERVICES',
   subTemplateId: '',
   displayName: 'HDB Financial Services',
+  getPDFRenderer: (fields: any, projectCode?: string) =>
+    new PDFHDBFinancialRenderer({ ...fields, projectCode }),
   hiddenSections: [
     'section-1',
     'section-1a',
