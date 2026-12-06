@@ -248,37 +248,46 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     // Section 2: Land and Building Valuation
     this.drawSubSectionHeader('DETAILS FOR LAND AND BUILDING VALUATION');
 
-    const landArea = parseFloat(String(this.getF('landAreaSqft', 0)).replace(/,/g, '')) || 0;
-    const recommendedLandRate = parseFloat(String(this.getF('recommendedLandRate', 0)).replace(/,/g, '')) || 0;
-    const landValueA = parseFloat(String(this.getF('landValueA', landArea * recommendedLandRate)).replace(/,/g, '')) || (landArea * recommendedLandRate);
+    const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
+    const rawLandArea = this.getF('landAreaSqft', 0);
+    const rawRecLandRate = this.getF('recommendedLandRate', 0);
+    const isLandNA = isNAVal(rawLandArea) || isNAVal(rawRecLandRate) || isNAVal(this.getF('landValueA', ''));
+    const landArea = isLandNA ? 0 : parseFloat(String(rawLandArea).replace(/,/g, '')) || 0;
+    const recommendedLandRate = isLandNA ? 0 : parseFloat(String(rawRecLandRate).replace(/,/g, '')) || 0;
+    const landValueA = isLandNA ? 0 : parseFloat(String(this.getF('landValueA', landArea * recommendedLandRate)).replace(/,/g, '')) || (landArea * recommendedLandRate);
 
-    const approvedBuaSqft = parseFloat(String(this.getF('approvedBuaSqft', 0)).replace(/,/g, '')) || 0;
-    const constructionCostPerSqft = parseFloat(String(this.getF('constructionCostPerSqft', 0)).replace(/,/g, '')) || 0;
-    const totalConstructionValueB = parseFloat(String(this.getF('totalConstructionValueB', approvedBuaSqft * constructionCostPerSqft)).replace(/,/g, '')) || (approvedBuaSqft * constructionCostPerSqft);
+    const rawApprovedBua = this.getF('approvedBuaSqft', 0);
+    const rawConstrRate = this.getF('constructionCostPerSqft', 0);
+    const isBldgNA = isNAVal(rawApprovedBua) || isNAVal(rawConstrRate) || isNAVal(this.getF('totalConstructionValueB', ''));
+    const approvedBuaSqft = isBldgNA ? 0 : parseFloat(String(rawApprovedBua).replace(/,/g, '')) || 0;
+    const constructionCostPerSqft = isBldgNA ? 0 : parseFloat(String(rawConstrRate).replace(/,/g, '')) || 0;
+    const totalConstructionValueB = isBldgNA ? 0 : parseFloat(String(this.getF('totalConstructionValueB', approvedBuaSqft * constructionCostPerSqft)).replace(/,/g, '')) || (approvedBuaSqft * constructionCostPerSqft);
 
-    const actualBuaSqft = parseFloat(String(this.getF('actualBuaSqft', 0)).replace(/,/g, '')) || 0;
-    const totalMarketValue = parseFloat(String(this.getF('totalMarketValue', landValueA + totalConstructionValueB)).replace(/,/g, '')) || (landValueA + totalConstructionValueB);
+    const isBothNA = isLandNA && isBldgNA;
+    const rawActualBua = this.getF('actualBuaSqft', 0);
+    const actualBuaSqft = isNAVal(rawActualBua) ? 0 : parseFloat(String(rawActualBua).replace(/,/g, '')) || 0;
+    const totalMarketValue = isBothNA ? 0 : parseFloat(String(this.getF('totalMarketValue', landValueA + totalConstructionValueB)).replace(/,/g, '')) || (landValueA + totalConstructionValueB);
 
-    const forcedSaleValue = parseFloat(String(this.getF('forcedSaleValue', Math.round(totalMarketValue * 0.8))).replace(/,/g, '')) || Math.round(totalMarketValue * 0.8);
-    const insuranceValue = parseFloat(String(this.getF('insuranceValue', Math.round(totalConstructionValueB * 0.85))).replace(/,/g, '')) || Math.round(totalConstructionValueB * 0.85);
+    const forcedSaleValue = isBothNA ? 0 : parseFloat(String(this.getF('forcedSaleValue', Math.round(totalMarketValue * 0.8))).replace(/,/g, '')) || Math.round(totalMarketValue * 0.8);
+    const insuranceValue = isBldgNA ? 0 : parseFloat(String(this.getF('insuranceValue', Math.round(totalConstructionValueB * 0.85))).replace(/,/g, '')) || Math.round(totalConstructionValueB * 0.85);
 
-    this.drawTataRow('1', 'Land Area', `${landArea.toLocaleString('en-IN')} sqft`);
+    this.drawTataRow('1', 'Land Area', isNAVal(rawLandArea) ? 'NA' : `${landArea.toLocaleString('en-IN')} sqft`);
     this.drawTataRow('2', 'Current Government Approved Rates', this.getF('govtApprovedLandRateText', `Rs.${this.getF('govtApprovedLandRate')}/- per sqft of land`));
-    this.drawTataRow('3', 'Recommended Rate and Basis of Recommendation', `Rs.${recommendedLandRate.toLocaleString('en-IN')}/- per sqft\nBasis: ${this.getF('basisRecommendation', '')}`);
-    this.drawTataRow('4', 'Land value (A)', `Rs. ${formatIndianCurrency(landValueA)}/-`);
-    this.drawTataRow('5', 'Approved BUA of Building (GF)', `${approvedBuaSqft.toLocaleString('en-IN')} sqft`);
-    this.drawTataRow('6', 'Construction cost per sqft', `Rs. ${constructionCostPerSqft.toLocaleString('en-IN')}/- per sqft`);
-    this.drawTataRow('7', 'Total value of construction RCC (B)', `Rs. ${formatIndianCurrency(totalConstructionValueB)}/-`);
-    this.drawTataRow('8', 'Actual BUA of Building', `${actualBuaSqft.toLocaleString('en-IN')} sqft`);
+    this.drawTataRow('3', 'Recommended Rate and Basis of Recommendation', isNAVal(rawRecLandRate) ? `NA\nBasis: ${this.getF('basisRecommendation', '')}` : `Rs.${recommendedLandRate.toLocaleString('en-IN')}/- per sqft\nBasis: ${this.getF('basisRecommendation', '')}`);
+    this.drawTataRow('4', 'Land value (A)', isLandNA ? 'NA' : `Rs. ${formatIndianCurrency(landValueA)}/-`);
+    this.drawTataRow('5', 'Approved BUA of Building (GF)', isNAVal(rawApprovedBua) ? 'NA' : `${approvedBuaSqft.toLocaleString('en-IN')} sqft`);
+    this.drawTataRow('6', 'Construction cost per sqft', isNAVal(rawConstrRate) ? 'NA' : `Rs. ${constructionCostPerSqft.toLocaleString('en-IN')}/- per sqft`);
+    this.drawTataRow('7', 'Total value of construction RCC (B)', isBldgNA ? 'NA' : `Rs. ${formatIndianCurrency(totalConstructionValueB)}/-`);
+    this.drawTataRow('8', 'Actual BUA of Building', isNAVal(rawActualBua) ? 'NA' : `${actualBuaSqft.toLocaleString('en-IN')} sqft`);
     this.drawTataRow('9', 'Deviation if any', this.getF('deviationDetails', 'Nil'));
-    this.drawTataRow('10', 'Construction value considered', this.getF('constructionValueConsideredText', `Approved BUA only (Rs. ${formatIndianCurrency(totalConstructionValueB)}/-)`));
+    this.drawTataRow('10', 'Construction value considered', this.getF('constructionValueConsideredText', isBldgNA ? 'NA' : `Approved BUA only (Rs. ${formatIndianCurrency(totalConstructionValueB)}/-)`));
 
     // Highlighted Summary Rows
     this.advanceCursor(2);
     this.drawKeyValueRow([
       {
         label: '11. Total Market value (A + B)',
-        value: `Rs. ${formatIndianCurrency(totalMarketValue)}/-`,
+        value: isBothNA ? 'NA' : `Rs. ${formatIndianCurrency(totalMarketValue)}/-`,
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,
         labelBold: true,
@@ -289,7 +298,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: '12. Forced sale value (80% of Market Value)',
-        value: `Rs. ${formatIndianCurrency(forcedSaleValue)}/-`,
+        value: isBothNA ? 'NA' : `Rs. ${formatIndianCurrency(forcedSaleValue)}/-`,
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,
         labelBold: true,
@@ -300,7 +309,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: '13. Insurance Value (85% of Construction Value)',
-        value: `Rs. ${formatIndianCurrency(insuranceValue)}/-`,
+        value: isBldgNA ? 'NA' : `Rs. ${formatIndianCurrency(insuranceValue)}/-`,
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,
         labelBold: true,
@@ -314,7 +323,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: 'Valuation in Words (Market Value)',
-        value: rupeesInWords(totalMarketValue),
+        value: isBothNA ? 'NA' : rupeesInWords(totalMarketValue),
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,
         labelBold: true,
@@ -323,7 +332,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: 'Forced Sale Value in Words',
-        value: rupeesInWords(forcedSaleValue),
+        value: isBothNA ? 'NA' : rupeesInWords(forcedSaleValue),
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,
         labelBold: true,
@@ -332,7 +341,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: 'Insurance Value in Words',
-        value: rupeesInWords(insuranceValue),
+        value: isBldgNA ? 'NA' : rupeesInWords(insuranceValue),
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,
         labelBold: true,

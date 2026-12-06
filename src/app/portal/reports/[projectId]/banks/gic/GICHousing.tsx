@@ -1984,23 +1984,25 @@ function ValuationDetailsSection({
                           />
                         </td>
                         <td className="py-2 px-3">
-                          <input
-                            type="number"
-                            className={`${inputCls} text-right`}
+                          <UnitInput
+                            className={inputCls}
+                            inputClassName="text-right"
                             value={row.areaSqft}
-                            onChange={(e) => updateHouseRow(index, { areaSqft: e.target.value })}
+                            onChange={(val) => updateHouseRow(index, { areaSqft: val })}
                             disabled={isReadOnly}
                             placeholder="0"
+                            naToggle
                           />
                         </td>
                         <td className="py-2 px-3">
-                          <input
-                            type="number"
-                            className={`${inputCls} text-right`}
+                          <UnitInput
+                            className={inputCls}
+                            inputClassName="text-right"
                             value={row.unitRate}
-                            onChange={(e) => updateHouseRow(index, { unitRate: e.target.value })}
+                            onChange={(val) => updateHouseRow(index, { unitRate: val })}
                             disabled={isReadOnly}
                             placeholder="0"
+                            naToggle
                           />
                         </td>
                         <td className="py-2 px-3">
@@ -2037,13 +2039,14 @@ function ValuationDetailsSection({
                           </div>
                         </td>
                         <td className="py-2 px-3">
-                          <input
-                            type="number"
-                            className={`${inputCls} text-right`}
+                          <UnitInput
+                            className={inputCls}
+                            inputClassName="text-right"
                             value={row.guidelineUnitRate}
-                            onChange={(e) => updateHouseRow(index, { guidelineUnitRate: e.target.value })}
+                            onChange={(val) => updateHouseRow(index, { guidelineUnitRate: val })}
                             disabled={isReadOnly}
                             placeholder="0"
+                            naToggle
                           />
                         </td>
                         <td className="py-2 px-3">
@@ -2248,6 +2251,7 @@ function ValuationDetailsSection({
                 onChange={(val) => handleChange('gicFlatCarpetArea', val)}
                 disabled={isReadOnly}
                 suffix="Sq.ft."
+                naToggle
               />
             </Field>
 
@@ -2259,6 +2263,7 @@ function ValuationDetailsSection({
                 onChange={(val) => handleChange('gicFlatUdsArea', val)}
                 disabled={isReadOnly}
                 suffix="Sq.ft."
+                naToggle
               />
             </Field>
 
@@ -2270,6 +2275,7 @@ function ValuationDetailsSection({
                 onChange={(val) => handleChange('gicFlatBua', val)}
                 disabled={isReadOnly}
                 suffix="Sq.ft."
+                naToggle
               />
             </Field>
 
@@ -2282,6 +2288,7 @@ function ValuationDetailsSection({
                 disabled={isReadOnly}
                 prefix="Rs."
                 suffix="/Sq.ft."
+                naToggle
               />
             </Field>
 
@@ -2331,6 +2338,7 @@ function ValuationDetailsSection({
                 disabled={isReadOnly}
                 prefix="Rs."
                 suffix="/Sq.ft."
+                naToggle
               />
             </Field>
 

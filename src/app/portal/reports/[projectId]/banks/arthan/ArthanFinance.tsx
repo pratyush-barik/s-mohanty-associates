@@ -400,6 +400,9 @@ export default function ArthanFinance({
         key === 'setbackLeftSite' || key === 'setbackRightSite' ||
         key === 'estimatedCostTotal' || key === 'estimatedCostPerSqft' ||
         key === 'justifiedEstimatedCostPerSqft' || key === 'adoptableJustifiedEstimatedCost' ||
+        key === 'landAreaSqft' || key === 'adoptableBuiltUpArea' ||
+        key === 'constructionCostPerSqft' || key === 'recommendedRateOfLand' ||
+        key === 'govtGuidelineRateLand' ||
         key === 'flatSBUA' || key === 'compositeSaleRate' ||
         key === 'totalMarketValueApartment' || key === 'govtGuidelineRateFlats' ||
         key === 'flatValueGovtRate'
@@ -408,9 +411,7 @@ export default function ArthanFinance({
       } else if (key === 'heightSanctioned' || key === 'heightSite') {
         value = sanitizePositiveHeight(value);
       } else if (
-        key === 'landAreaSqft' || key === 'adoptableBuiltUpArea' ||
-        key === 'constructionCostPerSqft' || key === 'recommendedRateOfLand' ||
-        key === 'totalConstructionValue100' || key === 'govtGuidelineRateLand' ||
+        key === 'totalConstructionValue100' ||
         key === 'distressPct100' || key === 'distressPctPresent' ||
         key === 'latitude' || key === 'longitude'
       ) {
@@ -433,26 +434,33 @@ export default function ArthanFinance({
       if (key === 'landAreaSqft' || key === 'recommendedRateOfLand') {
         const area = key === 'landAreaSqft' ? value : next.landAreaSqft;
         const rate = key === 'recommendedRateOfLand' ? value : next.recommendedRateOfLand;
-        next.totalLandValue = multiplyExactDecimals(area, rate);
+        next.totalLandValue = (area === 'NA' || rate === 'NA') ? 'NA' : multiplyExactDecimals(area, rate);
       }
 
       // Auto-calculate Total Construction Value (100% complete) & Present Value (exact decimals, no roundoff)
       if (key === 'adoptableBuiltUpArea' || key === 'constructionCostPerSqft') {
         const bua = key === 'adoptableBuiltUpArea' ? value : next.adoptableBuiltUpArea;
         const cost = key === 'constructionCostPerSqft' ? value : next.constructionCostPerSqft;
-        const cv100 = multiplyExactDecimals(bua, cost);
-        next.totalConstructionValue100 = cv100;
-        if (cv100) {
-          const stage = next.constructionStage || '100%';
-          next.totalConstructionValuePresent = calculatePercentageValue(cv100, stage);
+        if (bua === 'NA' || cost === 'NA') {
+          next.totalConstructionValue100 = 'NA';
+          next.totalConstructionValuePresent = 'NA';
         } else {
-          next.totalConstructionValuePresent = '';
+          const cv100 = multiplyExactDecimals(bua, cost);
+          next.totalConstructionValue100 = cv100;
+          if (cv100) {
+            const stage = next.constructionStage || '100%';
+            next.totalConstructionValuePresent = calculatePercentageValue(cv100, stage);
+          } else {
+            next.totalConstructionValuePresent = '';
+          }
         }
       }
 
       // Auto-calculate construction value when stage percentage changes (exact decimals, no roundoff)
       if (key === 'constructionStage') {
-        if (next.totalConstructionValue100 && value) {
+        if (next.totalConstructionValue100 === 'NA') {
+          next.totalConstructionValuePresent = 'NA';
+        } else if (next.totalConstructionValue100 && value) {
           next.totalConstructionValuePresent = calculatePercentageValue(next.totalConstructionValue100, value);
         } else if (!value) {
           next.totalConstructionValuePresent = '';
@@ -482,9 +490,12 @@ export default function ArthanFinance({
       // Auto-calculate Market Value & Distress Value (exact decimals, no roundoff):
       // Left: 100% Complete = Total Land Value + 100% Complete Construction Value
       // Right: Present Construction Stage = Total Land Value + Present Stage Construction Value
-      const lvStr = next.totalLandValue || '0';
-      const cv100Str = next.totalConstructionValue100 || '0';
-      const cvPresentStr = next.totalConstructionValuePresent || next.totalConstructionValue100 || '0';
+      const lvStr = next.totalLandValue === 'NA' ? '0' : (next.totalLandValue || '0');
+      const cv100Str = next.totalConstructionValue100 === 'NA' ? '0' : (next.totalConstructionValue100 || '0');
+      const cvPresentStr = next.totalConstructionValuePresent === 'NA'
+        ? '0'
+        : (next.totalConstructionValuePresent || (next.totalConstructionValue100 === 'NA' ? '0' : next.totalConstructionValue100) || '0');
+      const bothLBNA = next.totalLandValue === 'NA' && next.totalConstructionValue100 === 'NA';
       const pct100 = (next.distressPct100 !== undefined && next.distressPct100 !== null && next.distressPct100 !== '')
         ? next.distressPct100
         : '0';
@@ -493,7 +504,10 @@ export default function ArthanFinance({
         : '0';
 
       const mv100Num = sumDecimals([lvStr, cv100Str]);
-      if (mv100Num > 0) {
+      if (bothLBNA) {
+        next.marketValueLandBuilding = 'NA';
+        next.distressValue100 = 'NA';
+      } else if (mv100Num > 0) {
         const mv100Str = formatExactDecimal(mv100Num);
         next.marketValueLandBuilding = mv100Str;
         next.distressValue100 = calculatePercentageValue(mv100Str, pct100);
@@ -503,7 +517,10 @@ export default function ArthanFinance({
       }
 
       const mvPresentNum = sumDecimals([lvStr, cvPresentStr]);
-      if (mvPresentNum > 0) {
+      if (bothLBNA) {
+        next.marketValueLandBuildingRight = 'NA';
+        next.distressValuePresent = 'NA';
+      } else if (mvPresentNum > 0) {
         const mvPresentStr = formatExactDecimal(mvPresentNum);
         next.marketValueLandBuildingRight = mvPresentStr;
         next.distressValuePresent = calculatePercentageValue(mvPresentStr, pctPresent);
@@ -1653,13 +1670,13 @@ export default function ArthanFinance({
                 </div>
                 <div className="space-y-4">
                   <Field label="Land Area (In Sqft)">
-                    <UnitInput suffix="Sq.ft." value={fields.landAreaSqft} onChange={v => handleChange('landAreaSqft', v)} disabled={isReadOnly} />
+                    <UnitInput suffix="Sq.ft." naToggle value={fields.landAreaSqft} onChange={v => handleChange('landAreaSqft', v)} disabled={isReadOnly} />
                   </Field>
                   <Field label="Current Market Rate of land (Range) in Rs per Sqft">
                     <input type="text" className={inputCls} value={fields.currentMarketRateRange || ''} onChange={e => handleChange('currentMarketRateRange', e.target.value)} disabled={isReadOnly} placeholder="e.g. 100-200" />
                   </Field>
                   <Field label="Recommended Rate of Land (Rs per sqft)">
-                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.recommendedRateOfLand} onChange={v => handleChange('recommendedRateOfLand', v)} disabled={isReadOnly} />
+                    <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.recommendedRateOfLand} onChange={v => handleChange('recommendedRateOfLand', v)} disabled={isReadOnly} />
                   </Field>
                   <Field label="Total Land Value (in Rs)">
                     <input className={`${inputCls} bg-yellow-50 font-bold text-black`} value={fields.totalLandValue || ''} onChange={e => handleChange('totalLandValue', e.target.value)} disabled={isReadOnly} placeholder="Auto-calculated" readOnly />
@@ -1684,6 +1701,7 @@ export default function ArthanFinance({
                       <div className="col-span-3">
                         <UnitInput
                           suffix="Sq.ft."
+                          naToggle
                           value={fields.adoptableBuiltUpArea}
                           onChange={v => handleChange('adoptableBuiltUpArea', v)}
                           disabled={isReadOnly}
@@ -1706,7 +1724,7 @@ export default function ArthanFinance({
                     </p>
                   </div>
                   <Field label="Construction Cost (Rs per sft)">
-                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.constructionCostPerSqft} onChange={v => handleChange('constructionCostPerSqft', v)} disabled={isReadOnly} />
+                    <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.constructionCostPerSqft} onChange={v => handleChange('constructionCostPerSqft', v)} disabled={isReadOnly} />
                   </Field>
                   <Field label="Total Construction Value for 100% complete building (in Rs)">
                     <input
@@ -1946,14 +1964,13 @@ export default function ArthanFinance({
                             </select>
                           </div>
                           <div className="col-span-3">
-                            <input
-                              type="text"
-                              inputMode="decimal"
-                              className={inputCls}
-                              value={fields.flatSBUA || ''}
-                              onChange={e => handleChange('flatSBUA', e.target.value)}
+                            <UnitInput
+                              suffix="Sq.ft."
+                              naToggle
+                              value={fields.flatSBUA}
+                              onChange={v => handleChange('flatSBUA', v)}
                               disabled={isReadOnly || fields.flatPropertyType === 'NA'}
-                              placeholder={fields.flatPropertyType === 'NA' ? 'NA' : 'Area in Sqft e.g. 1050'}
+                              placeholder={fields.flatPropertyType === 'NA' ? 'NA' : 'e.g. 1050'}
                             />
                           </div>
                         </div>
@@ -2041,6 +2058,7 @@ export default function ArthanFinance({
                     <UnitInput
                       prefix="Rs."
                       suffix="/Sq.ft."
+                      naToggle
                       value={fields.govtGuidelineRateLand}
                       onChange={v => handleChange('govtGuidelineRateLand', v)}
                       disabled={isReadOnly}

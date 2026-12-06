@@ -253,39 +253,46 @@ export default function IndusIndBBG({
     setFields((prev: any) => ({ ...prev, [key]: val }));
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Auto-Calculation Engine for BBG
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
+  const isLandNA = isNAVal(fields.indusBBGLandAreaSqft) || isNAVal(fields.indusBBGLandRate);
+  const isBldgNA = isNAVal(fields.indusBBGBuiltUpAreaSqft) || isNAVal(fields.indusBBGBldgRateDep);
+  const isBothLBNA = isLandNA && isBldgNA;
+  const isFlatNA = isNAVal(fields.indusBBGFlatBUA) || isNAVal(fields.indusBBGFlatRate);
+
   const calculatedLandValue = useMemo(() => {
+    if (isLandNA) return 0;
     const area = parseFloat(fields.indusBBGLandAreaSqft) || 0;
     const rate = parseFloat(fields.indusBBGLandRate) || 0;
     return Math.round(area * rate);
-  }, [fields.indusBBGLandAreaSqft, fields.indusBBGLandRate]);
+  }, [fields.indusBBGLandAreaSqft, fields.indusBBGLandRate, isLandNA]);
 
   const calculatedBldgValue = useMemo(() => {
+    if (isBldgNA) return 0;
     const bua = parseFloat(fields.indusBBGBuiltUpAreaSqft) || 0;
     const rate = parseFloat(fields.indusBBGBldgRateDep) || 0;
-    const less = parseFloat(fields.indusBBGLessRepairs) || 0;
+    const less = isNAVal(fields.indusBBGLessRepairs) ? 0 : parseFloat(fields.indusBBGLessRepairs) || 0;
     return Math.max(0, Math.round(bua * rate - less));
-  }, [fields.indusBBGBuiltUpAreaSqft, fields.indusBBGBldgRateDep, fields.indusBBGLessRepairs]);
+  }, [fields.indusBBGBuiltUpAreaSqft, fields.indusBBGBldgRateDep, fields.indusBBGLessRepairs, isBldgNA]);
 
   const totalLBValue = calculatedLandValue + calculatedBldgValue;
 
   const calculatedFlatValue = useMemo(() => {
+    if (isFlatNA) return 0;
     const bua = parseFloat(fields.indusBBGFlatBUA) || 0;
     const rate = parseFloat(fields.indusBBGFlatRate) || 0;
     return Math.round(bua * rate);
-  }, [fields.indusBBGFlatBUA, fields.indusBBGFlatRate]);
+  }, [fields.indusBBGFlatBUA, fields.indusBBGFlatRate, isFlatNA]);
 
   // Sync auto-calculated totals into fields state
   useEffect(() => {
     setFields((prev: any) => {
-      const landStr = String(calculatedLandValue);
-      const bldgStr = String(calculatedBldgValue);
-      const totStr = String(totalLBValue);
-      const flatStr = String(calculatedFlatValue);
-      const defaultDistress = String(Math.round(totalLBValue * 0.85));
-      const defaultInsurance = String(calculatedBldgValue);
+      const landStr = isLandNA ? 'NA' : String(calculatedLandValue);
+      const bldgStr = isBldgNA ? 'NA' : String(calculatedBldgValue);
+      const totStr = isBothLBNA ? 'NA' : String(totalLBValue);
+      const flatStr = isFlatNA ? 'NA' : String(calculatedFlatValue);
+      const defaultDistress = isBothLBNA ? 'NA' : String(Math.round(totalLBValue * 0.85));
+      const defaultInsurance = isBldgNA ? 'NA' : String(calculatedBldgValue);
 
       if (
         prev.indusBBGLandValue === landStr &&
@@ -306,7 +313,7 @@ export default function IndusIndBBG({
         indusBBGInsuranceValue: prev.indusBBGInsuranceValue || defaultInsurance,
       };
     });
-  }, [calculatedLandValue, calculatedBldgValue, totalLBValue, calculatedFlatValue]);
+  }, [calculatedLandValue, calculatedBldgValue, totalLBValue, calculatedFlatValue, isLandNA, isBldgNA, isBothLBNA, isFlatNA]);
 
   // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Action Handlers
@@ -874,6 +881,7 @@ export default function IndusIndBBG({
                     value={fields.indusBBGLandAreaSqft}
                     onChange={(val) => updateField('indusBBGLandAreaSqft', val)}
                     suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
                 <Field label="Adopted Rate (Rs./sqft)">
@@ -883,13 +891,14 @@ export default function IndusIndBBG({
                     onChange={(val) => updateField('indusBBGLandRate', val)}
                     prefix="Rs."
                     suffix="/Sq.ft."
+                    naToggle
                   />
                 </Field>
                 <Field label="Total Land Value (In Rs.)">
                   <input
                     type="text"
                     className={`${inputCls} font-mono font-bold bg-slate-100`}
-                    value={`Rs. ${formatIndianCurrency(calculatedLandValue)}/-`}
+                    value={isLandNA ? 'NA' : `Rs. ${formatIndianCurrency(calculatedLandValue)}/-`}
                     readOnly
                   />
                 </Field>
@@ -903,6 +912,7 @@ export default function IndusIndBBG({
                     value={fields.indusBBGBuiltUpAreaSqft}
                     onChange={(val) => updateField('indusBBGBuiltUpAreaSqft', val)}
                     suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
                 <Field label="Rate (After Dep.)">
@@ -912,6 +922,7 @@ export default function IndusIndBBG({
                     onChange={(val) => updateField('indusBBGBldgRateDep', val)}
                     prefix="Rs."
                     suffix="/Sq.ft."
+                    naToggle
                   />
                 </Field>
                 <Field label="Less For Repairs (Rs.)">
@@ -920,13 +931,14 @@ export default function IndusIndBBG({
                     value={fields.indusBBGLessRepairs}
                     onChange={(val) => updateField('indusBBGLessRepairs', val)}
                     prefix="Rs."
+                    naToggle
                   />
                 </Field>
                 <Field label="Total Building Value (In Rs.)">
                   <input
                     type="text"
                     className={`${inputCls} font-mono font-bold bg-slate-100`}
-                    value={`Rs. ${formatIndianCurrency(calculatedBldgValue)}/-`}
+                    value={isBldgNA ? 'NA' : `Rs. ${formatIndianCurrency(calculatedBldgValue)}/-`}
                     readOnly
                   />
                 </Field>
@@ -939,11 +951,11 @@ export default function IndusIndBBG({
                     C. Total Value of Property (A + B):
                   </span>
                   <span className="text-2xl font-extrabold text-emerald-950 font-mono">
-                    Rs. {formatIndianCurrency(totalLBValue)}/-
+                    {isBothLBNA ? 'NA' : `Rs. ${formatIndianCurrency(totalLBValue)}/-`}
                   </span>
                 </div>
                 <p className="text-xs font-semibold text-emerald-800 italic">
-                  {rupeesInWords(totalLBValue)}
+                  {isBothLBNA ? 'Not Applicable (NA)' : rupeesInWords(totalLBValue)}
                 </p>
               </div>
 
@@ -959,6 +971,7 @@ export default function IndusIndBBG({
                       value={fields.indusBBGFlatBUA}
                       onChange={(val) => updateField('indusBBGFlatBUA', val)}
                       suffix="Sq.ft."
+                      naToggle
                     />
                   </Field>
                   <Field label="Adopted Rate (Rs.)">
@@ -968,13 +981,14 @@ export default function IndusIndBBG({
                       onChange={(val) => updateField('indusBBGFlatRate', val)}
                       prefix="Rs."
                       suffix="/Sq.ft."
+                      naToggle
                     />
                   </Field>
                   <Field label="Present Value (Rs.)">
                     <input
                       type="text"
                       className={`${inputCls} font-mono font-bold bg-slate-100`}
-                      value={`Rs. ${formatIndianCurrency(calculatedFlatValue)}/-`}
+                      value={isFlatNA ? 'NA' : `Rs. ${formatIndianCurrency(calculatedFlatValue)}/-`}
                       readOnly
                     />
                   </Field>
@@ -989,6 +1003,7 @@ export default function IndusIndBBG({
                     value={fields.indusBBGMortgageValue}
                     onChange={(val) => updateField('indusBBGMortgageValue', val)}
                     prefix="Rs."
+                    naToggle
                   />
                 </Field>
                 <Field label="14. Forced / Distress Sale Value">
@@ -997,6 +1012,7 @@ export default function IndusIndBBG({
                     value={fields.indusBBGDistressValue}
                     onChange={(val) => updateField('indusBBGDistressValue', val)}
                     prefix="Rs."
+                    naToggle
                   />
                 </Field>
                 <Field label="15. Replacement Value (Insurance)">
@@ -1005,6 +1021,7 @@ export default function IndusIndBBG({
                     value={fields.indusBBGInsuranceValue}
                     onChange={(val) => updateField('indusBBGInsuranceValue', val)}
                     prefix="Rs."
+                    naToggle
                   />
                 </Field>
               </div>

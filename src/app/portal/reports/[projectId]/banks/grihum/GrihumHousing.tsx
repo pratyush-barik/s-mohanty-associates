@@ -3133,6 +3133,7 @@ export function ValuationApproachesSection({
                 onChange={(val) => handleChange('grihamValuationLandAreaSqft', val)}
                 disabled={isReadOnly}
                 suffix="Sq.ft."
+                naToggle
               />
             </Field>
 
@@ -3197,6 +3198,7 @@ export function ValuationApproachesSection({
                 disabled={isReadOnly}
                 prefix="Rs."
                 suffix="/Sq.ft."
+                naToggle
               />
             </Field>
 
@@ -3209,6 +3211,7 @@ export function ValuationApproachesSection({
                 disabled={isReadOnly}
                 prefix="Rs."
                 suffix="/Sq.ft."
+                naToggle
               />
             </Field>
           </div>
@@ -3485,6 +3488,7 @@ export function ValuationApproachesSection({
                 disabled={isReadOnly}
                 prefix="Rs."
                 suffix="/Sq.ft."
+                naToggle
               />
             </Field>
 
@@ -3538,6 +3542,7 @@ export function ValuationApproachesSection({
                 disabled={isReadOnly}
                 prefix="Rs."
                 suffix="/Sq.ft."
+                naToggle
               />
             </Field>
 

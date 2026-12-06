@@ -239,9 +239,13 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('H', 'Valuation - By Land & Building Method :');
 
-    const landArea = parseSafeFloat(this.getF('landArea', 3484));
-    const landRate = parseSafeFloat(this.getF('landRate', 3100));
-    const landValue = multiplyExactDecimals(landArea, landRate);
+    const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
+    const rawLandArea = this.getF('landArea', 3484);
+    const rawLandRate = this.getF('landRate', 3100);
+    const isLandNA = isNAVal(rawLandArea) || isNAVal(rawLandRate);
+    const landArea = isLandNA ? 0 : parseSafeFloat(rawLandArea);
+    const landRate = isLandNA ? 0 : parseSafeFloat(rawLandRate);
+    const landValue = isLandNA ? 0 : multiplyExactDecimals(landArea, landRate);
     const landRemark = this.getF('landRemark', '');
 
     // Land Row Table Header
@@ -253,8 +257,8 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: '', value: `${landArea}`, labelWidth: 24, valueWidth: 120 },
-      { label: formatRatePerUnitValue(landRate, 'Sq.ft.') || `Rs. ${landRate}`, value: `Rs. ${formatIndianCurrency(landValue)}`, labelWidth: 120, valueWidth: 110, valueBold: true },
+      { label: '', value: isNAVal(rawLandArea) ? 'NA' : `${landArea}`, labelWidth: 24, valueWidth: 120 },
+      { label: isNAVal(rawLandRate) ? 'NA' : (formatRatePerUnitValue(landRate, 'Sq.ft.') || `Rs. ${landRate}`), value: isLandNA ? 'NA' : `Rs. ${formatIndianCurrency(landValue)}`, labelWidth: 120, valueWidth: 110, valueBold: true },
       { label: landRemark, value: '', labelWidth: CONTENT_W - 24 - 120 - 120 - 110, valueWidth: 0 },
     ]);
 
@@ -274,27 +278,35 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
 
     let totalBuildingValue = 0;
     let totalCompletedBuildingValue = 0;
+    let anyActiveBldgRow = false;
 
     bRows.forEach((row: any) => {
-      const a = parseSafeFloat(row.area);
-      const r = parseSafeFloat(row.rate);
-      const s = parseSafeFloat(row.stage || 100);
-      const fullVal = multiplyExactDecimals(a, r);
-      const currVal = calculatePercentageValue(fullVal, s);
-      totalBuildingValue = sumDecimals([totalBuildingValue, currVal]);
-      totalCompletedBuildingValue = sumDecimals([totalCompletedBuildingValue, fullVal]);
+      const rowNA = isNAVal(row.area) || isNAVal(row.rate);
+      const a = rowNA ? 0 : parseSafeFloat(row.area);
+      const r = rowNA ? 0 : parseSafeFloat(row.rate);
+      const s = isNAVal(row.stage) ? 100 : parseSafeFloat(row.stage || 100);
+      const fullVal = rowNA ? 0 : multiplyExactDecimals(a, r);
+      const currVal = rowNA ? 0 : calculatePercentageValue(fullVal, s);
+      if (!rowNA) {
+        anyActiveBldgRow = true;
+        totalBuildingValue = sumDecimals([totalBuildingValue, currVal]);
+        totalCompletedBuildingValue = sumDecimals([totalCompletedBuildingValue, fullVal]);
+      }
 
       this.drawKeyValueRow([
-        { label: row.floor || 'Floor', value: `${a}`, labelWidth: 50, valueWidth: 114 },
-        { label: formatRatePerUnitValue(r, 'Sq.ft.') || `Rs. ${r}`, value: `${s}%`, labelWidth: 120, valueWidth: 110 },
-        { label: formatIndianCurrency(currVal), value: '', labelWidth: CONTENT_W - 50 - 114 - 120 - 110, valueWidth: 0, labelBold: true },
+        { label: row.floor || 'Floor', value: isNAVal(row.area) ? 'NA' : `${a}`, labelWidth: 50, valueWidth: 114 },
+        { label: isNAVal(row.rate) ? 'NA' : (formatRatePerUnitValue(r, 'Sq.ft.') || `Rs. ${r}`), value: isNAVal(row.stage) ? 'NA' : `${s}%`, labelWidth: 120, valueWidth: 110 },
+        { label: rowNA ? 'NA' : formatIndianCurrency(currVal), value: '', labelWidth: CONTENT_W - 50 - 114 - 120 - 110, valueWidth: 0, labelBold: true },
       ]);
     });
+
+    const isBldgNA = bRows.length > 0 && !anyActiveBldgRow;
+    const isAllLBNA = isLandNA && isBldgNA;
 
     // Total Building Value row
     this.drawKeyValueRow([
       { label: 'Total :', value: '', labelWidth: 284, valueWidth: 0, labelBold: true },
-      { label: formatIndianCurrency(totalBuildingValue), value: '', labelWidth: CONTENT_W - 284, valueWidth: 0, labelBold: true, highlight: true },
+      { label: isBldgNA ? 'NA' : formatIndianCurrency(totalBuildingValue), value: '', labelWidth: CONTENT_W - 284, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
     // Fair Market Value Present Stage (1+2)
@@ -303,23 +315,23 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     const distressValue = calculatePercentageValue(presentFMV, 80); // 80%
 
     this.drawKeyValueRow([
-      { label: '3  Fair Market Value of the Property as on Present Stage of Construction (1+2)', value: formatIndianCurrency(presentFMV), labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true, highlight: true },
+      { label: '3  Fair Market Value of the Property as on Present Stage of Construction (1+2)', value: isAllLBNA ? 'NA' : formatIndianCurrency(presentFMV), labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true, highlight: true },
     ]);
 
     this.drawKeyValueRow([
-      { label: '4  Total value of Building after 100% Completed.', value: formatIndianCurrency(totalCompletedBuildingValue), labelWidth: 340, valueWidth: CONTENT_W - 340 },
+      { label: '4  Total value of Building after 100% Completed.', value: isBldgNA ? 'NA' : formatIndianCurrency(totalCompletedBuildingValue), labelWidth: 340, valueWidth: CONTENT_W - 340 },
     ]);
 
     this.drawKeyValueRow([
-      { label: '5  Fair Market Value of the Property after 100% Completed (1+4)', value: formatIndianCurrency(completedFMV), labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true },
+      { label: '5  Fair Market Value of the Property after 100% Completed (1+4)', value: isAllLBNA ? 'NA' : formatIndianCurrency(completedFMV), labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true },
     ]);
 
     this.drawKeyValueRow([
-      { label: '6  Forced/Distress sale value (80%) on Present Fair Market Value.', value: formatIndianCurrency(distressValue), labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true, highlight: true },
+      { label: '6  Forced/Distress sale value (80%) on Present Fair Market Value.', value: isAllLBNA ? 'NA' : formatIndianCurrency(distressValue), labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true, highlight: true },
     ]);
 
     this.drawKeyValueRow([
-      { label: '7  Replacement value for insurance purposes', value: `Rs. ${formatIndianCurrency(totalCompletedBuildingValue)}`, labelWidth: 340, valueWidth: CONTENT_W - 340 },
+      { label: '7  Replacement value for insurance purposes', value: isBldgNA ? 'NA' : `Rs. ${formatIndianCurrency(totalCompletedBuildingValue)}`, labelWidth: 340, valueWidth: CONTENT_W - 340 },
     ]);
 
     this.drawKeyValueRow([
@@ -327,7 +339,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'II) Justified Value of the Building', value: `Rs. ${formatIndianCurrency(totalCompletedBuildingValue)}`, labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true },
+      { label: 'II) Justified Value of the Building', value: isBldgNA ? 'NA' : `Rs. ${formatIndianCurrency(totalCompletedBuildingValue)}`, labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true },
     ]);
 
     // ═══════════════════════════════════════════════
@@ -346,10 +358,14 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('J', 'Valuation - By Sales Comparison Approach');
 
-    const salesSbua = parseSafeFloat(this.getF('salesSbua', 0));
-    const salesRate = parseSafeFloat(this.getF('salesRate', 0));
-    const salesAmenities = parseSafeFloat(this.getF('salesAmenities', 0));
-    const salesMktVal = sumDecimals([multiplyExactDecimals(salesSbua, salesRate), salesAmenities]);
+    const rawSalesSbua = this.getF('salesSbua', 0);
+    const rawSalesRate = this.getF('salesRate', 0);
+    const rawSalesAmenities = this.getF('salesAmenities', 0);
+    const isSalesNA = isNAVal(rawSalesSbua) || isNAVal(rawSalesRate);
+    const salesSbua = isSalesNA ? 0 : parseSafeFloat(rawSalesSbua);
+    const salesRate = isSalesNA ? 0 : parseSafeFloat(rawSalesRate);
+    const salesAmenities = isNAVal(rawSalesAmenities) ? 0 : parseSafeFloat(rawSalesAmenities);
+    const salesMktVal = isSalesNA ? 0 : sumDecimals([multiplyExactDecimals(salesSbua, salesRate), salesAmenities]);
 
     this.checkPageBreak(50);
     this.drawKeyValueRow([
@@ -358,19 +374,19 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: formatAreaValue(salesSbua, 'Sq. ft.') || `${salesSbua}`, value: formatRatePerUnitValue(salesRate, 'Sq.ft.') || `Rs. ${salesRate}`, labelWidth: 140, valueWidth: 110 },
-      { label: salesAmenities ? formatRupeesValue(salesAmenities) : 'Rs. -', value: salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : 'Rs. -', labelWidth: 120, valueWidth: CONTENT_W - 140 - 110 - 120, valueBold: true },
+      { label: isNAVal(rawSalesSbua) ? 'NA' : (formatAreaValue(salesSbua, 'Sq. ft.') || `${salesSbua}`), value: isNAVal(rawSalesRate) ? 'NA' : (formatRatePerUnitValue(salesRate, 'Sq.ft.') || `Rs. ${salesRate}`), labelWidth: 140, valueWidth: 110 },
+      { label: isNAVal(rawSalesAmenities) ? 'NA' : (salesAmenities ? formatRupeesValue(salesAmenities) : 'Rs. -'), value: isSalesNA ? 'NA' : (salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : 'Rs. -'), labelWidth: 120, valueWidth: CONTENT_W - 140 - 110 - 120, valueBold: true },
     ]);
 
     const sFmvComp = this.getF('salesFmvCompleted');
     const sFmvPres = this.getF('salesFmvPresent');
     const sDistress = this.getF('salesDistressVal');
     const sInsur = this.getF('salesInsuranceVal');
-    this.drawSuryodayRow('1', 'Fair Market Value of the property after 100% Completed', sFmvComp ? formatRupeesValue(sFmvComp) : (salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : ''));
+    this.drawSuryodayRow('1', 'Fair Market Value of the property after 100% Completed', sFmvComp ? formatRupeesValue(sFmvComp) : (isSalesNA ? 'NA' : (salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : '')));
     this.drawSuryodayRow('2', 'Stage of Construction', this.getF('salesStage', ''));
-    this.drawSuryodayRow('3', 'Fair Market Value of the Property as on Present Stage of Construction.', sFmvPres ? formatRupeesValue(sFmvPres) : (salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : ''));
-    this.drawSuryodayRow('4', 'Forced/distress sale value (80%) on Present Fair Market Value.', sDistress ? formatRupeesValue(sDistress) : (salesMktVal ? `Rs. ${formatIndianCurrency(calculatePercentageValue(salesMktVal, 80))}` : ''));
-    this.drawSuryodayRow('5', 'Replacement value for insurance purposes', sInsur ? formatRupeesValue(sInsur) : '');
+    this.drawSuryodayRow('3', 'Fair Market Value of the Property as on Present Stage of Construction.', sFmvPres ? formatRupeesValue(sFmvPres) : (isSalesNA ? 'NA' : (salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : '')));
+    this.drawSuryodayRow('4', 'Forced/distress sale value (80%) on Present Fair Market Value.', sDistress ? formatRupeesValue(sDistress) : (isSalesNA ? 'NA' : (salesMktVal ? `Rs. ${formatIndianCurrency(calculatePercentageValue(salesMktVal, 80))}` : '')));
+    this.drawSuryodayRow('5', 'Replacement value for insurance purposes', sInsur ? formatRupeesValue(sInsur) : (isSalesNA ? 'NA' : ''));
 
     // ═══════════════════════════════════════════════
     // K) OBSERVATION & L) REMARKS

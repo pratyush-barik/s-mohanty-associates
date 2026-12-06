@@ -247,28 +247,37 @@ export default function IndusIndHLLAP({
   // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Auto Calculations for Land & Building Valuation
   // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
+  const isLandNA = isNAVal(fields.indusValuationLandAreaAct) || isNAVal(fields.indusLandRateAdopted);
+
   const calculatedLandValue = useMemo(() => {
+    if (isLandNA) return 0;
     const area = parseFloat(fields.indusValuationLandAreaAct) || 0;
     const rate = parseFloat(fields.indusLandRateAdopted) || 0;
     return Math.round(area * rate);
-  }, [fields.indusValuationLandAreaAct, fields.indusLandRateAdopted]);
+  }, [fields.indusValuationLandAreaAct, fields.indusLandRateAdopted, isLandNA]);
 
-  const { totalAppBUA, totalActBUA, totalConstCost, netConstValue, totalFMV } = useMemo(() => {
+  const { totalAppBUA, totalActBUA, totalConstCost, netConstValue, totalFMV, isBldgNA } = useMemo(() => {
     let appSum = 0;
     let actSum = 0;
     let constCost = 0;
+    let anyActive = false;
 
     const bldgRows = Array.isArray(fields.indusBldgValueRows) ? fields.indusBldgValueRows : [];
     for (const r of bldgRows) {
-      const appA = parseFloat(r.appArea) || 0;
-      const actA = parseFloat(r.actArea) || 0;
-      const rate = parseFloat(r.rate) || 0;
+      const rowNA = isNAVal(r.actArea) || isNAVal(r.rate);
+      const appA = isNAVal(r.appArea) ? 0 : parseFloat(r.appArea) || 0;
+      const actA = rowNA ? 0 : parseFloat(r.actArea) || 0;
+      const rate = rowNA ? 0 : parseFloat(r.rate) || 0;
       appSum += appA;
-      actSum += actA;
-      constCost += Math.round(actA * rate);
+      if (!rowNA) {
+        anyActive = true;
+        actSum += actA;
+        constCost += Math.round(actA * rate);
+      }
     }
 
-    const depPct = parseFloat(fields.indusDepreciationPct) || 0;
+    const depPct = isNAVal(fields.indusDepreciationPct) ? 0 : parseFloat(fields.indusDepreciationPct) || 0;
     const depVal = Math.round((constCost * depPct) / 100);
     const netConst = constCost - depVal;
     const fmv = calculatedLandValue + netConst;
@@ -279,17 +288,20 @@ export default function IndusIndHLLAP({
       totalConstCost: constCost,
       netConstValue: netConst,
       totalFMV: fmv,
+      isBldgNA: bldgRows.length > 0 && !anyActive,
     };
   }, [fields.indusBldgValueRows, fields.indusDepreciationPct, calculatedLandValue]);
+
+  const isBothLBNA = isLandNA && isBldgNA;
 
   // Sync formatted strings to fields
   useEffect(() => {
     setFields((prev: any) => {
-      const formattedLandVal = `Rs.${formatIndianCurrency(calculatedLandValue)}/-`;
-      const formattedConstVal = `Rs.${formatIndianCurrency(totalConstCost)}/-`;
-      const formattedNetConst = `Rs.${formatIndianCurrency(netConstValue)}/-`;
-      const formattedFMV = `Rs.${formatIndianCurrency(totalFMV)}/-`;
-      const words = `(${rupeesInWords(totalFMV)})`;
+      const formattedLandVal = isLandNA ? 'NA' : `Rs.${formatIndianCurrency(calculatedLandValue)}/-`;
+      const formattedConstVal = isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(totalConstCost)}/-`;
+      const formattedNetConst = isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(netConstValue)}/-`;
+      const formattedFMV = isBothLBNA ? 'NA' : `Rs.${formatIndianCurrency(totalFMV)}/-`;
+      const words = isBothLBNA ? 'NA' : `(${rupeesInWords(totalFMV)})`;
 
       if (
         prev.indusTotalLandValue === formattedLandVal &&
@@ -306,11 +318,11 @@ export default function IndusIndHLLAP({
         indusDepreciatedConstVal: formattedNetConst,
         indusTotalFMVLandBldg: formattedFMV,
         indusFMVWords: words,
-        indusTotalAppBUA: `${totalAppBUA.toFixed(2)} sqft`,
-        indusTotalActBUA: `${totalActBUA.toFixed(2)} sqft`,
+        indusTotalAppBUA: isBldgNA ? 'NA' : `${totalAppBUA.toFixed(2)} sqft`,
+        indusTotalActBUA: isBldgNA ? 'NA' : `${totalActBUA.toFixed(2)} sqft`,
       };
     });
-  }, [calculatedLandValue, totalAppBUA, totalActBUA, totalConstCost, netConstValue, totalFMV]);
+  }, [calculatedLandValue, totalAppBUA, totalActBUA, totalConstCost, netConstValue, totalFMV, isLandNA, isBldgNA, isBothLBNA]);
 
   // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Action Handlers
@@ -1177,6 +1189,7 @@ export default function IndusIndHLLAP({
                           value={fields.indusValuationLandAreaAct}
                           onChange={(val) => updateField('indusValuationLandAreaAct', val)}
                           suffix="Sq.ft."
+                          naToggle
                         />
                       </Field>
                       <Field label="Adopted Rate (Rs.)">
@@ -1185,6 +1198,7 @@ export default function IndusIndHLLAP({
                           value={fields.indusLandRateAdopted}
                           onChange={(val) => updateField('indusLandRateAdopted', val)}
                           prefix="Rs."
+                          naToggle
                         />
                       </Field>
                       <Field label="Rate Unit">
@@ -1199,7 +1213,7 @@ export default function IndusIndHLLAP({
                         <input
                           type="text"
                           className={`${inputCls} font-bold bg-slate-100`}
-                          value={`Rs.${formatIndianCurrency(calculatedLandValue)}/-`}
+                          value={isLandNA ? 'NA' : `Rs.${formatIndianCurrency(calculatedLandValue)}/-`}
                           readOnly
                         />
                       </Field>
@@ -1224,56 +1238,58 @@ export default function IndusIndHLLAP({
                         </thead>
                         <tbody className="divide-y">
                           {(fields.indusBldgValueRows || []).map((row: any, idx: number) => {
-                            const rowTot = Math.round((parseFloat(row.actArea) || 0) * (parseFloat(row.rate) || 0));
+                            const rowNA = isNAVal(row.actArea) || isNAVal(row.rate);
+                            const rowTot = rowNA ? 0 : Math.round((parseFloat(row.actArea) || 0) * (parseFloat(row.rate) || 0));
                             return (
                               <tr key={idx}>
                                 <td className="p-2 font-medium">{row.desc}</td>
                                 <td className="p-2">
-                                  <input
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    className={`${inputCls} font-mono`}
+                                  <UnitInput
+                                    className={inputCls}
+                                    inputClassName="font-mono"
                                     value={row.appArea}
-                                    onChange={(e) => {
+                                    onChange={(val) => {
                                       const copy = [...fields.indusBldgValueRows];
-                                      copy[idx].appArea = e.target.value;
+                                      copy[idx].appArea = val;
                                       updateField('indusBldgValueRows', copy);
                                     }}
+                                    naToggle
                                   />
                                 </td>
                                 <td className="p-2">
-                                  <input
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    className={`${inputCls} font-mono`}
+                                  <UnitInput
+                                    className={inputCls}
+                                    inputClassName="font-mono"
                                     value={row.actArea}
-                                    onChange={(e) => {
+                                    onChange={(val) => {
                                       const copy = [...fields.indusBldgValueRows];
-                                      copy[idx].actArea = e.target.value;
-                                      copy[idx].total = String(Math.round((parseFloat(e.target.value) || 0) * (parseFloat(row.rate) || 0)));
+                                      copy[idx].actArea = val;
+                                      copy[idx].total = (isNAVal(val) || isNAVal(row.rate))
+                                        ? 'NA'
+                                        : String(Math.round((parseFloat(val) || 0) * (parseFloat(row.rate) || 0)));
                                       updateField('indusBldgValueRows', copy);
                                     }}
+                                    naToggle
                                   />
                                 </td>
                                 <td className="p-2">
-                                  <input
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    className={`${inputCls} font-mono`}
+                                  <UnitInput
+                                    className={inputCls}
+                                    inputClassName="font-mono"
                                     value={row.rate}
-                                    onChange={(e) => {
+                                    onChange={(val) => {
                                       const copy = [...fields.indusBldgValueRows];
-                                      copy[idx].rate = e.target.value;
-                                      copy[idx].total = String(Math.round((parseFloat(row.actArea) || 0) * (parseFloat(e.target.value) || 0)));
+                                      copy[idx].rate = val;
+                                      copy[idx].total = (isNAVal(row.actArea) || isNAVal(val))
+                                        ? 'NA'
+                                        : String(Math.round((parseFloat(row.actArea) || 0) * (parseFloat(val) || 0)));
                                       updateField('indusBldgValueRows', copy);
                                     }}
+                                    naToggle
                                   />
                                 </td>
                                 <td className="p-2 font-semibold font-mono">
-                                  Rs. {formatIndianCurrency(rowTot)}/-
+                                  {rowNA ? 'NA' : `Rs. ${formatIndianCurrency(rowTot)}/-`}
                                 </td>
                               </tr>
                             );
@@ -1287,23 +1303,24 @@ export default function IndusIndHLLAP({
                         <input
                           type="text"
                           className={`${inputCls} font-bold bg-slate-100`}
-                          value={`Rs.${formatIndianCurrency(totalConstCost)}/-`}
+                          value={isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(totalConstCost)}/-`}
                           readOnly
                         />
                       </Field>
                       <Field label="Depreciation (%)">
-                        <input
-                          type="number"
+                        <UnitInput
                           className={inputCls}
+                          suffix="%"
                           value={fields.indusDepreciationPct}
-                          onChange={(e) => updateField('indusDepreciationPct', e.target.value)}
+                          onChange={(val) => updateField('indusDepreciationPct', val)}
+                          naToggle
                         />
                       </Field>
                       <Field label="Net Value of Construction">
                         <input
                           type="text"
                           className={`${inputCls} font-bold bg-slate-100`}
-                          value={`Rs.${formatIndianCurrency(netConstValue)}/-`}
+                          value={isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(netConstValue)}/-`}
                           readOnly
                         />
                       </Field>
@@ -1317,11 +1334,11 @@ export default function IndusIndHLLAP({
                         Total Fair Market Value (Land + Building):
                       </span>
                       <span className="text-xl font-extrabold text-emerald-900">
-                        Rs.{formatIndianCurrency(totalFMV)}/-
+                        {isBothLBNA ? 'NA' : `Rs.${formatIndianCurrency(totalFMV)}/-`}
                       </span>
                     </div>
                     <p className="text-xs font-medium text-emerald-700 italic">
-                      {rupeesInWords(totalFMV)}
+                      {isBothLBNA ? 'Not Applicable (NA)' : rupeesInWords(totalFMV)}
                     </p>
                   </div>
                 </div>

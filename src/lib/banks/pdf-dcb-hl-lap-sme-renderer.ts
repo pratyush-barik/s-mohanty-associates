@@ -359,27 +359,37 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     const vHeaders = ['Item', 'Description / Extent', 'Rate Adopted', 'Value (INR)'];
     const vColW = [35, 175, 120, CONTENT_W - 330];
 
-    const landAreaNum = parseFloat(String(this.dcb.landArea || '2156').replace(/,/g, '')) || 2156;
-    const landRateNum = parseFloat(String(this.dcb.landRate || '1200').replace(/,/g, '')) || 1200;
-    const landValNum = landAreaNum * landRateNum;
+    const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
+    const rawLandArea = String(this.dcb.landArea ?? '').trim();
+    const rawLandRate = String(this.dcb.landRate ?? '').trim();
+    const rawBuaRate = String(this.dcb.bua100Rate ?? '').trim();
+    const rawPctComp = String(this.dcb.percentageCompletion ?? '').trim();
 
-    const bua100RateNum = parseFloat(String(this.dcb.bua100Rate || '1800').replace(/,/g, '')) || 1800;
+    const isLandNA = isNAVal(rawLandArea) || isNAVal(rawLandRate);
+    const isBuaNA = isNAVal(rawBuaRate) || isNAVal(rawPctComp);
+    const isAllNA = isLandNA && isBuaNA;
+
+    const landAreaNum = isLandNA ? 0 : parseFloat((rawLandArea || '2156').replace(/,/g, '')) || 2156;
+    const landRateNum = isLandNA ? 0 : parseFloat((rawLandRate || '1200').replace(/,/g, '')) || 1200;
+    const landValNum = isLandNA ? 0 : landAreaNum * landRateNum;
+
+    const bua100RateNum = isBuaNA ? 0 : parseFloat((rawBuaRate || '1800').replace(/,/g, '')) || 1800;
     const buaPermNum = 2597;
-    const bua100ValNum = buaPermNum * bua100RateNum;
+    const bua100ValNum = isBuaNA ? 0 : buaPermNum * bua100RateNum;
 
-    const completionPct = parseFloat(String(this.dcb.percentageCompletion || '80').replace(/%/g, '')) / 100 || 0.8;
-    const buaActualRateNum = bua100RateNum * completionPct;
-    const buaActualValNum = buaPermNum * buaActualRateNum;
+    const completionPct = isBuaNA ? 0 : parseFloat((rawPctComp || '80').replace(/%/g, '')) / 100 || 0.8;
+    const buaActualRateNum = isBuaNA ? 0 : bua100RateNum * completionPct;
+    const buaActualValNum = isBuaNA ? 0 : buaPermNum * buaActualRateNum;
 
     const totalValNum = landValNum + buaActualValNum;
     const distressValNum = Math.round(totalValNum * 0.8);
 
     const vRows = [
-      ['A', `Land Area (${formatIndianCurrency(landAreaNum)} sq.ft)`, `Rs. ${formatIndianCurrency(landRateNum)}/-`, `Rs. ${formatIndianCurrency(landValNum)}/-`],
-      ['B', `BUA @ 100% completion (2,597 sq.ft)`, `Rs. ${formatIndianCurrency(bua100RateNum)}/-`, `Rs. ${formatIndianCurrency(bua100ValNum)}/-`],
-      ['C', `BUA as on date (${(completionPct * 100).toFixed(0)}% completion)`, `Rs. ${formatIndianCurrency(buaActualRateNum)}/-`, `Rs. ${formatIndianCurrency(buaActualValNum)}/-`],
-      ['D', 'Total Value of Building (A + C) As on Date', 'Composite Valuation', `Rs. ${formatIndianCurrency(totalValNum)}/-`],
-      ['-', 'Forced / Distress Sale Value (80%)', 'Distress Benchmark', `Rs. ${formatIndianCurrency(distressValNum)}/-`],
+      ['A', isLandNA ? `Land Area (${isNAVal(rawLandArea) ? 'NA' : `${formatIndianCurrency(landAreaNum)} sq.ft`})` : `Land Area (${formatIndianCurrency(landAreaNum)} sq.ft)`, isNAVal(rawLandRate) ? 'NA' : `Rs. ${formatIndianCurrency(landRateNum)}/-`, isLandNA ? 'NA' : `Rs. ${formatIndianCurrency(landValNum)}/-`],
+      ['B', `BUA @ 100% completion (2,597 sq.ft)`, isNAVal(rawBuaRate) ? 'NA' : `Rs. ${formatIndianCurrency(bua100RateNum)}/-`, isBuaNA ? 'NA' : `Rs. ${formatIndianCurrency(bua100ValNum)}/-`],
+      ['C', isBuaNA ? 'BUA as on date' : `BUA as on date (${(completionPct * 100).toFixed(0)}% completion)`, isBuaNA ? 'NA' : `Rs. ${formatIndianCurrency(buaActualRateNum)}/-`, isBuaNA ? 'NA' : `Rs. ${formatIndianCurrency(buaActualValNum)}/-`],
+      ['D', 'Total Value of Building (A + C) As on Date', 'Composite Valuation', isAllNA ? 'NA' : `Rs. ${formatIndianCurrency(totalValNum)}/-`],
+      ['-', 'Forced / Distress Sale Value (80%)', 'Distress Benchmark', isAllNA ? 'NA' : `Rs. ${formatIndianCurrency(distressValNum)}/-`],
     ];
     this.drawTable(vHeaders, vRows, vColW, [3, 4]);
     this.advanceCursor(8);
@@ -387,10 +397,10 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     // Stage of Construction & Summary
     this.drawSubTitle('Stage of Construction & Final Valuation Summary');
     this.draw2Col('Details of Stage of Construction', this.dcb.stageOfConstructionDetails || '80% (Plastering & wall putty completed)');
-    this.draw2Col('Percentage of completion (%)', `${this.dcb.percentageCompletion || '80'}%`);
+    this.draw2Col('Percentage of completion (%)', isNAVal(rawPctComp) ? 'NA' : `${this.dcb.percentageCompletion || '80'}%`);
     this.draw2Col('Percentage Recommended', `${this.dcb.percentageRecommended || '85'}%`);
-    this.draw2Col('Total Fair Market Value', `Rs. ${formatIndianCurrency(totalValNum)}/- (${rupeesInWords(totalValNum)})`, true, true);
-    this.draw2Col('Forced / Distress Sale Value (80%)', `Rs. ${formatIndianCurrency(distressValNum)}/- (${rupeesInWords(distressValNum)})`, true);
+    this.draw2Col('Total Fair Market Value', isAllNA ? 'NA' : `Rs. ${formatIndianCurrency(totalValNum)}/- (${rupeesInWords(totalValNum)})`, true, true);
+    this.draw2Col('Forced / Distress Sale Value (80%)', isAllNA ? 'NA' : `Rs. ${formatIndianCurrency(distressValNum)}/- (${rupeesInWords(distressValNum)})`, true);
     this.advanceCursor(8);
 
     if (this.dcb.remarks) {

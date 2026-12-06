@@ -248,20 +248,27 @@ export default function TataCapitalSMEBLG({
   }, []);
 
   // Auto-calculated values for Part E (Land & Building)
+  const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
   const calculations = useMemo(() => {
-    const landArea = parseSafeFloat(fields.landAreaSqft);
-    const landRate = parseSafeFloat(fields.recommendedLandRate);
-    const landValueA = multiplyExactDecimals(landArea, landRate);
+    const landIsNA = isNAVal(fields.landAreaSqft) || isNAVal(fields.recommendedLandRate);
+    const landArea = landIsNA ? 0 : parseSafeFloat(fields.landAreaSqft);
+    const landRate = landIsNA ? 0 : parseSafeFloat(fields.recommendedLandRate);
+    const landValueA = landIsNA ? 0 : multiplyExactDecimals(landArea, landRate);
 
-    const approvedBua = parseSafeFloat(fields.approvedBuaSqft);
-    const constrRate = parseSafeFloat(fields.constructionCostPerSqft);
-    const totalConstructionValueB = multiplyExactDecimals(approvedBua, constrRate);
+    const bldgIsNA = isNAVal(fields.approvedBuaSqft) || isNAVal(fields.constructionCostPerSqft);
+    const approvedBua = bldgIsNA ? 0 : parseSafeFloat(fields.approvedBuaSqft);
+    const constrRate = bldgIsNA ? 0 : parseSafeFloat(fields.constructionCostPerSqft);
+    const totalConstructionValueB = bldgIsNA ? 0 : multiplyExactDecimals(approvedBua, constrRate);
 
+    const bothNA = landIsNA && bldgIsNA;
     const totalMarketValue = sumDecimals([landValueA, totalConstructionValueB]);
     const forcedSaleValue = Math.round(totalMarketValue * 0.8);
     const insuranceValue = Math.round(totalConstructionValueB * 0.85);
 
     return {
+      landIsNA,
+      bldgIsNA,
+      bothNA,
       landArea,
       landRate,
       landValueA,
@@ -283,11 +290,11 @@ export default function TataCapitalSMEBLG({
   const currentMergedFields = useMemo(() => {
     return {
       ...fields,
-      landValueA: calculations.landValueA,
-      totalConstructionValueB: calculations.totalConstructionValueB,
-      totalMarketValue: calculations.totalMarketValue,
-      forcedSaleValue: calculations.forcedSaleValue,
-      insuranceValue: calculations.insuranceValue,
+      landValueA: calculations.landIsNA ? 'NA' : calculations.landValueA,
+      totalConstructionValueB: calculations.bldgIsNA ? 'NA' : calculations.totalConstructionValueB,
+      totalMarketValue: calculations.bothNA ? 'NA' : calculations.totalMarketValue,
+      forcedSaleValue: calculations.bothNA ? 'NA' : calculations.forcedSaleValue,
+      insuranceValue: calculations.bldgIsNA ? 'NA' : calculations.insuranceValue,
     };
   }, [fields, calculations]);
 
@@ -1308,10 +1315,10 @@ export default function TataCapitalSMEBLG({
                   Total Market Value (A + B)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  â‚¹ {formatIndianCurrency(calculations.totalMarketValue)}
+                  {calculations.bothNA ? 'NA' : `₹ ${formatIndianCurrency(calculations.totalMarketValue)}`}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
-                  {rupeesInWords(calculations.totalMarketValue)}
+                  {calculations.bothNA ? 'Not Applicable (NA)' : rupeesInWords(calculations.totalMarketValue)}
                 </span>
               </div>
 
@@ -1320,10 +1327,10 @@ export default function TataCapitalSMEBLG({
                   Forced Sale Value (80%)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  â‚¹ {formatIndianCurrency(calculations.forcedSaleValue)}
+                  {calculations.bothNA ? 'NA' : `₹ ${formatIndianCurrency(calculations.forcedSaleValue)}`}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
-                  {rupeesInWords(calculations.forcedSaleValue)}
+                  {calculations.bothNA ? 'Not Applicable (NA)' : rupeesInWords(calculations.forcedSaleValue)}
                 </span>
               </div>
 
@@ -1332,10 +1339,10 @@ export default function TataCapitalSMEBLG({
                   Insurance Value (85% Constr.)
                 </span>
                 <span className="text-2xl font-bold text-white mt-1 block">
-                  â‚¹ {formatIndianCurrency(calculations.insuranceValue)}
+                  {calculations.bldgIsNA ? 'NA' : `₹ ${formatIndianCurrency(calculations.insuranceValue)}`}
                 </span>
                 <span className="text-xs text-slate-400 mt-1 block italic">
-                  {rupeesInWords(calculations.insuranceValue)}
+                  {calculations.bldgIsNA ? 'Not Applicable (NA)' : rupeesInWords(calculations.insuranceValue)}
                 </span>
               </div>
             </div>
@@ -1354,10 +1361,11 @@ export default function TataCapitalSMEBLG({
                     value={fields.landAreaSqft ?? ''}
                     onChange={val => handleFieldChange('landAreaSqft', val)}
                     suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
 
-                <Field label="Adopted Rate per Sq. Ft (â‚¹)">
+                <Field label="Adopted Rate per Sq. Ft (₹)">
                   <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
@@ -1365,15 +1373,16 @@ export default function TataCapitalSMEBLG({
                     onChange={val => handleFieldChange('recommendedLandRate', val)}
                     prefix="Rs."
                     suffix="/Sq.ft."
+                    naToggle
                   />
                 </Field>
 
-                <Field label="Calculated Land Value (A) (â‚¹)">
+                <Field label="Calculated Land Value (A) (₹)">
                   <input
                     type="text"
                     disabled
                     className={`${inputCls} bg-slate-800/80 font-semibold text-emerald-400`}
-                    value={`â‚¹ ${formatIndianCurrency(calculations.landValueA)}`}
+                    value={calculations.landIsNA ? 'NA' : `₹ ${formatIndianCurrency(calculations.landValueA)}`}
                   />
                 </Field>
               </div>
@@ -1412,10 +1421,11 @@ export default function TataCapitalSMEBLG({
                     value={fields.approvedBuaSqft ?? ''}
                     onChange={val => handleFieldChange('approvedBuaSqft', val)}
                     suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
 
-                <Field label="Construction Cost per Sq. Ft (â‚¹)">
+                <Field label="Construction Cost per Sq. Ft (₹)">
                   <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
@@ -1423,15 +1433,16 @@ export default function TataCapitalSMEBLG({
                     onChange={val => handleFieldChange('constructionCostPerSqft', val)}
                     prefix="Rs."
                     suffix="/Sq.ft."
+                    naToggle
                   />
                 </Field>
 
-                <Field label="Total Construction Value (B) (â‚¹)">
+                <Field label="Total Construction Value (B) (₹)">
                   <input
                     type="text"
                     disabled
                     className={`${inputCls} bg-slate-800/80 font-semibold text-emerald-400`}
-                    value={`â‚¹ ${formatIndianCurrency(calculations.totalConstructionValueB)}`}
+                    value={calculations.bldgIsNA ? 'NA' : `₹ ${formatIndianCurrency(calculations.totalConstructionValueB)}`}
                   />
                 </Field>
               </div>
@@ -1444,6 +1455,7 @@ export default function TataCapitalSMEBLG({
                     value={fields.actualBuaSqft ?? ''}
                     onChange={val => handleFieldChange('actualBuaSqft', val)}
                     suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
 

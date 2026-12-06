@@ -252,10 +252,15 @@ export default function VistaarFinance({
       const next = { ...prev, [key]: value };
 
       // Auto calculate valuation components
-      const landArea = parseFloat(String(next.landAreaSqft || 0)) || 0;
-      const recRateLand = parseFloat(String(next.recRateLandPerSqft || 0)) || 0;
-      const bua = parseFloat(String(next.adoptableBUASqft || 0)) || 0;
-      const constRate = parseFloat(String(next.constructionRatePerSqft || 0)) || 0;
+      const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
+      const landNA = isNAVal(next.landAreaSqft) || isNAVal(next.recRateLandPerSqft);
+      const constNA = isNAVal(next.adoptableBUASqft) || isNAVal(next.constructionRatePerSqft);
+      const bothNA = landNA && constNA;
+
+      const landArea = landNA ? 0 : parseFloat(String(next.landAreaSqft || 0)) || 0;
+      const recRateLand = landNA ? 0 : parseFloat(String(next.recRateLandPerSqft || 0)) || 0;
+      const bua = constNA ? 0 : parseFloat(String(next.adoptableBUASqft || 0)) || 0;
+      const constRate = constNA ? 0 : parseFloat(String(next.constructionRatePerSqft || 0)) || 0;
 
       const calcLandVal = Math.round(landArea * recRateLand);
       const calcConstVal = Math.round(bua * constRate);
@@ -263,13 +268,13 @@ export default function VistaarFinance({
       const calcDistress = Math.round(calcMV * 0.75);
 
       if (['landAreaSqft', 'recRateLandPerSqft', 'adoptableBUASqft', 'constructionRatePerSqft'].includes(key)) {
-        next.totalLandValue = String(calcLandVal);
-        next.totalConstValue100 = String(calcConstVal);
-        next.totalConstValueStage = String(calcConstVal);
-        next.marketValue100 = String(calcMV);
-        next.marketValueStage = String(calcMV);
-        next.distressValue100 = String(calcDistress);
-        next.distressValueStage = String(calcDistress);
+        next.totalLandValue = landNA ? 'NA' : String(calcLandVal);
+        next.totalConstValue100 = constNA ? 'NA' : String(calcConstVal);
+        next.totalConstValueStage = constNA ? 'NA' : String(calcConstVal);
+        next.marketValue100 = bothNA ? 'NA' : String(calcMV);
+        next.marketValueStage = bothNA ? 'NA' : String(calcMV);
+        next.distressValue100 = bothNA ? 'NA' : String(calcDistress);
+        next.distressValueStage = bothNA ? 'NA' : String(calcDistress);
       }
 
       return next;
@@ -995,6 +1000,7 @@ export default function VistaarFinance({
               <Field label="Land Area (In Sqft)">
                 <UnitInput
                   suffix="Sq.ft."
+                  naToggle
                   value={fields.landAreaSqft}
                   onChange={(v) => updateField('landAreaSqft', v)}
                   disabled={isReadOnly}
@@ -1003,6 +1009,7 @@ export default function VistaarFinance({
               <Field label="Adoptable Built-up Area (Sqft)">
                 <UnitInput
                   suffix="Sq.ft."
+                  naToggle
                   value={fields.adoptableBUASqft}
                   onChange={(v) => updateField('adoptableBUASqft', v)}
                   disabled={isReadOnly}
@@ -1021,6 +1028,7 @@ export default function VistaarFinance({
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
+                  naToggle
                   value={fields.recRateLandPerSqft}
                   onChange={(v) => updateField('recRateLandPerSqft', v)}
                   disabled={isReadOnly}
@@ -1030,6 +1038,7 @@ export default function VistaarFinance({
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
+                  naToggle
                   value={fields.constructionRatePerSqft}
                   onChange={(v) => updateField('constructionRatePerSqft', v)}
                   disabled={isReadOnly}
@@ -1038,6 +1047,7 @@ export default function VistaarFinance({
               <Field label="Total Land Value (In Rs)">
                 <UnitInput
                   prefix="Rs."
+                  naToggle
                   inputClassName="font-semibold text-emerald-600 dark:text-emerald-400"
                   value={fields.totalLandValue}
                   onChange={(v) => updateField('totalLandValue', v)}
@@ -1047,6 +1057,7 @@ export default function VistaarFinance({
               <Field label="Total Const Value (100% complete)">
                 <UnitInput
                   prefix="Rs."
+                  naToggle
                   value={fields.totalConstValue100}
                   onChange={(v) => updateField('totalConstValue100', v)}
                   disabled={isReadOnly}
@@ -1055,6 +1066,7 @@ export default function VistaarFinance({
               <Field label="Total Const Value (Present stage)">
                 <UnitInput
                   prefix="Rs."
+                  naToggle
                   value={fields.totalConstValueStage}
                   onChange={(v) => updateField('totalConstValueStage', v)}
                   disabled={isReadOnly}
@@ -1065,22 +1077,22 @@ export default function VistaarFinance({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-xl mb-4">
               <Field label="Market Value (100% complete)">
                 <div className="text-lg font-bold text-slate-800 dark:text-slate-100">
-                  {formatIndianCurrency(fields.marketValue100)}
+                  {fields.marketValue100 === 'NA' ? 'NA' : formatIndianCurrency(fields.marketValue100)}
                 </div>
               </Field>
               <Field label="Market Value (Present Stage)">
                 <div className="text-lg font-bold text-slate-800 dark:text-slate-100">
-                  {formatIndianCurrency(fields.marketValueStage)}
+                  {fields.marketValueStage === 'NA' ? 'NA' : formatIndianCurrency(fields.marketValueStage)}
                 </div>
               </Field>
               <Field label="Distress Value @ 75% (100% complete)">
                 <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
-                  {formatIndianCurrency(fields.distressValue100)}
+                  {fields.distressValue100 === 'NA' ? 'NA' : formatIndianCurrency(fields.distressValue100)}
                 </div>
               </Field>
               <Field label="Distress Value @ 75% (As on date)">
                 <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
-                  {formatIndianCurrency(fields.distressValueStage)}
+                  {fields.distressValueStage === 'NA' ? 'NA' : formatIndianCurrency(fields.distressValueStage)}
                 </div>
               </Field>
             </div>

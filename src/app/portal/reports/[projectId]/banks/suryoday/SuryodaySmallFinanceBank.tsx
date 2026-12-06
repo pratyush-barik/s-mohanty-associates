@@ -272,25 +272,32 @@ export default function SuryodaySmallFinanceBank({
   // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // LIVE VALUATION MATHEMATICS (Section H)
   // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  const landAreaNum = parseSafeFloat(form.landArea);
-  const landRateNum = parseSafeFloat(form.landRate);
-  const landValue = useMemo(() => multiplyExactDecimals(landAreaNum, landRateNum), [landAreaNum, landRateNum]);
+  const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
+  const isLandNA = isNAVal(form.landArea) || isNAVal(form.landRate);
+  const landAreaNum = isLandNA ? 0 : parseSafeFloat(form.landArea);
+  const landRateNum = isLandNA ? 0 : parseSafeFloat(form.landRate);
+  const landValue = useMemo(() => (isLandNA ? 0 : multiplyExactDecimals(landAreaNum, landRateNum)), [isLandNA, landAreaNum, landRateNum]);
 
-  const { totalBuildingValue, totalCompletedBuildingValue } = useMemo(() => {
+  const { totalBuildingValue, totalCompletedBuildingValue, allBuildingRowsNA } = useMemo(() => {
     let currSum = 0;
     let fullSum = 0;
-    (form.buildingRows || []).forEach((row: BuildingRow) => {
+    const rows: BuildingRow[] = form.buildingRows || [];
+    let anyActive = false;
+    rows.forEach((row: BuildingRow) => {
+      if (isNAVal(row.area) || isNAVal(row.rate)) return;
+      anyActive = true;
       const a = parseSafeFloat(row.area);
       const r = parseSafeFloat(row.rate);
-      const s = parseSafeFloat(row.stage || 100);
+      const s = isNAVal(row.stage) ? 100 : parseSafeFloat(row.stage || 100);
       const full = multiplyExactDecimals(a, r);
       const curr = calculatePercentageValue(full, s);
       currSum = sumDecimals([currSum, curr]);
       fullSum = sumDecimals([fullSum, full]);
     });
-    return { totalBuildingValue: currSum, totalCompletedBuildingValue: fullSum };
+    return { totalBuildingValue: currSum, totalCompletedBuildingValue: fullSum, allBuildingRowsNA: rows.length > 0 && !anyActive };
   }, [form.buildingRows]);
 
+  const isLBAllNA = isLandNA && allBuildingRowsNA;
   const presentFMV = useMemo(() => sumDecimals([landValue, totalBuildingValue]), [landValue, totalBuildingValue]);
   const completedFMV = useMemo(() => sumDecimals([landValue, totalCompletedBuildingValue]), [landValue, totalCompletedBuildingValue]);
   const distressValue = useMemo(() => calculatePercentageValue(presentFMV, 80), [presentFMV]); // 80%
@@ -329,7 +336,9 @@ export default function SuryodaySmallFinanceBank({
   const handleBuildingRowChange = (index: number, field: keyof BuildingRow, val: string) => {
     setForm((prev: any) => {
       const nextRows = [...prev.buildingRows];
-      const sanitized = field === 'area' || field === 'rate'
+      const sanitized = /^n\/?a$/i.test(String(val || '').trim())
+        ? 'NA'
+        : field === 'area' || field === 'rate'
         ? sanitizePositiveFloat(val)
         : field === 'stage'
         ? sanitizePercentage(val)
@@ -1228,6 +1237,7 @@ export default function SuryodaySmallFinanceBank({
                       onChange={val => updateField('landArea', val)}
                       disabled={isReadOnly}
                       suffix="Sq.ft."
+                      naToggle
                     />
                   </Field>
                   <Field label="Adopted Rate per Sq. ft. (Rs)">
@@ -1238,13 +1248,14 @@ export default function SuryodaySmallFinanceBank({
                       disabled={isReadOnly}
                       prefix="Rs."
                       suffix="/Sq.ft."
+                      naToggle
                     />
                   </Field>
                   <Field label="Computed Land Value (Rs)">
                     <input
                       type="text"
                       className={`${inputCls} bg-emerald-50/50 font-mono font-bold text-emerald-800`}
-                      value={`Rs. ${formatIndianCurrency(landValue)}/-`}
+                      value={isLandNA ? 'NA' : `Rs. ${formatIndianCurrency(landValue)}/-`}
                       readOnly
                     />
                   </Field>
@@ -1292,11 +1303,12 @@ export default function SuryodaySmallFinanceBank({
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {(form.buildingRows || []).map((row: BuildingRow, idx: number) => {
-                        const rowArea = parseSafeFloat(row.area);
-                        const rowRate = parseSafeFloat(row.rate);
-                        const rowStage = parseSafeFloat(row.stage || 100);
+                        const rowNA = isNAVal(row.area) || isNAVal(row.rate);
+                        const rowArea = rowNA ? 0 : parseSafeFloat(row.area);
+                        const rowRate = rowNA ? 0 : parseSafeFloat(row.rate);
+                        const rowStage = isNAVal(row.stage) ? 100 : parseSafeFloat(row.stage || 100);
                         const rowFull = multiplyExactDecimals(rowArea, rowRate);
-                        const rowPresent = calculatePercentageValue(rowFull, rowStage);
+                        const rowPresent = rowNA ? 0 : calculatePercentageValue(rowFull, rowStage);
                         return (
                           <tr key={row.id || idx}>
                             <td className="px-3 py-1.5">
@@ -1309,34 +1321,34 @@ export default function SuryodaySmallFinanceBank({
                               />
                             </td>
                             <td className="px-3 py-1.5">
-                              <input
-                                type="text"
+                              <UnitInput
                                 className={inputCls}
                                 value={row.area}
-                                onChange={e => handleBuildingRowChange(idx, 'area', e.target.value)}
+                                onChange={val => handleBuildingRowChange(idx, 'area', val)}
                                 disabled={isReadOnly}
+                                naToggle
                               />
                             </td>
                             <td className="px-3 py-1.5">
-                              <input
-                                type="text"
+                              <UnitInput
                                 className={inputCls}
                                 value={row.rate}
-                                onChange={e => handleBuildingRowChange(idx, 'rate', e.target.value)}
+                                onChange={val => handleBuildingRowChange(idx, 'rate', val)}
                                 disabled={isReadOnly}
+                                naToggle
                               />
                             </td>
                             <td className="px-3 py-1.5">
-                              <input
-                                type="text"
+                              <UnitInput
                                 className={inputCls}
                                 value={row.stage}
-                                onChange={e => handleBuildingRowChange(idx, 'stage', e.target.value)}
+                                onChange={val => handleBuildingRowChange(idx, 'stage', val)}
                                 disabled={isReadOnly}
+                                naToggle
                               />
                             </td>
                             <td className="px-4 py-2 font-mono font-bold text-slate-800">
-                              â‚¹ {formatIndianCurrency(rowPresent)}
+                              {rowNA ? 'NA' : `₹ ${formatIndianCurrency(rowPresent)}`}
                             </td>
                             {!isReadOnly && (
                               <td className="px-3 py-1.5 text-center">
@@ -1363,7 +1375,7 @@ export default function SuryodaySmallFinanceBank({
                 <div className="p-4 bg-blue-50/50 rounded-xl border border-blue-200">
                   <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider">Present FMV</span>
                   <div className="text-xl font-bold text-blue-900 mt-1 font-mono">
-                    â‚¹ {formatIndianCurrency(presentFMV)}
+                    {isLBAllNA ? 'NA' : `₹ ${formatIndianCurrency(presentFMV)}`}
                   </div>
                   <span className="text-[11px] text-blue-600">Land + Current Stage Building</span>
                 </div>
@@ -1371,7 +1383,7 @@ export default function SuryodaySmallFinanceBank({
                 <div className="p-4 bg-emerald-50/50 rounded-xl border border-emerald-200">
                   <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Completed FMV</span>
                   <div className="text-xl font-bold text-emerald-900 mt-1 font-mono">
-                    â‚¹ {formatIndianCurrency(completedFMV)}
+                    {isLBAllNA ? 'NA' : `₹ ${formatIndianCurrency(completedFMV)}`}
                   </div>
                   <span className="text-[11px] text-emerald-600">On 100% Completion</span>
                 </div>
@@ -1379,7 +1391,7 @@ export default function SuryodaySmallFinanceBank({
                 <div className="p-4 bg-amber-50/50 rounded-xl border border-amber-200">
                   <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Distress Value (80%)</span>
                   <div className="text-xl font-bold text-amber-900 mt-1 font-mono">
-                    â‚¹ {formatIndianCurrency(distressValue)}
+                    {isLBAllNA ? 'NA' : `₹ ${formatIndianCurrency(distressValue)}`}
                   </div>
                   <span className="text-[11px] text-amber-600">80% of Present FMV</span>
                 </div>
@@ -1387,14 +1399,14 @@ export default function SuryodaySmallFinanceBank({
                 <div className="p-4 bg-purple-50/50 rounded-xl border border-purple-200">
                   <span className="text-xs font-semibold text-purple-700 uppercase tracking-wider">Insurance Value</span>
                   <div className="text-xl font-bold text-purple-900 mt-1 font-mono">
-                    â‚¹ {formatIndianCurrency(replacementInsuranceValue)}
+                    {allBuildingRowsNA ? 'NA' : `₹ ${formatIndianCurrency(replacementInsuranceValue)}`}
                   </div>
                   <span className="text-[11px] text-purple-600">Building 100% Cost</span>
                 </div>
               </div>
 
               <div className="pt-2 text-xs font-medium text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200">
-                <strong>Present FMV in Words:</strong> {rupeesInWords(presentFMV)}
+                <strong>Present FMV in Words:</strong> {isLBAllNA ? 'NA' : rupeesInWords(presentFMV)}
               </div>
             </Section>
           </div>
@@ -1481,6 +1493,7 @@ export default function SuryodaySmallFinanceBank({
                     onChange={val => updateField('salesSbua', val)}
                     disabled={isReadOnly}
                     suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
                 <Field label="Adopted Rate per Sq. ft. (Rs)">
@@ -1491,6 +1504,7 @@ export default function SuryodaySmallFinanceBank({
                     disabled={isReadOnly}
                     prefix="Rs."
                     suffix="/Sq.ft."
+                    naToggle
                   />
                 </Field>
                 <Field label="Amenities / Parking Cost (Rs)">
@@ -1500,6 +1514,7 @@ export default function SuryodaySmallFinanceBank({
                     onChange={val => updateField('salesAmenities', val)}
                     disabled={isReadOnly}
                     prefix="Rs."
+                    naToggle
                   />
                 </Field>
               </div>
@@ -1522,6 +1537,7 @@ export default function SuryodaySmallFinanceBank({
                     onChange={val => updateField('salesStage', val)}
                     disabled={isReadOnly}
                     suffix="%"
+                    naToggle
                   />
                 </Field>
                 <Field label="Present FMV (Rs)">

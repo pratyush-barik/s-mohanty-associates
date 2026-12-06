@@ -292,6 +292,8 @@ export default function AyeFinance({
   }, []);
 
   // ── Auto Calculations (Always Live) ───────────────────────────────
+  const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
+
   const autoCalculations = useMemo(() => {
     const parseSafe = (v: any) => {
       if (!v) return 0;
@@ -300,33 +302,46 @@ export default function AyeFinance({
       return isNaN(n) ? 0 : n;
     };
 
+    const landIsNA = isNAVal(fields.landAreaSqft) || isNAVal(fields.landRatePerSqft);
     const lArea = parseSafe(fields.landAreaSqft);
     const lRate = parseSafe(fields.landRatePerSqft);
-    const lVal = Math.round(lArea * lRate);
+    const lVal = landIsNA ? 0 : Math.round(lArea * lRate);
 
+    const bldgIsNA = isNAVal(fields.consideredBuaGf) || isNAVal(fields.rateConstructionBuilding);
+    const depIsNA = isNAVal(fields.depreciationRatePerAnnum) || isNAVal(fields.rateConstructionBuilding);
     const bArea = parseSafe(fields.consideredBuaGf);
     const bRate = parseSafe(fields.rateConstructionBuilding);
     const repairsVal = Math.max(0, parseSafe(fields.lessImmediateRepairs));
     const age = parseFloat(String(fields.ageOfProperty || '').replace(/[^0-9.]/g, '')) || 0;
-    const rawDepRate = String(fields.depreciationRatePerAnnum ?? '1.0').replace(/[^0-9.]/g, '').trim();
+    const rawDepRate = isNAVal(fields.depreciationRatePerAnnum)
+      ? '0'
+      : String(fields.depreciationRatePerAnnum ?? '1.0').replace(/[^0-9.]/g, '').trim();
     const annualDepRate = rawDepRate === '' ? 0 : Math.max(0, parseFloat(rawDepRate) || 0);
-    const depPct = Math.min(Number((age * annualDepRate).toFixed(2)), 80);
+    const depPct = isNAVal(fields.depreciationRatePerAnnum) ? 0 : Math.min(Number((age * annualDepRate).toFixed(2)), 80);
     const depAmountPerSqft = Math.round(bRate * (depPct / 100));
     const netRate = Math.max(0, bRate - depAmountPerSqft);
-    const bVal = Math.max(0, Math.round(bArea * netRate) - repairsVal);
+    const bVal = bldgIsNA ? 0 : Math.max(0, Math.round(bArea * netRate) - repairsVal);
 
     const totalFMV = lVal + bVal;
+    const bothLBNA = landIsNA && bldgIsNA;
 
+    const aptIsNA = isNAVal(fields.apartmentConsideredArea) || isNAVal(fields.apartmentMarketRate);
     const aptArea = parseSafe(fields.apartmentConsideredArea);
     const aptRate = parseSafe(fields.apartmentMarketRate);
-    const aptFMV = aptArea > 0 && aptRate > 0 ? Math.round(aptArea * aptRate) : 0;
+    const aptFMV = !aptIsNA && aptArea > 0 && aptRate > 0 ? Math.round(aptArea * aptRate) : 0;
 
     const effectiveFMV = totalFMV > 0 ? totalFMV : aptFMV;
+    const allValNA = bothLBNA && (aptIsNA || aptFMV === 0);
     const fsv = Math.round(effectiveFMV * 0.8);
     const consv = Math.round(effectiveFMV * 0.9);
     const words = effectiveFMV > 0 ? rupeesInWords(effectiveFMV) : 'Zero Rupees';
 
     return {
+      landIsNA,
+      bldgIsNA,
+      depIsNA,
+      bothLBNA,
+      allValNA,
       lArea,
       lRate,
       lVal,
@@ -359,16 +374,18 @@ export default function AyeFinance({
 
   useEffect(() => {
     const calc = autoCalculations;
-    const nextLandValue = `Rs. ${formatIndianCurrency(calc.lVal)}/-`;
-    const nextDepRate = `Rs. ${calc.netRate}/- (Depreciated Rate @ ${calc.depPct}%)`;
-    const nextConstValue = `Rs. ${formatIndianCurrency(calc.bVal)}/-`;
-    const nextPresentMarket = `Rs. ${formatIndianCurrency(calc.lVal)}/- + Rs. ${formatIndianCurrency(
-      calc.bVal
-    )}/- = Rs. ${formatIndianCurrency(calc.totalFMV)}/-`;
-    const nextMarket100 = `Rs. ${formatIndianCurrency(calc.totalFMV)}/-`;
+    const nextLandValue = calc.landIsNA ? 'NA' : `Rs. ${formatIndianCurrency(calc.lVal)}/-`;
+    const nextDepRate = calc.depIsNA ? 'NA' : `Rs. ${calc.netRate}/- (Depreciated Rate @ ${calc.depPct}%)`;
+    const nextConstValue = calc.bldgIsNA ? 'NA' : `Rs. ${formatIndianCurrency(calc.bVal)}/-`;
+    const nextPresentMarket = calc.bothLBNA
+      ? 'NA'
+      : `Rs. ${formatIndianCurrency(calc.lVal)}/- + Rs. ${formatIndianCurrency(
+          calc.bVal
+        )}/- = Rs. ${formatIndianCurrency(calc.totalFMV)}/-`;
+    const nextMarket100 = calc.bothLBNA ? 'NA' : `Rs. ${formatIndianCurrency(calc.totalFMV)}/-`;
     const nextAptFMV = calc.aptFMV > 0 ? `Rs. ${formatIndianCurrency(calc.aptFMV)}/-` : 'NA';
-    const nextFsv = `Rs. ${formatIndianCurrency(calc.fsv)}/-`;
-    const nextConsv = `Rs. ${formatIndianCurrency(calc.consv)}/-`;
+    const nextFsv = calc.allValNA ? 'NA' : `Rs. ${formatIndianCurrency(calc.fsv)}/-`;
+    const nextConsv = calc.allValNA ? 'NA' : `Rs. ${formatIndianCurrency(calc.consv)}/-`;
 
     setFields((prev) => {
       if (
@@ -1562,6 +1579,7 @@ export default function AyeFinance({
                     value={fields.landAreaSqft}
                     onChange={(v) => handleChange('landAreaSqft', v)}
                     suffix="Sq.ft."
+                    naToggle
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1569,6 +1587,7 @@ export default function AyeFinance({
                   <UnitInput
                     prefix="Rs."
                     suffix="/Sq.ft."
+                    naToggle
                     value={fields.landRatePerSqft}
                     onChange={(v) => handleChange('landRatePerSqft', v)}
                     disabled={isReadOnly}
@@ -1591,6 +1610,7 @@ export default function AyeFinance({
                     value={fields.consideredBuaGf}
                     onChange={(v) => handleChange('consideredBuaGf', v)}
                     suffix="Sq.ft."
+                    naToggle
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1598,30 +1618,33 @@ export default function AyeFinance({
                   <UnitInput
                     prefix="Rs."
                     suffix="/Sq.ft."
+                    naToggle
                     value={fields.rateConstructionBuilding}
                     onChange={(v) => handleChange('rateConstructionBuilding', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
                 <Field
-                  label={`6. Less: depreciation for past age of the building @ ${
-                    String(fields.depreciationRatePerAnnum ?? '1.0').trim() || '0'
-                  }% P.A (${autoCalculations.depPct}%)`}
+                  label={
+                    isNAVal(fields.depreciationRatePerAnnum)
+                      ? '6. Less: depreciation for past age of the building (NA)'
+                      : `6. Less: depreciation for past age of the building @ ${
+                          String(fields.depreciationRatePerAnnum ?? '1.0').trim() || '0'
+                        }% P.A (${autoCalculations.depPct}%)`
+                  }
                 >
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1 shrink-0">
-                      <span className="text-xs font-semibold text-slate-500">@</span>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        className={`${inputCls} !w-16 text-center font-semibold !px-2`}
-                        value={fields.depreciationRatePerAnnum ?? '1.0'}
-                        onChange={(e) => handleChange('depreciationRatePerAnnum', e.target.value)}
-                        disabled={isReadOnly}
-                        title="Annual depreciation rate (% P.A)"
-                      />
-                      <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">% P.A</span>
-                    </div>
+                    <UnitInput
+                      prefix="@"
+                      suffix="% P.A"
+                      naToggle
+                      value={fields.depreciationRatePerAnnum ?? '1.0'}
+                      onChange={(v) => handleChange('depreciationRatePerAnnum', v)}
+                      disabled={isReadOnly}
+                      className="!w-40 shrink-0"
+                      inputClassName="text-center font-semibold !px-1.5"
+                      title="Annual depreciation rate (% P.A)"
+                    />
                     <input
                       type="text"
                       className={`${inputCls} flex-1 min-w-0 bg-[#f1f3f5] text-[#495057] font-semibold cursor-not-allowed`}
@@ -1631,8 +1654,11 @@ export default function AyeFinance({
                     />
                   </div>
                   <p className="text-[11px] text-slate-500 mt-1 italic">
-                    Derived from: Construction Rate (5) &amp; Age of Property (Sec II.3: {autoCalculations.age} yrs &times;{' '}
-                    {String(fields.depreciationRatePerAnnum ?? '1.0').trim() || '0'}% P.A = {autoCalculations.depPct}%)
+                    {autoCalculations.depIsNA
+                      ? 'Marked as NA'
+                      : `Derived from: Construction Rate (5) & Age of Property (Sec II.3: ${autoCalculations.age} yrs × ${
+                          String(fields.depreciationRatePerAnnum ?? '1.0').trim() || '0'
+                        }% P.A = ${autoCalculations.depPct}%)`}
                   </p>
                 </Field>
                 <Field label="7. Less: for immediate repairs / Painting / structural repairs for the flat and building">
@@ -1753,6 +1779,7 @@ export default function AyeFinance({
                 <Field label="1. Government Value / Circle Value">
                   <UnitInput
                     prefix="Rs."
+                    naToggle
                     value={fields.governmentCircleValue}
                     onChange={(v) => handleChange('governmentCircleValue', v)}
                     disabled={isReadOnly}

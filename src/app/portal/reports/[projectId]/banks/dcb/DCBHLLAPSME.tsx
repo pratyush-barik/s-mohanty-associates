@@ -211,53 +211,65 @@ export default function DCBHLLAPSME({
     return isNaN(n) ? 0 : n;
   };
 
-  const landAreaNum = parseNum(fields.landArea);
-  const landRateNum = parseNum(fields.landRate);
+  const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
+  const isLandNA = isNAVal(fields.landArea) || isNAVal(fields.landRate);
+  const isBuaNA = isNAVal(fields.bua100Rate) || isNAVal(fields.percentageCompletion);
+
+  const landAreaNum = isLandNA ? 0 : parseNum(fields.landArea);
+  const landRateNum = isLandNA ? 0 : parseNum(fields.landRate);
   const computedLandValue = useMemo(() => landAreaNum * landRateNum, [landAreaNum, landRateNum]);
 
-  const bua100RateNum = parseNum(fields.bua100Rate);
+  const bua100RateNum = isBuaNA ? 0 : parseNum(fields.bua100Rate);
   const buaPermissibleAreaNum = parseNum(fields.totalPermissibleArea);
   const computedBua100Value = useMemo(() => buaPermissibleAreaNum * bua100RateNum, [buaPermissibleAreaNum, bua100RateNum]);
 
-  const completionPctNum = parseNum(fields.percentageCompletion) / 100 || 0;
+  const completionPctNum = isBuaNA ? 0 : parseNum(fields.percentageCompletion) / 100 || 0;
   const buaActualRateNum = useMemo(() => bua100RateNum * completionPctNum, [bua100RateNum, completionPctNum]);
   const computedBuaActualValue = useMemo(() => buaPermissibleAreaNum * buaActualRateNum, [buaPermissibleAreaNum, buaActualRateNum]);
 
   const totalFairMarketValue = useMemo(() => computedLandValue + computedBuaActualValue, [computedLandValue, computedBuaActualValue]);
   const forcedDistressValue = useMemo(() => Math.round(totalFairMarketValue * 0.8), [totalFairMarketValue]);
+  const isAllLBNA = isLandNA && isBuaNA;
 
   // Keep derived values in fields
   useEffect(() => {
     setFields((prev: any) => {
       let changed = false;
       const next = { ...prev };
-      if (next.landValue !== String(computedLandValue)) {
-        next.landValue = String(computedLandValue);
+      const landStr = isLandNA ? 'NA' : String(computedLandValue);
+      const bua100Str = isBuaNA ? 'NA' : String(computedBua100Value);
+      const buaActRateStr = isBuaNA ? 'NA' : String(buaActualRateNum);
+      const buaActValStr = isBuaNA ? 'NA' : String(computedBuaActualValue);
+      const totStr = isAllLBNA ? 'NA' : String(totalFairMarketValue);
+      const distStr = isAllLBNA ? 'NA' : String(forcedDistressValue);
+
+      if (next.landValue !== landStr) {
+        next.landValue = landStr;
         changed = true;
       }
-      if (next.bua100Value !== String(computedBua100Value)) {
-        next.bua100Value = String(computedBua100Value);
+      if (next.bua100Value !== bua100Str) {
+        next.bua100Value = bua100Str;
         changed = true;
       }
-      if (next.buaActualRate !== String(buaActualRateNum)) {
-        next.buaActualRate = String(buaActualRateNum);
+      if (next.buaActualRate !== buaActRateStr) {
+        next.buaActualRate = buaActRateStr;
         changed = true;
       }
-      if (next.buaActualValue !== String(computedBuaActualValue)) {
-        next.buaActualValue = String(computedBuaActualValue);
+      if (next.buaActualValue !== buaActValStr) {
+        next.buaActualValue = buaActValStr;
         changed = true;
       }
-      if (next.totalValueOfBuilding !== String(totalFairMarketValue)) {
-        next.totalValueOfBuilding = String(totalFairMarketValue);
+      if (next.totalValueOfBuilding !== totStr) {
+        next.totalValueOfBuilding = totStr;
         changed = true;
       }
-      if (next.forcedDistressValue !== String(forcedDistressValue)) {
-        next.forcedDistressValue = String(forcedDistressValue);
+      if (next.forcedDistressValue !== distStr) {
+        next.forcedDistressValue = distStr;
         changed = true;
       }
       return changed ? next : prev;
     });
-  }, [computedLandValue, computedBua100Value, buaActualRateNum, computedBuaActualValue, totalFairMarketValue, forcedDistressValue]);
+  }, [computedLandValue, computedBua100Value, buaActualRateNum, computedBuaActualValue, totalFairMarketValue, forcedDistressValue, isLandNA, isBuaNA, isAllLBNA]);
 
   // Save Draft Handler
   const handleSaveDraft = async () => {
@@ -1213,9 +1225,10 @@ export default function DCBHLLAPSME({
                         onChange={(val) => handleChange('landArea', val)}
                         disabled={isReadOnly}
                         suffix="Sq.ft."
+                        naToggle
                       />
                     </Field>
-                    <Field label="Land Rate Adopted (â‚¹/sq.ft)">
+                    <Field label="Land Rate Adopted (₹/sq.ft)">
                       <UnitInput
                         className={inputCls}
                         value={fields.landRate ?? ''}
@@ -1223,15 +1236,16 @@ export default function DCBHLLAPSME({
                         disabled={isReadOnly}
                         prefix="Rs."
                         suffix="/Sq.ft."
+                        naToggle
                       />
                     </Field>
                     <Field label="Calculated Land Value (A)">
                       <div className="p-2 bg-white rounded border border-slate-300 font-bold text-slate-800 text-sm">
-                        â‚¹ {formatIndianCurrency(computedLandValue)}/-
+                        {isLandNA ? 'NA' : `₹ ${formatIndianCurrency(computedLandValue)}/-`}
                       </div>
                     </Field>
 
-                    <Field label="BUA @ 100% Rate (â‚¹/sq.ft)">
+                    <Field label="BUA @ 100% Rate (₹/sq.ft)">
                       <UnitInput
                         className={inputCls}
                         value={fields.bua100Rate ?? ''}
@@ -1239,11 +1253,12 @@ export default function DCBHLLAPSME({
                         disabled={isReadOnly}
                         prefix="Rs."
                         suffix="/Sq.ft."
+                        naToggle
                       />
                     </Field>
                     <Field label="Value of BUA @ 100% (2,597 sq.ft)">
                       <div className="p-2 bg-white rounded border border-slate-300 font-semibold text-slate-700 text-sm">
-                        â‚¹ {formatIndianCurrency(computedBua100Value)}/-
+                        {isBuaNA ? 'NA' : `₹ ${formatIndianCurrency(computedBua100Value)}/-`}
                       </div>
                     </Field>
                     <Field label="Stage of Construction (%)">
@@ -1253,17 +1268,18 @@ export default function DCBHLLAPSME({
                         onChange={(val) => handleChange('percentageCompletion', val)}
                         disabled={isReadOnly}
                         suffix="%"
+                        naToggle
                       />
                     </Field>
 
                     <Field label="BUA Adopted Rate as on date">
                       <div className="p-2 bg-white rounded border border-slate-300 font-semibold text-slate-700 text-sm">
-                        â‚¹ {formatIndianCurrency(buaActualRateNum)}/- per sq. ft.
+                        {isBuaNA ? 'NA' : `₹ ${formatIndianCurrency(buaActualRateNum)}/- per sq. ft.`}
                       </div>
                     </Field>
                     <Field label="Building Value as on date (C)" span={2}>
                       <div className="p-2 bg-white rounded border border-slate-300 font-bold text-slate-800 text-sm">
-                        â‚¹ {formatIndianCurrency(computedBuaActualValue)}/-
+                        {isBuaNA ? 'NA' : `₹ ${formatIndianCurrency(computedBuaActualValue)}/-`}
                       </div>
                     </Field>
                   </div>
@@ -1275,10 +1291,10 @@ export default function DCBHLLAPSME({
                         Total Fair Market Value (A + C)
                       </div>
                       <div className="text-2xl font-black text-emerald-900 mt-1">
-                        â‚¹ {formatIndianCurrency(totalFairMarketValue)}/-
+                        {isAllLBNA ? 'NA' : `₹ ${formatIndianCurrency(totalFairMarketValue)}/-`}
                       </div>
                       <div className="text-xs text-emerald-700 mt-1 capitalize font-medium">
-                        {rupeesInWords(totalFairMarketValue)}
+                        {isAllLBNA ? 'Not Applicable (NA)' : rupeesInWords(totalFairMarketValue)}
                       </div>
                     </div>
 
@@ -1287,10 +1303,10 @@ export default function DCBHLLAPSME({
                         Forced / Distress Sale Value (80%)
                       </div>
                       <div className="text-2xl font-black text-amber-900 mt-1">
-                        â‚¹ {formatIndianCurrency(forcedDistressValue)}/-
+                        {isAllLBNA ? 'NA' : `₹ ${formatIndianCurrency(forcedDistressValue)}/-`}
                       </div>
                       <div className="text-xs text-amber-700 mt-1 capitalize font-medium">
-                        {rupeesInWords(forcedDistressValue)}
+                        {isAllLBNA ? 'Not Applicable (NA)' : rupeesInWords(forcedDistressValue)}
                       </div>
                     </div>
                   </div>

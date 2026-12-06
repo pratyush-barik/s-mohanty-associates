@@ -616,18 +616,21 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('4', 'Considered BUA (Sq.ft.)(GF)', formatAreaValue(this.f.consideredBuaGf, 'Sq.ft.'), false, 180);
     this.drawSlRow('5', 'Rate for Construction of Building', formatRatePerUnitValue(this.f.rateConstructionBuilding, 'Sq.ft.'), false, 180);
     const rawDepRate = this.f.depreciationRatePerAnnum;
+    const isDepRateNA = /^n\/?a$/i.test(String(rawDepRate ?? '').trim());
     const depRateDisplay =
       rawDepRate !== undefined && String(rawDepRate).trim() !== ''
         ? String(rawDepRate).trim()
         : rawDepRate === ''
           ? '0'
           : '1.0';
-    const depRateNum = parseFloat(depRateDisplay.replace(/[^0-9.]/g, '')) || 0;
+    const depRateNum = isDepRateNA ? 0 : parseFloat(depRateDisplay.replace(/[^0-9.]/g, '')) || 0;
     const ageNum = parseFloat(String(this.f.ageOfProperty || '').replace(/[^0-9.]/g, '')) || 0;
-    const depPctVal = Math.min(Number((ageNum * depRateNum).toFixed(2)), 80);
+    const depPctVal = isDepRateNA ? 0 : Math.min(Number((ageNum * depRateNum).toFixed(2)), 80);
     this.drawSlRow(
       '6',
-      `Less: depreciation for past age of the building @ ${depRateDisplay}% P.A (${depPctVal}%)`,
+      isDepRateNA
+        ? 'Less: depreciation for past age of the building'
+        : `Less: depreciation for past age of the building @ ${depRateDisplay}% P.A (${depPctVal}%)`,
       this.getF('depreciationRatePastAge'),
       false,
       180
@@ -648,7 +651,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     // C. Related Values
     this.checkPageBreak(110);
     this.drawSlSection('C', 'Related Values :');
-    this.drawSlRow('1', 'Government Value / Circle Value', formatRupeesValue(this.f.governmentCircleValue, '-'), true, 180);
+    this.drawSlRow('1', 'Government Value / Circle Value', formatRupeesValue(this.f.governmentCircleValue, 'NA'), true, 180);
     this.drawSlRow('2', 'Insurance Value', formatRupeesValue(this.f.insuranceValue ?? 'NA', 'NA'), false, 180);
     this.drawSlRow('3', 'Forced Sale Value (80% of FMV)', this.getF('forcedSaleValue'), true, 180);
     this.drawSlRow('4', 'Conservative Value (90% of FMV)', this.getF('conservativeValue'), true, 180);
