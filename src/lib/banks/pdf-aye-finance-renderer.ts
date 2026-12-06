@@ -125,6 +125,7 @@ export interface AyeFinanceFields {
   landValueTotal?: string;
   consideredBuaGf?: string;
   rateConstructionBuilding?: string;
+  depreciationRatePerAnnum?: string;
   depreciationRatePastAge?: string;
   lessImmediateRepairs?: string;
   constructionValueBuilding?: string;
@@ -533,7 +534,23 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('3', 'Land Value (1*2)', this.getF('landValueTotal'), true, 180);
     this.drawSlRow('4', 'Considered BUA (Sq.ft.)(GF)', this.getF('consideredBuaGf'), false, 180);
     this.drawSlRow('5', 'Rate for Construction of Building', this.getF('rateConstructionBuilding'), false, 180);
-    this.drawSlRow('6', 'Less: depreciation for past age of the building @ 1.0% P.A (9%)', this.getF('depreciationRatePastAge'), false, 180);
+    const rawDepRate = this.f.depreciationRatePerAnnum;
+    const depRateDisplay =
+      rawDepRate !== undefined && String(rawDepRate).trim() !== ''
+        ? String(rawDepRate).trim()
+        : rawDepRate === ''
+          ? '0'
+          : '1.0';
+    const depRateNum = parseFloat(depRateDisplay.replace(/[^0-9.]/g, '')) || 0;
+    const ageNum = parseFloat(String(this.f.ageOfProperty || '').replace(/[^0-9.]/g, '')) || 0;
+    const depPctVal = Math.min(Number((ageNum * depRateNum).toFixed(2)), 80);
+    this.drawSlRow(
+      '6',
+      `Less: depreciation for past age of the building @ ${depRateDisplay}% P.A (${depPctVal}%)`,
+      this.getF('depreciationRatePastAge'),
+      false,
+      180
+    );
     this.drawSlRow('7', 'Less: for immediate repairs / Painting / structural repairs for the flat and building', this.getF('lessImmediateRepairs', 'NA'), false, 180);
     this.drawSlRow('8', 'Construction Value of building', this.getF('constructionValueBuilding'), true, 180);
     this.drawSlRow('9', 'Present Market Value of Building/ House (3+8) as on date stage', this.getF('presentMarketValueCombined'), true, 180);

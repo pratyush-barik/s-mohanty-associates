@@ -207,6 +207,7 @@ export default function AyeFinance({
       landValueTotal: raw.landValueTotal ?? '',
       consideredBuaGf: raw.consideredBuaGf ?? '',
       rateConstructionBuilding: raw.rateConstructionBuilding ?? '',
+      depreciationRatePerAnnum: raw.depreciationRatePerAnnum ?? '1.0',
       depreciationRatePastAge: raw.depreciationRatePastAge ?? '',
       lessImmediateRepairs: raw.lessImmediateRepairs ?? 'NA',
       constructionValueBuilding: raw.constructionValueBuilding ?? '',
@@ -284,7 +285,9 @@ export default function AyeFinance({
     const bRate = parseSafe(fields.rateConstructionBuilding);
     const repairsVal = Math.max(0, parseSafe(fields.lessImmediateRepairs));
     const age = parseFloat(String(fields.ageOfProperty || '').replace(/[^0-9.]/g, '')) || 0;
-    const depPct = Math.min(Math.round(age * 1.0), 80); // 1% per annum
+    const rawDepRate = String(fields.depreciationRatePerAnnum ?? '1.0').replace(/[^0-9.]/g, '').trim();
+    const annualDepRate = rawDepRate === '' ? 0 : Math.max(0, parseFloat(rawDepRate) || 0);
+    const depPct = Math.min(Number((age * annualDepRate).toFixed(2)), 80);
     const depAmountPerSqft = Math.round(bRate * (depPct / 100));
     const netRate = Math.max(0, bRate - depAmountPerSqft);
     const bVal = Math.max(0, Math.round(bArea * netRate) - repairsVal);
@@ -308,6 +311,7 @@ export default function AyeFinance({
       bRate,
       repairsVal,
       age,
+      annualDepRate,
       depPct,
       netRate,
       bVal,
@@ -325,6 +329,7 @@ export default function AyeFinance({
     fields.rateConstructionBuilding,
     fields.lessImmediateRepairs,
     fields.ageOfProperty,
+    fields.depreciationRatePerAnnum,
     fields.apartmentConsideredArea,
     fields.apartmentMarketRate,
   ]);
@@ -1586,16 +1591,36 @@ export default function AyeFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="6. Less: depreciation for past age of the building @ 1.0% P.A (9%)">
-                  <input
-                    type="text"
-                    className={`${inputCls} bg-[#f1f3f5] text-[#495057] font-semibold cursor-not-allowed`}
-                    value={fields.depreciationRatePastAge || ''}
-                    readOnly
-                    disabled
-                  />
+                <Field
+                  label={`6. Less: depreciation for past age of the building @ ${
+                    String(fields.depreciationRatePerAnnum ?? '1.0').trim() || '0'
+                  }% P.A (${autoCalculations.depPct}%)`}
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="text-xs font-semibold text-slate-500">@</span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className={`${inputCls} !w-16 text-center font-semibold !px-2`}
+                        value={fields.depreciationRatePerAnnum ?? '1.0'}
+                        onChange={(e) => handleChange('depreciationRatePerAnnum', e.target.value)}
+                        disabled={isReadOnly}
+                        title="Annual depreciation rate (% P.A)"
+                      />
+                      <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">% P.A</span>
+                    </div>
+                    <input
+                      type="text"
+                      className={`${inputCls} flex-1 min-w-0 bg-[#f1f3f5] text-[#495057] font-semibold cursor-not-allowed`}
+                      value={fields.depreciationRatePastAge || ''}
+                      readOnly
+                      disabled
+                    />
+                  </div>
                   <p className="text-[11px] text-slate-500 mt-1 italic">
-                    Derived from: Construction Rate (5) &amp; Age of Property (Sec II.3 @ 1.0% p.a.)
+                    Derived from: Construction Rate (5) &amp; Age of Property (Sec II.3: {autoCalculations.age} yrs &times;{' '}
+                    {String(fields.depreciationRatePerAnnum ?? '1.0').trim() || '0'}% P.A = {autoCalculations.depPct}%)
                   </p>
                 </Field>
                 <Field label="7. Less: for immediate repairs / Painting / structural repairs for the flat and building">
