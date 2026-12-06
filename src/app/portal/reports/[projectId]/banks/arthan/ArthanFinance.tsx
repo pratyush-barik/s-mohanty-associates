@@ -948,7 +948,7 @@ export default function ArthanFinance({
     { id: 'sec-11', title: 'Valuer Certification' },
     { id: 'sec-docs', title: 'Documents' },
     { id: 'sec-13', title: 'Maps' },
-    { id: 'sec-12', title: 'Photographs' },
+    { id: 'sec-14', title: 'Photographs' },
   ];
 
   return (
@@ -2406,7 +2406,7 @@ export default function ArthanFinance({
         </Section>
 
         {/* â•â•â•â• SECTION 14: PROPERTY PHOTOGRAPHS â•â•â•â• */}
-        <Section title="PROPERTY PHOTOGRAPHS" number={14} id="sec-12">
+        <Section title="PROPERTY PHOTOGRAPHS" number={14} id="sec-14">
           {/* Header Reference Card (Printed Above Images in Bank Report) */}
           <div className="bg-slate-50/90 p-4 rounded-xl border border-slate-200/90 shadow-2xs space-y-3 mb-4 text-black [&_label]:!text-black">
             <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">

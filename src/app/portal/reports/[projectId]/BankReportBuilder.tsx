@@ -1636,7 +1636,8 @@ export default function BankReportBuilder({
         if (docBytesList.length > 0) {
           // No page break forced after documents; maps follow with line break
           const docSec = getSectionNumber('documents', '');
-          await r.drawDocumentsGallery(docBytesList, config?.id === 'kotak-bbg' ? '11. DOCUMENTS' : 'DOCUMENTS', 240, false);
+          const docTitle = config?.id === 'kotak-bbg' || config?.id === 'bank-of-baroda' ? '11. DOCUMENTS' : 'DOCUMENTS';
+          await r.drawDocumentsGallery(docBytesList, docTitle, 240, false);
         }
       }
 
@@ -1705,7 +1706,7 @@ export default function BankReportBuilder({
         for (let i = 0; i < cadastralBytesList.length; i++) {
           const cBytes = cadastralBytesList[i];
           if (cBytes) {
-            const mapLabel = config?.cadastralMapLabelOverride?.toUpperCase() || 'CADASTRAL MAP';
+            const mapLabel = 'CADASTRAL MAP';
             drawMapHeader(`${mapLabel}${cadastralBytesList.length > 1 ? ` ${i + 1}` : ''}`);
             r.advanceCursor(8);
             await r.drawImageBlock(cBytes, {
@@ -1734,7 +1735,7 @@ export default function BankReportBuilder({
       // ── 3. Property Photographs (Starts on fresh page) ──
       if (propImageBytes.length > 0) {
         r.newPage();
-        const photoTitle = config?.id === 'bank-of-baroda' ? '11. PROPERTY PHOTOGRAPHS' : 'PROPERTY PHOTOGRAPHS';
+        const photoTitle = config?.id === 'bank-of-baroda' ? '13. PROPERTY PHOTOGRAPHS' : 'PROPERTY PHOTOGRAPHS';
         r.drawSectionHeader(photoTitle);
         r.advanceCursor(8);
 
@@ -2266,9 +2267,18 @@ export default function BankReportBuilder({
 
   const isFieldHidden = (key: string) => config?.hiddenFields?.includes(key) || false;
   const getSectionNumber = (id: string, fallback: number | string) => {
-    if (config?.sectionNumbers && config.sectionNumbers[id] !== undefined) return config.sectionNumbers[id];
+    const aliases =
+      id === 'section-documents' ? [id, 'documents'] :
+      id === 'section-maps' ? [id, 'section-12', 'maps'] :
+      id === 'section-photographs' ? [id, 'section-11', 'photographs'] :
+      [id];
+    if (config?.sectionNumbers) {
+      for (const key of aliases) {
+        if (config.sectionNumbers[key] !== undefined) return config.sectionNumbers[key];
+      }
+    }
     if (!config?.navSections) return fallback;
-    const index = config.navSections.findIndex(s => s.id === id);
+    const index = config.navSections.findIndex(s => aliases.includes(s.id));
     return index !== -1 ? index + 1 : fallback;
   };
 const getSectionTitle = (id: string, fallback: string) => config?.navSections?.find(s => s.id === id)?.title || fallback;
@@ -2976,9 +2986,9 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
         )}
 
         {/* ── Section Documents ── */}
-        {!isSectionHidden('documents') && (
+        {!isSectionHidden('section-documents') && !isSectionHidden('documents') && (
           <BaseDocumentsSection
-            title={config?.fieldLabels?.['documents-title'] || 'Documents'}
+            title={config?.fieldLabels?.['section-documents-title'] || config?.fieldLabels?.['documents-title'] || 'Documents'}
             documentImages={fields.documentImages || []}
             documentImageNames={fields.documentImageNames || []}
             isReadOnly={isReadOnly}
@@ -2987,13 +2997,13 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
             onRemoveImage={handleDocumentRemove}
             onReorderImages={handleDocumentReorder}
             onUploadImages={handleDocumentUpload}
-            sectionNumber={getSectionNumber('documents', isApartmentFlat ? 10 : 11)}
+            sectionNumber={getSectionNumber('section-documents', isApartmentFlat ? 10 : 11)}
             sectionId="section-documents"
           />
         )}
 
         {/* ── Section Maps & Sketches (Multi-Photo Supported) ── */}
-        {!isSectionHidden('section-12') && !isSectionHidden('maps') && (() => {
+        {!isSectionHidden('section-maps') && !isSectionHidden('maps') && (() => {
           const allExtraSections = [
             ...(config?.extraSectionsStart || []),
             ...(config?.extraSections || []),
@@ -3013,7 +3023,7 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
           const technicalAddress = fields.propertyAddressSite || fields.propertyAddressAsVisit || fields.propertyAddress || getFullAddress() || fields.ownerAddress || '';
           return (
             <BaseMapsSection
-              title={config?.fieldLabels?.['section-12-title'] || 'Maps'}
+              title={config?.fieldLabels?.['section-maps-title'] || config?.fieldLabels?.['section-12-title'] || 'Maps'}
               locationMapImages={fields.locationMapImages || normalizeMapImages(fields.locationMapImage)}
               mouzaMapImages={fields.mouzaMapImages || normalizeMapImages(fields.mouzaMapImage)}
               sketchMapImages={fields.sketchMapImages || []}
@@ -3030,7 +3040,6 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
               coordinatesSectionName="Property Details"
               isReadOnly={isReadOnly}
               uploading={uploading}
-              cadastralMapLabelOverride={config?.cadastralMapLabelOverride}
               onLocationMapUpload={(e) => handleFileUpload(e, 'locationMapImages')}
               onLocationMapRemove={(idx) => removeMapImage('locationMapImages', idx)}
               onMouzaMapUpload={(e) => handleFileUpload(e, 'mouzaMapImages')}
@@ -3046,17 +3055,17 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
               onReorderSketchMap={(newImgs) => reorderMapImage('sketchMapImages', newImgs)}
               onReorderCadastralMap={(newImgs) => reorderMapImage('cadastralMapImages', newImgs)}
               onReorderBdaMap={(newImgs) => reorderMapImage('bdaMapImages', newImgs)}
-              sectionNumber={getSectionNumber('section-12', isApartmentFlat ? 11 : 12)}
-              sectionId="section-12"
+              sectionNumber={getSectionNumber('section-maps', isApartmentFlat ? 11 : 12)}
+              sectionId="section-maps"
               mapOrder={config?.mapOrder || ['location', 'mouza', 'sketch', 'cadastral', 'bda']}
             />
           );
         })()}
 
         {/* ── Section Photographs ── */}
-        {!isSectionHidden('section-11') && !isSectionHidden('photographs') && (
+        {!isSectionHidden('section-photographs') && !isSectionHidden('photographs') && (
           <BasePhotographsSection
-            title={config?.fieldLabels?.['section-11-title'] || 'Photographs'}
+            title={config?.fieldLabels?.['section-photographs-title'] || config?.fieldLabels?.['section-11-title'] || 'Photographs'}
             propertyImages={fields.propertyImages || []}
             propertyImageNames={fields.propertyImageNames || []}
             isReadOnly={isReadOnly}
@@ -3077,8 +3086,8 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
             }}
             onUploadImages={(e) => handleFileUpload(e, 'propertyImages')}
             onOpenBucketPicker={openBucketPicker}
-            sectionNumber={getSectionNumber('section-11', isApartmentFlat ? 12 : 13)}
-            sectionId="section-11"
+            sectionNumber={getSectionNumber('section-photographs', isApartmentFlat ? 12 : 13)}
+            sectionId="section-photographs"
           />
         )}
 
@@ -3262,8 +3271,8 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
             { id: `section-${isApartmentFlat ? 10 : 11}`, title: 'Certificate' },
             ...(config?.extraSections || []).map((es, idx) => ({ id: es.id || `extra-section-${idx}`, title: es.title })),
             { id: 'section-documents', title: 'Documents' },
-            { id: 'section-12', title: 'Maps' },
-            { id: 'section-11', title: 'Photographs' },
+            { id: 'section-maps', title: 'Maps' },
+            { id: 'section-photographs', title: 'Photographs' },
             ...(config?.extraSectionsEnd || []).map((es, idx) => ({ id: es.id || `extra-section-end-${idx}`, title: es.title })),
             { id: `section-${isApartmentFlat ? 14 : 15}`, title: 'Annexures' },
           ]

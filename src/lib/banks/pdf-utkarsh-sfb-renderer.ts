@@ -371,27 +371,17 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
     ]);
 
     // ==========================================
-    // 7. LOCATION MAPS & SKETCHES
-    // ==========================================
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.cadastralMapImages || []),
-      ...(this.fields.bdaMapImages || []),
-      ...(this.fields.maps || []),
-    ];
-    if (maps && maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION PLAN & SKETCH MAP');
-    }
-
-    // ==========================================
-    // 8. VERIFIED DOCUMENTS
+    // 7. VERIFIED DOCUMENTS
     // ==========================================
     const docs = this.fields.documentImages || this.fields.documents || [];
     if (docs && docs.length > 0) {
       await this.drawDocumentsGallery(docs);
     }
+
+    // ==========================================
+    // 8. LOCATION MAPS & SKETCHES
+    // ==========================================
+    await this.drawCategorizedMaps(this.fields, { fallbackTitle: 'LOCATION PLAN & SKETCH MAP' });
 
     // ==========================================
     // 9. SITE PHOTOGRAPHS

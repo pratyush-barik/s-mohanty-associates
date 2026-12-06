@@ -385,7 +385,11 @@ export default function IndusIndHLLAP({
       projectCode,
       documents: docBytesList,
       photos: photoBytesList,
-      maps: [...locMapBytes, ...mouzaMapBytes, ...sketchMapBytes, ...cadastralMapBytes, ...bdaMapBytes],
+      locationMapImages: locMapBytes,
+      mouzaMapImages: mouzaMapBytes,
+      sketchMapImages: sketchMapBytes,
+      cadastralMapImages: cadastralMapBytes,
+      bdaMapImages: bdaMapBytes,
     });
 
     return await renderer.render();

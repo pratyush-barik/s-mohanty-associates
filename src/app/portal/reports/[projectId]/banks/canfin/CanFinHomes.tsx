@@ -26,14 +26,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
     { id: 'canfin-section-8', title: 'Structural Condition' },
     { id: 'canfin-section-9', title: 'Remarks & Declarations' },
     { id: 'section-documents', title: 'Documents' },
-    { id: 'section-12', title: 'Maps' },
-    { id: 'section-11', title: 'Photographs' },
+    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-photographs', title: 'Photographs' },
   ],
   fieldLabels: {
-    'documents-title': 'Documents',
     'section-documents-title': 'Documents',
-    'section-12-title': 'Maps',
-    'section-11-title': 'Property Photographs',
+    'section-maps-title': 'Maps',
+    'section-photographs-title': 'Property Photographs',
   },
   defaultValues: {
     purpose: 'Housing Loan / Composite Loan',

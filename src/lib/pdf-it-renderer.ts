@@ -1633,6 +1633,23 @@ export async function generateIncomeTaxPDF(
     }
   };
 
+  // Maps: Location Map, CII Table, BDA Map, Benchmark Value, Sketch Maps
+  await embedImage(locationBytes, 'LOCATION MAP WITH GPA CO-ORDINATE', CW, 350);
+
+  if (ciiBytes) await embedImage(ciiBytes, 'COST INFLATION INDEX (CII) TABLE', CW, 400);
+  if (bdaBytes) await embedImage(bdaBytes, 'BDA MAP', CW, 400);
+
+  await embedImage(benchmarkBytes, 'BENCHMARK VALUE', CW, 600);
+
+  if (sketchBytesList && sketchBytesList.length > 0) {
+    for (let i = 0; i < sketchBytesList.length; i++) {
+      const sBytes = sketchBytesList[i];
+      if (sBytes) {
+        await embedImage(sBytes, `SKETCH MAP${sketchBytesList.length > 1 ? ` ${i + 1}` : ''}`, CW, 600);
+      }
+    }
+  }
+
   // Property photos
   if (propImageBytes.length > 0) {
     addPageNum(page, pageNum);
@@ -1672,26 +1689,6 @@ export async function generateIncomeTaxPDF(
   if (easementImageBytes.length > 0) {
     for (let i = 0; i < easementImageBytes.length; i++) {
       await embedImage(easementImageBytes[i], `ANNEXURE — EASEMENT AGREEMENT COPY${easementImageBytes.length > 1 ? ` (${i + 1})` : ''}`, CW, 600);
-    }
-  }
-
-  // Location Map
-  await embedImage(locationBytes, 'LOCATION MAP WITH GPA CO-ORDINATE', CW, 350);
-
-  // CII Table or BDA Map
-  if (ciiBytes) await embedImage(ciiBytes, 'COST INFLATION INDEX (CII) TABLE', CW, 400);
-  if (bdaBytes) await embedImage(bdaBytes, 'BDA MAP', CW, 400);
-
-  // Benchmark Value
-  await embedImage(benchmarkBytes, 'BENCHMARK VALUE', CW, 600);
-
-  // Sketch Map
-  if (sketchBytesList && sketchBytesList.length > 0) {
-    for (let i = 0; i < sketchBytesList.length; i++) {
-      const sBytes = sketchBytesList[i];
-      if (sBytes) {
-        await embedImage(sBytes, `SKETCH MAP${sketchBytesList.length > 1 ? ` ${i + 1}` : ''}`, CW, 600);
-      }
     }
   }
 

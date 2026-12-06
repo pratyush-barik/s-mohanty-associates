@@ -227,17 +227,7 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════
     // 8. LOCATION SKETCH & MAPS
     // ══════════════════════════════════════════
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-      ...(this.fields.cadastralMapImages || []),
-      ...(this.fields.bdaMapImages || []),
-      ...(this.fields.maps || []),
-    ];
-    if (maps && maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION MAP');
-    }
+    await this.drawCategorizedMaps(this.fields);
 
     // ══════════════════════════════════════════
     // 9. SITE PHOTOGRAPHS

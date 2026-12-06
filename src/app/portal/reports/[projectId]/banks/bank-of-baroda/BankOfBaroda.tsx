@@ -776,14 +776,13 @@ export const BANK_OF_BARODA_CONFIG: BankConfig = {
     { id: 'bob-section-questionnaire', title: 'Declaration (Questionnaire)' },
     { id: 'bob-section-code-of-conduct', title: 'Code of Conduct' },
     { id: 'section-documents', title: 'Documents' },
-    { id: 'section-12', title: 'Maps' },
-    { id: 'section-11', title: 'Property Photographs' },
+    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-photographs', title: 'Property Photographs' },
   ],
   fieldLabels: {
-    'documents-title': 'DOCUMENTS',
     'section-documents-title': 'DOCUMENTS',
-    'section-12-title': 'MAPS',
-    'section-11-title': 'PROPERTY PHOTOGRAPHS',
+    'section-maps-title': 'MAPS',
+    'section-photographs-title': 'PROPERTY PHOTOGRAPHS',
   },
   defaultValues: {
     // ── Section 1: Cover Page ──

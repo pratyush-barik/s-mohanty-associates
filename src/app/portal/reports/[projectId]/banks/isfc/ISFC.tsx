@@ -4204,7 +4204,7 @@ export const ISFC_CONFIG: BankConfig = {
     { id: 'section-12', title: 'Certificate' },
     { id: 'section-documents', title: 'Documents' },
     { id: 'section-maps', title: 'Maps' },
-    { id: 'section-11', title: 'Photographs' },
+    { id: 'section-photographs', title: 'Photographs' },
     { id: 'annexures', title: 'Annexures' },
   ],
   extraSectionsStart: [

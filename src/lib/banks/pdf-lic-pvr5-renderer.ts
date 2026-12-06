@@ -185,9 +185,6 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
       { label: 'SIGNATURE OF THE VALUER\n(S MOHANTY ASSOCIATES)', value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
     ]);
 
-    await this.drawStandardAttachments(this.fields, {
-      mapTitle: 'LOCATION SKETCH / PROGRESS MAPS',
-      order: ['photos', 'maps', 'docs'],
-    });
+    await this.drawStandardAttachments(this.fields);
   }
 }

@@ -520,17 +520,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════
     // 8. AMIN SKETCH-MAP & LOCATION MAPS
     // ══════════════════════════════════════════
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.cadastralMapImages || []),
-      ...(this.fields.bdaMapImages || []),
-      ...(this.fields.maps || []),
-    ];
-    if (maps && maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION MAP');
-    }
+    await this.drawCategorizedMaps(this.fields);
 
     // ══════════════════════════════════════════
     // 9. SITE PHOTOGRAPHS

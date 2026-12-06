@@ -493,8 +493,17 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     ]);
 
     // ═══════════════════════════════════════════════
-    // ANNEXURES: PHOTOGRAPHS, MAPS, DOCUMENTS
+    // ANNEXURES: DOCUMENTS, MAPS, PHOTOGRAPHS
     // ═══════════════════════════════════════════════
+    // Documents Gallery
+    const hasDocs = Boolean(this.fields.documentImages && this.fields.documentImages.length > 0);
+    if (hasDocs) {
+      await this.drawDocumentsGallery(this.fields.documentImages, undefined, 240, true);
+    }
+
+    // Maps Gallery
+    await this.drawCategorizedMaps(this.fields, { forceNewPageFirst: !hasDocs });
+
     // Photo Cover Header & Grid
     if (this.fields.propertyImages && this.fields.propertyImages.length > 0) {
       this.addPage();
@@ -517,23 +526,6 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
       this.advanceCursor(8);
 
       await this.drawPhotoGrid(this.fields.propertyImages, 'Property Photos', 180, false);
-    }
-
-    // Maps Gallery
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-      ...(this.fields.cadastralMapImages || []),
-      ...(this.fields.bdaMapImages || []),
-    ];
-    if (maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION & REVENUE MAPS', 230, true);
-    }
-
-    // Documents Gallery
-    if (this.fields.documentImages && this.fields.documentImages.length > 0) {
-      await this.drawDocumentsGallery(this.fields.documentImages);
     }
   }
 }

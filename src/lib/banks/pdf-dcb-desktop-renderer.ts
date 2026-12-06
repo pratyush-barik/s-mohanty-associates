@@ -318,32 +318,13 @@ export class PDFDcbDesktopRenderer extends PDFBankRenderer {
       }
     }
 
-    // 2. Maps
-    const dcbAny = this.dcb as any;
-    const maps = [
-      ...(this.dcb.locationMapImages || []),
-      ...(dcbAny.mouzaMapImages || []),
-      ...(dcbAny.sketchMapImages || []),
-      ...(dcbAny.cadastralMapImages || []),
-      ...(dcbAny.bdaMapImages || []),
-    ];
-    if (maps.length > 0) {
-      this.addNewPage();
-      this.drawSectionHeader('ANNEXURE: LOCATION & MASTER PLAN MAPS');
-      for (let i = 0; i < maps.length; i++) {
-        const bytes = await fetchBytes(maps[i]);
-        if (bytes) {
-          await this.drawImageSection(bytes, '', 240);
-        }
-      }
-    }
+    // 2. Maps (per category)
+    await this.drawCategorizedMaps(this.dcb, { forceNewPageFirst: true });
 
     // 3. Photographs
     const photos = this.dcb.propertyImages || [];
     const photoNames = this.dcb.propertyImageNames || [];
     if (photos.length > 0) {
-      this.addNewPage();
-      this.drawSectionHeader('ANNEXURE: PROPERTY PHOTOGRAPHS (ACTUAL SITE INSPECTION)');
       const photoObjects: { bytes: Uint8Array; label?: string }[] = [];
       for (let i = 0; i < photos.length; i++) {
         const bytes = await fetchBytes(photos[i]);
@@ -355,7 +336,7 @@ export class PDFDcbDesktopRenderer extends PDFBankRenderer {
         }
       }
       if (photoObjects.length > 0) {
-        await this.drawPhotoGrid(photoObjects, 'Property Photographs', 180, false);
+        await this.drawPhotoGrid(photoObjects, 'ANNEXURE: PROPERTY PHOTOGRAPHS (ACTUAL SITE INSPECTION)', 180, true);
       }
     }
   }

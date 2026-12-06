@@ -32,14 +32,13 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
     { id: 'clix-section-11', title: 'Derived Values (Realizable & Distress)' },
     { id: 'clix-section-12', title: 'Remarks & Declarations' },
     { id: 'section-documents', title: 'Documents' },
-    { id: 'section-12', title: 'Maps' },
-    { id: 'section-11', title: 'Photographs' },
+    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-photographs', title: 'Photographs' },
   ],
   sectionNumbers: {
-    'documents': 13,
     'section-documents': 13,
-    'section-12': 14,
-    'section-11': 15,
+    'section-maps': 14,
+    'section-photographs': 15,
   },
   
   extraSectionsStart: [

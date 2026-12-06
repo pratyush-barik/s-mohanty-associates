@@ -3523,14 +3523,13 @@ export const GIC_HOUSING_CONFIG: BankConfig = {
     { id: 'gic-section-9', title: 'ESTIMATED VALUE OF THE PROPERTY AFTER ABOVE RENOVATION' },
     { id: 'gic-section-10', title: 'REMARKS & CERTIFICATE' },
     { id: 'section-documents', title: 'Documents' },
-    { id: 'section-12', title: 'Maps' },
-    { id: 'section-11', title: 'Property Photographs' },
+    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-photographs', title: 'Property Photographs' },
   ],
   fieldLabels: {
-    'documents-title': 'DOCUMENTS',
     'section-documents-title': 'DOCUMENTS',
-    'section-12-title': 'MAPS',
-    'section-11-title': 'PROPERTY PHOTOGRAPHS',
+    'section-maps-title': 'MAPS',
+    'section-photographs-title': 'PROPERTY PHOTOGRAPHS',
   },
   defaultValues: {
     purpose: 'Housing Loan Valuation',

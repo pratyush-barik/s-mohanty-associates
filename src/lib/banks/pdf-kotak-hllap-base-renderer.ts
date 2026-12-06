@@ -824,13 +824,6 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
     const rawDocs = (this.fields as any).propertyDocuments || this.fields.documents || [];
     const docNames = (this.fields as any).propertyDocumentNames || [];
     const fAny = this.fields as any;
-    const maps = [
-      ...(fAny.locationMaps?.length ? fAny.locationMaps : (fAny.locationMapImages?.length ? fAny.locationMapImages : (this.fields.mapImages || []))),
-      ...(fAny.mouzaMapImages || []),
-      ...(fAny.sketchMapImages || []),
-      ...(fAny.cadastralMapImages || []),
-      ...(fAny.bdaMapImages || []),
-    ];
     const rawPhotos = (this.fields as any).propertyPhotos || this.fields.photos || this.fields.selectedPhotos || [];
     const photoNames = (this.fields as any).propertyPhotoNames || [];
 
@@ -851,10 +844,8 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
       await this.drawDocumentsGallery(docs, undefined, 240, true);
     }
 
-    // 2. Location Maps
-    if (maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION MAPS', 230, true);
-    }
+    // 2. Location Maps (per category)
+    await this.drawCategorizedMaps(fAny, { forceNewPageFirst: true });
 
     // 3. Site Photographs
     if (photos.length > 0) {

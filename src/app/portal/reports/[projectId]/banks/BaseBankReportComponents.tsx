@@ -1561,7 +1561,6 @@ export function BaseMapsSection({
   title = 'Maps',
   mapOrder = ['location', 'mouza', 'sketch', 'cadastral', 'bda'],
   withoutSectionWrapper = false,
-  cadastralMapLabelOverride,
   defaultOpen = false,
 }: {
   locationMapImage?: string | string[];
@@ -1603,7 +1602,6 @@ export function BaseMapsSection({
   title?: string;
   mapOrder?: ('location' | 'mouza' | 'sketch' | 'cadastral' | 'bda')[];
   withoutSectionWrapper?: boolean;
-  cadastralMapLabelOverride?: string;
   defaultOpen?: boolean;
 }) {
   // Auto-extract coordinates from fields if latitude/longitude was not directly passed
@@ -1947,18 +1945,16 @@ export function BaseMapsSection({
     <div key="cadastral">
       <MapImageCategoryCard
         images={normCadastralImages}
-        categoryLabel={cadastralMapLabelOverride || "Cadastral Map"}
+        categoryLabel="Cadastral Map"
         isReadOnly={isReadOnly}
         uploading={isCadastralUploading}
-        icon={cadastralMapLabelOverride ? "📍" : "🌐"}
-        title={cadastralMapLabelOverride || "Cadastral Map"}
-        btnLabel={cadastralMapLabelOverride || "Cadastral Map"}
+        icon="🌐"
+        title="Cadastral Map"
+        btnLabel="Cadastral Map"
         onUpload={onCadastralMapUpload}
         onRemove={onCadastralMapRemove}
         onReorder={onReorderCadastralMap}
-        emptyMessage={cadastralMapLabelOverride 
-          ? `No ${cadastralMapLabelOverride} uploaded yet. Click '+ Add ${cadastralMapLabelOverride}' to upload one or more maps.` 
-          : "No Cadastral Map uploaded yet. Click '+ Add Cadastral Map' to upload one or more maps."}
+        emptyMessage="No Cadastral Map uploaded yet. Click '+ Add Cadastral Map' to upload one or more maps."
       />
     </div>
   );

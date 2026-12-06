@@ -3857,12 +3857,13 @@ export const HDB_FINANCIAL_CONFIG: BankConfig = {
     { id: 'hdb-section-technical-details', title: 'TECHNICAL DETAILS' },
     { id: 'hdb-section-summary', title: '10 SUMMARY' },
     { id: 'section-documents', title: 'Documents' },
-    { id: 'section-11', title: 'Property Photographs' },
+    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-photographs', title: 'Property Photographs' },
   ],
   fieldLabels: {
-    'documents-title': 'DOCUMENTS',
     'section-documents-title': 'DOCUMENTS',
-    'section-11-title': 'PROPERTY PHOTOGRAPHS',
+    'section-maps-title': 'MAPS',
+    'section-photographs-title': 'PROPERTY PHOTOGRAPHS',
   },
   defaultValues: {
     purpose: 'Mortgage / Loan Against Property',

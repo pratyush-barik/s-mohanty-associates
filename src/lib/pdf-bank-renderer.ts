@@ -879,49 +879,61 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
   }
 
   /**
-   * Draw an Image on the page with an optional caption and bounding border
+   * Draw an Image on the page inside a padded bounding container with an optional caption
    */
   async drawImageSection(imageBytes: Uint8Array, caption = '', maxH = 260, drawBorder = true): Promise<void> {
     if (!imageBytes || imageBytes.length === 0) return;
 
     const hasCaption = !!(caption && caption.trim().length > 0);
-    this.checkPageBreak(maxH + (hasCaption ? 20 : 0));
     try {
       const img = await this.embedImgSafe(imageBytes);
       if (!img) return;
 
-      const scale = Math.min(CONTENT_W / img.width, maxH / img.height, 1);
+      const effectiveMaxH = Math.min(maxH, Math.max(120, PAGE_H - MARGIN_T - MARGIN_B - (hasCaption ? 24 : 4)));
+      const pad = drawBorder ? Math.min(8, Math.floor(effectiveMaxH / 6)) : 0;
+      const boxX = MARGIN_L;
+      const boxW = CONTENT_W;
+      const innerMaxW = Math.max(40, boxW - pad * 2);
+      const innerMaxH = Math.max(40, effectiveMaxH - pad * 2);
+
+      const scale = Math.min(innerMaxW / img.width, innerMaxH / img.height, 1);
       const w = img.width * scale;
       const h = img.height * scale;
-      const x = MARGIN_L + (CONTENT_W - w) / 2;
-      const y = this.pdfY(this.cursorY) - h;
+      const boxH = h + pad * 2;
+      const captionSpace = hasCaption ? 20 : 0;
+
+      this.checkPageBreak(boxH + captionSpace);
+
+      const boxY = this.pdfY(this.cursorY) - boxH;
+      const imgX = boxX + (boxW - w) / 2;
+      const imgY = boxY + pad;
+
+      this.page.drawImage(img, { x: imgX, y: imgY, width: w, height: h });
 
       if (drawBorder) {
         this.page.drawRectangle({
-          x: MARGIN_L,
-          y: this.pdfY(this.cursorY) - h,
-          width: CONTENT_W,
-          height: h,
+          x: boxX,
+          y: boxY,
+          width: boxW,
+          height: boxH,
           borderColor: rgb(0, 0, 0),
           borderWidth: BORDER_W,
         });
       }
 
-      this.page.drawImage(img, { x, y, width: w, height: h });
-
       if (hasCaption) {
         const text = this.sanitizeText(caption.trim());
         const tw = this.fontItalic.widthOfTextAtSize(text, FONT_SIZE_CAPTION);
         this.page.drawText(text, {
-          x: MARGIN_L + (CONTENT_W - tw) / 2,
-          y: y - 12,
+          x: Math.max(boxX, boxX + (boxW - tw) / 2),
+          y: boxY - 12,
           size: FONT_SIZE_CAPTION,
           font: this.fontItalic,
           color: rgb(0, 0, 0),
         });
-        this.cursorY += h + 20;
+        this.cursorY += boxH + captionSpace;
       } else {
-        this.cursorY += h;
+        this.cursorY += boxH;
       }
     } catch (e) {
       console.error('Failed to embed image:', e);
@@ -1066,7 +1078,7 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
 
     // Both title header and first image MUST fit together on the current page.
     // If not enough space, start on the next page so the title is never orphaned without its content.
-    const neededForTitleAndImage = 44 + maxImageH + 20;
+    const neededForTitleAndImage = 60 + maxImageH;
 
     if (forceNewPage || this.cursorY === 0 || this.availableHeight < neededForTitleAndImage) {
       if (this.cursorY > 0) {
@@ -1123,7 +1135,7 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
 
     for (let i = 0; i < normalized.length; i++) {
       const { bytes, title: docTitle } = normalized[i];
-      const neededForTitleAndImage = 44 + maxImageH + 10;
+      const neededForTitleAndImage = 60 + maxImageH;
 
       if ((i === 0 && forceNewPage) || this.cursorY === 0 || this.availableHeight < neededForTitleAndImage) {
         if (this.cursorY > 0) {
@@ -1178,7 +1190,70 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
   }
 
   /**
-   * Draw all standard attachments (Documents, all 5 Map categories, Property Photographs)
+   * Draw each populated map category (Google Satellite Map, Mouza Map, Sketch Map,
+   * Cadastral Map, BDA Map) under its own dedicated heading, falling back to
+   * legacy uncategorized `maps`/`mapImages` only if any items exist outside the 5 buckets.
+   */
+  async drawCategorizedMaps(
+    rawFields?: any,
+    opts?: {
+      fallbackTitle?: string;
+      maxImageH?: number;
+      forceNewPageFirst?: boolean;
+    }
+  ): Promise<boolean> {
+    const f = rawFields || (this as any).fields || {};
+    const toList = (val: any): any[] => {
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (typeof val === 'string' && val.trim()) return [val.trim()];
+      return [];
+    };
+
+    const rawLoc = toList(
+      f.locationMapImages?.length ? f.locationMapImages : (f.locationMaps?.length ? f.locationMaps : f.locationMapImage)
+    );
+    const rawMouza = toList(f.mouzaMapImages?.length ? f.mouzaMapImages : f.mouzaMapImage);
+    const rawSketch = toList(f.sketchMapImages?.length ? f.sketchMapImages : f.sketchMapImage);
+    const rawCadastral = toList(f.cadastralMapImages?.length ? f.cadastralMapImages : f.cadastralMapImage);
+    const rawBda = toList(f.bdaMapImages?.length ? f.bdaMapImages : f.bdaMapImage);
+
+    const categorizedKeys = new Set<string>();
+    const getItemKey = (item: any) => (typeof item === 'string' ? item.trim() : String(item?.url || item?.data || '')).trim();
+    for (const item of [...rawLoc, ...rawMouza, ...rawSketch, ...rawCadastral, ...rawBda]) {
+      const k = getItemKey(item);
+      if (k) categorizedKeys.add(k);
+    }
+
+    const legacyMaps = [...toList(f.maps), ...toList(f.mapImages)].filter((item) => {
+      const k = getItemKey(item);
+      return !k || !categorizedKeys.has(k);
+    });
+
+    const buckets: { title: string; images: any[] }[] = [
+      { title: 'GOOGLE SATELLITE MAP', images: rawLoc },
+      { title: 'MOUZA MAP', images: rawMouza },
+      { title: 'SKETCH MAP', images: rawSketch },
+      { title: 'CADASTRAL MAP', images: rawCadastral },
+      { title: 'BDA MAP', images: rawBda },
+    ];
+    if (legacyMaps.length > 0) {
+      buckets.push({ title: opts?.fallbackTitle || 'LOCATION / ROUTE MAP', images: legacyMaps });
+    }
+
+    let drewAny = false;
+    const maxH = opts?.maxImageH ?? 230;
+    for (const bucket of buckets) {
+      if (bucket.images.length === 0) continue;
+      const forceNew = !drewAny && Boolean(opts?.forceNewPageFirst);
+      await this.drawMapGallery(bucket.images, bucket.title, maxH, forceNew);
+      drewAny = true;
+    }
+    return drewAny;
+  }
+
+  /**
+   * Draw all standard attachments in universal order:
+   * Documents -> Maps (per-category) -> Property Photographs
    * using safe field resolution across standard and legacy keys.
    */
   async drawStandardAttachments(
@@ -1204,16 +1279,6 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
       typeof d === 'string' ? { url: d, name: docNames[i] || '' } : d
     );
 
-    const maps = [
-      ...toList(f.locationMapImages?.length ? f.locationMapImages : (f.locationMaps?.length ? f.locationMaps : f.locationMapImage)),
-      ...toList(f.mouzaMapImages?.length ? f.mouzaMapImages : f.mouzaMapImage),
-      ...toList(f.sketchMapImages?.length ? f.sketchMapImages : f.sketchMapImage),
-      ...toList(f.cadastralMapImages?.length ? f.cadastralMapImages : f.cadastralMapImage),
-      ...toList(f.bdaMapImages?.length ? f.bdaMapImages : f.bdaMapImage),
-      ...toList(f.maps),
-      ...toList(f.mapImages),
-    ];
-
     const rawPhotos = toList(f.propertyImages?.length ? f.propertyImages : (f.propertyPhotos?.length ? f.propertyPhotos : (f.photographs?.length ? f.photographs : f.photos)));
     const photoNames: string[] = Array.isArray(f.propertyImageNames)
       ? f.propertyImageNames
@@ -1222,15 +1287,15 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
       typeof p === 'string' ? { url: p, label: photoNames[i] || '' } : p
     );
 
-    const order = opts?.order || ['docs', 'maps', 'photos'];
-    for (const part of order) {
-      if (part === 'docs' && docs.length > 0) {
-        await this.drawDocumentsGallery(docs);
-      } else if (part === 'maps' && maps.length > 0) {
-        await this.drawMapGallery(maps, opts?.mapTitle || 'LOCATION SKETCH / ROUTE MAP');
-      } else if (part === 'photos' && photos.length > 0) {
-        await this.drawPhotoGrid(photos, opts?.photoTitle || 'PHOTOGRAPHS OF PROPERTY');
-      }
+    // Universal Enclosure Order Invariant: Documents -> Maps -> Photographs
+    if (docs.length > 0) {
+      await this.drawDocumentsGallery(docs);
+    }
+
+    await this.drawCategorizedMaps(f, { fallbackTitle: opts?.mapTitle });
+
+    if (photos.length > 0) {
+      await this.drawPhotoGrid(photos, opts?.photoTitle || 'PHOTOGRAPHS OF PROPERTY');
     }
   }
 }

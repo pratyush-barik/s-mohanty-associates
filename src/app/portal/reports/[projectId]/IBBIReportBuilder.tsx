@@ -857,7 +857,7 @@ const FloatingNavigator = () => {
     { id: 'section-11', title: 'Architectural' },
     { id: 'section-12', title: 'Engineering' },
     { id: 'section-13', title: 'Valuation' },
-    { id: 'section-14', title: 'Photos/Maps' },
+    { id: 'section-14', title: 'Maps & Photos' },
     { id: 'section-15', title: 'Assumptions' },
     { id: 'section-conclusion', title: 'Conclusion' },
     { id: 'section-declaration', title: 'Declaration' },
@@ -4542,8 +4542,8 @@ Our valuation is based on information obtained from the client and on data gathe
               )}
             </div>
           </Section>
-          {/* ── Section 14: Photos & Maps ── */}
-          <Section title="Photos & Maps" number={14}>
+          {/* ── Section 14: Maps & Photos ── */}
+          <Section title="Maps & Photos" number={14}>
             {/* Location Map with GPS Co-ordinate */}
             <div className="mb-6 space-y-4">
               <div className="flex items-center justify-between mb-2">

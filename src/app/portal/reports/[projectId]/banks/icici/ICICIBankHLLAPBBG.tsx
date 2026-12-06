@@ -119,9 +119,9 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
   hiddenFields: ['to', 'dateOfValuation', 'refNo'],
   hiddenSections: ['section-1', 'section-2', 'section-3', 'section-4', 'section-5', 'section-6', 'section-7', 'section-7b', 'section-7c', 'section-8', 'section-9', 'section-10', 'section-15', 'annexures'],
   sectionNumbers: {
-    'documents': 11,
-    'section-12': 12,
-    'section-11': 13,
+    'section-documents': 11,
+    'section-maps': 12,
+    'section-photographs': 13,
     'section-15': 15,
   },
   navSections: [
@@ -134,6 +134,9 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
     { id: 'icici-section-8', title: 'BUILDING USAGE DETAILS' },
     { id: 'icici-section-9', title: 'REMARKS' },
     { id: 'icici-section-declarations', title: 'DECLARATIONS' },
+    { id: 'section-documents', title: 'Documents' },
+    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-photographs', title: 'Photographs' },
   ],
   getPDFRenderer: (fields: any, projectCode?: string) => new PDFIciciBankHlLapBbgRenderer({ ...fields, projectCode }),
   extraSectionsStart: [

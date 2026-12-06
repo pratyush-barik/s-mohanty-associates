@@ -124,9 +124,9 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
   hiddenFields: ['to', 'dateOfValuation', 'refNo'],
   hiddenSections: ['section-1', 'section-2', 'section-3', 'section-4', 'section-5', 'section-6', 'section-7', 'section-7b', 'section-7c', 'section-8', 'section-9', 'section-10', 'section-15', 'annexures'],
   sectionNumbers: {
-    'documents': 11,
-    'section-12': 12,
-    'section-11': 13,
+    'section-documents': 11,
+    'section-maps': 12,
+    'section-photographs': 13,
     'section-15': 15,
   },
   getPDFRenderer: (fields: any, projectCode?: string) => new PDFKotakBbgRenderer({ ...fields, projectCode }),
@@ -142,8 +142,8 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
     { id: 'kotak-section-9', title: 'Remarks / Observations' },
     { id: 'kotak-section-10', title: 'Declaration' },
     { id: 'section-documents', title: 'Documents' },
-    { id: 'section-12', title: 'Maps' },
-    { id: 'section-11', title: 'Photographs' },
+    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-photographs', title: 'Photographs' },
   ],
   defaultValues: {
     kotakBbgPurpose: 'To ascertain Market value, Realizable value & Distress value of the property for assisting Kotak Mahindra Bank Limited in making prudent banking decision',

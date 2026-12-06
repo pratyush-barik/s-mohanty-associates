@@ -1324,49 +1324,61 @@ export class PDFGeneralRenderer {
   }
 
   /**
-   * Draw an Image on the page with an optional caption and bounding border
+   * Draw an Image on the page inside a padded bounding container with an optional caption
    */
   async drawImageSection(imageBytes: Uint8Array, caption = '', maxH = 260, drawBorder = true): Promise<void> {
     if (!imageBytes || imageBytes.length === 0) return;
 
     const hasCaption = !!(caption && caption.trim().length > 0);
-    this.checkPageBreak(maxH + (hasCaption ? 20 : 0));
     try {
       const img = await this.embedImgSafe(imageBytes);
       if (!img) return;
 
-      const scale = Math.min(CONTENT_W / img.width, maxH / img.height, 1);
+      const effectiveMaxH = Math.min(maxH, Math.max(120, PAGE_H - MARGIN_T - MARGIN_B - (hasCaption ? 24 : 4)));
+      const pad = drawBorder ? Math.min(8, Math.floor(effectiveMaxH / 6)) : 0;
+      const boxX = MARGIN_L;
+      const boxW = CONTENT_W;
+      const innerMaxW = Math.max(40, boxW - pad * 2);
+      const innerMaxH = Math.max(40, effectiveMaxH - pad * 2);
+
+      const scale = Math.min(innerMaxW / img.width, innerMaxH / img.height, 1);
       const w = img.width * scale;
       const h = img.height * scale;
-      const x = MARGIN_L + (CONTENT_W - w) / 2;
-      const y = this.pdfY(this.cursorY) - h;
+      const boxH = h + pad * 2;
+      const captionSpace = hasCaption ? 20 : 0;
+
+      this.checkPageBreak(boxH + captionSpace);
+
+      const boxY = this.pdfY(this.cursorY) - boxH;
+      const imgX = boxX + (boxW - w) / 2;
+      const imgY = boxY + pad;
+
+      this.page.drawImage(img, { x: imgX, y: imgY, width: w, height: h });
 
       if (drawBorder) {
         this.page.drawRectangle({
-          x: MARGIN_L,
-          y: this.pdfY(this.cursorY) - h,
-          width: CONTENT_W,
-          height: h,
+          x: boxX,
+          y: boxY,
+          width: boxW,
+          height: boxH,
           borderColor: rgb(0, 0, 0),
           borderWidth: BORDER_W,
         });
       }
 
-      this.page.drawImage(img, { x, y, width: w, height: h });
-
       if (hasCaption) {
         const text = this.sanitizeText(caption.trim());
         const tw = this.fontItalic.widthOfTextAtSize(text, FONT_SIZE_CAPTION);
         this.page.drawText(text, {
-          x: MARGIN_L + (CONTENT_W - tw) / 2,
-          y: y - 12,
+          x: Math.max(boxX, boxX + (boxW - tw) / 2),
+          y: boxY - 12,
           size: FONT_SIZE_CAPTION,
           font: this.fontItalic,
           color: rgb(0, 0, 0),
         });
-        this.cursorY += h + 20;
+        this.cursorY += boxH + captionSpace;
       } else {
-        this.cursorY += h + 8;
+        this.cursorY += boxH + 8;
       }
     } catch {
       // ignore
@@ -1432,7 +1444,7 @@ export class PDFGeneralRenderer {
 
     if (normalized.length === 0) return;
 
-    const neededForTitleAndImage = 44 + maxImageH + 20;
+    const neededForTitleAndImage = 60 + maxImageH;
 
     if (forceNewPage || this.cursorY === 0 || this.availableHeight < neededForTitleAndImage) {
       if (this.cursorY > 0) {
@@ -1487,7 +1499,7 @@ export class PDFGeneralRenderer {
 
     for (let i = 0; i < normalized.length; i++) {
       const { bytes, title: docTitle } = normalized[i];
-      const neededForTitleAndImage = 44 + maxImageH + 10;
+      const neededForTitleAndImage = 60 + maxImageH;
 
       if ((i === 0 && forceNewPage) || this.cursorY === 0 || this.availableHeight < neededForTitleAndImage) {
         if (this.cursorY > 0) {
@@ -1538,7 +1550,7 @@ export class PDFGeneralRenderer {
     let w = img.width;
     let h = img.height;
     if (w > maxW) { h = h * (maxW / w); w = maxW; }
-    if (h > maxH) { h = h * (maxH / h); h = maxH; }
+    if (h > maxH) { w = w * (maxH / h); h = maxH; }
 
     const captionH = opts?.caption ? FONT_SIZE_CAPTION * LINE_HEIGHT + 4 : 0;
     const totalH = h + captionH + 8;

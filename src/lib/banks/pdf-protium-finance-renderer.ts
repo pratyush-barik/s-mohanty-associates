@@ -772,28 +772,17 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     ]);
 
     // ══════════════════════════════════════════════════════════════
-    // ATTACHMENTS: MAPS, DOCUMENTS, PHOTOGRAPHS
+    // ATTACHMENTS: DOCUMENTS, MAPS, PHOTOGRAPHS
     // ══════════════════════════════════════════════════════════════
-    const mapTitle = 'LOCATION MAP';
-
     const fAny = this.fields as any;
-    const maps = [
-      ...(this.fields.locationMaps?.length ? this.fields.locationMaps : (fAny.locationMapImages || [])),
-      ...(fAny.mouzaMapImages || []),
-      ...(fAny.sketchMapImages || []),
-      ...(fAny.cadastralMapImages || []),
-      ...(fAny.bdaMapImages || []),
-    ];
-    if (maps && maps.length > 0) {
-      await this.drawMapGallery(maps, mapTitle);
-    }
-
-    const docs = this.fields.propertyDocuments || [];
+    const docs = this.fields.propertyDocuments?.length ? this.fields.propertyDocuments : (fAny.documentImages || []);
     if (docs && docs.length > 0) {
       await this.drawDocumentsGallery(docs);
     }
 
-    const photos = this.fields.propertyPhotos || [];
+    await this.drawCategorizedMaps(fAny);
+
+    const photos = this.fields.propertyPhotos?.length ? this.fields.propertyPhotos : (fAny.propertyImages || []);
     if (photos && photos.length > 0) {
       await this.drawPhotoGrid(photos, 'PROPERTY SITE PHOTOGRAPHS');
     }

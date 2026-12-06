@@ -604,32 +604,29 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     ]);
 
     // ══════════════════════════════════════════════════════════════
-    // ATTACHMENTS: MAPS, DOCUMENTS, PHOTOGRAPHS
+    // ATTACHMENTS: DOCUMENTS, MAPS, PHOTOGRAPHS
     // ══════════════════════════════════════════════════════════════
-    const mapTitle = 'LOCATION MAP';
-
     const fAny = this.f as any;
-    const maps = [
-      ...(this.f.locationMaps?.length ? this.f.locationMaps : (fAny.locationMapImages || [])),
+    const docs = this.f.propertyDocuments?.length ? this.f.propertyDocuments : (fAny.documentImages || []);
+    const photos = this.f.propertyPhotos?.length ? this.f.propertyPhotos : (fAny.propertyImages || []);
+    const hasMaps = [
+      ...(this.f.locationMaps || []),
+      ...(fAny.locationMapImages || []),
       ...(fAny.mouzaMapImages || []),
       ...(fAny.sketchMapImages || []),
       ...(fAny.cadastralMapImages || []),
       ...(fAny.bdaMapImages || []),
-    ];
-    const docs = this.f.propertyDocuments || [];
-    const photos = this.f.propertyPhotos || [];
+    ].length > 0;
 
-    if (maps.length > 0 || docs.length > 0 || photos.length > 0) {
+    if (docs.length > 0 || hasMaps || photos.length > 0) {
       this.addNewPage();
-    }
-
-    if (maps && maps.length > 0) {
-      await this.drawMapGallery(maps, mapTitle);
     }
 
     if (docs && docs.length > 0) {
       await this.drawDocumentsGallery(docs);
     }
+
+    await this.drawCategorizedMaps(fAny);
 
     if (photos && photos.length > 0) {
       await this.drawPhotoGrid(photos, 'PROPERTY SITE PHOTOGRAPHS');

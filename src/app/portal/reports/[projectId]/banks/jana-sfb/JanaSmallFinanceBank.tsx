@@ -5674,7 +5674,7 @@ export const JANA_SMALL_FINANCE_BANK_CONFIG: BankConfig = {
     { id: 'jana-section-11', title: 'Final Declarations' },
     { id: 'section-documents', title: 'Documents' },
     { id: 'section-maps', title: 'Maps' },
-    { id: 'section-11', title: 'Photographs' },
+    { id: 'section-photographs', title: 'Photographs' },
     { id: 'annexures', title: 'Annexures' },
   ],
   extraSectionsStart: [

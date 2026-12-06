@@ -29,17 +29,16 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     { id: 'axis-sbb-section-9', title: 'Valuation Engine' },
     { id: 'axis-sbb-section-10', title: 'Remarks & Undertaking' },
     { id: 'section-documents', title: 'Documents' },
-    { id: 'section-12', title: 'Maps' },
-    { id: 'section-11', title: 'Property Photographs' },
+    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-photographs', title: 'Property Photographs' },
     { id: 'annexures', title: 'Annexures' },
   ],
   fieldLabels: {
-    'documents-title': '11. DOCUMENTS',
-    'section-12-title': '12. MAPS',
-    'section-11-title': '13. PROPERTY PHOTOGRAPHS',
+    'section-documents-title': '11. DOCUMENTS',
+    'section-maps-title': '12. MAPS',
+    'section-photographs-title': '13. PROPERTY PHOTOGRAPHS',
     'annexures-title': '14. ANNEXURES'
   },
-  cadastralMapLabelOverride: 'Benchmark',
   defaultValues: {
     axisSbbDeedNumberDate: '',
     axisSbbDeedNumberDateIsNA: false,

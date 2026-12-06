@@ -690,25 +690,16 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // 13. UNIVERSAL ENCLOSURES: DOCUMENTS -> MAPS -> PHOTOGRAPHS
     // ══════════════════════════════════════════════════════════════
     const fAny = this.f as any;
-    const docs = this.f.propertyDocuments || [];
-    const maps = [
-      ...(this.f.locationMaps?.length ? this.f.locationMaps : (fAny.locationMapImages || [])),
-      ...(fAny.mouzaMapImages || []),
-      ...(fAny.sketchMapImages || []),
-      ...(fAny.cadastralMapImages || []),
-      ...(fAny.bdaMapImages || []),
-    ];
-    const photos = this.f.propertyPhotos || [];
+    const docs = this.f.propertyDocuments?.length ? this.f.propertyDocuments : (fAny.documentImages || []);
+    const photos = this.f.propertyPhotos?.length ? this.f.propertyPhotos : (fAny.propertyImages || []);
 
     // 1. Documents Gallery
     if (docs && docs.length > 0) {
       await this.drawDocumentsGallery(docs);
     }
 
-    // 2. Location & Sketch Maps
-    if (maps && maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION MAP');
-    }
+    // 2. Location & Sketch Maps (per category)
+    await this.drawCategorizedMaps(fAny);
 
     // 3. Site Photographs (Always on a fresh page)
     if (photos && photos.length > 0) {

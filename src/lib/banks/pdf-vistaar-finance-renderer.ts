@@ -423,6 +423,15 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     // ==========================================
     // 10. PROPERTY PHOTOGRAPHS
     // ==========================================
+    // ATTACHMENTS: DOCUMENTS, MAPS, PHOTOGRAPHS
+    // ==========================================
+    const docs = this.fields.documentImages || this.fields.documents || [];
+    if (docs && docs.length > 0) {
+      await this.drawDocumentsGallery(docs);
+    }
+
+    await this.drawCategorizedMaps(this.fields, { fallbackTitle: 'LOCATION PLAN & SKETCH MAP' });
+
     const photos = this.fields.propertyImages || this.fields.photos || [];
     if (photos && photos.length > 0) {
       this.addPage();
@@ -457,29 +466,6 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
       this.advanceCursor(6);
 
       await this.drawPhotoGrid(photos, 'PROPERTY PHOTOGRAPHS', 200, false);
-    }
-
-    // ==========================================
-    // 11. LOCATION MAPS & SKETCHES
-    // ==========================================
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-      ...(this.fields.cadastralMapImages || []),
-      ...(this.fields.bdaMapImages || []),
-      ...(this.fields.maps || []),
-    ];
-    if (maps && maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION PLAN & SKETCH MAP');
-    }
-
-    // ==========================================
-    // 12. VERIFIED DOCUMENTS
-    // ==========================================
-    const docs = this.fields.documentImages || this.fields.documents || [];
-    if (docs && docs.length > 0) {
-      await this.drawDocumentsGallery(docs);
     }
   }
 }

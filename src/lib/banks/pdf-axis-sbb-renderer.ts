@@ -360,7 +360,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     }
     // Intercept Photographs
     if (title.toUpperCase() === 'PROPERTY PHOTOGRAPHS') {
-      super.drawSectionHeader('11. PROPERTY PHOTOGRAPHS', addSpaceBefore, preserveCase);
+      super.drawSectionHeader('13. PROPERTY PHOTOGRAPHS', addSpaceBefore, preserveCase);
       return;
     }
     // Intercept Maps

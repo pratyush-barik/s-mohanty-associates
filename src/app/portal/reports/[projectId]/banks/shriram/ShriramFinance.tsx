@@ -21,6 +21,9 @@ import {
   BaseDateInput,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
+  BaseDocumentsSection,
+  BaseMapsSection,
+  BasePhotographsSection,
   DocumentsProvidedCheckboxGroup,
   UnitInput,
   SelectWithCustom,
@@ -1492,6 +1495,9 @@ export default function ShriramFinance({
     { id: 'sec-boundaries', title: 'BOUNDARIES' },
     { id: 'sec-remarks', title: 'Remarks:-' },
     { id: 'sec-declaration', title: 'Declaration:-' },
+    { id: 'sec-documents', title: 'Documents' },
+    { id: 'sec-maps', title: 'Maps' },
+    { id: 'sec-photographs', title: 'Photographs' },
   ];
 
   const earliestVisit = useMemo(() => {
@@ -6204,6 +6210,109 @@ export default function ShriramFinance({
             </div>
           </div>
         </Section>
+
+        <BaseDocumentsSection
+          title="Documents"
+          sectionId="sec-documents"
+          documentImages={fields.documentImages || []}
+          documentImageNames={fields.documentImageNames || []}
+          isReadOnly={isReadOnly}
+          uploading={uploading}
+          onUploadDocument={handleDocumentUpload}
+          onRemoveDocument={(idx) => setFields((p: any) => ({
+            ...p,
+            documentImages: (p.documentImages || []).filter((_: any, i: number) => i !== idx),
+            documentImageNames: (p.documentImageNames || []).filter((_: any, i: number) => i !== idx),
+          }))}
+          onDocumentNameChange={(idx, name) => {
+            const arr = [...(fields.documentImageNames || [])];
+            while (arr.length <= idx) arr.push('');
+            arr[idx] = name;
+            setFields((p: any) => ({ ...p, documentImageNames: arr }));
+          }}
+          onReorderDocuments={(newImgs, newNames) => setFields((p: any) => ({
+            ...p,
+            documentImages: newImgs,
+            documentImageNames: newNames,
+          }))}
+        />
+
+        <BaseMapsSection
+          title="Maps"
+          sectionId="sec-maps"
+          locationMapImages={fields.locationMapImages || []}
+          mouzaMapImages={fields.mouzaMapImages || []}
+          sketchMapImages={fields.sketchMapImages || []}
+          cadastralMapImages={fields.cadastralMapImages || []}
+          bdaMapImages={fields.bdaMapImages || []}
+          latitude={fields.latitude || ''}
+          longitude={fields.longitude || ''}
+          onLatitudeChange={(v) => handleChange('latitude', v)}
+          onLongitudeChange={(v) => handleChange('longitude', v)}
+          technicalAddress={fields.addressAtSite || ''}
+          propertyAddress={fields.addressAsPerDocument || fields.addressAtSite || ''}
+          fields={fields}
+          isReadOnly={isReadOnly}
+          uploading={uploading}
+          onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
+          onLocationMapRemove={(idx) => setFields((p: any) => ({
+            ...p,
+            locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
+          }))}
+          onMouzaMapUpload={(e) => handleMapUpload('mouzaMapImages', e)}
+          onMouzaMapRemove={(idx) => setFields((p: any) => ({
+            ...p,
+            mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
+          }))}
+          onSketchMapUpload={(e) => handleMapUpload('sketchMapImages', e)}
+          onSketchMapRemove={(idx) => setFields((p: any) => ({
+            ...p,
+            sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== idx),
+          }))}
+          onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
+          onCadastralMapRemove={(idx) => setFields((p: any) => ({
+            ...p,
+            cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
+          }))}
+          onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
+          onBdaMapRemove={(idx) => setFields((p: any) => ({
+            ...p,
+            bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
+          }))}
+          onReorderLocationMap={(newImgs) => setFields((p: any) => ({ ...p, locationMapImages: newImgs }))}
+          onReorderMouzaMap={(newImgs) => setFields((p: any) => ({ ...p, mouzaMapImages: newImgs }))}
+          onReorderSketchMap={(newImgs) => setFields((p: any) => ({ ...p, sketchMapImages: newImgs }))}
+          onReorderCadastralMap={(newImgs) => setFields((p: any) => ({ ...p, cadastralMapImages: newImgs }))}
+          onReorderBdaMap={(newImgs) => setFields((p: any) => ({ ...p, bdaMapImages: newImgs }))}
+        />
+
+        <BasePhotographsSection
+          title="Photographs"
+          sectionId="sec-photographs"
+          propertyImages={fields.propertyImages || []}
+          propertyImageNames={fields.propertyImageNames || []}
+          isReadOnly={isReadOnly}
+          uploading={uploading}
+          bucketCount={bucketImages?.length || 0}
+          onOpenBucketPicker={() => setShowBucketModal(true)}
+          onUploadImages={handlePhotoUpload}
+          onRemoveImage={(idx) => setFields((p: any) => ({
+            ...p,
+            propertyImages: (p.propertyImages || []).filter((_: any, i: number) => i !== idx),
+            propertyImageNames: (p.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
+          }))}
+          onImageNameChange={(idx, name) => {
+            const arr = [...(fields.propertyImageNames || [])];
+            while (arr.length <= idx) arr.push('');
+            arr[idx] = name;
+            setFields((p: any) => ({ ...p, propertyImageNames: arr }));
+          }}
+          onReorderImages={(newImgs, newNames) => setFields((p: any) => ({
+            ...p,
+            propertyImages: newImgs,
+            propertyImageNames: newNames,
+          }))}
+        />
 
         {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
             REPORT ACTION BAR

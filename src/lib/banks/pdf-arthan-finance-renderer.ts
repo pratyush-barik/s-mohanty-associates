@@ -1628,31 +1628,57 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
       this.drawCell(MARGIN_L + mpW1, curY, CONTENT_W - mpW1, mpAddrH, mpAddrText, { align: 'justify', vAlign: 'middle' });
       this.cursorY += mpAddrH + 8;
 
-      // Maps rendered standalone, placed one by one (no caption, no box)
-      const allMapBytes: Uint8Array[] = [...locImgs, ...mouzaImgs, ...sketchImgs, ...cadImgs, ...bdaImgs];
+      // Maps rendered standalone per category
+      const mapGroups: { label: string; items: Uint8Array[] }[] = [
+        { label: 'GOOGLE SATELLITE MAP', items: locImgs },
+        { label: 'MOUZA MAP', items: mouzaImgs },
+        { label: 'SKETCH MAP', items: sketchImgs },
+        { label: 'CADASTRAL MAP', items: cadImgs },
+        { label: 'BDA MAP', items: bdaImgs },
+      ];
 
-      for (const mapBytes of allMapBytes) {
-        const img = await this.embedImageSafe(mapBytes);
-        if (!img) continue;
+      for (const group of mapGroups) {
+        if (group.items.length === 0) continue;
 
-        const maxW = CONTENT_W;
-        const maxH = 340;
-        const scale = Math.min(maxW / img.width, maxH / img.height);
-        const imgW = img.width * scale;
-        const imgH = img.height * scale;
+        let drawnHeader = false;
+        for (const mapBytes of group.items) {
+          const img = await this.embedImageSafe(mapBytes);
+          if (!img) continue;
 
-        this.checkPageBreak(imgH + 15);
-        curY = this.pdfY(this.cursorY);
+          const maxW = CONTENT_W;
+          const maxH = 340;
+          const scale = Math.min(maxW / img.width, maxH / img.height);
+          const imgW = img.width * scale;
+          const imgH = img.height * scale;
 
-        const imgX = MARGIN_L + (CONTENT_W - imgW) / 2;
-        this.page.drawImage(img, {
-          x: imgX,
-          y: curY - imgH,
-          width: imgW,
-          height: imgH,
-        });
+          const headingH = !drawnHeader ? 18 : 0;
+          this.checkPageBreak(headingH + imgH + 15);
 
-        this.cursorY += imgH + 15;
+          if (!drawnHeader) {
+            const hY = this.pdfY(this.cursorY);
+            this.page.drawText(group.label, {
+              x: MARGIN_L,
+              y: hY - 10,
+              size: FONT_SIZE + 0.5,
+              font: this.fontBold,
+              color: rgb(0, 0, 0),
+            });
+            this.cursorY += headingH;
+            drawnHeader = true;
+          }
+
+          curY = this.pdfY(this.cursorY);
+
+          const imgX = MARGIN_L + (CONTENT_W - imgW) / 2;
+          this.page.drawImage(img, {
+            x: imgX,
+            y: curY - imgH,
+            width: imgW,
+            height: imgH,
+          });
+
+          this.cursorY += imgH + 15;
+        }
       }
 
       // Engineer row after maps

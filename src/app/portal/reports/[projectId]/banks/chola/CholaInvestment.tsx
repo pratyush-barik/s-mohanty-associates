@@ -79,8 +79,8 @@ const NAV_SECTIONS: NavItem[] = [
   { id: 'section-11', title: 'Compliance Checklist' },
   { id: 'section-12', title: 'Remarks & Observations' },
   { id: 'section-13', title: 'Declaration & Valuer' },
-  { id: 'sec-maps', title: 'Location Maps' },
   { id: 'sec-documents', title: 'Property Documents' },
+  { id: 'sec-maps', title: 'Location Maps' },
   { id: 'sec-photos', title: 'Site Photographs' },
 ];
 
@@ -1865,11 +1865,20 @@ export default function CholaInvestment({
             />
           </Section>
 
-        {/* SECTION 14: LOCATION MAPS */}
+        {/* SECTION 14: DOCUMENTS GALLERY */}
+        <BaseDocumentsSection
+          title="Property Documents"
+          sectionId="sec-documents"
+          sectionNumber={14}
+          {...getDocumentSectionProps(fields)}
+          isReadOnly={isReadOnly}
+        />
+
+        {/* SECTION 15: LOCATION MAPS */}
         <BaseMapsSection
           title="Location Maps"
           sectionId="sec-maps"
-          sectionNumber={14}
+          sectionNumber={15}
           {...getMapSectionProps(fields)}
           latitude={fields.latitude || ''}
           longitude={fields.longitude || ''}
@@ -1877,15 +1886,6 @@ export default function CholaInvestment({
           onLongitudeChange={(val) => handleChange('longitude', val)}
           propertyAddress={fields.postalAddress || fields.addressAsPerDocument || ''}
           fields={fields}
-          isReadOnly={isReadOnly}
-        />
-
-        {/* SECTION 15: DOCUMENTS GALLERY */}
-        <BaseDocumentsSection
-          title="Property Documents"
-          sectionId="sec-documents"
-          sectionNumber={15}
-          {...getDocumentSectionProps(fields)}
           isReadOnly={isReadOnly}
         />
 

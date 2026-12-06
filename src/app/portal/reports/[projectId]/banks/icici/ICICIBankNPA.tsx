@@ -345,6 +345,9 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
     { id: 'icicinpa-section-9', title: 'VALUATION' },
     { id: 'icicinpa-section-10', title: 'VALUATION AS PER GOVT. APPROVED RATE & MISCELLANEOUS' },
     { id: 'icicinpa-section-11', title: 'REMARKS & DECLARATION' },
+    { id: 'section-documents', title: 'Documents' },
+    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-photographs', title: 'Photographs' },
   ],
   getPDFRenderer: (fields: any, projectCode?: string) => new PDFIciciBankNpaRenderer({ ...fields, projectCode }),
   extraSectionsStart: [

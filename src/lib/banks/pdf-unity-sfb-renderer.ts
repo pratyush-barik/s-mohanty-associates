@@ -454,24 +454,14 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
     ]);
 
     // ==========================================
-    // ATTACHMENTS
+    // ATTACHMENTS: DOCUMENTS, MAPS, PHOTOGRAPHS
     // ==========================================
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.cadastralMapImages || []),
-      ...(this.fields.bdaMapImages || []),
-      ...(this.fields.maps || []),
-    ];
-    if (maps && maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION PLAN & SKETCH MAP');
-    }
-
     const docs = this.fields.documentImages || this.fields.documents || [];
     if (docs && docs.length > 0) {
       await this.drawDocumentsGallery(docs);
     }
+
+    await this.drawCategorizedMaps(this.fields, { fallbackTitle: 'LOCATION PLAN & SKETCH MAP' });
 
     const photos = this.fields.propertyImages || this.fields.photos || [];
     if (photos && photos.length > 0) {

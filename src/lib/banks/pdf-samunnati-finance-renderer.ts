@@ -287,17 +287,7 @@ export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
       await this.drawDocumentsGallery(docs);
     }
 
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-      ...(this.fields.cadastralMapImages || []),
-      ...(this.fields.bdaMapImages || []),
-      ...(this.fields.maps || []),
-    ];
-    if (maps && maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION MAP & SKETCH');
-    }
+    await this.drawCategorizedMaps(this.fields, { fallbackTitle: 'LOCATION MAP & SKETCH' });
 
     const photos = this.fields.propertyImages || this.fields.photographs || [];
     if (photos && photos.length > 0) {

@@ -365,27 +365,17 @@ export class PDFVarthanaFinanceRenderer extends PDFBankRenderer {
     ]);
 
     // ==========================================
-    // 7. AMIN SKETCH-MAP & LOCATION MAPS
-    // ==========================================
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.cadastralMapImages || []),
-      ...(this.fields.bdaMapImages || []),
-      ...(this.fields.maps || []),
-    ];
-    if (maps && maps.length > 0) {
-      await this.drawMapGallery(maps, 'AMIN SKETCH-MAP / LOCATION PLAN');
-    }
-
-    // ==========================================
-    // 8. VERIFIED DOCUMENTS
+    // 7. VERIFIED DOCUMENTS
     // ==========================================
     const docs = this.fields.documentImages || this.fields.documents || [];
     if (docs && docs.length > 0) {
       await this.drawDocumentsGallery(docs);
     }
+
+    // ==========================================
+    // 8. AMIN SKETCH-MAP & LOCATION MAPS
+    // ==========================================
+    await this.drawCategorizedMaps(this.fields, { fallbackTitle: 'AMIN SKETCH-MAP / LOCATION PLAN' });
 
     // ==========================================
     // 9. SITE PHOTOGRAPHS

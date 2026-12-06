@@ -446,25 +446,17 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     ]);
 
     // ═══════════════════════════════════════════════
-    // ANNEXURES: PHOTOGRAPHS, MAPS, DOCUMENTS
+    // ANNEXURES: DOCUMENTS, MAPS, PHOTOGRAPHS
     // ═══════════════════════════════════════════════
+    const hasDocs = Boolean(this.fields.documentImages && this.fields.documentImages.length > 0);
+    if (hasDocs) {
+      await this.drawDocumentsGallery(this.fields.documentImages, undefined, 240, true);
+    }
+
+    await this.drawCategorizedMaps(this.fields, { forceNewPageFirst: !hasDocs });
+
     if (this.fields.propertyImages && this.fields.propertyImages.length > 0) {
       await this.drawPhotoGrid(this.fields.propertyImages, 'PROPERTY PHOTOGRAPHS', 180, true);
-    }
-
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-      ...(this.fields.cadastralMapImages || []),
-      ...(this.fields.bdaMapImages || []),
-    ];
-    if (maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION & SITE MAPS', 230, true);
-    }
-
-    if (this.fields.documentImages && this.fields.documentImages.length > 0) {
-      await this.drawDocumentsGallery(this.fields.documentImages);
     }
   }
 }

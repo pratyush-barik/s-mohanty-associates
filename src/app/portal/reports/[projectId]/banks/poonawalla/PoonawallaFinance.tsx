@@ -5291,7 +5291,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     { id: 'poonawalla-section-13', title: 'Declaration' },
     { id: 'section-documents', title: 'Documents' },
     { id: 'section-maps', title: 'Maps' },
-    { id: 'photographs', title: 'Photographs' },
+    { id: 'section-photographs', title: 'Photographs' },
     { id: 'annexures', title: 'Annexures' },
   ],
   extraSectionsStart: [

@@ -554,9 +554,7 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     if (this.fields.documents?.length > 0) {
       await this.drawDocumentsGallery(this.fields.documents);
     }
-    if (this.fields.maps?.length > 0) {
-      await this.drawMapGallery(this.fields.maps, 'PROPERTY MAPS');
-    }
+    await this.drawCategorizedMaps(this.fields);
     if (this.fields.photos?.length > 0) {
       await this.drawPhotoGrid(this.fields.photos);
     }

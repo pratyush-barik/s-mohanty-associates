@@ -3639,12 +3639,13 @@ export const GRIHUM_HOUSING_CONFIG: BankConfig = {
     { id: 'griham-section-12', title: 'ENGINEERING ASPECTS OF THE PROPERTY' },
     { id: 'griham-section-13', title: 'VALUATION APPROACHES & METHODOLOGY ADOPTED' },
     { id: 'section-documents', title: 'Documents' },
-    { id: 'section-11', title: 'Property Photographs' },
+    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-photographs', title: 'Property Photographs' },
   ],
   fieldLabels: {
-    'documents-title': 'DOCUMENTS',
     'section-documents-title': 'DOCUMENTS',
-    'section-11-title': 'PROPERTY PHOTOGRAPHS',
+    'section-maps-title': 'MAPS',
+    'section-photographs-title': 'PROPERTY PHOTOGRAPHS',
   },
   defaultValues: {
     purpose: 'Housing Loan / Mortgage',

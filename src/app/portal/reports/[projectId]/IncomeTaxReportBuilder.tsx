@@ -768,7 +768,7 @@ const FloatingNavigator = ({ isLandOnly, showLandAnnexure }: { isLandOnly: boole
     { id: 'subsection-total-abstract', title: '↳ Total Abstract', indent: true },
     { id: 'subsection-remarks', title: '↳ Remarks', indent: true },
     { id: 'subsection-certificate', title: '↳ Valuation Certificate', sub: '(Preview)', indent: true },
-    { id: 'subsection-photos', title: '↳ Appendices: Photos & Maps', indent: true },
+    { id: 'subsection-photos', title: '↳ Appendices: Maps & Photos', indent: true },
     { id: 'subsection-land-annexure', title: '↳ Land Annexure', sub: '(Multi-Plot)', indent: true },
   ];
 
@@ -2723,38 +2723,12 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
           </div>
           </SubSection>
 
-          <SubSection id="subsection-photos" title="Appendices: Photos & Maps" defaultOpen={false}>
+          <SubSection id="subsection-photos" title="Appendices: Maps & Photos" defaultOpen={false}>
 {uploadError && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700 mb-3">
               ⚠️ {uploadError}
             </div>
           )}
-{/* Property Photographs */}
-            <BasePhotographsSection
-              propertyImages={fields.propertyImages || []}
-              propertyImageNames={(fields as any).propertyImageNames || []}
-              isReadOnly={isReadOnly}
-              uploading={uploading}
-              bucketCount={bucketImages?.length || 0}
-              onImageNameChange={(idx, name) => {
-                const updatedNames = [...((fields as any).propertyImageNames || [])];
-                while (updatedNames.length <= idx) {
-                  updatedNames.push('');
-                }
-                updatedNames[idx] = name;
-                handleChange('propertyImageNames' as any, updatedNames);
-              }}
-              onRemoveImage={removeImage}
-              onReorderImages={(newImages, newNames) => {
-                handleChange('propertyImages', newImages);
-                handleChange('propertyImageNames' as any, newNames);
-              }}
-              onUploadImages={(e) => handleFileUpload(e, 'propertyImages')}
-              onOpenBucketPicker={openBucketPicker}
-              sectionNumber="Appx"
-              sectionId="subsection-photos-grid"
-              withoutSectionWrapper={true}
-            />
 
 {/* Location Map */}
           <div className="mb-6 space-y-4">
@@ -2962,6 +2936,33 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
               </div>
             )}
           </div>
+
+          {/* Property Photographs */}
+          <BasePhotographsSection
+            propertyImages={fields.propertyImages || []}
+            propertyImageNames={(fields as any).propertyImageNames || []}
+            isReadOnly={isReadOnly}
+            uploading={uploading}
+            bucketCount={bucketImages?.length || 0}
+            onImageNameChange={(idx, name) => {
+              const updatedNames = [...((fields as any).propertyImageNames || [])];
+              while (updatedNames.length <= idx) {
+                updatedNames.push('');
+              }
+              updatedNames[idx] = name;
+              handleChange('propertyImageNames' as any, updatedNames);
+            }}
+            onRemoveImage={removeImage}
+            onReorderImages={(newImages, newNames) => {
+              handleChange('propertyImages', newImages);
+              handleChange('propertyImageNames' as any, newNames);
+            }}
+            onUploadImages={(e) => handleFileUpload(e, 'propertyImages')}
+            onOpenBucketPicker={openBucketPicker}
+            sectionNumber="Appx"
+            sectionId="subsection-photos-grid"
+            withoutSectionWrapper={true}
+          />
           </SubSection>
 
           {/* Sub-section: ANNEXURE */}
