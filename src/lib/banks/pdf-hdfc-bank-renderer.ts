@@ -11,6 +11,7 @@ import {
 } from '../pdf-bank-renderer';
 import { HDFCReportFields, calculateTotalLandValue, parseNum } from '@/app/portal/reports/[projectId]/banks/hdfc/HDFCTypes';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import { formatYearsValue } from '../bank-input-constraints';
 
 export class PDFHDFCBankRenderer extends PDFBankRenderer {
   private fields: HDFCReportFields;
@@ -138,9 +139,9 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
     this.drawOptionRow('Structure Type', ['RCC', 'Load Bearing', 'Steel Structure', 'Composite Structure', 'Industrial Shed', 'NA'], f.structureType);
     this.drawSimpleRow('Number of Floors', f.numberOfFloors || '');
     this.drawSimpleRow('Internal Composition', f.internalComposition || '');
-    this.drawSimpleRow('Actual Age of Property', f.ageOfPropertyActual ? `${f.ageOfPropertyActual} Years` : 'N/A');
+    this.drawSimpleRow('Actual Age of Property', f.ageOfPropertyActual ? formatYearsValue(f.ageOfPropertyActual) : 'N/A');
     this.drawOptionRow('Age Category', ['1-10 years', '11-25 years', '26-50 years', '>50 years'], f.ageOfProperty);
-    this.drawSimpleRow('Estimated Future Life', f.estimatedFutureLife ? `${f.estimatedFutureLife} Years` : 'N/A');
+    this.drawSimpleRow('Estimated Future Life', f.estimatedFutureLife ? formatYearsValue(f.estimatedFutureLife) : 'N/A');
     this.drawOptionRow('Quality of Construction', ['Superior', 'Good', 'Average', 'Poor'], f.qualityOfConstruction);
     this.drawOptionRow('Maintenance Condition', ['Good', 'Average', 'Needs Maintenance'], f.maintenanceCondition);
     this.drawSimpleRow('Foundation Structure', f.foundation || '');

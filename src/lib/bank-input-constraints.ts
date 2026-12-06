@@ -1,3 +1,5 @@
+import { formatIndianCurrency } from './numberToWords';
+
 /**
  * bank-input-constraints.ts — Standardized input sanitizers and calculation helpers
  * for all Bank & FIS Valuation Report builders and PDF generators.
@@ -7,7 +9,25 @@
  * 2. Proper handling of 'NA' where applicable.
  * 3. Exact decimal math to prevent floating point imprecision.
  * 4. Safe parsing preventing NaN and runaway calculations.
+ * 5. Standardized unit stripping & formatting ('Years', 'Rs. .../-', 'Sq.ft.') for PDF renderers.
  */
+
+import {
+  extractDecimalFromLegacy,
+  toDecimalString,
+  formatYearsValue,
+  formatRupeesValue,
+  formatRatePerUnitValue,
+  formatAreaValue,
+} from './unit-input-formatters';
+export {
+  extractDecimalFromLegacy,
+  toDecimalString,
+  formatYearsValue,
+  formatRupeesValue,
+  formatRatePerUnitValue,
+  formatAreaValue,
+};
 
 /**
  * Sanitize input to only accept positive floats (digits and at most one decimal point).
@@ -144,9 +164,14 @@ export const parseSafeFloat = (val: any, fallback: number = 0): number => {
     return isNaN(val) || !isFinite(val) ? fallback : Math.max(0, val);
   }
   const str = String(val).trim();
-  if (str.toUpperCase() === 'NA') return fallback;
-  const cleaned = str.replace(/[^0-9.]/g, '');
-  const num = parseFloat(cleaned);
+  if (!str || /^n\/?a$/i.test(str)) return fallback;
+  if (/^[0-9]*\.?[0-9]+$/.test(str)) {
+    const n = parseFloat(str);
+    return isNaN(n) || !isFinite(n) ? fallback : Math.max(0, n);
+  }
+  const extracted = extractDecimalFromLegacy(str);
+  if (!extracted) return fallback;
+  const num = parseFloat(extracted);
   return isNaN(num) || !isFinite(num) ? fallback : Math.max(0, num);
 };
 
@@ -219,3 +244,7 @@ export const calculatePercentageValue = (base: any, percent: any): number => {
   if (baseNum <= 0 || pctNum <= 0) return 0;
   return Math.round((baseNum * pctNum) / 100);
 };
+
+// ─── PDF / Display Unit Formatters (Prevent Double Units & Preserve Text Fallbacks) ─
+
+// Unit-formatting helpers are re-exported from ./unit-input-formatters above.

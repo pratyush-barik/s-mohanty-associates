@@ -23,6 +23,7 @@ import { SignatureStampControl,
   formatReportDate,
   EarliestFieldVisitBadge,
   BasePhotoBucketModal,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -477,8 +478,8 @@ export default function LICPVR4({
             <Field label="Is it a corner plot?">
               <input type="text" className={inputCls} value={formData.isCornerPlot} onChange={(e) => handleChange('isCornerPlot', e.target.value)} />
             </Field>
-            <Field label="Plot Area (sqft)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.plotAreaSqft} onChange={(e) => handleChange('plotAreaSqft', e.target.value)} />
+            <Field label="Plot Area">
+              <UnitInput className={inputCls} value={formData.plotAreaSqft} onChange={(val) => handleChange('plotAreaSqft', val)} disabled={isReadOnly} suffix="Sq.ft." />
             </Field>
           </div>
         </div>
@@ -492,11 +493,11 @@ export default function LICPVR4({
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Unit Rate (Market Value â‚¹/sqft)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.unitRateMV} onChange={(e) => handleChange('unitRateMV', e.target.value)} />
+            <Field label="Unit Rate (Market Value)">
+              <UnitInput className={inputCls} value={formData.unitRateMV} onChange={(val) => handleChange('unitRateMV', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
             </Field>
-            <Field label="Guideline Rate (â‚¹/sqft)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.unitRateGV} onChange={(e) => handleChange('unitRateGV', e.target.value)} />
+            <Field label="Guideline Rate">
+              <UnitInput className={inputCls} value={formData.unitRateGV} onChange={(val) => handleChange('unitRateGV', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
             </Field>
           </div>
 

@@ -20,6 +20,7 @@ import { SignatureStampControl,
   BasePhotographsSection,
   ActiveConfigBanner,
   useMapUploadHandlers,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -660,7 +661,6 @@ export default function IDBIBankAbove5CR({
               value={fields.extentOfProjectSite}
               onChange={(e) => handleChange('extentOfProjectSite', e.target.value)}
               disabled={isReadOnly}
-              placeholder="Total Area: Ac.0.115 Dec i.e. 5009.00 Sft"
             />
           </Field>
           <Field label="16. Extent Considered for Valuation (least of 14 A & 14 B)">
@@ -669,7 +669,6 @@ export default function IDBIBankAbove5CR({
               value={fields.extentConsideredValuation}
               onChange={(e) => handleChange('extentConsideredValuation', e.target.value)}
               disabled={isReadOnly}
-              placeholder="Not Applicable / Extent Sft"
             />
           </Field>
         </div>
@@ -733,21 +732,22 @@ export default function IDBIBankAbove5CR({
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="Super Built-up Area (Sft)">
-                <input
+              <Field label="Super Built-up Area">
+                <UnitInput
                   className={inputCls + ' font-bold text-blue-700'}
                   value={fields.superBuiltUpArea}
-                  onChange={(e) => handleChange('superBuiltUpArea', e.target.value)}
+                  onChange={(val) => handleChange('superBuiltUpArea', val)}
                   disabled={isReadOnly}
-                  placeholder="1375.00"
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="Carpet Area">
-                <input
+                <UnitInput
                   className={inputCls}
                   value={fields.carpetArea}
-                  onChange={(e) => handleChange('carpetArea', e.target.value)}
+                  onChange={(val) => handleChange('carpetArea', val)}
                   disabled={isReadOnly}
+                  suffix="Sq.ft."
                 />
               </Field>
             </div>
@@ -755,31 +755,34 @@ export default function IDBIBankAbove5CR({
 
           <Section title="VI. Rate, Composite Depreciation & Flat Valuation" number={5} defaultOpen={true}>
             <div className="grid md:grid-cols-3 gap-3">
-              <Field label="Rate: Building + Services (Rs./Sft)">
-                <input
+              <Field label="Rate: Building + Services">
+                <UnitInput
                   className={inputCls}
                   value={fields.finalDepreciatedBuildingRate}
-                  onChange={(e) => handleChange('finalDepreciatedBuildingRate', e.target.value)}
+                  onChange={(val) => handleChange('finalDepreciatedBuildingRate', val)}
                   disabled={isReadOnly}
-                  placeholder="2125"
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
-              <Field label="Rate: Land & Others (Rs./Sft)">
-                <input
+              <Field label="Rate: Land & Others">
+                <UnitInput
                   className={inputCls}
                   value={fields.finalRateLandOther}
-                  onChange={(e) => handleChange('finalRateLandOther', e.target.value)}
+                  onChange={(val) => handleChange('finalRateLandOther', val)}
                   disabled={isReadOnly}
-                  placeholder="7500"
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
-              <Field label="Total Composite Rate (Rs./Sft)">
-                <input
+              <Field label="Total Composite Rate">
+                <UnitInput
                   className={inputCls + ' font-bold text-emerald-700'}
                   value={fields.finalTotalCompositeRate}
-                  onChange={(e) => handleChange('finalTotalCompositeRate', e.target.value)}
+                  onChange={(val) => handleChange('finalTotalCompositeRate', val)}
                   disabled={isReadOnly}
-                  placeholder="9625"
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
             </div>
@@ -787,27 +790,30 @@ export default function IDBIBankAbove5CR({
             <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mt-4">Details of Valuation (10 Items)</h4>
             <div className="grid md:grid-cols-3 gap-3">
               <Field label="1. Flat Present Value">
-                <input
+                <UnitInput
                   className={inputCls + ' font-bold'}
                   value={fields.valFlatPresentValue}
-                  onChange={(e) => handleChange('valFlatPresentValue', e.target.value)}
+                  onChange={(val) => handleChange('valFlatPresentValue', val)}
                   disabled={isReadOnly}
+                  prefix="Rs."
                 />
               </Field>
               <Field label="2. Car Parking Space in LS">
-                <input
+                <UnitInput
                   className={inputCls}
                   value={fields.valCarParking}
-                  onChange={(e) => handleChange('valCarParking', e.target.value)}
+                  onChange={(val) => handleChange('valCarParking', val)}
                   disabled={isReadOnly}
+                  prefix="Rs."
                 />
               </Field>
               <Field label="Total Estimated Flat Value">
-                <input
+                <UnitInput
                   className={inputCls + ' font-bold bg-slate-50 text-blue-700'}
                   value={fields.valTotalEstimated}
-                  onChange={(e) => handleChange('valTotalEstimated', e.target.value)}
+                  onChange={(val) => handleChange('valTotalEstimated', val)}
                   disabled={isReadOnly}
+                  prefix="Rs."
                 />
               </Field>
             </div>
@@ -847,31 +853,31 @@ export default function IDBIBankAbove5CR({
 
           <Section title="Part A & B: Land and Building Valuation" number={4} defaultOpen={true}>
             <div className="grid md:grid-cols-3 gap-3">
-              <Field label="Land Market Value (Rs.)">
-                <input
+              <Field label="Land Market Value">
+                <UnitInput
                   className={inputCls + ' font-bold text-slate-900'}
                   value={fields.abstractMarketLand}
-                  onChange={(e) => handleChange('abstractMarketLand', e.target.value)}
+                  onChange={(val) => handleChange('abstractMarketLand', val)}
                   disabled={isReadOnly}
-                  placeholder="Rs. 1,75,31,500.00"
+                  prefix="Rs."
                 />
               </Field>
-              <Field label="Building Net Value (Rs.)">
-                <input
+              <Field label="Building Net Value">
+                <UnitInput
                   className={inputCls + ' font-bold text-slate-900'}
                   value={fields.abstractMarketBldg}
-                  onChange={(e) => handleChange('abstractMarketBldg', e.target.value)}
+                  onChange={(val) => handleChange('abstractMarketBldg', val)}
                   disabled={isReadOnly}
-                  placeholder="Rs. 1,27,02,792.00"
+                  prefix="Rs."
                 />
               </Field>
-              <Field label="Total Market Value (Rs.)">
-                <input
+              <Field label="Total Market Value">
+                <UnitInput
                   className={inputCls + ' font-bold text-emerald-700 bg-emerald-50'}
                   value={fields.abstractMarketTotal}
-                  onChange={(e) => handleChange('abstractMarketTotal', e.target.value)}
+                  onChange={(val) => handleChange('abstractMarketTotal', val)}
                   disabled={isReadOnly}
-                  placeholder="Rs. 3,02,34,292.00"
+                  prefix="Rs."
                 />
               </Field>
             </div>
@@ -904,53 +910,59 @@ export default function IDBIBankAbove5CR({
       {/* ── Section: Total Abstract Matrix ── */}
       <Section title="Total Abstract for the Entire Property" number={7} defaultOpen={true}>
         <div className="grid md:grid-cols-4 gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50">
-          <Field label="Govt. Value of Land (Rs.)">
-            <input
+          <Field label="Govt. Value of Land">
+            <UnitInput
               className={inputCls}
               value={fields.abstractGovtValueLand}
-              onChange={(e) => handleChange('abstractGovtValueLand', e.target.value)}
+              onChange={(val) => handleChange('abstractGovtValueLand', val)}
               disabled={isReadOnly}
+              prefix="Rs."
             />
           </Field>
-          <Field label="Market Value (Rs.)">
-            <input
+          <Field label="Market Value">
+            <UnitInput
               className={inputCls + ' font-bold text-slate-900'}
               value={fields.abstractMarketValue}
-              onChange={(e) => handleChange('abstractMarketValue', e.target.value)}
+              onChange={(val) => handleChange('abstractMarketValue', val)}
               disabled={isReadOnly}
+              prefix="Rs."
             />
           </Field>
-          <Field label="Realizable Value (%)">
+          <Field label="Realizable Value">
             <div className="space-y-1">
-              <input
+              <UnitInput
                 className={inputCls}
                 value={fields.abstractRealizablePct}
-                onChange={(e) => handleChange('abstractRealizablePct', e.target.value)}
+                onChange={(val) => handleChange('abstractRealizablePct', val)}
                 disabled={isReadOnly}
+                suffix="%"
                 placeholder="100 (Default)"
               />
-              <input
+              <UnitInput
                 className={inputCls}
                 value={fields.abstractRealizableValue}
-                onChange={(e) => handleChange('abstractRealizableValue', e.target.value)}
+                onChange={(val) => handleChange('abstractRealizableValue', val)}
                 disabled={isReadOnly}
+                prefix="Rs."
               />
             </div>
           </Field>
-          <Field label="Distress Value (%)">
+          <Field label="Distress Value">
             <div className="space-y-1">
-              <input
+              <UnitInput
                 className={inputCls}
                 value={fields.abstractDistressPct}
-                onChange={(e) => handleChange('abstractDistressPct', e.target.value)}
+                onChange={(val) => handleChange('abstractDistressPct', val)}
                 disabled={isReadOnly}
+                suffix="%"
                 placeholder="100 (Default)"
               />
-              <input
+              <UnitInput
                 className={inputCls}
                 value={fields.abstractDistressValue}
-                onChange={(e) => handleChange('abstractDistressValue', e.target.value)}
+                onChange={(val) => handleChange('abstractDistressValue', val)}
                 disabled={isReadOnly}
+                prefix="Rs."
               />
             </div>
           </Field>

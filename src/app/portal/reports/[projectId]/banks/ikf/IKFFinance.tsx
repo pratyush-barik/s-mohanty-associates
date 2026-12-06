@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
 import { Lock, FileText, CheckCircle2, Building, MapPin, Ruler, Compass, Home, Plus, Trash2, ShieldAlert, Leaf, Calculator, Navigation, Zap, Upload, Image as ImageIcon, Calendar } from 'lucide-react';
 
 // ─── Reusable Helper Components ─────────────────────────────────────────────
@@ -684,7 +684,6 @@ export function ValuationReportSection({
                 className={`${inputCls} ${
                   fields.ikfAreaPermittedByPlanNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
                 }`}
-                placeholder="e.g. 1,450 Sq. Ft. / Conforms to Bye-laws"
                 value={fields.ikfAreaPermittedByPlanNA ? 'NA' : (fields.ikfAreaPermittedByPlan || '')}
                 onChange={(e) => handleChange('ikfAreaPermittedByPlan', e.target.value)}
                 disabled={isReadOnly || !!fields.ikfAreaPermittedByPlanNA}
@@ -696,7 +695,6 @@ export function ValuationReportSection({
               <input
                 type="text"
                 className={inputCls}
-                placeholder="e.g. 1,500 Sq. Ft. (Land Area: 3.44 Dec.)"
                 value={fields.ikfAreaAsPerDeed || ''}
                 onChange={(e) => handleChange('ikfAreaAsPerDeed', e.target.value)}
                 disabled={isReadOnly}
@@ -1035,7 +1033,6 @@ export function ValuationReportSection({
                   <input
                     type="text"
                     className={inputCls}
-                    placeholder="e.g. 1,500 Sq. Ft. / 3.44 Dec."
                     value={fields.ikfLandMeasurementDoc || ''}
                     onChange={(e) => handleChange('ikfLandMeasurementDoc', e.target.value)}
                     disabled={isReadOnly}
@@ -1045,7 +1042,6 @@ export function ValuationReportSection({
                   <input
                     type="text"
                     className={inputCls}
-                    placeholder="e.g. 1,500 Sq. Ft. / 3.44 Dec."
                     value={fields.ikfLandMeasurementActual || ''}
                     onChange={(e) => handleChange('ikfLandMeasurementActual', e.target.value)}
                     disabled={isReadOnly}
@@ -1363,7 +1359,6 @@ export function StructureAndSpecificationsSection({
                         ? 'bg-[#e8f5e9] border-emerald-500 text-emerald-950 font-medium focus:ring-emerald-500'
                         : 'bg-gray-100/80 text-gray-700 cursor-not-allowed font-medium'
                     }`}
-                    placeholder="e.g. 8 Years (Anticipated Future Life: 52 Years)"
                     value={
                       fields.ikfAgeAndLifeOfBuildingNA
                         ? 'NA'
@@ -2136,7 +2131,6 @@ export function PropertyUnderReferenceSection({
                       ? 'bg-[#e8f5e9] border-emerald-500 text-emerald-950 font-medium focus:ring-emerald-500'
                       : 'bg-gray-100/80 text-gray-700 cursor-not-allowed font-medium'
                   }`}
-                  placeholder="e.g. 1,500 Sq. Ft."
                   value={effectiveAreaConsidered}
                   onChange={(e) => handleChange('ikfAreaConsideredForValuation', e.target.value)}
                   disabled={isReadOnly || !fields.ikfAreaConsideredForValuationEditOn}
@@ -2161,7 +2155,6 @@ export function PropertyUnderReferenceSection({
             <input
               type="text"
               className={inputCls}
-              placeholder="e.g. Rs. 3,200 - 3,500 per Sq. Ft."
               value={fields.ikfMarketRateVicinity || ''}
               onChange={(e) => handleChange('ikfMarketRateVicinity', e.target.value)}
               disabled={isReadOnly}
@@ -2193,7 +2186,6 @@ export function PropertyUnderReferenceSection({
                 className={`${inputCls} ${
                   fields.ikfGovtGuidelineValueNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
                 }`}
-                placeholder="e.g. Rs. 2,000 per Sq. Ft. / Benchmark value: Rs. 18,00,000"
                 value={fields.ikfGovtGuidelineValueNA ? 'NA' : (fields.ikfGovtGuidelineValue || '')}
                 onChange={(e) => handleChange('ikfGovtGuidelineValue', e.target.value)}
                 disabled={isReadOnly || !!fields.ikfGovtGuidelineValueNA}
@@ -2255,7 +2247,6 @@ export function PropertyUnderReferenceSection({
                         <input
                           type="text"
                           className={`${inputCls} ${row.permissibleNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}`}
-                          placeholder="e.g. 750"
                           value={row.permissibleNA ? 'NA' : (row.permissible || '')}
                           onChange={(e) => updateAdherenceRow(idx, 'permissible', e.target.value)}
                           disabled={isReadOnly || !!row.permissibleNA}
@@ -2276,7 +2267,6 @@ export function PropertyUnderReferenceSection({
                         <input
                           type="text"
                           className={`${inputCls} ${row.actualNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}`}
-                          placeholder="e.g. 750"
                           value={row.actualNA ? 'NA' : (row.actual || '')}
                           onChange={(e) => updateAdherenceRow(idx, 'actual', e.target.value)}
                           disabled={isReadOnly || !!row.actualNA}
@@ -2400,7 +2390,6 @@ export function PropertyUnderReferenceSection({
                         <input
                           type="text"
                           className={`${inputCls} ${row.unitsNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}`}
-                          placeholder="e.g. 1"
                           value={row.unitsNA ? 'NA' : (row.units || '')}
                           onChange={(e) => updateRentalRow(idx, 'units', e.target.value)}
                           disabled={isReadOnly || !!row.unitsNA}
@@ -2446,7 +2435,6 @@ export function PropertyUnderReferenceSection({
                         <input
                           type="text"
                           className={`${inputCls} ${row.rentPmNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}`}
-                          placeholder="e.g. 10,000"
                           value={row.rentPmNA ? 'NA' : (row.rentPm || '')}
                           onChange={(e) => updateRentalRow(idx, 'rentPm', e.target.value)}
                           disabled={isReadOnly || !!row.rentPmNA}
@@ -3143,7 +3131,6 @@ export function ConclusionAndValuationSection({
                     className={`${inputCls} ${
                       fields.ikfSuperBuiltUpAreaNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
                     }`}
-                    placeholder="e.g. 1500"
                     value={fields.ikfSuperBuiltUpAreaNA ? 'NA' : (fields.ikfSuperBuiltUpArea ?? '')}
                     onChange={(e) => handleChange('ikfSuperBuiltUpArea', e.target.value)}
                     disabled={isReadOnly || !!fields.ikfSuperBuiltUpAreaNA}
@@ -3176,7 +3163,6 @@ export function ConclusionAndValuationSection({
                     className={`${inputCls} ${
                       fields.ikfBuiltUpAreaNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
                     }`}
-                    placeholder="e.g. 1250"
                     value={fields.ikfBuiltUpAreaNA ? 'NA' : (fields.ikfBuiltUpArea ?? '')}
                     onChange={(e) => handleChange('ikfBuiltUpArea', e.target.value)}
                     disabled={isReadOnly || !!fields.ikfBuiltUpAreaNA}
@@ -3209,7 +3195,6 @@ export function ConclusionAndValuationSection({
                     className={`${inputCls} ${
                       fields.ikfCarpetAreaNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
                     }`}
-                    placeholder="e.g. 1000"
                     value={fields.ikfCarpetAreaNA ? 'NA' : (fields.ikfCarpetArea ?? '')}
                     onChange={(e) => handleChange('ikfCarpetArea', e.target.value)}
                     disabled={isReadOnly || !!fields.ikfCarpetAreaNA}
@@ -3284,7 +3269,6 @@ export function ConclusionAndValuationSection({
                         ? 'bg-[#e8f5e9] border-emerald-500 text-emerald-950 focus:ring-emerald-500'
                         : 'bg-gray-100/80 text-cyan-950 cursor-not-allowed'
                     }`}
-                    placeholder="e.g. 7638000"
                     value={effectiveFairMarketValue}
                     onChange={(e) => handleChange('ikfFairMarketValue', e.target.value)}
                     disabled={isReadOnly || !fields.ikfFairMarketValueEditOn}
@@ -3523,16 +3507,14 @@ export function ConclusionAndValuationSection({
               </div>
             }
           >
-            <input
-              type="number"
-              step="any"
+            <UnitInput
               className={`${inputCls} ${
                 fields.ikfDepreciationOfBuildingNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
-              placeholder="e.g. 0"
               value={fields.ikfDepreciationOfBuildingNA ? 'NA' : (fields.ikfDepreciationOfBuilding ?? '')}
-              onChange={(e) => handleChange('ikfDepreciationOfBuilding', e.target.value)}
+              onChange={(val) => handleChange('ikfDepreciationOfBuilding', val)}
               disabled={isReadOnly || !!fields.ikfDepreciationOfBuildingNA}
+              prefix="Rs."
             />
           </Field>
 
@@ -3567,7 +3549,6 @@ export function ConclusionAndValuationSection({
                       ? 'bg-[#e8f5e9] border-emerald-500 text-emerald-950 focus:ring-emerald-500'
                       : 'bg-gray-100/80 text-cyan-950 cursor-not-allowed'
                   }`}
-                  placeholder="e.g. 7638000"
                   value={effectiveTotalMarketValue}
                   onChange={(e) => handleChange('ikfTotalMarketValueAfterDepreciation', e.target.value)}
                   disabled={isReadOnly || !fields.ikfTotalMarketValueAfterDepreciationEditOn}
@@ -3604,7 +3585,6 @@ export function ConclusionAndValuationSection({
               className={`${inputCls} ${
                 fields.ikfOverallStageOfConstructionNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
-              placeholder="e.g. 100"
               value={fields.ikfOverallStageOfConstructionNA ? 'NA' : (fields.ikfOverallStageOfConstruction ?? '')}
               onChange={(e) => handleChange('ikfOverallStageOfConstruction', e.target.value)}
               disabled={isReadOnly || !!fields.ikfOverallStageOfConstructionNA}
@@ -3656,16 +3636,14 @@ export function ConclusionAndValuationSection({
               </div>
             }
           >
-            <input
-              type="number"
-              step="any"
+            <UnitInput
               className={`${inputCls} ${
                 fields.ikfCustomerConstructionEstimateNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
-              placeholder="e.g. 4500000"
               value={fields.ikfCustomerConstructionEstimateNA ? 'NA' : (fields.ikfCustomerConstructionEstimate ?? '')}
-              onChange={(e) => handleChange('ikfCustomerConstructionEstimate', e.target.value)}
+              onChange={(val) => handleChange('ikfCustomerConstructionEstimate', val)}
               disabled={isReadOnly || !!fields.ikfCustomerConstructionEstimateNA}
+              prefix="Rs."
             />
           </Field>
 
@@ -3700,7 +3678,6 @@ export function ConclusionAndValuationSection({
                       ? 'bg-[#e8f5e9] border-emerald-500 text-emerald-950 focus:ring-emerald-500'
                       : 'bg-gray-100/80 text-cyan-950 cursor-not-allowed'
                   }`}
-                  placeholder="e.g. 7638000"
                   value={effectiveValueOfPropertyAsOnDate}
                   onChange={(e) => handleChange('ikfValueOfPropertyAsOnDate', e.target.value)}
                   disabled={isReadOnly || !fields.ikfValueOfPropertyAsOnDateEditOn}
@@ -3731,16 +3708,14 @@ export function ConclusionAndValuationSection({
               </div>
             }
           >
-            <input
-              type="number"
-              step="any"
+            <UnitInput
               className={`${inputCls} ${
                 fields.ikfInsuranceValuesNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
-              placeholder="e.g. 5000000"
               value={fields.ikfInsuranceValuesNA ? 'NA' : (fields.ikfInsuranceValues ?? '')}
-              onChange={(e) => handleChange('ikfInsuranceValues', e.target.value)}
+              onChange={(val) => handleChange('ikfInsuranceValues', val)}
               disabled={isReadOnly || !!fields.ikfInsuranceValuesNA}
+              prefix="Rs."
             />
           </Field>
 
@@ -3761,16 +3736,14 @@ export function ConclusionAndValuationSection({
               </div>
             }
           >
-            <input
-              type="number"
-              step="any"
+            <UnitInput
               className={`${inputCls} ${
                 fields.ikfReconstructionValueNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
-              placeholder="e.g. 4800000"
               value={fields.ikfReconstructionValueNA ? 'NA' : (fields.ikfReconstructionValue ?? '')}
-              onChange={(e) => handleChange('ikfReconstructionValue', e.target.value)}
+              onChange={(val) => handleChange('ikfReconstructionValue', val)}
               disabled={isReadOnly || !!fields.ikfReconstructionValueNA}
+              prefix="Rs."
             />
           </Field>
 
@@ -3778,7 +3751,7 @@ export function ConclusionAndValuationSection({
           <Field
             label={
               <div className="flex justify-between items-center w-full">
-                <span className="font-semibold text-gray-700">Realizable Value of Property (Rs.)</span>
+                <span className="font-semibold text-gray-700">Realizable Value of Property</span>
                 <NaCheckbox
                   checked={!!fields.ikfRealizableValueOfPropertyNA}
                   onChange={(checked) => {
@@ -3791,16 +3764,14 @@ export function ConclusionAndValuationSection({
               </div>
             }
           >
-            <input
-              type="number"
-              step="any"
+            <UnitInput
               className={`${inputCls} ${
                 fields.ikfRealizableValueOfPropertyNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
-              placeholder="e.g. 6500000"
               value={fields.ikfRealizableValueOfPropertyNA ? 'NA' : (fields.ikfRealizableValueOfProperty ?? '')}
-              onChange={(e) => handleChange('ikfRealizableValueOfProperty', e.target.value)}
+              onChange={(val) => handleChange('ikfRealizableValueOfProperty', val)}
               disabled={isReadOnly || !!fields.ikfRealizableValueOfPropertyNA}
+              prefix="Rs."
             />
           </Field>
 
@@ -3808,7 +3779,7 @@ export function ConclusionAndValuationSection({
           <Field
             label={
               <div className="flex justify-between items-center w-full">
-                <span className="font-semibold text-gray-700">Distress/Forced Sale Value (Rs.)</span>
+                <span className="font-semibold text-gray-700">Distress/Forced Sale Value</span>
                 <NaCheckbox
                   checked={!!fields.ikfDistressForcedSaleValueNA}
                   onChange={(checked) => {
@@ -3821,16 +3792,14 @@ export function ConclusionAndValuationSection({
               </div>
             }
           >
-            <input
-              type="number"
-              step="any"
+            <UnitInput
               className={`${inputCls} ${
                 fields.ikfDistressForcedSaleValueNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
-              placeholder="e.g. 5700000"
               value={fields.ikfDistressForcedSaleValueNA ? 'NA' : (fields.ikfDistressForcedSaleValue ?? '')}
-              onChange={(e) => handleChange('ikfDistressForcedSaleValue', e.target.value)}
+              onChange={(val) => handleChange('ikfDistressForcedSaleValue', val)}
               disabled={isReadOnly || !!fields.ikfDistressForcedSaleValueNA}
+              prefix="Rs."
             />
           </Field>
 

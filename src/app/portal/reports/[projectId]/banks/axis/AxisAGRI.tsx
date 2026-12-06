@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportTitleCard,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -2291,15 +2292,13 @@ export default function AxisAGRI({
               </Field>
 
               <Field label="Number of years in tenancy">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
+                <UnitInput
                   className={inputCls}
                   value={fields.yearsInTenancy || ''}
-                  onChange={e => handleChange('yearsInTenancy', sanitizePositiveInt(e.target.value))}
+                  onChange={val => handleChange('yearsInTenancy', sanitizePositiveInt(val))}
                   disabled={isReadOnly}
-                  placeholder=""
+                  suffix="Years"
+                  allowDecimal={false}
                 />
               </Field>
             </div>
@@ -2400,15 +2399,13 @@ export default function AxisAGRI({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <Field label="Total Period of Lease (Years)">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
+                <UnitInput
                   className={inputCls}
                   value={fields.totalPeriodOfLease || ''}
-                  onChange={e => handleChange('totalPeriodOfLease', sanitizePositiveInt(e.target.value))}
+                  onChange={val => handleChange('totalPeriodOfLease', sanitizePositiveInt(val))}
                   disabled={isReadOnly}
-                  placeholder=""
+                  suffix="Years"
+                  allowDecimal={false}
                 />
               </Field>
 
@@ -2577,14 +2574,12 @@ export default function AxisAGRI({
               </Field>
 
               <Field label="Approved Built-Up Area (In Sq.Ft.)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   className={inputCls}
                   value={fields.approvedBUA || ''}
-                  onChange={e => handlePositiveDecimalChange('approvedBUA', e.target.value)}
+                  onChange={val => handlePositiveDecimalChange('approvedBUA', val)}
                   disabled={isReadOnly}
-                  placeholder=""
+                  suffix="Sq.ft."
                 />
               </Field>
 
@@ -2628,14 +2623,12 @@ export default function AxisAGRI({
               </Field>
 
               <Field label="Total Carpet Area (In Sq.Ft.)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   className={inputCls}
                   value={fields.totalCarpetArea || ''}
-                  onChange={e => handlePositiveDecimalChange('totalCarpetArea', e.target.value)}
+                  onChange={val => handlePositiveDecimalChange('totalCarpetArea', val)}
                   disabled={isReadOnly}
-                  placeholder=""
+                  suffix="Sq.ft."
                 />
               </Field>
 
@@ -2652,26 +2645,22 @@ export default function AxisAGRI({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                   <Field label="Land Saleable Area (Sq.Ft.)">
-                    <input
-                      type="text"
-                      inputMode="decimal"
+                    <UnitInput
                       className={inputCls + ' bg-white font-medium'}
                       value={fields.totalSaleableAreaLand || ''}
-                      onChange={e => handleSaleableAreaChange('land', e.target.value)}
+                      onChange={val => handleSaleableAreaChange('land', val)}
                       disabled={isReadOnly}
-                      placeholder=""
+                      suffix="Sq.ft."
                     />
                   </Field>
 
                   <Field label="Building Saleable Area (Sq.Ft.)">
-                    <input
-                      type="text"
-                      inputMode="decimal"
+                    <UnitInput
                       className={inputCls + ' bg-white font-medium'}
                       value={fields.totalSaleableAreaBuilding || ''}
-                      onChange={e => handleSaleableAreaChange('bldg', e.target.value)}
+                      onChange={val => handleSaleableAreaChange('bldg', val)}
                       disabled={isReadOnly}
-                      placeholder=""
+                      suffix="Sq.ft."
                     />
                   </Field>
                 </div>
@@ -2918,28 +2907,24 @@ export default function AxisAGRI({
             <h3 className="font-semibold text-blue-800 mb-4 text-sm tracking-wide uppercase">Structure Life & Durability</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="Current Life of the structure">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
+                <UnitInput
                   className={inputCls}
                   value={fields.currentLifeStructure || ''}
-                  onChange={e => handleChange('currentLifeStructure', sanitizePositiveInt(e.target.value))}
+                  onChange={val => handleChange('currentLifeStructure', sanitizePositiveInt(val))}
                   disabled={isReadOnly}
-                  placeholder=""
+                  suffix="Years"
+                  allowDecimal={false}
                 />
               </Field>
 
               <Field label="Projected Life of the Structure">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
+                <UnitInput
                   className={inputCls}
                   value={fields.projectedLifeStructure || ''}
-                  onChange={e => handleChange('projectedLifeStructure', sanitizePositiveInt(e.target.value))}
+                  onChange={val => handleChange('projectedLifeStructure', sanitizePositiveInt(val))}
                   disabled={isReadOnly}
-                  placeholder=""
+                  suffix="Years"
+                  allowDecimal={false}
                 />
               </Field>
             </div>
@@ -2983,50 +2968,44 @@ export default function AxisAGRI({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <Field label="Govt. Benchmark Rate (Per Acre)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   className={inputCls}
                   value={fields.govtBenchmarkRateAcre || ''}
-                  onChange={e => handleBenchmarkAcreChange(e.target.value)}
+                  onChange={val => handleBenchmarkAcreChange(val)}
                   disabled={isReadOnly}
-                  placeholder=""
+                  prefix="Rs."
+                  suffix="/Acre"
                 />
               </Field>
 
               <Field label="Govt. Benchmark Rate (Per Sft)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   className={inputCls}
                   value={fields.govtBenchmarkRateSft || ''}
-                  onChange={e => handlePositiveDecimalChange('govtBenchmarkRateSft', e.target.value)}
+                  onChange={val => handlePositiveDecimalChange('govtBenchmarkRateSft', val)}
                   disabled={isReadOnly}
-                  placeholder=""
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
 
               <Field label="Total Land Area (Decimal)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   className={inputCls}
                   value={fields.totalLandAreaDec || ''}
-                  onChange={e => handleTotalLandAreaDecChange(e.target.value)}
+                  onChange={val => handleTotalLandAreaDecChange(val)}
                   disabled={isReadOnly}
-                  placeholder=""
+                  suffix="Dec"
                 />
               </Field>
 
               <Field label="Total Land Area (In Sft)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   className={inputCls}
                   value={fields.totalLandAreaSft || ''}
-                  onChange={e => handlePositiveDecimalChange('totalLandAreaSft', e.target.value)}
+                  onChange={val => handlePositiveDecimalChange('totalLandAreaSft', val)}
                   disabled={isReadOnly}
-                  placeholder=""
+                  suffix="Sq.ft."
                 />
               </Field>
             </div>
@@ -3040,38 +3019,35 @@ export default function AxisAGRI({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <Field label="Prevailing Market Rate Min (Rs./Sft)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   className={inputCls}
                   value={fields.prevailingMarketRateMin || ''}
-                  onChange={e => handlePositiveDecimalChange('prevailingMarketRateMin', e.target.value)}
+                  onChange={val => handlePositiveDecimalChange('prevailingMarketRateMin', val)}
                   disabled={isReadOnly}
-                  placeholder=""
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
 
               <Field label="Prevailing Market Rate Max (Rs./Sft)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   className={inputCls}
                   value={fields.prevailingMarketRateMax || ''}
-                  onChange={e => handlePositiveDecimalChange('prevailingMarketRateMax', e.target.value)}
+                  onChange={val => handlePositiveDecimalChange('prevailingMarketRateMax', val)}
                   disabled={isReadOnly}
-                  placeholder=""
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
 
               <Field label="Adopted Market Rate (Rs./Sft)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   className={`${inputCls} font-bold text-emerald-700`}
                   value={fields.adoptedMarketRateSft || ''}
-                  onChange={e => handlePositiveDecimalChange('adoptedMarketRateSft', e.target.value)}
+                  onChange={val => handlePositiveDecimalChange('adoptedMarketRateSft', val)}
                   disabled={isReadOnly}
-                  placeholder=""
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
             </div>
@@ -3238,15 +3214,13 @@ export default function AxisAGRI({
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="Total Basic Value of Building (Say / Rounded Int)">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
+                  <UnitInput
                     className={`${inputCls} font-bold text-emerald-800 font-mono`}
                     value={fields.totalBasicValueBuildingSay || ''}
-                    onChange={e => handleSayChange('totalBasicValueBuildingSay', 'totalBasicValueBuildingWords', e.target.value)}
+                    onChange={val => handleSayChange('totalBasicValueBuildingSay', 'totalBasicValueBuildingWords', val)}
                     disabled={isReadOnly}
-                    placeholder=""
+                    prefix="Rs."
+                    allowDecimal={false}
                   />
                 </Field>
 
@@ -3370,15 +3344,13 @@ export default function AxisAGRI({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <Field label="Market Value (Say / Rounded Int)">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
+                      <UnitInput
                         className={`${inputCls} font-bold text-emerald-800 font-mono`}
                         value={fields.marketValueSay || ''}
-                        onChange={e => handleSayChange('marketValueSay', 'marketValueWords', e.target.value)}
+                        onChange={val => handleSayChange('marketValueSay', 'marketValueWords', val)}
                         disabled={isReadOnly}
-                        placeholder=""
+                        prefix="Rs."
+                        allowDecimal={false}
                       />
                     </Field>
                     {fields.marketValueTotal && (
@@ -3420,15 +3392,13 @@ export default function AxisAGRI({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <Field label="Realizable Value (Say / Rounded Int)">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
+                      <UnitInput
                         className={`${inputCls} font-bold text-blue-800 font-mono`}
                         value={fields.realizableValueSay || ''}
-                        onChange={e => handleSayChange('realizableValueSay', 'realizableValueWords', e.target.value)}
+                        onChange={val => handleSayChange('realizableValueSay', 'realizableValueWords', val)}
                         disabled={isReadOnly}
-                        placeholder=""
+                        prefix="Rs."
+                        allowDecimal={false}
                       />
                     </Field>
                     {fields.realisableValueTotal && (
@@ -3470,15 +3440,13 @@ export default function AxisAGRI({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <Field label="Distress Value (Say / Rounded Int)">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
+                      <UnitInput
                         className={`${inputCls} font-bold text-amber-800 font-mono`}
                         value={fields.distressValueSay || ''}
-                        onChange={e => handleSayChange('distressValueSay', 'distressValueWords', e.target.value)}
+                        onChange={val => handleSayChange('distressValueSay', 'distressValueWords', val)}
                         disabled={isReadOnly}
-                        placeholder=""
+                        prefix="Rs."
+                        allowDecimal={false}
                       />
                     </Field>
                     {fields.distressValueTotal && (

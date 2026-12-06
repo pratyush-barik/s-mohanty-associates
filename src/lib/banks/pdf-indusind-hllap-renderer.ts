@@ -15,6 +15,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue } from '../bank-input-constraints';
 
 export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
   private fields: any;
@@ -330,9 +331,9 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: 'Q', value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
       { label: 'Age of Property', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: this.getF('indusAgeOfProperty', ''), labelWidth: 0, valueWidth: ageW },
+      { label: '', value: formatYearsValue(this.getF('indusAgeOfProperty', '')), labelWidth: 0, valueWidth: ageW },
       { label: 'Residual age (in years):', value: '', labelWidth: resW, valueWidth: 0 },
-      { label: '', value: this.getF('indusResidualAge', ''), labelWidth: 0, valueWidth: resValW },
+      { label: '', value: formatYearsValue(this.getF('indusResidualAge', '')), labelWidth: 0, valueWidth: resValW },
     ]);
 
     this.drawIndusRow('R', 'Amenities', this.getF('indusAmenities', ''));
@@ -365,7 +366,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
       { label: 'Completion Status of building / property', value: '', labelWidth: occCol1W, valueWidth: 0 },
       { label: '', value: this.getF('indusCompletionStatus'), labelWidth: 0, valueWidth: occVal1W },
       { label: 'Rental value', value: '', labelWidth: occCol2W, valueWidth: 0 },
-      { label: '', value: this.getF('indusRentalValue', 'NA'), labelWidth: 0, valueWidth: occVal2W },
+      { label: '', value: formatRatePerUnitValue(this.getF('indusRentalValue', 'NA'), 'Month') || this.getF('indusRentalValue', 'NA'), labelWidth: 0, valueWidth: occVal2W },
     ]);
 
     // ─────────────────────────────────────────────────────────────
@@ -443,7 +444,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: 'Land Rate adopted in Rs. (In Per Sqyds)', value: '', labelWidth: lrLabelW, valueWidth: 0 },
-      { label: '', value: this.getF('indusLandRateAdopted', ''), labelWidth: 0, valueWidth: lrValW },
+      { label: '', value: formatRupeesValue(this.getF('indusLandRateAdopted', '')), labelWidth: 0, valueWidth: lrValW },
     ]);
     this.drawKeyValueRow([
       { label: 'Total Land value:', value: '', labelWidth: lrLabelW, valueWidth: 0, labelBold: true },

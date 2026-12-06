@@ -1,6 +1,7 @@
 'use client';
 
 import { sanitizeFilenameCode } from '@/lib/utils';
+import { sanitizePositiveFloatWithNA } from '@/lib/bank-input-constraints';
 
 import React, { useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -11,6 +12,7 @@ import { SignatureStampControl,
   BankReportTitleCard,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -879,23 +881,17 @@ export default function IDFCFirstBank({
               />
             </Field>
             <Field label="Carpet Area (sqft)">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                className={inputCls}
+              <UnitInput
+                suffix="Sq.ft."
                 value={formData.carpet_area_measured}
-                onChange={(e) => handleChange('carpet_area_measured', e.target.value)}
+                onChange={(v) => handleChange('carpet_area_measured', v)}
               />
             </Field>
             <Field label="Built-up Area (sqft)">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                className={inputCls}
+              <UnitInput
+                suffix="Sq.ft."
                 value={formData.builtup_area_measured}
-                onChange={(e) => handleChange('builtup_area_measured', e.target.value)}
+                onChange={(v) => handleChange('builtup_area_measured', v)}
               />
             </Field>
 
@@ -925,19 +921,17 @@ export default function IDFCFirstBank({
             </Field>
             <Field label="13. Age & Residual Life">
               <div className="flex gap-2">
-                <input
-                  type="text"
-                  className={inputCls}
-                  placeholder="0 Years"
+                <UnitInput
+                  suffix="Years"
+                  naToggle
                   value={formData.age_of_property}
-                  onChange={(e) => handleChange('age_of_property', e.target.value)}
+                  onChange={(v) => handleChange('age_of_property', v)}
                 />
-                <input
-                  type="text"
-                  className={inputCls}
-                  placeholder="60 Years"
+                <UnitInput
+                  suffix="Years"
+                  naToggle
                   value={formData.residual_life}
-                  onChange={(e) => handleChange('residual_life', e.target.value)}
+                  onChange={(v) => handleChange('residual_life', v)}
                 />
               </div>
             </Field>
@@ -1106,13 +1100,11 @@ export default function IDFCFirstBank({
               />
             </Field>
             <Field label="20A. Ready Reckoner Rate (Govt. Approved in sqft)">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                className={inputCls}
+              <UnitInput
+                prefix="Rs."
+                suffix="/Sq.ft."
                 value={formData.ready_reckoner_rate}
-                onChange={(e) => handleChange('ready_reckoner_rate', e.target.value)}
+                onChange={(v) => handleChange('ready_reckoner_rate', v)}
               />
             </Field>
           </div>
@@ -1133,18 +1125,18 @@ export default function IDFCFirstBank({
               <tbody className="divide-y divide-slate-800 bg-slate-900/40">
                 <tr>
                   <td className="p-2.5 font-medium">Ground Floor (GF)</td>
-                  <td className="p-2"><input type="text" className={inputCls} value={formData.floor_gf_plan_sqft} onChange={(e) => handleChange('floor_gf_plan_sqft', e.target.value)} /></td>
-                  <td className="p-2"><input type="text" className={inputCls} value={formData.floor_gf_plan_sqmt} onChange={(e) => handleChange('floor_gf_plan_sqmt', e.target.value)} /></td>
-                  <td className="p-2"><input type="text" className={inputCls} value={formData.floor_gf_site_sqft} onChange={(e) => handleChange('floor_gf_site_sqft', e.target.value)} /></td>
-                  <td className="p-2"><input type="text" className={inputCls} value={formData.floor_gf_site_sqmt} onChange={(e) => handleChange('floor_gf_site_sqmt', e.target.value)} /></td>
+                  <td className="p-2"><input type="text" inputMode="decimal" className={inputCls} value={formData.floor_gf_plan_sqft} onChange={(e) => handleChange('floor_gf_plan_sqft', sanitizePositiveFloatWithNA(e.target.value))} /></td>
+                  <td className="p-2"><input type="text" inputMode="decimal" className={inputCls} value={formData.floor_gf_plan_sqmt} onChange={(e) => handleChange('floor_gf_plan_sqmt', sanitizePositiveFloatWithNA(e.target.value))} /></td>
+                  <td className="p-2"><input type="text" inputMode="decimal" className={inputCls} value={formData.floor_gf_site_sqft} onChange={(e) => handleChange('floor_gf_site_sqft', sanitizePositiveFloatWithNA(e.target.value))} /></td>
+                  <td className="p-2"><input type="text" inputMode="decimal" className={inputCls} value={formData.floor_gf_site_sqmt} onChange={(e) => handleChange('floor_gf_site_sqmt', sanitizePositiveFloatWithNA(e.target.value))} /></td>
                   <td className="p-2"><input type="text" className={inputCls} value={formData.floor_gf_deviation} onChange={(e) => handleChange('floor_gf_deviation', e.target.value)} /></td>
                 </tr>
                 <tr>
                   <td className="p-2.5 font-medium">First Floor (FF)</td>
-                  <td className="p-2"><input type="text" className={inputCls} value={formData.floor_ff_plan_sqft} onChange={(e) => handleChange('floor_ff_plan_sqft', e.target.value)} /></td>
-                  <td className="p-2"><input type="text" className={inputCls} value={formData.floor_ff_plan_sqmt} onChange={(e) => handleChange('floor_ff_plan_sqmt', e.target.value)} /></td>
-                  <td className="p-2"><input type="text" className={inputCls} value={formData.floor_ff_site_sqft} onChange={(e) => handleChange('floor_ff_site_sqft', e.target.value)} /></td>
-                  <td className="p-2"><input type="text" className={inputCls} value={formData.floor_ff_site_sqmt} onChange={(e) => handleChange('floor_ff_site_sqmt', e.target.value)} /></td>
+                  <td className="p-2"><input type="text" inputMode="decimal" className={inputCls} value={formData.floor_ff_plan_sqft} onChange={(e) => handleChange('floor_ff_plan_sqft', sanitizePositiveFloatWithNA(e.target.value))} /></td>
+                  <td className="p-2"><input type="text" inputMode="decimal" className={inputCls} value={formData.floor_ff_plan_sqmt} onChange={(e) => handleChange('floor_ff_plan_sqmt', sanitizePositiveFloatWithNA(e.target.value))} /></td>
+                  <td className="p-2"><input type="text" inputMode="decimal" className={inputCls} value={formData.floor_ff_site_sqft} onChange={(e) => handleChange('floor_ff_site_sqft', sanitizePositiveFloatWithNA(e.target.value))} /></td>
+                  <td className="p-2"><input type="text" inputMode="decimal" className={inputCls} value={formData.floor_ff_site_sqmt} onChange={(e) => handleChange('floor_ff_site_sqmt', sanitizePositiveFloatWithNA(e.target.value))} /></td>
                   <td className="p-2 text-slate-500 italic p-2.5">NA</td>
                 </tr>
               </tbody>
@@ -1163,86 +1155,63 @@ export default function IDFCFirstBank({
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Field label="Land Area (sqft)">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                className={inputCls}
+              <UnitInput
+                suffix="Sq.ft."
                 value={formData.land_area_sqft}
-                onChange={(e) => handleChange('land_area_sqft', e.target.value)}
+                onChange={(v) => handleChange('land_area_sqft', v)}
               />
             </Field>
-            <Field label="Land Rate (â‚¹ / sqft)">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                className={inputCls}
+            <Field label="Land Rate (Rs./sqft)">
+              <UnitInput
+                prefix="Rs."
+                suffix="/Sq.ft."
                 value={formData.land_rate_sft}
-                onChange={(e) => handleChange('land_rate_sft', e.target.value)}
+                onChange={(v) => handleChange('land_rate_sft', v)}
               />
             </Field>
             <Field label="Built-up Area (BUA sqft)">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                className={inputCls}
+              <UnitInput
+                suffix="Sq.ft."
                 value={formData.builtup_area_sqft}
-                onChange={(e) => handleChange('builtup_area_sqft', e.target.value)}
+                onChange={(v) => handleChange('builtup_area_sqft', v)}
               />
             </Field>
-            <Field label="Const Rate @ 100% (â‚¹ / sqft)">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                className={inputCls}
+            <Field label="Const Rate @ 100% (Rs./sqft)">
+              <UnitInput
+                prefix="Rs."
+                suffix="/Sq.ft."
                 value={formData.construction_rate_100}
-                onChange={(e) => handleChange('construction_rate_100', e.target.value)}
+                onChange={(v) => handleChange('construction_rate_100', v)}
               />
             </Field>
 
             <Field label="Stage of Construction (%)">
-              <input
-                type="number"
-                step="1"
-                min="0"
-                max="100"
-                className={inputCls}
+              <UnitInput
+                suffix="%"
                 value={formData.stage_of_construction_pct}
-                onChange={(e) => handleChange('stage_of_construction_pct', e.target.value)}
+                onChange={(v) => handleChange('stage_of_construction_pct', v)}
               />
             </Field>
-            <Field label="Extra Amenities (â‚¹)">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                className={inputCls}
+            <Field label="Extra Amenities (Rs.)">
+              <UnitInput
+                prefix="Rs."
                 value={formData.amenities_value}
-                onChange={(e) => handleChange('amenities_value', e.target.value)}
+                onChange={(v) => handleChange('amenities_value', v)}
               />
             </Field>
             <Field label="Forced Sale Ratio (%)">
-              <input
-                type="number"
-                step="1"
-                min="0"
-                max="100"
-                className={inputCls}
+              <UnitInput
+                suffix="%"
                 value={formData.forced_sale_ratio_pct}
-                onChange={(e) => handleChange('forced_sale_ratio_pct', e.target.value)}
+                onChange={(v) => handleChange('forced_sale_ratio_pct', v)}
               />
             </Field>
-            <Field label="Reconstruction Rate (â‚¹/sqft)">
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                className={inputCls}
+            <Field label="Reconstruction Rate (Rs./sqft)">
+              <UnitInput
+                prefix="Rs."
+                suffix="/Sq.ft."
                 value={formData.reconstruction_rate_sqft}
-                onChange={(e) => handleChange('reconstruction_rate_sqft', e.target.value)}
+                onChange={(v) => handleChange('reconstruction_rate_sqft', v)}
               />
             </Field>
           </div>

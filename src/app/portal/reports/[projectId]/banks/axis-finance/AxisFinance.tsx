@@ -3,7 +3,8 @@ import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFAxisFinanceRenderer } from '@/lib/banks/pdf-axis-finance-renderer';
-import { Field, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { Field, UnitInput, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { sanitizePositiveFloatWithNA } from '@/lib/bank-input-constraints';
 
 export const AXIS_FINANCE_CONFIG: BankConfig = {
   bankId: 'AXIS FINANCE LTD',
@@ -549,7 +550,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
               {renderDropdownWithCustom('Type of Locality', 'typeOfLocalityAxis', ['Residential', 'Commercial', 'Industrial', 'Residential Cum Industrial', 'Mixed Use', 'Rural / Village Abadi', 'NA', 'Custom'])}
               {renderDropdownWithCustom('Condition of Building', 'conditionOfBuildingAxis', ['Excellent', 'Good', 'Average / Fair', 'Poor', 'Dilapidated / Under Construction', 'NA', 'Custom'])}
               {renderDropdownWithCustom('Occupancy Details', 'occupancyDetailsAxis', ['Self-Occupied', 'Tenanted', 'Vacant', 'Partly Self / Partly Tenanted', 'NA', 'Custom'])}
-              <Field label="Monthly Rentals for Freehold Prop"><input className={inputCls} value={fields.monthlyRentalsFreeholdAxis || ''} onChange={e => handleChange('monthlyRentalsFreeholdAxis', e.target.value)} disabled={isReadOnly} /></Field>
+              <Field label="Monthly Rentals for Freehold Prop"><UnitInput className={inputCls} value={fields.monthlyRentalsFreeholdAxis || ''} onChange={val => handleChange('monthlyRentalsFreeholdAxis', val)} disabled={isReadOnly} prefix="Rs." suffix="/Month" naToggle /></Field>
               <Field label="Name of the Lease"><input className={inputCls} value={fields.nameOfTheLeaseAxis || ''} onChange={e => handleChange('nameOfTheLeaseAxis', e.target.value)} disabled={isReadOnly} /></Field>
               {renderDropdownWithCustom('Type Of Property', 'propertyType', ['Single-storied Residential Building', 'Multi-storied Residential Building', 'Independent Bungalow / Villa', 'Residential Flat / Apartment', 'Commercial Shop / Office', 'Vacant Plot', 'NA', 'Custom'])}
               {renderDropdownWithCustom('Status Of Property', 'statusOfPropertyAxis', ['Free Hold', 'Lease Hold', 'Power of Attorney (POA)', 'Government Allotted', 'NA', 'Custom'])}
@@ -704,12 +705,12 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
             <div className="border rounded-xl p-4 mb-4" style={{ backgroundColor: '#FFF7ED', borderColor: '#FED7AA' }}>
               <h3 className="font-bold text-gray-700 mb-4">Building Specifications & Condition</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Age of Building (Years)"><input className={inputCls} value={fields.axisAgeOfBuilding || ''} onChange={e => handleChange('axisAgeOfBuilding', e.target.value)} disabled={isReadOnly} /></Field>
-                <Field label="Estimated Life of Building (Years)"><input className={inputCls} value={fields.axisEstimatedLifeOfBuilding || ''} onChange={e => handleChange('axisEstimatedLifeOfBuilding', e.target.value)} disabled={isReadOnly} /></Field>
+                <Field label="Age of Building (Years)"><UnitInput className={inputCls} value={fields.axisAgeOfBuilding || ''} onChange={val => handleChange('axisAgeOfBuilding', val)} disabled={isReadOnly} suffix="Years" naToggle /></Field>
+                <Field label="Estimated Life of Building (Years)"><UnitInput className={inputCls} value={fields.axisEstimatedLifeOfBuilding || ''} onChange={val => handleChange('axisEstimatedLifeOfBuilding', val)} disabled={isReadOnly} suffix="Years" naToggle /></Field>
                 <Field label="Construction Year"><input className={inputCls} value={fields.axisConstructionYear || ''} onChange={e => handleChange('axisConstructionYear', e.target.value)} disabled={isReadOnly} /></Field>
                 <Field label="Construction Type (e.g., RCC, Load Bearing)"><input className={inputCls} value={fields.axisConstructionType || ''} onChange={e => handleChange('axisConstructionType', e.target.value)} disabled={isReadOnly} /></Field>
                 {renderDropdownWithCustom('Comments on Feasibility', 'axisCommentsOnFeasibility', ['Good', 'Satisfactory', 'Feasible', 'Poor', 'Not Feasible', 'NA', 'Custom'])}
-                <Field label="Depreciation%"><input className={inputCls} value={fields.axisDepreciationPercentage || ''} onChange={e => handleChange('axisDepreciationPercentage', e.target.value)} disabled={isReadOnly} /></Field>
+                <Field label="Depreciation%"><UnitInput className={inputCls} value={fields.axisDepreciationPercentage || ''} onChange={val => handleChange('axisDepreciationPercentage', val)} disabled={isReadOnly} suffix="%" naToggle /></Field>
                 <Field label="No Of Floors (As per Plan)"><input className={inputCls} value={fields.axisNoOfFloorsPlan || ''} onChange={e => handleChange('axisNoOfFloorsPlan', e.target.value)} disabled={isReadOnly} /></Field>
                 <Field label="No Of Floors (As per Site)"><input className={inputCls} value={fields.axisNoOfFloorsSite || ''} onChange={e => handleChange('axisNoOfFloorsSite', e.target.value)} disabled={isReadOnly} /></Field>
               </div>
@@ -935,7 +936,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                 </div>
               </div>
               <div className="relative">
-                <input className={`${inputCls} ${unitTag ? 'pr-16' : ''}`} value={displayValue} onChange={e => isManual && handleChange(fieldKey, e.target.value)} disabled={isReadOnly || isNA || !isManual} />
+                <input inputMode={unitTag ? 'decimal' : undefined} className={`${inputCls} ${unitTag ? 'pr-16' : ''}`} value={displayValue} onChange={e => isManual && handleChange(fieldKey, unitTag ? sanitizePositiveFloatWithNA(e.target.value) : e.target.value)} disabled={isReadOnly || isNA || !isManual} />
                 {unitTag && <div className="absolute right-1 top-1.5 px-2 bg-gray-100 rounded text-xs text-gray-500 pointer-events-none">{unitTag}</div>}
               </div>
             </div>
@@ -1106,7 +1107,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
               </label>
             </div>
             <div className="relative">
-              <input className={`${inputCls} ${unitTag ? 'pr-16' : ''}`} value={fields[fieldKey] || ''} onChange={e => handleChange(fieldKey, e.target.value)} disabled={isReadOnly || fields[fieldKey] === 'NA'} />
+              <input inputMode={unitTag ? 'decimal' : undefined} className={`${inputCls} ${unitTag ? 'pr-16' : ''}`} value={fields[fieldKey] || ''} onChange={e => handleChange(fieldKey, unitTag ? sanitizePositiveFloatWithNA(e.target.value) : e.target.value)} disabled={isReadOnly || fields[fieldKey] === 'NA'} />
               {unitTag && <div className="absolute right-1 top-1.5 px-2 bg-gray-100 rounded text-xs text-gray-500 pointer-events-none">{unitTag}</div>}
             </div>
           </div>
@@ -1135,7 +1136,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                 </div>
               </div>
               <div className="relative">
-                <input className={`${inputCls} ${unitTag ? 'pr-16' : ''}`} value={displayValue} onChange={e => isManual && handleChange(fieldKey, e.target.value)} disabled={isReadOnly || isNA || !isManual} />
+                <input inputMode={unitTag ? 'decimal' : undefined} className={`${inputCls} ${unitTag ? 'pr-16' : ''}`} value={displayValue} onChange={e => isManual && handleChange(fieldKey, unitTag ? sanitizePositiveFloatWithNA(e.target.value) : e.target.value)} disabled={isReadOnly || isNA || !isManual} />
                 {unitTag && <div className="absolute right-1 top-1.5 px-2 bg-gray-100 rounded text-xs text-gray-500 pointer-events-none">{unitTag}</div>}
               </div>
             </div>
@@ -1229,7 +1230,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
               </label>
             </div>
             <div className="relative">
-              <input className={`${inputCls} ${unitTag ? 'pr-16' : ''}`} value={fields[fieldKey] || ''} onChange={e => handleChange(fieldKey, e.target.value)} disabled={isReadOnly || fields[fieldKey] === 'NA'} />
+              <input inputMode={unitTag ? 'decimal' : undefined} className={`${inputCls} ${unitTag ? 'pr-16' : ''}`} value={fields[fieldKey] || ''} onChange={e => handleChange(fieldKey, unitTag ? sanitizePositiveFloatWithNA(e.target.value) : e.target.value)} disabled={isReadOnly || fields[fieldKey] === 'NA'} />
               {unitTag && <div className="absolute right-1 top-1.5 px-2 bg-gray-100 rounded text-xs text-gray-500 pointer-events-none">{unitTag}</div>}
             </div>
           </div>
@@ -1258,7 +1259,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                 </div>
               </div>
               <div className="relative">
-                <input className={`${inputCls} ${unitTag ? 'pr-16' : ''}`} value={displayValue} onChange={e => isManual && handleChange(fieldKey, e.target.value)} disabled={isReadOnly || isNA || !isManual} />
+                <input inputMode={unitTag ? 'decimal' : undefined} className={`${inputCls} ${unitTag ? 'pr-16' : ''}`} value={displayValue} onChange={e => isManual && handleChange(fieldKey, unitTag ? sanitizePositiveFloatWithNA(e.target.value) : e.target.value)} disabled={isReadOnly || isNA || !isManual} />
                 {unitTag && <div className="absolute right-1 top-1.5 px-2 bg-gray-100 rounded text-xs text-gray-500 pointer-events-none">{unitTag}</div>}
               </div>
             </div>

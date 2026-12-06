@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
 import {
   Lock,
   Users,
@@ -1646,31 +1646,23 @@ function PhysicalDetailsSection({
               </span>
             }
           >
-            <div className="flex items-center gap-2">
-              <input
-                type="number"
-                step="any"
+              <UnitInput
                 className={inputCls}
                 value={fields.janaPlotArea ?? fields.plotArea ?? fields.landArea ?? ''}
-                onChange={(e) => handleChange('janaPlotArea', e.target.value)}
+                onChange={(val) => handleChange('janaPlotArea', val)}
                 disabled={isReadOnly}
-                placeholder="e.g. 1500"
+                unitValue={fields.janaPlotAreaUnit || 'Sq. Ft.'}
+                unitOptions={[
+                  { value: 'Sq. Ft.', label: 'Sq. Ft.' },
+                  { value: 'Sq. Mtr.', label: 'Sq. Mtr.' },
+                  { value: 'Sq. Yds.', label: 'Sq. Yds.' },
+                  { value: 'Decimal', label: 'Decimal' },
+                  { value: 'Acre', label: 'Acre' },
+                  { value: 'Gunta', label: 'Gunta' },
+                  { value: 'Cent', label: 'Cent' },
+                ]}
+                onUnitChange={(u) => handleChange('janaPlotAreaUnit', u)}
               />
-              <select
-                className={`${inputCls} w-32 shrink-0 bg-white font-medium`}
-                value={fields.janaPlotAreaUnit || 'Sq. Ft.'}
-                onChange={(e) => handleChange('janaPlotAreaUnit', e.target.value)}
-                disabled={isReadOnly}
-              >
-                <option value="Sq. Ft.">Sq. Ft.</option>
-                <option value="Sq. Mtr.">Sq. Mtr.</option>
-                <option value="Sq. Yds.">Sq. Yds.</option>
-                <option value="Decimal">Decimal</option>
-                <option value="Acre">Acre</option>
-                <option value="Gunta">Gunta</option>
-                <option value="Cent">Cent</option>
-              </select>
-            </div>
           </Field>
 
           {/* 4.6 Plot demarcated at site */}
@@ -2548,7 +2540,7 @@ function PhysicalDetailsSection({
               }
               onChange={(e) => handleChange('janaAgeOfProperty', e.target.value)}
               disabled={isReadOnly || fields.janaAgeOfPropertyNA}
-              placeholder={fields.janaAgeOfPropertyNA ? 'NA' : 'e.g. 5'}
+              placeholder={fields.janaAgeOfPropertyNA ? 'NA' : ''}
             />
           </Field>
 
@@ -2589,13 +2581,12 @@ function PhysicalDetailsSection({
                 value="NA"
               />
             ) : fields.janaResidualAgeEdit ? (
-              <input
-                type="text"
+              <UnitInput
                 className={`${inputCls} bg-white border-cyan-400 font-bold text-gray-900`}
                 value={fields.janaResidualAgeManual ?? autoResidualAge}
-                onChange={(e) => handleChange('janaResidualAgeManual', e.target.value)}
+                onChange={(val) => handleChange('janaResidualAgeManual', val)}
                 disabled={isReadOnly}
-                placeholder="Enter residual age in years..."
+                suffix="Years"
               />
             ) : (
               <LockedFieldWrapper
@@ -3433,18 +3424,17 @@ function ValuationSection({
           <Field
             label={
               <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                7.2 Land Rate (per {effectiveLandUnit})
+                7.2 Land Rate
               </span>
             }
           >
-            <input
-              type="number"
-              step="any"
+            <UnitInput
               className={inputCls}
               value={fields.janaLandRate ?? ''}
-              onChange={(e) => handleChange('janaLandRate', e.target.value)}
+              onChange={(val) => handleChange('janaLandRate', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 2500"
+              prefix="Rs."
+              suffix={`/${effectiveLandUnit}`}
             />
           </Field>
 
@@ -4350,18 +4340,17 @@ function ValuationSection({
           <Field
             label={
               <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                7.22 Govt. Guideline Rate (per sqft) (Rs.)
+                7.22 Govt. Guideline Rate
               </span>
             }
           >
-            <input
-              type="number"
-              step="any"
+            <UnitInput
               className={inputCls}
               value={fields.janaGovtGuidelineRate ?? ''}
-              onChange={(e) => handleChange('janaGovtGuidelineRate', e.target.value)}
+              onChange={(val) => handleChange('janaGovtGuidelineRate', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 1200"
+              prefix="Rs."
+              suffix="/Sq.ft."
             />
           </Field>
 

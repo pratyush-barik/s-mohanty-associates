@@ -16,6 +16,7 @@
 
 import { rgb } from 'pdf-lib';
 import { rupeesInWords } from '@/lib/numberToWords';
+import { formatYearsValue, formatRatePerUnitValue } from '../bank-input-constraints';
 import {
   PDFBankRenderer,
   PAGE_W,
@@ -810,7 +811,7 @@ export class PDFPunjabNationalBankRenderer extends PDFBankRenderer {
       ['3.', 'Prevailing market rate (Along with details /reference of at least two latest deals/ transactions with respect to adjacent properties in the areas)', this.fv('punjabNationalPrevailingMarketRate') || 'NA'],
       ['4.', 'Guideline rate obtained from the Registrar\'s\u00A0Office (an evidence thereof to be enclosed)', guidelineStr1],
       ['', 'Guideline Value', guidelineStr2],
-      ['5.', 'Assessed / adopted rate of valuation', this.fv('punjabNationalAdoptedRate') || 'NA'],
+      ['5.', 'Assessed / adopted rate of valuation', formatRatePerUnitValue(this.fv('punjabNationalAdoptedRate'), 'Sq.ft.', 'NA')],
       ['6.', 'Estimated value of land', calcEstimatedStr]
     ];
 
@@ -879,8 +880,8 @@ export class PDFPunjabNationalBankRenderer extends PDFBankRenderer {
       ['h)', 'Approved map / plan issuing authority', '', this.fv('punjabNationalApprovedMapAuthority') || 'NA'],
       ['i)', 'Whether genuineness or authenticity of approved map / plan is verified', '', this.fv('punjabNationalApprovedMapVerified') || 'NA'],
       ['j)', 'Any other comments by our empanelled valuers on authentic of approved plan', '', this.fv('punjabNationalApprovedMapComments') || 'NA'],
-      ['k)', 'Age of the Building', '', this.fields.punjabNationalBuildingAgeEditOn ? this.fv('punjabNationalBuildingAge') : (calcAge > 0 ? `${calcAge} years` : '0')],
-      ['l)', 'Residual life of the building', '', this.fv('punjabNationalResidualLife') || 'NA'],
+      ['k)', 'Age of the Building', '', this.fields.punjabNationalBuildingAgeEditOn ? formatYearsValue(this.fv('punjabNationalBuildingAge'), '0 Years') : (calcAge > 0 ? formatYearsValue(calcAge, '0 Years') : '0 Years')],
+      ['l)', 'Residual life of the building', '', formatYearsValue(this.fv('punjabNationalResidualLife'), 'NA')],
     ];
 
     let t1Merges = [];

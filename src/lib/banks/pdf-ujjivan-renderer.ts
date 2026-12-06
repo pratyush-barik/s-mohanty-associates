@@ -14,6 +14,10 @@ import {
   parseSafeFloat,
   multiplyExactDecimals,
   sumDecimals,
+  formatYearsValue,
+  formatRupeesValue,
+  formatRatePerUnitValue,
+  formatAreaValue,
 } from '../bank-input-constraints';
 
 export class PDFUjjivanRenderer extends PDFBankRenderer {
@@ -251,11 +255,11 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '9. Year of Construction', value: this.getF('yearOfConstruction'), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: '10. Age of Building', value: `${this.getF('ageOfBuilding')} Years`, labelWidth: 120, valueWidth: halfW - 120 },
+      { label: '10. Age of Building', value: formatYearsValue(this.getF('ageOfBuilding')), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Future Life (RCC)', value: `${this.getF('futureLifeRcc')} Years`, labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Future Life (AC Sheet)', value: `${this.getF('futureLifeAcSheet')} Years`, labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Future Life (RCC)', value: formatYearsValue(this.getF('futureLifeRcc')), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Future Life (AC Sheet)', value: formatYearsValue(this.getF('futureLifeAcSheet')), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
     this.advanceCursor(6);
@@ -346,10 +350,10 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     this.drawUjjivanSectionHeader('Valuation & Calculations');
 
     this.drawKeyValueRow([
-      { label: '19. Present Market Rates in Vicinity', value: `Rs. ${this.getF('vicinityMarketRateMin')} to Rs. ${this.getF('vicinityMarketRateMax')} per Sft`, labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: '19. Present Market Rates in Vicinity', value: `${formatRupeesValue(this.getF('vicinityMarketRateMin'))} to ${formatRupeesValue(this.getF('vicinityMarketRateMax'))} per Sft`, labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
     this.drawKeyValueRow([
-      { label: '20. Sales / Rate Adopted for Land', value: `Rs. ${this.getF('adoptedSalesRate')}/- per Sft`, labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true },
+      { label: '20. Sales / Rate Adopted for Land', value: formatRatePerUnitValue(this.getF('adoptedSalesRate'), 'Sft'), labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: '21. Customer Construction Estimate', value: this.getF('constructionEstimateCustomer', 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
@@ -408,13 +412,13 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'e. Others (Sump, Parapet, OHT)', value: this.getF('valOthers'), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
+      { label: 'e. Others (Sump, Parapet, OHT)', value: formatRupeesValue(this.getF('valOthers')), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
     ]);
     this.drawKeyValueRow([
-      { label: 'f. Elevation Treatment', value: this.getF('valElevation'), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
+      { label: 'f. Elevation Treatment', value: formatRupeesValue(this.getF('valElevation')), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
     ]);
     this.drawKeyValueRow([
-      { label: 'g. Interiors', value: this.getF('valInteriors'), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
+      { label: 'g. Interiors', value: formatRupeesValue(this.getF('valInteriors')), labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },
     ]);
     this.drawKeyValueRow([
       { label: 'h. Gross Construction Value in Rs.', value: `Rs. ${formatIndianCurrency(valStage)}/-`, labelWidth: vItemW + vAreaW + vRateW, valueWidth: vAmtW },

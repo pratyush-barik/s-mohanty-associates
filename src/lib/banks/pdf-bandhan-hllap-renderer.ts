@@ -14,6 +14,12 @@
 
 import { rgb, PDFImage } from 'pdf-lib';
 import {
+  formatYearsValue,
+  formatRupeesValue,
+  formatRatePerUnitValue,
+  formatAreaValue,
+} from '@/lib/bank-input-constraints';
+import {
   PDFBankRenderer,
   PAGE_W,
   PAGE_H,
@@ -850,8 +856,8 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     // 28 to 30
     this.drawBandhanRow('28.', 'Maintenance of the property', fields.maintenanceOfProperty || '');
-    const presentStr = fields.presentLife ? `${fields.presentLife} - Years` : '';
-    const residualStr = fields.residualLife ? `${fields.residualLife} – Years` : '';
+    const presentStr = fields.presentLife ? formatYearsValue(fields.presentLife, '') : '';
+    const residualStr = fields.residualLife ? formatYearsValue(fields.residualLife, '') : '';
     const lifeStr = (presentStr && residualStr)
       ? `${presentStr}, ${residualStr}`
       : (presentStr || residualStr || '');
@@ -879,7 +885,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
       : (fields.plotValueBreakdown || '');
 
     this.drawMultiRowQuestion('31.', [
-      { pts: 'Recommended rate of the plot', rem: fields.plotRate ? `Rs.${fields.plotRate}/-` : '' },
+      { pts: 'Recommended rate of the plot', rem: fields.plotRate ? formatRatePerUnitValue(fields.plotRate, 'Sq.ft.', '') : '' },
       { pts: 'Recommended value of the plot', rem: cleanPlotValue31 },
     ]);
 
@@ -934,8 +940,8 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     this.drawMultiRowQuestion('33.', [
       { pts: 'Depreciation of the construction', rem: val33 },
       { pts: 'Net value of the property (Land + Building)', rem: fields.netValueOfProperty || '' },
-      { pts: 'Recommended rate of the flat', rem: fields.rateOfFlat || '' },
-      { pts: 'Area of the flat', rem: fields.areaOfFlat || '' },
+      { pts: 'Recommended rate of the flat', rem: fields.rateOfFlat ? formatRatePerUnitValue(fields.rateOfFlat, 'Sq.ft.', '') : '' },
+      { pts: 'Area of the flat', rem: fields.areaOfFlat ? formatAreaValue(fields.areaOfFlat, 'Sq.ft.', '') : '' },
       { pts: 'Recommended value of the property', rem: valRec },
       { pts: 'Total Market Value of existing property', rem: valMkt },
     ]);

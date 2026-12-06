@@ -16,6 +16,7 @@
 
 import { rgb } from 'pdf-lib';
 import { rupeesInWords } from '@/lib/numberToWords';
+import { formatYearsValue, formatRatePerUnitValue } from '../bank-input-constraints';
 import {
   PDFBankRenderer,
   PAGE_W,
@@ -810,7 +811,7 @@ export class PDFUCOBankRenderer extends PDFBankRenderer {
       ['3.', 'Prevailing market rate (Along with details /reference of at least two latest deals/ transactions with respect to adjacent properties in the areas)', this.fv('ucoPrevailingMarketRate') || 'NA'],
       ['4.', 'Guideline rate obtained from the Registrar\'s\u00A0Office (an evidence thereof to be enclosed)', guidelineStr1],
       ['', 'Guideline Value', guidelineStr2],
-      ['5.', 'Assessed / adopted rate of valuation', this.fv('ucoAdoptedRate') || 'NA'],
+      ['5.', 'Assessed / adopted rate of valuation', formatRatePerUnitValue(this.fv('ucoAdoptedRate'), 'Sq.ft.', 'NA')],
       ['6.', 'Estimated value of land', calcEstimatedStr]
     ];
 
@@ -879,8 +880,8 @@ export class PDFUCOBankRenderer extends PDFBankRenderer {
       ['h)', 'Approved map / plan issuing authority', '', this.fv('ucoApprovedMapAuthority') || 'NA'],
       ['i)', 'Whether genuineness or authenticity of approved map / plan is verified', '', this.fv('ucoApprovedMapVerified') || 'NA'],
       ['j)', 'Any other comments by our empanelled valuers on authentic of approved plan', '', this.fv('ucoApprovedMapComments') || 'NA'],
-      ['k)', 'Age of the Building', '', this.fields.ucoBuildingAgeEditOn ? this.fv('ucoBuildingAge') : (calcAge > 0 ? `${calcAge} years` : '0')],
-      ['l)', 'Residual life of the building', '', this.fv('ucoResidualLife') || 'NA'],
+      ['k)', 'Age of the Building', '', this.fields.ucoBuildingAgeEditOn ? formatYearsValue(this.fv('ucoBuildingAge'), '0 Years') : (calcAge > 0 ? formatYearsValue(calcAge, '0 Years') : '0 Years')],
+      ['l)', 'Residual life of the building', '', formatYearsValue(this.fv('ucoResidualLife'), 'NA')],
     ];
 
     let t1Merges = [];

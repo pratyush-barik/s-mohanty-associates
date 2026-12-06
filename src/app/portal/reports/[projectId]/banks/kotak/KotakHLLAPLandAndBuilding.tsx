@@ -261,7 +261,6 @@ export default function KotakHLLAPLandAndBuilding({
                 value={fields.areaMeasuredOnSite || ''}
                 onChange={(e) => handleChange('areaMeasuredOnSite', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. 1800"
               />
             </Field>
 
@@ -294,7 +293,6 @@ export default function KotakHLLAPLandAndBuilding({
                   value={fields.landAreaSqYdOrMt || ''}
                   onChange={(e) => handleChange('landAreaSqYdOrMt', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 435 sqft (AC.0.010Decs)"
                 />
               </Field>
 
@@ -443,7 +441,6 @@ export default function KotakHLLAPLandAndBuilding({
                       value={row.siteBua}
                       onChange={(e) => handleUpdateFloor(idx, 'siteBua', e.target.value)}
                       disabled={isReadOnly}
-                      placeholder="Site BUA (Sq.Ft)"
                     />
                     <input
                       type="text"
@@ -451,7 +448,6 @@ export default function KotakHLLAPLandAndBuilding({
                       value={row.planBua}
                       onChange={(e) => handleUpdateFloor(idx, 'planBua', e.target.value)}
                       disabled={isReadOnly}
-                      placeholder="Plan BUA (Sq.Ft)"
                     />
                     {!isReadOnly && (fields.floorWiseRows || []).length > 1 && (
                       <button
@@ -524,7 +520,7 @@ export default function KotakHLLAPLandAndBuilding({
                   className={inputCls}
                   value={fields.depreciationPctPerYear ?? ''}
                   onChange={(e) => handleChange('depreciationPctPerYear', e.target.value)}
-                  disabled={isReadOnly} placeholder="1.5% per year" />
+                  disabled={isReadOnly}/>
               </Field>
 
               <Field label="Total Depreciation Amount (in Rs.)">

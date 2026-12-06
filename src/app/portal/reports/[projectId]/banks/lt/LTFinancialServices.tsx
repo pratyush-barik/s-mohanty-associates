@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -27,6 +28,7 @@ import { SignatureStampControl,
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFLTFinancialServicesRenderer } from '@/lib/banks/pdf-lt-financial-services-renderer';
+import { sanitizePositiveFloat, sanitizePositiveInt } from '@/lib/bank-input-constraints';
 
 export const LT_FINANCIAL_CONFIG: BankConfig = {
   bankId: 'L&T FINANCIAL SERVICES',
@@ -596,8 +598,8 @@ export default function LTFinancialServices({
             </Field>
             <Field label="Property Age / Residual">
               <div className="flex gap-2">
-                <input type="text" className={inputCls} placeholder="11" value={formData.propertyAge} onChange={(e) => handleChange('propertyAge', e.target.value)} />
-                <input type="text" className={inputCls} placeholder="49" value={formData.residualAge} onChange={(e) => handleChange('residualAge', e.target.value)} />
+                <UnitInput className={inputCls} value={formData.propertyAge} onChange={(val) => handleChange('propertyAge', val)} suffix="Years" />
+                <UnitInput className={inputCls} value={formData.residualAge} onChange={(val) => handleChange('residualAge', val)} suffix="Years" />
               </div>
             </Field>
             <Field label="Maintenance">
@@ -673,7 +675,7 @@ export default function LTFinancialServices({
               <input type="text" className={inputCls} value={formData.occupiedBy} onChange={(e) => handleChange('occupiedBy', e.target.value)} />
             </Field>
             <Field label="Residing Since (Years)">
-              <input type="text" className={inputCls} value={formData.residingSince} onChange={(e) => handleChange('residingSince', e.target.value)} />
+              <UnitInput className={inputCls} value={formData.residingSince} onChange={(val) => handleChange('residingSince', val)} suffix="Years" naToggle />
             </Field>
             <Field label="Discrepancies if any">
               <input type="text" className={inputCls} value={formData.discrepancies} onChange={(e) => handleChange('discrepancies', e.target.value)} />
@@ -692,22 +694,22 @@ export default function LTFinancialServices({
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Field label="Plot Area (sqft)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.plotAreaSqft} onChange={(e) => handleChange('plotAreaSqft', e.target.value)} />
+              <UnitInput className={inputCls} value={formData.plotAreaSqft} onChange={(val) => handleChange('plotAreaSqft', val)} suffix="Sq.ft." />
             </Field>
             <Field label="Plot Rate (â‚¹ / sqft)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.plotRateSft} onChange={(e) => handleChange('plotRateSft', e.target.value)} />
+              <UnitInput className={inputCls} value={formData.plotRateSft} onChange={(val) => handleChange('plotRateSft', val)} prefix="Rs." suffix="/Sq.ft." />
             </Field>
             <Field label="Plan BUA (sqft)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.planBuaSqft} onChange={(e) => handleChange('planBuaSqft', e.target.value)} />
+              <UnitInput className={inputCls} value={formData.planBuaSqft} onChange={(val) => handleChange('planBuaSqft', val)} suffix="Sq.ft." />
             </Field>
             <Field label="Building Rate (â‚¹ / sqft)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgRateSft} onChange={(e) => handleChange('bldgRateSft', e.target.value)} />
+              <UnitInput className={inputCls} value={formData.bldgRateSft} onChange={(val) => handleChange('bldgRateSft', val)} prefix="Rs." suffix="/Sq.ft." />
             </Field>
             <Field label="Amenities Value (â‚¹)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.amenitiesValue} onChange={(e) => handleChange('amenitiesValue', e.target.value)} />
+              <UnitInput className={inputCls} value={formData.amenitiesValue} onChange={(val) => handleChange('amenitiesValue', val)} prefix="Rs." />
             </Field>
             <Field label="Distress Value Ratio (%)">
-              <input type="number" step="1" min="0" max="100" className={inputCls} value={formData.distressRatioPct} onChange={(e) => handleChange('distressRatioPct', e.target.value)} />
+              <UnitInput className={inputCls} value={formData.distressRatioPct} onChange={(val) => handleChange('distressRatioPct', val)} suffix="%" allowDecimal={false} />
             </Field>
             <div className="md:col-span-2">
               <Field label="Measured BUA Description">

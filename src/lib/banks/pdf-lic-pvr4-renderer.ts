@@ -3,6 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency } from '../numberToWords';
+import { formatAreaValue } from '../bank-input-constraints';
 
 export class PDFLICPVR4Renderer extends PDFBankRenderer {
   private fields: any;
@@ -113,7 +114,7 @@ export class PDFLICPVR4Renderer extends PDFBankRenderer {
     this.drawLICRow('15)', 'Marketability of the Property', this.getF('marketability', 'Good'));
     this.drawLICRow('16)', 'Whether the plot has clear access', this.getF('clearAccess'));
     this.drawLICRow('17)', 'Whether any High Tension Wire Lines passing through?', this.getF('highTensionLines'));
-    this.drawLICRow('18)', 'Area of plot in sqft', this.getF('plotAreaSqft', '') ? `${this.getF('plotAreaSqft')} sqft` : 'NA', true);
+    this.drawLICRow('18)', 'Area of plot in sqft', formatAreaValue(this.getF('plotAreaSqft', ''), 'sqft', 'NA'), true);
 
     this.advanceCursor(4);
 

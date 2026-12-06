@@ -16,6 +16,7 @@
 
 import { rgb } from 'pdf-lib';
 import { rupeesInWords } from '@/lib/numberToWords';
+import { formatYearsValue, formatRatePerUnitValue } from '../bank-input-constraints';
 import { DEFAULT_VALUER_SIGNATURE, DEFAULT_VALUER_STAMP } from '@/lib/valuer-defaults';
 import {
   PDFBankRenderer,
@@ -878,7 +879,7 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
       ['3.', 'Prevailing market rate (Along with details /reference of at least two latest deals/ transactions with respect to adjacent properties in the areas)', this.fv('bobPrevailingMarketRate') || 'NA'],
       ['4.', 'Guideline rate obtained from the Registrar\'s\u00A0Office (an evidence thereof to be enclosed)', guidelineStr1],
       ['', 'Guideline Value', guidelineStr2],
-      ['5.', 'Assessed / adopted rate of valuation', this.fv('bobAdoptedRate') || 'NA'],
+      ['5.', 'Assessed / adopted rate of valuation', formatRatePerUnitValue(this.fv('bobAdoptedRate'), 'Sq.ft.', 'NA')],
       ['6.', 'Estimated value of land', calcEstimatedStr]
     ];
 
@@ -947,8 +948,8 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
       ['h)', 'Approved map / plan issuing authority', '', this.fv('bobApprovedMapAuthority') || 'NA'],
       ['i)', 'Whether genuineness or authenticity of approved map / plan is verified', '', this.fv('bobApprovedMapVerified') || 'NA'],
       ['j)', 'Any other comments by our empanelled valuers on authentic of approved plan', '', this.fv('bobApprovedMapComments') || 'NA'],
-      ['k)', 'Age of the Building', '', this.fields.bobBuildingAgeEditOn ? this.fv('bobBuildingAge') : (calcAge > 0 ? `${calcAge} years` : '0')],
-      ['l)', 'Residual life of the building', '', this.fv('bobResidualLife') || 'NA'],
+      ['k)', 'Age of the Building', '', this.fields.bobBuildingAgeEditOn ? formatYearsValue(this.fv('bobBuildingAge'), '0 Years') : (calcAge > 0 ? formatYearsValue(calcAge, '0 Years') : '0 Years')],
+      ['l)', 'Residual life of the building', '', formatYearsValue(this.fv('bobResidualLife'), 'NA')],
     ];
 
     let t1Merges = [];

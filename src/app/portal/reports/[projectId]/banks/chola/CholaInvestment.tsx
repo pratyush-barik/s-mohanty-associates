@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -1044,23 +1045,23 @@ export default function CholaInvestment({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               <Field label="Age of Property">
-                <input
-                  type="text"
+                <UnitInput
                   className={inputCls}
                   value={fields.ageOfProperty || ''}
-                  onChange={(e) => handleChange('ageOfProperty', e.target.value)}
+                  onChange={(val) => handleChange('ageOfProperty', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 0-YEARS"
+                  suffix="Years"
+                  naToggle
                 />
               </Field>
               <Field label="Residual Age of Property">
-                <input
-                  type="text"
+                <UnitInput
                   className={inputCls}
                   value={fields.residualAgeOfProperty || ''}
-                  onChange={(e) => handleChange('residualAgeOfProperty', e.target.value)}
+                  onChange={(val) => handleChange('residualAgeOfProperty', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 60-YEARS"
+                  suffix="Years"
+                  naToggle
                 />
               </Field>
               <Field label="Occupied By">
@@ -1274,7 +1275,6 @@ export default function CholaInvestment({
                     value={fields.landAreaSqft || ''}
                     onChange={(e) => handleChange('landAreaSqft', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="3484"
                   />
                 </div>
                 <div>
@@ -1286,7 +1286,6 @@ export default function CholaInvestment({
                     value={fields.landRateSqft || ''}
                     onChange={(e) => handleChange('landRateSqft', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="300"
                   />
                 </div>
                 <div>
@@ -1298,7 +1297,6 @@ export default function CholaInvestment({
                     value={fields.buaFullCompletionSqft || ''}
                     onChange={(e) => handleChange('buaFullCompletionSqft', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="900"
                   />
                 </div>
                 <div>
@@ -1310,7 +1308,6 @@ export default function CholaInvestment({
                     value={fields.buaFullCompletionRate || ''}
                     onChange={(e) => handleChange('buaFullCompletionRate', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="1500"
                   />
                 </div>
                 <div>
@@ -1322,7 +1319,6 @@ export default function CholaInvestment({
                     value={fields.buaCurrentStagePct || ''}
                     onChange={(e) => handleChange('buaCurrentStagePct', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="10"
                   />
                 </div>
                 <div>
@@ -1471,23 +1467,23 @@ export default function CholaInvestment({
             {/* Valuation Summary Outputs */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               <Field label="Total Value of Property as per Approved Area">
-                <input
-                  type="text"
+                <UnitInput
                   className={inputCls}
                   value={fields.totalValueApprovedArea || ''}
-                  onChange={(e) => handleChange('totalValueApprovedArea', e.target.value)}
+                  onChange={(val) => handleChange('totalValueApprovedArea', val)}
                   disabled={isReadOnly}
-                  placeholder="NA"
+                  prefix="Rs."
+                  naToggle
                 />
               </Field>
               <Field label="Total Value of Property as per Actual Construction">
-                <input
-                  type="text"
+                <UnitInput
                   className={`${inputCls} font-bold text-emerald-800`}
                   value={fields.totalValueActualConstruction || ''}
-                  onChange={(e) => handleChange('totalValueActualConstruction', e.target.value)}
+                  onChange={(val) => handleChange('totalValueActualConstruction', val)}
                   disabled={isReadOnly}
-                  placeholder="Rs. 11,80,200/- OR SAY-Rs. 11,80,000/- (...)"
+                  prefix="Rs."
+                  naToggle
                 />
               </Field>
               <div className="md:col-span-2">
@@ -1703,13 +1699,14 @@ export default function CholaInvestment({
             </Field>
             <div className="md:col-span-2">
               <Field label="Govt. Benchmark / Guideline Value of Land per Sqft">
-                <input
-                  type="text"
+                <UnitInput
                   className={inputCls}
                   value={fields.govtBenchmarkValue || ''}
-                  onChange={(e) => handleChange('govtBenchmarkValue', e.target.value)}
+                  onChange={(val) => handleChange('govtBenchmarkValue', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. RS. 189/- PER SQFT OF LAND."
+                  prefix="Rs."
+                  suffix="/Sq.ft."
+                  naToggle
                 />
               </Field>
             </div>

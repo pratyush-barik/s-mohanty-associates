@@ -15,6 +15,7 @@ import { SignatureStampControl,
   BankReportTitleCard,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -1295,7 +1296,7 @@ export default function ArkaFinance({
             <h3 className="font-semibold text-teal-800 mb-4 text-sm tracking-wide uppercase">Construction Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
               <Field label="Area of the Plot / Flat">
-                <input className={inputCls} value={fields.areaOfPlot || ''} onChange={e => handleChange('areaOfPlot', e.target.value)} disabled={isReadOnly} placeholder="in sq. ft." />
+                <UnitInput suffix="Sq.ft." value={fields.areaOfPlot} onChange={v => handleChange('areaOfPlot', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Demarcation at Site">
                 <select className={selectCls} value={fields.demarcationAtSite || ''} onChange={e => handleChange('demarcationAtSite', e.target.value)} disabled={isReadOnly}>
@@ -1428,10 +1429,10 @@ export default function ArkaFinance({
                 )}
               </Field>
               <Field label="Current Life of the Structure">
-                <input className={inputCls} value={fields.currentLifeOfStructure || ''} onChange={e => handleChange('currentLifeOfStructure', e.target.value)} disabled={isReadOnly} placeholder="e.g. 10 years" />
+                <UnitInput suffix="Years" naToggle value={fields.currentLifeOfStructure} onChange={v => handleChange('currentLifeOfStructure', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Projected Life of the Structure">
-                <input className={inputCls} value={fields.projectedLifeOfStructure || ''} onChange={e => handleChange('projectedLifeOfStructure', e.target.value)} disabled={isReadOnly} placeholder="e.g. 50 years" />
+                <UnitInput suffix="Years" naToggle value={fields.projectedLifeOfStructure} onChange={v => handleChange('projectedLifeOfStructure', v)} disabled={isReadOnly} />
               </Field>
             </div>
           </div>
@@ -1443,7 +1444,7 @@ export default function ArkaFinance({
             <h3 className="font-semibold text-indigo-800 mb-4 text-sm tracking-wide uppercase">Recommended Valuation</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="Recommended Rate of the Plot / Flat" className="self-end">
-                <input className={inputCls} value={fields.recommendedRateOfPlot || ''} onChange={e => handleChange('recommendedRateOfPlot', e.target.value)} disabled={isReadOnly} placeholder="&#8377; per sq. ft." />
+                <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.recommendedRateOfPlot} onChange={v => handleChange('recommendedRateOfPlot', v)} disabled={isReadOnly} />
               </Field>
               <Field 
                 label={
@@ -1463,13 +1464,13 @@ export default function ArkaFinance({
                   </>
                 }
               >
-                <input className={`${inputCls} ${!fields.enableEditValueOfPlot ? 'bg-gray-50' : ''}`} value={fields.valueOfPlot || ''} onChange={e => handleChange('valueOfPlot', e.target.value)} disabled={isReadOnly || !fields.enableEditValueOfPlot} placeholder="&#8377;" />
+                <input className={`${inputCls} ${!fields.enableEditValueOfPlot ? 'bg-gray-50' : ''}`} value={fields.valueOfPlot || ''} onChange={e => handleChange('valueOfPlot', e.target.value)} disabled={isReadOnly || !fields.enableEditValueOfPlot}/>
               </Field>
               <Field label="Estimated Cost of Construction">
-                <input className={inputCls} value={fields.estimatedCostOfConstruction || ''} onChange={e => handleChange('estimatedCostOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="&#8377;" />
+                <UnitInput prefix="Rs." naToggle value={fields.estimatedCostOfConstruction} onChange={v => handleChange('estimatedCostOfConstruction', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Construction Rate">
-                <input className={inputCls} value={fields.constructionRate || ''} onChange={e => handleChange('constructionRate', e.target.value)} disabled={isReadOnly} placeholder="&#8377; per sq. ft." />
+                <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.constructionRate} onChange={v => handleChange('constructionRate', v)} disabled={isReadOnly} />
               </Field>
               <Field 
                 label={
@@ -1489,7 +1490,7 @@ export default function ArkaFinance({
                   </>
                 }
               >
-                <input className={`${inputCls} ${!fields.enableEditTotalCost ? 'bg-gray-50' : ''}`} value={fields.totalCostOfConstructionMeasured || ''} onChange={e => handleChange('totalCostOfConstructionMeasured', e.target.value)} disabled={isReadOnly || !fields.enableEditTotalCost} placeholder="&#8377;" />
+                <input className={`${inputCls} ${!fields.enableEditTotalCost ? 'bg-gray-50' : ''}`} value={fields.totalCostOfConstructionMeasured || ''} onChange={e => handleChange('totalCostOfConstructionMeasured', e.target.value)} disabled={isReadOnly || !fields.enableEditTotalCost}/>
               </Field>
               <Field 
                 span={2} 
@@ -1510,7 +1511,7 @@ export default function ArkaFinance({
                   </>
                 }
               >
-                <input className={`${inputCls} font-bold ${!fields.enableEditDepreciation ? 'bg-gray-50' : ''}`} value={fields.depreciationValue || ''} onChange={e => handleChange('depreciationValue', e.target.value)} disabled={isReadOnly || !fields.enableEditDepreciation} placeholder="&#8377;" />
+                <input className={`${inputCls} font-bold ${!fields.enableEditDepreciation ? 'bg-gray-50' : ''}`} value={fields.depreciationValue || ''} onChange={e => handleChange('depreciationValue', e.target.value)} disabled={isReadOnly || !fields.enableEditDepreciation}/>
               </Field>
               <Field label="Stage of Construction">
                 <input className={inputCls} value={fields.stageOfConstruction || ''} onChange={e => handleChange('stageOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="e.g. Completed / Plinth / Superstructure" />
@@ -1539,7 +1540,7 @@ export default function ArkaFinance({
                   </>
                 }
               >
-                <input className={`${inputCls} font-bold ${!fields.enableEditCurrentValue ? 'bg-gray-50' : ''}`} value={fields.currentValueOfTheProperty || ''} onChange={e => handleChange('currentValueOfTheProperty', e.target.value)} disabled={isReadOnly || !fields.enableEditCurrentValue} placeholder="&#8377;" />
+                <input className={`${inputCls} font-bold ${!fields.enableEditCurrentValue ? 'bg-gray-50' : ''}`} value={fields.currentValueOfTheProperty || ''} onChange={e => handleChange('currentValueOfTheProperty', e.target.value)} disabled={isReadOnly || !fields.enableEditCurrentValue}/>
               </Field>
               <div className="col-span-2">
                 <BaseDateInput
@@ -1562,7 +1563,7 @@ export default function ArkaFinance({
             <h3 className="font-semibold text-lime-800 mb-4 text-sm tracking-wide uppercase">Additional Valuations</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="Valuation as per Government Reckoner Rates" className="self-end">
-                <input className={inputCls} value={fields.valuationAsPerGovernmentReckoner || ''} onChange={e => handleChange('valuationAsPerGovernmentReckoner', e.target.value)} disabled={isReadOnly} placeholder="&#8377;" />
+                <UnitInput prefix="Rs." naToggle value={fields.valuationAsPerGovernmentReckoner} onChange={v => handleChange('valuationAsPerGovernmentReckoner', v)} disabled={isReadOnly} />
               </Field>
               <Field 
                 label={
@@ -1582,10 +1583,10 @@ export default function ArkaFinance({
                   </>
                 }
               >
-                <input className={`${inputCls} font-bold ${!fields.enableEditDistressed ? 'bg-gray-50' : ''}`} value={fields.distressedValuation || ''} onChange={e => handleChange('distressedValuation', e.target.value)} disabled={isReadOnly || !fields.enableEditDistressed} placeholder="&#8377;" />
+                <input className={`${inputCls} font-bold ${!fields.enableEditDistressed ? 'bg-gray-50' : ''}`} value={fields.distressedValuation || ''} onChange={e => handleChange('distressedValuation', e.target.value)} disabled={isReadOnly || !fields.enableEditDistressed}/>
               </Field>
               <Field label="Rental Value per Month">
-                <input className={inputCls} value={fields.rentalValuePerMonth || ''} onChange={e => handleChange('rentalValuePerMonth', e.target.value)} disabled={isReadOnly} placeholder="&#8377; / month" />
+                <UnitInput prefix="Rs." suffix="/Month" naToggle value={fields.rentalValuePerMonth} onChange={v => handleChange('rentalValuePerMonth', v)} disabled={isReadOnly} />
               </Field>
             </div>
           </div>

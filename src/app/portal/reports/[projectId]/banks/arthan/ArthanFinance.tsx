@@ -29,6 +29,7 @@ import { SignatureStampControl,
   BankReportTitleCard,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -1309,10 +1310,10 @@ export default function ArthanFinance({
             <div className="bg-teal-50/70 p-4 rounded-xl border border-teal-200/80 shadow-xs text-black [&_label]:!text-black">
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Age of the Property">
-                  <input type="text" className={inputCls} value={fields.ageOfProperty || ''} onChange={e => handleChange('ageOfProperty', e.target.value)} disabled={isReadOnly} placeholder="e.g. 7 Years" />
+                  <UnitInput suffix="Years" naToggle value={fields.ageOfProperty} onChange={v => handleChange('ageOfProperty', v)} disabled={isReadOnly} />
                 </Field>
                 <Field label="Future Physical Life of Property">
-                  <input type="text" className={inputCls} value={fields.futurePhysicalLife || ''} onChange={e => handleChange('futurePhysicalLife', e.target.value)} disabled={isReadOnly} placeholder="e.g. 53 Years" />
+                  <UnitInput suffix="Years" naToggle value={fields.futurePhysicalLife} onChange={v => handleChange('futurePhysicalLife', v)} disabled={isReadOnly} />
                 </Field>
               </div>
             </div>
@@ -1611,10 +1612,10 @@ export default function ArthanFinance({
             <div className="bg-indigo-50/70 p-4 rounded-xl border border-indigo-200/80 shadow-xs text-black [&_label]:!text-black">
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Estimated Cost (In Rs)">
-                  <input type="text" inputMode="decimal" className={inputCls} value={fields.estimatedCostTotal || ''} onChange={e => handleChange('estimatedCostTotal', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                  <UnitInput prefix="Rs." naToggle value={fields.estimatedCostTotal} onChange={v => handleChange('estimatedCostTotal', v)} disabled={isReadOnly} />
                 </Field>
                 <Field label="Estimated Cost (in Rs per Sqft)">
-                  <input type="text" inputMode="decimal" className={inputCls} value={fields.estimatedCostPerSqft || ''} onChange={e => handleChange('estimatedCostPerSqft', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                  <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.estimatedCostPerSqft} onChange={v => handleChange('estimatedCostPerSqft', v)} disabled={isReadOnly} />
                 </Field>
               </div>
             </div>
@@ -1623,10 +1624,10 @@ export default function ArthanFinance({
             <div className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200/80 shadow-xs text-black [&_label]:!text-black">
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Justified Estimated Cost (in Rs per Sqft)">
-                  <input type="text" inputMode="decimal" className={inputCls} value={fields.justifiedEstimatedCostPerSqft || ''} onChange={e => handleChange('justifiedEstimatedCostPerSqft', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                  <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.justifiedEstimatedCostPerSqft} onChange={v => handleChange('justifiedEstimatedCostPerSqft', v)} disabled={isReadOnly} />
                 </Field>
                 <Field label="Adoptable / Justified Estimated Cost (In Rs)">
-                  <input type="text" inputMode="decimal" className={inputCls} value={fields.adoptableJustifiedEstimatedCost || ''} onChange={e => handleChange('adoptableJustifiedEstimatedCost', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                  <UnitInput prefix="Rs." naToggle value={fields.adoptableJustifiedEstimatedCost} onChange={v => handleChange('adoptableJustifiedEstimatedCost', v)} disabled={isReadOnly} />
                 </Field>
               </div>
             </div>
@@ -1647,13 +1648,13 @@ export default function ArthanFinance({
                 </div>
                 <div className="space-y-4">
                   <Field label="Land Area (In Sqft)">
-                    <input type="text" inputMode="decimal" className={inputCls} value={fields.landAreaSqft || ''} onChange={e => handleChange('landAreaSqft', e.target.value)} disabled={isReadOnly} placeholder="e.g. 8276" />
+                    <UnitInput suffix="Sq.ft." value={fields.landAreaSqft} onChange={v => handleChange('landAreaSqft', v)} disabled={isReadOnly} />
                   </Field>
                   <Field label="Current Market Rate of land (Range) in Rs per Sqft">
                     <input type="text" className={inputCls} value={fields.currentMarketRateRange || ''} onChange={e => handleChange('currentMarketRateRange', e.target.value)} disabled={isReadOnly} placeholder="e.g. 100-200" />
                   </Field>
                   <Field label="Recommended Rate of Land (Rs per sqft)">
-                    <input type="text" inputMode="decimal" className={inputCls} value={fields.recommendedRateOfLand || ''} onChange={e => handleChange('recommendedRateOfLand', e.target.value)} disabled={isReadOnly} placeholder="e.g. 150" />
+                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.recommendedRateOfLand} onChange={v => handleChange('recommendedRateOfLand', v)} disabled={isReadOnly} />
                   </Field>
                   <Field label="Total Land Value (in Rs)">
                     <input className={`${inputCls} bg-yellow-50 font-bold text-black`} value={fields.totalLandValue || ''} onChange={e => handleChange('totalLandValue', e.target.value)} disabled={isReadOnly} placeholder="Auto-calculated" readOnly />
@@ -1676,14 +1677,11 @@ export default function ArthanFinance({
                     </div>
                     <div className="grid grid-cols-5 gap-2">
                       <div className="col-span-3">
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          className={inputCls}
-                          value={fields.adoptableBuiltUpArea || ''}
-                          onChange={e => handleChange('adoptableBuiltUpArea', e.target.value)}
+                        <UnitInput
+                          suffix="Sq.ft."
+                          value={fields.adoptableBuiltUpArea}
+                          onChange={v => handleChange('adoptableBuiltUpArea', v)}
                           disabled={isReadOnly}
-                          placeholder="Area e.g. 1128"
                         />
                       </div>
                       <div className="col-span-2">
@@ -1703,7 +1701,7 @@ export default function ArthanFinance({
                     </p>
                   </div>
                   <Field label="Construction Cost (Rs per sft)">
-                    <input type="text" inputMode="decimal" className={inputCls} value={fields.constructionCostPerSqft || ''} onChange={e => handleChange('constructionCostPerSqft', e.target.value)} disabled={isReadOnly} placeholder="e.g. 1300" />
+                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.constructionCostPerSqft} onChange={v => handleChange('constructionCostPerSqft', v)} disabled={isReadOnly} />
                   </Field>
                   <Field label="Total Construction Value for 100% complete building (in Rs)">
                     <input
@@ -1967,14 +1965,13 @@ export default function ArthanFinance({
                 {/* Composite sale rate */}
                 <div className="space-y-1.5">
                   <Field label="Composite sale rate (Rs per sqft)">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      className={inputCls}
-                      value={fields.compositeSaleRate || ''}
-                      onChange={e => handleChange('compositeSaleRate', e.target.value)}
+                    <UnitInput
+                      prefix="Rs."
+                      suffix="/Sq.ft."
+                      naToggle
+                      value={fields.compositeSaleRate}
+                      onChange={v => handleChange('compositeSaleRate', v)}
                       disabled={isReadOnly || fields.flatPropertyType === 'NA'}
-                      placeholder={fields.flatPropertyType === 'NA' ? 'NA' : 'e.g. 3500'}
                     />
                   </Field>
                   <p className="text-[11px] text-black font-medium italic">
@@ -2036,14 +2033,12 @@ export default function ArthanFinance({
                 {/* Government Guideline / Circle rate for Land */}
                 <div className="space-y-1.5">
                   <Field label="Government Guideline / Circle rate for Land (Rs per sqft)">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      className={inputCls}
-                      value={fields.govtGuidelineRateLand || ''}
-                      onChange={e => handleChange('govtGuidelineRateLand', e.target.value)}
+                    <UnitInput
+                      prefix="Rs."
+                      suffix="/Sq.ft."
+                      value={fields.govtGuidelineRateLand}
+                      onChange={v => handleChange('govtGuidelineRateLand', v)}
                       disabled={isReadOnly}
-                      placeholder="e.g. 28.00"
                     />
                   </Field>
                   <p className="text-[11px] text-black font-medium italic">
@@ -2072,26 +2067,14 @@ export default function ArthanFinance({
                 {/* Government Guideline / Circle rate for Flats */}
                 <div className="space-y-1.5">
                   <Field label="Government Guideline / Circle rate for Flats (Rs per sqft)">
-                    <div className="relative flex items-center">
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        className={inputCls}
-                        value={fields.govtGuidelineRateFlats || ''}
-                        onChange={e => handleChange('govtGuidelineRateFlats', e.target.value)}
-                        disabled={isReadOnly}
-                        placeholder="NA"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleChange('govtGuidelineRateFlats', fields.govtGuidelineRateFlats === 'NA' ? '' : 'NA')}
-                        disabled={isReadOnly}
-                        className="absolute right-1.5 px-2 py-0.5 text-[10px] font-bold rounded bg-slate-200 hover:bg-slate-300 text-black transition-colors"
-                        title="Toggle NA"
-                      >
-                        {fields.govtGuidelineRateFlats === 'NA' ? 'Clear NA' : 'Set NA'}
-                      </button>
-                    </div>
+                    <UnitInput
+                      prefix="Rs."
+                      suffix="/Sq.ft."
+                      naToggle
+                      value={fields.govtGuidelineRateFlats}
+                      onChange={v => handleChange('govtGuidelineRateFlats', v)}
+                      disabled={isReadOnly}
+                    />
                   </Field>
                   <p className="text-[11px] text-black font-medium italic">
                     {fields.govtGuidelineRateFlats === 'NA' ? 'Status: NA (Not applicable)' : 'Rate per sqft for flats/apartments'}

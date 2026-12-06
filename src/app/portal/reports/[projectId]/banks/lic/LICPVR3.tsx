@@ -23,6 +23,7 @@ import { SignatureStampControl,
   formatReportDate,
   EarliestFieldVisitBadge,
   BasePhotoBucketModal,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -511,14 +512,14 @@ export default function LICPVR3({
               </div>
             </div>
 
-            <Field label="Plot Area (sqft)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.plotAreaSqft} onChange={(e) => handleChange('plotAreaSqft', e.target.value)} />
+            <Field label="Plot Area">
+              <UnitInput className={inputCls} value={formData.plotAreaSqft} onChange={(val) => handleChange('plotAreaSqft', val)} disabled={isReadOnly} suffix="Sq.ft." />
             </Field>
-            <Field label="Approved BUA (sqft)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.approvedBua} onChange={(e) => handleChange('approvedBua', e.target.value)} />
+            <Field label="Approved BUA">
+              <UnitInput className={inputCls} value={formData.approvedBua} onChange={(val) => handleChange('approvedBua', val)} disabled={isReadOnly} suffix="Sq.ft." />
             </Field>
-            <Field label="Measured BUA (sqft)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.measuredBua} onChange={(e) => handleChange('measuredBua', e.target.value)} />
+            <Field label="Measured BUA">
+              <UnitInput className={inputCls} value={formData.measuredBua} onChange={(val) => handleChange('measuredBua', val)} disabled={isReadOnly} suffix="Sq.ft." />
             </Field>
             <Field label="Type of Property">
               <input type="text" className={inputCls} value={formData.propertyType} onChange={(e) => handleChange('propertyType', e.target.value)} />
@@ -556,16 +557,16 @@ export default function LICPVR3({
             <h2 className="text-base font-semibold text-slate-200">4. Building Details (Section 3)</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Field label="Age of Building (Years)">
-              <input type="number" step="1" min="0" className={inputCls} value={formData.ageOfBuilding} onChange={(e) => handleChange('ageOfBuilding', e.target.value)} />
+            <Field label="Age of Building">
+              <UnitInput className={inputCls} value={formData.ageOfBuilding} onChange={(val) => handleChange('ageOfBuilding', val)} disabled={isReadOnly} suffix="Years" allowDecimal={false} />
             </Field>
-            <Field label="Residual Life Expected (Years)">
-              <input type="number" step="1" min="0" className={inputCls} value={formData.residualLife} onChange={(e) => handleChange('residualLife', e.target.value)} />
+            <Field label="Residual Life Expected">
+              <UnitInput className={inputCls} value={formData.residualLife} onChange={(val) => handleChange('residualLife', val)} disabled={isReadOnly} suffix="Years" allowDecimal={false} />
             </Field>
             <Field label="FSI (Plan / Actual)">
               <div className="flex gap-2">
-                <input type="text" className={inputCls} placeholder="Plan: 0.60" value={formData.fsiApproved} onChange={(e) => handleChange('fsiApproved', e.target.value)} />
-                <input type="text" className={inputCls} placeholder="Act: 0.90" value={formData.fsiActual} onChange={(e) => handleChange('fsiActual', e.target.value)} />
+                <input type="text" className={inputCls} value={formData.fsiApproved} onChange={(e) => handleChange('fsiApproved', e.target.value)} />
+                <input type="text" className={inputCls} value={formData.fsiActual} onChange={(e) => handleChange('fsiActual', e.target.value)} />
               </div>
             </Field>
           </div>

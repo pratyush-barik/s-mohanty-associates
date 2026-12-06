@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -780,10 +781,10 @@ export default function UtkarshSmallFinanceBank({
                 <input type="text" className={inputCls} value={fields.completionStatus || ''} onChange={(e) => updateField('completionStatus', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="Current Age of Property">
-                <input type="text" className={inputCls} value={fields.currentAge || ''} onChange={(e) => updateField('currentAge', e.target.value)} disabled={isReadOnly} />
+                <UnitInput suffix="Years" naToggle value={fields.currentAge} onChange={(v) => updateField('currentAge', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Residual Physical Life">
-                <input type="text" className={inputCls} value={fields.residualAge || ''} onChange={(e) => updateField('residualAge', e.target.value)} disabled={isReadOnly} />
+                <UnitInput suffix="Years" naToggle value={fields.residualAge} onChange={(v) => updateField('residualAge', v)} disabled={isReadOnly} />
               </Field>
             </div>
           </Section>
@@ -794,20 +795,19 @@ export default function UtkarshSmallFinanceBank({
           <Section title="Valuation (Live Calculation)" number={5}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <Field label="Construction Area (Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  suffix="Sq.ft."
                   value={fields.valConstAreaNum ?? 0}
-                  onChange={(e) => updateField('valConstAreaNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valConstAreaNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Construction Rate (Rs per Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                   value={fields.valConstRateNum ?? 0}
-                  onChange={(e) => updateField('valConstRateNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valConstRateNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -820,20 +820,19 @@ export default function UtkarshSmallFinanceBank({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <Field label="Land Area (Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  suffix="Sq.ft."
                   value={fields.valLandAreaNum ?? 0}
-                  onChange={(e) => updateField('valLandAreaNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valLandAreaNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Land Rate (Rs per Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                   value={fields.valLandRateNum ?? 0}
-                  onChange={(e) => updateField('valLandRateNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valLandRateNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -849,10 +848,10 @@ export default function UtkarshSmallFinanceBank({
                 <input type="text" className={inputCls} value={fields.carParkingNos || 'NA'} onChange={(e) => updateField('carParkingNos', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="Car Parking Rate (Rs)">
-                <input type="text" className={inputCls} value={fields.carParkingRate || 'NA'} onChange={(e) => updateField('carParkingRate', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." naToggle value={fields.carParkingRate} onChange={(v) => updateField('carParkingRate', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Other One Time Cost (Rs)">
-                <input type="text" className={inputCls} value={fields.otherOneTimeCost || 'NA'} onChange={(e) => updateField('otherOneTimeCost', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." naToggle value={fields.otherOneTimeCost} onChange={(v) => updateField('otherOneTimeCost', v)} disabled={isReadOnly} />
               </Field>
             </div>
 
@@ -879,7 +878,7 @@ export default function UtkarshSmallFinanceBank({
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <Field label="Government Rate (Rs/Sqft)">
-                <input type="text" className={inputCls} value={fields.govtRate || ''} onChange={(e) => updateField('govtRate', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.govtRate} onChange={(v) => updateField('govtRate', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Valuation Done Earlier">
                 <input type="text" className={inputCls} value={fields.valuationDoneEarlier || ''} onChange={(e) => updateField('valuationDoneEarlier', e.target.value)} disabled={isReadOnly} />

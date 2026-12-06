@@ -21,6 +21,7 @@ import {
   hexToRgb,
   LINE_HEIGHT
 } from '../pdf-bank-renderer';
+import { formatYearsValue } from '../bank-input-constraints';
 
 export class PDFAxisSBBRenderer extends PDFBankRenderer {
   private fields: any;
@@ -403,7 +404,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     this.drawSimpleRow('NUMBER OF TENANT AND THERE DETAILS', isRentYes ? val('axisSbbNumberOfTenantsDetails') : 'NA');
     this.drawKeyValueRow([
       { label: 'NAME OF TENANT/ LEASE', value: isRentYes ? val('axisSbbNameOfTenantLease') : 'NA' },
-      { label: 'NUMBER OF YEARS IN TENANCY', value: isRentYes ? val('axisSbbYearsInTenancy') : 'NA' }
+      { label: 'NUMBER OF YEARS IN TENANCY', value: isRentYes ? formatYearsValue(val('axisSbbYearsInTenancy')) : 'NA' }
     ]);
 
     const splitW = CONTENT_W / 2;
@@ -609,8 +610,8 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     this.drawSimpleRow('Maintenance of the Property', (fields as any).axisSbbMaintenanceOfPropertyIsCustom ? val('axisSbbMaintenanceOfProperty') : val('axisSbbMaintenanceOfProperty'));
 
     this.drawKeyValueRow([
-      { label: 'Current Life of Structure (Years)', value: val('axisSbbCurrentLifeOfStructure') },
-      { label: 'Projected Life of Structure (Years)', value: val('axisSbbProjectedLifeOfStructure') }
+      { label: 'Current Life of Structure (Years)', value: formatYearsValue(val('axisSbbCurrentLifeOfStructure')) },
+      { label: 'Projected Life of Structure (Years)', value: formatYearsValue(val('axisSbbProjectedLifeOfStructure')) }
     ]);
   }
 

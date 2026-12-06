@@ -12,6 +12,7 @@ import {
   fetchBytes,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatRupeesValue, formatAreaValue } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 
 export interface ProtiumFinanceFields {
@@ -372,9 +373,9 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     );
     this.draw4Col(
       'Age of the Property',
-      this.getF('ageOfProperty'),
+      formatYearsValue(this.getF('ageOfProperty'), '-'),
       'Residual Age',
-      this.getF('residualAge')
+      formatYearsValue(this.getF('residualAge'), '-')
     );
 
     // 4-Direction Boundaries Table
@@ -419,7 +420,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     );
     this.draw4Col(
       'Land/Plot Area (as per Plan)',
-      this.getF('landPlotAreaPlan'),
+      formatAreaValue(this.getF('landPlotAreaPlan'), 'SqFt', '-'),
       'Built-up Area (as per Plan)',
       this.getF('builtUpAreaPlan')
     );
@@ -538,7 +539,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
       'Architect Estimate Available',
       this.getF('architectEstimateAvailable'),
       'Construction Amount Certified',
-      this.getF('constructionAmountCertified')
+      formatRupeesValue(this.getF('constructionAmountCertified'), 'NA')
     );
     this.draw2Col('Self Construction Others', this.getF('selfConstructionOthers'));
 

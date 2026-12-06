@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -762,24 +763,22 @@ export default function ProtiumFinance({
               </Field>
 
               <Field label="Age of Property">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.ageOfProperty || ''}
-                  onChange={e => handleChange('ageOfProperty', e.target.value)}
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.ageOfProperty}
+                  onChange={v => handleChange('ageOfProperty', v)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 06-Years"
                 />
               </Field>
 
               <Field label="Residual Age">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.residualAge || ''}
-                  onChange={e => handleChange('residualAge', e.target.value)}
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.residualAge}
+                  onChange={v => handleChange('residualAge', v)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 54-Years"
                 />
               </Field>
             </div>
@@ -981,38 +980,35 @@ export default function ProtiumFinance({
               </h4>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Field label="Land/Plot Area (Doc) [SqFt]">
-                  <input
-                    type="number"
-                    className={inputCls}
-                    value={fields.landPlotAreaDoc || ''}
-                    onChange={e => handleChange('landPlotAreaDoc', e.target.value)}
+                  <UnitInput
+                    suffix="Sq.ft."
+                    value={fields.landPlotAreaDoc}
+                    onChange={v => handleChange('landPlotAreaDoc', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
                 <Field label="Land/Plot Area (Site) [SqFt]">
-                  <input
-                    type="number"
-                    className={inputCls}
-                    value={fields.landPlotAreaSite || ''}
-                    onChange={e => handleChange('landPlotAreaSite', e.target.value)}
+                  <UnitInput
+                    suffix="Sq.ft."
+                    value={fields.landPlotAreaSite}
+                    onChange={v => handleChange('landPlotAreaSite', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
                 <Field label="Land/Plot Area (Plan)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.landPlotAreaPlan || ''}
-                    onChange={e => handleChange('landPlotAreaPlan', e.target.value)}
+                  <UnitInput
+                    suffix="Sq.ft."
+                    naToggle
+                    value={fields.landPlotAreaPlan}
+                    onChange={v => handleChange('landPlotAreaPlan', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
                 <Field label="Total Plot Area [SqFt]">
-                  <input
-                    type="number"
-                    className={inputCls}
-                    value={fields.totalPlotArea || ''}
-                    onChange={e => handleChange('totalPlotArea', e.target.value)}
+                  <UnitInput
+                    suffix="Sq.ft."
+                    value={fields.totalPlotArea}
+                    onChange={v => handleChange('totalPlotArea', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1181,11 +1177,12 @@ export default function ProtiumFinance({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Field label="Total Measured BUA (Actual) [SqFt]">
-                <input
-                  type="text"
-                  className={inputCls + ' font-bold bg-amber-50'}
-                  value={fields.totalMeasuredBua || ''}
-                  onChange={e => handleChange('totalMeasuredBua', e.target.value)}
+                <UnitInput
+                  suffix="Sq.ft."
+                  className="bg-amber-50"
+                  inputClassName="font-bold"
+                  value={fields.totalMeasuredBua}
+                  onChange={v => handleChange('totalMeasuredBua', v)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1533,13 +1530,12 @@ export default function ProtiumFinance({
             </Field>
 
             <Field label="Construction Amount Certified">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.constructionAmountCertified || ''}
-                onChange={e => handleChange('constructionAmountCertified', e.target.value)}
+              <UnitInput
+                prefix="Rs."
+                naToggle
+                value={fields.constructionAmountCertified}
+                onChange={v => handleChange('constructionAmountCertified', v)}
                 disabled={isReadOnly}
-                placeholder="NA"
               />
             </Field>
 
@@ -1577,24 +1573,21 @@ export default function ProtiumFinance({
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Land Area Considered (SqFt)">
-                  <input
-                    type="number"
-                    className={inputCls}
-                    value={fields.landAreaSqft || ''}
-                    onChange={e => handleChange('landAreaSqft', e.target.value)}
+                  <UnitInput
+                    suffix="Sq.ft."
+                    value={fields.landAreaSqft}
+                    onChange={v => handleChange('landAreaSqft', v)}
                     disabled={isReadOnly}
-                    placeholder="43560"
                   />
                 </Field>
 
                 <Field label="Land Rate (Rs. per SqFt)">
-                  <input
-                    type="number"
-                    className={inputCls}
-                    value={fields.landRatePerSqft || ''}
-                    onChange={e => handleChange('landRatePerSqft', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                    value={fields.landRatePerSqft}
+                    onChange={v => handleChange('landRatePerSqft', v)}
                     disabled={isReadOnly}
-                    placeholder="450"
                   />
                 </Field>
 

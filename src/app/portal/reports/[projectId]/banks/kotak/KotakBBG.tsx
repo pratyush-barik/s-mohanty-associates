@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
 import { Lock, Unlock } from 'lucide-react';
 import { PDFKotakBbgRenderer } from '@/lib/banks/pdf-kotak-bbg-renderer';
 
@@ -1164,10 +1164,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               </div>
             }>
               {!fields.kotakBbgStageOfConstructionNA ? (
-                <div className="relative">
-                  <input type="number" className={inputCls + ' pr-8'} min="0" max="100" value={fields.kotakBbgStageOfConstruction !== undefined ? fields.kotakBbgStageOfConstruction : '100'} onChange={e => handleChange('kotakBbgStageOfConstruction', e.target.value)} disabled={isReadOnly} />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">%</span>
-                </div>
+                <UnitInput className={inputCls} value={fields.kotakBbgStageOfConstruction !== undefined ? fields.kotakBbgStageOfConstruction : '100'} onChange={val => handleChange('kotakBbgStageOfConstruction', val)} disabled={isReadOnly} suffix="%" />
               ) : (
                 <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
               )}
@@ -1491,7 +1488,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               </div>
             }>
               {!fields.kotakBbgAdoptedLandRateNA ? (
-                <input type="text" className={inputCls} value={fields.kotakBbgAdoptedLandRate || ''} onChange={e => handleChange('kotakBbgAdoptedLandRate', e.target.value)} disabled={isReadOnly} />
+                <UnitInput className={inputCls} value={fields.kotakBbgAdoptedLandRate || ''} onChange={val => handleChange('kotakBbgAdoptedLandRate', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
               ) : (
                 <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
               )}
@@ -1552,7 +1549,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                       </label>
                     </div>
                     {!(fields.kotakBbgBuildingValueNA || isVacantLand) ? (
-                      <input type="number" className={inputCls} value={fields.kotakBbgBuildingValue || ''} onChange={e => handleChange('kotakBbgBuildingValue', e.target.value)} disabled={isReadOnly} />
+                      <UnitInput className={inputCls} value={fields.kotakBbgBuildingValue || ''} onChange={val => handleChange('kotakBbgBuildingValue', val)} disabled={isReadOnly} prefix="Rs." />
                     ) : (
                       <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
                     )}
@@ -1597,7 +1594,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               </div>
             }>
               {!fields.kotakBbgGuidelineRateNA ? (
-                <input type="text" className={inputCls} value={fields.kotakBbgGuidelineRate || ''} onChange={e => handleChange('kotakBbgGuidelineRate', e.target.value)} disabled={isReadOnly} />
+                <UnitInput className={inputCls} value={fields.kotakBbgGuidelineRate || ''} onChange={val => handleChange('kotakBbgGuidelineRate', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
               ) : (
                 <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
               )}
@@ -1731,10 +1728,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="flex flex-col space-y-1.5">
                     <span className="text-sm font-medium text-gray-700">Realizable Value Factor (%)</span>
-                    <div className="relative">
-                      <input type="number" className={inputCls + ' pr-8'} value={fields.kotakBbgRvPercent !== undefined ? fields.kotakBbgRvPercent : '90'} onChange={e => handleChange('kotakBbgRvPercent', e.target.value)} disabled={isReadOnly} />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">%</span>
-                    </div>
+                    <UnitInput className={inputCls} value={fields.kotakBbgRvPercent !== undefined ? fields.kotakBbgRvPercent : '90'} onChange={val => handleChange('kotakBbgRvPercent', val)} disabled={isReadOnly} suffix="%" />
                   </div>
                   <div className="flex flex-col space-y-1.5">
                     <span className="text-sm font-medium text-gray-700">Exact RV (INR)</span>
@@ -1776,10 +1770,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="flex flex-col space-y-1.5">
                     <span className="text-sm font-medium text-gray-700">Distress Value Factor (%)</span>
-                    <div className="relative">
-                      <input type="number" className={inputCls + ' pr-8'} value={fields.kotakBbgDvPercent !== undefined ? fields.kotakBbgDvPercent : '80'} onChange={e => handleChange('kotakBbgDvPercent', e.target.value)} disabled={isReadOnly} />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">%</span>
-                    </div>
+                    <UnitInput className={inputCls} value={fields.kotakBbgDvPercent !== undefined ? fields.kotakBbgDvPercent : '80'} onChange={val => handleChange('kotakBbgDvPercent', val)} disabled={isReadOnly} suffix="%" />
                   </div>
                   <div className="flex flex-col space-y-1.5">
                     <span className="text-sm font-medium text-gray-700">Exact DV (INR)</span>

@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls } from '../BaseBankReportComponents';
+import { Field, inputCls, UnitInput } from '../BaseBankReportComponents';
 import { numberToWords } from '@/lib/numberToWords';
 import {
   Lock,
@@ -1884,13 +1884,12 @@ export function ApplicationDetailsSection({
               </div>
             }
           >
-            <input
-              type={fields.isfcSanctionedAreaNA ? 'text' : 'number'}
+            <UnitInput
               className={`${inputCls} ${fields.isfcSanctionedAreaNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}`}
               value={fields.isfcSanctionedAreaNA ? 'NA' : (fields.isfcSanctionedArea ?? (fields.sanctionedArea || ''))}
-              onChange={(e) => handleChange('isfcSanctionedArea', e.target.value)}
+              onChange={(val) => handleChange('isfcSanctionedArea', val)}
               disabled={isReadOnly || fields.isfcSanctionedAreaNA}
-              placeholder="e.g. 5000"
+              suffix="Sq.ft."
             />
           </Field>
 
@@ -1898,17 +1897,16 @@ export function ApplicationDetailsSection({
           <Field
             label={
               <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                Constructed area at site (Sq.Ft.)
+                Constructed area at site
               </span>
             }
           >
-            <input
-              type="number"
+            <UnitInput
               className={inputCls}
               value={fields.isfcConstructedArea ?? (fields.constructedArea || fields.builtUpArea || '')}
-              onChange={(e) => handleChange('isfcConstructedArea', e.target.value)}
+              onChange={(val) => handleChange('isfcConstructedArea', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 5200"
+              suffix="Sq.ft."
             />
           </Field>
 
@@ -2919,7 +2917,6 @@ export function CompletionStatusSection({
                 handleChange('ageOfBuilding', e.target.value);
               }}
               disabled={isReadOnly}
-              placeholder="e.g. 5"
               min="0"
             />
           </Field>
@@ -2962,7 +2959,6 @@ export function CompletionStatusSection({
                     handleChange('residualAge', e.target.value);
                   }}
                   disabled={isReadOnly || !isResidualEdit}
-                  placeholder="e.g. 55"
                   title={!isResidualEdit ? '>>Auto calculating from [Standard Building Lifespan - Section 4 "Age of the property"]<<' : undefined}
                 />
                 {!isResidualEdit && (
@@ -3161,7 +3157,6 @@ export function ValuationSection({
                           value={effectiveLandArea}
                           onChange={(e) => handleChange('isfcValuationLandArea', e.target.value)}
                           disabled={isReadOnly || !isLandAreaEdit}
-                          placeholder="e.g. 5000"
                           title={!isLandAreaEdit ? '>>Prefill from section 3, "Land area" & "Total constructed area"<<' : undefined}
                         />
                         {!isLandAreaEdit && (
@@ -3181,7 +3176,6 @@ export function ValuationSection({
                     value={landRate}
                     onChange={(e) => handleChange('isfcValuationLandRate', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="Rate per Sq.Ft."
                   />
                 </td>
                 {/* Land Total Amount */}
@@ -3261,7 +3255,6 @@ export function ValuationSection({
                           value={effectiveBuildingArea}
                           onChange={(e) => handleChange('isfcValuationBuildingArea', e.target.value)}
                           disabled={isReadOnly || !isBuildingAreaEdit}
-                          placeholder="e.g. 4500"
                           title={!isBuildingAreaEdit ? '>>Prefill from section 3, "Land area" & "Total constructed area"<<' : undefined}
                         />
                         {!isBuildingAreaEdit && (
@@ -3281,7 +3274,6 @@ export function ValuationSection({
                     value={buildingRate}
                     onChange={(e) => handleChange('isfcValuationBuildingRate', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="Rate per Sq.Ft."
                   />
                 </td>
                 {/* Building Total Amount */}
@@ -3361,7 +3353,6 @@ export function ValuationSection({
               value={fields.isfcAdditionalAmenitiesNA ? 'NA' : (fields.isfcAdditionalAmenitiesVal ?? '')}
               onChange={(e) => handleChange('isfcAdditionalAmenitiesVal', e.target.value)}
               disabled={isReadOnly || fields.isfcAdditionalAmenitiesNA}
-              placeholder="e.g. 150000"
             />
           </Field>
 
@@ -3393,7 +3384,6 @@ export function ValuationSection({
               value={fields.isfcCarParkingNA ? 'NA' : (fields.isfcCarParkingVal ?? '')}
               onChange={(e) => handleChange('isfcCarParkingVal', e.target.value)}
               disabled={isReadOnly || fields.isfcCarParkingNA}
-              placeholder="e.g. 200000"
             />
           </Field>
 
@@ -3425,7 +3415,6 @@ export function ValuationSection({
               value={fields.isfcDepreciationBuildingNA ? 'NA' : (fields.isfcDepreciationBuildingVal ?? '')}
               onChange={(e) => handleChange('isfcDepreciationBuildingVal', e.target.value)}
               disabled={isReadOnly || fields.isfcDepreciationBuildingNA}
-              placeholder="e.g. 100000"
             />
           </Field>
         </div>
@@ -3573,13 +3562,12 @@ export function ValuationSection({
               </div>
             }
           >
-            <input
-              type={fields.isfcGovtRateValueNA ? 'text' : 'number'}
+            <UnitInput
               className={`${inputCls} ${fields.isfcGovtRateValueNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}`}
               value={fields.isfcGovtRateValueNA ? 'NA' : (fields.isfcGovtRateValue ?? '')}
-              onChange={(e) => handleChange('isfcGovtRateValue', e.target.value)}
+              onChange={(val) => handleChange('isfcGovtRateValue', val)}
               disabled={isReadOnly || fields.isfcGovtRateValueNA}
-              placeholder="e.g. 3500000"
+              prefix="Rs."
             />
           </Field>
 

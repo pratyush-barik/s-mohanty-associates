@@ -27,6 +27,7 @@ import { SignatureStampControl,
   EarliestFieldVisitBadge,
   Field,
   Section,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -37,6 +38,7 @@ import { SignatureStampControl,
 
 import {
   sanitizePositiveFloat,
+  sanitizePositiveFloatWithNA,
   sanitizePositiveInt,
   sanitizePercentage,
   parseSafeFloat,
@@ -660,21 +662,23 @@ export default function KarurVysyaBank({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="Age of The property (Years)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.ageOfProperty}
-                    onChange={e => updateField('ageOfProperty', sanitizePositiveInt(e.target.value))}
+                    onChange={val => updateField('ageOfProperty', val)}
                     disabled={isReadOnly}
+                    suffix="Years"
+                    naToggle
                   />
                 </Field>
                 <Field label="Residual age of the Property (Years)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.residualAge}
-                    onChange={e => updateField('residualAge', sanitizePositiveInt(e.target.value))}
+                    onChange={val => updateField('residualAge', val)}
                     disabled={isReadOnly}
+                    suffix="Years"
+                    naToggle
                   />
                 </Field>
               </div>
@@ -1484,12 +1488,13 @@ export default function KarurVysyaBank({
                   <p className="text-xs text-slate-500 mt-1">Sum of Land + Shed + RCC + LS Cost</p>
                 </div>
                 <Field label="Rounded Value / Say Total (Rs)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={`${inputCls} text-lg font-bold font-mono text-emerald-700 bg-emerald-50/30 border-emerald-300`}
                     value={form.valSayTotal}
-                    onChange={e => updateField('valSayTotal', sanitizePositiveInt(e.target.value))}
+                    onChange={val => updateField('valSayTotal', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    allowDecimal={false}
                   />
                   <p className="text-xs text-slate-500 mt-1">Adopted as final Fair Market Value (FMV)</p>
                 </Field>
@@ -1516,27 +1521,30 @@ export default function KarurVysyaBank({
                       <td className="px-3 py-1.5">
                         <input
                           type="text"
+                          inputMode="decimal"
                           className={inputCls}
                           value={form.govtLandArea}
-                          onChange={e => updateField('govtLandArea', e.target.value)}
+                          onChange={e => updateField('govtLandArea', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
                         />
                       </td>
                       <td className="px-3 py-1.5">
                         <input
                           type="text"
+                          inputMode="decimal"
                           className={inputCls}
                           value={form.govtLandRate}
-                          onChange={e => updateField('govtLandRate', e.target.value)}
+                          onChange={e => updateField('govtLandRate', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
                         />
                       </td>
                       <td className="px-3 py-1.5">
                         <input
                           type="text"
+                          inputMode="decimal"
                           className={`${inputCls} text-right font-mono font-bold`}
                           value={form.govtLandVal}
-                          onChange={e => updateField('govtLandVal', e.target.value)}
+                          onChange={e => updateField('govtLandVal', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
                         />
                       </td>
@@ -1546,27 +1554,30 @@ export default function KarurVysyaBank({
                       <td className="px-3 py-1.5">
                         <input
                           type="text"
+                          inputMode="decimal"
                           className={inputCls}
                           value={form.govtConstArea}
-                          onChange={e => updateField('govtConstArea', e.target.value)}
+                          onChange={e => updateField('govtConstArea', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
                         />
                       </td>
                       <td className="px-3 py-1.5">
                         <input
                           type="text"
+                          inputMode="decimal"
                           className={inputCls}
                           value={form.govtConstRate}
-                          onChange={e => updateField('govtConstRate', e.target.value)}
+                          onChange={e => updateField('govtConstRate', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
                         />
                       </td>
                       <td className="px-3 py-1.5">
                         <input
                           type="text"
+                          inputMode="decimal"
                           className={`${inputCls} text-right font-mono`}
                           value={form.govtConstVal}
-                          onChange={e => updateField('govtConstVal', e.target.value)}
+                          onChange={e => updateField('govtConstVal', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
                         />
                       </td>
@@ -1576,12 +1587,13 @@ export default function KarurVysyaBank({
               </div>
 
               <Field label="Total Govt. Assessed Value">
-                <input
-                  type="text"
+                <UnitInput
                   className={`${inputCls} font-bold font-mono text-base`}
                   value={form.govtTotalVal}
-                  onChange={e => updateField('govtTotalVal', e.target.value)}
+                  onChange={val => updateField('govtTotalVal', val)}
                   disabled={isReadOnly}
+                  prefix="Rs."
+                  naToggle
                 />
               </Field>
             </Section>

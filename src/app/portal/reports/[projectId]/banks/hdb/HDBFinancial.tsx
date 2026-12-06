@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls } from '../BaseBankReportComponents';
+import { Field, inputCls, UnitInput } from '../BaseBankReportComponents';
 import { Lock, FileText, CheckCircle2, Plus } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 
@@ -2104,17 +2104,16 @@ export function TechnicalDetailsSection({
           <Field
             label={
               <span className="font-semibold text-gray-900">
-                9.a.1 AREA OF LAND / PLOT (IN SQFT)
+                9.a.1 AREA OF LAND / PLOT
               </span>
             }
           >
-            <input
-              type="text"
-              className={`${inputCls} font-medium bg-white`}
+            <UnitInput
+              className={inputCls}
               value={fields.hdbLandPlotArea || ''}
-              onChange={(e) => handleChange('hdbLandPlotArea', e.target.value)}
+              onChange={(val) => handleChange('hdbLandPlotArea', val)}
               disabled={isReadOnly}
-              placeholder="Enter land area (e.g. 2400)..."
+              suffix="Sq.ft."
             />
           </Field>
 
@@ -2267,13 +2266,12 @@ export function TechnicalDetailsSection({
               </span>
             }
           >
-            <input
-              type="text"
-              className={`${inputCls} font-medium bg-white`}
+            <UnitInput
+              className={inputCls}
               value={fields.hdbLandAreaConsidered || fields.hdbLandPlotArea || ''}
-              onChange={(e) => handleChange('hdbLandAreaConsidered', e.target.value)}
+              onChange={(val) => handleChange('hdbLandAreaConsidered', val)}
               disabled={isReadOnly}
-              placeholder="Area considered for valuation in sqft..."
+              suffix="Sq.ft."
             />
           </Field>
 
@@ -2296,15 +2294,14 @@ export function TechnicalDetailsSection({
               </div>
             }
           >
-            <input
-              type="text"
+            <UnitInput
               className={`${inputCls} font-medium ${
                 fields.hdbAgreementValueNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
               value={fields.hdbAgreementValueNA ? 'NA' : (fields.hdbAgreementValue || '')}
-              onChange={(e) => handleChange('hdbAgreementValue', e.target.value)}
+              onChange={(val) => handleChange('hdbAgreementValue', val)}
               disabled={isReadOnly || !!fields.hdbAgreementValueNA}
-              placeholder="e.g. 2500000"
+              prefix="Rs."
             />
           </Field>
 
@@ -2312,17 +2309,17 @@ export function TechnicalDetailsSection({
           <Field
             label={
               <span className="font-semibold text-gray-900">
-                9.a.9 GOVERNMENT GUIDELINE RATE (RS./SQFT)
+                9.a.9 GOVERNMENT GUIDELINE RATE
               </span>
             }
           >
-            <input
-              type="text"
-              className={`${inputCls} font-medium bg-white`}
+            <UnitInput
+              className={inputCls}
               value={fields.hdbGovtGuidelineRateLand || ''}
-              onChange={(e) => handleChange('hdbGovtGuidelineRateLand', e.target.value)}
+              onChange={(val) => handleChange('hdbGovtGuidelineRateLand', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 1200"
+              prefix="Rs."
+              suffix="/Sq.ft."
             />
           </Field>
 
@@ -2340,7 +2337,6 @@ export function TechnicalDetailsSection({
               value={fields.hdbMarketRateLand || ''}
               onChange={(e) => handleChange('hdbMarketRateLand', e.target.value)}
               disabled={isReadOnly}
-              placeholder="e.g. 1500"
             />
           </Field>
 
@@ -2395,7 +2391,6 @@ export function TechnicalDetailsSection({
                 value={effectiveRateAdoptedLand}
                 onChange={(e) => handleChange('hdbRateAdoptedLand', e.target.value)}
                 disabled={isReadOnly || !fields.hdbRateAdoptedLandEditOn}
-                placeholder="e.g. 1500"
               />
               {!fields.hdbRateAdoptedLandEditOn && (
                 <div className="absolute right-3 top-2.5 text-xs text-emerald-800 font-semibold pointer-events-none flex items-center gap-1 bg-white/80 px-2 py-0.5 rounded border border-emerald-300">
@@ -2664,7 +2659,6 @@ export function TechnicalDetailsSection({
                 value={fields.hdbResidualAgeNA ? 'NA' : effectiveResidualAge}
                 onChange={(e) => handleChange('hdbResidualAge', e.target.value)}
                 disabled={isReadOnly || !!fields.hdbResidualAgeNA || !fields.hdbResidualAgeEditOn}
-                placeholder="e.g. 50 Years"
               />
               {!fields.hdbResidualAgeEditOn && !fields.hdbResidualAgeNA && (
                 <div className="absolute right-3 top-2.5 text-xs text-emerald-800 font-semibold pointer-events-none flex items-center gap-1 bg-white/80 px-2 py-0.5 rounded border border-emerald-300">
@@ -2693,15 +2687,14 @@ export function TechnicalDetailsSection({
               </div>
             }
           >
-            <input
-              type="text"
+            <UnitInput
               className={`${inputCls} font-medium ${
                 fields.hdbCarpetAreaG1NA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
               value={fields.hdbCarpetAreaG1NA ? 'NA' : (fields.hdbCarpetAreaG1 || '')}
-              onChange={(e) => handleChange('hdbCarpetAreaG1', e.target.value)}
+              onChange={(val) => handleChange('hdbCarpetAreaG1', val)}
               disabled={isReadOnly || !!fields.hdbCarpetAreaG1NA}
-              placeholder="e.g. 1800"
+              suffix="Sq.ft."
             />
           </Field>
 
@@ -2710,7 +2703,7 @@ export function TechnicalDetailsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-900">
-                  9.b.9 CARPET AREA (IN SQFT ONLY)
+                  9.b.9 CARPET AREA
                 </span>
                 <NaCheckbox
                   checked={!!fields.hdbCarpetAreaTotalNA}
@@ -2724,15 +2717,14 @@ export function TechnicalDetailsSection({
               </div>
             }
           >
-            <input
-              type="text"
+            <UnitInput
               className={`${inputCls} font-medium ${
                 fields.hdbCarpetAreaTotalNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
               value={fields.hdbCarpetAreaTotalNA ? 'NA' : (fields.hdbCarpetAreaTotal || '')}
-              onChange={(e) => handleChange('hdbCarpetAreaTotal', e.target.value)}
+              onChange={(val) => handleChange('hdbCarpetAreaTotal', val)}
               disabled={isReadOnly || !!fields.hdbCarpetAreaTotalNA}
-              placeholder="e.g. 1800"
+              suffix="Sq.ft."
             />
           </Field>
 
@@ -2755,15 +2747,14 @@ export function TechnicalDetailsSection({
               </div>
             }
           >
-            <input
-              type="text"
+            <UnitInput
               className={`${inputCls} font-medium ${
                 fields.hdbBuiltUpAreaMeasuredNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
               value={fields.hdbBuiltUpAreaMeasuredNA ? 'NA' : (fields.hdbBuiltUpAreaMeasured || '')}
-              onChange={(e) => handleChange('hdbBuiltUpAreaMeasured', e.target.value)}
+              onChange={(val) => handleChange('hdbBuiltUpAreaMeasured', val)}
               disabled={isReadOnly || !!fields.hdbBuiltUpAreaMeasuredNA}
-              placeholder="e.g. 2100"
+              suffix="Sq.ft."
             />
           </Field>
 
@@ -2786,15 +2777,14 @@ export function TechnicalDetailsSection({
               </div>
             }
           >
-            <input
-              type="text"
+            <UnitInput
               className={`${inputCls} font-medium ${
                 fields.hdbSuperBuiltUpAreaNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
               value={fields.hdbSuperBuiltUpAreaNA ? 'NA' : (fields.hdbSuperBuiltUpArea || '')}
-              onChange={(e) => handleChange('hdbSuperBuiltUpArea', e.target.value)}
+              onChange={(val) => handleChange('hdbSuperBuiltUpArea', val)}
               disabled={isReadOnly || !!fields.hdbSuperBuiltUpAreaNA}
-              placeholder="e.g. 2400"
+              suffix="Sq.ft."
             />
           </Field>
 
@@ -2827,17 +2817,17 @@ export function TechnicalDetailsSection({
           <Field
             label={
               <span className="font-semibold text-gray-900">
-                9.b.13 GOVERNMENT GUIDELINE RATE (RS./SQFT)
+                9.b.13 GOVERNMENT GUIDELINE RATE
               </span>
             }
           >
-            <input
-              type="text"
-              className={`${inputCls} font-medium bg-white`}
+            <UnitInput
+              className={inputCls}
               value={fields.hdbGovtGuidelineRateBuilding || ''}
-              onChange={(e) => handleChange('hdbGovtGuidelineRateBuilding', e.target.value)}
+              onChange={(val) => handleChange('hdbGovtGuidelineRateBuilding', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 1500"
+              prefix="Rs."
+              suffix="/Sq.ft."
             />
           </Field>
 
@@ -2872,7 +2862,6 @@ export function TechnicalDetailsSection({
                 value={effectiveFinalBuildingArea}
                 onChange={(e) => handleChange('hdbFinalBuildingAreaConsidered', e.target.value)}
                 disabled={isReadOnly || !fields.hdbFinalBuildingAreaConsideredEditOn}
-                placeholder="Area considered in sqft..."
               />
               {!fields.hdbFinalBuildingAreaConsideredEditOn && (
                 <div className="absolute right-3 top-2.5 text-xs text-emerald-800 font-semibold pointer-events-none flex items-center gap-1 bg-white/80 px-2 py-0.5 rounded border border-emerald-300">
@@ -2896,7 +2885,6 @@ export function TechnicalDetailsSection({
               value={fields.hdbMarketRateBuilding || ''}
               onChange={(e) => handleChange('hdbMarketRateBuilding', e.target.value)}
               disabled={isReadOnly}
-              placeholder="e.g. 1800"
             />
           </Field>
 
@@ -2951,7 +2939,6 @@ export function TechnicalDetailsSection({
                 value={effectiveRateAdoptedBuilding}
                 onChange={(e) => handleChange('hdbRateAdoptedBuilding', e.target.value)}
                 disabled={isReadOnly || !fields.hdbRateAdoptedBuildingEditOn}
-                placeholder="e.g. 1800"
               />
               {!fields.hdbRateAdoptedBuildingEditOn && (
                 <div className="absolute right-3 top-2.5 text-xs text-emerald-800 font-semibold pointer-events-none flex items-center gap-1 bg-white/80 px-2 py-0.5 rounded border border-emerald-300">
@@ -2988,7 +2975,6 @@ export function TechnicalDetailsSection({
               value={fields.hdbDepreciationPctNA ? '0' : (fields.hdbDepreciationPct ?? '10')}
               onChange={(e) => handleChange('hdbDepreciationPct', e.target.value)}
               disabled={isReadOnly || !!fields.hdbDepreciationPctNA}
-              placeholder="e.g. 10"
             />
           </Field>
 
@@ -3106,15 +3092,14 @@ export function TechnicalDetailsSection({
               </div>
             }
           >
-            <input
-              type="text"
+            <UnitInput
               className={`${inputCls} font-medium ${
                 fields.hdbUnapprovedConstructionAreaNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
               value={fields.hdbUnapprovedConstructionAreaNA ? 'NA' : (fields.hdbUnapprovedConstructionArea || '')}
-              onChange={(e) => handleChange('hdbUnapprovedConstructionArea', e.target.value)}
+              onChange={(val) => handleChange('hdbUnapprovedConstructionArea', val)}
               disabled={isReadOnly || !!fields.hdbUnapprovedConstructionAreaNA}
-              placeholder="e.g. Nil or area in sqft..."
+              suffix="Sq.ft."
             />
           </Field>
 

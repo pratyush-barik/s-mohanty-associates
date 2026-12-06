@@ -15,6 +15,7 @@ import { SignatureStampControl,
   ReportActionBar,
   BasePhotoBucketModal,
   useMapUploadHandlers,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import {
   KotakHLLAPFields,
@@ -297,14 +298,13 @@ export function KotakPropertySection({
               </select>
             </Field>
 
-            <Field label="Stage of Construction (in %)">
-              <input
-                type="text"
+            <Field label="Stage of Construction">
+              <UnitInput
                 className={inputCls}
                 value={fields.stageOfConstructionPct || ''}
-                onChange={(e) => handleChange('stageOfConstructionPct', e.target.value)}
+                onChange={(val) => handleChange('stageOfConstructionPct', val)}
                 disabled={isReadOnly}
-                placeholder="e.g. 100%"
+                suffix="%"
               />
             </Field>
 
@@ -315,18 +315,16 @@ export function KotakPropertySection({
                 value={fields.yearBuiltAge || ''}
                 onChange={(e) => handleChange('yearBuiltAge', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. 5 Years"
               />
             </Field>
 
             <Field label="Residual Age of Property">
-              <input
-                type="text"
+              <UnitInput
                 className={inputCls}
                 value={fields.residualAge || ''}
-                onChange={(e) => handleChange('residualAge', e.target.value)}
+                onChange={(val) => handleChange('residualAge', val)}
                 disabled={isReadOnly}
-                placeholder="e.g. 55 Years"
+                suffix="Years"
               />
             </Field>
           </div>
@@ -1033,16 +1031,17 @@ export function KotakConstructionSection({
             className={inputCls}
             value={fields.constructionProgressUpTo ?? ''}
             onChange={(e) => handleChange('constructionProgressUpTo', e.target.value)}
-            disabled={isReadOnly} placeholder="100% Complete" />
+            disabled={isReadOnly} />
         </Field>
 
         <Field label="Projected Residual Life">
-          <input
-            type="text"
+          <UnitInput
             className={inputCls}
             value={fields.projectedResidualLife ?? ''}
-            onChange={(e) => handleChange('projectedResidualLife', e.target.value)}
-            disabled={isReadOnly} placeholder="55 Years" />
+            onChange={(val) => handleChange('projectedResidualLife', val)}
+            disabled={isReadOnly}
+            suffix="Years"
+          />
         </Field>
 
         <Field label="Encroachment on public land">
@@ -1176,39 +1175,39 @@ export function KotakAmenitiesSubTableUI({
             placeholder="e.g. 1 Covered Parking"
           />
         </Field>
-        <Field label="Value of Parking (in Rs.):">
-          <input
-            type="number"
+        <Field label="Value of Parking:">
+          <UnitInput
             className={inputCls}
             value={fields.valueOfParking || ''}
-            onChange={(e) => {
-              handleChange('valueOfParking', e.target.value);
-              const p = parseFloat(e.target.value || '0') || 0;
+            onChange={(val) => {
+              handleChange('valueOfParking', val);
+              const p = parseFloat(val || '0') || 0;
               handleChange('totalValueOfAmenities', String(p + otherVal));
             }}
             disabled={isReadOnly}
+            prefix="Rs."
           />
         </Field>
-        <Field label="Value of Other Amenities (in Rs.):">
-          <input
-            type="number"
+        <Field label="Value of Other Amenities:">
+          <UnitInput
             className={inputCls}
             value={fields.valueOfOtherAmenities || ''}
-            onChange={(e) => {
-              handleChange('valueOfOtherAmenities', e.target.value);
-              const o = parseFloat(e.target.value || '0') || 0;
+            onChange={(val) => {
+              handleChange('valueOfOtherAmenities', val);
+              const o = parseFloat(val || '0') || 0;
               handleChange('totalValueOfAmenities', String(parkVal + o));
             }}
             disabled={isReadOnly}
+            prefix="Rs."
           />
         </Field>
-        <Field label="Total Value of Amenities (in Rs.):">
-          <input
-            type="text"
+        <Field label="Total Value of Amenities:">
+          <UnitInput
             className={`${inputCls} font-bold bg-amber-100 text-amber-950`}
             value={fields.totalValueOfAmenities || String(autoTotal)}
-            onChange={(e) => handleChange('totalValueOfAmenities', e.target.value)}
+            onChange={(val) => handleChange('totalValueOfAmenities', val)}
             disabled={isReadOnly}
+            prefix="Rs."
           />
         </Field>
       </div>
@@ -1264,59 +1263,57 @@ export function KotakFinalValuesSection({
 
         {/* Final Market Value & Guideline Value */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label="Final Market Value (in Rs.) [Mandatory Base]">
-            <input
-              type="text"
+          <Field label="Final Market Value [Mandatory Base]">
+            <UnitInput
               className={`${inputCls} font-bold text-base text-slate-900 border-amber-400 bg-amber-50/50`}
               value={fields.finalMarketValue || ''}
-              onChange={(e) => handleFmvChange(e.target.value)}
+              onChange={(val) => handleFmvChange(val)}
               disabled={isReadOnly}
-              placeholder="e.g. 5200000"
+              prefix="Rs."
             />
           </Field>
 
-          <Field label="Guideline Value (in Rs.) [Govt Circle Rate benchmark]">
-            <input
-              type="text"
+          <Field label="Guideline Value [Govt Circle Rate benchmark]">
+            <UnitInput
               className={inputCls}
               value={fields.guidelineValue || ''}
-              onChange={(e) => handleChange('guidelineValue', e.target.value)}
+              onChange={(val) => handleChange('guidelineValue', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 3800000"
+              prefix="Rs."
             />
           </Field>
         </div>
 
         {/* Distressed (80%), Realizable (90%), Insurable Value */}
         <div className={`grid grid-cols-1 ${includeInsurable && !isVacantLand ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4`}>
-          <Field label="Distressed Value (in Rs.) (80% of FMV)">
-            <input
-              type="text"
+          <Field label="Distressed Value (80% of FMV)">
+            <UnitInput
               className={inputCls}
               value={fields.distressedValue || (auto80 ? String(auto80) : '')}
-              onChange={(e) => handleChange('distressedValue', e.target.value)}
+              onChange={(val) => handleChange('distressedValue', val)}
               disabled={isReadOnly}
+              prefix="Rs."
             />
           </Field>
 
-          <Field label="Realizable Value (in Rs.) (90% of FMV)">
-            <input
-              type="text"
+          <Field label="Realizable Value (90% of FMV)">
+            <UnitInput
               className={inputCls}
               value={fields.realizableValue || (auto90 ? String(auto90) : '')}
-              onChange={(e) => handleChange('realizableValue', e.target.value)}
+              onChange={(val) => handleChange('realizableValue', val)}
               disabled={isReadOnly}
+              prefix="Rs."
             />
           </Field>
 
           {includeInsurable && !isVacantLand && (
-            <Field label="Insurable Value (in Rs.) [Structure Cost]">
-              <input
-                type="text"
+            <Field label="Insurable Value [Structure Cost]">
+              <UnitInput
                 className={inputCls}
                 value={fields.insurableValue || ''}
-                onChange={(e) => handleChange('insurableValue', e.target.value)}
+                onChange={(val) => handleChange('insurableValue', val)}
                 disabled={isReadOnly}
+                prefix="Rs."
               />
             </Field>
           )}

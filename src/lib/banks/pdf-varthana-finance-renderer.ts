@@ -3,6 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatRupeesValue } from '../bank-input-constraints';
 
 export class PDFVarthanaFinanceRenderer extends PDFBankRenderer {
   private fields: any;
@@ -281,8 +282,8 @@ export class PDFVarthanaFinanceRenderer extends PDFBankRenderer {
     this.advanceCursor(4);
     this.drawVarthanaSectionHeader('COMPLETION STATUS:');
     this.drawNumberedRow('01', 'Stage of construction', this.getF('stageOfConstruction', ''));
-    this.drawNumberedRow('02', 'Age of the property', this.getF('ageOfProperty', ''));
-    this.drawNumberedRow('03', 'Residual age', this.getF('residualAge', ''));
+    this.drawNumberedRow('02', 'Age of the property', formatYearsValue(this.getF('ageOfProperty', ''), '-'));
+    this.drawNumberedRow('03', 'Residual age', formatYearsValue(this.getF('residualAge', ''), '-'));
 
     // ==========================================
     // 4. VALUATION
@@ -319,7 +320,7 @@ export class PDFVarthanaFinanceRenderer extends PDFBankRenderer {
     this.advanceCursor(4);
     this.drawVarthanaSectionHeader('NET MORTGAGABLE VALUATION:');
 
-    this.drawNumberedRow('02', 'Value as per Government rates', this.getF('govtRateValue', ''));
+    this.drawNumberedRow('02', 'Value as per Government rates', formatRupeesValue(this.getF('govtRateValue', ''), '-'));
     this.drawNumberedRow(
       '03',
       'Forced market value',

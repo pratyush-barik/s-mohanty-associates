@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   textareaCls,
@@ -27,6 +28,7 @@ import { SignatureStampControl,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFDcbHlLapSmeRenderer } from '@/lib/banks/pdf-dcb-hl-lap-sme-renderer';
+import { sanitizePositiveFloatWithNA } from '@/lib/bank-input-constraints';
 
 export const DCB_HL_LAP_SME_CONFIG: BankConfig = {
   bankId: 'DCB BANK',
@@ -805,20 +807,24 @@ export default function DCBHLLAPSME({
                   />
                 </Field>
                 <Field label="2. Age of the Property">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.ageOfProperty ?? ''}
-                    onChange={(e) => handleChange('ageOfProperty', e.target.value)}
-                    disabled={isReadOnly} placeholder="0-Years" />
+                    onChange={(val) => handleChange('ageOfProperty', val)}
+                    disabled={isReadOnly}
+                    suffix="Years"
+                    naToggle
+                  />
                 </Field>
                 <Field label="3. Estimated Future Life">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.estimatedFutureLife ?? ''}
-                    onChange={(e) => handleChange('estimatedFutureLife', e.target.value)}
-                    disabled={isReadOnly} placeholder="60-years" />
+                    onChange={(val) => handleChange('estimatedFutureLife', val)}
+                    disabled={isReadOnly}
+                    suffix="Years"
+                    naToggle
+                  />
                 </Field>
 
                 <Field label="4. Present Condition of Building">
@@ -1069,12 +1075,12 @@ export default function DCBHLLAPSME({
                   />
                 </Field>
                 <Field label="2. Plot Area (Sq. ft.)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.landArea || ''}
-                    onChange={(e) => handleChange('landArea', e.target.value)}
+                    onChange={(val) => handleChange('landArea', val)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
                   />
                 </Field>
                 <Field label="7. Prevailing Market Rates of Land in Vicinity">
@@ -1115,18 +1121,20 @@ export default function DCBHLLAPSME({
                           <td className="p-2">
                             <input
                               type="text"
+                              inputMode="decimal"
                               className={inputCls}
                               value={fields.areaGroundActual ?? ''}
-                              onChange={(e) => handleChange('areaGroundActual', e.target.value)}
-                              disabled={isReadOnly} placeholder="1353" />
+                              onChange={(e) => handleChange('areaGroundActual', sanitizePositiveFloatWithNA(e.target.value))}
+                              disabled={isReadOnly} />
                           </td>
                           <td className="p-2">
                             <input
                               type="text"
+                              inputMode="decimal"
                               className={inputCls}
                               value={fields.areaGroundPermissible ?? ''}
-                              onChange={(e) => handleChange('areaGroundPermissible', e.target.value)}
-                              disabled={isReadOnly} placeholder="1339" />
+                              onChange={(e) => handleChange('areaGroundPermissible', sanitizePositiveFloatWithNA(e.target.value))}
+                              disabled={isReadOnly} />
                           </td>
                         </tr>
                         <tr>
@@ -1134,18 +1142,20 @@ export default function DCBHLLAPSME({
                           <td className="p-2">
                             <input
                               type="text"
+                              inputMode="decimal"
                               className={inputCls}
                               value={fields.areaFirstActual ?? ''}
-                              onChange={(e) => handleChange('areaFirstActual', e.target.value)}
-                              disabled={isReadOnly} placeholder="1353" />
+                              onChange={(e) => handleChange('areaFirstActual', sanitizePositiveFloatWithNA(e.target.value))}
+                              disabled={isReadOnly} />
                           </td>
                           <td className="p-2">
                             <input
                               type="text"
+                              inputMode="decimal"
                               className={inputCls}
                               value={fields.areaFirstPermissible ?? ''}
-                              onChange={(e) => handleChange('areaFirstPermissible', e.target.value)}
-                              disabled={isReadOnly} placeholder="1258" />
+                              onChange={(e) => handleChange('areaFirstPermissible', sanitizePositiveFloatWithNA(e.target.value))}
+                              disabled={isReadOnly} />
                           </td>
                         </tr>
                         <tr className="bg-slate-50 font-bold">
@@ -1153,18 +1163,20 @@ export default function DCBHLLAPSME({
                           <td className="p-2">
                             <input
                               type="text"
+                              inputMode="decimal"
                               className={inputCls}
                               value={fields.totalActualArea ?? ''}
-                              onChange={(e) => handleChange('totalActualArea', e.target.value)}
-                              disabled={isReadOnly} placeholder="2706" />
+                              onChange={(e) => handleChange('totalActualArea', sanitizePositiveFloatWithNA(e.target.value))}
+                              disabled={isReadOnly} />
                           </td>
                           <td className="p-2">
                             <input
                               type="text"
+                              inputMode="decimal"
                               className={inputCls}
                               value={fields.totalPermissibleArea ?? ''}
-                              onChange={(e) => handleChange('totalPermissibleArea', e.target.value)}
-                              disabled={isReadOnly} placeholder="2597" />
+                              onChange={(e) => handleChange('totalPermissibleArea', sanitizePositiveFloatWithNA(e.target.value))}
+                              disabled={isReadOnly} />
                           </td>
                         </tr>
                       </tbody>
@@ -1180,20 +1192,23 @@ export default function DCBHLLAPSME({
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Field label="Land Area (Sq. ft.)">
-                      <input
-                        type="text"
+                      <UnitInput
                         className={inputCls}
                         value={fields.landArea ?? ''}
-                        onChange={(e) => handleChange('landArea', e.target.value)}
-                        disabled={isReadOnly} placeholder="2156" />
+                        onChange={(val) => handleChange('landArea', val)}
+                        disabled={isReadOnly}
+                        suffix="Sq.ft."
+                      />
                     </Field>
                     <Field label="Land Rate Adopted (â‚¹/sq.ft)">
-                      <input
-                        type="text"
+                      <UnitInput
                         className={inputCls}
                         value={fields.landRate ?? ''}
-                        onChange={(e) => handleChange('landRate', e.target.value)}
-                        disabled={isReadOnly} placeholder="1200" />
+                        onChange={(val) => handleChange('landRate', val)}
+                        disabled={isReadOnly}
+                        prefix="Rs."
+                        suffix="/Sq.ft."
+                      />
                     </Field>
                     <Field label="Calculated Land Value (A)">
                       <div className="p-2 bg-white rounded border border-slate-300 font-bold text-slate-800 text-sm">
@@ -1202,12 +1217,14 @@ export default function DCBHLLAPSME({
                     </Field>
 
                     <Field label="BUA @ 100% Rate (â‚¹/sq.ft)">
-                      <input
-                        type="text"
+                      <UnitInput
                         className={inputCls}
                         value={fields.bua100Rate ?? ''}
-                        onChange={(e) => handleChange('bua100Rate', e.target.value)}
-                        disabled={isReadOnly} placeholder="1800" />
+                        onChange={(val) => handleChange('bua100Rate', val)}
+                        disabled={isReadOnly}
+                        prefix="Rs."
+                        suffix="/Sq.ft."
+                      />
                     </Field>
                     <Field label="Value of BUA @ 100% (2,597 sq.ft)">
                       <div className="p-2 bg-white rounded border border-slate-300 font-semibold text-slate-700 text-sm">
@@ -1215,13 +1232,12 @@ export default function DCBHLLAPSME({
                       </div>
                     </Field>
                     <Field label="Stage of Construction (%)">
-                      <input
-                        type="text"
+                      <UnitInput
                         className={inputCls}
                         value={fields.percentageCompletion ?? ''}
-                        onChange={(e) => handleChange('percentageCompletion', e.target.value)}
+                        onChange={(val) => handleChange('percentageCompletion', val)}
                         disabled={isReadOnly}
-                        placeholder="e.g. 80"
+                        suffix="%"
                       />
                     </Field>
 

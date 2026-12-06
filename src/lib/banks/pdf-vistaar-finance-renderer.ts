@@ -3,6 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue, formatAreaValue } from '../bank-input-constraints';
 
 export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
   private fields: any;
@@ -165,8 +166,8 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
       { label: 'Year of Completion or Disbursement', value: this.getF('yearOfCompletion', ''), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Age of the Property', value: this.getF('ageOfProperty', ''), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Future Physical Life of Property', value: this.getF('futurePhysicalLife', ''), labelWidth: 120, valueWidth: halfW - 120 },
+      { label: 'Age of the Property', value: formatYearsValue(this.getF('ageOfProperty', ''), '-'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Future Physical Life of Property', value: formatYearsValue(this.getF('futurePhysicalLife', ''), '-'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
 
     // ==========================================
@@ -305,12 +306,12 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
 
     this.drawVistaarSectionHeader('Estimate Analysis (Applicable only in Self Construction cases)');
     this.drawKeyValueRow([
-      { label: 'Estimated Cost (In Rs)', value: this.getF('estimatedCostTotal', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Estimated Cost (in Rs per Sqft)', value: this.getF('estimatedCostRate', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Estimated Cost (In Rs)', value: formatRupeesValue(this.getF('estimatedCostTotal', ''), 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Estimated Cost (in Rs per Sqft)', value: formatRatePerUnitValue(this.getF('estimatedCostRate', ''), 'Sq.ft.', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Justified Estimated Cost (in Rs per Sqft)', value: this.getF('justifiedCostRate', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Adoptable / Justified Estimated Cost (In Rs)', value: this.getF('adoptableJustifiedCost', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Justified Estimated Cost (in Rs per Sqft)', value: formatRatePerUnitValue(this.getF('justifiedCostRate', ''), 'Sq.ft.', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Adoptable / Justified Estimated Cost (In Rs)', value: formatRupeesValue(this.getF('adoptableJustifiedCost', ''), 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
 
     // ==========================================
@@ -333,39 +334,39 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     const distressStage = this.getF('distressValueStage', '');
 
     this.drawKeyValueRow([
-      { label: 'Land Area (In Sqft)', value: String(landArea), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
-      { label: 'Adoptable Built-up Area (in Sqft)', value: String(adoptableBUA), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Land Area (In Sqft)', value: formatAreaValue(landArea, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Adoptable Built-up Area (in Sqft)', value: formatAreaValue(adoptableBUA, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'Current Market Rate of land in locality (Range)', value: String(marketRateLandRange), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Construction Cost (Rs per sft)', value: String(constructionRate), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Construction Cost (Rs per sft)', value: formatRatePerUnitValue(constructionRate, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Recommended Rate of Land (Rs per sqft)', value: String(recRateLand), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
-      { label: 'Total Construction value for 100% complete building (in Rs)', value: formatIndianCurrency(totalConstVal100), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Recommended Rate of Land (Rs per sqft)', value: formatRatePerUnitValue(recRateLand, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Total Construction value for 100% complete building (in Rs)', value: formatRupeesValue(totalConstVal100, '-'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Total Land Value (in Rs)', value: formatIndianCurrency(totalLandValue), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
-      { label: 'Total Construction Value for present construction stage (in Rs) 100%', value: formatIndianCurrency(totalConstValStage), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Total Land Value (in Rs)', value: formatRupeesValue(totalLandValue, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Total Construction Value for present construction stage (in Rs) 100%', value: formatRupeesValue(totalConstValStage, '-'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Market Value of Land & Building for 100% complete property (in Rs)', value: formatIndianCurrency(mv100), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
-      { label: 'Market Value of Land & Building for present completed property 100% (in Rs)', value: formatIndianCurrency(mvStage), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Market Value of Land & Building for 100% complete property (in Rs)', value: formatRupeesValue(mv100, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Market Value of Land & Building for present completed property 100% (in Rs)', value: formatRupeesValue(mvStage, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Distress Value of 100% complete property @ 75% of MV', value: formatIndianCurrency(distress100), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
-      { label: 'Distress Value of present completed property @ 75% of MV (As on date)', value: formatIndianCurrency(distressStage), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Distress Value of 100% complete property @ 75% of MV', value: formatRupeesValue(distress100, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Distress Value of present completed property @ 75% of MV (As on date)', value: formatRupeesValue(distressStage, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Flat / Apartment / Shop / Office SBUA (in Sqft)', value: this.getF('commercialSBUA', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Composite sale rate (Rs per sqft)', value: this.getF('compositeRate', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Flat / Apartment / Shop / Office SBUA (in Sqft)', value: formatAreaValue(this.getF('commercialSBUA', ''), 'Sq.ft.', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Composite sale rate (Rs per sqft)', value: formatRatePerUnitValue(this.getF('compositeRate', ''), 'Sq.ft.', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Total Market Value of Apartment / Shop / Flat / Office (Rs per sqft)', value: this.getF('totalCommercialMV', 'NA'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
+      { label: 'Total Market Value of Apartment / Shop / Flat / Office (Rs per sqft)', value: formatRupeesValue(this.getF('totalCommercialMV', ''), 'NA'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Government Guideline/ Circle rate for Land (Rs per sqft)', value: this.getF('govtRateLand', ''), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Land Value as per Government Rate (Rs)', value: this.getF('landValueGovt', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Government Guideline/ Circle rate for Land (Rs per sqft)', value: formatRatePerUnitValue(this.getF('govtRateLand', ''), 'Sq.ft.', '-'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Land Value as per Government Rate (Rs)', value: formatRupeesValue(this.getF('landValueGovt', ''), 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
       { label: 'Government Guideline/ Circle rate for Flats (Rs per sqft)', value: this.getF('govtRateFlats', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },

@@ -2,7 +2,7 @@
 import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { Field, UnitInput, inputCls, BaseDateInput } from '../BaseBankReportComponents';
 import { Lock } from 'lucide-react';
 
 export const CANFIN_HOMES_CONFIG: BankConfig = {
@@ -798,7 +798,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
               <h3 className="font-bold text-gray-700 mb-4">Age & Occupancy Status</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="Age Of The property">
-                  <input type="number" className={inputCls} value={fields.canfinHomesAgeOfTheProperty || ''} onChange={e => handleChange('canfinHomesAgeOfTheProperty', e.target.value)} disabled={isReadOnly} />
+                  <UnitInput className={inputCls} value={fields.canfinHomesAgeOfTheProperty || ''} onChange={val => handleChange('canfinHomesAgeOfTheProperty', val)} disabled={isReadOnly} suffix="Years" />
                 </Field>
                 <Field label={
                   <div className="w-full flex items-center justify-between">
@@ -1593,12 +1593,12 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                   />
                 </Field>
                 <Field label="Stage of construction in %">
-                  <input 
-                    type="number"
+                  <UnitInput 
                     className={inputCls} 
                     value={fields.canfinHomesStageOfConstruction || ''} 
-                    onChange={e => handleChange('canfinHomesStageOfConstruction', e.target.value)} 
-                    disabled={isReadOnly} 
+                    onChange={val => handleChange('canfinHomesStageOfConstruction', val)} 
+                    disabled={isReadOnly}
+                    suffix="%"
                   />
                 </Field>
                 <Field label={
@@ -2220,55 +2220,45 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 </Field>
 
                 <Field label="Govt. Assessed Value">
-                  <div className="relative">
-                    <span className="absolute left-3 top-2 text-gray-500">₹</span>
-                    <input 
-                      type="number"
-                      className={`${inputCls} pl-8`} 
-                      value={fields.canfinHomesGovtAssessedValue || ''} 
-                      onChange={e => handleChange('canfinHomesGovtAssessedValue', e.target.value)} 
-                      disabled={isReadOnly} 
-                    />
-                  </div>
+                  <UnitInput 
+                    className={inputCls} 
+                    value={fields.canfinHomesGovtAssessedValue || ''} 
+                    onChange={val => handleChange('canfinHomesGovtAssessedValue', val)} 
+                    disabled={isReadOnly}
+                    prefix="Rs."
+                  />
                 </Field>
 
                 <Field label="Current market land rate / per sqmt / sq. ft.">
-                  <div className="relative">
-                    <span className="absolute left-3 top-2 text-gray-500">₹</span>
-                    <input 
-                      type="number"
-                      className={`${inputCls} pl-8`} 
-                      value={fields.canfinHomesCurrentMarketLandRate || ''} 
-                      onChange={e => handleChange('canfinHomesCurrentMarketLandRate', e.target.value)} 
-                      disabled={isReadOnly} 
-                    />
-                  </div>
+                  <UnitInput 
+                    className={inputCls} 
+                    value={fields.canfinHomesCurrentMarketLandRate || ''} 
+                    onChange={val => handleChange('canfinHomesCurrentMarketLandRate', val)} 
+                    disabled={isReadOnly}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                  />
                 </Field>
 
                 <Field label="Construction Market Rate / SqFt. Measured (G+1)">
-                  <div className="relative">
-                    <span className="absolute left-3 top-2 text-gray-500">₹</span>
-                    <input 
-                      type="number"
-                      className={`${inputCls} pl-8`} 
-                      value={fields.canfinHomesConstructionMarketRate || ''} 
-                      onChange={e => handleChange('canfinHomesConstructionMarketRate', e.target.value)} 
-                      disabled={isReadOnly} 
-                    />
-                  </div>
+                  <UnitInput 
+                    className={inputCls} 
+                    value={fields.canfinHomesConstructionMarketRate || ''} 
+                    onChange={val => handleChange('canfinHomesConstructionMarketRate', val)} 
+                    disabled={isReadOnly}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                  />
                 </Field>
 
                 <Field label="Depreciation % age (1. 5% per year) (For 20-years)">
-                  <div className="relative">
-                    <input 
-                      type="number"
-                      className={`${inputCls} pr-8`} 
-                      value={fields.canfinHomesDepreciationPercentage || ''} 
-                      onChange={e => handleChange('canfinHomesDepreciationPercentage', e.target.value)} 
-                      disabled={isReadOnly} 
-                    />
-                    <span className="absolute right-3 top-2 text-gray-500">%</span>
-                  </div>
+                  <UnitInput 
+                    className={inputCls} 
+                    value={fields.canfinHomesDepreciationPercentage || ''} 
+                    onChange={val => handleChange('canfinHomesDepreciationPercentage', val)} 
+                    disabled={isReadOnly}
+                    suffix="%"
+                  />
                 </Field>
 
               </div>

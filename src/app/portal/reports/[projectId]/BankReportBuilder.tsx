@@ -33,7 +33,13 @@ import {
   DEFAULT_DOCUMENT_LABEL,
   DEFAULT_PHOTO_LABEL,
   SignatureStampControl,
+  UnitInput,
 } from './banks/BaseBankReportComponents';
+import {
+  formatYearsValue,
+  formatRupeesValue,
+  formatRatePerUnitValue,
+} from '@/lib/bank-input-constraints';
 import { decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 import * as XLSX from 'xlsx';
 
@@ -1456,7 +1462,7 @@ export default function BankReportBuilder({
         r.drawSimpleRow('Internal Composition', fields.internalComposition);
         r.drawSimpleRow('No. of Lifts', fields.numberOfLifts);
         r.drawAgeOptionRow('Age of Property', ['1-10 years', '11-25 years', '26-50 years', '>50 years'], fields.ageOfProperty, fields.ageOfPropertyActual);
-        r.drawSimpleRow('Estimated Future Life', fields.estimatedFutureLife);
+        r.drawSimpleRow('Estimated Future Life', formatYearsValue(fields.estimatedFutureLife, ''));
         r.drawSimpleRow('Exteriors', fields.exteriors);
         r.drawOptionRow('Quality of Construction', ['Very Good', 'Good', 'Average', 'Poor'], fields.qualityOfConstruction);
         r.drawSimpleRow('Common Areas Remarks', fields.commonAreasRemarks);
@@ -1486,9 +1492,9 @@ export default function BankReportBuilder({
         r.drawCenteredTitle('VALUATION - LAND');
         r.advanceCursor(4);
         r.drawSimpleRow('Land Area', `${fields.landArea || '0'} ${fields.landAreaUnit}`);
-        r.drawSimpleRow('Current Govt. Approved Rates for Land', `Rs.${fields.govtLandRate || fields.guidelineValue || 'N/A'}/- Per ${fields.landAreaUnit}`);
-        r.drawSimpleRow('Recommended Rate & Basis', `Rs.${fields.landRatePerUnit || 'N/A'}/- Per ${fields.landAreaUnit} ${fields.recommendedRateBasis ? '(' + fields.recommendedRateBasis + ')' : ''}`);
-        r.drawSimpleRow('Land Value', `${fields.landArea || '0'} ${fields.landAreaUnit} \u00D7 Rs.${fields.landRatePerUnit || '0'}/- = Rs.${formatIndianCurrency(landValue)}/-`);
+        r.drawSimpleRow('Current Govt. Approved Rates for Land', fields.govtLandRate || fields.guidelineValue ? formatRatePerUnitValue(fields.govtLandRate || fields.guidelineValue, fields.landAreaUnit, 'N/A') : `Rs.N/A/- Per ${fields.landAreaUnit}`);
+        r.drawSimpleRow('Recommended Rate & Basis', `${fields.landRatePerUnit ? formatRatePerUnitValue(fields.landRatePerUnit, fields.landAreaUnit, 'N/A') : `Rs.N/A/- Per ${fields.landAreaUnit}`} ${fields.recommendedRateBasis ? '(' + fields.recommendedRateBasis + ')' : ''}`);
+        r.drawSimpleRow('Land Value', `${fields.landArea || '0'} ${fields.landAreaUnit} \u00D7 ${formatRupeesValue(fields.landRatePerUnit || '0', 'Rs.0/-')} = Rs.${formatIndianCurrency(landValue)}/-`);
         r.drawSimpleRow('Actual BUA of Premises', `${formatIndianCurrency(totalPlinthArea)} ${fields.floorAreaUnit || 'Sqft'}`);
         if (fields.buaAsPerApprovals) r.drawSimpleRow('BUA as per Approvals', fields.buaAsPerApprovals);
         drawExtraPDFFields('section-8');
@@ -2662,13 +2668,13 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
                 </Field>
               )}
               {!isFieldHidden('ageOfPropertyActual') && (
-                <Field label="Age of Property (Years)">
-                  <input className={inputCls} value={fields.ageOfPropertyActual} onChange={e => handleChange('ageOfPropertyActual', e.target.value)} disabled={isReadOnly} placeholder="e.g. 5" />
+                <Field label="Age of Property">
+                  <UnitInput className={inputCls} value={fields.ageOfPropertyActual} onChange={val => handleChange('ageOfPropertyActual', val)} disabled={isReadOnly} suffix="Years" />
                 </Field>
               )}
               {!isFieldHidden('estimatedFutureLife') && (
-                <Field label="Estimated Future Life (Years)">
-                  <input className={inputCls} value={fields.estimatedFutureLife} onChange={e => handleChange('estimatedFutureLife', e.target.value)} disabled={isReadOnly} placeholder="e.g. 55" />
+                <Field label="Estimated Future Life">
+                  <UnitInput className={inputCls} value={fields.estimatedFutureLife} onChange={val => handleChange('estimatedFutureLife', val)} disabled={isReadOnly} suffix="Years" />
                 </Field>
               )}
               {!isFieldHidden('qualityOfConstruction') && (
@@ -2761,19 +2767,19 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
                           <input className={inputCls + ' py-1.5! text-xs font-bold text-[#0f2038]'} value={f.name} onChange={e => updateFloor(f.id, 'name', e.target.value)} disabled={isReadOnly} />
                         </td>
                         <td className="px-2 py-1.5 border-b border-[#e9ecef]">
-                          <input className={inputCls + ' py-1.5! text-xs text-right'} value={f.area} onChange={e => updateFloor(f.id, 'area', e.target.value)} disabled={isReadOnly} placeholder="0" />
+                          <input className={inputCls + ' py-1.5! text-xs text-right'} value={f.area} onChange={e => updateFloor(f.id, 'area', e.target.value)} disabled={isReadOnly} />
                         </td>
                         <td className="px-2 py-1.5 border-b border-[#e9ecef]">
-                          <input className={inputCls + ' py-1.5! text-xs text-right'} value={f.rate} onChange={e => updateFloor(f.id, 'rate', e.target.value)} disabled={isReadOnly} placeholder="0" />
+                          <input className={inputCls + ' py-1.5! text-xs text-right'} value={f.rate} onChange={e => updateFloor(f.id, 'rate', e.target.value)} disabled={isReadOnly} />
                         </td>
                         <td className="px-2 py-1.5 border-b border-[#e9ecef] text-right font-mono font-semibold text-[#0f2038] text-xs">
                           Rs. {formatIndianCurrency(f.estimated)}
                         </td>
                         <td className="px-2 py-1.5 border-b border-[#e9ecef]">
-                          <input className={inputCls + ' py-1.5! text-xs text-center'} value={f.lifeYears} onChange={e => updateFloor(f.id, 'lifeYears', e.target.value)} disabled={isReadOnly} placeholder="60" />
+                          <input className={inputCls + ' py-1.5! text-xs text-center'} value={f.lifeYears} onChange={e => updateFloor(f.id, 'lifeYears', e.target.value)} disabled={isReadOnly} />
                         </td>
                         <td className="px-2 py-1.5 border-b border-[#e9ecef]">
-                          <input className={inputCls + ' py-1.5! text-xs text-center'} value={f.ageYears} onChange={e => updateFloor(f.id, 'ageYears', e.target.value)} disabled={isReadOnly} placeholder="0" />
+                          <input className={inputCls + ' py-1.5! text-xs text-center'} value={f.ageYears} onChange={e => updateFloor(f.id, 'ageYears', e.target.value)} disabled={isReadOnly} />
                         </td>
                         <td className="px-2 py-1.5 border-b border-[#e9ecef]">
                           <input className={inputCls + ' py-1.5! text-xs text-center font-bold text-accent-500'} value={f.depreciationPct} onChange={e => updateFloor(f.id, 'depreciationPct', e.target.value)} disabled={isReadOnly} placeholder={`${f.depPct}%`} />
@@ -2822,7 +2828,7 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
           <Section id="section-7b" title={getSectionTitle("section-7b", "Land Valuation")} number={getSectionNumber("section-7b", 8)}>
             <div className="grid md:grid-cols-2 gap-4">
               <Field label="Land Area">
-                <input className={inputCls} value={fields.landArea} onChange={e => handleChange('landArea', e.target.value)} disabled={isReadOnly} placeholder="e.g. 1500" />
+                <UnitInput className={inputCls} value={fields.landArea} onChange={val => handleChange('landArea', val)} disabled={isReadOnly} suffix={fields.landAreaUnit || 'Sqft'} />
               </Field>
               <Field label="Land Area Unit">
                 <select className={selectCls} value={fields.landAreaUnit} onChange={e => handleChange('landAreaUnit', e.target.value)} disabled={isReadOnly}>
@@ -2833,11 +2839,11 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
                   <option value="Guntha">Guntha</option>
                 </select>
               </Field>
-              <Field label="Land Rate (Rs per Unit)">
-                <input className={inputCls} value={fields.landRatePerUnit} onChange={e => handleChange('landRatePerUnit', e.target.value)} disabled={isReadOnly} placeholder="e.g. 2500" />
+              <Field label="Land Rate">
+                <UnitInput className={inputCls} value={fields.landRatePerUnit} onChange={val => handleChange('landRatePerUnit', val)} disabled={isReadOnly} prefix="Rs." suffix={`/${fields.landAreaUnit || 'Sqft'}`} />
               </Field>
               <Field label="Govt / Guideline Rate">
-                <input className={inputCls} value={fields.govtLandRate} onChange={e => handleChange('govtLandRate', e.target.value)} disabled={isReadOnly} placeholder="e.g. 1800" />
+                <UnitInput className={inputCls} value={fields.govtLandRate} onChange={val => handleChange('govtLandRate', val)} disabled={isReadOnly} prefix="Rs." suffix={`/${fields.landAreaUnit || 'Sqft'}`} />
               </Field>
               <div className="md:col-span-2 p-3 bg-amber-50 rounded-lg border border-amber-200 flex justify-between items-center">
                 <span className="text-xs font-bold text-slate-700">Calculated Land Value:</span>

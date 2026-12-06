@@ -15,6 +15,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue } from '../bank-input-constraints';
 
 export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
   private fields: any;
@@ -301,8 +302,8 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     this.drawBBGRow(3, 'No. of wings', this.getF('indusBBGNoOfWings'));
     this.drawBBGRow(4, 'No. of flats on each floor', this.getF('indusBBGFlatsPerFloor'));
     this.drawBBGRow(5, 'No. of lifts in each wing', this.getF('indusBBGLiftsPerWing', 'NA'));
-    this.drawBBGRow(6, 'Age of the property', this.getF('indusBBGAgeOfProperty'));
-    this.drawBBGRow(7, 'Estimated future life (considering 60 yrs Building life)', this.getF('indusBBGFutureLife'));
+    this.drawBBGRow(6, 'Age of the property', formatYearsValue(this.getF('indusBBGAgeOfProperty')));
+    this.drawBBGRow(7, 'Estimated future life (considering 60 yrs Building life)', formatYearsValue(this.getF('indusBBGFutureLife')));
 
     // Quality of construction
     this.drawKeyValueRow([
@@ -361,8 +362,8 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: numW, valueWidth: 0 },
       { label: '', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: this.getF('indusBBGAgeYrs', ''), labelWidth: 0, valueWidth: ageHalfW },
-      { label: '', value: this.getF('indusBBGFutureLifeYrs', ''), labelWidth: 0, valueWidth: ageHalfW },
+      { label: '', value: formatYearsValue(this.getF('indusBBGAgeYrs', '')), labelWidth: 0, valueWidth: ageHalfW },
+      { label: '', value: formatYearsValue(this.getF('indusBBGFutureLifeYrs', '')), labelWidth: 0, valueWidth: ageHalfW },
     ]);
 
     this.drawBBGRow(4, 'Present condition of property and structure', this.getF('indusBBGPresentCondition'));

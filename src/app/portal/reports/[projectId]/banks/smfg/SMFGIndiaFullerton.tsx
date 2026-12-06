@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   textareaCls,
@@ -930,7 +931,6 @@ export default function SMFGIndiaFullerton({
                   value={fields.plotArea || ''}
                   onChange={e => handleChange('plotArea', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="4007sqft"
                 />
               </Field>
 
@@ -989,13 +989,11 @@ export default function SMFGIndiaFullerton({
               </div>
 
               <Field label="Carpet area (Actual):">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.carpetArea || ''}
-                  onChange={e => handleChange('carpetArea', e.target.value)}
+                <UnitInput
+                  suffix="Sq.ft."
+                  value={fields.carpetArea}
+                  onChange={v => handleChange('carpetArea', v)}
                   disabled={isReadOnly}
-                  placeholder="1212sqft"
                 />
               </Field>
 
@@ -1011,13 +1009,12 @@ export default function SMFGIndiaFullerton({
               </Field>
 
               <Field label="16. Age of property:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.propertyAge || ''}
-                  onChange={e => handleChange('propertyAge', e.target.value)}
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.propertyAge}
+                  onChange={v => handleChange('propertyAge', v)}
                   disabled={isReadOnly}
-                  placeholder="7-Years"
                 />
               </Field>
 
@@ -1360,21 +1357,22 @@ export default function SMFGIndiaFullerton({
               </h4>
               <div className="grid md:grid-cols-3 gap-4">
                 <Field label="Land Area (Sqft):">
-                  <input
-                    type="number"
-                    className={`${inputCls} font-bold`}
-                    value={fields.landArea || ''}
-                    onChange={e => handleChange('landArea', e.target.value)}
+                  <UnitInput
+                    suffix="Sq.ft."
+                    inputClassName="font-bold"
+                    value={fields.landArea}
+                    onChange={v => handleChange('landArea', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
 
                 <Field label="Land Rate (Rs/Sqft):">
-                  <input
-                    type="number"
-                    className={`${inputCls} font-bold`}
-                    value={fields.landRate || ''}
-                    onChange={e => handleChange('landRate', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                    inputClassName="font-bold"
+                    value={fields.landRate}
+                    onChange={v => handleChange('landRate', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1390,21 +1388,22 @@ export default function SMFGIndiaFullerton({
                 </Field>
 
                 <Field label="Measured RCC BUA (Sqft):">
-                  <input
-                    type="number"
-                    className={`${inputCls} font-bold`}
-                    value={fields.constArea || ''}
-                    onChange={e => handleChange('constArea', e.target.value)}
+                  <UnitInput
+                    suffix="Sq.ft."
+                    inputClassName="font-bold"
+                    value={fields.constArea}
+                    onChange={v => handleChange('constArea', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
 
                 <Field label="Construction Rate (Rs/Sqft):">
-                  <input
-                    type="number"
-                    className={`${inputCls} font-bold`}
-                    value={fields.constRate || ''}
-                    onChange={e => handleChange('constRate', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                    inputClassName="font-bold"
+                    value={fields.constRate}
+                    onChange={v => handleChange('constRate', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1491,19 +1490,21 @@ export default function SMFGIndiaFullerton({
                   />
                 </Field>
                 <Field label="Total Amenities Charges (in Rs.):">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.totalAmenitiesCharges ?? ''}
-                    onChange={e => handleChange('totalAmenitiesCharges', e.target.value)}
-                    disabled={isReadOnly} placeholder="Nil" />
+                  <UnitInput
+                    prefix="Rs."
+                    naToggle
+                    value={fields.totalAmenitiesCharges}
+                    onChange={v => handleChange('totalAmenitiesCharges', v)}
+                    disabled={isReadOnly}
+                  />
                 </Field>
                 <Field label="Approx. Rentals (100% complete):" className="md:col-span-2">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.approxRentals || '-'}
-                    onChange={e => handleChange('approxRentals', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Month"
+                    naToggle
+                    value={fields.approxRentals}
+                    onChange={v => handleChange('approxRentals', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1552,7 +1553,7 @@ export default function SMFGIndiaFullerton({
                     className={inputCls}
                     value={fields.stageOfConstruction ?? ''}
                     onChange={e => handleChange('stageOfConstruction', e.target.value)}
-                    disabled={isReadOnly} placeholder="100%" />
+                    disabled={isReadOnly} />
                 </Field>
               </div>
             </div>

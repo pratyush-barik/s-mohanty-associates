@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls } from '../BaseBankReportComponents';
+import { Field, UnitInput, inputCls } from '../BaseBankReportComponents';
 import { Lock, Plus, Trash2, AlertCircle } from 'lucide-react';
 import { PDFIciciBankNpaRenderer } from '@/lib/banks/pdf-icici-bank-npa-renderer';
 import { rupeesInWords } from '@/lib/numberToWords';
@@ -1364,19 +1364,13 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Plot Area */}
               <Field label="Plot Area">
-                <div className="relative">
-                  <input
-                    type="number"
-                    className={`${inputCls} pr-14`}
-                    value={fields.icicinpaPlotArea || ''}
-                    onChange={e => handleChange('icicinpaPlotArea', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="e.g. 1500"
-                  />
-                  <span className="absolute right-3 top-2.5 text-xs font-semibold text-gray-500 pointer-events-none">
-                    sqft
-                  </span>
-                </div>
+                <UnitInput
+                  className={inputCls}
+                  value={fields.icicinpaPlotArea || ''}
+                  onChange={val => handleChange('icicinpaPlotArea', val)}
+                  disabled={isReadOnly}
+                  suffix="Sq.ft."
+                />
               </Field>
 
               {/* Plot Demarcated At Site */}
@@ -1616,13 +1610,12 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
 
               {/* Cost of Construction */}
               <Field label="Cost of Construction">
-                <input
-                  type="number"
+                <UnitInput
                   className={inputCls}
                   value={fields.icicinpaCostOfConstruction || ''}
-                  onChange={e => handleChange('icicinpaCostOfConstruction', e.target.value)}
+                  onChange={val => handleChange('icicinpaCostOfConstruction', val)}
                   disabled={isReadOnly}
-                  placeholder="Rs."
+                  prefix="Rs."
                 />
               </Field>
 
@@ -1639,19 +1632,13 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
 
               {/* Carpet Area (Measured) */}
               <Field label="Carpet Area (Measured)">
-                <div className="relative">
-                  <input
-                    type="number"
-                    className={`${inputCls} pr-14`}
-                    value={fields.icicinpaCarpetAreaMeasured || ''}
-                    onChange={e => handleChange('icicinpaCarpetAreaMeasured', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="e.g. 1200"
-                  />
-                  <span className="absolute right-3 top-2.5 text-xs font-semibold text-gray-500 pointer-events-none">
-                    sqft
-                  </span>
-                </div>
+                <UnitInput
+                  className={inputCls}
+                  value={fields.icicinpaCarpetAreaMeasured || ''}
+                  onChange={val => handleChange('icicinpaCarpetAreaMeasured', val)}
+                  disabled={isReadOnly}
+                  suffix="Sq.ft."
+                />
               </Field>
             </div>
 
@@ -2000,13 +1987,12 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
 
                 {/* Approx. Age Of Property */}
                 <Field label="Approx. Age Of Property (Years)">
-                  <input
-                    type="number"
+                  <UnitInput
                     className={inputCls}
                     value={fields.icicinpaApproxAgeOfProperty || ''}
-                    onChange={e => handleChange('icicinpaApproxAgeOfProperty', e.target.value)}
+                    onChange={val => handleChange('icicinpaApproxAgeOfProperty', val)}
                     disabled={isReadOnly}
-                    placeholder="e.g. 5"
+                    suffix="Years"
                   />
                 </Field>
 
@@ -2276,7 +2262,6 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                         </label>
                         <input
                           type="number"
-                          placeholder="Rs."
                           className={inputCls}
                           value={currentRate}
                           onChange={e => updateRow(idx, { rate: e.target.value })}
@@ -2291,7 +2276,6 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                         </label>
                         <input
                           type="number"
-                          placeholder="Rs."
                           className={inputCls}
                           value={currentAmt}
                           onChange={e => updateRow(idx, { amount: e.target.value })}
@@ -2437,7 +2421,6 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                 <Field label="Area Rate (Per Sq. Ft.)">
                   <input
                     type="number"
-                    placeholder="Rs."
                     className={inputCls}
                     value={fields.icicinpaGovtAreaRate || ''}
                     onChange={e => handleChange('icicinpaGovtAreaRate', e.target.value)}

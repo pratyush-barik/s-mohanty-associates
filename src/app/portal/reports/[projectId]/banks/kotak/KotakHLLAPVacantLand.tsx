@@ -237,7 +237,6 @@ export default function KotakHLLAPVacantLand({
                 value={fields.areaMeasuredOnSite || ''}
                 onChange={(e) => handleChange('areaMeasuredOnSite', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. 2400"
               />
             </Field>
 

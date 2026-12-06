@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { normalizeMapImages } from '@/lib/bank-fields';
+import { toDecimalString } from '@/lib/bank-input-constraints';
 import { DEFAULT_LETTERHEAD_PATH, fetchDefaultLetterhead, fetchBytes, formatReportDate } from '@/lib/pdf-bank-renderer';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { SERVICES_LIST } from '../constants';
-export { DEFAULT_LETTERHEAD_PATH, fetchDefaultLetterhead, fetchBytes, formatReportDate, SERVICES_LIST };
+import { UnitInput, type UnitInputProps } from '@/components/UnitInput';
+export { DEFAULT_LETTERHEAD_PATH, fetchDefaultLetterhead, fetchBytes, formatReportDate, SERVICES_LIST, UnitInput, type UnitInputProps };
 
 // ─── Dynamic Floor Naming (Pure Algorithmic Ordinal Generator) ───────────
 const ORDINALS_MAP: Record<number, string> = {
@@ -289,6 +291,8 @@ export function StructureDerivationBadge({
 export const inputCls = "w-full px-3 py-2.5 rounded-lg border border-[#dee2e6] bg-white text-[#212529] text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/30 focus:border-accent-500 disabled:bg-[#f1f3f5] disabled:text-[#6c757d] read-only:bg-[#f1f3f5] read-only:text-[#495057] read-only:cursor-not-allowed transition-all";
 export const selectCls = inputCls;
 export const textareaCls = "w-full p-2.5 rounded-lg border border-[#dee2e6] bg-white text-[#212529] text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/30 focus:border-accent-500 disabled:bg-[#f1f3f5] disabled:text-[#6c757d] read-only:bg-[#f1f3f5] read-only:text-[#495057] transition-all";
+
+// ─── Standardized Decimal-Locked Unit Input (imported from @/components/UnitInput) ─
 
 // ─── Rendered Continuous Entities & Justified Alignment Tokens ────────
 export const renderedParagraphCls = "text-sm text-gray-700 text-justify leading-relaxed";

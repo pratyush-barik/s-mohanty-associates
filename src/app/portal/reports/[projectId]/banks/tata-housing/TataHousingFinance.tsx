@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -28,6 +29,7 @@ import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFTataHousingFinanceRenderer } from '@/lib/banks/pdf-tata-housing-finance-renderer';
 import {
   sanitizePositiveFloat,
+  sanitizePositiveFloatWithNA,
   sanitizePositiveInt,
   sanitizePercentage,
   sanitizeYearsWithNA,
@@ -607,12 +609,14 @@ export default function TataHousingFinance({
               </Field>
 
               <Field label="Monthly Rentals">
-                <input
-                  type="text"
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.monthlyRentals || ''}
-                  onChange={e => handleFieldChange('monthlyRentals', e.target.value)}
+                  onChange={val => handleFieldChange('monthlyRentals', val)}
+                  prefix="Rs."
+                  suffix="/Month"
+                  naToggle
                 />
               </Field>
 
@@ -915,23 +919,23 @@ export default function TataHousingFinance({
               </Field>
 
               <Field label="Expected Life of Structure">
-                <input
-                  type="text"
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.expectedLifeOfStructure || ''}
-                  onChange={e => handleFieldChange('expectedLifeOfStructure', sanitizeYearsWithNA(e.target.value))}
+                  onChange={val => handleFieldChange('expectedLifeOfStructure', val)}
+                  suffix="Years"
+                  naToggle
                 />
               </Field>
 
               <Field label="Plot Area (Sqft)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.plotAreaSqft || ''}
-                  onChange={e => handleFieldChange('plotAreaSqft', sanitizePositiveFloat(e.target.value))}
+                  onChange={val => handleFieldChange('plotAreaSqft', val)}
+                  suffix="Sq.ft."
                 />
               </Field>
 
@@ -993,19 +997,21 @@ export default function TataHousingFinance({
                     <td className="p-3">
                       <input
                         type="text"
+                        inputMode="decimal"
                         disabled={isReadOnly}
                         className={inputCls}
                         value={fields.buaFfApp || ''}
-                        onChange={e => handleFieldChange('buaFfApp', e.target.value)}
+                        onChange={e => handleFieldChange('buaFfApp', sanitizePositiveFloatWithNA(e.target.value))}
                       />
                     </td>
                     <td className="p-3">
                       <input
                         type="text"
+                        inputMode="decimal"
                         disabled={isReadOnly}
                         className={inputCls}
                         value={fields.buaFfAct || ''}
-                        onChange={e => handleFieldChange('buaFfAct', e.target.value)}
+                        onChange={e => handleFieldChange('buaFfAct', sanitizePositiveFloatWithNA(e.target.value))}
                       />
                     </td>
                   </tr>
@@ -1111,24 +1117,23 @@ export default function TataHousingFinance({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Land Area Considered (Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.landAreaSqft || ''}
-                    onChange={e => handleFieldChange('landAreaSqft', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('landAreaSqft', val)}
+                    suffix="Sq.ft."
                   />
                 </Field>
 
                 <Field label="Adopted Land Rate (â‚¹/Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.landMarketRate || ''}
-                    onChange={e => handleFieldChange('landMarketRate', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('landMarketRate', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
 
@@ -1151,24 +1156,23 @@ export default function TataHousingFinance({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Least BUA Considered (Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.leastBuaConsidered || ''}
-                    onChange={e => handleFieldChange('leastBuaConsidered', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('leastBuaConsidered', val)}
+                    suffix="Sq.ft."
                   />
                 </Field>
 
                 <Field label="Recommended Construction Rate (â‚¹/Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.recommendedConstructionRate || ''}
-                    onChange={e => handleFieldChange('recommendedConstructionRate', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('recommendedConstructionRate', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
 
@@ -1223,24 +1227,24 @@ export default function TataHousingFinance({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="Govt. Land Rate (â‚¹/Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.govtLandRatePerSqft || ''}
-                    onChange={e => handleFieldChange('govtLandRatePerSqft', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('govtLandRatePerSqft', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
 
                 <Field label="Govt. Construction Rate (â‚¹/Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.govtConstructionRate || ''}
-                    onChange={e => handleFieldChange('govtConstructionRate', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('govtConstructionRate', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
               </div>

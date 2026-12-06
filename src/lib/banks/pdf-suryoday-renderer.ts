@@ -13,6 +13,10 @@ import {
   multiplyExactDecimals,
   sumDecimals,
   calculatePercentageValue,
+  formatYearsValue,
+  formatRupeesValue,
+  formatRatePerUnitValue,
+  formatAreaValue,
 } from '../bank-input-constraints';
 
 export class PDFSuryodayRenderer extends PDFBankRenderer {
@@ -180,8 +184,8 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
       { label: 'Recommend', value: String(recommendPct), labelWidth: 80, valueWidth: CONTENT_W - 240 - 120 - 80, labelBold: true },
     ]);
 
-    this.drawSuryodayRow('7', 'Age of the property', this.getF('ageOfProperty'));
-    this.drawSuryodayRow('8', 'Future life of the property', this.getF('futureLife'));
+    this.drawSuryodayRow('7', 'Age of the property', formatYearsValue(this.getF('ageOfProperty')));
+    this.drawSuryodayRow('8', 'Future life of the property', formatYearsValue(this.getF('futureLife') || this.getF('residualAge')));
     this.drawSuryodayRow('9', 'Quality of construction', this.getF('qualityOfConstruction', 'Good'));
 
     // ═══════════════════════════════════════════════
@@ -250,7 +254,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: '', value: `${landArea}`, labelWidth: 24, valueWidth: 120 },
-      { label: `Rs. ${landRate}`, value: `Rs. ${formatIndianCurrency(landValue)}`, labelWidth: 120, valueWidth: 110, valueBold: true },
+      { label: formatRatePerUnitValue(landRate, 'Sq.ft.') || `Rs. ${landRate}`, value: `Rs. ${formatIndianCurrency(landValue)}`, labelWidth: 120, valueWidth: 110, valueBold: true },
       { label: landRemark, value: '', labelWidth: CONTENT_W - 24 - 120 - 120 - 110, valueWidth: 0 },
     ]);
 
@@ -282,7 +286,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
 
       this.drawKeyValueRow([
         { label: row.floor || 'Floor', value: `${a}`, labelWidth: 50, valueWidth: 114 },
-        { label: `Rs. ${r}`, value: `${s}%`, labelWidth: 120, valueWidth: 110 },
+        { label: formatRatePerUnitValue(r, 'Sq.ft.') || `Rs. ${r}`, value: `${s}%`, labelWidth: 120, valueWidth: 110 },
         { label: formatIndianCurrency(currVal), value: '', labelWidth: CONTENT_W - 50 - 114 - 120 - 110, valueWidth: 0, labelBold: true },
       ]);
     });
@@ -330,10 +334,10 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // I) AREA DETAILS FOR FLAT / SHOP / OFFICE / FLOOR
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('I', 'Area details for flat/shop/office/floor (Min. Area to be consider for Valuation )');
-    this.drawSuryodayRow('1', 'Area as per Approved Plan (Carpet) (Sq. Ft.)', this.getF('flatAreaApprovedPlan'));
-    this.drawSuryodayRow('2', 'Area as per Site Measurement (Carpet) (Sq. Ft.)', this.getF('flatAreaSiteMeasurement', 'NA'));
-    this.drawSuryodayRow('3', 'Area as per Document (Capert/BUA/SBUA) (Sq. Ft.)', this.getF('flatAreaDocument', 'NA'));
-    this.drawSuryodayRow('4', 'Super Built up Area (Sq. Ft.) based on ---- (Derive the calculation)', this.getF('flatSuperBuiltUpArea', 'NA'));
+    this.drawSuryodayRow('1', 'Area as per Approved Plan (Carpet) (Sq. Ft.)', formatAreaValue(this.getF('flatAreaApprovedPlan'), 'Sq. ft.'));
+    this.drawSuryodayRow('2', 'Area as per Site Measurement (Carpet) (Sq. Ft.)', formatAreaValue(this.getF('flatAreaSiteMeasurement', 'NA'), 'Sq. ft.'));
+    this.drawSuryodayRow('3', 'Area as per Document (Capert/BUA/SBUA) (Sq. Ft.)', formatAreaValue(this.getF('flatAreaDocument', 'NA'), 'Sq. ft.'));
+    this.drawSuryodayRow('4', 'Super Built up Area (Sq. Ft.) based on ---- (Derive the calculation)', formatAreaValue(this.getF('flatSuperBuiltUpArea', 'NA'), 'Sq. ft.'));
     this.drawSuryodayRow('5', 'Deviation from sanction plan/building byelaws (if any)', this.getF('flatDeviation', 'NA'));
     this.drawSuryodayRow('6', 'Risk of demolition (valuers views) (Nil, Low/High/Medium)', this.getF('flatRiskDemolition', 'No'));
 
@@ -354,15 +358,19 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: `${salesSbua}`, value: `Rs. ${salesRate}`, labelWidth: 140, valueWidth: 110 },
-      { label: salesAmenities ? `Rs. ${salesAmenities}` : 'Rs. -', value: salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : 'Rs. -', labelWidth: 120, valueWidth: CONTENT_W - 140 - 110 - 120, valueBold: true },
+      { label: formatAreaValue(salesSbua, 'Sq. ft.') || `${salesSbua}`, value: formatRatePerUnitValue(salesRate, 'Sq.ft.') || `Rs. ${salesRate}`, labelWidth: 140, valueWidth: 110 },
+      { label: salesAmenities ? formatRupeesValue(salesAmenities) : 'Rs. -', value: salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : 'Rs. -', labelWidth: 120, valueWidth: CONTENT_W - 140 - 110 - 120, valueBold: true },
     ]);
 
-    this.drawSuryodayRow('1', 'Fair Market Value of the property after 100% Completed', this.getF('salesFmvCompleted', salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : ''));
+    const sFmvComp = this.getF('salesFmvCompleted');
+    const sFmvPres = this.getF('salesFmvPresent');
+    const sDistress = this.getF('salesDistressVal');
+    const sInsur = this.getF('salesInsuranceVal');
+    this.drawSuryodayRow('1', 'Fair Market Value of the property after 100% Completed', sFmvComp ? formatRupeesValue(sFmvComp) : (salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : ''));
     this.drawSuryodayRow('2', 'Stage of Construction', this.getF('salesStage', ''));
-    this.drawSuryodayRow('3', 'Fair Market Value of the Property as on Present Stage of Construction.', this.getF('salesFmvPresent', salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : ''));
-    this.drawSuryodayRow('4', 'Forced/distress sale value (80%) on Present Fair Market Value.', this.getF('salesDistressVal', salesMktVal ? `Rs. ${formatIndianCurrency(calculatePercentageValue(salesMktVal, 80))}` : ''));
-    this.drawSuryodayRow('5', 'Replacement value for insurance purposes', this.getF('salesInsuranceVal', ''));
+    this.drawSuryodayRow('3', 'Fair Market Value of the Property as on Present Stage of Construction.', sFmvPres ? formatRupeesValue(sFmvPres) : (salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : ''));
+    this.drawSuryodayRow('4', 'Forced/distress sale value (80%) on Present Fair Market Value.', sDistress ? formatRupeesValue(sDistress) : (salesMktVal ? `Rs. ${formatIndianCurrency(calculatePercentageValue(salesMktVal, 80))}` : ''));
+    this.drawSuryodayRow('5', 'Replacement value for insurance purposes', sInsur ? formatRupeesValue(sInsur) : '');
 
     // ═══════════════════════════════════════════════
     // K) OBSERVATION & L) REMARKS

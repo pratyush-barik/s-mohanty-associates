@@ -21,6 +21,7 @@ import { SignatureStampControl,
   ActiveConfigBanner,
   FloatingNavigator,
   useMapUploadHandlers,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency } from '@/lib/numberToWords';
 
@@ -395,7 +396,7 @@ export default function LICPVR2({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label="1. Total extent of land as per actual"><input className={inputCls} value={fields.totalExtentLandSqft} onChange={(e) => handleChange('totalExtentLandSqft', e.target.value)} disabled={isReadOnly} placeholder="5401sqft" /></Field>
+          <Field label="1. Total extent of land as per actual"><UnitInput className={inputCls} value={fields.totalExtentLandSqft} onChange={(val) => handleChange('totalExtentLandSqft', val)} disabled={isReadOnly} suffix="Sq.ft." /></Field>
           <Field label="3. Land dimensions tally with approved plan?"><input className={inputCls} value={fields.landDimensionsTallyPlan} onChange={(e) => handleChange('landDimensionsTallyPlan', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="3. Land dimensions tally with sale deed?"><input className={inputCls} value={fields.landDimensionsTallyDeed} onChange={(e) => handleChange('landDimensionsTallyDeed', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="4. Whether N.A. Permission obtained"><input className={inputCls} value={fields.naPermissionObtained} onChange={(e) => handleChange('naPermissionObtained', e.target.value)} disabled={isReadOnly} /></Field>
@@ -478,12 +479,12 @@ export default function LICPVR2({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="2. Overall Quality of Construction"><input className={inputCls} value={fields.qualityOfConstruction} onChange={(e) => handleChange('qualityOfConstruction', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="5. Construction Cost of Project"><input className={inputCls} value={fields.constructionCostOfProject} onChange={(e) => handleChange('constructionCostOfProject', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="6(i). Unit Rate for Flat (Market)"><input className={inputCls} value={fields.unitRateForFlatMarket} onChange={(e) => handleChange('unitRateForFlatMarket', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="6(ii). Market Value of Flat"><input className={`${inputCls} font-bold`} value={fields.marketValueOfFlat} onChange={(e) => handleChange('marketValueOfFlat', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="6(iii). Guideline Rate of Flat"><input className={inputCls} value={fields.guidelineRateForFlat} onChange={(e) => handleChange('guidelineRateForFlat', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="6(iv). Guideline Value of Flat"><input className={`${inputCls} font-bold`} value={fields.guidelineValueOfFlat} onChange={(e) => handleChange('guidelineValueOfFlat', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="8. Rate per sqft for Construction"><input className={inputCls} value={fields.ratePerSqftForConstruction} onChange={(e) => handleChange('ratePerSqftForConstruction', e.target.value)} disabled={isReadOnly} /></Field>
+          <Field label="5. Construction Cost of Project"><UnitInput className={inputCls} value={fields.constructionCostOfProject} onChange={(val) => handleChange('constructionCostOfProject', val)} disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="6(i). Unit Rate for Flat (Market)"><UnitInput className={inputCls} value={fields.unitRateForFlatMarket} onChange={(val) => handleChange('unitRateForFlatMarket', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
+          <Field label="6(ii). Market Value of Flat"><UnitInput className={`${inputCls} font-bold`} value={fields.marketValueOfFlat} onChange={(val) => handleChange('marketValueOfFlat', val)} disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="6(iii). Guideline Rate of Flat"><UnitInput className={inputCls} value={fields.guidelineRateForFlat} onChange={(val) => handleChange('guidelineRateForFlat', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
+          <Field label="6(iv). Guideline Value of Flat"><UnitInput className={`${inputCls} font-bold`} value={fields.guidelineValueOfFlat} onChange={(val) => handleChange('guidelineValueOfFlat', val)} disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="8. Rate per sqft for Construction"><UnitInput className={inputCls} value={fields.ratePerSqftForConstruction} onChange={(val) => handleChange('ratePerSqftForConstruction', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
           <Field label="12. No. of Lifts"><input className={inputCls} value={fields.noOfLifts} onChange={(e) => handleChange('noOfLifts', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="13. Date of Commencement"><input className={inputCls} value={fields.dateOfCommencement} onChange={(e) => handleChange('dateOfCommencement', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="14. Proposed Date of Completion"><input className={inputCls} value={fields.proposedDateOfCompletion} onChange={(e) => handleChange('proposedDateOfCompletion', e.target.value)} disabled={isReadOnly} /></Field>
@@ -498,11 +499,11 @@ export default function LICPVR2({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Specification: Roof"><input className={inputCls} value={fields.specRoof} onChange={(e) => handleChange('specRoof', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="Specification: Flooring"><input className={inputCls} value={fields.specFlooring} onChange={(e) => handleChange('specFlooring', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="Super Built-up Area of Flat"><input className={inputCls} value={fields.superBuiltUpAreaFlat} onChange={(e) => handleChange('superBuiltUpAreaFlat', e.target.value)} disabled={isReadOnly} placeholder="e.g. 1651sqft" /></Field>
-          <Field label="Carpet Area of Flat"><input className={inputCls} value={fields.carpetAreaFlat} onChange={(e) => handleChange('carpetAreaFlat', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="Cost of Flat as per Agreement"><input className={inputCls} value={fields.costOfFlatAgreement} onChange={(e) => handleChange('costOfFlatAgreement', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="Total Cost of Flat Total"><input className={`${inputCls} font-bold`} value={fields.totalCostOfFlatTotal} onChange={(e) => handleChange('totalCostOfFlatTotal', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="Composite Rate per Sft"><input className={`${inputCls} font-bold`} value={fields.compositeRatePerSqft} onChange={(e) => handleChange('compositeRatePerSqft', e.target.value)} disabled={isReadOnly} /></Field>
+          <Field label="Super Built-up Area of Flat"><UnitInput className={inputCls} value={fields.superBuiltUpAreaFlat} onChange={(val) => handleChange('superBuiltUpAreaFlat', val)} disabled={isReadOnly} suffix="Sq.ft." /></Field>
+          <Field label="Carpet Area of Flat"><UnitInput className={inputCls} value={fields.carpetAreaFlat} onChange={(val) => handleChange('carpetAreaFlat', val)} disabled={isReadOnly} suffix="Sq.ft." /></Field>
+          <Field label="Cost of Flat as per Agreement"><UnitInput className={inputCls} value={fields.costOfFlatAgreement} onChange={(val) => handleChange('costOfFlatAgreement', val)} disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="Total Cost of Flat Total"><UnitInput className={`${inputCls} font-bold`} value={fields.totalCostOfFlatTotal} onChange={(val) => handleChange('totalCostOfFlatTotal', val)} disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="Composite Rate per Sft"><UnitInput className={`${inputCls} font-bold`} value={fields.compositeRatePerSqft} onChange={(val) => handleChange('compositeRatePerSqft', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
           <Field label="Marketability of Property"><input className={inputCls} value={fields.marketabilityOfProperty} onChange={(e) => handleChange('marketabilityOfProperty', e.target.value)} disabled={isReadOnly} /></Field>
         </div>
       </Section>
@@ -510,13 +511,13 @@ export default function LICPVR2({
       {/* â”€â”€ Section F & G: Valuation & Recommendation â”€â”€ */}
       <Section id="sec-f-g" title="F & G. VALUATION & RECOMMENDATION" number={7} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="Stage of Works Completed (%)"><input className={inputCls} value={fields.valStageWorksPct} onChange={(e) => handleChange('valStageWorksPct', e.target.value)} disabled={isReadOnly} placeholder="75%" /></Field>
-          <Field label="Stage Works Value"><input className={`${inputCls} font-bold`} value={fields.valStageWorksValue} onChange={(e) => handleChange('valStageWorksValue', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="Total Stage Value as on Date"><input className={`${inputCls} font-bold text-emerald-900 bg-emerald-50/50`} value={fields.valTotalStageValueOfFlat} onChange={(e) => handleChange('valTotalStageValueOfFlat', e.target.value)} disabled={isReadOnly} /></Field>
+          <Field label="Stage of Works Completed"><UnitInput className={inputCls} value={fields.valStageWorksPct} onChange={(val) => handleChange('valStageWorksPct', val)} disabled={isReadOnly} suffix="%" /></Field>
+          <Field label="Stage Works Value"><UnitInput className={`${inputCls} font-bold`} value={fields.valStageWorksValue} onChange={(val) => handleChange('valStageWorksValue', val)} disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="Total Stage Value as on Date"><UnitInput className={`${inputCls} font-bold text-emerald-900 bg-emerald-50/50`} value={fields.valTotalStageValueOfFlat} onChange={(val) => handleChange('valTotalStageValueOfFlat', val)} disabled={isReadOnly} prefix="Rs." /></Field>
           <div className="md:col-span-2">
             <Field label="Recommendation: Stage of Construction"><input className={inputCls} value={fields.recStageOfConstruction} onChange={(e) => handleChange('recStageOfConstruction', e.target.value)} disabled={isReadOnly} /></Field>
           </div>
-          <Field label="% Progress"><input className={inputCls} value={fields.recProgressPct} onChange={(e) => handleChange('recProgressPct', e.target.value)} disabled={isReadOnly} /></Field>
+          <Field label="Progress"><UnitInput className={inputCls} value={fields.recProgressPct} onChange={(val) => handleChange('recProgressPct', val)} disabled={isReadOnly} suffix="%" /></Field>
         </div>
       </Section>
 

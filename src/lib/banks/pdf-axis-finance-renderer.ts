@@ -10,6 +10,10 @@ import {
   FONT_SIZE_TITLE, 
   hexToRgb 
 } from '../pdf-bank-renderer';
+import {
+  formatYearsValue,
+  formatRatePerUnitValue,
+} from '../bank-input-constraints';
 
 export class PDFAxisFinanceRenderer extends PDFBankRenderer {
   private fields: any;
@@ -169,8 +173,9 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
     ];
     
     for (const [l1, k1, l2, k2] of sec3Fields) {
+      const v1 = k1 === 'monthlyRentalsFreeholdAxis' ? (formatRatePerUnitValue(fv(k1), 'Month') || fv(k1)) : fv(k1);
       this.drawKeyValueRow([
-        { label: l1, value: fv(k1) },
+        { label: l1, value: v1 },
         { label: l2, value: fv(k2) }
       ]);
     }
@@ -209,9 +214,11 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
     ];
     
     for (const [l1, k1, l2, k2] of sec5Fields) {
+      const v1 = k1 === 'axisAgeOfBuilding' ? formatYearsValue(fv(k1)) : fv(k1);
+      const v2 = k2 === 'axisEstimatedLifeOfBuilding' ? formatYearsValue(fv(k2)) : fv(k2);
       this.drawKeyValueRow([
-        { label: l1, value: fv(k1) },
-        { label: l2, value: fv(k2) }
+        { label: l1, value: v1 },
+        { label: l2, value: v2 }
       ]);
     }
   }

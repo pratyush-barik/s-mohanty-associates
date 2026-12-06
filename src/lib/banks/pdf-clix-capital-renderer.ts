@@ -1,3 +1,4 @@
+import { formatYearsValue } from '../bank-input-constraints';
 import { PDFBankRenderer } from '../pdf-bank-renderer';
 import { rgb } from 'pdf-lib';
 import {
@@ -149,10 +150,10 @@ export class PDFClixCapitalRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: 'Existing Usage', value: this.getF('clixExistingUsageNA') ? 'NA' : this.getF('clixExistingUsage') },
-      { label: 'Age of Property (Years)', value: this.getF('clixAgeOfPropertyNA') ? 'NA' : this.getF('clixAgeOfProperty') },
+      { label: 'Age of Property (Years)', value: this.getF('clixAgeOfPropertyNA') ? 'NA' : formatYearsValue(this.getF('clixAgeOfProperty')) },
     ]);
     this.drawKeyValueRow([
-      { label: 'Residual Age (Years)', value: this.getF('clixResidualAgeNA') ? 'NA' : this.getF('clixResidualAge') },
+      { label: 'Residual Age (Years)', value: this.getF('clixResidualAgeNA') ? 'NA' : formatYearsValue(this.getF('clixResidualAge')) },
       { label: 'Marketability', value: this.getF('clixMarketabilityNA') ? 'NA' : (this.getF('clixMarketability') === 'Custom' ? this.getF('clixMarketabilityCustom') : this.getF('clixMarketability')) },
     ]);
 

@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -26,6 +27,7 @@ import { SignatureStampControl,
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFSamunnatiFinanceRenderer } from '@/lib/banks/pdf-samunnati-finance-renderer';
+import { sanitizePositiveFloat } from '@/lib/bank-input-constraints';
 
 export const SAMUNNATI_FINANCE_CONFIG: BankConfig = {
   bankId: 'SAMUNNATI FINANCE',
@@ -839,56 +841,57 @@ export default function SamunnatiFinance({
             </Field>
 
             <Field label="Actual Area at Site (Sq. ft) *">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.actualArea || ''}
-                onChange={(e) => updateField('actualArea', e.target.value)}
+                onChange={(val) => updateField('actualArea', val)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="8712"
+                suffix="Sq.ft."
+                naToggle
               />
             </Field>
 
             <Field label="Carpet Area (approx Sq. ft)">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.carpetArea || ''}
-                onChange={(e) => updateField('carpetArea', e.target.value)}
+                onChange={(val) => updateField('carpetArea', val)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="NA"
+                suffix="Sq.ft."
+                naToggle
               />
             </Field>
 
             <Field label="Built-up / Saleable Area (Sq. ft)">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.builtUpArea || ''}
-                onChange={(e) => updateField('builtUpArea', e.target.value)}
+                onChange={(val) => updateField('builtUpArea', val)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="NA"
+                suffix="Sq.ft."
+                naToggle
               />
             </Field>
 
             <Field label="Permitted Area as per Byelaws">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.permittedArea || ''}
-                onChange={(e) => updateField('permittedArea', e.target.value)}
+                onChange={(val) => updateField('permittedArea', val)}
                 disabled={isReadOnly}
                 className={inputCls}
+                suffix="Sq.ft."
+                naToggle
               />
             </Field>
 
             <Field label="Area as per Sale Deed (Sq. ft)">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.areaAsPerDeed || ''}
-                onChange={(e) => updateField('areaAsPerDeed', e.target.value)}
+                onChange={(val) => updateField('areaAsPerDeed', val)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="8712"
+                suffix="Sq.ft."
+                naToggle
               />
             </Field>
 
@@ -1062,24 +1065,24 @@ export default function SamunnatiFinance({
             </Field>
 
             <Field label="Age of the Property">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.buildingAge || ''}
-                onChange={(e) => updateField('buildingAge', e.target.value)}
+                onChange={(val) => updateField('buildingAge', val)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="NA / Years"
+                suffix="Years"
+                naToggle
               />
             </Field>
 
             <Field label="Estimated Future Economic Life">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.futureLife || ''}
-                onChange={(e) => updateField('futureLife', e.target.value)}
+                onChange={(val) => updateField('futureLife', val)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="NA / Years"
+                suffix="Years"
+                naToggle
               />
             </Field>
 
@@ -1113,13 +1116,13 @@ export default function SamunnatiFinance({
         <Section id="sec-valuation" number={6} title="Valuation, Costing & Declarations">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Area Considered for Valuation (Sq. ft) *">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.areaConsidered || ''}
-                onChange={(e) => updateField('areaConsidered', e.target.value)}
+                onChange={(val) => updateField('areaConsidered', val)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="8712"
+                suffix="Sq.ft."
+                naToggle
               />
             </Field>
 
@@ -1165,18 +1168,20 @@ export default function SamunnatiFinance({
                     <td className="py-2.5 px-4 font-medium text-slate-700">Land Component</td>
                     <td className="py-2 px-3">
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="decimal"
                         value={fields.landAreaVal ?? ''}
-                        onChange={(e) => updateField('landAreaVal', e.target.value)}
+                        onChange={(e) => updateField('landAreaVal', sanitizePositiveFloat(e.target.value))}
                         disabled={isReadOnly}
                         className={inputCls}
                       />
                     </td>
                     <td className="py-2 px-3">
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="decimal"
                         value={fields.landRateVal ?? ''}
-                        onChange={(e) => updateField('landRateVal', e.target.value)}
+                        onChange={(e) => updateField('landRateVal', sanitizePositiveFloat(e.target.value))}
                         disabled={isReadOnly}
                         className={inputCls}
                       />
@@ -1189,18 +1194,20 @@ export default function SamunnatiFinance({
                     <td className="py-2.5 px-4 font-medium text-slate-700">Building Component (after dep.)</td>
                     <td className="py-2 px-3">
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="decimal"
                         value={fields.bldAreaVal ?? ''}
-                        onChange={(e) => updateField('bldAreaVal', e.target.value)}
+                        onChange={(e) => updateField('bldAreaVal', sanitizePositiveFloat(e.target.value))}
                         disabled={isReadOnly}
                         className={inputCls}
                       />
                     </td>
                     <td className="py-2 px-3">
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="decimal"
                         value={fields.bldRateVal ?? ''}
-                        onChange={(e) => updateField('bldRateVal', e.target.value)}
+                        onChange={(e) => updateField('bldRateVal', sanitizePositiveFloat(e.target.value))}
                         disabled={isReadOnly}
                         className={inputCls}
                       />

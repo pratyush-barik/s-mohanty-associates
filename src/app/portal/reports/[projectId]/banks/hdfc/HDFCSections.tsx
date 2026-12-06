@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { SignatureStampControl,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   textareaCls,
@@ -27,6 +28,7 @@ import {
 } from './HDFCTypes';
 import { Plus, Trash2, Calculator } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import { sanitizePositiveFloat } from '@/lib/bank-input-constraints';
 
 export interface HDFCSectionProps {
   fields: HDFCReportFields;
@@ -840,17 +842,16 @@ export function HDFCStructuralDetailsSection({ fields, handleChange, isReadOnly 
         </Field>
 
         <Field label="Actual Age of Property (in Years)">
-          <input
-            type="text"
+          <UnitInput
             className={inputCls}
             value={fields.ageOfPropertyActual || fields.ageOfProperty || ''}
-            onChange={(e) => {
-              handleChange('ageOfPropertyActual', e.target.value);
-              const derived = deriveAgeOfPropertyRange(e.target.value);
+            onChange={(val) => {
+              handleChange('ageOfPropertyActual', val);
+              const derived = deriveAgeOfPropertyRange(val);
               if (derived) handleChange('ageOfProperty', derived);
             }}
             disabled={isReadOnly}
-            placeholder="e.g. 5 Years"
+            suffix="Years"
           />
         </Field>
 
@@ -869,13 +870,13 @@ export function HDFCStructuralDetailsSection({ fields, handleChange, isReadOnly 
         </Field>
 
         <Field label="Estimated Future Life (in Years)">
-          <input
-            type="text"
+          <UnitInput
             className={inputCls}
             value={fields.estimatedFutureLife || ''}
-            onChange={(e) => handleChange('estimatedFutureLife', e.target.value)}
+            onChange={(val) => handleChange('estimatedFutureLife', val)}
             disabled={isReadOnly}
-            placeholder="e.g. 55 Years"
+            suffix="Years"
+            naToggle
           />
         </Field>
 
@@ -1121,13 +1122,12 @@ export function HDFCValuationSection({ fields, handleChange, isReadOnly = false 
         </span>
         <div className="grid md:grid-cols-4 gap-3">
           <Field label="Land Area">
-            <input
-              type="text"
+            <UnitInput
               className={inputCls}
               value={fields.landArea || ''}
-              onChange={(e) => handleChange('landArea', e.target.value)}
+              onChange={(val) => handleChange('landArea', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 2400"
+              suffix={fields.landAreaUnit || 'Sqft'}
             />
           </Field>
 
@@ -1147,24 +1147,24 @@ export function HDFCValuationSection({ fields, handleChange, isReadOnly = false 
           </Field>
 
           <Field label="Prevailing Market Rate (per unit)">
-            <input
-              type="text"
+            <UnitInput
               className={inputCls}
               value={fields.landRatePerUnit || ''}
-              onChange={(e) => handleChange('landRatePerUnit', e.target.value)}
+              onChange={(val) => handleChange('landRatePerUnit', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 2500"
+              prefix="Rs."
+              suffix={`/${fields.landAreaUnit || 'Sqft'}`}
             />
           </Field>
 
           <Field label="Govt Guideline Rate (per unit)">
-            <input
-              type="text"
+            <UnitInput
               className={inputCls}
               value={fields.govtLandRate || ''}
-              onChange={(e) => handleChange('govtLandRate', e.target.value)}
+              onChange={(val) => handleChange('govtLandRate', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 1800"
+              prefix="Rs."
+              suffix={`/${fields.landAreaUnit || 'Sqft'}`}
             />
           </Field>
         </div>

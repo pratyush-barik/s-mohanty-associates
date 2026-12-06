@@ -27,6 +27,7 @@
  */
 
 import { rgb } from 'pdf-lib';
+import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue, formatAreaValue } from '../bank-input-constraints';
 import {
   PDFBankRenderer,
   PAGE_W,
@@ -1132,9 +1133,9 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Age of the Property', width: s2L, isLabel: true, bold: false },
-      { text: fields.ageOfProperty || '', width: s2V },
+      { text: formatYearsValue(fields.ageOfProperty, '-'), width: s2V },
       { text: 'Future Physical Life\nof Property', width: s2L2, isLabel: true, bold: false },
-      { text: fields.futurePhysicalLife || '', width: s2V2 },
+      { text: formatYearsValue(fields.futurePhysicalLife, '-'), width: s2V2 },
     ], 20, 4);
 
     // ══════════════════════════════════════════════════════════════════
@@ -1360,16 +1361,16 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Estimated Cost (In Rs)', width: eaW1, isLabel: true, bold: false },
-      { text: fields.estimatedCostTotal || 'NA', width: eaV },
+      { text: formatRupeesValue(fields.estimatedCostTotal, 'NA'), width: eaV },
       { text: 'Estimated Cost (in Rs per Sqft)', width: eaW2, isLabel: true, bold: false },
-      { text: fields.estimatedCostPerSqft || 'NA', width: eaV2 },
+      { text: formatRatePerUnitValue(fields.estimatedCostPerSqft, 'Sq.ft.', 'NA'), width: eaV2 },
     ], 20, 4);
 
     this.drawRow([
       { text: 'Justified Estimated Cost\n(in Rs per Sqft)', width: eaW1, isLabel: true, bold: false },
-      { text: fields.justifiedEstimatedCostPerSqft || 'NA', width: eaV },
+      { text: formatRatePerUnitValue(fields.justifiedEstimatedCostPerSqft, 'Sq.ft.', 'NA'), width: eaV },
       { text: 'Adoptable / Justified\nEstimated Cost (In Rs)', width: eaW2, isLabel: true, bold: false },
-      { text: fields.adoptableJustifiedEstimatedCost || 'NA', width: eaV2 },
+      { text: formatRupeesValue(fields.adoptableJustifiedEstimatedCost, 'NA'), width: eaV2 },
     ], 20, 4);
 
     // ══════════════════════════════════════════════════════════════════
@@ -1390,21 +1391,21 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Land Area (In Sqft)', width: vlW1, isLabel: true, bold: false },
-      { text: fields.landAreaSqft || '', width: vlV },
+      { text: formatAreaValue(fields.landAreaSqft, 'Sq.ft.', ''), width: vlV },
       { text: buaLabel, width: vlW2, isLabel: true, bold: false },
-      { text: fields.adoptableBuiltUpArea || '', width: vlV2 },
+      { text: formatAreaValue(fields.adoptableBuiltUpArea, 'Sq.ft.', ''), width: vlV2 },
     ], 20, 4);
 
     this.drawRow([
       { text: 'Current Market Rate of land in\nthe locality (Range) in Rs Per Sqft', width: vlW1, isLabel: true, bold: false },
       { text: fields.currentMarketRateRange || '', width: vlV },
       { text: 'Construction Cost (Rs per sft)', width: vlW2, isLabel: true, bold: false },
-      { text: fields.constructionCostPerSqft || '', width: vlV2 },
+      { text: formatRatePerUnitValue(fields.constructionCostPerSqft, 'Sq.ft.', ''), width: vlV2 },
     ], 20, 4);
 
     this.drawRow([
       { text: 'Recommended Rate of Land\n(Rs per sqft)', width: vlW1, isLabel: true, bold: false },
-      { text: fields.recommendedRateOfLand || '', width: vlV },
+      { text: formatRatePerUnitValue(fields.recommendedRateOfLand, 'Sq.ft.', ''), width: vlV },
       { text: 'Total Construction Value for\n100% complete building (in Rs)', width: vlW2, isLabel: true, bold: false },
       { text: fields.totalConstructionValue100 || '', width: vlV2 },
     ], 20, 4);
@@ -1476,7 +1477,7 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
       },
       { text: fields.flatSBUA || 'NA', width: vlV },
       { text: 'Composite sale rate (Rs per\nsqft)', width: vlW2, isLabel: true, bold: false },
-      { text: fields.compositeSaleRate || 'NA', width: vlV2 },
+      { text: formatRatePerUnitValue(fields.compositeSaleRate, 'Sq.ft.', 'NA'), width: vlV2 },
     ], 20, 4);
 
     const tmvSegments = [
@@ -1520,16 +1521,16 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Government Guideline /\nCircle rate for Land (Rs/sqft)', width: vlW1, isLabel: true, bold: false },
-      { text: fields.govtGuidelineRateLand || '', width: vlV },
+      { text: formatRatePerUnitValue(fields.govtGuidelineRateLand, 'Sq.ft.', ''), width: vlV },
       { text: 'Land Value as per\nGovernment Rate (Rs)', width: vlW2, isLabel: true, bold: false },
-      { text: landGovtVal, width: vlV2 },
+      { text: formatRupeesValue(landGovtVal, ''), width: vlV2 },
     ], 20, 4);
 
     this.drawRow([
       { text: 'Government Guideline /\nCircle rate for Flats (Rs/sqft)', width: vlW1, isLabel: true, bold: false },
-      { text: fields.govtGuidelineRateFlats || 'NA', width: vlV },
+      { text: formatRatePerUnitValue(fields.govtGuidelineRateFlats, 'Sq.ft.', 'NA'), width: vlV },
       { text: 'Flat / Apartment Value as\nper Government Rate (Rs)', width: vlW2, isLabel: true, bold: false },
-      { text: flatGovtVal, width: vlV2 },
+      { text: formatRupeesValue(flatGovtVal, 'NA'), width: vlV2 },
     ], 20, 4);
 
     this.drawRow([

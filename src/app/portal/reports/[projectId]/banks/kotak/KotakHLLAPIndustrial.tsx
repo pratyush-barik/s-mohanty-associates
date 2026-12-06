@@ -259,7 +259,6 @@ export default function KotakHLLAPIndustrial({
                 value={fields.areaMeasuredOnSite || ''}
                 onChange={(e) => handleChange('areaMeasuredOnSite', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. 5000"
               />
             </Field>
 
@@ -491,7 +490,6 @@ export default function KotakHLLAPIndustrial({
                       value={row.siteBua}
                       onChange={(e) => handleUpdateFloor(idx, 'siteBua', e.target.value)}
                       disabled={isReadOnly}
-                      placeholder="Site BUA (Sq.Ft)"
                     />
                     <input
                       type="text"
@@ -499,7 +497,6 @@ export default function KotakHLLAPIndustrial({
                       value={row.planBua}
                       onChange={(e) => handleUpdateFloor(idx, 'planBua', e.target.value)}
                       disabled={isReadOnly}
-                      placeholder="Plan BUA (Sq.Ft)"
                     />
                     {!isReadOnly && (fields.floorWiseRows || []).length > 1 && (
                       <button

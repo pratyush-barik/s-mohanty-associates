@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportTitleCard,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -1076,10 +1077,10 @@ export default function IndusIndHLLAP({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Age of Property">
-                  <input type="text" className={inputCls} value={fields.indusAgeOfProperty} onChange={(e) => updateField('indusAgeOfProperty', e.target.value)} />
+                  <UnitInput className={inputCls} value={fields.indusAgeOfProperty} onChange={(val) => updateField('indusAgeOfProperty', val)} suffix="Years" naToggle />
                 </Field>
                 <Field label="Residual Age (Years)">
-                  <input type="text" className={inputCls} value={fields.indusResidualAge} onChange={(e) => updateField('indusResidualAge', e.target.value)} />
+                  <UnitInput className={inputCls} value={fields.indusResidualAge} onChange={(val) => updateField('indusResidualAge', val)} suffix="Years" naToggle />
                 </Field>
                 <Field label="Amenities">
                   <input type="text" className={inputCls} value={fields.indusAmenities} onChange={(e) => updateField('indusAmenities', e.target.value)} />
@@ -1107,7 +1108,7 @@ export default function IndusIndHLLAP({
                 <input type="text" className={inputCls} value={fields.indusCompletionStatus} onChange={(e) => updateField('indusCompletionStatus', e.target.value)} />
               </Field>
               <Field label="Rental Value">
-                <input type="text" className={inputCls} value={fields.indusRentalValue} onChange={(e) => updateField('indusRentalValue', e.target.value)} />
+                <UnitInput className={inputCls} value={fields.indusRentalValue} onChange={(val) => updateField('indusRentalValue', val)} prefix="Rs." suffix="/Month" naToggle />
               </Field>
             </div>
           </Section>
@@ -1163,19 +1164,19 @@ export default function IndusIndHLLAP({
                     <h5 className="text-xs font-bold uppercase tracking-wider text-slate-600">Land Valuation</h5>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                       <Field label="Land Area (sqft)">
-                        <input
-                          type="number"
+                        <UnitInput
                           className={inputCls}
                           value={fields.indusValuationLandAreaAct}
-                          onChange={(e) => updateField('indusValuationLandAreaAct', e.target.value)}
+                          onChange={(val) => updateField('indusValuationLandAreaAct', val)}
+                          suffix="Sq.ft."
                         />
                       </Field>
                       <Field label="Adopted Rate (Rs.)">
-                        <input
-                          type="number"
+                        <UnitInput
                           className={inputCls}
                           value={fields.indusLandRateAdopted}
-                          onChange={(e) => updateField('indusLandRateAdopted', e.target.value)}
+                          onChange={(val) => updateField('indusLandRateAdopted', val)}
+                          prefix="Rs."
                         />
                       </Field>
                       <Field label="Rate Unit">
@@ -1324,22 +1325,22 @@ export default function IndusIndHLLAP({
                   <h4 className="text-sm font-semibold text-slate-700">8.b Flat / Shop Valuation Details</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Field label="Land Area / UDS">
-                      <input type="text" className={inputCls} value={fields.indusFlatAct_UDS} onChange={(e) => updateField('indusFlatAct_UDS', e.target.value)} />
+                      <UnitInput className={inputCls} value={fields.indusFlatAct_UDS} onChange={(val) => updateField('indusFlatAct_UDS', val)} suffix="Sq.ft." naToggle />
                     </Field>
                     <Field label="Built-up Area (Measured)">
-                      <input type="text" className={inputCls} value={fields.indusFlatAct_BUA} onChange={(e) => updateField('indusFlatAct_BUA', e.target.value)} />
+                      <UnitInput className={inputCls} value={fields.indusFlatAct_BUA} onChange={(val) => updateField('indusFlatAct_BUA', val)} suffix="Sq.ft." naToggle />
                     </Field>
                     <Field label="Super Built-up Area">
-                      <input type="text" className={inputCls} value={fields.indusFlatAct_SBUA} onChange={(e) => updateField('indusFlatAct_SBUA', e.target.value)} />
+                      <UnitInput className={inputCls} value={fields.indusFlatAct_SBUA} onChange={(val) => updateField('indusFlatAct_SBUA', val)} suffix="Sq.ft." naToggle />
                     </Field>
                     <Field label="Prevailing Market Rate">
-                      <input type="text" className={inputCls} value={fields.indusFlatPrevailingRate} onChange={(e) => updateField('indusFlatPrevailingRate', e.target.value)} />
+                      <UnitInput className={inputCls} value={fields.indusFlatPrevailingRate} onChange={(val) => updateField('indusFlatPrevailingRate', val)} prefix="Rs." suffix="/Sq.ft." naToggle />
                     </Field>
                     <Field label="FMV of Flat (Rs.)">
-                      <input type="text" className={inputCls} value={fields.indusFlatFMV} onChange={(e) => updateField('indusFlatFMV', e.target.value)} />
+                      <UnitInput className={inputCls} value={fields.indusFlatFMV} onChange={(val) => updateField('indusFlatFMV', val)} prefix="Rs." naToggle />
                     </Field>
                     <Field label="FMV of Terrace (Rs.)">
-                      <input type="text" className={inputCls} value={fields.indusTerraceFMV} onChange={(e) => updateField('indusTerraceFMV', e.target.value)} />
+                      <UnitInput className={inputCls} value={fields.indusTerraceFMV} onChange={(val) => updateField('indusTerraceFMV', val)} prefix="Rs." naToggle />
                     </Field>
                   </div>
                 </div>

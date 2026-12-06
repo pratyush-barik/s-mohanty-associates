@@ -15,6 +15,7 @@ import {
   fetchBytes,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 
 export interface DCBDesktopFields {
@@ -196,8 +197,8 @@ export class PDFDcbDesktopRenderer extends PDFBankRenderer {
     this.draw2Col('Market Rate for Similar Property in the Near by Area', marketRateText, false, false, labelW);
 
     // Rows 11 - 12: Age & Life
-    this.draw2Col('Age of the Property', this.dcb.ageOfProperty || 'NA', false, false, labelW);
-    this.draw2Col('Estimate Future life', this.dcb.estimatedFutureLife || 'NA', false, false, labelW);
+    this.draw2Col('Age of the Property', formatYearsValue(this.dcb.ageOfProperty || 'NA'), false, false, labelW);
+    this.draw2Col('Estimate Future life', formatYearsValue(this.dcb.estimatedFutureLife || 'NA'), false, false, labelW);
 
     // Rows 13 - 15: Values
     const fmvFormula = `Rs.${formatIndianCurrency(computedLandVal)}/- + Rs.${formatIndianCurrency(computedBuaVal)}/- = Rs.${formatIndianCurrency(computedTotalVal)}/-`;

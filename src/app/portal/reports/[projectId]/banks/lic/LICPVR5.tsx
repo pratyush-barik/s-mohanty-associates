@@ -23,6 +23,7 @@ import { SignatureStampControl,
   formatReportDate,
   EarliestFieldVisitBadge,
   BasePhotoBucketModal,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -413,20 +414,20 @@ export default function LICPVR5({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Field label="Plinth Area (Plan / Actual)">
               <div className="flex gap-2">
-                <input type="text" className={inputCls} placeholder="Plan: 858sqft" value={formData.plinthApproved} onChange={(e) => handleChange('plinthApproved', e.target.value)} />
-                <input type="text" className={inputCls} placeholder="Act: 858sqft" value={formData.plinthActual} onChange={(e) => handleChange('plinthActual', e.target.value)} />
+                <UnitInput className={inputCls} value={formData.plinthApproved} onChange={(val) => handleChange('plinthApproved', val)} disabled={isReadOnly} suffix="Sq.ft." />
+                <UnitInput className={inputCls} value={formData.plinthActual} onChange={(val) => handleChange('plinthActual', val)} disabled={isReadOnly} suffix="Sq.ft." />
               </div>
             </Field>
             <Field label="F.S.I. (Plan / Actual)">
               <div className="flex gap-2">
-                <input type="text" className={inputCls} placeholder="1.17" value={formData.fsiApproved} onChange={(e) => handleChange('fsiApproved', e.target.value)} />
-                <input type="text" className={inputCls} placeholder="1.17" value={formData.fsiActual} onChange={(e) => handleChange('fsiActual', e.target.value)} />
+                <input type="text" className={inputCls} value={formData.fsiApproved} onChange={(e) => handleChange('fsiApproved', e.target.value)} />
+                <input type="text" className={inputCls} value={formData.fsiActual} onChange={(e) => handleChange('fsiActual', e.target.value)} />
               </div>
             </Field>
             <Field label="No. of Dwelling Units (Plan / Actual)">
               <div className="flex gap-2">
-                <input type="text" className={inputCls} placeholder="2" value={formData.unitsApproved} onChange={(e) => handleChange('unitsApproved', e.target.value)} />
-                <input type="text" className={inputCls} placeholder="2" value={formData.unitsActual} onChange={(e) => handleChange('unitsActual', e.target.value)} />
+                <input type="text" className={inputCls} value={formData.unitsApproved} onChange={(e) => handleChange('unitsApproved', e.target.value)} />
+                <input type="text" className={inputCls} value={formData.unitsActual} onChange={(e) => handleChange('unitsActual', e.target.value)} />
               </div>
             </Field>
 
@@ -458,17 +459,17 @@ export default function LICPVR5({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Field label="1. Value of Land (â‚¹)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.landMarketValue} onChange={(e) => handleChange('landMarketValue', e.target.value)} />
+            <Field label="1. Value of Land">
+              <UnitInput className={inputCls} value={formData.landMarketValue} onChange={(val) => handleChange('landMarketValue', val)} disabled={isReadOnly} prefix="Rs." />
             </Field>
-            <Field label="Present Stage (%)">
-              <input type="number" step="1" min="0" max="100" className={inputCls} value={formData.stageOfConstructionPct} onChange={(e) => handleChange('stageOfConstructionPct', e.target.value)} />
+            <Field label="Present Stage">
+              <UnitInput className={inputCls} value={formData.stageOfConstructionPct} onChange={(val) => handleChange('stageOfConstructionPct', val)} disabled={isReadOnly} suffix="%" allowDecimal={false} />
             </Field>
-            <Field label="2. Present Stage Const Value (â‚¹)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.stageConstMarketValue} onChange={(e) => handleChange('stageConstMarketValue', e.target.value)} />
+            <Field label="2. Present Stage Const Value">
+              <UnitInput className={inputCls} value={formData.stageConstMarketValue} onChange={(val) => handleChange('stageConstMarketValue', val)} disabled={isReadOnly} prefix="Rs." />
             </Field>
-            <Field label="4. Building Value on 100% (â‚¹)">
-              <input type="number" step="0.01" min="0" className={inputCls} value={formData.bldg100CompletionValue} onChange={(e) => handleChange('bldg100CompletionValue', e.target.value)} />
+            <Field label="4. Building Value on 100%">
+              <UnitInput className={inputCls} value={formData.bldg100CompletionValue} onChange={(val) => handleChange('bldg100CompletionValue', val)} disabled={isReadOnly} prefix="Rs." />
             </Field>
           </div>
 

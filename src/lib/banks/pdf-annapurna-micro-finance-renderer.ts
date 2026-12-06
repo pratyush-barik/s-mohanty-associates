@@ -42,6 +42,12 @@ import {
   formatReportDate,
 } from '../pdf-bank-renderer';
 import { formatAssignedEngineers } from '@/app/portal/reports/[projectId]/banks/BaseBankReportComponents';
+import {
+  formatYearsValue,
+  formatRupeesValue,
+  formatAreaValue,
+  formatRatePerUnitValue,
+} from '../bank-input-constraints';
 
 export interface AnnapurnaMicroFinanceReportFields {
   // Application Details
@@ -1020,9 +1026,9 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
 
     this.drawCleanRow([
       { text: 'Current Age of Property', width: statusW1, isLabel: true },
-      { text: fields.currentAge || 'NA', width: statusW2, align: 'center' },
+      { text: formatYearsValue(fields.currentAge || 'NA'), width: statusW2, align: 'center' },
       { text: 'Residual Age', width: statusW3, isLabel: true },
-      { text: fields.residualAge || 'NA', width: statusW4, align: 'center' },
+      { text: formatYearsValue(fields.residualAge || 'NA'), width: statusW4, align: 'center' },
     ]);
 
     // Valuation Table (flows naturally, breaking to next page only if needed)
@@ -1042,23 +1048,23 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     ]);
     this.drawCleanRow([
       { text: 'Land Value', width: valW1, isLabel: true },
-      { text: landAreaDisplay ? `${landAreaDisplay} SQFT` : 'NA', width: valW2, align: 'center' },
-      { text: fields.landRateSqft ? `Rs.${fields.landRateSqft}/-` : 'NA', width: valW3, align: 'center' },
-      { text: fields.landTotalValue ? `Rs.${fields.landTotalValue}/-` : 'NA', width: valW4, align: 'center', bold: true },
+      { text: formatAreaValue(landAreaDisplay, 'SQFT') || 'NA', width: valW2, align: 'center' },
+      { text: fields.landRateSqft ? formatRupeesValue(fields.landRateSqft) : 'NA', width: valW3, align: 'center' },
+      { text: fields.landTotalValue ? formatRupeesValue(fields.landTotalValue) : 'NA', width: valW4, align: 'center', bold: true },
     ]);
     this.drawCleanRow([
       { text: 'BUA Value RCC GF', width: valW1, isLabel: true },
-      { text: fields.buaAreaSqft ? `${fields.buaAreaSqft} SQFT` : 'NA', width: valW2, align: 'center' },
-      { text: fields.buaRateSqft ? `Rs.${fields.buaRateSqft}/-` : 'Rs.0/-', width: valW3, align: 'center' },
-      { text: fields.buaTotalValue ? `Rs.${fields.buaTotalValue}/-` : 'Rs.0/-', width: valW4, align: 'center', bold: true },
+      { text: formatAreaValue(fields.buaAreaSqft, 'SQFT') || 'NA', width: valW2, align: 'center' },
+      { text: fields.buaRateSqft ? formatRupeesValue(fields.buaRateSqft) : 'Rs. 0/-', width: valW3, align: 'center' },
+      { text: fields.buaTotalValue ? formatRupeesValue(fields.buaTotalValue) : 'Rs. 0/-', width: valW4, align: 'center', bold: true },
     ]);
     this.drawCleanRow([
       { text: 'Market Value After Completion (In Rs.)', width: valW1 + valW2 + valW3, isLabel: true },
-      { text: fields.marketValue ? `Rs.${fields.marketValue}/-` : 'NA', width: valW4, align: 'center', highlight: true },
+      { text: fields.marketValue ? formatRupeesValue(fields.marketValue) : 'NA', width: valW4, align: 'center', highlight: true },
     ]);
     const distPct = fields.distressedPct !== undefined && fields.distressedPct !== '' ? fields.distressedPct : '0';
     const distVal = fields.distressedValue && Number(String(fields.distressedValue).replace(/[^0-9.]/g, '')) > 0
-      ? `Rs.${fields.distressedValue}/-`
+      ? formatRupeesValue(fields.distressedValue)
       : (fields.marketValue || fields.distressedValue === '0' ? 'Rs. 0/-' : 'NA');
     this.drawCleanRow([
       { text: `Distressed/Force Value (${distPct}%) (In Rs.)`, width: valW1 + valW2 + valW3, isLabel: true },
@@ -1066,7 +1072,7 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     ]);
     this.drawCleanRow([
       { text: 'Government/Circle Rate Value', width: valW1 + valW2 + valW3, isLabel: true },
-      { text: fields.govtRate ? `Rs.${fields.govtRate}/- PER SQFT` : 'NA', width: valW4, align: 'center' },
+      { text: fields.govtRate ? formatRatePerUnitValue(fields.govtRate, 'SQFT') : 'NA', width: valW4, align: 'center' },
     ]);
     this.drawCleanRow([
       { text: 'In Municipal/Development Authority Demolition list (Yes/No)', width: valW1 + valW2 + valW3, isLabel: true },

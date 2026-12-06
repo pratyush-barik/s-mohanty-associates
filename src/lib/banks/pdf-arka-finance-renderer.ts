@@ -11,6 +11,7 @@ import {
   hexToRgb,
 } from '../pdf-bank-renderer';
 import { BaseReportFields } from '../bank-fields';
+import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue, formatAreaValue } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 
 export interface ArkaReportFields extends BaseReportFields {
@@ -412,7 +413,7 @@ export class PDFArkaFinanceRenderer extends PDFBankRenderer {
     const measuredSumsStr = calculateFloorSums(measuredFloors, 'Measured');
 
     const constructionRows: string[][] = [
-      ['a.', 'Area of the Plot/flat', fv('areaOfPlot')],
+      ['a.', 'Area of the Plot/flat', formatAreaValue(fv('areaOfPlot'), 'Sq.ft.', fv('areaOfPlot'))],
       ['b.', 'Demarcation at Site', fv('demarcationAtSite')],
       ['c.', 'Approved Built up Area:_______sqft floor wise break up (for Bungalow/Twin /Row-house) as follows', approvedSumsStr],
       ...approvedBuaRows,
@@ -421,8 +422,8 @@ export class PDFArkaFinanceRenderer extends PDFBankRenderer {
       ['e.', 'Whether the construction is as per approved building plan and / or local building bye laws', fv('constructionAsPerPlan')],
       ['f.', 'Quality of construction', fv('qualityOfConstruction')],
       ['g.', 'Maintenance of the Property: excellent/very good/average/poor', fv('maintenanceOfProperty')],
-      ['h.', 'Current Life of the structure', fv('currentLifeOfStructure')],
-      ['i.', 'Projected Life of the Structure', fv('projectedLifeOfStructure')],
+      ['h.', 'Current Life of the structure', formatYearsValue(fv('currentLifeOfStructure'), fv('currentLifeOfStructure'))],
+      ['i.', 'Projected Life of the Structure', formatYearsValue(fv('projectedLifeOfStructure'), fv('projectedLifeOfStructure'))],
     ];
 
     // Bold row indices: the 'c.' header row (index 2) and the 'd.' header row
@@ -447,19 +448,19 @@ export class PDFArkaFinanceRenderer extends PDFBankRenderer {
     ], [C1, C2, C3], [], [], [], [{r:0,c:0}, {r:0,c:1}], [{r:0,c:0}, {r:0,c:1}]);
 
     this.drawTable([], [
-      ['a.', 'Recommended rate of the Plot/Flat', fv('recommendedRateOfPlot')],
-      ['b.', 'Value of the Plot/Flat', fv('valueOfPlot')],
-      ['c.', 'Estimated Cost of construction', fv('estimatedCostOfConstruction')],
-      ['d.', 'Total Cost of construction Measured', fv('totalCostOfConstructionMeasured')],
-      ['', 'Depreciation value(1% per year(Nil)', fv('depreciationValue')],
+      ['a.', 'Recommended rate of the Plot/Flat', formatRatePerUnitValue(fv('recommendedRateOfPlot'), 'Sq.ft.', fv('recommendedRateOfPlot'))],
+      ['b.', 'Value of the Plot/Flat', formatRupeesValue(fv('valueOfPlot'), fv('valueOfPlot'))],
+      ['c.', 'Estimated Cost of construction', formatRupeesValue(fv('estimatedCostOfConstruction'), fv('estimatedCostOfConstruction'))],
+      ['d.', 'Total Cost of construction Measured', formatRupeesValue(fv('totalCostOfConstructionMeasured'), fv('totalCostOfConstructionMeasured'))],
+      ['', 'Depreciation value(1% per year(Nil)', formatRupeesValue(fv('depreciationValue'), fv('depreciationValue'))],
       ['e.', 'Stage of Construction', fv('stageOfConstruction')],
       ['f.', '% Work completed', fv('percentWorkCompleted')],
       ['g.', '% Disbursement Recommended', fv('percentDisbursementRecommended')],
-      ['h.', 'Current Value of the Property (Plot + construction)', fv('currentValueOfTheProperty')],
+      ['h.', 'Current Value of the Property (Plot + construction)', formatRupeesValue(fv('currentValueOfTheProperty'), fv('currentValueOfTheProperty'))],
       ['i.', 'Date of Property Visit', fv('dateOfPropertyVisit')],
-      ['8.', 'Valuation as per Government reckoner rates', fv('valuationAsPerGovernmentReckoner')],
-      ['9.', 'Distressed valuation of the Property', fv('distressedValuation')],
-      ['10.', 'Rental value per month', fv('rentalValuePerMonth')],
+      ['8.', 'Valuation as per Government reckoner rates', formatRupeesValue(fv('valuationAsPerGovernmentReckoner'), fv('valuationAsPerGovernmentReckoner'))],
+      ['9.', 'Distressed valuation of the Property', formatRupeesValue(fv('distressedValuation'), fv('distressedValuation'))],
+      ['10.', 'Rental value per month', formatRupeesValue(fv('rentalValuePerMonth'), fv('rentalValuePerMonth'))],
       ['11.', 'Attachment', ''],
       ['a.', '4 photos of the Property from inside/outside are attached', 'Attached'],
       ['b.', 'Location sketch for the property', 'Attached'],

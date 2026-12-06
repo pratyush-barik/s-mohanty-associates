@@ -25,6 +25,7 @@ import { SignatureStampControl,
   BaseDocumentsSection,
   DEFAULT_PHOTO_LABEL,
   DEFAULT_DOCUMENT_LABEL,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { formatIndianCurrency } from '@/lib/numberToWords';
@@ -2189,7 +2190,6 @@ export default function BandhanHLLAP({
                         })()}
                         readOnly
                         disabled
-                        placeholder="0 sqft."
                       />
                     </Field>
                   </div>
@@ -2227,7 +2227,6 @@ export default function BandhanHLLAP({
                               className={inputCls}
                               value={fl.measuredArea || ''}
                               onChange={(e) => handleFloorChange(idx, 'measuredArea', sanitizePositiveFloat(e.target.value))}
-                              placeholder="e.g. 850"
                               disabled={isReadOnly}
                             />
                           </td>
@@ -2237,7 +2236,6 @@ export default function BandhanHLLAP({
                               className={inputCls}
                               value={fl.sanctionedArea || ''}
                               onChange={(e) => handleFloorChange(idx, 'sanctionedArea', sanitizePositiveFloat(e.target.value))}
-                              placeholder="e.g. 850"
                               disabled={isReadOnly}
                             />
                           </td>
@@ -2247,7 +2245,6 @@ export default function BandhanHLLAP({
                               className={inputCls}
                               value={fl.deedArea || ''}
                               onChange={(e) => handleFloorChange(idx, 'deedArea', sanitizePositiveFloat(e.target.value))}
-                              placeholder="e.g. 850"
                               disabled={isReadOnly}
                             />
                           </td>
@@ -2325,13 +2322,12 @@ export default function BandhanHLLAP({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Carpet Area: (Approx.) */}
                     <Field label="Carpet Area: (Approx.)">
-                      <input
-                        type="text"
+                      <UnitInput
                         className={inputCls}
                         value={fields.carpetAreaTotal || ''}
-                        onChange={(e) => handleChange('carpetAreaTotal', sanitizePositiveFloat(e.target.value))}
-                        placeholder="e.g. 720.00 sq.ft"
+                        onChange={(val) => handleChange('carpetAreaTotal', val)}
                         disabled={isReadOnly}
+                        suffix="Sq.ft."
                       />
                     </Field>
 
@@ -2566,24 +2562,24 @@ export default function BandhanHLLAP({
                   {/* 29. Life of Property */}
                   <div className="rounded-lg border border-purple-200/60 bg-white/90 p-3.5 sm:p-4 shadow-2xs">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <Field label="29. Present Life (Years):">
-                        <input
-                          type="text"
+                      <Field label="29. Present Life:">
+                        <UnitInput
                           className={inputCls}
                           value={fields.presentLife || ''}
-                          onChange={(e) => handleChange('presentLife', sanitizePositiveInt(e.target.value, 3))}
-                          placeholder="e.g. 5 Yrs"
+                          onChange={(val) => handleChange('presentLife', val.slice(0, 3))}
                           disabled={isReadOnly}
+                          suffix="Years"
+                          allowDecimal={false}
                         />
                       </Field>
-                      <Field label="Residual Life (Years):">
-                        <input
-                          type="text"
+                      <Field label="Residual Life:">
+                        <UnitInput
                           className={inputCls}
                           value={fields.residualLife || ''}
-                          onChange={(e) => handleChange('residualLife', sanitizePositiveInt(e.target.value, 3))}
-                          placeholder="e.g. 55 Yrs"
+                          onChange={(val) => handleChange('residualLife', val.slice(0, 3))}
                           disabled={isReadOnly}
+                          suffix="Years"
+                          allowDecimal={false}
                         />
                       </Field>
                     </div>
@@ -2623,7 +2619,6 @@ export default function BandhanHLLAP({
                             <input
                               type="text"
                               className={`${inputCls} pl-7 font-mono font-medium`}
-                              placeholder="e.g. 1800"
                               value={fields.plotRate || ''}
                               onChange={(e) => {
                                 const newRate = sanitizePositiveFloat(e.target.value);
@@ -2716,13 +2711,14 @@ export default function BandhanHLLAP({
                     })()}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    <Field label="Recommended Rate of the Plot (Rs./sqft):">
-                      <input
-                        type="text"
+                    <Field label="Recommended Rate of the Plot:">
+                      <UnitInput
                         className={inputCls}
                         value={fields.plotRate || ''}
-                        onChange={(e) => handleChange('plotRate', sanitizePositiveFloat(e.target.value))}
+                        onChange={(val) => handleChange('plotRate', val)}
                         disabled={isReadOnly}
+                        prefix="Rs."
+                        suffix="/Sq.ft."
                       />
                     </Field>
                     <div className="sm:col-span-2">
@@ -2770,13 +2766,11 @@ export default function BandhanHLLAP({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    <Field label="Min Rate (Rs./sqft):">
-                      <input
-                        type="text"
+                    <Field label="Min Rate:">
+                      <UnitInput
                         className={inputCls}
                         value={fields.rateOfCostOfConstructionMin || ''}
-                        onChange={(e) => {
-                          const newMin = sanitizePositiveFloat(e.target.value);
+                        onChange={(newMin) => {
                           const currentMax = fields.rateOfCostOfConstructionMax || '';
                           const minNum = parseNum(newMin);
                           const maxNum = parseNum(currentMax);
@@ -2792,18 +2786,17 @@ export default function BandhanHLLAP({
                             rateOfCostOfConstruction: formattedRange,
                           }));
                         }}
-                        placeholder="1700"
                         disabled={isReadOnly}
+                        prefix="Rs."
+                        suffix="/Sq.ft."
                       />
                     </Field>
 
-                    <Field label="Max Rate (Rs./sqft):">
-                      <input
-                        type="text"
+                    <Field label="Max Rate:">
+                      <UnitInput
                         className={inputCls}
                         value={fields.rateOfCostOfConstructionMax || ''}
-                        onChange={(e) => {
-                          const newMax = sanitizePositiveFloat(e.target.value);
+                        onChange={(newMax) => {
                           const currentMin = fields.rateOfCostOfConstructionMin || '';
                           const minNum = parseNum(currentMin);
                           const maxNum = parseNum(newMax);
@@ -2819,8 +2812,9 @@ export default function BandhanHLLAP({
                             rateOfCostOfConstruction: formattedRange,
                           }));
                         }}
-                        placeholder="1900"
                         disabled={isReadOnly}
+                        prefix="Rs."
+                        suffix="/Sq.ft."
                       />
                     </Field>
                   </div>
@@ -2847,12 +2841,12 @@ export default function BandhanHLLAP({
                           </span>
                         )}
                       </div>
-                      <input
-                        type="text"
+                      <UnitInput
                         className={inputCls}
                         value={fields.depreciationOfConstruction || ''}
-                        onChange={(e) => handleChange('depreciationOfConstruction', sanitizePositiveFloat(e.target.value))}
+                        onChange={(val) => handleChange('depreciationOfConstruction', val)}
                         disabled={isReadOnly}
+                        prefix="Rs."
                       />
                       <p className="text-[11px] text-slate-500">
                         Direct depreciation amount in Rupees deducted from building valuation (enter 0 for Nil).
@@ -2868,14 +2862,12 @@ export default function BandhanHLLAP({
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3 items-center">
                           <div className="sm:col-span-3">
                             <label className="block text-[11px] font-semibold text-emerald-950 mb-1">
-                              Land Value (Rs.):
+                              Land Value:
                             </label>
-                            <input
-                              type="text"
+                            <UnitInput
                               className={inputCls}
                               value={fields.netValueLand || ''}
-                              onChange={(e) => {
-                                const val = sanitizePositiveFloat(e.target.value);
+                              onChange={(val) => {
                                 const land = parseNum(val);
                                 const bldg = parseNum(fields.netValueBuilding);
                                 const total = (land || 0) + (bldg || 0);
@@ -2886,6 +2878,7 @@ export default function BandhanHLLAP({
                                 }));
                               }}
                               disabled={isReadOnly}
+                              prefix="Rs."
                             />
                           </div>
 
@@ -2895,14 +2888,12 @@ export default function BandhanHLLAP({
 
                           <div className="sm:col-span-3">
                             <label className="block text-[11px] font-semibold text-emerald-950 mb-1">
-                              Building Value (Rs.):
+                              Building Value:
                             </label>
-                            <input
-                              type="text"
+                            <UnitInput
                               className={inputCls}
                               value={fields.netValueBuilding || ''}
-                              onChange={(e) => {
-                                const val = sanitizePositiveFloat(e.target.value);
+                              onChange={(val) => {
                                 const land = parseNum(fields.netValueLand);
                                 const bldg = parseNum(val);
                                 const total = (land || 0) + (bldg || 0);
@@ -2913,6 +2904,7 @@ export default function BandhanHLLAP({
                                 }));
                               }}
                               disabled={isReadOnly}
+                              prefix="Rs."
                             />
                           </div>
 
@@ -2947,21 +2939,22 @@ export default function BandhanHLLAP({
                       </div>
                     </div>
                     <Field label="Recommended Rate of the Flat:">
-                      <input
-                        type="text"
+                      <UnitInput
                         className={inputCls}
                         value={fields.rateOfFlat || ''}
-                        onChange={(e) => handleChange('rateOfFlat', sanitizePositiveFloat(e.target.value))}
+                        onChange={(val) => handleChange('rateOfFlat', val)}
                         disabled={isReadOnly}
+                        prefix="Rs."
+                        suffix="/Sq.ft."
                       />
                     </Field>
                     <Field label="Area of the Flat:">
-                      <input
-                        type="text"
+                      <UnitInput
                         className={inputCls}
                         value={fields.areaOfFlat || ''}
-                        onChange={(e) => handleChange('areaOfFlat', sanitizePositiveFloat(e.target.value))}
+                        onChange={(val) => handleChange('areaOfFlat', val)}
                         disabled={isReadOnly}
+                        suffix="Sq.ft."
                       />
                     </Field>
 
@@ -3245,7 +3238,6 @@ export default function BandhanHLLAP({
                       className={inputCls}
                       value={fields.progressTotalPct || ''}
                       onChange={(e) => handleChange('progressTotalPct', e.target.value)}
-                      placeholder="e.g. 100%"
                       disabled={isReadOnly}
                     />
                   </Field>
@@ -3255,7 +3247,6 @@ export default function BandhanHLLAP({
                       className={inputCls}
                       value={fields.progressRecommendationPct || ''}
                       onChange={(e) => handleChange('progressRecommendationPct', e.target.value)}
-                      placeholder="e.g. 100%"
                       disabled={isReadOnly}
                     />
                   </Field>
@@ -3351,7 +3342,6 @@ export default function BandhanHLLAP({
                               valuationGovtRate: prev.valuationGovtRateLocked !== false ? calcValStr : prev.valuationGovtRate,
                             }));
                           }}
-                          placeholder="e.g. 286"
                           disabled={isReadOnly}
                         />
                         <p className="text-[10.5px] text-slate-500">
@@ -3460,7 +3450,6 @@ export default function BandhanHLLAP({
                           onChange={(e) => handleChange('valuationGovtRate', e.target.value)}
                           readOnly={fields.valuationGovtRateLocked !== false}
                           disabled={isReadOnly}
-                          placeholder="Rs.0/-"
                         />
                         <p className="text-[10.5px] text-slate-500">
                           {fields.valuationGovtRateLocked !== false ? 'Auto-calculated readonly value.' : 'Manual override enabled.'}
@@ -3710,18 +3699,18 @@ export default function BandhanHLLAP({
 
                 {/* 40. Expected Cost of the Project */}
                 <Field label="40. Expected Cost of the Project:" span={2}>
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.expectedCostOfProject && fields.expectedCostOfProject !== 'NA' ? fields.expectedCostOfProject : ''}
-                    onChange={(e) => {
-                      const val = sanitizePositiveFloat(e.target.value);
+                    onChange={(val) => {
                       setFields(prev => ({
                         ...prev,
                         expectedCostOfProject: val,
                       }));
                     }}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    naToggle
                   />
                 </Field>
               </div>
@@ -4496,7 +4485,6 @@ export default function BandhanHLLAP({
                                 handleChange('annexureGovtGuidelineRate', val);
                                 handleChange('annexureGovtGuideline', `Rs.${val}/- per sqft (As per IGR, Odisha Govt. Website)`);
                               }}
-                              placeholder="286"
                               disabled={isReadOnly}
                             />
                             <span>/- per sqft (As per IGR, Odisha Govt. Website)</span>
@@ -4533,7 +4521,6 @@ export default function BandhanHLLAP({
                                   annexureMarketEnquiry: newText,
                                 }));
                               }}
-                              placeholder="1700"
                               disabled={isReadOnly}
                             />{' '}
                             per sqft to @ Rs.{' '}
@@ -4550,7 +4537,6 @@ export default function BandhanHLLAP({
                                   annexureMarketEnquiry: newText,
                                 }));
                               }}
-                              placeholder="1900"
                               disabled={isReadOnly}
                             />{' '}
                             per sqft, depending upon, location, sites, width of the abutting road, shape, size, neighbourhood area and other factors. Thus @Rs.{' '}
@@ -4588,7 +4574,6 @@ export default function BandhanHLLAP({
                                 const newText = `The base rate of construction has been considered at â‚¹${newBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional â‚¹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at â‚¹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
                                 handleChange('annexureCpwdBaseRate', newText);
                               }}
-                              placeholder="1,300"
                               disabled={isReadOnly}
                             />{' '}
                             per sq. ft. for <span className="font-semibold text-slate-900 underline decoration-slate-300 underline-offset-2">{structPhrase}</span> for the{' '}
@@ -4616,7 +4601,6 @@ export default function BandhanHLLAP({
                                 const newText = `The base rate of construction has been considered at â‚¹${cpwdBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional â‚¹${newExt} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at â‚¹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
                                 handleChange('annexureCpwdBaseRate', newText);
                               }}
-                              placeholder="500"
                               disabled={isReadOnly}
                             />{' '}
                             per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at{' '}
@@ -4978,7 +4962,6 @@ export default function BandhanHLLAP({
                                       className={inputCls}
                                       value={df.yearOfConst || ''}
                                       onChange={(e) => handleDRCFloorChange(idx, 'yearOfConst', sanitizePositiveInt(e.target.value, 4))}
-                                      placeholder="Year"
                                       disabled={isReadOnly}
                                     />
                                   </td>
@@ -5062,13 +5045,11 @@ export default function BandhanHLLAP({
 
                       {/* Building Services Row */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
-                        <Field label="DRC of Water, Electrification & Building Services (Cost in Rs.):">
-                          <input
-                            type="text"
+                        <Field label="DRC of Water, Electrification & Building Services:">
+                          <UnitInput
                             className={inputCls}
                             value={fields.drcServicesCost || ''}
-                            onChange={(e) => {
-                              const val = sanitizePositiveFloat(e.target.value);
+                            onChange={(val) => {
                               const valNum = parseNum(val);
                               setFields(prev => ({
                                 ...prev,
@@ -5076,8 +5057,8 @@ export default function BandhanHLLAP({
                                 drcServicesValue: valNum > 0 ? `Rs.${formatCurrencyINR(valNum)}/-` : 'Rs.0/-',
                               }));
                             }}
-                            placeholder="0.00"
                             disabled={isReadOnly}
+                            prefix="Rs."
                           />
                         </Field>
                         <Field label="DRC Services Net Value (Rs.):">

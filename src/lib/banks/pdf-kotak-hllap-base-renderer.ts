@@ -1,4 +1,5 @@
 import { PDFBankRenderer } from '../pdf-bank-renderer';
+import { formatYearsValue, formatRupeesValue } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 import {
   FONT_SIZE,
@@ -410,7 +411,7 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
       ]);
       this.drawKeyValueRow([
         { label: 'Year Built / Age of Property (in Years)', value: this.cleanStr(this.getF('yearBuiltAge')), labelWidth: 180, valueWidth: 120 },
-        { label: 'Residual Age of the Property', value: this.cleanStr(this.getF('residualAge')), labelWidth: 140, valueWidth: CONTENT_W - 440 },
+        { label: 'Residual Age of the Property', value: this.cleanStr(formatYearsValue(this.getF('residualAge'), '')), labelWidth: 140, valueWidth: CONTENT_W - 440 },
       ]);
       this.drawKeyValueRow([
         { label: 'Occupancy details', value: this.cleanStr(this.getF('occupancyDetails')), labelWidth: 180, valueWidth: 120 },
@@ -606,7 +607,7 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: 'Construction progress up to / Stage in %', value: this.cleanStr(this.getF('constructionProgressUpTo')), labelWidth: 180, valueWidth: 120 },
-      { label: 'Projected Residual Life', value: this.cleanStr(this.getF('projectedResidualLife')), labelWidth: 120, valueWidth: CONTENT_W - 420 },
+      { label: 'Projected Residual Life', value: this.cleanStr(formatYearsValue(this.getF('projectedResidualLife'), '')), labelWidth: 120, valueWidth: CONTENT_W - 420 },
     ]);
     this.drawKeyValueRow([
       { label: 'Encroachment on public land', value: this.cleanStr(this.getF('encroachmentOnPublicLand')), labelWidth: 180, valueWidth: CONTENT_W - 180 },
@@ -659,11 +660,11 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: 'No of Car Parking:', value: this.cleanStr(this.getF('noOfCarParking')), labelWidth: 150, valueWidth: 140 },
-      { label: 'Value of Parking (in Rs.):', value: this.cleanStr(this.getF('valueOfParking')), labelWidth: 140, valueWidth: CONTENT_W - 430 },
+      { label: 'Value of Parking (in Rs.):', value: this.cleanStr(formatRupeesValue(this.getF('valueOfParking'), '')), labelWidth: 140, valueWidth: CONTENT_W - 430 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Value of Other Amenities (in Rs.):', value: this.cleanStr(this.getF('valueOfOtherAmenities')), labelWidth: 180, valueWidth: 110 },
-      { label: 'Total Value of Amenities (in Rs.):', value: this.cleanStr(this.getF('totalValueOfAmenities')), labelWidth: 160, valueWidth: CONTENT_W - 450, valueBold: true, highlight: true },
+      { label: 'Value of Other Amenities (in Rs.):', value: this.cleanStr(formatRupeesValue(this.getF('valueOfOtherAmenities'), '')), labelWidth: 180, valueWidth: 110 },
+      { label: 'Total Value of Amenities (in Rs.):', value: this.cleanStr(formatRupeesValue(this.getF('totalValueOfAmenities'), '')), labelWidth: 160, valueWidth: CONTENT_W - 450, valueBold: true, highlight: true },
     ]);
   }
 
@@ -681,22 +682,22 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
 
     // Final Market Value & Guideline Value (Guideline Value directly below FMV!)
     this.drawKeyValueRow([
-      { label: 'Final Market Value (in Rs.)', value: this.cleanStr(this.getF('finalMarketValue')), labelWidth: 180, valueWidth: CONTENT_W - 180, labelBold: true, valueBold: true, highlight: true },
+      { label: 'Final Market Value (in Rs.)', value: this.cleanStr(formatRupeesValue(this.getF('finalMarketValue'), '')), labelWidth: 180, valueWidth: CONTENT_W - 180, labelBold: true, valueBold: true, highlight: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Guideline Value (in Rs.)', value: this.cleanStr(this.getF('guidelineValue')), labelWidth: 180, valueWidth: CONTENT_W - 180 },
+      { label: 'Guideline Value (in Rs.)', value: this.cleanStr(formatRupeesValue(this.getF('guidelineValue'), '')), labelWidth: 180, valueWidth: CONTENT_W - 180 },
     ]);
 
     // Distressed (80%) and Realizable (90%) Values
     this.drawKeyValueRow([
-      { label: 'Distressed Value (in Rs.) (80%)', value: this.cleanStr(this.getF('distressedValue')), labelWidth: 180, valueWidth: 110, valueBold: true },
-      { label: 'Realizable Value (in Rs.) (90%)', value: this.cleanStr(this.getF('realizableValue')), labelWidth: 150, valueWidth: CONTENT_W - 440, valueBold: true },
+      { label: 'Distressed Value (in Rs.) (80%)', value: this.cleanStr(formatRupeesValue(this.getF('distressedValue'), '')), labelWidth: 180, valueWidth: 110, valueBold: true },
+      { label: 'Realizable Value (in Rs.) (90%)', value: this.cleanStr(formatRupeesValue(this.getF('realizableValue'), '')), labelWidth: 150, valueWidth: CONTENT_W - 440, valueBold: true },
     ]);
 
     // Insurable Value (Omitted 100% in Vacant Land)
     if (includeInsurable && !isVacantLand) {
       this.drawKeyValueRow([
-        { label: 'Insurable Value (in Rs.)', value: this.cleanStr(this.getF('insurableValue')), labelWidth: 180, valueWidth: CONTENT_W - 180, valueBold: true },
+        { label: 'Insurable Value (in Rs.)', value: this.cleanStr(formatRupeesValue(this.getF('insurableValue'), '')), labelWidth: 180, valueWidth: CONTENT_W - 180, valueBold: true },
       ]);
     }
 

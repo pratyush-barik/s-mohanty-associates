@@ -13,6 +13,10 @@ import {
   multiplyExactDecimals,
   sumDecimals,
   calculatePercentageValue,
+  formatYearsValue,
+  formatRupeesValue,
+  formatAreaValue,
+  formatRatePerUnitValue,
 } from '../bank-input-constraints';
 
 export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
@@ -104,7 +108,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Monthly Rentals', value: this.getF('monthlyRentals'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Monthly Rentals', value: formatRatePerUnitValue(this.getF('monthlyRentals'), 'Month') || this.getF('monthlyRentals'), labelWidth: 140, valueWidth: halfW - 140 },
       { label: 'Name of Lease', value: this.getF('nameOfLease', 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
@@ -196,7 +200,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Date of Starting Const.', value: this.getF('dateStartingConstruction'), labelWidth: 150, valueWidth: halfW - 150 },
-      { label: 'Expected Life of Structure', value: this.getF('expectedLifeOfStructure'), labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Expected Life of Structure', value: formatYearsValue(this.getF('expectedLifeOfStructure')), labelWidth: 150, valueWidth: halfW - 150 },
     ]);
 
     this.drawKeyValueRow([
@@ -205,7 +209,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Plot Area as per Deed/ROR', value: this.getF('plotAreaSqft', '') ? `${this.getF('plotAreaSqft', '')} Sqft` : '', labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Plot Area as per Deed/ROR', value: formatAreaValue(this.getF('plotAreaSqft', ''), 'Sqft'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
       { label: 'Quality of Construction', value: this.getF('qualityOfConstruction', 'Good'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 

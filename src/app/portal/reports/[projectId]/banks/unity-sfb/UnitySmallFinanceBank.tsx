@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -631,7 +632,7 @@ export default function UnitySmallFinanceBank({
                 <input type="text" className={inputCls} value={fields.noOfLifts || ''} onChange={(e) => updateField('noOfLifts', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="11. Carpet Area">
-                <input type="text" className={inputCls} value={fields.carpetArea || ''} onChange={(e) => updateField('carpetArea', e.target.value)} disabled={isReadOnly} />
+                <UnitInput suffix="Sq.ft." value={fields.carpetArea} onChange={(v) => updateField('carpetArea', v)} disabled={isReadOnly} />
               </Field>
             </div>
 
@@ -649,10 +650,10 @@ export default function UnitySmallFinanceBank({
                 <input type="text" className={inputCls} value={fields.qualityInteriors || ''} onChange={(e) => updateField('qualityInteriors', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="13. Age of the Property">
-                <input type="text" className={inputCls} value={fields.ageOfProperty || ''} onChange={(e) => updateField('ageOfProperty', e.target.value)} disabled={isReadOnly} />
+                <UnitInput suffix="Years" naToggle value={fields.ageOfProperty} onChange={(v) => updateField('ageOfProperty', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Residual Life">
-                <input type="text" className={inputCls} value={fields.residualLife || ''} onChange={(e) => updateField('residualLife', e.target.value)} disabled={isReadOnly} />
+                <UnitInput suffix="Years" naToggle value={fields.residualLife} onChange={(v) => updateField('residualLife', v)} disabled={isReadOnly} />
               </Field>
             </div>
           </Section>
@@ -748,20 +749,19 @@ export default function UnitySmallFinanceBank({
           <Section title="Valuation & Rates (Point 21)" number={6}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <Field label="Land Area (Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  suffix="Sq.ft."
                   value={fields.valLandAreaNum ?? ''}
-                  onChange={(e) => updateField('valLandAreaNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valLandAreaNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Land Rate (Rs per Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                   value={fields.valLandRateNum ?? ''}
-                  onChange={(e) => updateField('valLandRateNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valLandRateNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -774,20 +774,19 @@ export default function UnitySmallFinanceBank({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <Field label="Construction Area (Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  suffix="Sq.ft."
                   value={fields.valConstAreaNum ?? ''}
-                  onChange={(e) => updateField('valConstAreaNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valConstAreaNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Construction Rate (Rs per Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                   value={fields.valConstRateNum ?? 0}
-                  onChange={(e) => updateField('valConstRateNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valConstRateNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -824,7 +823,7 @@ export default function UnitySmallFinanceBank({
                 <input type="text" className={inputCls} value={fields.stageOfConstruction ?? ''} onChange={(e) => updateField('stageOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="100%" />
               </Field>
               <Field label="Approx. Rentals in case of 100% complete">
-                <input type="text" className={inputCls} value={fields.approxRentals || 'NA'} onChange={(e) => updateField('approxRentals', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." suffix="/Month" naToggle value={fields.approxRentals} onChange={(v) => updateField('approxRentals', v)} disabled={isReadOnly} />
               </Field>
             </div>
           </Section>

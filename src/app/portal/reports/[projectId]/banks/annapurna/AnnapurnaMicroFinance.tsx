@@ -18,6 +18,7 @@ import { SignatureStampControl,
   BankReportTitleCard,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -38,6 +39,7 @@ import { SignatureStampControl,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { reorderAndLabelAnnexures, AnnexureItem, normalizeMapImages, BankConfig } from '@/lib/bank-fields';
+import { sanitizePositiveFloatWithNA, sanitizePositiveFloat, sanitizePercentage } from '@/lib/bank-input-constraints';
 import { decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 // @ts-ignore
 import * as XLSX from 'xlsx';
@@ -1317,13 +1319,13 @@ export default function AnnapurnaMicroFinance({
                     <tr className="bg-amber-50/60 font-semibold">
                       <td className="p-2 text-slate-800 border-r border-[#dee2e6]">Land Area (In Sqft.)</td>
                       <td className="p-1.5 border-r border-[#dee2e6]">
-                        <input className="w-full p-1 border rounded text-xs font-bold" value={fields.landAreaDocs || ''} onChange={e => handleChange('landAreaDocs', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                        <input inputMode="decimal" className="w-full p-1 border rounded text-xs font-bold" value={fields.landAreaDocs || ''} onChange={e => handleChange('landAreaDocs', sanitizePositiveFloatWithNA(e.target.value))} disabled={isReadOnly} />
                       </td>
                       <td className="p-1.5 border-r border-[#dee2e6]">
-                        <input className="w-full p-1 border rounded text-xs font-bold" value={fields.landAreaSite || ''} onChange={e => handleChange('landAreaSite', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                        <input inputMode="decimal" className="w-full p-1 border rounded text-xs font-bold" value={fields.landAreaSite || ''} onChange={e => handleChange('landAreaSite', sanitizePositiveFloatWithNA(e.target.value))} disabled={isReadOnly} />
                       </td>
                       <td className="p-1.5">
-                        <input className="w-full p-1 border rounded text-xs font-bold" value={fields.landAreaPlan || ''} onChange={e => handleChange('landAreaPlan', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                        <input inputMode="decimal" className="w-full p-1 border rounded text-xs font-bold" value={fields.landAreaPlan || ''} onChange={e => handleChange('landAreaPlan', sanitizePositiveFloatWithNA(e.target.value))} disabled={isReadOnly} />
                       </td>
                     </tr>
                   </tbody>
@@ -1473,19 +1475,19 @@ export default function AnnapurnaMicroFinance({
               </h4>
               <div className="grid md:grid-cols-3 gap-4">
                 <Field label="Permissible Area as per Plan (Sq.Ft)">
-                  <input className={inputCls} value={fields.permissibleAreaPlan || 'NA'} onChange={e => handleChange('permissibleAreaPlan', e.target.value)} disabled={isReadOnly} />
+                  <UnitInput className={inputCls} value={fields.permissibleAreaPlan || ''} onChange={val => handleChange('permissibleAreaPlan', val)} disabled={isReadOnly} suffix="Sq.ft." naToggle />
                 </Field>
                 <Field label="Land Component (Sq.Ft)">
-                  <input className={inputCls} value={fields.landComponent || 'NA'} onChange={e => handleChange('landComponent', e.target.value)} disabled={isReadOnly} />
+                  <UnitInput className={inputCls} value={fields.landComponent || ''} onChange={val => handleChange('landComponent', val)} disabled={isReadOnly} suffix="Sq.ft." naToggle />
                 </Field>
                 <Field label="Permissible FSI">
                   <input className={inputCls} value={fields.permissibleFsi || 'NA'} onChange={e => handleChange('permissibleFsi', e.target.value)} disabled={isReadOnly} />
                 </Field>
                 <Field label="Actual Construction (BUA) (Sq.Ft)">
-                  <input className={inputCls} value={fields.actualConstructionBua || 'NA'} onChange={e => handleChange('actualConstructionBua', e.target.value)} disabled={isReadOnly} />
+                  <UnitInput className={inputCls} value={fields.actualConstructionBua || ''} onChange={val => handleChange('actualConstructionBua', val)} disabled={isReadOnly} suffix="Sq.ft." naToggle />
                 </Field>
                 <Field label="Consider Construction (BUA) (Sq.Ft)">
-                  <input className={inputCls} value={fields.considerConstructionBua || 'NA'} onChange={e => handleChange('considerConstructionBua', e.target.value)} disabled={isReadOnly} />
+                  <UnitInput className={inputCls} value={fields.considerConstructionBua || ''} onChange={val => handleChange('considerConstructionBua', val)} disabled={isReadOnly} suffix="Sq.ft." naToggle />
                 </Field>
               </div>
             </div>
@@ -1540,10 +1542,10 @@ export default function AnnapurnaMicroFinance({
             {/* Property Age Metrics */}
             <div className="grid md:grid-cols-2 gap-4 pt-1">
               <Field label="Current Age of Property">
-                <input className={inputCls} value={fields.currentAge || ''} onChange={e => handleChange('currentAge', e.target.value)} disabled={isReadOnly} placeholder="e.g. 7-Years" />
+                <UnitInput className={inputCls} value={fields.currentAge || ''} onChange={val => handleChange('currentAge', val)} disabled={isReadOnly} suffix="Years" naToggle />
               </Field>
               <Field label="Residual Age of Property">
-                <input className={inputCls} value={fields.residualAge || ''} onChange={e => handleChange('residualAge', e.target.value)} disabled={isReadOnly} placeholder="e.g. 53-Years" />
+                <UnitInput className={inputCls} value={fields.residualAge || ''} onChange={val => handleChange('residualAge', val)} disabled={isReadOnly} suffix="Years" naToggle />
               </Field>
             </div>
           </div>
@@ -1573,11 +1575,11 @@ export default function AnnapurnaMicroFinance({
                       <div className="flex items-center gap-1.5">
                         <input
                           type="text"
+                          inputMode="decimal"
                           className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
                           value={fields.landAreaSqft || ''}
-                          onChange={e => handleChange('landAreaSqft', e.target.value)}
+                          onChange={e => handleChange('landAreaSqft', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
-                          placeholder="NA"
                         />
                         <span className="text-[10px] font-bold text-slate-500 shrink-0">SQFT</span>
                       </div>
@@ -1587,11 +1589,11 @@ export default function AnnapurnaMicroFinance({
                         <span className="text-[10px] font-bold text-slate-500 shrink-0">Rs.</span>
                         <input
                           type="text"
+                          inputMode="decimal"
                           className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
                           value={fields.landRateSqft || ''}
-                          onChange={e => handleChange('landRateSqft', e.target.value)}
+                          onChange={e => handleChange('landRateSqft', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
-                          placeholder="NA"
                         />
                         <span className="text-[10px] font-bold text-slate-500 shrink-0">/-</span>
                       </div>
@@ -1610,11 +1612,11 @@ export default function AnnapurnaMicroFinance({
                       <div className="flex items-center gap-1.5">
                         <input
                           type="text"
+                          inputMode="decimal"
                           className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
                           value={fields.buaAreaSqft || ''}
-                          onChange={e => handleChange('buaAreaSqft', e.target.value)}
+                          onChange={e => handleChange('buaAreaSqft', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
-                          placeholder="NA"
                         />
                         <span className="text-[10px] font-bold text-slate-500 shrink-0">SQFT</span>
                       </div>
@@ -1624,11 +1626,11 @@ export default function AnnapurnaMicroFinance({
                         <span className="text-[10px] font-bold text-slate-500 shrink-0">Rs.</span>
                         <input
                           type="text"
+                          inputMode="decimal"
                           className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
                           value={fields.buaRateSqft || ''}
-                          onChange={e => handleChange('buaRateSqft', e.target.value)}
+                          onChange={e => handleChange('buaRateSqft', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
-                          placeholder="NA"
                         />
                         <span className="text-[10px] font-bold text-slate-500 shrink-0">/-</span>
                       </div>
@@ -1660,10 +1662,10 @@ export default function AnnapurnaMicroFinance({
                             <span>Distress:</span>
                             <input
                               type="text"
+                              inputMode="decimal"
                               className="w-14 p-1 border border-amber-300 rounded text-xs text-center font-bold bg-white"
                               value={fields.distressedPct !== undefined ? fields.distressedPct : '0'}
-                              onChange={e => handleChange('distressedPct', e.target.value)}
-                              placeholder="0"
+                              onChange={e => handleChange('distressedPct', sanitizePercentage(e.target.value))}
                             />
                             <span>%</span>
                           </div>
@@ -1685,11 +1687,11 @@ export default function AnnapurnaMicroFinance({
                         <span className="text-[10px] font-bold text-slate-500 shrink-0">Rs.</span>
                         <input
                           type="text"
+                          inputMode="decimal"
                           className="w-24 p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
                           value={fields.govtRate || ''}
-                          onChange={e => handleChange('govtRate', e.target.value)}
+                          onChange={e => handleChange('govtRate', sanitizePositiveFloatWithNA(e.target.value))}
                           disabled={isReadOnly}
-                          placeholder="NA"
                         />
                         <span className="text-[10px] font-bold text-slate-500 shrink-0">/- PER SQFT</span>
                       </div>

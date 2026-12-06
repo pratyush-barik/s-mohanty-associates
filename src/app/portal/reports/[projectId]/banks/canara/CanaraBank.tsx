@@ -4,7 +4,7 @@ import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuild
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFCanaraBankRenderer } from '@/lib/banks/pdf-canara-bank-renderer';
 import * as XLSX from 'xlsx';
-import { Field, inputCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
+import { Field, UnitInput, inputCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 import { Lock, Info } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 
@@ -345,9 +345,9 @@ function DropdownWithInput({ label, fieldKey, options, fields, handleChange, isR
   );
 }
 
-function AutoCalcField({ label, fieldKey, fields, handleChange, isReadOnly, calcValue, hoverText }: {
+function AutoCalcField({ label, fieldKey, fields, handleChange, isReadOnly, calcValue, hoverText, suffix, lockDecimal }: {
   label: string | ReactNode; fieldKey: string; fields: any; handleChange: any; isReadOnly: boolean;
-  calcValue: number | string; hoverText: string;
+  calcValue: number | string; hoverText: string; suffix?: string; lockDecimal?: boolean;
 }) {
   const editOnKey = `${fieldKey}EditOn`;
   const isEditOn = fields[editOnKey] === true;
@@ -374,6 +374,14 @@ function AutoCalcField({ label, fieldKey, fields, handleChange, isReadOnly, calc
 
   return (
     <Field label={<div className="flex items-center justify-between w-full"><span>{label}</span>{switchEl}</div>}>
+      {lockDecimal && isEditOn ? (
+        <UnitInput
+          value={fields[fieldKey]}
+          onChange={val => handleChange(fieldKey, val)}
+          suffix={suffix}
+          disabled={isReadOnly}
+        />
+      ) : (
       <div className="relative" title={!isEditOn ? hoverText : undefined}>
         <input
           className={`${inputCls} pr-10 ${!isEditOn ? 'bg-gray-100 text-gray-700 cursor-not-allowed' : ''}`}
@@ -390,6 +398,7 @@ function AutoCalcField({ label, fieldKey, fields, handleChange, isReadOnly, calc
           </div>
         )}
       </div>
+      )}
     </Field>
   );
 }
@@ -1557,7 +1566,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
               </div>
 
               <Field label="15. Extent of the site">
-                <input className={inputCls} value={fields.canaraExtentOfSite || ''} onChange={e => handleChange('canaraExtentOfSite', e.target.value)} disabled={isReadOnly} placeholder="e.g. 2000 Sq.ft." />
+                <input className={inputCls} value={fields.canaraExtentOfSite || ''} onChange={e => handleChange('canaraExtentOfSite', e.target.value)} disabled={isReadOnly}/>
               </Field>
 
               <Field label="16. Extent of the site considered for valuation (least of 14 A & 14 B)">
@@ -1866,13 +1875,12 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                 <span className="text-sm font-medium text-gray-700">4. Guideline rate obtained from the Registrar's Office (an evidence thereof to be enclosed)</span>
                 <div className="pl-4 mt-2 space-y-3">
                   <Field label="Govt. Benchmark Value (Per Acre)">
-                    <input
-                      className={inputCls}
-                      type="number"
-                      value={fields.canaraGovtBenchmarkPerAcre || ''}
-                      onChange={e => handleChange('canaraGovtBenchmarkPerAcre', e.target.value)}
+                    <UnitInput
+                      prefix="Rs."
+                      suffix="/Acre"
+                      value={fields.canaraGovtBenchmarkPerAcre}
+                      onChange={v => handleChange('canaraGovtBenchmarkPerAcre', v)}
                       disabled={isReadOnly}
-                      placeholder="e.g. 25788000"
                     />
                   </Field>
                   <div className="relative" title=">>Auto-calculated from Benchmark Value / 43560<<">
@@ -1904,16 +1912,16 @@ export const CANARA_BANK_CONFIG: BankConfig = {
 
               {/* ── Field 5: Assessed / adopted rate with validation ── */}
               <Field label="5. Assessed / adopted rate of valuation">
-                <input
-                  className={`${inputCls} ${!adoptedRateValid ? 'border-red-500 ring-2 ring-red-200 focus:ring-red-300 focus:border-red-500' : ''}`}
-                  type="number" step="0.01"
-                  value={fields.canaraAdoptedRate || ''}
-                  onChange={e => {
-                    handleChange('canaraAdoptedRate', e.target.value);
+                <UnitInput
+                  prefix="Rs."
+                  suffix="/Sq.ft."
+                  className={!adoptedRateValid ? '!border-red-500 !ring-2 !ring-red-200' : ''}
+                  value={fields.canaraAdoptedRate}
+                  onChange={v => {
+                    handleChange('canaraAdoptedRate', v);
                     handleChange('_canaraAdoptedRateUserCleared', true);
                   }}
                   disabled={isReadOnly}
-                  placeholder={singleRateValue !== null ? `Suggested: ${singleRateValue}` : 'e.g. 1800'}
                 />
                 {!adoptedRateValid && (
                   <p className="text-red-600 text-xs mt-1 font-medium">
@@ -2062,12 +2070,13 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                 <AutoCalcField
                   label="k) Age of the Building"
                   fieldKey="canaraBuildingAge"
+                  suffix="Years" lockDecimal
                   fields={fields} handleChange={handleChange} isReadOnly={isReadOnly}
                   calcValue={calcAge > 0 ? `${calcAge} years` : '0'}
                   hoverText={`>>Auto calculates from [Current Year (${currentYear})] - [Year of construction]<<.`}
                 />
                 <Field label="l) Residual life of the building">
-                  <input className={inputCls} value={fields.canaraResidualLife || ''} onChange={e => handleChange('canaraResidualLife', e.target.value)} disabled={isReadOnly} placeholder="e.g. 40 years" />
+                  <UnitInput suffix="Years" naToggle value={fields.canaraResidualLife} onChange={v => handleChange('canaraResidualLife', v)} disabled={isReadOnly} />
                 </Field>
               </div>
             </div>

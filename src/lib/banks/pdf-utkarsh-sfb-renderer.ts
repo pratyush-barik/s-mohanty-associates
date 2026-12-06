@@ -3,6 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue } from '../bank-input-constraints';
 
 export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
   private fields: any;
@@ -251,8 +252,8 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: 'Completion Status', value: this.getF('completionStatus'), labelWidth: 140, valueWidth: 130 },
-      { label: 'Current Age', value: this.getF('currentAge', ''), labelWidth: 90, valueWidth: 80 },
-      { label: 'Residual Age', value: this.getF('residualAge', ''), labelWidth: 90, valueWidth: CONTENT_W - 140 - 130 - 90 - 80 - 90 },
+      { label: 'Current Age', value: formatYearsValue(this.getF('currentAge', ''), '-'), labelWidth: 90, valueWidth: 80 },
+      { label: 'Residual Age', value: formatYearsValue(this.getF('residualAge', ''), '-'), labelWidth: 90, valueWidth: CONTENT_W - 140 - 130 - 90 - 80 - 90 },
     ]);
 
     // ==========================================
@@ -299,11 +300,11 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
     // Net Mortgage Table & Risk Factors
     this.advanceCursor(4);
     this.drawKeyValueRow([
-      { label: 'Covered Car Parking', value: `Nos: ${this.getF('carParkingNos', 'NA')}   @ ₹ = ${this.getF('carParkingRate', 'NA')}`, labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Total Parking Value', value: this.getF('carParkingTotal', 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Covered Car Parking', value: `Nos: ${this.getF('carParkingNos', 'NA')}   @ ${formatRupeesValue(this.getF('carParkingRate', ''), 'NA')}`, labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Total Parking Value', value: formatRupeesValue(this.getF('carParkingTotal', ''), 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Other One Time Cost (society charge, taxes etc.)', value: this.getF('otherOneTimeCost', 'NA'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
+      { label: 'Other One Time Cost (society charge, taxes etc.)', value: formatRupeesValue(this.getF('otherOneTimeCost', ''), 'NA'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
     this.drawKeyValueRow([
       {
@@ -315,7 +316,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
       },
     ]);
     this.drawKeyValueRow([
-      { label: 'Govt. value (Rs per sqft)', value: this.getF('govtRate', ''), labelWidth: 180, valueWidth: halfW - 180 },
+      { label: 'Govt. value (Rs per sqft)', value: formatRatePerUnitValue(this.getF('govtRate', ''), 'Sq.ft.', '-'), labelWidth: 180, valueWidth: halfW - 180 },
       { label: 'DISTRESSED / FORCED VALUE', value: this.getF('forcedValue', ''), labelWidth: 180, valueWidth: halfW - 180, labelBold: true },
     ]);
     this.drawKeyValueRow([

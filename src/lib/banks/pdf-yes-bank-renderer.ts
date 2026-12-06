@@ -3,6 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue } from '../bank-input-constraints';
 
 export class PDFYesBankRenderer extends PDFBankRenderer {
   private fields: any;
@@ -195,8 +196,8 @@ export class PDFYesBankRenderer extends PDFBankRenderer {
       { label: 'Present condition of the property:', value: `Exterior:- ${this.getF('qualityExteriors')} | Interior:- ${this.getF('qualityInteriors')}`, labelWidth: 180, valueWidth: CONTENT_W - 180 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Property Age (Yrs)', value: this.getF('ageOfProperty', ''), labelWidth: 120, valueWidth: halfW - 120 },
-      { label: 'Residual life (Yrs)', value: this.getF('residualLife', ''), labelWidth: 120, valueWidth: halfW - 120 },
+      { label: 'Property Age (Yrs)', value: formatYearsValue(this.getF('ageOfProperty', ''), 'NA'), labelWidth: 120, valueWidth: halfW - 120 },
+      { label: 'Residual life (Yrs)', value: formatYearsValue(this.getF('residualLife', ''), 'NA'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
 
     // Boundaries Schedule
@@ -368,16 +369,16 @@ export class PDFYesBankRenderer extends PDFBankRenderer {
       { label: 'Forced Sale Value / Distress Value (75%)', value: `Rs.${formatIndianCurrency(forcedVal)}/-`, labelWidth: 280, valueWidth: CONTENT_W - 280, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Ready Reckoner rate / Circle rate', value: this.getF('readyReckonerRate', ''), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'Ready Reckoner rate / Circle rate', value: formatRatePerUnitValue(this.getF('readyReckonerRate', ''), 'Sq.ft.', ''), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
     this.drawKeyValueRow([
       { label: 'Property Value as per Ready Reckoner/Circle Rate', value: `Rs.${formatIndianCurrency(Number(this.getF('readyReckonerTotal', 0)))}/-`, labelWidth: 260, valueWidth: CONTENT_W - 260, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Insurance value / Re-construction cost', value: this.getF('insuranceValue', 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'Insurance value / Re-construction cost', value: formatRupeesValue(this.getF('insuranceValue', ''), 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Approx. Rentals in case of 100% complete property', value: this.getF('approxRentals', 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'Approx. Rentals in case of 100% complete property', value: formatRupeesValue(this.getF('approxRentals', ''), 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
     this.drawKeyValueRow([
       {

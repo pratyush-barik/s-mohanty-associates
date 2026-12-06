@@ -24,6 +24,7 @@ import { SignatureStampControl,
   NavItem,
   inputCls,
   selectCls,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import {
   BandhanSMEReportFields,
@@ -2939,12 +2940,13 @@ export default function BandhanSME({
                   />
                 </Field>
                 <Field label="E. Period of Lease:">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.periodOfLease || ''}
-                    onChange={(e) => handleChange('periodOfLease', e.target.value)}
+                    onChange={(val) => handleChange('periodOfLease', val)}
                     disabled={isReadOnly}
+                    suffix="Years"
+                    naToggle
                   />
                 </Field>
                 <Field label="G. Terms of Renewal:">
@@ -2957,39 +2959,43 @@ export default function BandhanSME({
                   />
                 </Field>
                 <Field label="H. Lease Premium / Rent Per Annum:">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.leasePremiumRentPerAnnum || ''}
-                    onChange={(e) => handleChange('leasePremiumRentPerAnnum', e.target.value)}
+                    onChange={(val) => handleChange('leasePremiumRentPerAnnum', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    naToggle
                   />
                 </Field>
                 <Field label="I. Un-expired Period of Lease:">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.unexpiredPeriodOfLease || ''}
-                    onChange={(e) => handleChange('unexpiredPeriodOfLease', e.target.value)}
+                    onChange={(val) => handleChange('unexpiredPeriodOfLease', val)}
                     disabled={isReadOnly}
+                    suffix="Years"
+                    naToggle
                   />
                 </Field>
                 <Field label="J. Initial Premium:">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.initialPremium || ''}
-                    onChange={(e) => handleChange('initialPremium', e.target.value)}
+                    onChange={(val) => handleChange('initialPremium', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    naToggle
                   />
                 </Field>
                 <Field label="K. Ground Rent Payable Per Annum:">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.groundRentPerAnnum || ''}
-                    onChange={(e) => handleChange('groundRentPerAnnum', e.target.value)}
+                    onChange={(val) => handleChange('groundRentPerAnnum', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    naToggle
                   />
                 </Field>
                 <Field label="L. Unearned Increase Payable to Lessor:">
@@ -3053,21 +3059,23 @@ export default function BandhanSME({
                   />
                 </Field>
                 <Field label="C. Monthly / Annual Rent:">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.monthlyAnnualRentPaid || ''}
-                    onChange={(e) => handleChange('monthlyAnnualRentPaid', e.target.value)}
+                    onChange={(val) => handleChange('monthlyAnnualRentPaid', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    naToggle
                   />
                 </Field>
                 <Field label="D. Gross Rent Received:">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.grossRentReceived || ''}
-                    onChange={(e) => handleChange('grossRentReceived', e.target.value)}
+                    onChange={(val) => handleChange('grossRentReceived', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    naToggle
                   />
                 </Field>
               </div>
@@ -4090,12 +4098,10 @@ export default function BandhanSME({
 
                   <div className="sm:col-span-4">
                     <Field label="Govt. Benchmark Value:">
-                      <input
-                        type="text"
+                      <UnitInput
                         className={inputCls}
                         value={fields.landGovtBenchmarkValue || fields.landGovtBenchmarkPerAcre || ''}
-                        onChange={(e) => {
-                          const clean = sanitizePositiveFloat(e.target.value);
+                        onChange={(clean) => {
                           const unit = fields.landGovtBenchmarkUnit || 'ACRE';
                           const factor = getBenchmarkUnitFactor(unit);
                           const valNum = parseFloat(clean) || 0;
@@ -4113,6 +4119,7 @@ export default function BandhanSME({
                           }));
                         }}
                         disabled={isReadOnly}
+                        prefix="Rs."
                       />
                     </Field>
                   </div>
@@ -4224,12 +4231,10 @@ export default function BandhanSME({
 
                   <div className="sm:col-span-4">
                     <Field label="Adopted Market Land Rate:">
-                      <input
-                        type="text"
+                      <UnitInput
                         className={inputCls}
                         value={fields.landMarketRateInput !== undefined ? fields.landMarketRateInput : (fields.landMarketRate || '')}
-                        onChange={(e) => {
-                          const clean = sanitizePositiveFloat(e.target.value);
+                        onChange={(clean) => {
                           const unit = fields.landMarketUnit || 'SQFT';
                           const factor = getBenchmarkUnitFactor(unit);
                           const valNum = parseFloat(clean) || 0;
@@ -4245,6 +4250,7 @@ export default function BandhanSME({
                           }));
                         }}
                         disabled={isReadOnly}
+                        prefix="Rs."
                       />
                     </Field>
                   </div>
@@ -4423,13 +4429,14 @@ export default function BandhanSME({
                 'RCC Frames'
               )}
             </Field>
-            <Field label="D. Estimated Future Life (Years):">
-              <input
-                type="text"
+            <Field label="D. Estimated Future Life:">
+              <UnitInput
                 className={inputCls}
                 value={fields.estimatedFutureLife || ''}
-                onChange={(e) => handleChange('estimatedFutureLife', sanitizePositiveInt(e.target.value, 3))}
+                onChange={(val) => handleChange('estimatedFutureLife', val.slice(0, 3))}
                 disabled={isReadOnly}
+                suffix="Years"
+                allowDecimal={false}
               />
             </Field>
             <Field label="E. FAR / FSI Permissible & Utilized:">
@@ -4491,13 +4498,11 @@ export default function BandhanSME({
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <div>
-                        <span className="text-[11px] font-medium text-slate-600 block mb-1">Residential Plinth Area (Sft):</span>
-                        <input
-                          type="text"
+                        <span className="text-[11px] font-medium text-slate-600 block mb-1">Residential Plinth Area:</span>
+                        <UnitInput
                           className={inputCls}
                           value={fields.assessmentResidentialArea || ''}
-                          onChange={(e) => {
-                            const clean = sanitizePositiveFloat(e.target.value);
+                          onChange={(clean) => {
                             const stmt = formatAssessmentHoldingStatement(clean, fields.assessmentCommercialArea);
                             setFields((prev) => ({
                               ...prev,
@@ -4506,16 +4511,15 @@ export default function BandhanSME({
                             }));
                           }}
                           disabled={isReadOnly}
+                          suffix="Sft"
                         />
                       </div>
                       <div>
-                        <span className="text-[11px] font-medium text-slate-600 block mb-1">Commercial Plinth Area (Sft):</span>
-                        <input
-                          type="text"
+                        <span className="text-[11px] font-medium text-slate-600 block mb-1">Commercial Plinth Area:</span>
+                        <UnitInput
                           className={inputCls}
                           value={fields.assessmentCommercialArea || ''}
-                          onChange={(e) => {
-                            const clean = sanitizePositiveFloat(e.target.value);
+                          onChange={(clean) => {
                             const stmt = formatAssessmentHoldingStatement(fields.assessmentResidentialArea, clean);
                             setFields((prev) => ({
                               ...prev,
@@ -4524,6 +4528,7 @@ export default function BandhanSME({
                             }));
                           }}
                           disabled={isReadOnly}
+                          suffix="Sft"
                         />
                       </div>
                     </div>
@@ -4547,14 +4552,12 @@ export default function BandhanSME({
                           return (
                             <div key={idx} className="space-y-1">
                               <span className="text-[11px] font-medium text-emerald-900 block truncate">
-                                {prefix} {fl.floorName} Area (Sft):
+                                {prefix} {fl.floorName} Area:
                               </span>
-                              <input
-                                type="text"
+                              <UnitInput
                                 className={inputCls}
                                 value={fl.plinthArea || ''}
-                                onChange={(e) => {
-                                  const clean = sanitizePositiveFloat(e.target.value);
+                                onChange={(clean) => {
                                   const updatedFloors = [...(fields.floorDetails || [])];
                                   updatedFloors[idx] = { ...updatedFloors[idx], plinthArea: clean };
                                   const actualStmt = formatActualBuiltUpStatement(updatedFloors, fields.typeOfConstruction);
@@ -4574,6 +4577,7 @@ export default function BandhanSME({
                                   });
                                 }}
                                 disabled={isReadOnly}
+                                suffix="Sft"
                               />
                             </div>
                           );
@@ -4588,19 +4592,17 @@ export default function BandhanSME({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-3 bg-white border border-indigo-200/70 rounded-lg space-y-1.5 shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-slate-800">2). Carpet Area (Sft):</label>
+                    <label className="text-xs font-semibold text-slate-800">2). Carpet Area:</label>
                     {fields.carpetAreaValue && (
                       <span className="text-[10px] font-mono font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded">
                         {formatCarpetAreaStatement(fields.carpetAreaValue)}
                       </span>
                     )}
                   </div>
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.carpetAreaValue || ''}
-                    onChange={(e) => {
-                      const clean = sanitizePositiveFloat(e.target.value);
+                    onChange={(clean) => {
                       const stmt = formatCarpetAreaStatement(clean);
                       setFields((prev) => ({
                         ...prev,
@@ -4609,24 +4611,23 @@ export default function BandhanSME({
                       }));
                     }}
                     disabled={isReadOnly}
+                    suffix="Sft"
                   />
                 </div>
 
                 <div className="p-3 bg-white border border-indigo-200/70 rounded-lg space-y-1.5 shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-slate-800">3). Saleable Area (Sft):</label>
+                    <label className="text-xs font-semibold text-slate-800">3). Saleable Area:</label>
                     {fields.saleableAreaValue && (
                       <span className="text-[10px] font-mono font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded">
                         {formatSaleableAreaStatement(fields.saleableAreaValue)}
                       </span>
                     )}
                   </div>
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.saleableAreaValue || ''}
-                    onChange={(e) => {
-                      const clean = sanitizePositiveFloat(e.target.value);
+                    onChange={(clean) => {
                       const stmt = formatSaleableAreaStatement(clean);
                       setFields((prev) => ({
                         ...prev,
@@ -4635,6 +4636,7 @@ export default function BandhanSME({
                       }));
                     }}
                     disabled={isReadOnly}
+                    suffix="Sft"
                   />
                 </div>
               </div>
@@ -4692,22 +4694,24 @@ export default function BandhanSME({
             </Field>
 
             <Field label="N. Monthly / Annual Rent Paid:">
-              <input
-                type="text"
+              <UnitInput
                 className={inputCls}
                 value={fields.buildingMonthlyRent || ''}
-                onChange={(e) => handleChange('buildingMonthlyRent', e.target.value)}
+                onChange={(val) => handleChange('buildingMonthlyRent', val)}
                 disabled={isReadOnly}
+                prefix="Rs."
+                naToggle
               />
             </Field>
 
             <Field label="O. Gross Rent Received (Whole Property):">
-              <input
-                type="text"
+              <UnitInput
                 className={inputCls}
                 value={fields.buildingGrossRent || ''}
-                onChange={(e) => handleChange('buildingGrossRent', e.target.value)}
+                onChange={(val) => handleChange('buildingGrossRent', val)}
                 disabled={isReadOnly}
+                prefix="Rs."
+                naToggle
               />
             </Field>
 
@@ -5697,7 +5701,6 @@ export default function BandhanSME({
                       </span>
                       <input
                         type="text"
-                        placeholder="Cost in Rs."
                         className={`${inputCls} text-xs py-1 bg-white`}
                         value={it.cost}
                         onChange={(e) => handleSubScheduleChange('extraItems', idx, sanitizePositiveFloat(e.target.value))}
@@ -5724,7 +5727,6 @@ export default function BandhanSME({
                       </span>
                       <input
                         type="text"
-                        placeholder="Cost in Rs."
                         className={`${inputCls} text-xs py-1 bg-white`}
                         value={it.cost}
                         onChange={(e) => handleSubScheduleChange('amenities', idx, sanitizePositiveFloat(e.target.value))}
@@ -5751,7 +5753,6 @@ export default function BandhanSME({
                       </span>
                       <input
                         type="text"
-                        placeholder="Cost in Rs."
                         className={`${inputCls} text-xs py-1 bg-white`}
                         value={it.cost}
                         onChange={(e) => handleSubScheduleChange('miscItems', idx, sanitizePositiveFloat(e.target.value))}
@@ -5778,7 +5779,6 @@ export default function BandhanSME({
                       </span>
                       <input
                         type="text"
-                        placeholder="Cost in Rs."
                         className={`${inputCls} text-xs py-1 bg-white`}
                         value={it.cost}
                         onChange={(e) => handleSubScheduleChange('servicesItems', idx, sanitizePositiveFloat(e.target.value))}

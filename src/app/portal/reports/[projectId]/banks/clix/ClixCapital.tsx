@@ -1404,8 +1404,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                   <input type="text" className={inputCls}
                     value={fields.clixAgeOfPropertyNA ? 'NA' : (fields.clixAgeOfProperty || '')}
                     onChange={e => { const v = e.target.value; if (/^\d*\.?\d*$/.test(v)) handleChange('clixAgeOfProperty', v); }}
-                    disabled={isReadOnly || !!fields.clixAgeOfPropertyNA}
-                    placeholder="e.g. 10" />
+                    disabled={isReadOnly || !!fields.clixAgeOfPropertyNA} />
                 </Field>
 
                 {/* Residual Age — auto-calc: 60 - Age */}

@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -390,24 +391,24 @@ export default function DCBDesktop({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                 <Field label="Age of the Property">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.ageOfProperty || ''}
-                    onChange={(e) => handleChange('ageOfProperty', e.target.value)}
+                    onChange={(val) => handleChange('ageOfProperty', val)}
                     disabled={isReadOnly}
-                    placeholder="16-Years"
+                    suffix="Years"
+                    naToggle
                   />
                 </Field>
 
                 <Field label="Estimate Future Life">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.estimatedFutureLife || ''}
-                    onChange={(e) => handleChange('estimatedFutureLife', e.target.value)}
+                    onChange={(val) => handleChange('estimatedFutureLife', val)}
                     disabled={isReadOnly}
-                    placeholder="44-Years"
+                    suffix="Years"
+                    naToggle
                   />
                 </Field>
               </div>
@@ -423,23 +424,22 @@ export default function DCBDesktop({
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Field label="Land Extent (sq. ft.)">
-                    <input
-                      type="number"
+                    <UnitInput
                       className={inputCls}
                       value={fields.landAreaSqft || ''}
-                      onChange={(e) => handleChange('landAreaSqft', e.target.value)}
+                      onChange={(val) => handleChange('landAreaSqft', val)}
                       disabled={isReadOnly}
-                      placeholder="871"
+                      suffix="Sq.ft."
                     />
                   </Field>
                   <Field label="Land Rate (Rs./sq. ft.)">
-                    <input
-                      type="number"
+                    <UnitInput
                       className={inputCls}
                       value={fields.landRate || ''}
-                      onChange={(e) => handleChange('landRate', e.target.value)}
+                      onChange={(val) => handleChange('landRate', val)}
                       disabled={isReadOnly}
-                      placeholder="150"
+                      prefix="Rs."
+                      suffix="/Sq.ft."
                     />
                   </Field>
                   <Field label="Calculated Land Value (INR)">
@@ -456,23 +456,22 @@ export default function DCBDesktop({
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Field label="Building Extent (sq. ft.)">
-                    <input
-                      type="number"
+                    <UnitInput
                       className={inputCls}
                       value={fields.buaAreaSqft || ''}
-                      onChange={(e) => handleChange('buaAreaSqft', e.target.value)}
+                      onChange={(val) => handleChange('buaAreaSqft', val)}
                       disabled={isReadOnly}
-                      placeholder="1560"
+                      suffix="Sq.ft."
                     />
                   </Field>
                   <Field label="Building Rate (Rs./sq. ft.)">
-                    <input
-                      type="number"
+                    <UnitInput
                       className={inputCls}
                       value={fields.buaRate || ''}
-                      onChange={(e) => handleChange('buaRate', e.target.value)}
+                      onChange={(val) => handleChange('buaRate', val)}
                       disabled={isReadOnly}
-                      placeholder="1000"
+                      prefix="Rs."
+                      suffix="/Sq.ft."
                     />
                   </Field>
                   <Field label="Calculated Building Value (INR)">

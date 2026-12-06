@@ -1,4 +1,5 @@
 import { PDFBankRenderer } from '../pdf-bank-renderer';
+import { formatYearsValue, formatRatePerUnitValue } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 import {
   FONT_SIZE,
@@ -540,7 +541,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
       let floorsStr = this.getF('kotakBbgNumberOfFloors');
 
       this.drawKeyValueRow([
-        { label: 'd. Residual age of the Property', value: residual || 'NA' },
+        { label: 'd. Residual age of the Property', value: formatYearsValue(residual, 'NA') },
         { label: 'e. No of Floors', value: floorsStr || 'NA' },
       ]);
 
@@ -632,7 +633,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
 
     // d. Land Rate Adopted
     this.drawKeyValueRow([
-      { label: 'd. Land Rate Adopted (if applicable) (INR per Sq.Ft)', value: this.getF('kotakBbgAdoptedLandRateNA') ? 'NA' : (this.getF('kotakBbgAdoptedLandRate') || 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'd. Land Rate Adopted (if applicable) (INR per Sq.Ft)', value: this.getF('kotakBbgAdoptedLandRateNA') ? 'NA' : formatRatePerUnitValue(this.getF('kotakBbgAdoptedLandRate'), 'Sq.ft.', 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // e. Building rate
@@ -648,7 +649,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
 
     // g. Guideline rate
     this.drawKeyValueRow([
-      { label: 'g. Guideline/ Circle/ Ready Reckoner Rate (INR per Sq.Ft)', value: this.getF('kotakBbgGuidelineRateNA') ? 'NA' : (this.getF('kotakBbgGuidelineRate') || 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'g. Guideline/ Circle/ Ready Reckoner Rate (INR per Sq.Ft)', value: this.getF('kotakBbgGuidelineRateNA') ? 'NA' : formatRatePerUnitValue(this.getF('kotakBbgGuidelineRate'), 'Sq.ft.', 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // h. Guideline valuation

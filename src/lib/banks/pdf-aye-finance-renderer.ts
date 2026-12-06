@@ -9,6 +9,12 @@ import {
   BORDER_W,
 } from '../pdf-bank-renderer';
 import { rgb } from 'pdf-lib';
+import {
+  formatYearsValue,
+  formatRupeesValue,
+  formatRatePerUnitValue,
+  formatAreaValue,
+} from '../bank-input-constraints';
 
 export interface AyeBoundaryRow {
   direction: string;
@@ -485,8 +491,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlSection('II', 'Details of Structure and Specifications :');
     this.drawSlRow('1', 'Type of Construction', this.getF('typeOfConstruction', 'RCC Frame'), false, 180);
     this.drawSlRow('2', 'Year of Construction', this.getF('yearOfConstruction'), false, 180);
-    this.drawSlRow('3', 'Age of the Property', this.getF('ageOfProperty'), false, 180);
-    this.drawSlRow('4', 'Estimated Future Life', this.getF('estimatedFutureLife'), false, 180);
+    this.drawSlRow('3', 'Age of the Property', formatYearsValue(this.f.ageOfProperty, '-'), false, 180);
+    this.drawSlRow('4', 'Estimated Future Life', formatYearsValue(this.f.estimatedFutureLife, '-'), false, 180);
     this.drawSlRow('5', 'Present Condition of Building', this.getF('presentConditionOfBuilding', 'Good'), false, 180);
     this.drawSlRow('6', 'No. of Floors', this.getF('noOfFloors'), false, 180);
     this.drawSlRow('7', 'Permitted Use as per Plan', this.getF('permittedUseOfProperty'), false, 180);
@@ -584,8 +590,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       ]);
     });
 
-    this.drawSlRow('10 A', 'Final Carpet Area considered for valuation (Lower of above Point No.9)', this.getF('finalCarpetAreaConsidered'), true, 180);
-    this.drawSlRow('10 B', 'Considered BUA / SBUA (Sq.Ft.)', this.getF('consideredBuaSbua'), true, 180);
+    this.drawSlRow('10 A', 'Final Carpet Area considered for valuation (Lower of above Point No.9)', formatAreaValue(this.f.finalCarpetAreaConsidered, 'Sq.ft.'), true, 180);
+    this.drawSlRow('10 B', 'Considered BUA / SBUA (Sq.Ft.)', formatAreaValue(this.f.consideredBuaSbua, 'Sq.ft.'), true, 180);
     this.drawSlRow('11', 'If plans not available then is the structure confirming to the local bye laws', this.getF('structureConfirmingToByeLaws'), false, 180);
 
     this.drawSlRow('12', 'Deviation from building byelaws ( if any )', this.getF('deviationFromByeLaws', 'NA'), false, 180);
@@ -604,11 +610,11 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlSection('IV', 'Valuation of the Property : In view of the data available and basis for valuation, the valuation of the property under reference will as under');
     this.drawSlSection('A', 'For Land + Building (Row Houses/ Bungalow/ Villa) :');
 
-    this.drawSlRow('1', 'Land Area / Plot Area (Sq.ft.)', this.getF('landAreaSqft'), false, 180);
-    this.drawSlRow('2', 'Land Rate adopted for Valuation (Per Sq.ft.)', this.getF('landRatePerSqft'), false, 180);
+    this.drawSlRow('1', 'Land Area / Plot Area (Sq.ft.)', formatAreaValue(this.f.landAreaSqft, 'Sq.ft.'), false, 180);
+    this.drawSlRow('2', 'Land Rate adopted for Valuation (Per Sq.ft.)', formatRatePerUnitValue(this.f.landRatePerSqft, 'Sq.ft.'), false, 180);
     this.drawSlRow('3', 'Land Value (1*2)', this.getF('landValueTotal'), true, 180);
-    this.drawSlRow('4', 'Considered BUA (Sq.ft.)(GF)', this.getF('consideredBuaGf'), false, 180);
-    this.drawSlRow('5', 'Rate for Construction of Building', this.getF('rateConstructionBuilding'), false, 180);
+    this.drawSlRow('4', 'Considered BUA (Sq.ft.)(GF)', formatAreaValue(this.f.consideredBuaGf, 'Sq.ft.'), false, 180);
+    this.drawSlRow('5', 'Rate for Construction of Building', formatRatePerUnitValue(this.f.rateConstructionBuilding, 'Sq.ft.'), false, 180);
     const rawDepRate = this.f.depreciationRatePerAnnum;
     const depRateDisplay =
       rawDepRate !== undefined && String(rawDepRate).trim() !== ''
@@ -626,7 +632,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       false,
       180
     );
-    this.drawSlRow('7', 'Less: for immediate repairs / Painting / structural repairs for the flat and building', this.getF('lessImmediateRepairs', 'NA'), false, 180);
+    this.drawSlRow('7', 'Less: for immediate repairs / Painting / structural repairs for the flat and building', formatRupeesValue(this.f.lessImmediateRepairs ?? 'NA', 'NA'), false, 180);
     this.drawSlRow('8', 'Construction Value of building', this.getF('constructionValueBuilding'), true, 180);
     this.drawSlRow('9', 'Present Market Value of Building/ House (3+8) as on date stage', this.getF('presentMarketValueCombined'), true, 180);
     this.drawSlRow('10', 'Market Value of Property after 100% Completion', this.getF('marketValue100Percent'), true, 180);
@@ -634,16 +640,16 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     // B. For Apartment / Flat
     this.checkPageBreak(100);
     this.drawSlSection('B', 'For Apartment/ Flat/ Ready properties :');
-    this.drawSlRow('1', 'Considered Area (Carpet /BUA/ Salable Area) (Sq.ft.)', this.getF('apartmentConsideredArea', 'NA'), false, 180);
-    this.drawSlRow('2', 'Market Rate including depreciation factor (per Sq.ft.)', this.getF('apartmentMarketRate', 'NA'), false, 180);
+    this.drawSlRow('1', 'Considered Area (Carpet /BUA/ Salable Area) (Sq.ft.)', formatAreaValue(this.f.apartmentConsideredArea ?? 'NA', 'Sq.ft.', 'NA'), false, 180);
+    this.drawSlRow('2', 'Market Rate including depreciation factor (per Sq.ft.)', formatRatePerUnitValue(this.f.apartmentMarketRate ?? 'NA', 'Sq.ft.', 'NA'), false, 180);
     this.drawSlRow('3', 'Fair Market Value of property (1*2)', this.getF('apartmentFairMarketValue', 'NA'), false, 180);
-    this.drawSlRow('4', 'Present Value of Property w.r.t. current work stage (In under Construction property)', this.getF('apartmentPresentWorkStageValue', 'NA'), false, 180);
+    this.drawSlRow('4', 'Present Value of Property w.r.t. current work stage (In under Construction property)', formatRupeesValue(this.f.apartmentPresentWorkStageValue ?? 'NA', 'NA'), false, 180);
 
     // C. Related Values
     this.checkPageBreak(110);
     this.drawSlSection('C', 'Related Values :');
-    this.drawSlRow('1', 'Government Value / Circle Value', this.getF('governmentCircleValue'), true, 180);
-    this.drawSlRow('2', 'Insurance Value', this.getF('insuranceValue', 'NA'), false, 180);
+    this.drawSlRow('1', 'Government Value / Circle Value', formatRupeesValue(this.f.governmentCircleValue, '-'), true, 180);
+    this.drawSlRow('2', 'Insurance Value', formatRupeesValue(this.f.insuranceValue ?? 'NA', 'NA'), false, 180);
     this.drawSlRow('3', 'Forced Sale Value (80% of FMV)', this.getF('forcedSaleValue'), true, 180);
     this.drawSlRow('4', 'Conservative Value (90% of FMV)', this.getF('conservativeValue'), true, 180);
 

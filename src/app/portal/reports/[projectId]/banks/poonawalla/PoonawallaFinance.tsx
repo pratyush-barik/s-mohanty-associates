@@ -2672,7 +2672,6 @@ function BuildingDetailsSection({
                 handleChange('propertyAge', e.target.value);
               }}
               disabled={isReadOnly}
-              placeholder="e.g. 5 Years"
             />
           </Field>
         </div>
@@ -3624,7 +3623,6 @@ function ConstructedAreaRatesSection({
                         value={fields[areaKey] ?? ''}
                         onChange={(e) => handleChange(areaKey, e.target.value)}
                         disabled={isReadOnly}
-                        placeholder="Area (Sqft)..."
                       />
                     </td>
                     <td className="p-2.5 border-r border-orange-200">
@@ -3635,7 +3633,6 @@ function ConstructedAreaRatesSection({
                         value={fields[priceKey] ?? ''}
                         onChange={(e) => handleChange(priceKey, e.target.value)}
                         disabled={isReadOnly}
-                        placeholder="Rate (₹)..."
                       />
                     </td>
                     <td className="p-2.5 border-r border-orange-200">
@@ -3754,7 +3751,6 @@ function ConstructedAreaRatesSection({
                 handleChange('landAreaSqyds', e.target.value);
               }}
               disabled={isReadOnly}
-              placeholder="Enter Land in sqyds..."
             />
           </Field>
 
@@ -3782,7 +3778,6 @@ function ConstructedAreaRatesSection({
                 handleChange('compositeRate', e.target.value);
               }}
               disabled={isReadOnly}
-              placeholder="Enter Construction / Composite Rate per sqft..."
             />
           </Field>
 

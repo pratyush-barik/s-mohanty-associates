@@ -14,6 +14,7 @@
  */
 
 import { rgb, PDFImage } from 'pdf-lib';
+import { formatYearsValue, formatRupeesValue } from '@/lib/bank-input-constraints';
 import {
   PDFBankRenderer,
   PAGE_W,
@@ -1367,12 +1368,12 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawBandhanRow('B.', 'NAME OF THE LESSEE:', fields.lesseeName || '');
     this.drawBandhanRow('C.', 'NATURE OF LEASE:', fields.natureOfLease || '');
     this.drawBandhanRow('D.', 'DATE OF COMMENCEMENT OF LEASE:', fields.dateCommencementLease || '');
-    this.drawBandhanRow('E.', 'PERIOD OF LEASE:', fields.periodOfLease || '');
+    this.drawBandhanRow('E.', 'PERIOD OF LEASE:', fields.periodOfLease ? formatYearsValue(fields.periodOfLease, '') : '');
     this.drawBandhanRow('F.', 'TERMS OF RENEWAL:', fields.termsOfRenewal || '');
-    this.drawBandhanRow('G.', 'LEASE PREMIUM / RENT PER ANNUM:', fields.leasePremiumRentPerAnnum || '');
-    this.drawBandhanRow('H.', 'UN-EXPIRED PERIOD OF LEASE:', fields.unexpiredPeriodOfLease || '');
-    this.drawBandhanRow('I.', 'INITIAL PREMIUM:', fields.initialPremium || '');
-    this.drawBandhanRow('J.', 'GROUND RENT PAYABLE PER ANNUM:', fields.groundRentPerAnnum || '');
+    this.drawBandhanRow('G.', 'LEASE PREMIUM / RENT PER ANNUM:', fields.leasePremiumRentPerAnnum ? formatRupeesValue(fields.leasePremiumRentPerAnnum, '') : '');
+    this.drawBandhanRow('H.', 'UN-EXPIRED PERIOD OF LEASE:', fields.unexpiredPeriodOfLease ? formatYearsValue(fields.unexpiredPeriodOfLease, '') : '');
+    this.drawBandhanRow('I.', 'INITIAL PREMIUM:', fields.initialPremium ? formatRupeesValue(fields.initialPremium, '') : '');
+    this.drawBandhanRow('J.', 'GROUND RENT PAYABLE PER ANNUM:', fields.groundRentPerAnnum ? formatRupeesValue(fields.groundRentPerAnnum, '') : '');
     this.drawBandhanRow('K.', 'UNEARNED INCREASE PAYABLE TO THE LESSOR IN THE EVENT OF SALE OR TRANSFER:', fields.unearnedIncreasePayable || '');
     this.drawBandhanRow('L.', 'WHETHER LEASE AGREEMENT PERMITS CREATION OF MORTGAGE:', fields.leasePermitsMortgage || '');
 
@@ -1380,8 +1381,8 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawBandhanRow('2.3', 'RENT:', fields.rentOccupationStatus || 'The Plot is occupied by Owner', true, false, TABLE_FONT_SIZE, LBL_BG);
     this.drawBandhanRow('A.', 'NAMES OF TENANTS/LESSEES / LICENSEES, ETC.:', fields.tenantNames || '');
     this.drawBandhanRow('B.', 'PORTION IN THEIR OCCUPATION:', fields.tenantPortionOccupied || '');
-    this.drawBandhanRow('C.', 'MONTHLY OR ANNUAL RENT / COMPENSATION / LICENSE FEE, ETC. PAID BY EACH:', fields.monthlyAnnualRentPaid || '');
-    this.drawBandhanRow('D.', 'GROSS AMOUNT RECEIVED FOR THE WHOLE PROPERTY:', fields.grossRentReceived || '');
+    this.drawBandhanRow('C.', 'MONTHLY OR ANNUAL RENT / COMPENSATION / LICENSE FEE, ETC. PAID BY EACH:', fields.monthlyAnnualRentPaid ? formatRupeesValue(fields.monthlyAnnualRentPaid, '') : '');
+    this.drawBandhanRow('D.', 'GROSS AMOUNT RECEIVED FOR THE WHOLE PROPERTY:', fields.grossRentReceived ? formatRupeesValue(fields.grossRentReceived, '') : '');
 
     // 3. Brief Description of Property
     this.drawBandhanSpannedRow('3.', 'BRIEF DESCRIPTION OF THE PROPERTY:', TABLE_FONT_SIZE, LBL_BG);
@@ -1545,7 +1546,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
       : fields.yearCommencementCompletion;
     this.drawBandhanRow('B.', 'YEAR OF COMMENCEMENT OF CONSTRUCTION AND YEAR OF COMPLETION:', derivedYears || fields.yearCommencementCompletion || '');
     this.drawBandhanRow('C.', 'TYPE OF CONSTRUCTION-LOAD BEARING WALLS/RCC FRAMES/STEEL FRAME:', fields.typeOfConstruction || 'RCC Frames');
-    this.drawBandhanRow('D.', 'ESTIMATED FUTURE LIFE:', fields.estimatedFutureLife ? (fields.estimatedFutureLife.toLowerCase().includes('yr') ? fields.estimatedFutureLife : `${fields.estimatedFutureLife} Yrs`) : '60 Yrs');
+    this.drawBandhanRow('D.', 'ESTIMATED FUTURE LIFE:', formatYearsValue(fields.estimatedFutureLife || '60', '60 Years'));
     this.drawBandhanRow('E.', 'WHAT IS THE FLOOR SPACE INDEX PERMISSIBLE AND PERCENTAGE ACTUALLY UTILIZED?:', fields.farFsiPermissibleUtilized || '');
     this.drawBandhanRow('F.', 'APPROVAL LETTER NO & DATE OF DEVELOPMENT AUTHORITY/MUNICIPALITY/LOCAL BODY AUTHORISING CONSTRUCTION:', fields.buildingApprovalAuthorityDetails || '');
     this.drawBandhanRow('G.', 'WHETHER THE CONSTRUCTION HAS BEEN MADE AS PER APPROVED PLAN? (DEVIATIONS IF ANY):', fields.constructionAsPerPlanDeviations || 'Yes');
@@ -1583,8 +1584,8 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawBandhanRow('K.', 'WHETHER THE PROPERTY IS UNDER RENT CONTROL ACT:', fields.isUnderRentControlAct || 'No');
     this.drawBandhanRow('L.', 'NAMES OF TENANTS / LESSEE / LICENSEES, ETC:', fields.buildingTenantNames || '');
     this.drawBandhanRow('M.', 'PORTIONS IN THEIR OCCUPATION:', fields.buildingTenantPortions || '');
-    this.drawBandhanRow('N.', 'MONTHLY OR ANNUAL RENT/COMPENSATION /LICENSE FEE, ETC. PAID BY EACH:', fields.buildingMonthlyRent || '');
-    this.drawBandhanRow('O.', 'GROSS AMOUNT RECEIVED FOR THE WHOLE PROPERTY:', fields.buildingGrossRent || '');
+    this.drawBandhanRow('N.', 'MONTHLY OR ANNUAL RENT/COMPENSATION /LICENSE FEE, ETC. PAID BY EACH:', fields.buildingMonthlyRent ? formatRupeesValue(fields.buildingMonthlyRent, '') : '');
+    this.drawBandhanRow('O.', 'GROSS AMOUNT RECEIVED FOR THE WHOLE PROPERTY:', fields.buildingGrossRent ? formatRupeesValue(fields.buildingGrossRent, '') : '');
     this.drawBandhanRow('P.', 'ARE ANY OF THE OCCUPANTS RELATED TO, OR CLOSE BUSINESS ASSOCIATES OF THE OWNER?:', fields.occupantsRelatedToOwner || 'Not Applicable');
     this.drawBandhanRow('Q.', 'FIXTURES (FANS, GEYSERS, COOKING RANGES) CHARGES BORNE BY OWNER:', fields.fixturesAmountRecovered || 'Borne by Owner');
     this.drawBandhanRow('R.', 'DETAILS OF WATER AND ELECTRICITY CHARGES BORNE BY OWNER:', fields.waterElectricityChargesBorneBy || 'Borne by Owner');

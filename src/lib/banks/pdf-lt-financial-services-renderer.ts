@@ -3,6 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue } from '../bank-input-constraints';
 
 export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
   private fields: any;
@@ -147,8 +148,8 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
     this.drawSectionHeader('V. PROPERTY SPECIFICATIONS');
     this.drawLTRow('Approved use:', this.getF('approvedUse'), 'Property type:', this.getF('propertyType', 'Row House'));
     this.drawLTRow('Structure type:', this.getF('structureType', 'RCC'), 'No. of Floors:', this.getF('noOfFloors', 'NA'));
-    this.drawLTRow('Property holding:', this.getF('propertyHolding', 'Freehold'), 'Property Residual Age:', this.getF('residualAge', '') ? `${this.getF('residualAge')} Years` : 'NA');
-    this.drawLTRow('Property Age:', this.getF('propertyAge', '') ? `${this.getF('propertyAge')} Years` : 'NA', 'Floor No.:', this.getF('floorNo', 'NA'));
+    this.drawLTRow('Property holding:', this.getF('propertyHolding', 'Freehold'), 'Property Residual Age:', this.getF('residualAge', '') ? formatYearsValue(this.getF('residualAge')) : 'NA');
+    this.drawLTRow('Property Age:', this.getF('propertyAge', '') ? formatYearsValue(this.getF('propertyAge')) : 'NA', 'Floor No.:', this.getF('floorNo', 'NA'));
     this.drawLTRow('Building Structure:', this.getF('buildingStructure'), 'No. of Lifts:', this.getF('noOfLifts', 'NA'));
     this.drawLTRow('No. of wings:', this.getF('noOfWings', 'NA'), 'External Appearance:', this.getF('externalAppearance'));
     this.drawLTRow('Maintenance:', this.getF('maintenance'), '', '');
@@ -191,7 +192,7 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
     this.drawLTRow('Contact Number:', this.getF('fprContact', ''), 'KYC Reference:', this.getF('fprKyc'));
     this.drawLTRow('Society board verified:', this.getF('societyBoardVerified', 'NA'), 'Owner name matching:', this.getF('ownerNameMatching', 'NA'));
     this.drawLTRow('Discrepancies if any:', this.getF('discrepancies'), 'Occupancy status:', this.getF('occupancyStatus', 'Occupied'));
-    this.drawLTRow('Occupied by:', this.getF('occupiedBy', 'Self occupied'), 'Residing since:', this.getF('residingSince', '') ? `${this.getF('residingSince')} Years` : 'NA');
+    this.drawLTRow('Occupied by:', this.getF('occupiedBy', 'Self occupied'), 'Residing since:', this.getF('residingSince', '') ? formatYearsValue(this.getF('residingSince')) : 'NA');
 
     this.advanceCursor(4);
 

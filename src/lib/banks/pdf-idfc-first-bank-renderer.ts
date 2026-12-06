@@ -5,6 +5,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatAreaValue, formatRatePerUnitValue } from '../bank-input-constraints';
 
 export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
   private fields: any;
@@ -154,10 +155,10 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
 
     this.drawIDFCRow('11', 'Unit Details - Located on Floor No.', this.getF('unit_floor_no', 'GF'));
     this.drawIDFCRow('', 'No. of rooms / Road Facing', `Rooms: ${this.getF('no_of_rooms', '')} | Facing: ${this.getF('road_facing')}`);
-    this.drawIDFCRow('', 'Carpet Area / Built-up Area', `Carpet: ${this.getF('carpet_area_measured', '')} sqft | Built-up: ${this.getF('builtup_area_measured', '')} sqft`);
+    this.drawIDFCRow('', 'Carpet Area / Built-up Area', `Carpet: ${formatAreaValue(this.getF('carpet_area_measured', ''), 'Sq.ft.')} | Built-up: ${formatAreaValue(this.getF('builtup_area_measured', ''), 'Sq.ft.')}`);
 
     this.drawIDFCRow('12', 'Quality of Construction', `Exteriors: ${this.getF('quality_exteriors')} | Interiors: ${this.getF('quality_interiors')}`);
-    this.drawIDFCRow('13', 'Age of the property / Residual life', `Age: ${this.getF('age_of_property')} | Residual: ${this.getF('residual_life')}`);
+    this.drawIDFCRow('13', 'Age of the property / Residual life', `Age: ${formatYearsValue(this.getF('age_of_property'), 'NA')} | Residual: ${formatYearsValue(this.getF('residual_life'), 'NA')}`);
 
     this.advanceCursor(4);
 
@@ -254,10 +255,10 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
       ]);
     });
 
-    this.drawIDFCRow('20', 'Carpet Area As Measured', `${this.getF('carpet_area_measured', '')} sqft`);
-    this.drawIDFCRow('', 'Carpet Area as per Agreement / Plan', `Agreement: ${this.getF('carpet_area_agreement', 'NA')} | Plan: ${this.getF('carpet_area_plan', '')} sqft`);
-    this.drawIDFCRow('', 'Area Considered For Valuation', `${this.getF('area_considered_valuation', '')} sqft`);
-    this.drawIDFCRow('20A', 'Ready Reckoner Rate (Govt. approved)', `Rs. ${this.getF('ready_reckoner_rate', '')}/- per sqft (in IGR)`);
+    this.drawIDFCRow('20', 'Carpet Area As Measured', formatAreaValue(this.getF('carpet_area_measured', ''), 'Sq.ft.'));
+    this.drawIDFCRow('', 'Carpet Area as per Agreement / Plan', `Agreement: ${this.getF('carpet_area_agreement', 'NA')} | Plan: ${formatAreaValue(this.getF('carpet_area_plan', ''), 'Sq.ft.')}`);
+    this.drawIDFCRow('', 'Area Considered For Valuation', formatAreaValue(this.getF('area_considered_valuation', ''), 'Sq.ft.'));
+    this.drawIDFCRow('20A', 'Ready Reckoner Rate (Govt. approved)', `${formatRatePerUnitValue(this.getF('ready_reckoner_rate', ''), 'Sq.ft.')} (in IGR)`);
 
     this.advanceCursor(4);
 

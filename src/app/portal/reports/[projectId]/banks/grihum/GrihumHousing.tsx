@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
 import { Lock, Scale, ShieldCheck, FileText, Plus, Trash2, IndianRupee } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 
@@ -2128,7 +2128,6 @@ function ArchitecturalAspectsSection({
                           value={row.carpetArea || ''}
                           onChange={(e) => updateRow(row.id, { carpetArea: e.target.value })}
                           disabled={isReadOnly}
-                          placeholder="Sq.ft"
                         />
                       </td>
 
@@ -2155,7 +2154,6 @@ function ArchitecturalAspectsSection({
                             });
                           }}
                           disabled={isReadOnly}
-                          placeholder="Sq.ft"
                         />
                       </td>
 
@@ -2182,7 +2180,6 @@ function ArchitecturalAspectsSection({
                             });
                           }}
                           disabled={isReadOnly}
-                          placeholder="Sq.ft"
                         />
                       </td>
 
@@ -2215,7 +2212,6 @@ function ArchitecturalAspectsSection({
                               value={effectiveAdopted}
                               onChange={(e) => updateRow(row.id, { adoptedBua: e.target.value })}
                               disabled={isReadOnly || !row.adoptedBuaEditOn}
-                              placeholder="Adopted Sq.ft"
                             />
                             {!row.adoptedBuaEditOn && (
                               <div className="absolute right-2 top-2 text-[10px] text-amber-900 font-semibold pointer-events-none flex items-center gap-0.5">
@@ -2468,31 +2464,35 @@ export function EngineeringAspectsSection({
             }
           >
             <div className="relative">
-              <input
-                type="number"
-                step="any"
-                min="0"
-                className={`${inputCls} font-medium ${
-                  !fields.grihamPresentAgeEditOn ? 'bg-gray-100/80 text-gray-800' : 'bg-white'
-                }`}
-                value={effectiveAge}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  handleChange('grihamPresentAge', val);
-                  if (!fields.grihamFuturePhysicalLifeEditOn) {
-                    const num = parseFloat(val);
-                    if (!isNaN(num) && num >= 0) {
-                      handleChange('grihamFuturePhysicalLife', String(Math.max(0, 60 - num)));
+              {fields.grihamPresentAgeEditOn ? (
+                <UnitInput
+                  className={inputCls}
+                  value={effectiveAge}
+                  onChange={(val) => {
+                    handleChange('grihamPresentAge', val);
+                    if (!fields.grihamFuturePhysicalLifeEditOn) {
+                      const num = parseFloat(val);
+                      if (!isNaN(num) && num >= 0) {
+                        handleChange('grihamFuturePhysicalLife', String(Math.max(0, 60 - num)));
+                      }
                     }
-                  }
-                }}
-                disabled={isReadOnly || !fields.grihamPresentAgeEditOn}
-                placeholder="Age in Years"
-              />
-              {!fields.grihamPresentAgeEditOn && (
-                <div className="absolute right-2 top-2 text-[10px] text-red-900 font-semibold pointer-events-none flex items-center gap-1">
-                  <Lock className="w-2.5 h-2.5" /> Auto: {currentYear} - Year
-                </div>
+                  }}
+                  disabled={isReadOnly}
+                  suffix="Years"
+                />
+              ) : (
+                <>
+                  <input
+                    type="text"
+                    className={`${inputCls} font-medium bg-gray-100/80 text-gray-800`}
+                    value={effectiveAge}
+                    disabled={true}
+                    readOnly
+                  />
+                  <div className="absolute right-2 top-2 text-[10px] text-red-900 font-semibold pointer-events-none flex items-center gap-1">
+                    <Lock className="w-2.5 h-2.5" /> Auto: {currentYear} - Year
+                  </div>
+                </>
               )}
             </div>
           </Field>
@@ -2518,22 +2518,27 @@ export function EngineeringAspectsSection({
             }
           >
             <div className="relative">
-              <input
-                type="number"
-                step="any"
-                min="0"
-                className={`${inputCls} font-medium ${
-                  !fields.grihamFuturePhysicalLifeEditOn ? 'bg-gray-100/80 text-gray-800' : 'bg-white'
-                }`}
-                value={effectiveFutureLife}
-                onChange={(e) => handleChange('grihamFuturePhysicalLife', e.target.value)}
-                disabled={isReadOnly || !fields.grihamFuturePhysicalLifeEditOn}
-                placeholder="Residual Life (Years)"
-              />
-              {!fields.grihamFuturePhysicalLifeEditOn && (
-                <div className="absolute right-2 top-2 text-[10px] text-red-900 font-semibold pointer-events-none flex items-center gap-1">
-                  <Lock className="w-2.5 h-2.5" /> Auto: 60 - Age
-                </div>
+              {fields.grihamFuturePhysicalLifeEditOn ? (
+                <UnitInput
+                  className={inputCls}
+                  value={effectiveFutureLife}
+                  onChange={(val) => handleChange('grihamFuturePhysicalLife', val)}
+                  disabled={isReadOnly}
+                  suffix="Years"
+                />
+              ) : (
+                <>
+                  <input
+                    type="text"
+                    className={`${inputCls} font-medium bg-gray-100/80 text-gray-800`}
+                    value={effectiveFutureLife}
+                    disabled={true}
+                    readOnly
+                  />
+                  <div className="absolute right-2 top-2 text-[10px] text-red-900 font-semibold pointer-events-none flex items-center gap-1">
+                    <Lock className="w-2.5 h-2.5" /> Auto: 60 - Age
+                  </div>
+                </>
               )}
             </div>
           </Field>
@@ -3120,21 +3125,17 @@ export function ValuationApproachesSection({
                 value={fields.grihamValuationLandAreaDocs ?? (fields.landAreaDocs || fields.legalArea || '')}
                 onChange={(e) => handleChange('grihamValuationLandAreaDocs', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. Ac. 0.050 dec / 2178 sqft"
               />
             </Field>
 
             {/* Land Area (In Sqft) */}
-            <Field label={<span className="font-semibold text-gray-700">LAND AREA (IN SQFT)</span>}>
-              <input
-                type="number"
-                step="any"
-                min="0"
+            <Field label={<span className="font-semibold text-gray-700">LAND AREA</span>}>
+              <UnitInput
                 className={inputCls}
                 value={fields.grihamValuationLandAreaSqft ?? (fields.landAreaSqft || '')}
-                onChange={(e) => handleChange('grihamValuationLandAreaSqft', e.target.value)}
+                onChange={(val) => handleChange('grihamValuationLandAreaSqft', val)}
                 disabled={isReadOnly}
-                placeholder="Sqft (e.g. 2178)"
+                suffix="Sq.ft."
               />
             </Field>
 
@@ -3169,7 +3170,6 @@ export function ValuationApproachesSection({
                   value={effectiveAdoptableBua}
                   onChange={(e) => handleChange('grihamValuationAdoptableBua', e.target.value)}
                   disabled={isReadOnly || !fields.grihamValuationAdoptableBuaEditOn}
-                  placeholder="Adopted BUA (Sqft)"
                 />
                 {!fields.grihamValuationAdoptableBuaEditOn && (
                   <div className="absolute right-2 top-2 text-[10px] text-emerald-900 font-semibold pointer-events-none flex items-center gap-1">
@@ -3192,30 +3192,26 @@ export function ValuationApproachesSection({
             </Field>
 
             {/* Recommended Rate of Land (Rs per sqft) */}
-            <Field label={<span className="font-semibold text-gray-700">RECOMMENDED RATE OF LAND (RS/SQFT)</span>}>
-              <input
-                type="number"
-                step="any"
-                min="0"
+            <Field label={<span className="font-semibold text-gray-700">RECOMMENDED RATE OF LAND</span>}>
+              <UnitInput
                 className={inputCls}
                 value={fields.grihamValuationRecommendedLandRate || ''}
-                onChange={(e) => handleChange('grihamValuationRecommendedLandRate', e.target.value)}
+                onChange={(val) => handleChange('grihamValuationRecommendedLandRate', val)}
                 disabled={isReadOnly}
-                placeholder="Rate in Rs. per sqft"
+                prefix="Rs."
+                suffix="/Sq.ft."
               />
             </Field>
 
             {/* Construction Cost (Rs per sft) */}
-            <Field label={<span className="font-semibold text-gray-700">CONSTRUCTION COST (RS/SQFT)</span>}>
-              <input
-                type="number"
-                step="any"
-                min="0"
+            <Field label={<span className="font-semibold text-gray-700">CONSTRUCTION COST</span>}>
+              <UnitInput
                 className={inputCls}
                 value={fields.grihamValuationConstructionCostPerSqft || ''}
-                onChange={(e) => handleChange('grihamValuationConstructionCostPerSqft', e.target.value)}
+                onChange={(val) => handleChange('grihamValuationConstructionCostPerSqft', val)}
                 disabled={isReadOnly}
-                placeholder="Cost in Rs. per sqft"
+                prefix="Rs."
+                suffix="/Sq.ft."
               />
             </Field>
           </div>
@@ -3392,7 +3388,6 @@ export function ValuationApproachesSection({
                   value={effectiveMvPresent}
                   onChange={(e) => handleChange('grihamValuationMarketValuePresent', e.target.value)}
                   disabled={isReadOnly || !fields.grihamValuationMarketValuePresentEditOn}
-                  placeholder="Market Value (Rs)"
                 />
                 {!fields.grihamValuationMarketValuePresentEditOn && (
                   <div className="absolute right-2 top-2.5 text-[10px] text-emerald-900 font-semibold pointer-events-none flex items-center gap-1">
@@ -3447,7 +3442,6 @@ export function ValuationApproachesSection({
                   value={effectiveDistress}
                   onChange={(e) => handleChange('grihamValuationDistressValue', e.target.value)}
                   disabled={isReadOnly || !fields.grihamValuationDistressValueEditOn}
-                  placeholder="Distress Value (Rs)"
                 />
                 {!fields.grihamValuationDistressValueEditOn && (
                   <div className="absolute right-2 top-2.5 text-[10px] text-amber-900 font-semibold pointer-events-none flex items-center gap-1">
@@ -3486,16 +3480,14 @@ export function ValuationApproachesSection({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Government Guideline for Land (Rs per sqft) */}
-            <Field label={<span className="font-semibold text-gray-700">GOVERNMENT GUIDELINE FOR LAND (RS/SQFT)</span>}>
-              <input
-                type="number"
-                step="any"
-                min="0"
+            <Field label={<span className="font-semibold text-gray-700">GOVERNMENT GUIDELINE FOR LAND</span>}>
+              <UnitInput
                 className={inputCls}
                 value={fields.grihamValuationGovtLandRatePerSqft || ''}
-                onChange={(e) => handleChange('grihamValuationGovtLandRatePerSqft', e.target.value)}
+                onChange={(val) => handleChange('grihamValuationGovtLandRatePerSqft', val)}
                 disabled={isReadOnly}
-                placeholder="Govt. land rate per sqft"
+                prefix="Rs."
+                suffix="/Sq.ft."
               />
             </Field>
 
@@ -3541,16 +3533,14 @@ export function ValuationApproachesSection({
             </Field>
 
             {/* Government Guideline for Flats (Rs per sqft) */}
-            <Field label={<span className="font-semibold text-gray-700">GOVERNMENT GUIDELINE FOR FLATS (RS/SQFT)</span>}>
-              <input
-                type="number"
-                step="any"
-                min="0"
+            <Field label={<span className="font-semibold text-gray-700">GOVERNMENT GUIDELINE FOR FLATS</span>}>
+              <UnitInput
                 className={inputCls}
                 value={fields.grihamValuationGovtFlatRatePerSqft || ''}
-                onChange={(e) => handleChange('grihamValuationGovtFlatRatePerSqft', e.target.value)}
+                onChange={(val) => handleChange('grihamValuationGovtFlatRatePerSqft', val)}
                 disabled={isReadOnly}
-                placeholder="Govt. flat rate per sqft"
+                prefix="Rs."
+                suffix="/Sq.ft."
               />
             </Field>
 

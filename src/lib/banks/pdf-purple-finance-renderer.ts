@@ -2,6 +2,7 @@ import {
   PDFBankRenderer,
   CONTENT_W,
 } from '../pdf-bank-renderer';
+import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue, formatAreaValue } from '../bank-input-constraints';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
 
 export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
@@ -158,32 +159,32 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
 
     // 4. Construction Details
     this.drawPurpleHeader('4. CONSTRUCTION DETAILS');
-    this.drawPurpleRow('6.a', 'Area of the Plot/flat', this.getF('plotArea', ''), true);
+    this.drawPurpleRow('6.a', 'Area of the Plot/flat', formatAreaValue(this.getF('plotArea', ''), 'Sq.ft.'), true);
     this.drawPurpleRow('b.', 'Demarcation at Site', this.getF('demarcationAtSite', 'No'));
     this.drawPurpleRow('c.', 'Approved Built up Area (Floorwise)', this.getF('approvedBua', ''));
-    this.drawPurpleRow('d.', 'Measured Built up Area (Total)', this.getF('measuredBuaTotal', ''), true);
+    this.drawPurpleRow('d.', 'Measured Built up Area (Total)', formatAreaValue(this.getF('measuredBuaTotal', ''), 'Sq.ft.'), true);
     this.drawPurpleRow('', 'Measured BUA Breakup (G.F.)', this.getF('measuredBuaGf', ''));
     this.drawPurpleRow('f.', 'Construction as per approved plan/byelaws', this.getF('constructionAsPerPlan', 'NA'));
     this.drawPurpleRow('g.', 'Details of Extra Construction', this.getF('extraConstructionDetails', 'NA'));
     this.drawPurpleRow('h.', 'Side Margins (Front, Right, Left, Back)', `Front: ${this.getF('marginFront', 'NA')} | Right: ${this.getF('marginRight', 'NA')} | Left: ${this.getF('marginLeft', 'NA')} | Back: ${this.getF('marginBack', 'NA')}`);
     this.drawPurpleRow('i.', 'Quality of construction', this.getF('qualityOfConstruction', 'Average'));
     this.drawPurpleRow('j.', 'Maintenance of the Property', this.getF('maintenanceOfProperty', 'Average'));
-    this.drawPurpleRow('k.', 'Current Life of the structure', this.getF('currentLife', ''));
-    this.drawPurpleRow('l.', 'Projected Life of the Structure', this.getF('projectedLife', ''));
+    this.drawPurpleRow('k.', 'Current Life of the structure', formatYearsValue(this.getF('currentLife', ''), '-'));
+    this.drawPurpleRow('l.', 'Projected Life of the Structure', formatYearsValue(this.getF('projectedLife', ''), '-'));
 
     // 5. Valuation & Rates
     this.drawPurpleHeader('5. RECOMMENDED VALUATION OF THE PROPERTY');
-    this.drawPurpleRow('7.a', 'Recommended rate of the Plot/Flat', this.getF('plotRate', ''), true);
-    this.drawPurpleRow('b.', 'Value of the Plot/Flat (Approved)', this.getF('plotValue', ''), true);
-    this.drawPurpleRow('d.', 'Total Cost of construction (Measured GF RCC)', this.getF('constructionValue', ''), true);
+    this.drawPurpleRow('7.a', 'Recommended rate of the Plot/Flat', formatRatePerUnitValue(this.getF('plotRate', ''), 'Sq.ft.'), true);
+    this.drawPurpleRow('b.', 'Value of the Plot/Flat (Approved)', formatRupeesValue(this.getF('plotValue', ''), '-'), true);
+    this.drawPurpleRow('d.', 'Total Cost of construction (Measured GF RCC)', formatRupeesValue(this.getF('constructionValue', ''), '-'), true);
     this.drawPurpleRow('e.', 'Stage of Construction', this.getF('stageOfConstruction', '100%'));
     this.drawPurpleRow('f.', '% Work completed', this.getF('percentWorkCompleted'));
     this.drawPurpleRow('g.', '% Disbursement Recommended', this.getF('percentDisbursement'));
-    this.drawPurpleRow('h.', 'Current Value of the Property (Plot + construction)', this.getF('currentTotalValue', ''), true);
+    this.drawPurpleRow('h.', 'Current Value of the Property (Plot + construction)', formatRupeesValue(this.getF('currentTotalValue', ''), '-'), true);
     this.drawPurpleRow('i.', 'Date of Property Visit', this.getF('dateOfVisit', ''));
-    this.drawPurpleRow('8.', 'Valuation as per Government reckoner rates', this.getF('govtReckonerRate', ''));
-    this.drawPurpleRow('9.', 'Distressed valuation of the Property', this.getF('distressValue', ''), true);
-    this.drawPurpleRow('10.', 'Rental value per month', this.getF('rentalValue'));
+    this.drawPurpleRow('8.', 'Valuation as per Government reckoner rates', formatRupeesValue(this.getF('govtReckonerRate', ''), '-'));
+    this.drawPurpleRow('9.', 'Distressed valuation of the Property', formatRupeesValue(this.getF('distressValue', ''), '-'), true);
+    this.drawPurpleRow('10.', 'Rental value per month', formatRupeesValue(this.getF('rentalValue'), '-'));
 
     // 6. Remarks, Undertaking & Declaration
     this.drawPurpleHeader('6. REMARKS & UNDERTAKING');

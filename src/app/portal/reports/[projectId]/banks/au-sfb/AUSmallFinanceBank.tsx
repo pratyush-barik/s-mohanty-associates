@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportTitleCard,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -27,6 +28,7 @@ import { SignatureStampControl,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import { sanitizePositiveFloat } from '@/lib/bank-input-constraints';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFAUSmallFinanceBankRenderer } from '@/lib/banks/pdf-au-small-finance-bank-renderer';
 
@@ -816,35 +818,29 @@ export default function AUSmallFinanceBank({
         <Section id="sec-property" number={3} title="Property Details, Dimensions & Boundaries">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Area of Land (Sq. ft) *">
-              <input
-                type="text"
-                value={fields.landAreaSqft || ''}
-                onChange={(e) => updateField('landAreaSqft', e.target.value)}
+              <UnitInput
+                suffix="Sq.ft."
+                value={fields.landAreaSqft}
+                onChange={(v) => updateField('landAreaSqft', v)}
                 disabled={isReadOnly}
-                className={inputCls}
-                placeholder="2395"
               />
             </Field>
 
             <Field label="Area of Land (Sq. m)">
-              <input
-                type="text"
-                value={fields.landAreaSqm || ''}
-                onChange={(e) => updateField('landAreaSqm', e.target.value)}
+              <UnitInput
+                suffix="Sq.m."
+                value={fields.landAreaSqm}
+                onChange={(v) => updateField('landAreaSqm', v)}
                 disabled={isReadOnly}
-                className={inputCls}
-                placeholder="222.5"
               />
             </Field>
 
             <Field label="Area of Land (Sq. yd)">
-              <input
-                type="text"
-                value={fields.landAreaSqyd || ''}
-                onChange={(e) => updateField('landAreaSqyd', e.target.value)}
+              <UnitInput
+                suffix="Sq.yd."
+                value={fields.landAreaSqyd}
+                onChange={(v) => updateField('landAreaSqyd', v)}
                 disabled={isReadOnly}
-                className={inputCls}
-                placeholder="266.11"
               />
             </Field>
 
@@ -871,24 +867,22 @@ export default function AUSmallFinanceBank({
             </Field>
 
             <Field label="Age of Property (Years)">
-              <input
-                type="text"
-                value={fields.propertyAge || ''}
-                onChange={(e) => updateField('propertyAge', e.target.value)}
+              <UnitInput
+                suffix="Years"
+                naToggle
+                value={fields.propertyAge}
+                onChange={(v) => updateField('propertyAge', v)}
                 disabled={isReadOnly}
-                className={inputCls}
-                placeholder="10"
               />
             </Field>
 
             <Field label="Residual Age of Property (Years)">
-              <input
-                type="text"
-                value={fields.residualAge || ''}
-                onChange={(e) => updateField('residualAge', e.target.value)}
+              <UnitInput
+                suffix="Years"
+                naToggle
+                value={fields.residualAge}
+                onChange={(v) => updateField('residualAge', v)}
                 disabled={isReadOnly}
-                className={inputCls}
-                placeholder="50"
               />
             </Field>
 
@@ -1100,7 +1094,6 @@ export default function AUSmallFinanceBank({
                 onChange={(e) => updateField('buaGF', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="1200"
               />
             </Field>
 
@@ -1111,7 +1104,6 @@ export default function AUSmallFinanceBank({
                 onChange={(e) => updateField('buaFF', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="1200"
               />
             </Field>
 
@@ -1122,18 +1114,16 @@ export default function AUSmallFinanceBank({
                 onChange={(e) => updateField('buaSF', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="1082"
               />
             </Field>
 
             <Field label="Total BUA (Sq. ft) *">
-              <input
-                type="text"
-                value={fields.totalBUA || ''}
-                onChange={(e) => updateField('totalBUA', e.target.value)}
+              <UnitInput
+                suffix="Sq.ft."
+                inputClassName="font-bold text-slate-800"
+                value={fields.totalBUA}
+                onChange={(v) => updateField('totalBUA', v)}
                 disabled={isReadOnly}
-                className={`${inputCls} font-bold text-slate-800`}
-                placeholder="3482"
               />
             </Field>
           </div>
@@ -1350,18 +1340,20 @@ export default function AUSmallFinanceBank({
                   <td className="py-2.5 px-4 font-medium text-slate-700">Land Component (DLC Govt. Value)</td>
                   <td className="py-2 px-3">
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       value={fields.landAreaSqft ?? ''}
-                      onChange={(e) => updateField('landAreaSqft', e.target.value)}
+                      onChange={(e) => updateField('landAreaSqft', sanitizePositiveFloat(e.target.value))}
                       disabled={isReadOnly}
                       className={inputCls}
                     />
                   </td>
                   <td className="py-2 px-3">
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       value={fields.dlcRate ?? ''}
-                      onChange={(e) => updateField('dlcRate', e.target.value)}
+                      onChange={(e) => updateField('dlcRate', sanitizePositiveFloat(e.target.value))}
                       disabled={isReadOnly}
                       className={inputCls}
                     />
@@ -1377,9 +1369,10 @@ export default function AUSmallFinanceBank({
                   </td>
                   <td className="py-2 px-3">
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       value={fields.marketLandRate ?? ''}
-                      onChange={(e) => updateField('marketLandRate', e.target.value)}
+                      onChange={(e) => updateField('marketLandRate', sanitizePositiveFloat(e.target.value))}
                       disabled={isReadOnly}
                       className={inputCls}
                     />
@@ -1392,18 +1385,20 @@ export default function AUSmallFinanceBank({
                   <td className="py-2.5 px-4 font-medium text-slate-700">Building Construction (G+2 Total BUA)</td>
                   <td className="py-2 px-3">
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       value={fields.totalBUA ?? ''}
-                      onChange={(e) => updateField('totalBUA', e.target.value)}
+                      onChange={(e) => updateField('totalBUA', sanitizePositiveFloat(e.target.value))}
                       disabled={isReadOnly}
                       className={inputCls}
                     />
                   </td>
                   <td className="py-2 px-3">
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
                       value={fields.constructionRate ?? ''}
-                      onChange={(e) => updateField('constructionRate', e.target.value)}
+                      onChange={(e) => updateField('constructionRate', sanitizePositiveFloat(e.target.value))}
                       disabled={isReadOnly}
                       className={inputCls}
                     />

@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -1343,24 +1344,23 @@ export default function TataCapitalSMEBLG({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Land Area (in Sq. Ft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.landAreaSqft ?? ''}
-                    onChange={e => handleFieldChange('landAreaSqft', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('landAreaSqft', val)}
+                    suffix="Sq.ft."
                   />
                 </Field>
 
                 <Field label="Adopted Rate per Sq. Ft (â‚¹)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.recommendedLandRate ?? ''}
-                    onChange={e => handleFieldChange('recommendedLandRate', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('recommendedLandRate', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
 
@@ -1382,7 +1382,6 @@ export default function TataCapitalSMEBLG({
                     className={inputCls}
                     value={fields.govtApprovedLandRateText || ''}
                     onChange={e => handleFieldChange('govtApprovedLandRateText', e.target.value)}
-                    placeholder="e.g. Rs.298/- per sqfft of land"
                   />
                 </Field>
 
@@ -1403,24 +1402,23 @@ export default function TataCapitalSMEBLG({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Approved BUA of Building (Sq. Ft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.approvedBuaSqft ?? ''}
-                    onChange={e => handleFieldChange('approvedBuaSqft', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('approvedBuaSqft', val)}
+                    suffix="Sq.ft."
                   />
                 </Field>
 
                 <Field label="Construction Cost per Sq. Ft (â‚¹)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.constructionCostPerSqft ?? ''}
-                    onChange={e => handleFieldChange('constructionCostPerSqft', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('constructionCostPerSqft', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
 
@@ -1436,13 +1434,12 @@ export default function TataCapitalSMEBLG({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Actual BUA of Building at Site (Sq. Ft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.actualBuaSqft ?? ''}
-                    onChange={e => handleFieldChange('actualBuaSqft', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('actualBuaSqft', val)}
+                    suffix="Sq.ft."
                   />
                 </Field>
 

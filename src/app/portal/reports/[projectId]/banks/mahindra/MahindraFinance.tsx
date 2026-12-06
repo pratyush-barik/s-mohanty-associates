@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -843,20 +844,20 @@ export default function MahindraFinance({
                   />
                 </Field>
                 <Field label="Built up area Measured">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.unitBuaMeasured || ''}
-                    onChange={e => handleFieldChange('unitBuaMeasured', e.target.value)}
+                  <UnitInput
+                    suffix="Sq.ft."
+                    naToggle
+                    value={fields.unitBuaMeasured}
+                    onChange={v => handleFieldChange('unitBuaMeasured', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
                 <Field label="Carpet area">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.unitCarpetArea || ''}
-                    onChange={e => handleFieldChange('unitCarpetArea', e.target.value)}
+                  <UnitInput
+                    suffix="Sq.ft."
+                    naToggle
+                    value={fields.unitCarpetArea}
+                    onChange={v => handleFieldChange('unitCarpetArea', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -893,20 +894,20 @@ export default function MahindraFinance({
                 />
               </Field>
               <Field label="13. Age of property">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.ageOfProperty || ''}
-                  onChange={e => handleFieldChange('ageOfProperty', e.target.value)}
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.ageOfProperty}
+                  onChange={v => handleFieldChange('ageOfProperty', v)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Residual life">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.residualLife || ''}
-                  onChange={e => handleFieldChange('residualLife', e.target.value)}
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.residualLife}
+                  onChange={v => handleFieldChange('residualLife', v)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1092,24 +1093,19 @@ export default function MahindraFinance({
                 <h4 className="font-semibold text-slate-800 text-sm">Land Valuation (A)</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Field label="Land Area (Sq.ft)">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      className={inputCls}
-                      value={fields.landAreaSqft ?? ''}
-                      onChange={e => handleFieldChange('landAreaSqft', e.target.value)}
+                    <UnitInput
+                      suffix="Sq.ft."
+                      value={fields.landAreaSqft}
+                      onChange={v => handleFieldChange('landAreaSqft', v)}
                       disabled={isReadOnly}
                     />
                   </Field>
                   <Field label="Rate per Sq.ft (Rs.)">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      className={inputCls}
-                      value={fields.landRateSqft ?? ''}
-                      onChange={e => handleFieldChange('landRateSqft', e.target.value)}
+                    <UnitInput
+                      prefix="Rs."
+                      suffix="/Sq.ft."
+                      value={fields.landRateSqft}
+                      onChange={v => handleFieldChange('landRateSqft', v)}
                       disabled={isReadOnly}
                     />
                   </Field>
@@ -1138,24 +1134,19 @@ export default function MahindraFinance({
                 </Field>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <Field label="BUA (Sq.ft)">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      className={inputCls}
-                      value={fields.constructionAreaSqft ?? ''}
-                      onChange={e => handleFieldChange('constructionAreaSqft', e.target.value)}
+                    <UnitInput
+                      suffix="Sq.ft."
+                      value={fields.constructionAreaSqft}
+                      onChange={v => handleFieldChange('constructionAreaSqft', v)}
                       disabled={isReadOnly}
                     />
                   </Field>
                   <Field label="Rate per Sq.ft (Rs.)">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      className={inputCls}
-                      value={fields.constructionRateSqft ?? ''}
-                      onChange={e => handleFieldChange('constructionRateSqft', e.target.value)}
+                    <UnitInput
+                      prefix="Rs."
+                      suffix="/Sq.ft."
+                      value={fields.constructionRateSqft}
+                      onChange={v => handleFieldChange('constructionRateSqft', v)}
                       disabled={isReadOnly}
                     />
                   </Field>
@@ -1239,11 +1230,11 @@ export default function MahindraFinance({
                   </Field>
                 </div>
                 <Field label="Total Amenities charges">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.totalAmenitiesCharges || ''}
-                    onChange={e => handleFieldChange('totalAmenitiesCharges', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    naToggle
+                    value={fields.totalAmenitiesCharges}
+                    onChange={v => handleFieldChange('totalAmenitiesCharges', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1279,11 +1270,12 @@ export default function MahindraFinance({
                     </div>
                   </Field>
                   <Field label="Approx. Rentals in case of 100% complete property">
-                    <input
-                      type="text"
-                      className={inputCls}
-                      value={fields.approxRentals || ''}
-                      onChange={e => handleFieldChange('approxRentals', e.target.value)}
+                    <UnitInput
+                      prefix="Rs."
+                      suffix="/Month"
+                      naToggle
+                      value={fields.approxRentals}
+                      onChange={v => handleFieldChange('approxRentals', v)}
                       disabled={isReadOnly}
                     />
                   </Field>

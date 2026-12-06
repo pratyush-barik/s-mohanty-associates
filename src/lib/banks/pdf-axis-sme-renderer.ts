@@ -38,6 +38,7 @@ import {
   hexToRgb,
   formatReportDate,
 } from '../pdf-bank-renderer';
+import { formatYearsValue } from '../bank-input-constraints';
 
 export interface AxisSmeFloorItem {
   floorName: string; // e.g. 'Basement', 'Stilt', 'Ground Floor', 'First Floor', 'Second Floor'
@@ -1362,7 +1363,7 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
       { text: 'Name of tenant/leasee', width: col4_w1, isLabel: true },
       { text: fields.tenantName || 'NA', width: col4_w2 },
       { text: 'Number of years in tenancy', width: col4_w3, isLabel: true },
-      { text: fields.yearsInTenancy || 'NA', width: col4_w4 },
+      { text: formatYearsValue(fields.yearsInTenancy || 'NA'), width: col4_w4 },
     ], 20, 4);
 
     // Resistance
@@ -1670,9 +1671,9 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Current Life of the structure', width: col4_w1, isLabel: true },
-      { text: fields.currentLifeStructure || '', width: col4_w2 },
+      { text: formatYearsValue(fields.currentLifeStructure || ''), width: col4_w2 },
       { text: 'Projected Life of the Structure', width: col4_w3, isLabel: true },
-      { text: fields.projectedLifeStructure || '', width: col4_w4 },
+      { text: formatYearsValue(fields.projectedLifeStructure || ''), width: col4_w4 },
     ], 20, 4);
 
     this.drawRow([

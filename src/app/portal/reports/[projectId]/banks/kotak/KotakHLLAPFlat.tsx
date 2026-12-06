@@ -223,7 +223,6 @@ export default function KotakHLLAPFlat({
                 value={fields.areaMeasuredOnSite || ''}
                 onChange={(e) => handleChange('areaMeasuredOnSite', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. 1450"
               />
             </Field>
 
@@ -254,7 +253,6 @@ export default function KotakHLLAPFlat({
                 value={fields.udsShare || ''}
                 onChange={(e) => handleChange('udsShare', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. 435 Sq.Ft (Ac. 0.010 Decs)"
               />
             </Field>
           </div>

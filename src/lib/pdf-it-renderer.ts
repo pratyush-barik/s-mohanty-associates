@@ -1,5 +1,6 @@
 import { PDFDocument, PDFPage, PDFEmbeddedPage, StandardFonts, rgb } from 'pdf-lib';
 import { formatIndianCurrency, rupeesInWords } from './numberToWords';
+import { formatYearsValue, formatRupeesValue } from './unit-input-formatters';
 
 function hexToRgb(hex: string) {
   const h = hex.replace('#', '');
@@ -1053,8 +1054,8 @@ export async function generateIncomeTaxPDF(
   const q25Items = [
     { q: '(I) NAME OF TENANT/LESSEES/LICENSEES, ETC.', a: fields.tenantName || 'NOT APPLICABLE' },
     { q: '(II) PORTION IN THEIR OCCUPATION', a: fields.tenantPortion || 'NOT APPLICABLE' },
-    { q: '(III) MONTHLY OR ANNUAL RENT/COMPENSATION/LICENSE FEE, ETC. PAID BY EACH.', a: fields.tenantRent || 'NOT APPLICABLE' },
-    { q: '(IV) GROSS AMOUNT RECEIVED FOR THE WHOLE PROPERTY:', a: fields.tenantGrossAmount || 'NOT APPLICABLE' }
+    { q: '(III) MONTHLY OR ANNUAL RENT/COMPENSATION/LICENSE FEE, ETC. PAID BY EACH.', a: fields.tenantRent ? formatRupeesValue(fields.tenantRent, 'NOT APPLICABLE', '') : 'NOT APPLICABLE' },
+    { q: '(IV) GROSS AMOUNT RECEIVED FOR THE WHOLE PROPERTY:', a: fields.tenantGrossAmount ? formatRupeesValue(fields.tenantGrossAmount, 'NOT APPLICABLE', '') : 'NOT APPLICABLE' }
   ];
   drawQRowMulti('25', q25Items, { drawSubBorders: true });
   drawQRow('26', 'ARE ANY OF THE OCCUPANTS RELATED TO, OR CLOSE BUSINESS ASSOCIATES OF THE OWNER?', fields.relatedOccupants);
@@ -1438,7 +1439,7 @@ export async function generateIncomeTaxPDF(
       drawQRow('03.', 'YEAR OF CONSTRUCTION', 'NOT APPLICABLE');
     }
 
-    drawQRow('04.', 'ESTIMATED FUTURE LIFE:', fields.techFutureLife);
+    drawQRow('04.', 'ESTIMATED FUTURE LIFE:', formatYearsValue(fields.techFutureLife, '-'));
     drawQRow('05.', 'TYPE OF CONSTRUCTION:', fields.techConstructionType);
     drawQRow('06.', 'TYPE OF FOUNDATION:', fields.techFoundation);
 

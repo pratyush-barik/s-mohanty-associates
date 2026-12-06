@@ -16,6 +16,7 @@
 
 import { rgb } from 'pdf-lib';
 import { rupeesInWords } from '@/lib/numberToWords';
+import { formatYearsValue, formatRatePerUnitValue } from '../bank-input-constraints';
 import {
   PDFBankRenderer,
   PAGE_W,
@@ -810,7 +811,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
       ['3.', 'Prevailing market rate (Along with details /reference of at least two latest deals/ transactions with respect to adjacent properties in the areas)', this.fv('ubiPrevailingMarketRate') || 'NA'],
       ['4.', 'Guideline rate obtained from the Registrar\'s\u00A0Office (an evidence thereof to be enclosed)', guidelineStr1],
       ['', 'Guideline Value', guidelineStr2],
-      ['5.', 'Assessed / adopted rate of valuation', this.fv('ubiAdoptedRate') || 'NA'],
+      ['5.', 'Assessed / adopted rate of valuation', formatRatePerUnitValue(this.fv('ubiAdoptedRate'), 'Sq.ft.', 'NA')],
       ['6.', 'Estimated value of land', calcEstimatedStr]
     ];
 
@@ -879,8 +880,8 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
       ['h)', 'Approved map / plan issuing authority', '', this.fv('ubiApprovedMapAuthority') || 'NA'],
       ['i)', 'Whether genuineness or authenticity of approved map / plan is verified', '', this.fv('ubiApprovedMapVerified') || 'NA'],
       ['j)', 'Any other comments by our empanelled valuers on authentic of approved plan', '', this.fv('ubiApprovedMapComments') || 'NA'],
-      ['k)', 'Age of the Building', '', this.fields.ubiBuildingAgeEditOn ? this.fv('ubiBuildingAge') : (calcAge > 0 ? `${calcAge} years` : '0')],
-      ['l)', 'Residual life of the building', '', this.fv('ubiResidualLife') || 'NA'],
+      ['k)', 'Age of the Building', '', this.fields.ubiBuildingAgeEditOn ? formatYearsValue(this.fv('ubiBuildingAge'), '0 Years') : (calcAge > 0 ? formatYearsValue(calcAge, '0 Years') : '0 Years')],
+      ['l)', 'Residual life of the building', '', formatYearsValue(this.fv('ubiResidualLife'), 'NA')],
     ];
 
     let t1Merges = [];

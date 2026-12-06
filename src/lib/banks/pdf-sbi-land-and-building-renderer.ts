@@ -31,6 +31,11 @@
 
 import { rgb } from 'pdf-lib';
 import {
+  formatYearsValue,
+  formatRupeesValue,
+  formatAreaValue,
+} from '@/lib/bank-input-constraints';
+import {
   PDFBankRenderer,
   CONTENT_W,
   MARGIN_L,
@@ -313,7 +318,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     this.drawBrownSectionHeader('5', 'Tenure/ Occupancy Details');
     this.draw3ColRow(
       { label: 'Status of tenure', val: d.statusOfTenure || 'Owned/ Rented (Under Construction)' },
-      { label: 'Number of years of occupancy', val: d.numberOfYearsOccupancy || 'NA' },
+      { label: 'Number of years of occupancy', val: formatYearsValue(d.numberOfYearsOccupancy, 'NA') },
       { label: 'Relationship of tenant to owner', val: d.relationshipTenantOwner || 'NA' }
     );
 
@@ -506,8 +511,8 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     this.drawCell(MARGIN_L, this.cursorY, colW, rowH, `Total number of floors: ${d.totalNumberOfFloors || ''}`, { fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + colW, this.cursorY, colW, rowH, `Area on which located: ${d.areaPropertyLocated || ''}`, { fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + colW * 2, this.cursorY, colW, rowH, `Approx. age: ${d.approxAgeProperty || ''}`, { fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + colW * 3, this.cursorY, colW, rowH, `Residential age: ${d.residualLifeProperty || ''}`, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + colW * 2, this.cursorY, colW, rowH, `Approx. age: ${d.approxAgeProperty ? formatYearsValue(d.approxAgeProperty, '') : ''}`, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + colW * 3, this.cursorY, colW, rowH, `Residential age: ${d.residualLifeProperty ? formatYearsValue(d.residualLifeProperty, '') : ''}`, { fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + colW * 4, this.cursorY, colW, rowH, `Type of structure: ${d.typeOfStructure || 'RCC Frame'}`, { fontSize: FONT_SIZE_CAPTION });
     this.cursorY += rowH;
   }
@@ -528,7 +533,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // Row 1: Site Area vs Plinth Area (As per Approval)
     this.drawCell(MARGIN_L, this.cursorY, wLbl, rowH1, 'Site Area', { bold: true });
-    this.drawCell(MARGIN_L + wLbl, this.cursorY, wVal1, rowH1, d.siteAreaText || '');
+    this.drawCell(MARGIN_L + wLbl, this.cursorY, wVal1, rowH1, d.siteAreaText ? formatAreaValue(d.siteAreaText, 'Sq.ft.', '') : '');
     this.drawCell(MARGIN_L + wLbl + wVal1, this.cursorY, wLbl2, rowH1, 'Plinth Area (As per Approval)', { bold: true, fontSize: FONT_SIZE_CAPTION });
     const appText = d.plinthAreaApprovalText || '';
     this.drawCell(MARGIN_L + wLbl + wVal1 + wLbl2, this.cursorY, wVal2, rowH1, appText, { fontSize: FONT_SIZE_CAPTION });
@@ -536,7 +541,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // Row 2: Carpet Area vs Plinth Area (As per Actual)
     this.drawCell(MARGIN_L, this.cursorY, wLbl, rowH2, 'Carpet Area', { bold: true });
-    this.drawCell(MARGIN_L + wLbl, this.cursorY, wVal1, rowH2, d.carpetAreaText || '');
+    this.drawCell(MARGIN_L + wLbl, this.cursorY, wVal1, rowH2, d.carpetAreaText ? formatAreaValue(d.carpetAreaText, 'Sq.ft.', '') : '');
     this.drawCell(MARGIN_L + wLbl + wVal1, this.cursorY, wLbl2, rowH2, 'Plinth Area (As per Actual)', { bold: true, fontSize: FONT_SIZE_CAPTION });
     const actText = d.plinthAreaActualText || '';
     this.drawCell(MARGIN_L + wLbl + wVal1 + wLbl2, this.cursorY, wVal2, rowH2, actText, { fontSize: FONT_SIZE_CAPTION });
@@ -544,7 +549,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // Row 3: Saleable Area
     this.drawCell(MARGIN_L, this.cursorY, wLbl, rowH3, 'Saleable Area', { bold: true });
-    this.drawCell(MARGIN_L + wLbl, this.cursorY, CONTENT_W - wLbl, rowH3, d.saleableAreaText || '');
+    this.drawCell(MARGIN_L + wLbl, this.cursorY, CONTENT_W - wLbl, rowH3, d.saleableAreaText ? formatAreaValue(d.saleableAreaText, 'Sq.ft.', '') : '');
     this.cursorY += rowH3;
   }
 

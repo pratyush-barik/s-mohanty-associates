@@ -3,6 +3,11 @@ import {
   CONTENT_W,
   MARGIN_L,
 } from '../pdf-bank-renderer';
+import {
+  formatYearsValue,
+  formatRupeesValue,
+  formatRatePerUnitValue,
+} from '../bank-input-constraints';
 
 export interface CholaUnitLevel {
   level: string;
@@ -311,9 +316,9 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
 
     this.draw3Col(
       'AGE OF THE PROPERTY',
-      this.getF('ageOfProperty'),
+      formatYearsValue(this.getF('ageOfProperty')),
       'RESIDUAL AGE OF PROPERTY',
-      this.getF('residualAgeOfProperty'),
+      formatYearsValue(this.getF('residualAgeOfProperty')),
       'OCCUPIED BY',
       this.getF('occupiedBy', 'VACANT')
     );
@@ -475,13 +480,13 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     // Valuation Summary Callouts
     this.draw2Col(
       'TOTAL VALUE OF THE PROPERTY AS PER THE APPROVED AREA:',
-      this.getF('totalValueApprovedArea', 'NA'),
+      formatRupeesValue(this.getF('totalValueApprovedArea', 'NA')),
       false,
       300
     );
     this.draw2Col(
       'TOTAL VALUE OF PROPERTY AS PER ACTUAL CONSTRUCTION:',
-      this.getF('totalValueActualConstruction'),
+      formatRupeesValue(this.getF('totalValueActualConstruction')),
       true,
       300
     );
@@ -534,7 +539,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     this.drawSectionHeader('RISK OF DEMOLITION:-', false);
     this.draw4Col('RISK OF DEMOLITION', this.getF('demolitionRisk', 'LOW'), 'REMARK', this.getF('demolitionRemark'), true);
     this.drawSectionHeader('BENCHMARK VALUE', true);
-    this.draw2Col('GOVT. BENCHMARK / GUIDELINE VALUE OF LAND PER SQFT.', this.getF('govtBenchmarkValue'), true, 260);
+    this.draw2Col('GOVT. BENCHMARK / GUIDELINE VALUE OF LAND PER SQFT.', formatRatePerUnitValue(this.getF('govtBenchmarkValue'), 'Sq.ft.'), true, 260);
 
     // ══════════════════════════════════════════════════════════════
     // 11. CHECKLIST

@@ -13,6 +13,7 @@ import {
   multiplyExactDecimals,
   sumDecimals,
   calculatePercentageValue,
+  formatYearsValue,
 } from '../bank-input-constraints';
 
 export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
@@ -178,8 +179,8 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
     this.drawSwarnaRow('4', 'No of flats per floor', this.getF('noOfFlatsPerFloor', 'NA'));
     this.drawSwarnaRow('5', 'No of lift in each wings', this.getF('noOfLifts', 'NA'));
     this.drawSwarnaRow('6', 'Completeness of Property', `${this.getF('completenessProperty')}%`);
-    this.drawSwarnaRow('7', 'Age of Property', this.getF('ageOfProperty'));
-    this.drawSwarnaRow('8', 'Estimated further life', this.getF('estimatedFurtherLife'));
+    this.drawSwarnaRow('7', 'Age of Property', formatYearsValue(this.getF('ageOfProperty'), '-'));
+    this.drawSwarnaRow('8', 'Estimated further life', formatYearsValue(this.getF('estimatedFurtherLife'), '-'));
     this.drawSwarnaRow('9', 'Building Demolition Risk', this.getF('buildingDemolitionRisk', 'Low'));
 
     // ═══════════════════════════════════════════════

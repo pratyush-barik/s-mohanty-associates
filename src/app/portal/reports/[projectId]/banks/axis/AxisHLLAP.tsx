@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportTitleCard,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -1024,7 +1025,6 @@ export default function AxisHLLAP({
                     onChange={e => handleChange('distanceFromCityCenter', sanitizePositiveFloat(e.target.value))}
                     className={inputCls}
                     disabled={isReadOnly}
-                    placeholder="e.g. 5"
                   />
                 </Field>
 
@@ -1584,7 +1584,6 @@ export default function AxisHLLAP({
                     onChange={e => handleChange('plotAreaDocs', sanitizePositiveFloat(e.target.value))}
                     className={inputCls}
                     disabled={isReadOnly}
-                    placeholder="e.g. 1500"
                   />
                 </div>
               </Field>
@@ -1841,7 +1840,6 @@ export default function AxisHLLAP({
                     onChange={e => handleChange('sideMarginFront', sanitizePositiveFloat(e.target.value))}
                     className={inputCls}
                     disabled={isReadOnly}
-                    placeholder="e.g. 5"
                   />
                 </Field>
                 <Field label="Right Side (ft)">
@@ -1851,7 +1849,6 @@ export default function AxisHLLAP({
                     onChange={e => handleChange('sideMarginRight', sanitizePositiveFloat(e.target.value))}
                     className={inputCls}
                     disabled={isReadOnly}
-                    placeholder="e.g. 3"
                   />
                 </Field>
                 <Field label="Left Side (ft)">
@@ -1861,7 +1858,6 @@ export default function AxisHLLAP({
                     onChange={e => handleChange('sideMarginLeft', sanitizePositiveFloat(e.target.value))}
                     className={inputCls}
                     disabled={isReadOnly}
-                    placeholder="e.g. 3"
                   />
                 </Field>
                 <Field label="Back Side (ft)">
@@ -1871,7 +1867,6 @@ export default function AxisHLLAP({
                     onChange={e => handleChange('sideMarginBack', sanitizePositiveFloat(e.target.value))}
                     className={inputCls}
                     disabled={isReadOnly}
-                    placeholder="e.g. 5"
                   />
                 </Field>
               </div>
@@ -1922,24 +1917,22 @@ export default function AxisHLLAP({
             <div className="border border-sky-200 bg-[#F0F9FF] rounded-xl p-4 sm:p-5 shadow-2xs space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="j. Current Life of Structure (years)">
-                  <input
-                    type="text"
+                  <UnitInput
                     value={fields.currentLifeOfStructure}
-                    onChange={e => handleChange('currentLifeOfStructure', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleChange('currentLifeOfStructure', val)}
                     className={inputCls}
                     disabled={isReadOnly}
-                    placeholder="e.g. 5"
+                    suffix="Years"
                   />
                 </Field>
 
                 <Field label="k. Projected Life of Structure (years)">
-                  <input
-                    type="text"
+                  <UnitInput
                     value={fields.projectedLifeOfStructure}
-                    onChange={e => handleChange('projectedLifeOfStructure', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleChange('projectedLifeOfStructure', val)}
                     className={inputCls}
                     disabled={isReadOnly}
-                    placeholder="e.g. 55"
+                    suffix="Years"
                   />
                 </Field>
               </div>
@@ -2005,13 +1998,13 @@ export default function AxisHLLAP({
                       </Field>
 
                       <Field label={`${selectedUnit} Rate (Rs. / sqft)`}>
-                        <input
-                          type="text"
+                        <UnitInput
                           value={fields.plotRateForValuation}
-                          onChange={e => handleChange('plotRateForValuation', sanitizePositiveFloat(e.target.value))}
+                          onChange={val => handleChange('plotRateForValuation', val)}
                           className={inputCls}
                           disabled={isReadOnly}
-                          placeholder="e.g. 2200"
+                          prefix="Rs."
+                          suffix="/Sq.ft."
                         />
                       </Field>
                     </div>
@@ -2042,13 +2035,13 @@ export default function AxisHLLAP({
                       </Field>
 
                       <Field label="Construction Rate (Rs./sqft)">
-                        <input
-                          type="text"
+                        <UnitInput
                           value={fields.constructionRatePerSqft || ''}
-                          onChange={e => handleChange('constructionRatePerSqft', sanitizePositiveFloat(e.target.value))}
+                          onChange={val => handleChange('constructionRatePerSqft', val)}
                           className={inputCls}
                           disabled={isReadOnly}
-                          placeholder="e.g. 2000"
+                          prefix="Rs."
+                          suffix="/Sq.ft."
                         />
                       </Field>
                     </div>
@@ -2140,24 +2133,22 @@ export default function AxisHLLAP({
                     </Field>
 
                     <Field label="f. % Work Completed">
-                      <input
-                        type="text"
+                      <UnitInput
                         value={fields.percentWorkCompleted}
-                        onChange={e => handleChange('percentWorkCompleted', sanitizePositiveFloat(e.target.value))}
+                        onChange={val => handleChange('percentWorkCompleted', val)}
                         className={inputCls}
                         disabled={isReadOnly}
-                        placeholder="e.g. 35"
+                        suffix="%"
                       />
                     </Field>
 
                     <Field label="g. % Disbursement Recommended">
-                      <input
-                        type="text"
+                      <UnitInput
                         value={fields.percentDisbursementRecommended}
-                        onChange={e => handleChange('percentDisbursementRecommended', sanitizePositiveFloat(e.target.value))}
+                        onChange={val => handleChange('percentDisbursementRecommended', val)}
                         className={inputCls}
                         disabled={isReadOnly}
-                        placeholder="e.g. 45"
+                        suffix="%"
                       />
                     </Field>
                   </div>
@@ -2289,13 +2280,13 @@ export default function AxisHLLAP({
                 {/* Point 10: Rental Value per Month (Soft Container - Soft Violet) */}
                 <div className="border border-violet-200 bg-[#FAF5FF] rounded-xl p-4 sm:p-5 shadow-2xs space-y-3">
                   <Field label="10. Rental Value per Month (Estimated / Prevailing Market Rent)">
-                    <input
-                      type="text"
+                    <UnitInput
                       value={fields.rentalValuePerMonth}
-                      onChange={e => handleChange('rentalValuePerMonth', sanitizePositiveFloat(e.target.value))}
+                      onChange={val => handleChange('rentalValuePerMonth', val)}
                       className={inputCls}
                       disabled={isReadOnly}
-                      placeholder="e.g. 15000"
+                      prefix="Rs."
+                      suffix="/Month"
                     />
                   </Field>
                 </div>

@@ -3,7 +3,7 @@ import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFAxisSBBRenderer } from '@/lib/banks/pdf-axis-sbb-renderer';
-import { Field, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { Field, UnitInput, inputCls, BaseDateInput } from '../BaseBankReportComponents';
 import { Lock } from 'lucide-react';
 
 export const AXIS_SBB_CONFIG: BankConfig = {
@@ -1862,7 +1862,6 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                         <input
                           type="number"
                           className={`${inputCls} w-24 px-2`}
-                          placeholder="SQFT"
                           value={fields.axisSbbPlotAreaSqft || ''}
                           onChange={e => handleChange('axisSbbPlotAreaSqft', e.target.value)}
                           disabled={isReadOnly}
@@ -2160,13 +2159,12 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                         {renderNaToggle('axisSbbYearsInTenancy')}
                       </div>
                     </div>
-                    <input
-                      type="text"
+                    <UnitInput
                       className={`${inputCls}`}
                       value={fields.axisSbbYearsInTenancyIsNA || !isRentYes ? 'NA' : (fields.axisSbbYearsInTenancy || '')}
-                      onChange={e => handleChange('axisSbbYearsInTenancy', e.target.value.toUpperCase())}
-                      readOnly={fields.axisSbbYearsInTenancyIsNA || !isRentYes}
+                      onChange={val => handleChange('axisSbbYearsInTenancy', val)}
                       disabled={isReadOnly || fields.axisSbbYearsInTenancyIsNA || !isRentYes}
+                      suffix="Years"
                     />
                   </div>
                 </div>
@@ -2669,7 +2667,6 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                             value={f.constructedAreaIsNA ? '' : (f.constructedArea || '')} 
                             onChange={e => updateFloor(i, 'constructedArea', e.target.value)}
                             disabled={isReadOnly || f.constructedAreaIsNA}
-                            placeholder="Sq.Ft."
                           />
                         </td>
                         <td className="p-2 align-top border-r border-slate-300">
@@ -2683,7 +2680,6 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                             value={f.approvedAreaIsNA ? 'NA' : (f.approvedArea || '')} 
                             onChange={e => updateFloor(i, 'approvedArea', e.target.value.toUpperCase())}
                             disabled={isReadOnly || f.approvedAreaIsNA}
-                            placeholder="Sq.Ft."
                           />
                         </td>
                         <td className="p-2 align-top border-r border-slate-300">
@@ -2697,7 +2693,6 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                             value={f.permissibleAreaIsNA ? 'NA' : (f.permissibleArea || '')} 
                             onChange={e => updateFloor(i, 'permissibleArea', e.target.value.toUpperCase())}
                             disabled={isReadOnly || f.permissibleAreaIsNA}
-                            placeholder="Sq.Ft."
                           />
                         </td>
                         <td className="p-2 align-top border-r border-slate-300">
@@ -2712,7 +2707,6 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                             value={f.valuationAreaIsNA ? '' : (f.valuationArea || '')} 
                             onChange={e => updateFloor(i, 'valuationArea', e.target.value)}
                             disabled={isReadOnly || f.valuationAreaIsNA}
-                            placeholder="Sq.Ft."
                           />
                         </td>
                         <td className="p-2 align-top border-r border-slate-300">
@@ -2726,7 +2720,6 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                             value={f.accommodationIsNA ? 'NA' : (f.accommodation || '')} 
                             onChange={e => updateFloor(i, 'accommodation', e.target.value.toUpperCase())}
                             disabled={isReadOnly || f.accommodationIsNA}
-                            placeholder="Sq.Ft."
                           />
                         </td>
                         <td className="p-2 align-top border-r border-slate-300">
@@ -3137,12 +3130,12 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                         {renderNaToggle('axisSbbCurrentLifeOfStructure')}
                       </div>
                     </div>
-                    <input
-                      type="text"
+                    <UnitInput
                       className={`${inputCls}`}
                       value={fields.axisSbbCurrentLifeOfStructureIsNA ? 'NA' : (fields.axisSbbCurrentLifeOfStructure || '')}
-                      onChange={e => handleChange('axisSbbCurrentLifeOfStructure', e.target.value.toUpperCase())}
+                      onChange={val => handleChange('axisSbbCurrentLifeOfStructure', val)}
                       disabled={isReadOnly || !!fields.axisSbbCurrentLifeOfStructureIsNA}
+                      suffix="Years"
                     />
                   </div>
                   
@@ -3153,12 +3146,12 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                         {renderNaToggle('axisSbbProjectedLifeOfStructure')}
                       </div>
                     </div>
-                    <input
-                      type="text"
+                    <UnitInput
                       className={`${inputCls}`}
                       value={fields.axisSbbProjectedLifeOfStructureIsNA ? 'NA' : (fields.axisSbbProjectedLifeOfStructure || '')}
-                      onChange={e => handleChange('axisSbbProjectedLifeOfStructure', e.target.value.toUpperCase())}
+                      onChange={val => handleChange('axisSbbProjectedLifeOfStructure', val)}
                       disabled={isReadOnly || !!fields.axisSbbProjectedLifeOfStructureIsNA}
+                      suffix="Years"
                     />
                   </div>
                 </div>

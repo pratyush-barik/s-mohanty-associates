@@ -4,6 +4,7 @@ import {
   fetchBytes,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency } from '../numberToWords';
+import { formatYearsValue, formatRupeesValue } from '../bank-input-constraints';
 
 export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
   private fields: any;
@@ -219,7 +220,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     // 16. Age & Locality
     this.drawKeyValueRow([
       { label: '16.', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
-      { label: 'Age of the property', value: this.getF('propertyAge', ''), labelWidth: 110, valueWidth: halfW - 134 },
+      { label: 'Age of the property', value: formatYearsValue(this.getF('propertyAge', ''), ''), labelWidth: 110, valueWidth: halfW - 134 },
       { label: 'Location Type', value: this.getF('localityType', 'Residential'), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
     this.drawKeyValueRow([
@@ -356,7 +357,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
       [],
       []
     );
-    this.drawSMFGRow('', 'Total Amenities charges (in Rs.)', this.getF('totalAmenitiesCharges', 'Nil'), false);
+    this.drawSMFGRow('', 'Total Amenities charges (in Rs.)', formatRupeesValue(this.getF('totalAmenitiesCharges', ''), 'Nil'), false);
 
     this.drawKeyValueRow([
       { label: 'Market Value of Property as on date of Valuation (in Rs.) (I+II):', value: this.getF('marketValue', '') ? `Rs. ${formatIndianCurrency(this.getF('marketValue', ''))}/-` : '', labelWidth: 320, valueWidth: CONTENT_W - 320, labelBold: true, bold: true },
@@ -368,7 +369,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
       { label: 'Circle Rate (in Rs.):', value: this.getF('circleRate', '') ? `Rs. ${this.getF('circleRate', '')}/-` : '', labelWidth: 320, valueWidth: CONTENT_W - 320, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Approx. Rentals in case of 100% complete property (in Rs.):', value: this.getF('approxRentals', '-'), labelWidth: 320, valueWidth: CONTENT_W - 320, labelBold: true },
+      { label: 'Approx. Rentals in case of 100% complete property (in Rs.):', value: formatRupeesValue(this.getF('approxRentals', ''), '-'), labelWidth: 320, valueWidth: CONTENT_W - 320, labelBold: true },
     ]);
 
     // Structural & Engineering Specifications

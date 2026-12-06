@@ -3,6 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue } from '../bank-input-constraints';
 
 export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
   private fields: any;
@@ -134,7 +135,7 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
     this.drawAUHeader('3. PROPERTY DETAILS, DIMENSIONS & BOUNDARIES');
     this.drawAURow('3.1', 'Area of Land', `${this.getF('landAreaSqft', '')} Sq.ft (${this.getF('landAreaSqm', '')} Sq.m / ${this.getF('landAreaSqyd', '')} Sq.yd)`, true);
     this.drawAURow('3.2', 'Property Usage & Nature', `${this.getF('propertyUsage', 'Commercial Building')} | Nature: ${this.getF('natureOfConstruction')}`);
-    this.drawAURow('3.3', 'Age of Property & Residual Life', `Age: ${this.getF('propertyAge', '')} Years | Residual Age: ${this.getF('residualAge', '')} Years`);
+    this.drawAURow('3.3', 'Age of Property & Residual Life', `Age: ${formatYearsValue(this.getF('propertyAge', ''), 'NA')} | Residual Age: ${formatYearsValue(this.getF('residualAge', ''), 'NA')}`);
     this.drawAURow('3.4', 'Occupancy Details', `Occupant: ${this.getF('occupantName', '')} | Status: ${this.getF('occupancyStatusDetailed', '')}`);
     this.drawAURow('3.5', 'Plot Demarcated at Site', this.getF('plotDemarcated', 'Yes'));
     this.drawAURow('3.6', 'Property Identified Through', this.getF('propertyIdentifiedThrough', ''));

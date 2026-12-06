@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls } from '../BaseBankReportComponents';
+import { Field, inputCls, UnitInput } from '../BaseBankReportComponents';
 import { Lock, Plus, Trash2 } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 
@@ -1578,25 +1578,25 @@ function BuildingDetailsSection({
 
           {/* AGE OF THE BUILDING */}
           <Field label={<span className="font-semibold text-gray-700">AGE OF THE BUILDING</span>}>
-            <input
-              type="text"
+            <UnitInput
               className={inputCls}
               value={fields.gicAgeOfBuilding ?? (fields.ageOfProperty || '')}
-              onChange={(e) => handleChange('gicAgeOfBuilding', e.target.value)}
+              onChange={(val) => handleChange('gicAgeOfBuilding', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 5 Years"
+              suffix="Years"
+              naToggle
             />
           </Field>
 
           {/* FUTURE RESIDUAL LIFE EXPECTED */}
           <Field label={<span className="font-semibold text-gray-700">FUTURE RESIDUAL LIFE EXPECTED</span>}>
-            <input
-              type="text"
+            <UnitInput
               className={inputCls}
               value={fields.gicFutureResidualLife ?? (fields.estimatedFutureLife || '')}
-              onChange={(e) => handleChange('gicFutureResidualLife', e.target.value)}
+              onChange={(val) => handleChange('gicFutureResidualLife', val)}
               disabled={isReadOnly}
-              placeholder="e.g. 55 Years"
+              suffix="Years"
+              naToggle
             />
           </Field>
 
@@ -2240,50 +2240,47 @@ function ValuationDetailsSection({
             </Field>
 
             {/* CARPET AREA */}
-            <Field label={<span className="font-semibold text-gray-700">CARPET AREA (SQFT)</span>}>
-              <input
-                type="number"
+            <Field label={<span className="font-semibold text-gray-700">CARPET AREA</span>}>
+              <UnitInput
                 className={inputCls}
                 value={fields.gicFlatCarpetArea || ''}
-                onChange={(e) => handleChange('gicFlatCarpetArea', e.target.value)}
+                onChange={(val) => handleChange('gicFlatCarpetArea', val)}
                 disabled={isReadOnly}
-                placeholder="Carpet Area in Sqft"
+                suffix="Sq.ft."
               />
             </Field>
 
             {/* 1. UNDIVIDED SHARE OF LAND */}
-            <Field label={<span className="font-semibold text-gray-700">1. UNDIVIDED SHARE OF LAND (UDS SQFT)</span>}>
-              <input
-                type="number"
+            <Field label={<span className="font-semibold text-gray-700">1. UNDIVIDED SHARE OF LAND (UDS)</span>}>
+              <UnitInput
                 className={inputCls}
                 value={fields.gicFlatUdsArea || ''}
-                onChange={(e) => handleChange('gicFlatUdsArea', e.target.value)}
+                onChange={(val) => handleChange('gicFlatUdsArea', val)}
                 disabled={isReadOnly}
-                placeholder="Undivided share of land in Sqft"
+                suffix="Sq.ft."
               />
             </Field>
 
             {/* 2. BUILT UP AREA OF THE FLAT */}
-            <Field label={<span className="font-semibold text-gray-700">2. BUILT UP AREA OF THE FLAT (SQFT)</span>}>
-              <input
-                type="number"
+            <Field label={<span className="font-semibold text-gray-700">2. BUILT UP AREA OF THE FLAT</span>}>
+              <UnitInput
                 className={inputCls}
                 value={fields.gicFlatBua || ''}
-                onChange={(e) => handleChange('gicFlatBua', e.target.value)}
+                onChange={(val) => handleChange('gicFlatBua', val)}
                 disabled={isReadOnly}
-                placeholder="Built up area in Sqft"
+                suffix="Sq.ft."
               />
             </Field>
 
             {/* 3. ADOPTED UNIT COMPOSITE RATE */}
-            <Field label={<span className="font-semibold text-gray-700">3. ADOPTED UNIT COMPOSITE RATE (RS./SQFT)</span>}>
-              <input
-                type="number"
+            <Field label={<span className="font-semibold text-gray-700">3. ADOPTED UNIT COMPOSITE RATE</span>}>
+              <UnitInput
                 className={inputCls}
                 value={fields.gicFlatAdoptedRate || ''}
-                onChange={(e) => handleChange('gicFlatAdoptedRate', e.target.value)}
+                onChange={(val) => handleChange('gicFlatAdoptedRate', val)}
                 disabled={isReadOnly}
-                placeholder="Composite rate in Rs./Sqft"
+                prefix="Rs."
+                suffix="/Sq.ft."
               />
             </Field>
 
@@ -2325,14 +2322,14 @@ function ValuationDetailsSection({
             </Field>
 
             {/* GUIDELINE UNIT RATE (RS.) */}
-            <Field label={<span className="font-semibold text-gray-700">GUIDELINE UNIT RATE (RS./SQFT)</span>}>
-              <input
-                type="number"
+            <Field label={<span className="font-semibold text-gray-700">GUIDELINE UNIT RATE</span>}>
+              <UnitInput
                 className={inputCls}
                 value={fields.gicFlatGuidelineRate || ''}
-                onChange={(e) => handleChange('gicFlatGuidelineRate', e.target.value)}
+                onChange={(val) => handleChange('gicFlatGuidelineRate', val)}
                 disabled={isReadOnly}
-                placeholder="Guideline composite rate in Rs./Sqft"
+                prefix="Rs."
+                suffix="/Sq.ft."
               />
             </Field>
 
@@ -2521,15 +2518,14 @@ function RepairAndRenovationSection({
                 </div>
               }
             >
-              <input
-                type="number"
+              <UnitInput
                 className={`${inputCls} ${
                   fields.gicRepairEstimateApplicantNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
                 }`}
                 value={fields.gicRepairEstimateApplicantNA ? 'NA' : (fields.gicRepairEstimateApplicant || '')}
-                onChange={(e) => handleChange('gicRepairEstimateApplicant', e.target.value)}
+                onChange={(val) => handleChange('gicRepairEstimateApplicant', val)}
                 disabled={isReadOnly || !!fields.gicRepairEstimateApplicantNA}
-                placeholder="Enter amount in Rs."
+                prefix="Rs."
               />
             </Field>
 
@@ -2599,15 +2595,14 @@ function RepairAndRenovationSection({
                 </div>
               }
             >
-              <input
-                type="number"
+              <UnitInput
                 className={`${inputCls} ${
                   fields.gicReasonableEstimateAmountNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
                 }`}
                 value={fields.gicReasonableEstimateAmountNA ? 'NA' : (fields.gicReasonableEstimateAmount || '')}
-                onChange={(e) => handleChange('gicReasonableEstimateAmount', e.target.value)}
+                onChange={(val) => handleChange('gicReasonableEstimateAmount', val)}
                 disabled={isReadOnly || !!fields.gicReasonableEstimateAmountNA}
-                placeholder="Enter reasonable estimate in Rs."
+                prefix="Rs."
               />
             </Field>
           </div>
@@ -2741,15 +2736,14 @@ function ProgressOfWorkSection({
             </div>
           }
         >
-          <input
-            type="number"
+          <UnitInput
             className={`${inputCls} ${
               fields.gicValueOfRepairWorkCompletedNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
             }`}
             value={fields.gicValueOfRepairWorkCompletedNA ? 'NA' : (fields.gicValueOfRepairWorkCompleted || '')}
-            onChange={(e) => handleChange('gicValueOfRepairWorkCompleted', e.target.value)}
+            onChange={(val) => handleChange('gicValueOfRepairWorkCompleted', val)}
             disabled={isReadOnly || !!fields.gicValueOfRepairWorkCompletedNA}
-            placeholder="Enter value of repair work completed in Rs."
+            prefix="Rs."
           />
         </Field>
 

@@ -26,6 +26,7 @@ import { SignatureStampControl,
   ReportActionBar,
   Field,
   Section,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -37,6 +38,7 @@ import { SignatureStampControl,
 
 import {
   sanitizePositiveFloat,
+  sanitizePositiveFloatWithNA,
   sanitizePositiveInt,
   sanitizePercentage,
   parseSafeFloat,
@@ -944,12 +946,13 @@ export default function SuryodaySmallFinanceBank({
                   />
                 </Field>
                 <Field label="Age of Property">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.ageOfProperty}
-                    onChange={e => updateField('ageOfProperty', e.target.value)}
+                    onChange={val => updateField('ageOfProperty', val)}
                     disabled={isReadOnly}
+                    suffix="Years"
+                    naToggle
                   />
                 </Field>
               </div>
@@ -974,12 +977,13 @@ export default function SuryodaySmallFinanceBank({
                   />
                 </Field>
                 <Field label="Residual Age (Years)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.residualAge}
-                    onChange={e => updateField('residualAge', e.target.value)}
+                    onChange={val => updateField('residualAge', val)}
                     disabled={isReadOnly}
+                    suffix="Years"
+                    naToggle
                   />
                 </Field>
               </div>
@@ -1029,21 +1033,23 @@ export default function SuryodaySmallFinanceBank({
             <Section title="Valuation & Market Rates" number={6} defaultOpen={true}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Market Rate of Land (Rs/Sqft)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.marketRateLand}
-                    onChange={e => updateField('marketRateLand', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => updateField('marketRateLand', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
                 <Field label="Guideline Rate of Land (Rs/Sqft)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.guidelineRateLand}
-                    onChange={e => updateField('guidelineRateLand', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => updateField('guidelineRateLand', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
                 <Field label="Nature of Land">
@@ -1064,30 +1070,30 @@ export default function SuryodaySmallFinanceBank({
             <Section title="Area Details (Land & Building)" number={7} defaultOpen={true}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Land Area as per Deed (Sq. ft.)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.deedArea}
-                    onChange={e => updateField('deedArea', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => updateField('deedArea', val)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
                   />
                 </Field>
                 <Field label="Land Area as per Actual Site (Sq. ft.)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.actualArea}
-                    onChange={e => updateField('actualArea', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => updateField('actualArea', val)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
                   />
                 </Field>
                 <Field label="Land Area Considered for Valuation (Sq. ft.)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.consideredArea}
-                    onChange={e => updateField('consideredArea', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => updateField('consideredArea', val)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
                   />
                 </Field>
               </div>
@@ -1122,18 +1128,20 @@ export default function SuryodaySmallFinanceBank({
                         <td className="px-3 py-1.5">
                           <input
                             type="text"
+                            inputMode="decimal"
                             className={inputCls}
                             value={form.carpetAreaPlan}
-                            onChange={e => updateField('carpetAreaPlan', e.target.value)}
+                            onChange={e => updateField('carpetAreaPlan', sanitizePositiveFloatWithNA(e.target.value))}
                             disabled={isReadOnly}
                           />
                         </td>
                         <td className="px-3 py-1.5">
                           <input
                             type="text"
+                            inputMode="decimal"
                             className={inputCls}
                             value={form.carpetAreaSite}
-                            onChange={e => updateField('carpetAreaSite', e.target.value)}
+                            onChange={e => updateField('carpetAreaSite', sanitizePositiveFloatWithNA(e.target.value))}
                             disabled={isReadOnly}
                           />
                         </td>
@@ -1143,18 +1151,20 @@ export default function SuryodaySmallFinanceBank({
                         <td className="px-3 py-1.5">
                           <input
                             type="text"
+                            inputMode="decimal"
                             className={inputCls}
                             value={form.builtUpAreaPlan}
-                            onChange={e => updateField('builtUpAreaPlan', e.target.value)}
+                            onChange={e => updateField('builtUpAreaPlan', sanitizePositiveFloatWithNA(e.target.value))}
                             disabled={isReadOnly}
                           />
                         </td>
                         <td className="px-3 py-1.5">
                           <input
                             type="text"
+                            inputMode="decimal"
                             className={inputCls}
                             value={form.builtUpAreaSite}
-                            onChange={e => updateField('builtUpAreaSite', e.target.value)}
+                            onChange={e => updateField('builtUpAreaSite', sanitizePositiveFloatWithNA(e.target.value))}
                             disabled={isReadOnly}
                           />
                         </td>
@@ -1164,18 +1174,20 @@ export default function SuryodaySmallFinanceBank({
                         <td className="px-3 py-1.5">
                           <input
                             type="text"
+                            inputMode="decimal"
                             className={inputCls}
                             value={form.superBuiltUpAreaPlan}
-                            onChange={e => updateField('superBuiltUpAreaPlan', e.target.value)}
+                            onChange={e => updateField('superBuiltUpAreaPlan', sanitizePositiveFloatWithNA(e.target.value))}
                             disabled={isReadOnly}
                           />
                         </td>
                         <td className="px-3 py-1.5">
                           <input
                             type="text"
+                            inputMode="decimal"
                             className={inputCls}
                             value={form.superBuiltUpAreaSite}
-                            onChange={e => updateField('superBuiltUpAreaSite', e.target.value)}
+                            onChange={e => updateField('superBuiltUpAreaSite', sanitizePositiveFloatWithNA(e.target.value))}
                             disabled={isReadOnly}
                           />
                         </td>
@@ -1207,21 +1219,22 @@ export default function SuryodaySmallFinanceBank({
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Field label="Considered Land Area (Sq. ft.)">
-                    <input
-                      type="text"
+                    <UnitInput
                       className={inputCls}
                       value={form.landArea}
-                      onChange={e => updateField('landArea', sanitizePositiveFloat(e.target.value))}
+                      onChange={val => updateField('landArea', val)}
                       disabled={isReadOnly}
+                      suffix="Sq.ft."
                     />
                   </Field>
                   <Field label="Adopted Rate per Sq. ft. (Rs)">
-                    <input
-                      type="text"
+                    <UnitInput
                       className={inputCls}
                       value={form.landRate}
-                      onChange={e => updateField('landRate', sanitizePositiveFloat(e.target.value))}
+                      onChange={val => updateField('landRate', val)}
                       disabled={isReadOnly}
+                      prefix="Rs."
+                      suffix="/Sq.ft."
                     />
                   </Field>
                   <Field label="Computed Land Value (Rs)">
@@ -1388,42 +1401,46 @@ export default function SuryodaySmallFinanceBank({
             <Section title="Flat / Shop Area Details" number={9} defaultOpen={true}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Approved Plan Area (Sq. ft.)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.flatAreaApprovedPlan}
-                    onChange={e => updateField('flatAreaApprovedPlan', e.target.value)}
+                    onChange={val => updateField('flatAreaApprovedPlan', val)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
                 <Field label="Site Measurement Area (Sq. ft.)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.flatAreaSiteMeasurement}
-                    onChange={e => updateField('flatAreaSiteMeasurement', e.target.value)}
+                    onChange={val => updateField('flatAreaSiteMeasurement', val)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
                 <Field label="Document Area (Sq. ft.)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.flatAreaDocument}
-                    onChange={e => updateField('flatAreaDocument', e.target.value)}
+                    onChange={val => updateField('flatAreaDocument', val)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Super Built-Up Area (Sq. ft.)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.flatSuperBuiltUpArea}
-                    onChange={e => updateField('flatSuperBuiltUpArea', e.target.value)}
+                    onChange={val => updateField('flatSuperBuiltUpArea', val)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
                 <Field label="Deviation if any">
@@ -1455,69 +1472,73 @@ export default function SuryodaySmallFinanceBank({
             <Section title="Sales Comparison Valuation" number={10} defaultOpen={true}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="SBUA Area (Sq. ft.)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.salesSbua}
-                    onChange={e => updateField('salesSbua', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => updateField('salesSbua', val)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
                   />
                 </Field>
                 <Field label="Adopted Rate per Sq. ft. (Rs)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.salesRate}
-                    onChange={e => updateField('salesRate', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => updateField('salesRate', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
                 <Field label="Amenities / Parking Cost (Rs)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.salesAmenities}
-                    onChange={e => updateField('salesAmenities', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => updateField('salesAmenities', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
                   />
                 </Field>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Field label="FMV on Completion (Rs)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.salesFmvCompleted}
-                    onChange={e => updateField('salesFmvCompleted', e.target.value)}
+                    onChange={val => updateField('salesFmvCompleted', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    naToggle
                   />
                 </Field>
                 <Field label="Stage of Construction (%)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.salesStage}
-                    onChange={e => updateField('salesStage', sanitizePercentage(e.target.value))}
+                    onChange={val => updateField('salesStage', val)}
                     disabled={isReadOnly}
+                    suffix="%"
                   />
                 </Field>
                 <Field label="Present FMV (Rs)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.salesFmvPresent}
-                    onChange={e => updateField('salesFmvPresent', e.target.value)}
+                    onChange={val => updateField('salesFmvPresent', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    naToggle
                   />
                 </Field>
                 <Field label="Distress Value (Rs)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={form.salesDistressVal}
-                    onChange={e => updateField('salesDistressVal', e.target.value)}
+                    onChange={val => updateField('salesDistressVal', val)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    naToggle
                   />
                 </Field>
               </div>

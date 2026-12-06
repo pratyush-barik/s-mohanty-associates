@@ -10,6 +10,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -1198,7 +1199,6 @@ export default function ManappuramHousing({
                   type="text"
                   value={fields.extentOfPropertyConsidered || ''}
                   onChange={(e) => handleChange('extentOfPropertyConsidered', e.target.value)}
-                  placeholder="e.g. Total Plot Land area AC.0.100Decs i.e. 4356 Sqft"
                   className={inputCls}
                 />
               </Field>
@@ -1216,12 +1216,13 @@ export default function ManappuramHousing({
                   className={inputCls} placeholder="Rectangular" />
               </Field>
               <Field label="Plot Size (Sq. ft.)">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.sizeOfPlotSqft || ''}
-                  onChange={(e) => handleChange('sizeOfPlotSqft', e.target.value)}
-                  placeholder="e.g. 4356"
+                  onChange={(val) => handleChange('sizeOfPlotSqft', val)}
                   className={inputCls}
+                  disabled={isReadOnly}
+                  suffix="Sq.ft."
+                  naToggle
                 />
               </Field>
               <Field label="North & South Dimension">
@@ -1274,25 +1275,24 @@ export default function ManappuramHousing({
                 />
               </Field>
               <Field label="5. Assessed / Adopted Rate of Valuation (Rs./sqft)">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.assessedAdoptedRateLand || ''}
-                  onChange={(e) => handleChange('assessedAdoptedRateLand', e.target.value)}
-                  placeholder="e.g. 180"
+                  onChange={(val) => handleChange('assessedAdoptedRateLand', val)}
                   className={inputCls}
+                  disabled={isReadOnly}
+                  prefix="Rs."
+                  suffix="/Sq.ft."
+                  naToggle
                 />
               </Field>
               <Field label="6. Estimated Value of Land">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.estimatedValueOfLand || ''}
-                  onChange={(e) => handleChange('estimatedValueOfLand', e.target.value)}
-                  placeholder={
-                    autoCalculations.landVal > 0
-                      ? `Rs.${formatIndianCurrency(autoCalculations.landVal)}/-`
-                      : 'e.g. Rs.7,84,080/-'
-                  }
+                  onChange={(val) => handleChange('estimatedValueOfLand', val)}
                   className={inputCls}
+                  disabled={isReadOnly}
+                  prefix="Rs."
+                  naToggle
                 />
                 <p className="text-[10px] text-slate-500 mt-0.5">
                   Auto: {autoCalculations.landVal > 0 ? `Rs.${formatIndianCurrency(autoCalculations.landVal)}/-` : 'Rs.0/-'} (Blank = 100% Formula Fallback)
@@ -1323,14 +1323,17 @@ export default function ManappuramHousing({
                   type="text"
                   value={fields.bldgYearOfConstruction ?? ''}
                   onChange={(e) => handleChange('bldgYearOfConstruction', e.target.value)}
-                  className={inputCls} placeholder="07 â€“ Years" />
+                  className={inputCls}/>
               </Field>
               <Field label="Residual Age">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.bldgResidualAge ?? ''}
-                  onChange={(e) => handleChange('bldgResidualAge', e.target.value)}
-                  className={inputCls} placeholder="53â€“ Years" />
+                  onChange={(val) => handleChange('bldgResidualAge', val)}
+                  className={inputCls}
+                  disabled={isReadOnly}
+                  suffix="Years"
+                  naToggle
+                />
               </Field>
               <Field label="d) Number of Floors & Height">
                 <input
@@ -1418,7 +1421,6 @@ export default function ManappuramHousing({
                             type="text"
                             value={row.plinthArea}
                             onChange={(e) => handleUpdateBldgRow(idx, 'plinthArea', e.target.value)}
-                            placeholder="1276"
                             className={inputCls}
                           />
                         </td>
@@ -1435,7 +1437,6 @@ export default function ManappuramHousing({
                             type="text"
                             value={row.age}
                             onChange={(e) => handleUpdateBldgRow(idx, 'age', e.target.value)}
-                            placeholder="7-Year"
                             className={inputCls}
                           />
                         </td>
@@ -1444,7 +1445,6 @@ export default function ManappuramHousing({
                             type="text"
                             value={row.rate}
                             onChange={(e) => handleUpdateBldgRow(idx, 'rate', e.target.value)}
-                            placeholder="1700"
                             className={inputCls}
                           />
                         </td>
@@ -1480,16 +1480,13 @@ export default function ManappuramHousing({
               <div className="mt-3 flex justify-end">
                 <div className="w-full sm:w-72">
                   <Field label="Total Building Valuation Cost">
-                    <input
-                      type="text"
+                    <UnitInput
                       value={fields.totalBuildingValuationCost || ''}
-                      onChange={(e) => handleChange('totalBuildingValuationCost', e.target.value)}
-                      placeholder={
-                        autoCalculations.totalBldgNet > 0
-                          ? `Rs.${formatIndianCurrency(autoCalculations.totalBldgNet)}/-`
-                          : 'Rs.0/-'
-                      }
+                      onChange={(val) => handleChange('totalBuildingValuationCost', val)}
                       className={`${inputCls} text-right font-bold text-emerald-800`}
+                      disabled={isReadOnly}
+                      prefix="Rs."
+                      naToggle
                     />
                     <p className="text-[10px] text-slate-500 text-right mt-0.5">
                       Auto: {autoCalculations.totalBldgNet > 0 ? `Rs.${formatIndianCurrency(autoCalculations.totalBldgNet)}/-` : 'Rs.0/-'} (Blank = Sum Fallback)
@@ -1582,50 +1579,55 @@ export default function ManappuramHousing({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Part A (Land Value)">
-                    <input
-                      type="text"
+                    <UnitInput
                       value={fields.partATotal || ''}
-                      onChange={(e) => handleChange('partATotal', e.target.value)}
-                      placeholder={autoCalculations.landVal > 0 ? `Rs.${formatIndianCurrency(autoCalculations.landVal)}/-` : 'Rs.0/-'}
+                      onChange={(val) => handleChange('partATotal', val)}
                       className={inputCls}
+                      disabled={isReadOnly}
+                      prefix="Rs."
+                      naToggle
                     />
                   </Field>
                   <Field label="Part B (Building Value)">
-                    <input
-                      type="text"
+                    <UnitInput
                       value={fields.partBTotal || ''}
-                      onChange={(e) => handleChange('partBTotal', e.target.value)}
-                      placeholder={autoCalculations.totalBldgNet > 0 ? `Rs.${formatIndianCurrency(autoCalculations.totalBldgNet)}/-` : 'Rs.0/-'}
+                      onChange={(val) => handleChange('partBTotal', val)}
                       className={inputCls}
+                      disabled={isReadOnly}
+                      prefix="Rs."
+                      naToggle
                     />
                   </Field>
                   <div className="sm:col-span-2">
                     <Field label="Total Market Value (100%)">
-                      <input
-                        type="text"
+                      <UnitInput
                         value={fields.totalMarketValue || ''}
-                        onChange={(e) => handleChange('totalMarketValue', e.target.value)}
-                        placeholder={autoCalculations.totalFMV > 0 ? `Rs. ${formatIndianCurrency(autoCalculations.totalFMV)}/-` : 'Rs.0/-'}
+                        onChange={(val) => handleChange('totalMarketValue', val)}
                         className={`${inputCls} font-bold text-emerald-900 bg-emerald-50/40`}
+                        disabled={isReadOnly}
+                        prefix="Rs."
+                        naToggle
                       />
                     </Field>
                   </div>
                   <Field label="Realizable Value (90%)">
-                    <input
-                      type="text"
+                    <UnitInput
                       value={fields.realizableValue || ''}
-                      onChange={(e) => handleChange('realizableValue', e.target.value)}
-                      placeholder={autoCalculations.realizable > 0 ? `Rs.${formatIndianCurrency(autoCalculations.realizable)}/-` : 'Rs.0/-'}
+                      onChange={(val) => handleChange('realizableValue', val)}
                       className={`${inputCls} font-bold text-blue-900 bg-blue-50/40`}
+                      disabled={isReadOnly}
+                      prefix="Rs."
+                      naToggle
                     />
                   </Field>
                   <Field label="Distress Value (80%)">
-                    <input
-                      type="text"
+                    <UnitInput
                       value={fields.distressValue || ''}
-                      onChange={(e) => handleChange('distressValue', e.target.value)}
-                      placeholder={autoCalculations.distress > 0 ? `Rs.${formatIndianCurrency(autoCalculations.distress)}/-` : 'Rs.0/-'}
+                      onChange={(val) => handleChange('distressValue', val)}
                       className={`${inputCls} font-bold text-amber-900 bg-amber-50/40`}
+                      disabled={isReadOnly}
+                      prefix="Rs."
+                      naToggle
                     />
                   </Field>
                   <div className="sm:col-span-2">
@@ -1787,11 +1789,14 @@ export default function ManappuramHousing({
                   className={inputCls} placeholder="RCC Roof, Brick Masonry, Plastering, Flooring" />
               </Field>
               <Field label="Remaining Works Estimated Cost">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.ackTotalRemainingCost ?? ''}
-                  onChange={(e) => handleChange('ackTotalRemainingCost', e.target.value)}
-                  className={inputCls} placeholder="Rs.0/-" />
+                  onChange={(val) => handleChange('ackTotalRemainingCost', val)}
+                  className={inputCls}
+                  disabled={isReadOnly}
+                  prefix="Rs."
+                  naToggle
+                />
               </Field>
             </div>
           </Section>

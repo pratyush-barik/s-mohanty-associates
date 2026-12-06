@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -787,22 +788,10 @@ export default function VistaarFinance({
                 />
               </Field>
               <Field label="Age of Property">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.ageOfProperty || ''}
-                  onChange={(e) => updateField('ageOfProperty', e.target.value)}
-                  disabled={isReadOnly}
-                />
+                <UnitInput suffix="Years" naToggle value={fields.ageOfProperty} onChange={(v) => updateField('ageOfProperty', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Future Physical Life">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.futurePhysicalLife || ''}
-                  onChange={(e) => updateField('futurePhysicalLife', e.target.value)}
-                  disabled={isReadOnly}
-                />
+                <UnitInput suffix="Years" naToggle value={fields.futurePhysicalLife} onChange={(v) => updateField('futurePhysicalLife', v)} disabled={isReadOnly} />
               </Field>
             </div>
           </Section>
@@ -980,16 +969,16 @@ export default function VistaarFinance({
             <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Estimate Analysis (Self Construction cases)</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Field label="Estimated Cost (In Rs)">
-                <input type="text" className={inputCls} value={fields.estimatedCostTotal || ''} onChange={(e) => updateField('estimatedCostTotal', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." naToggle value={fields.estimatedCostTotal} onChange={(v) => updateField('estimatedCostTotal', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Estimated Cost (Rs per Sqft)">
-                <input type="text" className={inputCls} value={fields.estimatedCostRate || ''} onChange={(e) => updateField('estimatedCostRate', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.estimatedCostRate} onChange={(v) => updateField('estimatedCostRate', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Justified Estimated Cost (Rs per Sqft)">
-                <input type="text" className={inputCls} value={fields.justifiedCostRate || ''} onChange={(e) => updateField('justifiedCostRate', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.justifiedCostRate} onChange={(v) => updateField('justifiedCostRate', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Adoptable Estimated Cost (In Rs)">
-                <input type="text" className={inputCls} value={fields.adoptableJustifiedCost || ''} onChange={(e) => updateField('adoptableJustifiedCost', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." naToggle value={fields.adoptableJustifiedCost} onChange={(v) => updateField('adoptableJustifiedCost', v)} disabled={isReadOnly} />
               </Field>
             </div>
           </Section>
@@ -1000,20 +989,18 @@ export default function VistaarFinance({
           <Section title="Valuation of Property (Fair Market Valuation / Distress Valuation)" number={6}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               <Field label="Land Area (In Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
-                  value={fields.landAreaSqft || ''}
-                  onChange={(e) => updateField('landAreaSqft', e.target.value)}
+                <UnitInput
+                  suffix="Sq.ft."
+                  value={fields.landAreaSqft}
+                  onChange={(v) => updateField('landAreaSqft', v)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Adoptable Built-up Area (Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
-                  value={fields.adoptableBUASqft || ''}
-                  onChange={(e) => updateField('adoptableBUASqft', e.target.value)}
+                <UnitInput
+                  suffix="Sq.ft."
+                  value={fields.adoptableBUASqft}
+                  onChange={(v) => updateField('adoptableBUASqft', v)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1027,47 +1014,45 @@ export default function VistaarFinance({
                 />
               </Field>
               <Field label="Recommended Rate of Land (Rs/Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
-                  value={fields.recRateLandPerSqft || ''}
-                  onChange={(e) => updateField('recRateLandPerSqft', e.target.value)}
+                <UnitInput
+                  prefix="Rs."
+                  suffix="/Sq.ft."
+                  value={fields.recRateLandPerSqft}
+                  onChange={(v) => updateField('recRateLandPerSqft', v)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Construction Cost (Rs per Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
-                  value={fields.constructionRatePerSqft || ''}
-                  onChange={(e) => updateField('constructionRatePerSqft', e.target.value)}
+                <UnitInput
+                  prefix="Rs."
+                  suffix="/Sq.ft."
+                  value={fields.constructionRatePerSqft}
+                  onChange={(v) => updateField('constructionRatePerSqft', v)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Total Land Value (In Rs)">
-                <input
-                  type="text"
-                  className={`${inputCls} font-semibold text-emerald-600 dark:text-emerald-400`}
-                  value={fields.totalLandValue || ''}
-                  onChange={(e) => updateField('totalLandValue', e.target.value)}
+                <UnitInput
+                  prefix="Rs."
+                  inputClassName="font-semibold text-emerald-600 dark:text-emerald-400"
+                  value={fields.totalLandValue}
+                  onChange={(v) => updateField('totalLandValue', v)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Total Const Value (100% complete)">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.totalConstValue100 || ''}
-                  onChange={(e) => updateField('totalConstValue100', e.target.value)}
+                <UnitInput
+                  prefix="Rs."
+                  value={fields.totalConstValue100}
+                  onChange={(v) => updateField('totalConstValue100', v)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Total Const Value (Present stage)">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.totalConstValueStage || ''}
-                  onChange={(e) => updateField('totalConstValueStage', e.target.value)}
+                <UnitInput
+                  prefix="Rs."
+                  value={fields.totalConstValueStage}
+                  onChange={(v) => updateField('totalConstValueStage', v)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1098,10 +1083,10 @@ export default function VistaarFinance({
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Field label="Govt Guideline Rate Land (Rs/Sqft)">
-                <input type="text" className={inputCls} value={fields.govtRateLand || ''} onChange={(e) => updateField('govtRateLand', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.govtRateLand} onChange={(v) => updateField('govtRateLand', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Land Value as per Govt Rate (Rs)">
-                <input type="text" className={inputCls} value={fields.landValueGovt || ''} onChange={(e) => updateField('landValueGovt', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." naToggle value={fields.landValueGovt} onChange={(v) => updateField('landValueGovt', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Latitude (N)">
                 <input type="text" className={inputCls} value={fields.latitude || ''} onChange={(e) => updateField('latitude', e.target.value)} disabled={isReadOnly} />

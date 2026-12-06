@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -887,20 +888,20 @@ export default function YesBank({
                 />
               </Field>
               <Field label="Property Age (Yrs)">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.ageOfProperty || ''}
-                  onChange={e => handleFieldChange('ageOfProperty', e.target.value)}
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.ageOfProperty}
+                  onChange={v => handleFieldChange('ageOfProperty', v)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Residual life (Yrs)">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.residualLife || ''}
-                  onChange={e => handleFieldChange('residualLife', e.target.value)}
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.residualLife}
+                  onChange={v => handleFieldChange('residualLife', v)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1106,24 +1107,19 @@ export default function YesBank({
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Field label="Land Area (Sq.ft)">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      className={inputCls}
-                      value={fields.landAreaSqft ?? ''}
-                      onChange={e => handleFieldChange('landAreaSqft', e.target.value)}
+                    <UnitInput
+                      suffix="Sq.ft."
+                      value={fields.landAreaSqft}
+                      onChange={v => handleFieldChange('landAreaSqft', v)}
                       disabled={isReadOnly}
                     />
                   </Field>
                   <Field label="Rate per Sq.ft (Rs.)">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      className={inputCls}
-                      value={fields.landRateSqft ?? ''}
-                      onChange={e => handleFieldChange('landRateSqft', e.target.value)}
+                    <UnitInput
+                      prefix="Rs."
+                      suffix="/Sq.ft."
+                      value={fields.landRateSqft}
+                      onChange={v => handleFieldChange('landRateSqft', v)}
                       disabled={isReadOnly}
                     />
                   </Field>
@@ -1139,24 +1135,19 @@ export default function YesBank({
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t">
                   <Field label="Construction Area (RCC G+2) (Sq.ft)">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      className={inputCls}
-                      value={fields.constructionAreaSqft ?? ''}
-                      onChange={e => handleFieldChange('constructionAreaSqft', e.target.value)}
+                    <UnitInput
+                      suffix="Sq.ft."
+                      value={fields.constructionAreaSqft}
+                      onChange={v => handleFieldChange('constructionAreaSqft', v)}
                       disabled={isReadOnly}
                     />
                   </Field>
                   <Field label="Rate per Sq.ft (Rs.)">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      className={inputCls}
-                      value={fields.constructionRateSqft ?? ''}
-                      onChange={e => handleFieldChange('constructionRateSqft', e.target.value)}
+                    <UnitInput
+                      prefix="Rs."
+                      suffix="/Sq.ft."
+                      value={fields.constructionRateSqft}
+                      onChange={v => handleFieldChange('constructionRateSqft', v)}
                       disabled={isReadOnly}
                     />
                   </Field>

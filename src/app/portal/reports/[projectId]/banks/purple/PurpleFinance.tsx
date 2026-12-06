@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -934,13 +935,12 @@ export default function PurpleFinance({
           <div className="space-y-6">
             <div className="grid md:grid-cols-3 gap-4">
               <Field label="6.a Area of the Plot/flat">
-                <input
-                  type="text"
-                  className={`${inputCls} font-bold`}
-                  value={fields.plotArea || ''}
-                  onChange={e => handleChange('plotArea', e.target.value)}
+                <UnitInput
+                  suffix="Sq.ft."
+                  inputClassName="font-bold"
+                  value={fields.plotArea}
+                  onChange={v => handleChange('plotArea', v)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 4138 sqft"
                 />
               </Field>
 
@@ -965,11 +965,11 @@ export default function PurpleFinance({
               </Field>
 
               <Field label="d. Measured Built up Area (Total)">
-                <input
-                  type="text"
-                  className={`${inputCls} font-bold text-slate-900`}
-                  value={fields.measuredBuaTotal || ''}
-                  onChange={e => handleChange('measuredBuaTotal', e.target.value)}
+                <UnitInput
+                  suffix="Sq.ft."
+                  inputClassName="font-bold text-slate-900"
+                  value={fields.measuredBuaTotal}
+                  onChange={v => handleChange('measuredBuaTotal', v)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1027,21 +1027,21 @@ export default function PurpleFinance({
               </Field>
 
               <Field label="k. Current Life of structure">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.currentLife || ''}
-                  onChange={e => handleChange('currentLife', e.target.value)}
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.currentLife}
+                  onChange={v => handleChange('currentLife', v)}
                   disabled={isReadOnly}
                 />
               </Field>
 
               <Field label="l. Projected Life of structure">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.projectedLife || ''}
-                  onChange={e => handleChange('projectedLife', e.target.value)}
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.projectedLife}
+                  onChange={v => handleChange('projectedLife', v)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1081,11 +1081,12 @@ export default function PurpleFinance({
               </h4>
               <div className="grid md:grid-cols-3 gap-4">
                 <Field label="a. Recommended rate of Plot (Rs/Sqft)">
-                  <input
-                    type="number"
-                    className={`${inputCls} font-bold`}
-                    value={fields.plotRate || ''}
-                    onChange={e => handleChange('plotRate', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                    inputClassName="font-bold"
+                    value={fields.plotRate}
+                    onChange={v => handleChange('plotRate', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1101,21 +1102,22 @@ export default function PurpleFinance({
                 </Field>
 
                 <Field label="Measured RCC BUA (Sqft)">
-                  <input
-                    type="number"
-                    className={`${inputCls} font-bold`}
-                    value={fields.constAreaRcc || ''}
-                    onChange={e => handleChange('constAreaRcc', e.target.value)}
+                  <UnitInput
+                    suffix="Sq.ft."
+                    inputClassName="font-bold"
+                    value={fields.constAreaRcc}
+                    onChange={v => handleChange('constAreaRcc', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
 
                 <Field label="RCC Construction Rate (Rs/Sqft)">
-                  <input
-                    type="number"
-                    className={`${inputCls} font-bold`}
-                    value={fields.constRateRcc || ''}
-                    onChange={e => handleChange('constRateRcc', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                    inputClassName="font-bold"
+                    value={fields.constRateRcc}
+                    onChange={v => handleChange('constRateRcc', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1169,21 +1171,22 @@ export default function PurpleFinance({
                 </Field>
 
                 <Field label="8. Valuation as per Govt. Reckoner Rate">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.govtReckonerRate || ''}
-                    onChange={e => handleChange('govtReckonerRate', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    naToggle
+                    value={fields.govtReckonerRate}
+                    onChange={v => handleChange('govtReckonerRate', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
 
                 <Field label="10. Rental Value Per Month">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.rentalValue || ''}
-                    onChange={e => handleChange('rentalValue', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Month"
+                    naToggle
+                    value={fields.rentalValue}
+                    onChange={v => handleChange('rentalValue', v)}
                     disabled={isReadOnly}
                   />
                 </Field>

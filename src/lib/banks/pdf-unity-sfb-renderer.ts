@@ -3,6 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatRupeesValue } from '../bank-input-constraints';
 
 export class PDFUnitySFBRenderer extends PDFBankRenderer {
   private fields: any;
@@ -195,7 +196,7 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
     });
 
     this.drawUnityRow('12', 'Quality of construction (Good /Avg./ Bad)', `Exteriors: ${this.getF('qualityExteriors')} | Interiors: ${this.getF('qualityInteriors')}`);
-    this.drawUnityRow('13', 'Age of the property / Residual life', `Age: ${this.getF('ageOfProperty', '')} | Residual: ${this.getF('residualLife', '')}`);
+    this.drawUnityRow('13', 'Age of the property / Residual life', `Age: ${formatYearsValue(this.getF('ageOfProperty', ''), 'NA')} | Residual: ${formatYearsValue(this.getF('residualLife', ''), 'NA')}`);
 
     this.advanceCursor(4);
 
@@ -353,7 +354,7 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: 'Total Amenities charges', value: this.getF('totalAmenitiesCharges', 'NA'), labelWidth: 220, valueWidth: CONTENT_W - 244, labelBold: true },
+      { label: 'Total Amenities charges', value: formatRupeesValue(this.getF('totalAmenitiesCharges', ''), 'NA'), labelWidth: 220, valueWidth: CONTENT_W - 244, labelBold: true },
     ]);
 
     // Market Value Summary
@@ -367,7 +368,7 @@ export class PDFUnitySFBRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: 'Approx. Rentals in case of 100% complete property', value: this.getF('approxRentals', 'NA'), labelWidth: 270, valueWidth: CONTENT_W - 294 },
+      { label: 'Approx. Rentals in case of 100% complete property', value: formatRupeesValue(this.getF('approxRentals', ''), 'NA'), labelWidth: 270, valueWidth: CONTENT_W - 294 },
     ]);
 
     // ==========================================

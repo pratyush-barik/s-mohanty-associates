@@ -8,6 +8,7 @@ import { rgb } from 'pdf-lib';
 import { CONTENT_W, MARGIN_L, fetchBytes } from '@/lib/pdf-bank-renderer';
 import { LBL_BG, BG_OPACITY, hexToRgb } from '@/lib/pdf-general-renderer';
 import { BaseDateInput, inputCls } from '../BaseBankReportComponents';
+import { formatYearsValue } from '@/lib/bank-input-constraints';
 
 
 /** Helper: get field value with fallback */
@@ -264,8 +265,8 @@ async function generateHLLAPPDF(
 
   r.drawKeyValueRow([
     { label: '16', value: '', labelWidth: propNumW, valueWidth: 0 },
-    { label: 'Age of the property (Yrs)', value: fv(fields, 'ageOfProperty', ''), labelWidth: propLblW, valueWidth: propSubLblW },
-    { label: 'Residual age (Yrs)', value: fv(fields, 'residualAge', ''), labelWidth: 82.5, valueWidth: propValW - 82.5 },
+    { label: 'Age of the property (Yrs)', value: formatYearsValue(fv(fields, 'ageOfProperty', ''), ''), labelWidth: propLblW, valueWidth: propSubLblW },
+    { label: 'Residual age (Yrs)', value: formatYearsValue(fv(fields, 'residualAge', ''), ''), labelWidth: 82.5, valueWidth: propValW - 82.5 },
   ]);
 
   // ====== SANCTION PLAN APPROVAL ======

@@ -24,6 +24,7 @@ import {
   SignatureStampControl,
   useMapUploadHandlers,
   DocumentsProvidedCheckboxGroup,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { Lock, Plus, Trash2 } from 'lucide-react';
@@ -1472,7 +1473,6 @@ export default function StateBankOfIndiaFlatAndApartment({
                   handleChange('extentOfProjectSite', e.target.value);
                 }}
                 disabled={isReadOnly}
-                placeholder="e.g. Ac. 1.250 Dec / 54450 Sq.ft"
               />
             </Field>
 
@@ -1486,7 +1486,6 @@ export default function StateBankOfIndiaFlatAndApartment({
                   handleChange('extentConsideredValuation', e.target.value);
                 }}
                 disabled={isReadOnly}
-                placeholder="e.g. Super Built-up Area: 1250 Sq.ft (UDS: 350 Sq.ft)"
               />
             </Field>
           </div>
@@ -2224,30 +2223,28 @@ export default function StateBankOfIndiaFlatAndApartment({
               {/* 8 Undivided area, 9 Super Built up Area, 10 Floor Space Index, 11 Carpet Area */}
               <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Field label="8 What is the undivided area of land as per Sale Deed?">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.sbiFlatUndividedLandArea || fields.undividedLandArea || ''}
-                    onChange={e => {
-                      handleChange('sbiFlatUndividedLandArea', e.target.value);
-                      handleChange('undividedLandArea', e.target.value);
+                    onChange={val => {
+                      handleChange('sbiFlatUndividedLandArea', val);
+                      handleChange('undividedLandArea', val);
                     }}
                     disabled={isReadOnly}
-                    placeholder="Ac.0.012 Dec i.e. 523.00 Sft"
+                    suffix="Sq.ft."
                   />
                 </Field>
 
                 <Field label="9 What is the Super Built up Area of the flat?">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls + ' font-bold text-blue-700'}
                     value={fields.sbiFlatSuperBuiltUpArea || fields.superBuiltUpArea || ''}
-                    onChange={e => {
-                      handleChange('sbiFlatSuperBuiltUpArea', e.target.value);
-                      handleChange('superBuiltUpArea', e.target.value);
+                    onChange={val => {
+                      handleChange('sbiFlatSuperBuiltUpArea', val);
+                      handleChange('superBuiltUpArea', val);
                     }}
                     disabled={isReadOnly}
-                    placeholder="1375.00"
+                    suffix="Sq.ft."
                   />
                 </Field>
 
@@ -2266,16 +2263,15 @@ export default function StateBankOfIndiaFlatAndApartment({
                 </Field>
 
                 <Field label="11 What is the Carpet Area of the flat?">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.sbiFlatCarpetArea || fields.carpetArea || ''}
-                    onChange={e => {
-                      handleChange('sbiFlatCarpetArea', e.target.value);
-                      handleChange('carpetArea', e.target.value);
+                    onChange={val => {
+                      handleChange('sbiFlatCarpetArea', val);
+                      handleChange('carpetArea', val);
                     }}
                     disabled={isReadOnly}
-                    placeholder="948.00 Sft (Approx.)"
+                    suffix="Sq.ft."
                   />
                 </Field>
               </div>
@@ -2335,16 +2331,17 @@ export default function StateBankOfIndiaFlatAndApartment({
 
               {/* 15 If rented, what is the monthly rent? */}
               <Field label="15 If rented, what is the monthly rent?">
-                <input
-                  type="number"
+                <UnitInput
                   className={inputCls}
                   value={fields.sbiFlatMonthlyRentIfRented || fields.monthlyRentIfRented || ''}
-                  onChange={e => {
-                    handleChange('sbiFlatMonthlyRentIfRented', e.target.value);
-                    handleChange('monthlyRentIfRented', e.target.value);
+                  onChange={val => {
+                    handleChange('sbiFlatMonthlyRentIfRented', val);
+                    handleChange('monthlyRentIfRented', val);
                   }}
                   disabled={isReadOnly}
-                  placeholder="e.g. 15000 (or leave blank / 0 if not rented)"
+                  prefix="Rs."
+                  suffix="/Month"
+                  naToggle
                 />
               </Field>
             </div>
@@ -2461,30 +2458,30 @@ export default function StateBankOfIndiaFlatAndApartment({
               3. Break - up for the rate (Building + Services, Land + Others)
             </div>
             <div className="grid md:grid-cols-2 gap-4 bg-white/70 p-4 rounded-xl border border-cyan-200">
-              <Field label="i Building + Services (Rs. / Sft)">
-                <input
-                  type="text"
+              <Field label="i Building + Services">
+                <UnitInput
                   className={inputCls}
                   value={fields.sbiFlatRateBreakupBuildingServices !== undefined ? fields.sbiFlatRateBreakupBuildingServices : (fields.rateBreakupBuildingServices || '')}
-                  onChange={e => {
-                    handleChange('sbiFlatRateBreakupBuildingServices', e.target.value);
-                    handleChange('rateBreakupBuildingServices', e.target.value);
+                  onChange={val => {
+                    handleChange('sbiFlatRateBreakupBuildingServices', val);
+                    handleChange('rateBreakupBuildingServices', val);
                   }}
                   disabled={isReadOnly}
-                  placeholder="2500"
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
-              <Field label="ii Land + Others (Rs. / Sft)">
-                <input
-                  type="text"
+              <Field label="ii Land + Others">
+                <UnitInput
                   className={inputCls}
                   value={fields.sbiFlatRateBreakupLandOthers !== undefined ? fields.sbiFlatRateBreakupLandOthers : (fields.rateBreakupLandOthers || '')}
-                  onChange={e => {
-                    handleChange('sbiFlatRateBreakupLandOthers', e.target.value);
-                    handleChange('rateBreakupLandOthers', e.target.value);
+                  onChange={val => {
+                    handleChange('sbiFlatRateBreakupLandOthers', val);
+                    handleChange('rateBreakupLandOthers', val);
                   }}
                   disabled={isReadOnly}
-                  placeholder="7500"
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
             </div>
@@ -2566,16 +2563,16 @@ export default function StateBankOfIndiaFlatAndApartment({
 
               {/* 1 d) Life of the building estimated */}
               <Field label="1 d) Life of the building estimated">
-                <input
-                  type="number"
+                <UnitInput
                   className={inputCls}
                   value={fields.sbiFlatBuildingLife !== undefined ? fields.sbiFlatBuildingLife : (fields.buildingLife || '')}
-                  onChange={e => {
-                    handleChange('sbiFlatBuildingLife', e.target.value);
-                    handleChange('buildingLife', e.target.value);
+                  onChange={val => {
+                    handleChange('sbiFlatBuildingLife', val);
+                    handleChange('buildingLife', val);
                   }}
                   disabled={isReadOnly}
-                  placeholder="60"
+                  suffix="Years"
+                  allowDecimal={false}
                 />
               </Field>
 

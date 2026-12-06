@@ -8,6 +8,8 @@ import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { generateIncomeTaxPDF } from '@/lib/pdf-it-renderer';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { BasePhotographsSection, BaseDateInput, formatReportDate, getEarliestFieldVisit, EarliestFieldVisitBadge } from './banks/BaseBankReportComponents';
+import { UnitInput } from '@/components/UnitInput';
+import { formatYearsValue } from '@/lib/unit-input-formatters';
 import { decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 import * as XLSX from 'xlsx';
 import { sanitizeFilenameCode } from '@/lib/utils';
@@ -1785,28 +1787,26 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                   }
                   onChange={lines => handleChange('plotAreaLines', lines)}
                   disabled={isReadOnly}
-                  placeholder="e.g. AC.0.050 DEC I.E. 2178.00 SFT (AS PER ROR)"
                 />
                 <div className="grid md:grid-cols-2 gap-4">
-                  <Field label="Primary Land Area & Unit">
-                    <div className="flex gap-2">
-                      <input
-                        className={inputCls}
-                        type="text"
-                        value={fields.landArea}
-                        onKeyDown={blockNegativeKeys}
-                        onChange={e => handleChange('landArea', sanitizePositiveDecimal(e.target.value))}
-                        disabled={isReadOnly}
-                        placeholder="0.050"
-                      />
-                      <select className="w-28 px-2 py-2 rounded-lg border border-[#dee2e6] text-sm" value={fields.landAreaUnit} onChange={e => handleChange('landAreaUnit', e.target.value)} disabled={isReadOnly}>
-                        <option value="DEC">DEC</option>
-                        <option value="ACRE">ACRE</option>
-                        <option value="SQFT">SQFT</option>
-                        <option value="SQMT">SQMT</option>
-                      </select>
-                    </div>
-                  </Field>
+              <Field label="Primary Land Area">
+                <div className="grid grid-cols-2 gap-2">
+                  <UnitInput
+                    className={inputCls}
+                    value={fields.landArea}
+                    onChange={val => handleChange('landArea', val)}
+                    disabled={isReadOnly}
+                    unitValue={fields.landAreaUnit}
+                    unitOptions={[
+                      { value: 'DEC', label: 'DEC' },
+                      { value: 'ACRE', label: 'ACRE' },
+                      { value: 'SQFT', label: 'SQFT' },
+                      { value: 'SQMT', label: 'SQMT' },
+                    ]}
+                    onUnitChange={u => handleChange('landAreaUnit', u)}
+                  />
+                </div>
+              </Field>
                   <Field label="Shape of the Land">
                     <input className={inputCls} value={fields.landShape} onChange={e => handleChange('landShape', e.target.value)} disabled={isReadOnly} placeholder="RECTANGULAR SHAPE" />
                   </Field>
@@ -1967,10 +1967,10 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                     <input className={inputCls} value={fields.tenantPortion} onChange={e => handleChange('tenantPortion', e.target.value)} disabled={isReadOnly} placeholder="NOT APPLICABLE" />
                   </Field>
                   <Field label="(III) Monthly / Annual Rent / Compensation, etc.">
-                    <input className={inputCls} value={fields.tenantRent} onChange={e => handleChange('tenantRent', e.target.value)} disabled={isReadOnly} placeholder="NOT APPLICABLE" />
+                    <UnitInput className={inputCls} value={fields.tenantRent} onChange={val => handleChange('tenantRent', val)} disabled={isReadOnly} prefix="Rs." naToggle />
                   </Field>
                   <Field label="(IV) Gross Amount received for the whole property">
-                    <input className={inputCls} value={fields.tenantGrossAmount} onChange={e => handleChange('tenantGrossAmount', e.target.value)} disabled={isReadOnly} placeholder="NOT APPLICABLE" />
+                    <UnitInput className={inputCls} value={fields.tenantGrossAmount} onChange={val => handleChange('tenantGrossAmount', val)} disabled={isReadOnly} prefix="Rs." naToggle />
                   </Field>
                 </div>
               </div>
@@ -2072,15 +2072,14 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
 
                     {/* Primary Rate & Unit */}
                     <div className="grid md:grid-cols-3 gap-4">
-                      <Field label="Primary Rate per Unit (RS.)">
-                        <input
+                      <Field label="Primary Rate per Unit">
+                        <UnitInput
                           className={inputCls}
-                          type="text"
                           value={fields.landRatePerUnit}
-                          onKeyDown={blockNegativeKeys}
-                          onChange={e => handleChange('landRatePerUnit', sanitizePositiveDecimal(e.target.value))}
+                          onChange={val => handleChange('landRatePerUnit', val)}
                           disabled={isReadOnly}
-                          placeholder="e.g. 50000"
+                          prefix="Rs."
+                          suffix={`/${fields.landRateUnit || 'DEC'}`}
                         />
                       </Field>
                       <Field label="Primary Unit">
@@ -2098,15 +2097,13 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                           <option value="CENT">CENT</option>
                         </select>
                       </Field>
-                      <Field label="Total Land Value (RS.)">
-                        <input
+                      <Field label="Total Land Value">
+                        <UnitInput
                           className={inputCls}
-                          type="text"
                           value={fields.totalLandValue}
-                          onKeyDown={blockNegativeKeys}
-                          onChange={e => handleChange('totalLandValue', sanitizePositiveDecimal(e.target.value))}
+                          onChange={val => handleChange('totalLandValue', val)}
                           disabled={isReadOnly}
-                          placeholder="e.g. 250000"
+                          prefix="Rs."
                         />
                       </Field>
                     </div>
@@ -2169,13 +2166,13 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                         placeholder="Type or paste exact custom statement for Question 36..."
                       />
                     </Field>
-                    <Field label="Total Land Value (RS.)">
-                      <input
+                    <Field label="Total Land Value">
+                      <UnitInput
                         className={inputCls}
                         value={fields.totalLandValue}
-                        onChange={e => handleChange('totalLandValue', e.target.value)}
+                        onChange={val => handleChange('totalLandValue', val)}
                         disabled={isReadOnly}
-                        placeholder="e.g. 250000"
+                        prefix="Rs."
                       />
                     </Field>
                   </div>
@@ -2422,8 +2419,8 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                         label="Plinth Area (As Per Approved Plan)"
                         lines={fields.techPlinthAreaApproved ? fields.techPlinthAreaApproved.split('\n') : []}
                         onChange={lines => handleChange('techPlinthAreaApproved', lines.join('\n'))}
-                        disabled={isReadOnly}
                         placeholder="GROUND FLOOR AREA-791 SFT&#10;FIRST FLOOR AREA-791 SQFT..."
+                        disabled={isReadOnly}
                       />
                     </div>
                   )}
@@ -2446,7 +2443,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                 </div>
               </div>
               <Field label="04. Estimated Future Life">
-                <input className={inputCls} value={fields.techFutureLife} onChange={e => handleChange('techFutureLife', e.target.value)} disabled={isReadOnly} placeholder="48-YEARS" />
+                <UnitInput className={inputCls} value={fields.techFutureLife} onChange={val => handleChange('techFutureLife', val)} disabled={isReadOnly} suffix="Years" naToggle />
               </Field>
               <Field label="05. Construction Type">
                 <input className={inputCls} value={fields.techConstructionType} onChange={e => handleChange('techConstructionType', e.target.value)} disabled={isReadOnly} placeholder="RCC FRAMED" />
@@ -2553,7 +2550,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
               disabled={isReadOnly}
             />
             <Field label="Depreciation % (1.5% × age)">
-              <input className={inputCls} value={fields.depreciationPct} onChange={e => handleChange('depreciationPct', e.target.value)} disabled={isReadOnly} placeholder="7.5" />
+              <UnitInput className={inputCls} value={fields.depreciationPct} onChange={val => handleChange('depreciationPct', val)} disabled={isReadOnly} suffix="%" />
             </Field>
           </div>
 
@@ -2574,7 +2571,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                 </div>
                 <div>
                   <label className="text-[9px] font-semibold text-[#6c757d] uppercase">Plinth Area (SQFT)</label>
-                  <input className={inputCls} value={row.plinthArea} onChange={e => updateFloorRow(row.id, 'plinthArea', e.target.value)} disabled={isReadOnly} placeholder="791" />
+                  <input className={inputCls} value={row.plinthArea} onChange={e => updateFloorRow(row.id, 'plinthArea', e.target.value)} disabled={isReadOnly} />
                 </div>
                 <div>
                   <label className="text-[9px] font-semibold text-[#6c757d] uppercase">Roof Height</label>
@@ -2582,11 +2579,11 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                 </div>
                 <div>
                   <label className="text-[9px] font-semibold text-[#6c757d] uppercase">Age</label>
-                  <input className={inputCls} value={row.age} onChange={e => updateFloorRow(row.id, 'age', e.target.value)} disabled={isReadOnly} placeholder="New / 5 Years" />
+                  <input className={inputCls} value={row.age} onChange={e => updateFloorRow(row.id, 'age', e.target.value)} disabled={isReadOnly}/>
                 </div>
                 <div>
                   <label className="text-[9px] font-semibold text-[#6c757d] uppercase">Rate/SQFT</label>
-                  <input className={inputCls} value={row.ratePerSqft} onChange={e => updateFloorRow(row.id, 'ratePerSqft', e.target.value)} disabled={isReadOnly} placeholder="1077.12" />
+                  <input className={inputCls} value={row.ratePerSqft} onChange={e => updateFloorRow(row.id, 'ratePerSqft', e.target.value)} disabled={isReadOnly} />
                 </div>
                 <div>
                   <label className="text-[9px] font-semibold text-[#6c757d] uppercase">Net Value (auto)</label>
@@ -2628,7 +2625,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                 </div>
                 <div className="w-40">
                   {idx === 0 && <label className="text-[9px] font-semibold text-[#6c757d] uppercase">Amount (RS.)</label>}
-                  <input className={inputCls} value={item.amount} onChange={e => updateExtraItem(item.id, 'amount', e.target.value)} disabled={isReadOnly} placeholder="150000" />
+                  <input className={inputCls} value={item.amount} onChange={e => updateExtraItem(item.id, 'amount', e.target.value)} disabled={isReadOnly} />
                 </div>
                 {!isReadOnly && (
                   <button type="button" onClick={() => removeExtraItem(item.id)} className="text-red-400 hover:text-red-600 text-sm pb-2.5">×</button>

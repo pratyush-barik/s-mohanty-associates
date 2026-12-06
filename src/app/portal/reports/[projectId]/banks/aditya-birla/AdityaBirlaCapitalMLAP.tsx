@@ -37,7 +37,9 @@ import { SignatureStampControl,
   DEFAULT_DOCUMENT_LABEL,
   DEFAULT_PHOTO_LABEL,
   DocumentsProvidedCheckboxGroup,
+  UnitInput,
 } from '../BaseBankReportComponents';
+import { formatYearsValue } from '@/lib/bank-input-constraints';
 import { reorderAndLabelAnnexures, AnnexureItem, decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/bank-fields';
 
 export interface AdityaBirlaCapitalMLAPProps {
@@ -719,8 +721,8 @@ export default function AdityaBirlaCapitalMLAP({
     r.drawKeyValueRow([{ label: 'Property Holding', value: fields.propertyHolding || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
     r.drawKeyValueRow([{ label: 'Property situated in Limits', value: fields.propertyJurisdiction || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
     r.drawKeyValueRow([{ label: 'Marketability', value: fields.marketability || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Property Age', value: fields.ageOfPropertyActual || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Residual Age', value: fields.estimatedFutureLife || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Property Age', value: formatYearsValue(fields.ageOfPropertyActual, 'N/A'), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Residual Age', value: formatYearsValue(fields.estimatedFutureLife, 'N/A'), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
     r.drawKeyValueRow([{ label: 'Construction Quality', value: fields.qualityOfConstruction || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
     r.drawKeyValueRow([{ label: 'Structure Type', value: fields.structureType || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
     r.drawKeyValueRow([
@@ -1391,12 +1393,26 @@ export default function AdityaBirlaCapitalMLAP({
 
             {/* 11. Property Age */}
             <Field label="Property Age">
-              <input type="text" value={fields.ageOfPropertyActual || ''} onChange={e => handleChange('ageOfPropertyActual', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 0-Years or 5-Years" />
+              <UnitInput
+                value={fields.ageOfPropertyActual || ''}
+                onChange={val => handleChange('ageOfPropertyActual', val)}
+                disabled={isReadOnly}
+                className={inputCls}
+                suffix="Years"
+                naToggle
+              />
             </Field>
 
             {/* 12. Residual Age */}
             <Field label="Residual Age">
-              <input type="text" value={fields.estimatedFutureLife || ''} onChange={e => handleChange('estimatedFutureLife', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 60-Years" />
+              <UnitInput
+                value={fields.estimatedFutureLife || ''}
+                onChange={val => handleChange('estimatedFutureLife', val)}
+                disabled={isReadOnly}
+                className={inputCls}
+                suffix="Years"
+                naToggle
+              />
             </Field>
 
             {/* 13. Construction Quality */}
@@ -1427,10 +1443,10 @@ export default function AdityaBirlaCapitalMLAP({
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Width (Facing Road Side) in feet">
-                  <input type="text" value={fields.dimensionWidth || ''} onChange={e => handleChange('dimensionWidth', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 30 feet or NA" />
+                  <input type="text" value={fields.dimensionWidth || ''} onChange={e => handleChange('dimensionWidth', e.target.value)} disabled={isReadOnly} className={inputCls} />
                 </Field>
                 <Field label="Depth (in feet)">
-                  <input type="text" value={fields.dimensionDepth || ''} onChange={e => handleChange('dimensionDepth', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 45 feet or NA" />
+                  <input type="text" value={fields.dimensionDepth || ''} onChange={e => handleChange('dimensionDepth', e.target.value)} disabled={isReadOnly} className={inputCls} />
                 </Field>
               </div>
             </div>
@@ -1447,12 +1463,12 @@ export default function AdityaBirlaCapitalMLAP({
 
             {/* 18. Percentage Completion of Property */}
             <Field label="Percentage Completion of Property">
-              <input type="text" value={fields.percentageCompletion || ''} onChange={e => handleChange('percentageCompletion', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 65% or 100%" />
+              <input type="text" value={fields.percentageCompletion || ''} onChange={e => handleChange('percentageCompletion', e.target.value)} disabled={isReadOnly} className={inputCls} />
             </Field>
 
             {/* 19. Percentage Recommendation of Property */}
             <Field label="Percentage Recommendation of Property">
-              <input type="text" value={fields.percentageRecommendation || ''} onChange={e => handleChange('percentageRecommendation', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 70% or 100%" />
+              <input type="text" value={fields.percentageRecommendation || ''} onChange={e => handleChange('percentageRecommendation', e.target.value)} disabled={isReadOnly} className={inputCls} />
             </Field>
           </div>
         </Section>
@@ -1702,7 +1718,6 @@ export default function AdityaBirlaCapitalMLAP({
                             handleChange('buaRows', updated);
                           }}
                           className={inputCls + ' !py-1.5 text-xs'}
-                          placeholder="e.g. RCC-1441sqft"
                         />
                       </td>
                       <td className="px-2 py-1.5 border-b border-[#e9ecef]">

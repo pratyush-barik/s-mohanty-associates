@@ -37,7 +37,9 @@ import { SignatureStampControl,
   EarliestFieldVisitBadge,
   DEFAULT_DOCUMENT_LABEL,
   DEFAULT_PHOTO_LABEL,
+  UnitInput,
 } from '../BaseBankReportComponents';
+import { formatYearsValue } from '@/lib/bank-input-constraints';
 import { reorderAndLabelAnnexures, AnnexureItem, decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/bank-fields';
 
 export interface AdityaBirlaCapitalSTSLProps {
@@ -1082,8 +1084,8 @@ export default function AdityaBirlaCapitalSTSL({
       { label: 'Interiors of the Property', options: ['Average', 'Poor', 'Excellent', 'Good', 'Low'], selected: fields.interiors || 'Average', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL }
     );
     r.drawKeyValueRow([
-      { label: 'Age of the Property', value: fields.ageOfPropertyActual || 'NA', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
-      { label: 'Residual Age', value: fields.estimatedFutureLife || 'NA', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
+      { label: 'Age of the Property', value: formatYearsValue(fields.ageOfPropertyActual, 'NA'), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
+      { label: 'Residual Age', value: formatYearsValue(fields.estimatedFutureLife, 'NA'), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
     ]);
     r.drawKeyValueRow([{ label: 'Source of age of Property', value: fields.sourceOfAge || 'NA', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
     r.drawTwoSlashOptionRows(
@@ -1863,7 +1865,7 @@ export default function AdityaBirlaCapitalSTSL({
                   <input type="text" value={fields.occupiedByText || fields.occupiedBy || 'Self-occupied'} onChange={e => handleChange('occupiedByText', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Self-occupied / Tenant" />
                 </Field>
                 <Field label="Occupied Since">
-                  <input type="text" value={fields.occupiedSince || ''} onChange={e => handleChange('occupiedSince', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 5 Years or NA" />
+                  <input type="text" value={fields.occupiedSince || ''} onChange={e => handleChange('occupiedSince', e.target.value)} disabled={isReadOnly} className={inputCls}/>
                 </Field>
                 <Field label="Name of the Occupant">
                   <input type="text" value={fields.occupantName || ''} onChange={e => handleChange('occupantName', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Self / Name of occupant" />
@@ -1940,7 +1942,13 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Area of Flat">
-                  <input type="text" value={fields.areaOfFlat || ''} onChange={e => handleChange('areaOfFlat', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 1200 Sqft or NA" />
+                  <UnitInput
+                    value={fields.areaOfFlat || ''}
+                    onChange={val => handleChange('areaOfFlat', val)}
+                    disabled={isReadOnly}
+                    className={inputCls}
+                    suffix="Sq.ft."
+                  />
                 </Field>
               </div>
             </div>
@@ -2071,10 +2079,24 @@ export default function AdityaBirlaCapitalSTSL({
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Age of Property (Actual)">
-                  <input type="text" value={fields.ageOfPropertyActual || ''} onChange={e => handleChange('ageOfPropertyActual', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 7-Years or 5 Years" />
+                  <UnitInput
+                    value={fields.ageOfPropertyActual || ''}
+                    onChange={val => handleChange('ageOfPropertyActual', val)}
+                    disabled={isReadOnly}
+                    className={inputCls}
+                    suffix="Years"
+                    naToggle
+                  />
                 </Field>
                 <Field label="Residual Age / Life">
-                  <input type="text" value={fields.estimatedFutureLife || ''} onChange={e => handleChange('estimatedFutureLife', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. 53-Years or 55 Years" />
+                  <UnitInput
+                    value={fields.estimatedFutureLife || ''}
+                    onChange={val => handleChange('estimatedFutureLife', val)}
+                    disabled={isReadOnly}
+                    className={inputCls}
+                    suffix="Years"
+                    naToggle
+                  />
                 </Field>
               </div>
             </div>
@@ -2300,7 +2322,6 @@ export default function AdityaBirlaCapitalSTSL({
                               handleChange('buaRows', updated);
                             }}
                             className={inputCls + ' !py-1.5 text-xs text-right'}
-                            placeholder="e.g. 1000 sqft"
                           />
                         </td>
                         <td className="px-2 py-1.5 border-b border-[#e9ecef]">
@@ -2404,7 +2425,6 @@ export default function AdityaBirlaCapitalSTSL({
                         value={fields.plotAreaDocs ?? ''}
                         onChange={val => handleChange('plotAreaDocs', val)}
                         disabled={isReadOnly}
-                        placeholder="e.g. 3920"
                         defaultVal="3920"
                       />
                     </td>
@@ -2433,7 +2453,6 @@ export default function AdityaBirlaCapitalSTSL({
                         value={fields.plotAreaPhysical ?? ''}
                         onChange={val => handleChange('plotAreaPhysical', val)}
                         disabled={isReadOnly}
-                        placeholder="e.g. 3920"
                         defaultVal="3920"
                       />
                     </td>
@@ -2462,7 +2481,6 @@ export default function AdityaBirlaCapitalSTSL({
                         value={fields.carpetAreaPlan ?? 'NA'}
                         onChange={val => handleChange('carpetAreaPlan', val)}
                         disabled={isReadOnly}
-                        placeholder="e.g. 1892"
                         defaultVal=""
                       />
                     </td>
@@ -2491,7 +2509,6 @@ export default function AdityaBirlaCapitalSTSL({
                         value={fields.carpetAreaMeasurement ?? ''}
                         onChange={val => handleChange('carpetAreaMeasurement', val)}
                         disabled={isReadOnly}
-                        placeholder="e.g. 1892"
                         defaultVal="1892"
                       />
                     </td>
@@ -2520,7 +2537,6 @@ export default function AdityaBirlaCapitalSTSL({
                         value={fields.buaNorms ?? 'NA'}
                         onChange={val => handleChange('buaNorms', val)}
                         disabled={isReadOnly}
-                        placeholder="e.g. 2000"
                         defaultVal=""
                       />
                     </td>
@@ -2562,7 +2578,6 @@ export default function AdityaBirlaCapitalSTSL({
                         value={fields.buaMeasurementArea ?? ''}
                         onChange={val => handleChange('buaMeasurementArea', val)}
                         disabled={isReadOnly}
-                        placeholder="e.g. 2000"
                         defaultVal=""
                       />
                     </td>
@@ -2907,7 +2922,6 @@ export default function AdityaBirlaCapitalSTSL({
                           onChange={e => handleChange('govtLandRate', sanitizePositiveDecimal(e.target.value))}
                           disabled={isReadOnly}
                           className={inputCls + ' !py-1 text-xs font-semibold text-left'}
-                          placeholder="e.g. 500"
                         />
                         <span className="text-xs font-medium text-neutral-600">/-</span>
                       </div>
@@ -2926,7 +2940,6 @@ export default function AdityaBirlaCapitalSTSL({
                         onChange={e => handleChange('percentageCompletion', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1 text-xs text-center font-semibold'}
-                        placeholder="100%"
                       />
                     </td>
                     <td className="px-3 py-2.5 border-b border-[#e9ecef] font-bold text-xs bg-neutral-50/80 text-left">
@@ -2939,7 +2952,6 @@ export default function AdityaBirlaCapitalSTSL({
                         onChange={e => handleChange('percentageRecommendation', e.target.value)}
                         disabled={isReadOnly}
                         className={inputCls + ' !py-1 text-xs text-center font-semibold'}
-                        placeholder="100%"
                       />
                     </td>
                   </tr>

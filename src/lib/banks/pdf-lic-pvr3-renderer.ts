@@ -3,6 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatAreaValue } from '../bank-input-constraints';
 
 export class PDFLICPVR3Renderer extends PDFBankRenderer {
   private fields: any;
@@ -90,7 +91,7 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
       { label: 'West/Right (side 2):', value: this.getF('boundaryWest', 'NA'), labelWidth: 100, valueWidth: bSubW - 100 },
     ]);
 
-    this.drawLICRow('', 'Extent', `Plot Area: ${this.getF('plotAreaSqft', '')} sqft | Appr BUA: ${this.getF('approvedBua', '')} sqft | Meas BUA: ${this.getF('measuredBua', '')} sqft`);
+    this.drawLICRow('', 'Extent', `Plot Area: ${formatAreaValue(this.getF('plotAreaSqft', ''), 'sqft', '')} | Appr BUA: ${formatAreaValue(this.getF('approvedBua', ''), 'sqft', '')} | Meas BUA: ${formatAreaValue(this.getF('measuredBua', ''), 'sqft', '')}`);
     this.drawLICRow('f)', 'Type of the property', this.getF('propertyType', 'Bungalow'));
     this.drawLICRow('g)', 'Occupant', `Status: ${this.getF('occupantStatus')} | Name: ${this.getF('occupantName', 'NA')}`);
     this.drawLICRow('h)', 'Usage of the Building', this.getF('buildingUsage'));
@@ -120,8 +121,8 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     // ==========================================
     this.drawSectionHeader('3. BUILDING DETAILS');
     this.drawLICRow('a)', 'Marketability of the Property', this.getF('marketability', 'Good'));
-    this.drawLICRow('b)', 'Age of the building', this.getF('ageOfBuilding', '') ? `${this.getF('ageOfBuilding')} Years` : 'NA');
-    this.drawLICRow('c)', 'Future residual life expected', this.getF('residualLife', '') ? `${this.getF('residualLife')} Years` : 'NA');
+    this.drawLICRow('b)', 'Age of the building', formatYearsValue(this.getF('ageOfBuilding', ''), 'NA'));
+    this.drawLICRow('c)', 'Future residual life expected', formatYearsValue(this.getF('residualLife', ''), 'NA'));
     this.drawLICRow('d)', 'Floor Space Index (FSI)', `Approved: ${this.getF('fsiApproved', 'NA')} | Actual: ${this.getF('fsiActual', 'NA')}`);
     this.drawLICRow('e)', 'Specifications (Foundation / Roof / Flooring)', `Found: ${this.getF('specFoundation', 'RCC Framed')} | Roof: ${this.getF('specRoof')} | Floor: ${this.getF('specFlooring')}`);
     this.drawLICRow('f)', 'Quality of Construction (Exterior & Interior)', this.getF('qualityConstruction'));

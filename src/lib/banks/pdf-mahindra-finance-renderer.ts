@@ -3,6 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatRupeesValue, formatAreaValue } from '../bank-input-constraints';
 
 export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
   private fields: any;
@@ -200,8 +201,8 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     const unitRows = [
       { label: 'Located on Floor No.', val: this.getF('unitFloorNo', 'NA') },
       { label: 'No. of rooms', val: this.getF('unitRooms', 'NA') },
-      { label: 'Built up area Measured', val: this.getF('unitBuaMeasured', '') },
-      { label: 'Carpet area', val: this.getF('unitCarpetArea', '') },
+      { label: 'Built up area Measured', val: formatAreaValue(this.getF('unitBuaMeasured', ''), 'Sq.ft.', 'NA') },
+      { label: 'Carpet area', val: formatAreaValue(this.getF('unitCarpetArea', ''), 'Sq.ft.', 'NA') },
       { label: 'Remarks on view from property', val: this.getF('unitRemarksView', 'NA') },
     ];
     unitRows.forEach((r, idx) => {
@@ -216,7 +217,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawMahindraRow('12', 'Quality of construction (Good /Avg./ Bad)', `Exteriors: ${this.getF('qualityExteriors')} | Interiors: ${this.getF('qualityInteriors')}`);
 
     // 13. Age of property & Residual life
-    this.drawMahindraRow('13', 'Age of the property / Residual life', `Age: ${this.getF('ageOfProperty', '')} | Residual: ${this.getF('residualLife', '')}`);
+    this.drawMahindraRow('13', 'Age of the property / Residual life', `Age: ${formatYearsValue(this.getF('ageOfProperty', ''), 'NA')} | Residual: ${formatYearsValue(this.getF('residualLife', ''), 'NA')}`);
 
     this.advanceCursor(4);
 
@@ -375,14 +376,14 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Total Amenities charges', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('totalAmenitiesCharges', 'Nil'), labelWidth: 0, valueWidth: CONTENT_W - 244 },
+      { label: '', value: formatRupeesValue(this.getF('totalAmenitiesCharges', ''), 'Nil'), labelWidth: 0, valueWidth: CONTENT_W - 244 },
     ]);
 
     // Market Value Summary
     const totalMarketVal = Number(this.getF('totalMarketValue', landVal + constrVal));
     const forcedSalePct = Number(this.getF('forcedSalePercent', 80));
     const forcedSaleVal = Number(this.getF('forcedSaleValue', Math.round((totalMarketVal * forcedSalePct) / 100)));
-    const approxRentals = this.getF('approxRentals', '');
+    const approxRentals = formatRupeesValue(this.getF('approxRentals', ''), '');
 
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },

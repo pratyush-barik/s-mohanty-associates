@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -773,22 +774,22 @@ export default function SwarnaFinance({
               </Field>
 
               <Field label="7. Age of Property">
-                <input
-                  type="text"
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.ageOfProperty}
+                  onChange={v => handleFieldChange('ageOfProperty', v)}
                   disabled={isReadOnly}
-                  className={inputCls}
-                  value={fields.ageOfProperty || ''}
-                  onChange={e => handleFieldChange('ageOfProperty', sanitizeYearsWithNA(e.target.value))}
                 />
               </Field>
 
               <Field label="8. Estimated further life">
-                <input
-                  type="text"
+                <UnitInput
+                  suffix="Years"
+                  naToggle
+                  value={fields.estimatedFurtherLife}
+                  onChange={v => handleFieldChange('estimatedFurtherLife', v)}
                   disabled={isReadOnly}
-                  className={inputCls}
-                  value={fields.estimatedFurtherLife || ''}
-                  onChange={e => handleFieldChange('estimatedFurtherLife', sanitizeYearsWithNA(e.target.value))}
                 />
               </Field>
 
@@ -1073,24 +1074,20 @@ export default function SwarnaFinance({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="1. Land Area (Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
+                    suffix="Sq.ft."
                     disabled={isReadOnly}
-                    className={inputCls}
-                    value={fields.landAreaSqft || ''}
-                    onChange={e => handleFieldChange('landAreaSqft', sanitizePositiveFloat(e.target.value))}
+                    value={fields.landAreaSqft}
+                    onChange={v => handleFieldChange('landAreaSqft', v)}
                   />
                 </Field>
 
                 <Field label="2. Carpet Area (Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
+                    suffix="Sq.ft."
                     disabled={isReadOnly}
-                    className={inputCls}
-                    value={fields.carpetAreaSqft || ''}
-                    onChange={e => handleFieldChange('carpetAreaSqft', sanitizePositiveFloat(e.target.value))}
+                    value={fields.carpetAreaSqft}
+                    onChange={v => handleFieldChange('carpetAreaSqft', v)}
                   />
                 </Field>
 
@@ -1107,35 +1104,31 @@ export default function SwarnaFinance({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="4. Built Up Area (BUA) (Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
+                    suffix="Sq.ft."
                     disabled={isReadOnly}
-                    className={inputCls}
-                    value={fields.builtUpAreaSqft || ''}
-                    onChange={e => handleFieldChange('builtUpAreaSqft', sanitizePositiveFloat(e.target.value))}
+                    value={fields.builtUpAreaSqft}
+                    onChange={v => handleFieldChange('builtUpAreaSqft', v)}
                   />
                 </Field>
 
-                <Field label="5. Land Rate (â‚¹/Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                <Field label="5. Land Rate (Rs./Sqft)">
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                     disabled={isReadOnly}
-                    className={inputCls}
-                    value={fields.landRatePerSqft || ''}
-                    onChange={e => handleFieldChange('landRatePerSqft', sanitizePositiveFloat(e.target.value))}
+                    value={fields.landRatePerSqft}
+                    onChange={v => handleFieldChange('landRatePerSqft', v)}
                   />
                 </Field>
 
-                <Field label="Building / Construction Rate (â‚¹/Sqft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                <Field label="Building / Construction Rate (Rs./Sqft)">
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                     disabled={isReadOnly}
-                    className={inputCls}
-                    value={fields.buildingRatePerSqft || ''}
-                    onChange={e => handleFieldChange('buildingRatePerSqft', sanitizePositiveFloat(e.target.value))}
+                    value={fields.buildingRatePerSqft}
+                    onChange={v => handleFieldChange('buildingRatePerSqft', v)}
                   />
                 </Field>
               </div>

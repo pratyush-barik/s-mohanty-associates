@@ -37,6 +37,12 @@
 
 import { rgb } from 'pdf-lib';
 import {
+  formatYearsValue,
+  formatRupeesValue,
+  formatRatePerUnitValue,
+  formatAreaValue,
+} from '@/lib/bank-input-constraints';
+import {
   PDFBankRenderer,
   CONTENT_W,
   MARGIN_L,
@@ -646,14 +652,14 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     this.draw2ColRow('6', 'How is the maintenance of the flat?', d.sbiFlatMaintenanceCondition || d.flatMaintenanceCondition || 'Good');
     this.draw2ColRow('7', 'Sale Deed executed in the name of', d.sbiFlatSaleDeedExecutedName || d.saleDeedExecutedName || 'NA');
-    this.draw2ColRow('8', 'What is the undivided area of land as per Sale Deed?', d.sbiFlatUndividedLandArea || d.undividedLandArea || '');
-    this.draw2ColRow('9', 'What is the Super Built up Area of the flat?', d.sbiFlatSuperBuiltUpArea || d.superBuiltUpArea || '');
+    this.draw2ColRow('8', 'What is the undivided area of land as per Sale Deed?', (d.sbiFlatUndividedLandArea || d.undividedLandArea) ? formatAreaValue(d.sbiFlatUndividedLandArea || d.undividedLandArea, 'Sq.ft.', '') : '');
+    this.draw2ColRow('9', 'What is the Super Built up Area of the flat?', (d.sbiFlatSuperBuiltUpArea || d.superBuiltUpArea) ? formatAreaValue(d.sbiFlatSuperBuiltUpArea || d.superBuiltUpArea, 'Sq.ft.', '') : '');
     this.draw2ColRow('10', 'What is the floor space index (app.)', d.sbiFlatFloorSpaceIndex || d.floorSpaceIndex || '');
-    this.draw2ColRow('11', 'What is the Carpet Area of the flat?', d.sbiFlatCarpetArea || d.carpetArea || '');
+    this.draw2ColRow('11', 'What is the Carpet Area of the flat?', (d.sbiFlatCarpetArea || d.carpetArea) ? formatAreaValue(d.sbiFlatCarpetArea || d.carpetArea, 'Sq.ft.', '') : '');
     this.draw2ColRow('12', 'Is it Posh/ I class / Medium / Ordinary?', d.sbiFlatPoshClassMediumOrdinary || d.poshClassMediumOrdinary || 'I Class');
     this.draw2ColRow('13', 'Is it being used for Residential or Commercial purpose?', d.sbiFlatUsageResidentialCommercial || d.usageResidentialCommercial || 'Residential Purpose');
     this.draw2ColRow('14', 'Is it Owner-occupied or let out?', d.sbiFlatOccupancyOwnerTenant || d.flatOccupancyOwnerTenant || 'The Flat is occupied by Owner');
-    this.draw2ColRow('15', 'If rented, what is the monthly rent?', d.sbiFlatMonthlyRentIfRented || d.monthlyRentIfRented || '');
+    this.draw2ColRow('15', 'If rented, what is the monthly rent?', (d.sbiFlatMonthlyRentIfRented || d.monthlyRentIfRented) ? formatRatePerUnitValue(d.sbiFlatMonthlyRentIfRented || d.monthlyRentIfRented, 'Month', '') : '');
 
     // ── SECTION IV. MARKETABILITY ──
     this.drawSectionHeaderRow('IV.', 'MARKETABILITY');
@@ -667,8 +673,8 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.draw2ColRow('2', 'Assuming it is a new construction, what is the adopted basic composite rate of the flat under valuation after comparing with specifications and other factors', d.sbiFlatAdoptedBasicCompositeRate || d.adoptedBasicCompositeRate || '');
 
     this.drawSubTableRow('3.', [
-      { label: 'i Building + Services', value: d.sbiFlatRateBreakupBuildingServices || d.rateBreakupBuildingServices || '' },
-      { label: 'ii Land + Others', value: d.sbiFlatRateBreakupLandOthers || d.rateBreakupLandOthers || '' },
+      { label: 'i Building + Services', value: (d.sbiFlatRateBreakupBuildingServices || d.rateBreakupBuildingServices) ? formatRatePerUnitValue(d.sbiFlatRateBreakupBuildingServices || d.rateBreakupBuildingServices, 'Sft', '') : '' },
+      { label: 'ii Land + Others', value: (d.sbiFlatRateBreakupLandOthers || d.rateBreakupLandOthers) ? formatRatePerUnitValue(d.sbiFlatRateBreakupLandOthers || d.rateBreakupLandOthers, 'Sft', '') : '' },
     ], 'Break - up for the rate');
 
     this.draw2ColRow('4.', "Guideline rate obtained from the Registrar's office (an evidence thereof to be enclosed)", d.sbiFlatGuidelineRateLandText || d.guidelineRateLandText || '');
@@ -676,19 +682,19 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     // ── SECTION VI. COMPOSITE RATE ADOPTED AFTER DEPRECIATION ──
     this.drawSectionHeaderRow('VI', 'COMPOSITE RATE ADOPTED AFTER DEPRECIATION');
     this.drawSubTableRow('1', [
-      { label: 'a) Depreciated building rate', value: d.sbiFlatDepreciatedBuildingRate ? `Rs.${d.sbiFlatDepreciatedBuildingRate}/- Per Sft` : (d.depreciatedBuildingRateAnnualFormula || '') },
-      { label: 'b) Replacement cost of flat with Services', value: d.sbiFlatReplacementCostOfFlat ? `Rs.${d.sbiFlatReplacementCostOfFlat}/- Per Sft` : (d.replacementCostOfFlat || '') },
-      { label: 'c) Age of the building', value: d.sbiFlatBuildingAge ? `${d.sbiFlatBuildingAge} Yrs` : (d.buildingAge ? `${d.buildingAge} Yrs` : '10 Yrs') },
-      { label: 'd) Life of the building estimated', value: d.sbiFlatBuildingLife ? `${d.sbiFlatBuildingLife} Yrs` : (d.buildingLife ? `${d.buildingLife} Yrs` : '60 Yrs') },
+      { label: 'a) Depreciated building rate', value: d.sbiFlatDepreciatedBuildingRate ? formatRatePerUnitValue(d.sbiFlatDepreciatedBuildingRate, 'Sft', '') : (d.depreciatedBuildingRateAnnualFormula || '') },
+      { label: 'b) Replacement cost of flat with Services', value: d.sbiFlatReplacementCostOfFlat ? formatRatePerUnitValue(d.sbiFlatReplacementCostOfFlat, 'Sft', '') : (d.replacementCostOfFlat || '') },
+      { label: 'c) Age of the building', value: formatYearsValue(d.sbiFlatBuildingAge || d.buildingAge || '10', '10 Years') },
+      { label: 'd) Life of the building estimated', value: formatYearsValue(d.sbiFlatBuildingLife || d.buildingLife || '60', '60 Years') },
       { label: 'e) Depreciation percentage assuming salvage value as 10%', value: d.sbiFlatDepreciationSalvagePercentage || d.depreciationSalvagePercentage || 'Age: 10 Yrs, Useful Life: 60 Yrs. Salvage Value: 10%. Considering straight-line method of depreciation.' },
       { label: 'f) Depreciated Ratio of the building', value: d.sbiFlatDepreciationRatio || d.depreciationRatio || '' },
     ]);
 
     this.drawSubTableRow('2', [
-      { label: 'a) Total composite rate arrived for valuation', value: d.sbiFlatTotalCompositeRateArrived ? `Rs.${d.sbiFlatTotalCompositeRateArrived}/- Per Sft` : (d.totalCompositeRateArrived || (d.finalTotalCompositeRate ? `Rs.${d.finalTotalCompositeRate}/- Per Sft` : 'Rs.9625/- Per Sft')) },
-      { label: 'b) Depreciated building rate', value: d.sbiFlatFinalDepreciatedBuildingRate ? `Rs.${d.sbiFlatFinalDepreciatedBuildingRate}/- Per Sft` : (d.finalDepreciatedBuildingRate ? `Rs.${d.finalDepreciatedBuildingRate}/- Per Sft` : 'Rs.2125/- Per Sft') },
-      { label: 'c) Rate for Land & other', value: d.sbiFlatFinalRateLandOther ? `Rs.${d.sbiFlatFinalRateLandOther}/- Per Sft` : (d.finalRateLandOther ? `Rs.${d.finalRateLandOther}/- Per Sft` : 'Rs.7500/- Per Sft') },
-      { label: 'd) Total Composite Rate', value: d.sbiFlatFinalTotalCompositeRate ? `Rs.${d.sbiFlatFinalTotalCompositeRate}/- Per Sft` : (d.finalTotalCompositeRate ? `Rs.${d.finalTotalCompositeRate}/- Per Sft` : 'Rs.9625/- Per Sft') },
+      { label: 'a) Total composite rate arrived for valuation', value: d.sbiFlatTotalCompositeRateArrived ? formatRatePerUnitValue(d.sbiFlatTotalCompositeRateArrived, 'Sft', '') : (d.totalCompositeRateArrived ? formatRatePerUnitValue(d.totalCompositeRateArrived, 'Sft', '') : (d.finalTotalCompositeRate ? formatRatePerUnitValue(d.finalTotalCompositeRate, 'Sft', '') : 'Rs.9625/- Per Sft')) },
+      { label: 'b) Depreciated building rate', value: d.sbiFlatFinalDepreciatedBuildingRate ? formatRatePerUnitValue(d.sbiFlatFinalDepreciatedBuildingRate, 'Sft', '') : (d.finalDepreciatedBuildingRate ? formatRatePerUnitValue(d.finalDepreciatedBuildingRate, 'Sft', '') : 'Rs.2125/- Per Sft') },
+      { label: 'c) Rate for Land & other', value: d.sbiFlatFinalRateLandOther ? formatRatePerUnitValue(d.sbiFlatFinalRateLandOther, 'Sft', '') : (d.finalRateLandOther ? formatRatePerUnitValue(d.finalRateLandOther, 'Sft', '') : 'Rs.7500/- Per Sft') },
+      { label: 'd) Total Composite Rate', value: d.sbiFlatFinalTotalCompositeRate ? formatRatePerUnitValue(d.sbiFlatFinalTotalCompositeRate, 'Sft', '') : (d.finalTotalCompositeRate ? formatRatePerUnitValue(d.finalTotalCompositeRate, 'Sft', '') : 'Rs.9625/- Per Sft') },
     ]);
 
     // Details of Valuation Table (Flat)
@@ -833,8 +839,8 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       { label: 'h) Approved map / plan issuing authority', value: d.bldgApprovedPlanAuthority || '' },
       { label: 'i) Genuineness of approved plan verified', value: d.bldgApprovedPlanGenuineness || '' },
       { label: 'j) Empanelled valuers comment on plan', value: d.bldgValuerCommentsPlan || 'Not Applicable' },
-      { label: 'k) Age of the Building', value: d.bldgAge || '' },
-      { label: 'l) Residual life of the building', value: d.bldgResidualLife || '' },
+      { label: 'k) Age of the Building', value: d.bldgAge ? formatYearsValue(d.bldgAge, '') : '' },
+      { label: 'l) Residual life of the building', value: d.bldgResidualLife ? formatYearsValue(d.bldgResidualLife, '') : '' },
     ], 'Technical details of the building');
 
     // Floor-wise construction specifications table

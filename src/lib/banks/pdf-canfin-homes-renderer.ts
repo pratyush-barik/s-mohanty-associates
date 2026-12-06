@@ -1,5 +1,6 @@
 import { rgb } from 'pdf-lib';
 import { PDFBankRenderer, CONTENT_W, PAGE_W, PAGE_H, MARGIN_L, FONT_SIZE, FONT_SIZE_HEADER, FONT_SIZE_TITLE, hexToRgb } from '../pdf-bank-renderer';
+import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue } from '../bank-input-constraints';
 
 export class PDFCanFinHomesRenderer extends PDFBankRenderer {
   private fields: any;
@@ -242,8 +243,8 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     this.drawSimpleRow('For Multi storey building: Total no of units', this.fvCheckbox('canfinHomesMultiStoreyTotalUnits', 'canfinHomesMultiStoreyTotalUnitsNA'));
     this.drawSimpleRow('No of Units on each floor', this.fvCheckbox('canfinHomesNoOfUnitsOnEachFloor', 'canfinHomesNoOfUnitsOnEachFloorNA'));
     this.drawSimpleRow('Details of unit', this.fvCheckbox('canfinHomesDetailsOfUnit', 'canfinHomesDetailsOfUnitNA'));
-    this.drawSimpleRow('Age Of The property', this.fv('canfinHomesAgeOfTheProperty'));
-    this.drawSimpleRow('Residual age of the Property', this.fv('canfinHomesResidualAgeManual'));
+    this.drawSimpleRow('Age Of The property', formatYearsValue(this.fv('canfinHomesAgeOfTheProperty')));
+    this.drawSimpleRow('Residual age of the Property', formatYearsValue(this.fv('canfinHomesResidualAgeManual')));
     this.drawSimpleRow('Occupancy details', this.fv('canfinHomesOccupancyDetails'));
     if (this.fv('canfinHomesOccupancyDetails') !== 'Self occupied') {
         this.drawSimpleRow('Occupancy Remarks', this.fvCheckbox('canfinHomesOccupancyRemarks', 'canfinHomesOccupancyRemarksNA'));
@@ -294,7 +295,7 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     this.drawSimpleRow('Amenities provided in building/society', this.fvCheckbox('canfinHomesAmenitiesProvided', 'canfinHomesAmenitiesProvidedNA'));
     this.drawSimpleRow('Construction progress up to', this.fvCheckbox('canfinHomesConstructionProgressUpTo', 'canfinHomesConstructionProgressUpToNA'));
     this.drawSimpleRow('Stage of construction in %', this.fv('canfinHomesStageOfConstruction'));
-    this.drawSimpleRow('Projected Residual Life (Years)', this.fv('canfinHomesProjectedResidualLifeManual'));
+    this.drawSimpleRow('Projected Residual Life (Years)', formatYearsValue(this.fv('canfinHomesProjectedResidualLifeManual')));
     this.advanceCursor(8);
   }
 
@@ -340,14 +341,14 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     }
     
     this.drawSimpleRow('Nature of water Supply', this.fvCheckbox('canfinHomesNatureOfWaterSupply', 'canfinHomesNatureOfWaterSupplyNA'));
-    this.drawSimpleRow('Govt. Assessed Value', this.fv('canfinHomesGovtAssessedValue'));
-    this.drawSimpleRow('Current market land rate', this.fv('canfinHomesCurrentMarketLandRate'));
-    this.drawSimpleRow('Construction Market Rate', this.fv('canfinHomesConstructionMarketRate'));
+    this.drawSimpleRow('Govt. Assessed Value', formatRupeesValue(this.fv('canfinHomesGovtAssessedValue')));
+    this.drawSimpleRow('Current market land rate', formatRatePerUnitValue(this.fv('canfinHomesCurrentMarketLandRate'), 'Sq.ft.'));
+    this.drawSimpleRow('Construction Market Rate', formatRatePerUnitValue(this.fv('canfinHomesConstructionMarketRate'), 'Sq.ft.'));
     this.drawSimpleRow('Depreciation % age', this.fv('canfinHomesDepreciationPercentage'));
-    this.drawSimpleRow('Recommended/Fair Market Rate (i+ii)', this.fv('canfinHomesFairMarketRateManual'), true, true);
-    this.drawSimpleRow('Total Fair Market Value (100%)', this.fv('canfinHomesTotalFairMarketValueManual'), true, true);
-    this.drawSimpleRow('Distress Value (80%)', this.fv('canfinHomesDistressValueManual'), true, true);
-    this.drawSimpleRow('Realizable Value (90%)', this.fv('canfinHomesRealizableValueManual'), true, true);
+    this.drawSimpleRow('Recommended/Fair Market Rate (i+ii)', formatRupeesValue(this.fv('canfinHomesFairMarketRateManual')), true, true);
+    this.drawSimpleRow('Total Fair Market Value (100%)', formatRupeesValue(this.fv('canfinHomesTotalFairMarketValueManual')), true, true);
+    this.drawSimpleRow('Distress Value (80%)', formatRupeesValue(this.fv('canfinHomesDistressValueManual')), true, true);
+    this.drawSimpleRow('Realizable Value (90%)', formatRupeesValue(this.fv('canfinHomesRealizableValueManual')), true, true);
     this.advanceCursor(8);
   }
 

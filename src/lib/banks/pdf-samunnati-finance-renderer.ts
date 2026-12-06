@@ -3,6 +3,11 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import {
+  formatYearsValue,
+  formatAreaValue,
+  formatRatePerUnitValue,
+} from '../bank-input-constraints';
 
 export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
   private fields: any;
@@ -154,11 +159,11 @@ export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
     this.drawSammunatiRow('3.3', 'Type of usage of entire property', this.getF('propertyUsage', 'NA'));
     this.drawSammunatiRow('3.4', 'Accommodation details', this.getF('accommodationDetails', 'NA'));
     this.drawSammunatiRow('3.5', 'Additional amenities', this.getF('additionalAmenities', 'NA'));
-    this.drawSammunatiRow('3.6', 'Area of property (Actual at site)', `${this.getF('actualArea', 'NA')} Sq. ft`, true);
-    this.drawSammunatiRow('3.7', 'Carpet area (approx)', `${this.getF('carpetArea', 'NA')} Sq. ft`);
-    this.drawSammunatiRow('3.8', 'Built up / Saleable area', `${this.getF('builtUpArea', 'NA')} Sq. ft`);
-    this.drawSammunatiRow('3.9', 'Permitted area as per byelaws', this.getF('permittedArea', 'NA'));
-    this.drawSammunatiRow('3.10', 'Area as per sale agreement / deed', `${this.getF('areaAsPerDeed', 'NA')} Sq. ft`);
+    this.drawSammunatiRow('3.6', 'Area of property (Actual at site)', formatAreaValue(this.getF('actualArea', 'NA'), 'Sq. ft'), true);
+    this.drawSammunatiRow('3.7', 'Carpet area (approx)', formatAreaValue(this.getF('carpetArea', 'NA'), 'Sq. ft'));
+    this.drawSammunatiRow('3.8', 'Built up / Saleable area', formatAreaValue(this.getF('builtUpArea', 'NA'), 'Sq. ft'));
+    this.drawSammunatiRow('3.9', 'Permitted area as per byelaws', formatAreaValue(this.getF('permittedArea', 'NA'), 'Sq. ft'));
+    this.drawSammunatiRow('3.10', 'Area as per sale agreement / deed', formatAreaValue(this.getF('areaAsPerDeed', 'NA'), 'Sq. ft'));
     this.drawSammunatiRow('3.11', 'Adherence to sanction plan', this.getF('adherenceSanction', 'NA'));
     this.drawSammunatiRow('3.12', 'Deviation from sanction plan / byelaws', this.getF('deviationDetails', 'NA'));
     this.drawSammunatiRow('3.13', 'Risk of demolition (Valuer’s view)', this.getF('demolitionRisk', 'NA'));
@@ -187,8 +192,8 @@ export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
     this.drawSammunatiRow('5.1', 'Type of structure', this.getF('structureType', 'NA'));
     this.drawSammunatiRow('5.2', 'Number of floors / wings', this.getF('floorsWings', 'NA'));
     this.drawSammunatiRow('5.3', 'Flats / units on each floor', this.getF('flatsPerFloor', 'NA'));
-    this.drawSammunatiRow('5.4', 'Age of the property / building', this.getF('buildingAge', 'NA'));
-    this.drawSammunatiRow('5.5', 'Estimated future economic life', this.getF('futureLife', 'NA'));
+    this.drawSammunatiRow('5.4', 'Age of the property / building', formatYearsValue(this.getF('buildingAge', 'NA')));
+    this.drawSammunatiRow('5.5', 'Estimated future economic life', formatYearsValue(this.getF('futureLife', 'NA')));
     this.drawSammunatiRow('5.6', 'Quality of construction (Exterior / Interior)', this.getF('constructionQuality', 'NA'));
     this.drawSammunatiRow('5.7', 'Unit composition & fittings', this.getF('unitDetails', 'NA'));
 
@@ -198,7 +203,7 @@ export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
     // SECTION 6: VALUATION, COSTING & DECLARATIONS
     // ══════════════════════════════════════════
     this.drawSammunatiHeader('6. VALUATION, COSTING & DECLARATIONS');
-    this.drawSammunatiRow('6.1', 'Area considered for valuation', `${this.getF('areaConsidered')} Sq. ft`, true);
+    this.drawSammunatiRow('6.1', 'Area considered for valuation', formatAreaValue(this.getF('areaConsidered'), 'Sq. ft'), true);
     this.drawSammunatiRow('6.2', 'Market prevailing rate in locality', this.getF('prevailingMarketRate', 'NA'));
     this.drawSammunatiRow('6.3', 'Inquiries made from', this.getF('inquiriesSource', 'NA'));
 
@@ -225,11 +230,11 @@ export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Land Component', value: `${landArea} Sq.ft`, labelWidth: vColW, valueWidth: vColW, bold: true },
-      { label: `Rs. ${landRate}/- sq.ft`, value: `Rs. ${formatIndianCurrency(landVal)}/-`, labelWidth: vColW, valueWidth: vColW, bold: true },
+      { label: formatRatePerUnitValue(landRate, 'sq.ft') || `Rs. ${landRate}/- sq.ft`, value: `Rs. ${formatIndianCurrency(landVal)}/-`, labelWidth: vColW, valueWidth: vColW, bold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'Building Component (after dep.)', value: `${bldArea} Sq.ft`, labelWidth: vColW, valueWidth: vColW },
-      { label: `Rs. ${bldRate}/- sq.ft`, value: `Rs. ${formatIndianCurrency(bldVal)}/-`, labelWidth: vColW, valueWidth: vColW },
+      { label: formatRatePerUnitValue(bldRate, 'sq.ft') || `Rs. ${bldRate}/- sq.ft`, value: `Rs. ${formatIndianCurrency(bldVal)}/-`, labelWidth: vColW, valueWidth: vColW },
     ]);
     this.drawKeyValueRow([
       { label: 'TOTAL FAIR MARKET VALUE (A + B)', value: `${landArea + bldArea} Sq.ft`, labelWidth: vColW, valueWidth: vColW, labelBold: true, bold: true },

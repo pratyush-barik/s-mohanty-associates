@@ -24,6 +24,7 @@ import {
   SignatureStampControl,
   useMapUploadHandlers,
   DocumentsProvidedCheckboxGroup,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { Lock } from 'lucide-react';
@@ -1028,13 +1029,12 @@ export default function StateBankOfIndiaLandAndBuilding({
             {/* GOVT. VALUE & PURPOSE : */}
             <div className="grid md:grid-cols-2 gap-4">
               <Field label="GOVT. VALUE">
-                <input
-                  type="number"
+                <UnitInput
                   className={inputCls}
                   value={fields.govtValue || ''}
-                  onChange={e => handleChange('govtValue', e.target.value)}
+                  onChange={val => handleChange('govtValue', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 2891850"
+                  prefix="Rs."
                 />
               </Field>
 
@@ -1542,13 +1542,13 @@ export default function StateBankOfIndiaLandAndBuilding({
             />
 
             <Field label="Residual life of the property">
-              <input
-                type="number"
+              <UnitInput
                 className={inputCls}
-                value={fields.residualLifeProperty !== undefined ? String(fields.residualLifeProperty).replace(/[^0-9]/g, '') : ''}
-                onChange={e => handleChange('residualLifeProperty', e.target.value)}
+                value={fields.residualLifeProperty || ''}
+                onChange={val => handleChange('residualLifeProperty', val)}
                 disabled={isReadOnly}
-                placeholder="e.g. 65"
+                suffix="Years"
+                allowDecimal={false}
               />
             </Field>
 
@@ -1603,13 +1603,14 @@ export default function StateBankOfIndiaLandAndBuilding({
 
             {/* Number of years of occupancy */}
             <Field label="Number of years of occupancy">
-              <input
-                type="number"
+              <UnitInput
                 className={inputCls}
-                value={fields.numberOfYearsOccupancy !== undefined && fields.numberOfYearsOccupancy !== 'NA' ? String(fields.numberOfYearsOccupancy).replace(/[^0-9]/g, '') : ''}
-                onChange={e => handleChange('numberOfYearsOccupancy', e.target.value)}
+                value={fields.numberOfYearsOccupancy || ''}
+                onChange={val => handleChange('numberOfYearsOccupancy', val)}
                 disabled={isReadOnly}
-                placeholder="e.g. 5"
+                suffix="Years"
+                allowDecimal={false}
+                naToggle
               />
             </Field>
 
@@ -1717,37 +1718,34 @@ export default function StateBankOfIndiaLandAndBuilding({
           <div className="grid md:grid-cols-3 gap-4">
             {/* Site Area */}
             <Field label="Site Area">
-              <input
-                type="number"
+              <UnitInput
                 className={inputCls}
-                value={fields.siteAreaText !== undefined ? String(fields.siteAreaText).replace(/[^0-9.]/g, '') : ''}
-                onChange={e => handleChange('siteAreaText', e.target.value)}
+                value={fields.siteAreaText || ''}
+                onChange={val => handleChange('siteAreaText', val)}
                 disabled={isReadOnly}
-                placeholder="e.g. 2400 (in Sq.ft)"
+                suffix="Sq.ft."
               />
             </Field>
 
             {/* Carpet Area */}
             <Field label="Carpet Area">
-              <input
-                type="number"
+              <UnitInput
                 className={inputCls}
-                value={fields.carpetAreaText !== undefined ? String(fields.carpetAreaText).replace(/[^0-9.]/g, '') : ''}
-                onChange={e => handleChange('carpetAreaText', e.target.value)}
+                value={fields.carpetAreaText || ''}
+                onChange={val => handleChange('carpetAreaText', val)}
                 disabled={isReadOnly}
-                placeholder="e.g. 2440 (in Sq.ft)"
+                suffix="Sq.ft."
               />
             </Field>
 
             {/* Saleable Area */}
             <Field label="Saleable Area">
-              <input
-                type="text"
+              <UnitInput
                 className={inputCls}
                 value={fields.saleableAreaText || ''}
-                onChange={e => handleChange('saleableAreaText', e.target.value)}
+                onChange={val => handleChange('saleableAreaText', val)}
                 disabled={isReadOnly}
-                placeholder="e.g. 2400.00 Sft (Land) & 2880.00 Sft (Building)"
+                suffix="Sq.ft."
               />
             </Field>
           </div>
@@ -2107,7 +2105,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                             value={it.totalValue !== undefined ? `Rs. ${formatIndianCurrency(parseFloat(it.totalValue) || 0)}` : ''}
                             readOnly
                             disabled
-                            placeholder="Rs. 0.00"
                           />
                         </td>
                         <td className="p-2 text-center">
@@ -2196,7 +2193,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractGovtLand || ''}
                           onChange={e => handleChange('abstractGovtLand', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="933600"
                         />
                       </td>
                       <td className="p-2">
@@ -2206,7 +2202,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractMarketLand || ''}
                           onChange={e => handleChange('abstractMarketLand', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="6000000"
                         />
                       </td>
                       <td className="p-2">
@@ -2216,7 +2211,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractRealizableLand || ''}
                           onChange={e => handleChange('abstractRealizableLand', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="5700000"
                         />
                       </td>
                       <td className="p-2">
@@ -2226,7 +2220,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractDistressLand || ''}
                           onChange={e => handleChange('abstractDistressLand', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="5100000"
                         />
                       </td>
                     </tr>
@@ -2241,7 +2234,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractGovtBldg || ''}
                           onChange={e => handleChange('abstractGovtBldg', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="1958250"
                         />
                       </td>
                       <td className="p-2">
@@ -2251,7 +2243,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractMarketBldg || ''}
                           onChange={e => handleChange('abstractMarketBldg', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="2611000"
                         />
                       </td>
                       <td className="p-2">
@@ -2261,7 +2252,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractRealizableBldg || ''}
                           onChange={e => handleChange('abstractRealizableBldg', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="2480450"
                         />
                       </td>
                       <td className="p-2">
@@ -2271,7 +2261,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractDistressBldg || ''}
                           onChange={e => handleChange('abstractDistressBldg', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="2219350"
                         />
                       </td>
                     </tr>
@@ -2331,7 +2320,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractGovtTotal || ''}
                           onChange={e => handleChange('abstractGovtTotal', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="Rs. 2891850"
                         />
                       </td>
                       <td className="p-2">
@@ -2341,7 +2329,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractMarketTotal || ''}
                           onChange={e => handleChange('abstractMarketTotal', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="Rs. 8611000"
                         />
                       </td>
                       <td className="p-2">
@@ -2351,7 +2338,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractRealizableTotal || ''}
                           onChange={e => handleChange('abstractRealizableTotal', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="Rs. 8180450"
                         />
                       </td>
                       <td className="p-2">
@@ -2361,7 +2347,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractDistressTotal || ''}
                           onChange={e => handleChange('abstractDistressTotal', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="Rs. 7319350"
                         />
                       </td>
                     </tr>
@@ -2376,7 +2361,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractGovtOrSay || ''}
                           onChange={e => handleChange('abstractGovtOrSay', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="Rs. 2892000"
                         />
                       </td>
                       <td className="p-2">
@@ -2386,7 +2370,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractMarketOrSay || ''}
                           onChange={e => handleChange('abstractMarketOrSay', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="Rs. 8611000"
                         />
                       </td>
                       <td className="p-2">
@@ -2396,7 +2379,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractRealizableOrSay || ''}
                           onChange={e => handleChange('abstractRealizableOrSay', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="Rs. 8180000"
                         />
                       </td>
                       <td className="p-2">
@@ -2406,7 +2388,6 @@ export default function StateBankOfIndiaLandAndBuilding({
                           value={fields.abstractDistressOrSay || ''}
                           onChange={e => handleChange('abstractDistressOrSay', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="Rs. 7319000"
                         />
                       </td>
                     </tr>

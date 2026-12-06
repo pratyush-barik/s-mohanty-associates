@@ -11,6 +11,7 @@ import { SignatureStampControl,
   BankReportTitleCard,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -868,23 +869,20 @@ export default function IndusIndBBG({
               {/* Land Component */}
               <div className="border border-emerald-300 bg-white p-4 rounded-lg grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="A. Land Area (Sqft)">
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
+                  <UnitInput
                     className={`${inputCls} font-mono`}
                     value={fields.indusBBGLandAreaSqft}
-                    onChange={(e) => updateField('indusBBGLandAreaSqft', e.target.value)}
+                    onChange={(val) => updateField('indusBBGLandAreaSqft', val)}
+                    suffix="Sq.ft."
                   />
                 </Field>
                 <Field label="Adopted Rate (Rs./sqft)">
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
+                  <UnitInput
                     className={`${inputCls} font-mono`}
                     value={fields.indusBBGLandRate}
-                    onChange={(e) => updateField('indusBBGLandRate', e.target.value)}
+                    onChange={(val) => updateField('indusBBGLandRate', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
                 <Field label="Total Land Value (In Rs.)">
@@ -900,33 +898,28 @@ export default function IndusIndBBG({
               {/* Building Component */}
               <div className="border border-emerald-300 bg-white p-4 rounded-lg grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Field label="B. Built Up Area (Sqft)">
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
+                  <UnitInput
                     className={`${inputCls} font-mono`}
                     value={fields.indusBBGBuiltUpAreaSqft}
-                    onChange={(e) => updateField('indusBBGBuiltUpAreaSqft', e.target.value)}
+                    onChange={(val) => updateField('indusBBGBuiltUpAreaSqft', val)}
+                    suffix="Sq.ft."
                   />
                 </Field>
                 <Field label="Rate (After Dep.)">
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
+                  <UnitInput
                     className={`${inputCls} font-mono`}
                     value={fields.indusBBGBldgRateDep}
-                    onChange={(e) => updateField('indusBBGBldgRateDep', e.target.value)}
+                    onChange={(val) => updateField('indusBBGBldgRateDep', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
                 <Field label="Less For Repairs (Rs.)">
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
+                  <UnitInput
                     className={`${inputCls} font-mono`}
                     value={fields.indusBBGLessRepairs}
-                    onChange={(e) => updateField('indusBBGLessRepairs', e.target.value)}
+                    onChange={(val) => updateField('indusBBGLessRepairs', val)}
+                    prefix="Rs."
                   />
                 </Field>
                 <Field label="Total Building Value (In Rs.)">
@@ -961,23 +954,20 @@ export default function IndusIndBBG({
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Field label="Built Up Area (Sqft)">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
+                    <UnitInput
                       className={`${inputCls} font-mono`}
                       value={fields.indusBBGFlatBUA}
-                      onChange={(e) => updateField('indusBBGFlatBUA', e.target.value)}
+                      onChange={(val) => updateField('indusBBGFlatBUA', val)}
+                      suffix="Sq.ft."
                     />
                   </Field>
                   <Field label="Adopted Rate (Rs.)">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
+                    <UnitInput
                       className={`${inputCls} font-mono`}
                       value={fields.indusBBGFlatRate}
-                      onChange={(e) => updateField('indusBBGFlatRate', e.target.value)}
+                      onChange={(val) => updateField('indusBBGFlatRate', val)}
+                      prefix="Rs."
+                      suffix="/Sq.ft."
                     />
                   </Field>
                   <Field label="Present Value (Rs.)">
@@ -994,30 +984,27 @@ export default function IndusIndBBG({
               {/* Mortgage & Distress Values */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="13. Mortgage Value (as on date)">
-                  <input
-                    type="number"
-                    step="0.01"
+                  <UnitInput
                     className={`${inputCls} font-mono font-bold`}
                     value={fields.indusBBGMortgageValue}
-                    onChange={(e) => updateField('indusBBGMortgageValue', e.target.value)}
+                    onChange={(val) => updateField('indusBBGMortgageValue', val)}
+                    prefix="Rs."
                   />
                 </Field>
                 <Field label="14. Forced / Distress Sale Value">
-                  <input
-                    type="number"
-                    step="0.01"
+                  <UnitInput
                     className={`${inputCls} font-mono font-bold`}
                     value={fields.indusBBGDistressValue}
-                    onChange={(e) => updateField('indusBBGDistressValue', e.target.value)}
+                    onChange={(val) => updateField('indusBBGDistressValue', val)}
+                    prefix="Rs."
                   />
                 </Field>
                 <Field label="15. Replacement Value (Insurance)">
-                  <input
-                    type="number"
-                    step="0.01"
+                  <UnitInput
                     className={`${inputCls} font-mono font-bold`}
                     value={fields.indusBBGInsuranceValue}
-                    onChange={(e) => updateField('indusBBGInsuranceValue', e.target.value)}
+                    onChange={(val) => updateField('indusBBGInsuranceValue', val)}
+                    prefix="Rs."
                   />
                 </Field>
               </div>

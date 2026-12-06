@@ -21,6 +21,7 @@ import { SignatureStampControl,
   ActiveConfigBanner,
   FloatingNavigator,
   useMapUploadHandlers,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency } from '@/lib/numberToWords';
 
@@ -313,39 +314,40 @@ export default function LICNPA({
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Approved BUA</h3>
             <div className="grid grid-cols-3 gap-2">
               <Field label="Ground Floor">
-                <input
+                <UnitInput
                   className={inputCls}
                   value={fields.approvedBuaGf}
-                  onChange={(e) => handleChange('approvedBuaGf', e.target.value)}
+                  onChange={(val) => handleChange('approvedBuaGf', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 1736sqft"
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="First Floor">
-                <input
+                <UnitInput
                   className={inputCls}
                   value={fields.approvedBuaFf}
-                  onChange={(e) => handleChange('approvedBuaFf', e.target.value)}
+                  onChange={(val) => handleChange('approvedBuaFf', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 1736sqft"
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="Second Floor">
-                <input
+                <UnitInput
                   className={inputCls}
                   value={fields.approvedBuaSf}
-                  onChange={(e) => handleChange('approvedBuaSf', e.target.value)}
+                  onChange={(val) => handleChange('approvedBuaSf', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 1736sqft"
+                  suffix="Sq.ft."
                 />
               </Field>
             </div>
             <Field label="Total Approved BUA">
-              <input
+              <UnitInput
                 className={`${inputCls} font-bold text-slate-800 bg-white`}
                 value={fields.approvedBuaTotal}
-                onChange={(e) => handleChange('approvedBuaTotal', e.target.value)}
+                onChange={(val) => handleChange('approvedBuaTotal', val)}
                 disabled={isReadOnly}
+                suffix="Sq.ft."
               />
             </Field>
           </div>
@@ -355,39 +357,40 @@ export default function LICNPA({
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Measured BUA</h3>
             <div className="grid grid-cols-3 gap-2">
               <Field label="Ground Floor">
-                <input
+                <UnitInput
                   className={inputCls}
                   value={fields.measuredBuaGf}
-                  onChange={(e) => handleChange('measuredBuaGf', e.target.value)}
+                  onChange={(val) => handleChange('measuredBuaGf', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 1500sqft"
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="First Floor">
-                <input
+                <UnitInput
                   className={inputCls}
                   value={fields.measuredBuaFf}
-                  onChange={(e) => handleChange('measuredBuaFf', e.target.value)}
+                  onChange={(val) => handleChange('measuredBuaFf', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 1736sqft"
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="Second Floor">
-                <input
+                <UnitInput
                   className={inputCls}
                   value={fields.measuredBuaSf}
-                  onChange={(e) => handleChange('measuredBuaSf', e.target.value)}
+                  onChange={(val) => handleChange('measuredBuaSf', val)}
                   disabled={isReadOnly}
-                  placeholder="e.g. 1736sqft"
+                  suffix="Sq.ft."
                 />
               </Field>
             </div>
             <Field label="Total Measured BUA">
-              <input
+              <UnitInput
                 className={`${inputCls} font-bold text-slate-800 bg-white`}
                 value={fields.measuredBuaTotal}
-                onChange={(e) => handleChange('measuredBuaTotal', e.target.value)}
+                onChange={(val) => handleChange('measuredBuaTotal', val)}
                 disabled={isReadOnly}
+                suffix="Sq.ft."
               />
             </Field>
           </div>
@@ -464,7 +467,6 @@ export default function LICNPA({
                     value={fields.landArea}
                     onChange={(e) => handleChange('landArea', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="e.g. 4356sqft"
                   />
                 </td>
                 <td className="p-3">
@@ -473,7 +475,6 @@ export default function LICNPA({
                     value={fields.landUnitRate}
                     onChange={(e) => handleChange('landUnitRate', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="e.g. Rs.1100/-"
                   />
                 </td>
                 <td className="p-3 text-right">
@@ -493,7 +494,6 @@ export default function LICNPA({
                     value={fields.buildingArea}
                     onChange={(e) => handleChange('buildingArea', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="e.g. 5208sqft"
                   />
                 </td>
                 <td className="p-3">
@@ -502,7 +502,6 @@ export default function LICNPA({
                     value={fields.buildingUnitRate}
                     onChange={(e) => handleChange('buildingUnitRate', e.target.value)}
                     disabled={isReadOnly}
-                    placeholder="e.g. Rs.2500/-"
                   />
                 </td>
                 <td className="p-3 text-right">
@@ -520,44 +519,51 @@ export default function LICNPA({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
           <Field label="Total Market Value">
-            <input
+            <UnitInput
               className={`${inputCls} font-bold text-slate-900 bg-white`}
               value={fields.totalMarketValue}
-              onChange={(e) => handleChange('totalMarketValue', e.target.value)}
+              onChange={(val) => handleChange('totalMarketValue', val)}
               disabled={isReadOnly}
+              prefix="Rs."
             />
           </Field>
           <Field label="Realizable Value (90%)">
             <div className="flex gap-2">
-              <input
-                className={`${inputCls} w-20 text-center`}
-                value={fields.realizableValuePct}
-                onChange={(e) => handleChange('realizableValuePct', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="%"
-              />
-              <input
+              <div className="w-24 shrink-0">
+                <UnitInput
+                  className={inputCls}
+                  value={fields.realizableValuePct}
+                  onChange={(val) => handleChange('realizableValuePct', val)}
+                  disabled={isReadOnly}
+                  suffix="%"
+                />
+              </div>
+              <UnitInput
                 className={`${inputCls} font-semibold flex-1 bg-white`}
                 value={fields.realizableValue}
-                onChange={(e) => handleChange('realizableValue', e.target.value)}
+                onChange={(val) => handleChange('realizableValue', val)}
                 disabled={isReadOnly}
+                prefix="Rs."
               />
             </div>
           </Field>
           <Field label="Distress Value (80%)">
             <div className="flex gap-2">
-              <input
-                className={`${inputCls} w-20 text-center`}
-                value={fields.distressValuePct}
-                onChange={(e) => handleChange('distressValuePct', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="%"
-              />
-              <input
+              <div className="w-24 shrink-0">
+                <UnitInput
+                  className={inputCls}
+                  value={fields.distressValuePct}
+                  onChange={(val) => handleChange('distressValuePct', val)}
+                  disabled={isReadOnly}
+                  suffix="%"
+                />
+              </div>
+              <UnitInput
                 className={`${inputCls} font-semibold flex-1 bg-white`}
                 value={fields.distressValue}
-                onChange={(e) => handleChange('distressValue', e.target.value)}
+                onChange={(val) => handleChange('distressValue', val)}
                 disabled={isReadOnly}
+                prefix="Rs."
               />
             </div>
           </Field>

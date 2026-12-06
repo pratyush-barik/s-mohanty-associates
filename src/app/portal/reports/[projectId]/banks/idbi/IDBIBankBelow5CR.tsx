@@ -21,6 +21,7 @@ import { SignatureStampControl,
   ActiveConfigBanner,
   useMapUploadHandlers,
   DocumentsProvidedCheckboxGroup,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -781,19 +782,23 @@ export default function IDBIBankBelow5CR({
               />
             </Field>
             <Field label="Approx Age">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.approxAgeProperty}
-                onChange={e => updateField('approxAgeProperty', e.target.value)}
+                onChange={val => updateField('approxAgeProperty', val)}
+                disabled={isReadOnly}
                 className={inputCls}
+                suffix="Years"
+                allowDecimal={false}
               />
             </Field>
             <Field label="Residual Life">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.residualLifeProperty}
-                onChange={e => updateField('residualLifeProperty', e.target.value)}
+                onChange={val => updateField('residualLifeProperty', val)}
+                disabled={isReadOnly}
                 className={inputCls}
+                suffix="Years"
+                allowDecimal={false}
               />
             </Field>
             <Field label="Structure Type">
@@ -828,11 +833,14 @@ export default function IDBIBankBelow5CR({
             />
           </Field>
           <Field label="Years of Occupancy">
-            <input
-              type="text"
+            <UnitInput
               value={fields.numberOfYearsOccupied}
-              onChange={e => updateField('numberOfYearsOccupied', e.target.value)}
+              onChange={val => updateField('numberOfYearsOccupied', val)}
+              disabled={isReadOnly}
               className={inputCls}
+              suffix="Years"
+              allowDecimal={false}
+              naToggle
             />
           </Field>
           <Field label="Relationship of Tenant to Owner">
@@ -875,51 +883,57 @@ export default function IDBIBankBelow5CR({
         <div className="space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <Field label="Site Area (Approved)">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.siteAreaApproved}
-                onChange={e => updateField('siteAreaApproved', e.target.value)}
+                onChange={val => updateField('siteAreaApproved', val)}
+                disabled={isReadOnly}
                 className={inputCls}
+                suffix="Sq.ft."
               />
             </Field>
             <Field label="Site Area (Actual)">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.siteAreaActual}
-                onChange={e => updateField('siteAreaActual', e.target.value)}
+                onChange={val => updateField('siteAreaActual', val)}
+                disabled={isReadOnly}
                 className={inputCls}
+                suffix="Sq.ft."
               />
             </Field>
             <Field label="Carpet Area (Approved)">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.carpetAreaApproved}
-                onChange={e => updateField('carpetAreaApproved', e.target.value)}
+                onChange={val => updateField('carpetAreaApproved', val)}
+                disabled={isReadOnly}
                 className={inputCls}
+                suffix="Sq.ft."
               />
             </Field>
             <Field label="Carpet Area (Actual)">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.carpetAreaActual}
-                onChange={e => updateField('carpetAreaActual', e.target.value)}
+                onChange={val => updateField('carpetAreaActual', val)}
+                disabled={isReadOnly}
                 className={inputCls}
+                suffix="Sq.ft."
               />
             </Field>
             <Field label="Saleable Area (Approved)">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.saleableAreaApproved}
-                onChange={e => updateField('saleableAreaApproved', e.target.value)}
+                onChange={val => updateField('saleableAreaApproved', val)}
+                disabled={isReadOnly}
                 className={inputCls}
+                suffix="Sq.ft."
               />
             </Field>
             <Field label="Saleable Area (Actual)">
-              <input
-                type="text"
+              <UnitInput
                 value={fields.saleableAreaActual}
-                onChange={e => updateField('saleableAreaActual', e.target.value)}
+                onChange={val => updateField('saleableAreaActual', val)}
+                disabled={isReadOnly}
                 className={inputCls}
+                suffix="Sq.ft."
               />
             </Field>
           </div>
@@ -928,67 +942,75 @@ export default function IDBIBankBelow5CR({
             <h4 className="text-xs font-semibold text-slate-700">Plinth Areas (Block-1 & Block-2)</h4>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <Field label="Block-1 GF (Appr)">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.plinthBlock1GFApproved}
-                  onChange={e => updateField('plinthBlock1GFApproved', e.target.value)}
+                  onChange={val => updateField('plinthBlock1GFApproved', val)}
+                  disabled={isReadOnly}
                   className={inputCls}
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="Block-1 GF (Act)">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.plinthBlock1GFActual}
-                  onChange={e => updateField('plinthBlock1GFActual', e.target.value)}
+                  onChange={val => updateField('plinthBlock1GFActual', val)}
+                  disabled={isReadOnly}
                   className={inputCls}
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="Block-1 FF (Appr)">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.plinthBlock1FFApproved}
-                  onChange={e => updateField('plinthBlock1FFApproved', e.target.value)}
+                  onChange={val => updateField('plinthBlock1FFApproved', val)}
+                  disabled={isReadOnly}
                   className={inputCls}
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="Block-1 FF (Act)">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.plinthBlock1FFActual}
-                  onChange={e => updateField('plinthBlock1FFActual', e.target.value)}
+                  onChange={val => updateField('plinthBlock1FFActual', val)}
+                  disabled={isReadOnly}
                   className={inputCls}
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="Block-1 SF (Appr)">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.plinthBlock1SFApproved}
-                  onChange={e => updateField('plinthBlock1SFApproved', e.target.value)}
+                  onChange={val => updateField('plinthBlock1SFApproved', val)}
+                  disabled={isReadOnly}
                   className={inputCls}
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="Block-1 SF (Act)">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.plinthBlock1SFActual}
-                  onChange={e => updateField('plinthBlock1SFActual', e.target.value)}
+                  onChange={val => updateField('plinthBlock1SFActual', val)}
+                  disabled={isReadOnly}
                   className={inputCls}
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="Total Plinth (Appr)">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.plinthTotalApproved}
-                  onChange={e => updateField('plinthTotalApproved', e.target.value)}
+                  onChange={val => updateField('plinthTotalApproved', val)}
+                  disabled={isReadOnly}
                   className={inputCls}
+                  suffix="Sq.ft."
                 />
               </Field>
               <Field label="Total Plinth (Act)">
-                <input
-                  type="text"
+                <UnitInput
                   value={fields.plinthTotalActual}
-                  onChange={e => updateField('plinthTotalActual', e.target.value)}
+                  onChange={val => updateField('plinthTotalActual', val)}
+                  disabled={isReadOnly}
                   className={inputCls}
+                  suffix="Sq.ft."
                 />
               </Field>
             </div>

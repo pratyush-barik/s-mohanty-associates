@@ -9,6 +9,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -25,6 +26,7 @@ import { SignatureStampControl,
   useMapUploadHandlers,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
+import { sanitizePositiveFloatWithNA, toDecimalString, extractDecimalFromLegacy } from '@/lib/bank-input-constraints';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import {
   PDFAyeFinanceRenderer,
@@ -273,7 +275,8 @@ export default function AyeFinance({
   const autoCalculations = useMemo(() => {
     const parseSafe = (v: any) => {
       if (!v) return 0;
-      const n = parseFloat(String(v).replace(/,/g, '').replace(/[^0-9.-]/g, '').trim());
+      const cleaned = extractDecimalFromLegacy(v);
+      const n = parseFloat(cleaned || String(v).replace(/,/g, '').replace(/[^0-9.-]/g, '').trim());
       return isNaN(n) ? 0 : n;
     };
 
@@ -1011,23 +1014,19 @@ export default function AyeFinance({
                 />
               </Field>
               <Field label="3. Age of the Property">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.ageOfProperty || ''}
-                  onChange={(e) => handleChange('ageOfProperty', e.target.value)}
+                <UnitInput
+                  value={fields.ageOfProperty}
+                  onChange={(v) => handleChange('ageOfProperty', v)}
+                  suffix="Years"
                   disabled={isReadOnly}
-                  placeholder="e.g. 9-Years"
                 />
               </Field>
               <Field label="4. Estimated Future Life">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.estimatedFutureLife || ''}
-                  onChange={(e) => handleChange('estimatedFutureLife', e.target.value)}
+                <UnitInput
+                  value={fields.estimatedFutureLife}
+                  onChange={(v) => handleChange('estimatedFutureLife', v)}
+                  suffix="Years"
                   disabled={isReadOnly}
-                  placeholder="e.g. 51-Years"
                 />
               </Field>
               <Field label="5. Present Condition">
@@ -1336,27 +1335,30 @@ export default function AyeFinance({
                           <td className="p-2">
                             <input
                               type="text"
+                              inputMode="decimal"
                               className={inputCls}
                               value={row.measuredCarpetArea || ''}
-                              onChange={(e) => handleUpdateAreaRow(idx, 'measuredCarpetArea', e.target.value)}
+                              onChange={(e) => handleUpdateAreaRow(idx, 'measuredCarpetArea', sanitizePositiveFloatWithNA(e.target.value))}
                               disabled={isReadOnly}
                             />
                           </td>
                           <td className="p-2">
                             <input
                               type="text"
+                              inputMode="decimal"
                               className={inputCls}
                               value={row.buaAsPerDocuments || ''}
-                              onChange={(e) => handleUpdateAreaRow(idx, 'buaAsPerDocuments', e.target.value)}
+                              onChange={(e) => handleUpdateAreaRow(idx, 'buaAsPerDocuments', sanitizePositiveFloatWithNA(e.target.value))}
                               disabled={isReadOnly}
                             />
                           </td>
                           <td className="p-2">
                             <input
                               type="text"
+                              inputMode="decimal"
                               className={inputCls}
                               value={row.carpetAreaAsPerPlan || ''}
-                              onChange={(e) => handleUpdateAreaRow(idx, 'carpetAreaAsPerPlan', e.target.value)}
+                              onChange={(e) => handleUpdateAreaRow(idx, 'carpetAreaAsPerPlan', sanitizePositiveFloatWithNA(e.target.value))}
                               disabled={isReadOnly}
                             />
                           </td>
@@ -1397,23 +1399,19 @@ export default function AyeFinance({
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="10 A. Final Carpet Area considered for valuation (Lower of above Point No.9)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.finalCarpetAreaConsidered || ''}
-                    onChange={(e) => handleChange('finalCarpetAreaConsidered', e.target.value)}
+                  <UnitInput
+                    value={fields.finalCarpetAreaConsidered}
+                    onChange={(v) => handleChange('finalCarpetAreaConsidered', v)}
+                    suffix="Sq.ft."
                     disabled={isReadOnly}
-                    placeholder="357 sqft"
                   />
                 </Field>
                 <Field label="10 B. Considered BUA / SBUA (Sq.Ft.)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.consideredBuaSbua || ''}
-                    onChange={(e) => handleChange('consideredBuaSbua', e.target.value)}
+                  <UnitInput
+                    value={fields.consideredBuaSbua}
+                    onChange={(v) => handleChange('consideredBuaSbua', v)}
+                    suffix="Sq.ft."
                     disabled={isReadOnly}
-                    placeholder="420 sqft"
                   />
                 </Field>
               </div>
@@ -1544,20 +1542,19 @@ export default function AyeFinance({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 <Field label="1. Land Area / Plot Area (Sq.ft.)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.landAreaSqft || ''}
-                    onChange={(e) => handleChange('landAreaSqft', e.target.value)}
+                  <UnitInput
+                    value={fields.landAreaSqft}
+                    onChange={(v) => handleChange('landAreaSqft', v)}
+                    suffix="Sq.ft."
                     disabled={isReadOnly}
                   />
                 </Field>
                 <Field label="2. Land Rate adopted for Valuation (Per Sq.ft.)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.landRatePerSqft || ''}
-                    onChange={(e) => handleChange('landRatePerSqft', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                    value={fields.landRatePerSqft}
+                    onChange={(v) => handleChange('landRatePerSqft', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1574,20 +1571,19 @@ export default function AyeFinance({
                   </p>
                 </Field>
                 <Field label="4. Considered BUA (Sq.ft.)(GF)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.consideredBuaGf || ''}
-                    onChange={(e) => handleChange('consideredBuaGf', e.target.value)}
+                  <UnitInput
+                    value={fields.consideredBuaGf}
+                    onChange={(v) => handleChange('consideredBuaGf', v)}
+                    suffix="Sq.ft."
                     disabled={isReadOnly}
                   />
                 </Field>
                 <Field label="5. Rate for Construction of Building">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.rateConstructionBuilding || ''}
-                    onChange={(e) => handleChange('rateConstructionBuilding', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                    value={fields.rateConstructionBuilding}
+                    onChange={(v) => handleChange('rateConstructionBuilding', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1624,11 +1620,11 @@ export default function AyeFinance({
                   </p>
                 </Field>
                 <Field label="7. Less: for immediate repairs / Painting / structural repairs for the flat and building">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.lessImmediateRepairs || ''}
-                    onChange={(e) => handleChange('lessImmediateRepairs', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    naToggle
+                    value={fields.lessImmediateRepairs}
+                    onChange={(v) => handleChange('lessImmediateRepairs', v)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -1689,23 +1685,22 @@ export default function AyeFinance({
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <Field label="1. Considered Area (Carpet /BUA/ Salable Area) (Sq.ft.)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.apartmentConsideredArea || ''}
-                    onChange={(e) => handleChange('apartmentConsideredArea', e.target.value)}
+                  <UnitInput
+                    value={fields.apartmentConsideredArea}
+                    onChange={(v) => handleChange('apartmentConsideredArea', v)}
+                    suffix="Sq.ft."
+                    naToggle
                     disabled={isReadOnly}
-                    placeholder="NA"
                   />
                 </Field>
                 <Field label="2. Market Rate including depreciation factor (per Sq.ft.)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.apartmentMarketRate || ''}
-                    onChange={(e) => handleChange('apartmentMarketRate', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                    naToggle
+                    value={fields.apartmentMarketRate}
+                    onChange={(v) => handleChange('apartmentMarketRate', v)}
                     disabled={isReadOnly}
-                    placeholder="NA"
                   />
                 </Field>
                 <Field label="3. Fair Market Value of property (1*2)">
@@ -1722,13 +1717,12 @@ export default function AyeFinance({
                   </p>
                 </Field>
                 <Field label="4. Present Value of Property w.r.t. current work stage (In under Construction property)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.apartmentPresentWorkStageValue || ''}
-                    onChange={(e) => handleChange('apartmentPresentWorkStageValue', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    naToggle
+                    value={fields.apartmentPresentWorkStageValue}
+                    onChange={(v) => handleChange('apartmentPresentWorkStageValue', v)}
                     disabled={isReadOnly}
-                    placeholder="NA"
                   />
                 </Field>
               </div>
@@ -1741,23 +1735,20 @@ export default function AyeFinance({
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <Field label="1. Government Value / Circle Value">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.governmentCircleValue || ''}
-                    onChange={(e) => handleChange('governmentCircleValue', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    value={fields.governmentCircleValue}
+                    onChange={(v) => handleChange('governmentCircleValue', v)}
                     disabled={isReadOnly}
-                    placeholder="Rs. 528/-"
                   />
                 </Field>
                 <Field label="2. Insurance Value">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.insuranceValue || ''}
-                    onChange={(e) => handleChange('insuranceValue', e.target.value)}
+                  <UnitInput
+                    prefix="Rs."
+                    naToggle
+                    value={fields.insuranceValue}
+                    onChange={(v) => handleChange('insuranceValue', v)}
                     disabled={isReadOnly}
-                    placeholder="NA"
                   />
                 </Field>
                 <Field label="3. Forced Sale Value (80% of FMV)">

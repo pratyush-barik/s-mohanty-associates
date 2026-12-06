@@ -223,7 +223,6 @@ export default function KotakHLLAPResiCumComm({
                 value={fields.areaMeasuredOnSite || ''}
                 onChange={(e) => handleChange('areaMeasuredOnSite', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. 1650"
               />
             </Field>
 
@@ -254,7 +253,6 @@ export default function KotakHLLAPResiCumComm({
                 value={fields.udsShare || ''}
                 onChange={(e) => handleChange('udsShare', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. 520 Sq.Ft (Ac. 0.012 Decs)"
               />
             </Field>
           </div>

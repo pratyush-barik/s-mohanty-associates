@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -28,6 +29,7 @@ import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFUjjivanRenderer } from '@/lib/banks/pdf-ujjivan-renderer';
 import {
   sanitizePositiveFloat,
+  sanitizePositiveFloatWithNA,
   sanitizePositiveInt,
   sanitizePercentage,
   sanitizePositiveRange,
@@ -1191,32 +1193,32 @@ export default function UjjivanSmallFinanceBank({
               </Field>
 
               <Field label="Age of Building (Years)">
-                <input
-                  type="text"
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.ageOfBuilding || ''}
-                  onChange={e => handleFieldChange('ageOfBuilding', sanitizePositiveInt(e.target.value, 3))}
+                  onChange={val => handleFieldChange('ageOfBuilding', val)}
+                  suffix="Years"
                 />
               </Field>
 
               <Field label="Future Life (RCC Structure)">
-                <input
-                  type="text"
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.futureLifeRcc || ''}
-                  onChange={e => handleFieldChange('futureLifeRcc', sanitizePositiveInt(e.target.value, 3))}
+                  onChange={val => handleFieldChange('futureLifeRcc', val)}
+                  suffix="Years"
                 />
               </Field>
 
               <Field label="Future Life (AC Sheet)">
-                <input
-                  type="text"
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.futureLifeAcSheet || ''}
-                  onChange={e => handleFieldChange('futureLifeAcSheet', sanitizePositiveInt(e.target.value, 3))}
+                  onChange={val => handleFieldChange('futureLifeAcSheet', val)}
+                  suffix="Years"
                 />
               </Field>
             </div>
@@ -1465,13 +1467,12 @@ export default function UjjivanSmallFinanceBank({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
               <Field label="Carpet Area (Sft)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.carpetArea || ''}
-                  onChange={e => handleFieldChange('carpetArea', sanitizePositiveFloat(e.target.value))}
+                  onChange={val => handleFieldChange('carpetArea', val)}
+                  suffix="Sq.ft."
                 />
               </Field>
 
@@ -1576,35 +1577,35 @@ export default function UjjivanSmallFinanceBank({
             {/* Vicinity Market Rates */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <Field label="Vicinity Market Rate Min (â‚¹/Sft)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.vicinityMarketRateMin || ''}
-                  onChange={e => handleFieldChange('vicinityMarketRateMin', sanitizePositiveFloat(e.target.value))}
+                  onChange={val => handleFieldChange('vicinityMarketRateMin', val)}
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
 
               <Field label="Vicinity Market Rate Max (â‚¹/Sft)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.vicinityMarketRateMax || ''}
-                  onChange={e => handleFieldChange('vicinityMarketRateMax', sanitizePositiveFloat(e.target.value))}
+                  onChange={val => handleFieldChange('vicinityMarketRateMax', val)}
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
 
               <Field label="Sales / Adopted Land Rate (â‚¹/Sft)">
-                <input
-                  type="text"
-                  inputMode="decimal"
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.adoptedSalesRate || ''}
-                  onChange={e => handleFieldChange('adoptedSalesRate', sanitizePositiveFloat(e.target.value))}
+                  onChange={val => handleFieldChange('adoptedSalesRate', val)}
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                 />
               </Field>
             </div>
@@ -1618,24 +1619,23 @@ export default function UjjivanSmallFinanceBank({
               {/* Land Component */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Land Area Considered (Sft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.landAreaSqft || ''}
-                    onChange={e => handleFieldChange('landAreaSqft', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('landAreaSqft', val)}
+                    suffix="Sq.ft."
                   />
                 </Field>
 
                 <Field label="Land Rate (â‚¹/Sft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.adoptedSalesRate || ''}
-                    onChange={e => handleFieldChange('adoptedSalesRate', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('adoptedSalesRate', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
 
@@ -1652,24 +1652,23 @@ export default function UjjivanSmallFinanceBank({
               {/* 100% Construction Component */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Measured BUA FAR 1.5 (100% Completion) (Sft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.buaFar100 || ''}
-                    onChange={e => handleFieldChange('buaFar100', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('buaFar100', val)}
+                    suffix="Sq.ft."
                   />
                 </Field>
 
                 <Field label="100% Construction Rate (â‚¹/Sft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.rateFar100 || ''}
-                    onChange={e => handleFieldChange('rateFar100', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('rateFar100', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
 
@@ -1686,35 +1685,33 @@ export default function UjjivanSmallFinanceBank({
               {/* Stage Construction Component */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Field label="Measured BUA FAR 1.5 (Stage) (Sft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.buaFarStage || ''}
-                    onChange={e => handleFieldChange('buaFarStage', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('buaFarStage', val)}
+                    suffix="Sq.ft."
                   />
                 </Field>
 
                 <Field label="Stage Completion (%)">
-                  <input
-                    type="text"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.stagePercentage || ''}
-                    onChange={e => handleStagePercentChange(e.target.value)}
-                    placeholder="e.g. 80%"
+                    onChange={val => handleStagePercentChange(val)}
+                    suffix="%"
                   />
                 </Field>
 
                 <Field label="Stage Construction Rate (â‚¹/Sft)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.rateFarStage || ''}
-                    onChange={e => handleFieldChange('rateFarStage', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('rateFarStage', val)}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
                   />
                 </Field>
 
@@ -1731,35 +1728,32 @@ export default function UjjivanSmallFinanceBank({
               {/* Additional Components */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="e. Others (Sump, Parapet, OHT) (â‚¹)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.valOthers || ''}
-                    onChange={e => handleFieldChange('valOthers', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('valOthers', val)}
+                    prefix="Rs."
                   />
                 </Field>
 
                 <Field label="f. Elevation Treatment (â‚¹)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.valElevation || ''}
-                    onChange={e => handleFieldChange('valElevation', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('valElevation', val)}
+                    prefix="Rs."
                   />
                 </Field>
 
                 <Field label="g. Interiors (â‚¹)">
-                  <input
-                    type="text"
-                    inputMode="decimal"
+                  <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
                     value={fields.valInteriors || ''}
-                    onChange={e => handleFieldChange('valInteriors', sanitizePositiveFloat(e.target.value))}
+                    onChange={val => handleFieldChange('valInteriors', val)}
+                    prefix="Rs."
                   />
                 </Field>
               </div>

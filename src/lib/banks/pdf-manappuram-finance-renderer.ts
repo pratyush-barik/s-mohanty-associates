@@ -10,6 +10,12 @@ import {
   fetchBytes,
 } from '../pdf-bank-renderer';
 import { sanitizeFilenameCode } from '@/lib/utils';
+import {
+  formatYearsValue,
+  formatRupeesValue,
+  formatRatePerUnitValue,
+  formatAreaValue,
+} from '../bank-input-constraints';
 
 export interface ManappuramBuildingValRow {
   slNo: string;
@@ -499,14 +505,14 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // 5. PART - A (VALUATION OF LAND)
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('Part - A (Valuation of Land)');
-    this.draw4Col('1. Shape of plot', this.getF('sizeOfPlotShape'), 'Size of plot (Sqft)', this.getF('sizeOfPlotSqft'));
+    this.draw4Col('1. Shape of plot', this.getF('sizeOfPlotShape'), 'Size of plot (Sqft)', formatAreaValue(this.getF('sizeOfPlotSqft'), 'Sq.ft.'));
     this.draw4Col('North & South', this.getF('sizeNorthSouth', 'NA'), 'East & West', this.getF('sizeEastWest', 'NA'));
     this.draw2Col('2. Total extent of the plot', this.getF('totalExtentOfPlot'));
     this.draw2Col('3. Prevailing market rate (details of 2 latest deals in area)', this.getF('prevailingMarketRateDetails', 'NA'));
     this.draw2Col('4. Guideline rate obtained from Registrar’s Office', this.getF('guidelineRateFromRegistrar', 'NA'));
     this.draw2Col('4 a. Variation 20% or more justification with GLR', this.getF('glrComparisonJustification', 'NA'));
-    this.draw2Col('5. Assessed / adopted rate of valuation', this.getF('assessedAdoptedRateLand'), true);
-    this.draw2Col('6. Estimated value of land', this.getF('estimatedValueOfLand'), true);
+    this.draw2Col('5. Assessed / adopted rate of valuation', formatRatePerUnitValue(this.getF('assessedAdoptedRateLand'), 'Sq.ft.'), true);
+    this.draw2Col('6. Estimated value of land', formatRupeesValue(this.getF('estimatedValueOfLand')), true);
     this.advanceCursor(6);
 
     // ══════════════════════════════════════════════════════════════
@@ -514,7 +520,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('Part - B (Valuation of Building) — Technical Details');
     this.draw4Col('a) Type of Building', this.getF('bldgType'), 'b) Type of construction', this.getF('bldgConstructionType'));
-    this.draw4Col('c) Year of construction', this.getF('bldgYearOfConstruction'), 'Residual age', this.getF('bldgResidualAge'));
+    this.draw4Col('c) Year of construction', this.getF('bldgYearOfConstruction'), 'Residual age', formatYearsValue(this.getF('bldgResidualAge')));
     this.draw2Col('d) Number of floors & height including basement', this.getF('bldgFloorsAndHeight'));
     this.draw2Col('e) Plinth area floor-wise (Measured BUA)', this.getF('bldgPlinthAreaMeasured'));
     this.draw4Col('f) i) Condition Exterior', this.getF('bldgConditionExterior', 'Good'), 'ii) Condition Interior', this.getF('bldgConditionInterior', 'Good'));
@@ -566,7 +572,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
           ['1', 'GF', '1276', '10\'6"', '7-Year', 'Rs.1700/-', 'Rs.21,69,200/-', '-', 'Rs.21,69,200/-'],
         ];
     this.drawTable(bldgValHeaders, rows, [25, 45, 65, 50, 50, 75, 75, 50, 60]);
-    this.draw2Col('Total Net Building Valuation', this.getF('totalBuildingValuationCost'), true);
+    this.draw2Col('Total Net Building Valuation', formatRupeesValue(this.getF('totalBuildingValuationCost')), true);
     this.advanceCursor(6);
 
     // ══════════════════════════════════════════════════════════════
@@ -583,13 +589,13 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('Total Abstract of the Entire Property');
     const absHeaders = ['Part', 'Description', 'Value'];
     const absRows = [
-      ['Part- A', 'Land value', this.getF('partATotal')],
-      ['Part- B', 'Value of building (On 100% completion)', this.getF('partBTotal')],
+      ['Part- A', 'Land value', formatRupeesValue(this.getF('partATotal'))],
+      ['Part- B', 'Value of building (On 100% completion)', formatRupeesValue(this.getF('partBTotal'))],
       ['Part- C', 'Extra Items', this.getF('partCTotal', 'NA')],
       ['Part- D', 'Amenities', this.getF('partDTotal', 'NA')],
       ['Part- E', 'Miscellaneous', this.getF('partETotal', 'NA')],
       ['Part- F', 'Services', this.getF('partFTotal')],
-      ['Total', 'Total Market Value', this.getF('totalMarketValue')],
+      ['Total', 'Total Market Value', formatRupeesValue(this.getF('totalMarketValue'))],
     ];
     this.drawTable(absHeaders, absRows, [60, 275, 160]);
 
@@ -597,10 +603,10 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('Valuation Summary');
     const valSumHeaders = ['Sl. No.', 'Description', 'Total Value'];
     const valSumRows = [
-      ['1', 'Market Value', this.getF('totalMarketValue')],
-      ['2', 'Realizable Value', this.getF('realizableValue')],
+      ['1', 'Market Value', formatRupeesValue(this.getF('totalMarketValue'))],
+      ['2', 'Realizable Value', formatRupeesValue(this.getF('realizableValue'))],
       ['3', 'Govt Guideline Value', this.getF('govtGuidelineValue')],
-      ['4', 'Distress Value', this.getF('distressValue')],
+      ['4', 'Distress Value', formatRupeesValue(this.getF('distressValue'))],
     ];
     this.drawTable(valSumHeaders, valSumRows, [45, 290, 160]);
     this.advanceCursor(6);
@@ -636,7 +642,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     const remWorkRows = (this.f.remainingWorksRows && this.f.remainingWorksRows.length > 0)
       ? this.f.remainingWorksRows.map(r => [r.slNo, r.description, r.estimatedCost])
       : [
-          ['1', 'Estimated Cost After completion of the building', this.getF('ackTotalRemainingCost')],
+          ['1', 'Estimated Cost After completion of the building', formatRupeesValue(this.getF('ackTotalRemainingCost'))],
         ];
     this.drawTable(remWorkHeaders, remWorkRows, [50, 315, 130]);
     this.advanceCursor(4);

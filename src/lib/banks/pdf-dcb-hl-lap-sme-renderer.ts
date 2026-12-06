@@ -7,6 +7,7 @@ import {
   fetchBytes,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue, formatAreaValue } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 
 export interface DCBHLLAPSMEFields {
@@ -284,8 +285,8 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     // ── III. Structure and Specifications ────────────────────────────────────
     this.drawSectionHeader('III. DETAILS OF STRUCTURE AND SPECIFICATIONS (PART II)');
     this.draw2Col('1. Year of construction of building', this.dcb.yearOfConstruction || 'Under construction');
-    this.draw2Col('2. Age of the property', this.dcb.ageOfProperty || '0-Years');
-    this.draw2Col('3. Estimated future life', this.dcb.estimatedFutureLife || '60-years');
+    this.draw2Col('2. Age of the property', formatYearsValue(this.dcb.ageOfProperty || '0-Years'));
+    this.draw2Col('3. Estimated future life', formatYearsValue(this.dcb.estimatedFutureLife || '60-years'));
     this.draw2Col('4. Present condition of building', this.dcb.presentCondition || 'Good');
     this.draw2Col('5. Any immediate repairs required', this.dcb.immediateRepairsRequired || 'No');
     this.draw2Col('6. Type of construction', this.dcb.typeOfConstruction || 'RCC framed structure');
@@ -325,9 +326,9 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     // ── V. Assumptions & Valuation Basis ─────────────────────────────────────
     this.drawSectionHeader('V. ASSUMPTIONS, DATA AVAILABLE AND BASIS (PART IV)');
     this.draw2Col('1. Drawings and approvals', this.dcb.drawingsApprovalsBasis || 'Plan has been approved by BDA vide letter no- BP/BDA/024951 dated-16/01/2026');
-    this.draw2Col('2. Plot area', `${this.dcb.plotAreaBasis || this.dcb.landArea || '2156'}sqft`);
-    this.draw2Col('3. Age of the property', this.dcb.ageOfProperty || '0-Years');
-    this.draw2Col('4. Estimated future Life', this.dcb.estimatedFutureLife || '60-years');
+    this.draw2Col('2. Plot area', formatAreaValue(this.dcb.plotAreaBasis || this.dcb.landArea || '2156', 'Sq.ft.'));
+    this.draw2Col('3. Age of the property', formatYearsValue(this.dcb.ageOfProperty || '0-Years'));
+    this.draw2Col('4. Estimated future Life', formatYearsValue(this.dcb.estimatedFutureLife || '60-years'));
     this.draw2Col('5. Present condition of property and structure', this.dcb.presentCondition || 'Good');
     this.draw2Col('6. Comments on specifications and amenities', 'Good');
     this.draw2Col('7. Market rates of land in vicinity', this.dcb.marketRateVicinity || 'Rs.1000/- to Rs.1200/- Per Sq. ft');
@@ -347,8 +348,8 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     this.drawTable(fHeaders, fRows, fColW);
     this.advanceCursor(6);
 
-    this.draw2Col('Built up / Saleable area (G+1)RCC', this.dcb.builtUpAreaSummary || '2706Sq. ft');
-    this.draw2Col('Carpet area (approx.)', this.dcb.carpetAreaSummary || '2300Sq. ft');
+    this.draw2Col('Built up / Saleable area (G+1)RCC', formatAreaValue(this.dcb.builtUpAreaSummary || '2706', 'Sq. ft.'));
+    this.draw2Col('Carpet area (approx.)', formatAreaValue(this.dcb.carpetAreaSummary || '2300', 'Sq. ft.'));
     this.draw2Col('Adherence to building byelaws / FSI', this.dcb.adherenceByelaws || 'Yes / Approved by BDA');
     this.draw2Col('Deviation from building byelaws (if any)', this.dcb.deviationByelaws || 'Plot coverage/FSI / byelaws 100 %/2.0');
     this.advanceCursor(8);

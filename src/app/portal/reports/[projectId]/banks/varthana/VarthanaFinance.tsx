@@ -12,6 +12,7 @@ import { SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
+  UnitInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -893,13 +894,13 @@ export default function VarthanaFinance({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <Field label="Total Permissible Area">
-                <input type="text" className={inputCls} value={fields.totalPermissibleArea || ''} onChange={(e) => updateField('totalPermissibleArea', e.target.value)} disabled={isReadOnly} />
+                <UnitInput suffix="Sq.ft." naToggle value={fields.totalPermissibleArea} onChange={(v) => updateField('totalPermissibleArea', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Total Constructed Area">
-                <input type="text" className={inputCls} value={fields.totalConstructedArea || ''} onChange={(e) => updateField('totalConstructedArea', e.target.value)} disabled={isReadOnly} />
+                <UnitInput suffix="Sq.ft." value={fields.totalConstructedArea} onChange={(v) => updateField('totalConstructedArea', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Land Area Extent">
-                <input type="text" className={inputCls} value={fields.landArea || ''} onChange={(e) => updateField('landArea', e.target.value)} disabled={isReadOnly} />
+                <UnitInput suffix="Sq.ft." value={fields.landArea} onChange={(v) => updateField('landArea', v)} disabled={isReadOnly} />
               </Field>
             </div>
 
@@ -909,10 +910,10 @@ export default function VarthanaFinance({
                 <input type="text" className={inputCls} value={fields.stageOfConstruction || ''} onChange={(e) => updateField('stageOfConstruction', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="Age of Property">
-                <input type="text" className={inputCls} value={fields.ageOfProperty || ''} onChange={(e) => updateField('ageOfProperty', e.target.value)} disabled={isReadOnly} />
+                <UnitInput suffix="Years" naToggle value={fields.ageOfProperty} onChange={(v) => updateField('ageOfProperty', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Residual Age">
-                <input type="text" className={inputCls} value={fields.residualAge || ''} onChange={(e) => updateField('residualAge', e.target.value)} disabled={isReadOnly} />
+                <UnitInput suffix="Years" naToggle value={fields.residualAge} onChange={(v) => updateField('residualAge', v)} disabled={isReadOnly} />
               </Field>
             </div>
           </Section>
@@ -923,20 +924,19 @@ export default function VarthanaFinance({
           <Section title="Valuation (Live Calculation)" number={4}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <Field label="Land Area (Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  suffix="Sq.ft."
                   value={fields.valLandAreaNum ?? 0}
-                  onChange={(e) => updateField('valLandAreaNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valLandAreaNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Land Rate (Rs per Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                   value={fields.valLandRateNum ?? 0}
-                  onChange={(e) => updateField('valLandRateNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valLandRateNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -949,20 +949,19 @@ export default function VarthanaFinance({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <Field label="Construction Area (Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  suffix="Sq.ft."
                   value={fields.valConstAreaNum ?? 0}
-                  onChange={(e) => updateField('valConstAreaNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valConstAreaNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
               <Field label="Construction Rate (Rs per Sqft)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  prefix="Rs."
+                  suffix="/Sq.ft."
                   value={fields.valConstRateNum ?? 0}
-                  onChange={(e) => updateField('valConstRateNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valConstRateNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -975,11 +974,10 @@ export default function VarthanaFinance({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <Field label="Building Depreciation (%)">
-                <input
-                  type="number"
-                  className={inputCls}
+                <UnitInput
+                  suffix="%"
                   value={fields.valDepPercentNum ?? 0}
-                  onChange={(e) => updateField('valDepPercentNum', parseFloat(e.target.value) || 0)}
+                  onChange={(v) => updateField('valDepPercentNum', v === '' ? '' : parseFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1018,7 +1016,7 @@ export default function VarthanaFinance({
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               <Field label="Value as per Govt Rates">
-                <input type="text" className={inputCls} value={fields.govtRateValue || ''} onChange={(e) => updateField('govtRateValue', e.target.value)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." naToggle value={fields.govtRateValue} onChange={(v) => updateField('govtRateValue', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Comments on Marketability">
                 <select className={selectCls} value={fields.marketabilityComments || 'High'} onChange={(e) => updateField('marketabilityComments', e.target.value)} disabled={isReadOnly}>

@@ -22,6 +22,7 @@ import {
   formatReportDate,
 } from '../pdf-bank-renderer';
 import { BaseReportFields } from '../bank-fields';
+import { formatYearsValue, formatRatePerUnitValue } from '../bank-input-constraints';
 
 export interface AxisHLLAPBUAFloor {
   floor: string;
@@ -983,8 +984,8 @@ export class PDFAxisHLLAPRenderer extends PDFBankRenderer {
 
     this.drawHLLAPRow('h.', 'Quality of construction', fields.qualityOfConstruction || '');
     this.drawHLLAPRow('i.', 'Maintenance of the Property: excellent/very good/average/poor', fields.maintenanceOfProperty || '');
-    this.drawHLLAPRow('j.', 'Current Life of the structure', fields.currentLifeOfStructure || '');
-    this.drawHLLAPRow('k.', 'Projected Life of the Structure', fields.projectedLifeOfStructure || '');
+    this.drawHLLAPRow('j.', 'Current Life of the structure', formatYearsValue(fields.currentLifeOfStructure || ''));
+    this.drawHLLAPRow('k.', 'Projected Life of the Structure', formatYearsValue(fields.projectedLifeOfStructure || ''));
 
     // --- Row 7: Recommended Valuation of the Property ---
     this.checkPageBreak(55);
@@ -1075,7 +1076,7 @@ export class PDFAxisHLLAPRenderer extends PDFBankRenderer {
     this.drawHLLAPRow('9.', 'Distressed valuation of the Property', fields.distressedValuation || '', true, true, LBL_BG, LBL_BG);
 
     // --- Row 10: Rental Value ---
-    this.drawHLLAPRow('10.', 'Rental value per month', fields.rentalValuePerMonth || '');
+    this.drawHLLAPRow('10.', 'Rental value per month', formatRatePerUnitValue(fields.rentalValuePerMonth || '', 'Month') || fields.rentalValuePerMonth || '');
 
     // --- Row 11: Attachment ---
     this.drawHLLAPHeaderRow('11.', 'Attachment');

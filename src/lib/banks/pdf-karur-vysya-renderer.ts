@@ -13,6 +13,9 @@ import {
   multiplyExactDecimals,
   sumDecimals,
   calculatePercentageValue,
+  formatYearsValue,
+  formatRupeesValue,
+  formatAreaValue,
 } from '../bank-input-constraints';
 
 export class PDFKarurVysyaRenderer extends PDFBankRenderer {
@@ -128,8 +131,8 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     const ageVal = this.getF('ageOfProperty', '');
     const resAgeVal = this.getF('residualAge', '');
     this.drawKeyValueRow([
-      { label: 'Age of The property', value: ageVal ? `${ageVal} Years` : '', labelWidth: 200, valueWidth: halfW - 200 },
-      { label: 'Residual age of the Property', value: resAgeVal ? `${resAgeVal} Years` : '', labelWidth: 170, valueWidth: halfW - 170 },
+      { label: 'Age of The property', value: formatYearsValue(ageVal), labelWidth: 200, valueWidth: halfW - 200 },
+      { label: 'Residual age of the Property', value: formatYearsValue(resAgeVal), labelWidth: 170, valueWidth: halfW - 170 },
     ]);
 
     this.drawKVBRow('Occupancy Status', this.getF('occupancyStatus', ''));
@@ -327,18 +330,18 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Govt. Assessed Value (Land)', value: this.getF('govtLandArea', landAreaVal ? `${landAreaVal} Sq. ft.` : ''), labelWidth: 160, valueWidth: 90 },
-      { label: this.getF('govtLandRate', ''), value: this.getF('govtLandVal', ''), labelWidth: 140, valueWidth: CONTENT_W - 160 - 90 - 140 },
+      { label: 'Govt. Assessed Value (Land)', value: formatAreaValue(this.getF('govtLandArea', landAreaVal), 'Sq. ft.'), labelWidth: 160, valueWidth: 90 },
+      { label: formatRupeesValue(this.getF('govtLandRate', '')), value: formatRupeesValue(this.getF('govtLandVal', '')), labelWidth: 140, valueWidth: CONTENT_W - 160 - 90 - 140 },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Govt. Assessed Value (Construction)', value: this.getF('govtConstArea', ''), labelWidth: 160, valueWidth: 90 },
-      { label: this.getF('govtConstRate', ''), value: this.getF('govtConstVal', ''), labelWidth: 140, valueWidth: CONTENT_W - 160 - 90 - 140 },
+      { label: 'Govt. Assessed Value (Construction)', value: formatAreaValue(this.getF('govtConstArea', ''), 'Sq. ft.'), labelWidth: 160, valueWidth: 90 },
+      { label: formatRupeesValue(this.getF('govtConstRate', '')), value: formatRupeesValue(this.getF('govtConstVal', '')), labelWidth: 140, valueWidth: CONTENT_W - 160 - 90 - 140 },
     ]);
 
     this.drawKeyValueRow([
       { label: 'Total Govt. Assessed Value', value: '', labelWidth: 250, valueWidth: 0, labelBold: true },
-      { label: this.getF('govtTotalVal', ''), value: '', labelWidth: CONTENT_W - 250, valueWidth: 0, labelBold: true },
+      { label: formatRupeesValue(this.getF('govtTotalVal', '')), value: '', labelWidth: CONTENT_W - 250, valueWidth: 0, labelBold: true },
     ]);
 
     // ═══════════════════════════════════════════════

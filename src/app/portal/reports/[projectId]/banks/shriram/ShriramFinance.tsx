@@ -22,6 +22,7 @@ import {
   getEarliestFieldVisit,
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
+  UnitInput,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { Lock } from 'lucide-react';
@@ -3913,23 +3914,21 @@ export default function ShriramFinance({
               </h4>
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Permissible Area (SBUA)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.perm4th || ''}
-                    onChange={e => handleChange('perm4th', e.target.value)}
+                    onChange={val => handleChange('perm4th', val)}
                     disabled={isReadOnly}
-                    placeholder="e.g. 1159 sqft"
+                    suffix="Sq.ft."
                   />
                 </Field>
                 <Field label="Total Constructed Area (SBUA)">
-                  <input
-                    type="text"
+                  <UnitInput
                     className={inputCls}
                     value={fields.const4th || ''}
-                    onChange={e => handleChange('const4th', e.target.value)}
+                    onChange={val => handleChange('const4th', val)}
                     disabled={isReadOnly}
-                    placeholder="e.g. 1159 sqft"
+                    suffix="Sq.ft."
                   />
                 </Field>
               </div>
@@ -4325,7 +4324,6 @@ export default function ShriramFinance({
                       value={fields.builtUpAreaSbuaValue || ''}
                       onChange={e => handleChange('builtUpAreaSbuaValue', sanitizePositiveFloat(e.target.value))}
                       disabled={isReadOnly}
-                      placeholder="e.g. 1159"
                     />
                     <select
                       className={`${selectCls} w-28 shrink-0`}
@@ -4361,7 +4359,6 @@ export default function ShriramFinance({
                         value={fields.carpetAreaNA ? 'NA' : (fields.carpetAreaValue || '')}
                         onChange={e => handleChange('carpetAreaValue', sanitizePositiveFloat(e.target.value))}
                         disabled={isReadOnly || !!fields.carpetAreaNA}
-                        placeholder="e.g. 950"
                       />
                       {!fields.carpetAreaNA && (
                         <span className="absolute right-3 text-xs font-semibold text-slate-500 pointer-events-none">
@@ -4515,7 +4512,6 @@ export default function ShriramFinance({
                       }
                       onChange={e => handleChange('propertyAgeYears', sanitizePositiveInt(e.target.value))}
                       disabled={isReadOnly || !!fields.propertyAgeUnderConstruction || !!fields.propertyAgeNA}
-                      placeholder="Age in years"
                     />
                     {!fields.propertyAgeUnderConstruction && !fields.propertyAgeNA && (
                       <span className="absolute right-3 text-xs font-semibold text-slate-500 pointer-events-none">
@@ -4545,7 +4541,6 @@ export default function ShriramFinance({
                       value={fields.residualLifeNA ? 'NA' : (fields.residualLifeValue || '')}
                       onChange={e => handleChange('residualLifeValue', sanitizePositiveInt(e.target.value))}
                       disabled={isReadOnly || !!fields.residualLifeNA}
-                      placeholder="e.g. 60"
                     />
                     {!fields.residualLifeNA && (
                       <span className="absolute right-3 text-xs font-semibold text-slate-500 pointer-events-none">
@@ -5149,7 +5144,6 @@ export default function ShriramFinance({
                             value={fields.landRowNA ? 'NA' : (fields.landArea || '')}
                             onChange={e => handleChange('landArea', sanitizePositiveFloat(e.target.value))}
                             disabled={isReadOnly || !!fields.landRowNA}
-                            placeholder="Area (Sft.)"
                           />
                         </div>
                       </td>
@@ -5167,7 +5161,6 @@ export default function ShriramFinance({
                             value={fields.landRowNA ? 'NA' : (fields.landRate || '')}
                             onChange={e => handleChange('landRate', sanitizePositiveFloat(e.target.value))}
                             disabled={isReadOnly || !!fields.landRowNA}
-                            placeholder="Rate / Sft."
                           />
                         </div>
                       </td>
@@ -5183,7 +5176,6 @@ export default function ShriramFinance({
                           isCurrency={true}
                           formatLockedAsIndian={true}
                           sanitize={sanitizePositiveFloat}
-                          placeholder="Amount (Rs.)"
                         />
                       </td>
                     </tr>
@@ -5202,7 +5194,6 @@ export default function ShriramFinance({
                           hoverTooltip='>>Prefill from section 5, "Built up area(SBUA)"<<'
                           isReadOnly={isReadOnly}
                           sanitize={sanitizePositiveFloat}
-                          placeholder="Area (Sft.)"
                         />
                       </td>
                       <td className="p-2.5 align-top">
@@ -5217,7 +5208,6 @@ export default function ShriramFinance({
                             value={fields.rate100 || ''}
                             onChange={e => handleChange('rate100', sanitizePositiveFloat(e.target.value))}
                             disabled={isReadOnly}
-                            placeholder="Rate / Sft."
                           />
                         </div>
                       </td>
@@ -5232,7 +5222,6 @@ export default function ShriramFinance({
                           isCurrency={true}
                           formatLockedAsIndian={true}
                           sanitize={sanitizePositiveFloat}
-                          placeholder="Amount (Rs.)"
                         />
                       </td>
                     </tr>
@@ -5274,7 +5263,6 @@ export default function ShriramFinance({
                           rowDisabled={!!fields.constructionAsOnDateNA}
                           isReadOnly={isReadOnly}
                           sanitize={sanitizePositiveFloat}
-                          placeholder="Area (Sft.)"
                         />
                       </td>
                       <td className="p-2.5 align-top">
@@ -5289,7 +5277,6 @@ export default function ShriramFinance({
                           isCurrency={true}
                           formatLockedAsIndian={true}
                           sanitize={sanitizePositiveFloat}
-                          placeholder="Rate / Sft."
                         />
                       </td>
                       <td className="p-2.5 align-top">
@@ -5304,7 +5291,6 @@ export default function ShriramFinance({
                           isCurrency={true}
                           formatLockedAsIndian={true}
                           sanitize={sanitizePositiveFloat}
-                          placeholder="Amount (Rs.)"
                         />
                       </td>
                     </tr>
@@ -5415,7 +5401,6 @@ export default function ShriramFinance({
                                 })
                               }
                               disabled={isReadOnly}
-                              placeholder="Enter amount (Rs.)"
                             />
                           </div>
                         )}
@@ -5585,7 +5570,6 @@ export default function ShriramFinance({
                       value={fields.rentalValueNA ? 'NA' : (fields.rentalValueAmount || '')}
                       onChange={e => handleChange('rentalValueAmount', sanitizePositiveFloat(e.target.value))}
                       disabled={isReadOnly || !!fields.rentalValueNA}
-                      placeholder="e.g. 15000"
                     />
                     {!fields.rentalValueNA && (
                       <span className="absolute right-3 text-xs font-semibold text-slate-500 pointer-events-none">
