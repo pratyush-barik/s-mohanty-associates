@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput, SelectWithCustom } from '../BaseBankReportComponents';
 import { Lock, Scale, ShieldCheck, FileText, Plus, Trash2, IndianRupee } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import PDFGrihumHousingRenderer from '@/lib/banks/pdf-grihum-housing-renderer';
@@ -2561,17 +2561,19 @@ export function EngineeringAspectsSection({
 
           {/* Type of Structure */}
           <Field label={<span className="font-semibold text-gray-700">TYPE OF STRUCTURE</span>}>
-            <CustomSelect
-              value={fields.grihamTypeOfStructure || 'RCC'}
-              customValue={fields.grihamTypeOfStructureCustom || ''}
-              onChange={(val) => handleChange('grihamTypeOfStructure', val)}
-              onCustomChange={(val) => handleChange('grihamTypeOfStructureCustom', val)}
-              options={[
-                { value: 'RCC', label: 'RCC (Reinforced Cement Concrete)' },
-                { value: 'LB', label: 'LB (Load Bearing Structure)' },
-                { value: 'Truss roof', label: 'Truss roof (Steel / Timber)' },
-                { value: 'Steel Framed', label: 'Steel Framed Structure' },
-              ]}
+            <SelectWithCustom
+              multiple
+              options={['RCC', 'LB', 'Truss roof', 'Steel Framed']}
+              includeNA
+              value={
+                fields.grihamTypeOfStructure === 'Custom' || fields.grihamTypeOfStructure === 'custom'
+                  ? (fields.grihamTypeOfStructureCustom || '')
+                  : (fields.grihamTypeOfStructure || 'RCC')
+              }
+              onChange={(val) => {
+                handleChange('grihamTypeOfStructure', val);
+                handleChange('grihamTypeOfStructureCustom', '');
+              }}
               disabled={isReadOnly}
               placeholder="Select structure type..."
             />
@@ -2617,18 +2619,19 @@ export function EngineeringAspectsSection({
 
             {/* Structure Type */}
             <Field label={<span className="text-xs font-semibold text-gray-700">STRUCTURE TYPE</span>}>
-              <CustomSelect
-                value={fields.grihamNdmaStructureType || 'RCC Framed'}
-                customValue={fields.grihamNdmaStructureTypeCustom || ''}
-                onChange={(val) => handleChange('grihamNdmaStructureType', val)}
-                onCustomChange={(val) => handleChange('grihamNdmaStructureTypeCustom', val)}
-                options={[
-                  { value: 'RCC Framed', label: 'RCC Framed' },
-                  { value: 'Load Bearing', label: 'Load Bearing' },
-                  { value: 'Steel Framed', label: 'Steel Framed' },
-                  { value: 'Composite', label: 'Composite' },
-                  { value: 'Timber / Precast', label: 'Timber / Precast' },
-                ]}
+              <SelectWithCustom
+                multiple
+                options={['RCC Framed', 'Load Bearing', 'Steel Framed', 'Composite', 'Timber / Precast']}
+                includeNA
+                value={
+                  fields.grihamNdmaStructureType === 'Custom' || fields.grihamNdmaStructureType === 'custom'
+                    ? (fields.grihamNdmaStructureTypeCustom || '')
+                    : (fields.grihamNdmaStructureType || 'RCC Framed')
+                }
+                onChange={(val) => {
+                  handleChange('grihamNdmaStructureType', val);
+                  handleChange('grihamNdmaStructureTypeCustom', '');
+                }}
                 disabled={isReadOnly}
                 placeholder="Select structure..."
               />

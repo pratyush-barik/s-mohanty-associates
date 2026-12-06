@@ -257,11 +257,20 @@ export function formatFloorSummaryStatement(stories?: string, height?: string): 
 }
 
 export function getStructurePrefix(constructionType?: string): string {
-  if (!constructionType) return 'RCC';
-  if (constructionType.toLowerCase().includes('load bearing')) return 'Load Bearing';
-  if (constructionType.toLowerCase().includes('steel')) return 'Steel';
-  if (constructionType.toLowerCase().includes('mivan') || constructionType.toLowerCase().includes('aluform')) return 'Mivan';
-  return 'RCC';
+  const parts = String(constructionType || '')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return 'RCC';
+  const prefixes = parts.map((p) => {
+    const low = p.toLowerCase();
+    if (low.includes('load bearing')) return 'Load Bearing';
+    if (low.includes('steel')) return 'Steel';
+    if (low.includes('mivan') || low.includes('aluform')) return 'Mivan';
+    if (low.includes('rcc')) return 'RCC';
+    return p;
+  });
+  return Array.from(new Set(prefixes)).join(' & ');
 }
 
 export function formatAssessmentHoldingStatement(residential?: string, commercial?: string): string {

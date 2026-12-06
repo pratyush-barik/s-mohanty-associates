@@ -899,6 +899,7 @@ export default function TataHousingFinance({
 
               <Field label="Type of Structure">
                 <SelectWithCustom
+                  multiple
                   disabled={isReadOnly}
                   className={selectCls}
                   value={fields.typeOfStructure || ''}

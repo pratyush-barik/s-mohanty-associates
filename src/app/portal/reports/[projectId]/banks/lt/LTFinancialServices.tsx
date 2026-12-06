@@ -591,6 +591,7 @@ export default function LTFinancialServices({
             </Field>
             <Field label="Structure Type">
               <SelectWithCustom
+                multiple
                 className={inputCls}
                 value={formData.structureType}
                 onChange={(val) => handleChange('structureType', val)}

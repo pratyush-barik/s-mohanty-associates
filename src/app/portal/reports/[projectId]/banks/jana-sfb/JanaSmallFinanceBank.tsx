@@ -4,7 +4,7 @@ import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFJanaSmallFinanceBankRenderer } from '@/lib/banks/pdf-jana-small-finance-bank-renderer';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, SelectWithCustom } from '../BaseBankReportComponents';
 import {
   Lock,
   Users,
@@ -2432,12 +2432,19 @@ function PhysicalDetailsSection({
               </span>
             }
           >
-            <CustomSelect
-              value={fields.janaStructure || 'RCC'}
-              customValue={fields.janaStructureCustom || ''}
-              onChange={(val) => handleChange('janaStructure', val)}
-              onCustomChange={(val) => handleChange('janaStructureCustom', val)}
-              options={structureOptions}
+            <SelectWithCustom
+              multiple
+              options={['RCC', 'Load Bearing', 'Mixed', 'Steel Structure']}
+              includeNA
+              value={
+                fields.janaStructure === 'Custom' || fields.janaStructure === 'custom'
+                  ? (fields.janaStructureCustom || '')
+                  : (fields.janaStructure || 'RCC')
+              }
+              onChange={(val) => {
+                handleChange('janaStructure', val);
+                handleChange('janaStructureCustom', '');
+              }}
               disabled={isReadOnly}
               placeholder="Select structure type..."
             />
@@ -4577,12 +4584,19 @@ function StageOfConstructionSection({
                 return (
                   <tr key={i} className="hover:bg-rose-50/50 transition-colors">
                     <td className="p-3 align-top">
-                      <CustomSelect
-                        value={fields[structKey] || 'RCC'}
-                        customValue={fields[structCustomKey] || ''}
-                        onChange={(val) => handleChange(structKey, val)}
-                        onCustomChange={(val) => handleChange(structCustomKey, val)}
-                        options={structureOptions}
+                      <SelectWithCustom
+                        multiple
+                        options={['RCC', 'Load Bearing', 'Mix', 'Steel Structure', 'Prefabricated']}
+                        includeNA
+                        value={
+                          fields[structKey] === 'Custom' || fields[structKey] === 'custom'
+                            ? (fields[structCustomKey] || '')
+                            : (fields[structKey] || 'RCC')
+                        }
+                        onChange={(val) => {
+                          handleChange(structKey, val);
+                          handleChange(structCustomKey, '');
+                        }}
                         disabled={isReadOnly}
                         placeholder="Select structure..."
                       />

@@ -331,7 +331,7 @@ export interface ExtraFieldConfig {
   /** Display label in the form */
   label: string;
   /** Field type (defaults to 'text') */
-  type?: 'text' | 'textarea' | 'select' | 'date' | 'number' | 'yesno' | 'heading' | 'fieldset' | 'table' | 'yearPicker';
+  type?: 'text' | 'textarea' | 'select' | 'multiselect' | 'date' | 'number' | 'yesno' | 'heading' | 'fieldset' | 'table' | 'yearPicker';
   /** Options for select-type fields */
   options?: string[];
   /** Default value */

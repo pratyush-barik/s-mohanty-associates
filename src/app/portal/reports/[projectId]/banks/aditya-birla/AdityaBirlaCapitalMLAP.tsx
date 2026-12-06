@@ -1428,6 +1428,7 @@ export default function AdityaBirlaCapitalMLAP({
             {/* 14. Structure Type */}
             <Field label="Structure Type">
               <SelectWithCustom
+                multiple
                 value={fields.structureType || 'RCC'}
                 onChange={val => handleChange('structureType', val)}
                 options={['RCC', 'Load Bearing', 'Steel Structure', 'Semi-Pucca', 'Composite Structure']}

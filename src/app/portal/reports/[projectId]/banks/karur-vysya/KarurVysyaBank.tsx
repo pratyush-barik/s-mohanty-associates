@@ -1084,6 +1084,7 @@ export default function KarurVysyaBank({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="Type of Construction">
                   <SelectWithCustom
+                    multiple
                     className={inputCls}
                     value={form.typeOfConstruction}
                     onChange={val => updateField('typeOfConstruction', val)}

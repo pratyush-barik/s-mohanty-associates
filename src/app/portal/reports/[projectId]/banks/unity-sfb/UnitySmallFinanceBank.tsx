@@ -623,6 +623,7 @@ export default function UnitySmallFinanceBank({
               </Field>
               <Field label="Type of Structure">
                 <SelectWithCustom
+                  multiple
                   className={inputCls}
                   value={fields.structureType || ''}
                   onChange={(val) => updateField('structureType', val)}

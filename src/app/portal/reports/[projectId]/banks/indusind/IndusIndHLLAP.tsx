@@ -1077,6 +1077,7 @@ export default function IndusIndHLLAP({
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Field label="Type of Structure">
                   <SelectWithCustom
+                    multiple
                     className={inputCls}
                     value={fields.indusTypeOfStructure}
                     onChange={(val) => updateField('indusTypeOfStructure', val)}

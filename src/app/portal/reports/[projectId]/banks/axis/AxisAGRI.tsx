@@ -2190,6 +2190,7 @@ export default function AxisAGRI({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <Field label="Type of Structure">
                 <SelectWithCustom
+                  multiple
                   className={selectCls}
                   value={fields.typeOfStructure || ''}
                   onChange={val => handleChange('typeOfStructure', val)}

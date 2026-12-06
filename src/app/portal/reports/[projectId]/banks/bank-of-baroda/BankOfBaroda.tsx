@@ -4,7 +4,7 @@ import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuild
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFBankOfBarodaRenderer } from '@/lib/banks/pdf-bank-of-baroda-renderer';
 import * as XLSX from 'xlsx';
-import { Field, UnitInput, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput } from '../BaseBankReportComponents';
 import { Lock, Info } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 
@@ -2163,9 +2163,20 @@ export const BANK_OF_BARODA_CONFIG: BankConfig = {
                 <DropdownWithCustom label="a) Type of Building" fieldKey="bobBuildingType"
                   options={['Residential Building', 'Commercial Building', 'Industrial Building']}
                   fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
-                <DropdownWithCustom label="b) Type of construction" fieldKey="bobConstructionType"
-                  options={['Load bearing', 'RCC Frame', 'Steel Framed']}
-                  fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
+                <Field label="b) Type of construction">
+                  <SelectWithCustom
+                    multiple
+                    options={['Load bearing', 'RCC Frame', 'Steel Framed']}
+                    includeNA
+                    value={fields.bobConstructionType === 'custom' ? (fields.bobConstructionTypeCustom || '') : (fields.bobConstructionType || '')}
+                    onChange={val => {
+                      handleChange('bobConstructionType', val);
+                      handleChange('bobConstructionTypeDropdown', val);
+                      handleChange('bobConstructionTypeCustom', '');
+                    }}
+                    disabled={isReadOnly}
+                  />
+                </Field>
                 <Field label="c) Year of construction">
                   <textarea className={inputCls} rows={2} value={fields.bobYearOfConstruction || ''} onChange={e => handleChange('bobYearOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="" />
                 </Field>

@@ -765,23 +765,26 @@ export class PDFGeneralRenderer {
     const col3X = MARGIN_L + COL_W[0] + COL_W[1];
 
     // Multi-select or custom Other support
-    const selectedList = selectedValue ? selectedValue.split(',').map(s => s.trim().toLowerCase()).filter(Boolean) : [];
+    const rawItems = selectedValue ? selectedValue.split(',').map(s => s.trim()).filter(Boolean) : [];
+    const selectedList = rawItems.map(s => s.toLowerCase());
     
-    // If rawOptions contains 'Other', replace it with custom selectedValue if selectedValue is custom
+    // If rawOptions contains 'Other', replace/extend with custom items if needed
     let options = [...rawOptions];
     const otherIdx = options.findIndex(o => o.toLowerCase() === 'other');
+    const unrecognizedItems = rawItems.filter(
+      (item) =>
+        item.toLowerCase() !== 'other' &&
+        item !== 'N/A' &&
+        !options.some(o => o.toLowerCase() !== 'other' && o.toLowerCase() === item.toLowerCase())
+    );
     if (otherIdx !== -1) {
-      const isPredefined = options.some(o => o.toLowerCase() !== 'other' && (o.toLowerCase() === selectedValue.toLowerCase() || selectedList.includes(o.toLowerCase())));
-      if (!isPredefined && selectedValue && selectedValue.toLowerCase() !== 'other') {
-        options[otherIdx] = selectedValue;
+      if (unrecognizedItems.length > 0) {
+        options.splice(otherIdx, 1, ...unrecognizedItems);
       } else {
         options.splice(otherIdx, 1);
       }
-    } else {
-      const isPredefined = options.some(o => o.toLowerCase() === selectedValue.toLowerCase() || selectedList.includes(o.toLowerCase()));
-      if (!isPredefined && selectedValue && selectedValue.toLowerCase() !== 'other' && selectedValue !== 'N/A') {
-        options.push(selectedValue);
-      }
+    } else if (unrecognizedItems.length > 0) {
+      options.push(...unrecognizedItems);
     }
 
     const optionTextW = COL_W[1] - CELL_PAD_X * 2;

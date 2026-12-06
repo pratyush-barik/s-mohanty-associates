@@ -918,6 +918,7 @@ export default function SMFGIndiaFullerton({
             <div className="grid md:grid-cols-3 gap-4">
               <Field label="Type of Structure:">
                 <SelectWithCustom
+                  multiple
                   className={inputCls}
                   value={fields.structureType || ''}
                   onChange={val => handleChange('structureType', val)}

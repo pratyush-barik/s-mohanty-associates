@@ -1339,6 +1339,7 @@ export default function AxisHLLAP({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="t. Type of Structure">
                   <SelectWithCustom
+                    multiple
                     options={STANDARD_STRUCTURE_OPTIONS}
                     includeNA
                     value={fields.typeOfStructure || ''}

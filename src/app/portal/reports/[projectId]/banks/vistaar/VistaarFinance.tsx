@@ -734,6 +734,7 @@ export default function VistaarFinance({
               </Field>
               <Field label="Type of Structure">
                 <SelectWithCustom
+                  multiple
                   className={inputCls}
                   value={fields.typeOfStructure || ''}
                   onChange={(val) => updateField('typeOfStructure', val)}

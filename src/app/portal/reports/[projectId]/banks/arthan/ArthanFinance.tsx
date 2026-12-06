@@ -1274,6 +1274,7 @@ export default function ArthanFinance({
                 </Field>
                 <Field label="Type of Structure">
                   <SelectWithCustom
+                    multiple
                     options={['RCC', 'Load Bearing', 'Pre-Engineered', 'Steel', 'Timber']}
                     includeNA
                     value={fields.typeOfStructure || ''}

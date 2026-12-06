@@ -1742,6 +1742,7 @@ export default function StateBankOfIndiaFlatAndApartment({
 
             <Field label="6. Type of Structure">
               <SelectWithCustom
+                multiple
                 className={selectCls}
                 value={fields.sbiFlatTypeOfStructure || fields.typeOfStructure || 'RCC Frame Structure'}
                 onChange={val => {

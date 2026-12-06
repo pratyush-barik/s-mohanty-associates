@@ -1406,20 +1406,21 @@ export function StructureAndSpecificationsSection({
             />
           </Field>
 
-          {/* Type of construction: Dropdown (RCC / Load Bearing / ACC / Mangalore Roof / Plot / Custom) [Custom Option: ON] */}
+          {/* Type of construction: Multi-select Dropdown (RCC / Load Bearing / ACC / Mangalore Roof / Plot / Custom) [Custom Option: ON] */}
           <Field label={<span className="font-semibold text-gray-700">Type of construction</span>}>
-            <CustomSelect
-              value={fields.ikfTypeOfConstruction || 'RCC'}
-              customValue={fields.ikfTypeOfConstructionCustom || ''}
-              onChange={(val) => handleChange('ikfTypeOfConstruction', val)}
-              onCustomChange={(val) => handleChange('ikfTypeOfConstructionCustom', val)}
-              options={[
-                { value: 'RCC', label: 'RCC' },
-                { value: 'Load Bearing', label: 'Load Bearing' },
-                { value: 'ACC', label: 'ACC' },
-                { value: 'Mangalore Roof', label: 'Mangalore Roof' },
-                { value: 'Plot', label: 'Plot' },
-              ]}
+            <SelectWithCustom
+              multiple
+              options={['RCC', 'Load Bearing', 'ACC', 'Mangalore Roof', 'Plot']}
+              includeNA
+              value={
+                fields.ikfTypeOfConstruction === 'Custom' || fields.ikfTypeOfConstruction === 'custom'
+                  ? (fields.ikfTypeOfConstructionCustom || '')
+                  : (fields.ikfTypeOfConstruction || 'RCC')
+              }
+              onChange={(val) => {
+                handleChange('ikfTypeOfConstruction', val);
+                handleChange('ikfTypeOfConstructionCustom', '');
+              }}
               disabled={isReadOnly}
               placeholder="Select construction type..."
             />

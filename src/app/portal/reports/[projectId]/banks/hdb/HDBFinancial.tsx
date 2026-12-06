@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, UnitInput } from '../BaseBankReportComponents';
+import { Field, inputCls, UnitInput, SelectWithCustom } from '../BaseBankReportComponents';
 import { Lock, FileText, CheckCircle2, Plus } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import PDFHDBFinancialRenderer from '@/lib/banks/pdf-hdb-financial-renderer';
@@ -2529,17 +2529,19 @@ export function TechnicalDetailsSection({
               </span>
             }
           >
-            <CustomSelect
-              value={fields.hdbBuildingStructure || 'RCC Framed Structure'}
-              customValue={fields.hdbBuildingStructureCustom || ''}
-              onChange={(val) => handleChange('hdbBuildingStructure', val)}
-              onCustomChange={(val) => handleChange('hdbBuildingStructureCustom', val)}
-              options={[
-                { value: 'RCC Framed Structure', label: 'RCC Framed Structure' },
-                { value: 'Load Bearing Structure', label: 'Load Bearing Structure' },
-                { value: 'Steel Structure / Truss Roof', label: 'Steel Structure / Truss Roof' },
-                { value: 'Composite Structure', label: 'Composite Structure' },
-              ]}
+            <SelectWithCustom
+              multiple
+              options={['RCC Framed Structure', 'Load Bearing Structure', 'Steel Structure / Truss Roof', 'Composite Structure']}
+              includeNA
+              value={
+                fields.hdbBuildingStructure === 'Custom' || fields.hdbBuildingStructure === 'custom'
+                  ? (fields.hdbBuildingStructureCustom || '')
+                  : (fields.hdbBuildingStructure || 'RCC Framed Structure')
+              }
+              onChange={(val) => {
+                handleChange('hdbBuildingStructure', val);
+                handleChange('hdbBuildingStructureCustom', '');
+              }}
               disabled={isReadOnly}
               placeholder="Select structure type..."
             />

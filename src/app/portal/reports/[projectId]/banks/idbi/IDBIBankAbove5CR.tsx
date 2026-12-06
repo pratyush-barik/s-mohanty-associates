@@ -720,6 +720,7 @@ export default function IDBIBankAbove5CR({
               </Field>
               <Field label="Type of Structure">
                 <SelectWithCustom
+                  multiple
                   options={STANDARD_STRUCTURE_OPTIONS}
                   includeNA
                   value={fields.typeOfStructure || ''}

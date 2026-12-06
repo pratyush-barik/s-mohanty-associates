@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig, BaseReportFields } from '@/lib/bank-fields';
-import { Field, inputCls } from '../BaseBankReportComponents';
+import { Field, inputCls, SelectWithCustom } from '../BaseBankReportComponents';
 import { Lock, Plus, Trash2 } from 'lucide-react';
 import { PDFClixCapitalRenderer } from '@/lib/banks/pdf-clix-capital-renderer';
 
@@ -1489,20 +1489,18 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                       {renderNaToggle('clixTypeOfStructureNA', fields, handleChange, isReadOnly)}
                     </div>
                   }>
-                    <select className={inputCls} value={fields.clixTypeOfStructureDropdown || ''} onChange={e => {
-                      handleChange('clixTypeOfStructureDropdown', e.target.value);
-                      if(e.target.value !== 'Custom') handleChange('clixTypeOfStructure', e.target.value);
-                      else handleChange('clixTypeOfStructure', '');
-                    }} disabled={isReadOnly || fields.clixTypeOfStructureNA}>
-                      <option value="RCC">RCC</option>
-                      <option value="Load Bearing">Load Bearing</option>
-                      <option value="Composite">Composite</option>
-                      <option value="Custom">Custom</option>
-                    </select>
+                    <SelectWithCustom
+                      multiple
+                      options={['RCC', 'Load Bearing', 'Composite']}
+                      includeNA
+                      value={fields.clixTypeOfStructureNA ? 'NA' : (fields.clixTypeOfStructure || '')}
+                      onChange={val => {
+                        handleChange('clixTypeOfStructureDropdown', val);
+                        handleChange('clixTypeOfStructure', val);
+                      }}
+                      disabled={isReadOnly || fields.clixTypeOfStructureNA}
+                    />
                   </Field>
-                  {fields.clixTypeOfStructureDropdown === 'Custom' && (
-                    <input className={inputCls} placeholder="Enter custom type..." value={fields.clixTypeOfStructureNA ? 'NA' : (fields.clixTypeOfStructure || '')} onChange={e => handleChange('clixTypeOfStructure', e.target.value)} disabled={isReadOnly || fields.clixTypeOfStructureNA} />
-                  )}
                 </div>
 
                 {/* Painting */}

@@ -860,6 +860,7 @@ export default function AUSmallFinanceBank({
 
             <Field label="Nature of Construction">
               <SelectWithCustom
+                multiple
                 options={STANDARD_STRUCTURE_OPTIONS}
                 includeNA
                 value={fields.natureOfConstruction || ''}
@@ -1138,6 +1139,7 @@ export default function AUSmallFinanceBank({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Structure Type *">
               <SelectWithCustom
+                multiple
                 options={STANDARD_STRUCTURE_OPTIONS}
                 includeNA
                 value={fields.structureType || ''}

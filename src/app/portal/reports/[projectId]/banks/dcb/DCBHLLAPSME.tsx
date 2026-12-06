@@ -871,6 +871,7 @@ export default function DCBHLLAPSME({
                 </Field>
                 <Field label="6. Type of Construction">
                   <SelectWithCustom
+                    multiple
                     options={STANDARD_STRUCTURE_OPTIONS}
                     includeNA
                     value={fields.typeOfConstruction ?? ''}

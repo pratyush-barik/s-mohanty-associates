@@ -926,6 +926,7 @@ export function KotakConstructionSection({
 
         <Field label="Type of Construction">
           <SelectWithCustom
+            multiple
             className={inputCls}
             value={fields.typeOfConstruction ?? ''}
             onChange={(val) => handleChange('typeOfConstruction', val)}

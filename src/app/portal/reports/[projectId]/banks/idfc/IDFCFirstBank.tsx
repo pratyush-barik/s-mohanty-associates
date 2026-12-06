@@ -807,6 +807,7 @@ export default function IDFCFirstBank({
             </div>
             <Field label="Type of Structure">
               <SelectWithCustom
+                multiple
                 options={STANDARD_STRUCTURE_OPTIONS}
                 includeNA
                 value={formData.type_of_structure || ''}

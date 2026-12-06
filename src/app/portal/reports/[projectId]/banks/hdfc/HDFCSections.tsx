@@ -808,6 +808,7 @@ export function HDFCStructuralDetailsSection({ fields, handleChange, isReadOnly 
       <div className="grid md:grid-cols-3 gap-4 mb-4">
         <Field label="Structure Type">
           <SelectWithCustom
+            multiple
             options={STRUCTURE_TYPE_OPTIONS}
             includeNA
             value={fields.structureType || 'RCC'}

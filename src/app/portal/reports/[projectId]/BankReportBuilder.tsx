@@ -2173,6 +2173,15 @@ export default function BankReportBuilder({
             disabled={isReadOnly || ef.readOnly}
             placeholder={`Enter ${ef.label.toLowerCase()}...`}
           />
+        ) : ef.type === 'multiselect' ? (
+          <SelectWithCustom
+            multiple
+            options={ef.options || STANDARD_STRUCTURE_OPTIONS}
+            includeNA
+            value={val || ''}
+            onChange={v => handleChange(ef.key, v)}
+            disabled={isReadOnly || ef.readOnly}
+          />
         ) : ef.type === 'select' ? (
           <select
             className={selectCls}
@@ -2665,6 +2674,7 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
                 <div>
                   <Field label="Type of Structure">
                     <SelectWithCustom
+                      multiple
                       options={STANDARD_STRUCTURE_OPTIONS}
                       includeNA
                       value={fields.structureType || 'RCC'}

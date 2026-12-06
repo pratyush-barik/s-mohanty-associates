@@ -3,7 +3,7 @@ import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFBajajHousingRenderer } from '@/lib/banks/pdf-bajaj-housing-renderer';
-import { Field, inputCls, selectCls, BaseDateInput, formatReportDate, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
+import { Field, inputCls, selectCls, BaseDateInput, formatReportDate, DocumentsProvidedCheckboxGroup, SelectWithCustom } from '../BaseBankReportComponents';
 
 export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
   bankId: 'BAJAJ HOUSING FINANCE LTD',
@@ -1303,7 +1303,29 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {renderSelectWithCustom('bajajNatureOfBuilding', ['Residential', 'Commercial', 'Industrial', 'Mixed'], 'Nature of Building/Wing')}
                 {renderSelectWithCustom('bajajPlanAspectRatio', ['YES', 'NO'], 'Plan Aspect Ratio')}
-                {renderSelectWithCustom('bajajStructureType', ['Load Bearing', 'RCC', 'Composite Structure', 'Others'], 'Structure Type (Load Bearing, RCC, Composite Structure, Others)')}
+                <Field label={
+                  <div className="flex justify-between items-center w-full">
+                    <span>Structure Type (Load Bearing, RCC, Composite Structure, Others)</span>
+                    <label className="flex items-center space-x-1 cursor-pointer">
+                      <input type="checkbox" className="w-3 h-3 text-blue-600 rounded" checked={!!fields.bajajStructureType_isNA} onChange={e => { handleChange('bajajStructureType_isNA', e.target.checked); if (e.target.checked) handleChange('bajajStructureType', ''); }} disabled={isReadOnly} />
+                      <span className="text-[10px] text-gray-500 font-medium leading-none">NA</span>
+                    </label>
+                  </div>
+                }>
+                  <SelectWithCustom
+                    multiple
+                    options={['Load Bearing', 'RCC', 'Composite Structure']}
+                    includeNA
+                    value={fields.bajajStructureType_isNA ? 'NA' : (fields.bajajStructureType === 'Custom' ? (fields.bajajStructureType_custom || '') : (fields.bajajStructureType || ''))}
+                    onChange={val => {
+                      const isNA = val === 'NA';
+                      handleChange('bajajStructureType_isNA', isNA);
+                      handleChange('bajajStructureType', val);
+                      handleChange('bajajStructureType_custom', '');
+                    }}
+                    disabled={isReadOnly || !!fields.bajajStructureType_isNA}
+                  />
+                </Field>
                 {renderSelectWithCustom('bajajProjectedParts', ['Yes', 'No'], 'Projected Parts Available')}
                 {renderSelectWithCustom('bajajTypeOfMasonry', ['Brick Masonry', 'Stone Masonry', 'Concrete Blocks', 'Fly Ash'], 'Type of Masonry')}
                 {renderSelectWithCustom('bajajExpansionJointsAvailable', ['YES', 'NO'], 'Expansion Joints Available')}

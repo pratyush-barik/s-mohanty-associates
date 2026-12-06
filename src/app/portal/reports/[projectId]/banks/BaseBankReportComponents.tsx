@@ -249,21 +249,42 @@ export function BankReportTitleCard({
 
 // ─── Universal Dynamic Structure Derivation Utilities ────────────────
 export function getConstructionDetailsForStructure(structureType?: string): string {
-  const st = (structureType || 'RCC').trim().toLowerCase();
-  if (st.includes('aluform') || st.includes('mivan')) return 'Aluform (Mivan) RCC shuttering structure';
-  if (st.includes('load bearing') || st.includes('loadbearing')) return 'Load bearing wall structure';
-  if (st.includes('steel')) return 'Steel framed structure';
-  if (st.includes('rcc')) return 'RCC Framed structure';
-  return `${structureType || 'RCC'} structure`;
+  const parts = String(structureType || 'RCC')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return 'RCC Framed structure';
+  const mapped = parts.map((part) => {
+    const st = part.toLowerCase();
+    if (st.includes('aluform') || st.includes('mivan')) return 'Aluform (Mivan) RCC shuttering';
+    if (st.includes('load bearing') || st.includes('loadbearing')) return 'Load bearing wall';
+    if (st.includes('steel')) return 'Steel framed';
+    if (st.includes('composite')) return 'Composite';
+    if (st.includes('industrial shed')) return 'Industrial Shed';
+    if (st.includes('rcc')) return 'RCC Framed';
+    return part;
+  });
+  const unique = Array.from(new Set(mapped));
+  return `${unique.join(' & ')} structure`;
 }
 
 export function getNdmaStructureTypeForStructure(structureType?: string): string {
-  const st = (structureType || 'RCC').trim().toLowerCase();
-  if (st.includes('aluform') || st.includes('mivan')) return 'Aluform Shuttering Structure';
-  if (st.includes('load bearing') || st.includes('loadbearing')) return 'Load Bearing Structure';
-  if (st.includes('steel')) return 'Steel Structure';
-  if (st.includes('rcc')) return 'RCC Framed Structure';
-  return `${structureType || 'RCC'} Structure`;
+  const parts = String(structureType || 'RCC')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return 'RCC Framed Structure';
+  const mapped = parts.map((part) => {
+    const st = part.toLowerCase();
+    if (st.includes('aluform') || st.includes('mivan')) return 'Aluform Shuttering Structure';
+    if (st.includes('load bearing') || st.includes('loadbearing')) return 'Load Bearing Structure';
+    if (st.includes('steel')) return 'Steel Structure';
+    if (st.includes('composite')) return 'Composite Structure';
+    if (st.includes('industrial shed')) return 'Industrial Shed Structure';
+    if (st.includes('rcc')) return 'RCC Framed Structure';
+    return `${part} Structure`;
+  });
+  return Array.from(new Set(mapped)).join(', ');
 }
 
 export function getWorkProgressStructureLabel(structureType?: string): string {

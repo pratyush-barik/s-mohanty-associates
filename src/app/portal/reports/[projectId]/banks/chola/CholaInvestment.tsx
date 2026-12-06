@@ -877,6 +877,7 @@ export default function CholaInvestment({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Field label="Structure">
                 <SelectWithCustom
+                  multiple
                   options={STANDARD_STRUCTURE_OPTIONS}
                   includeNA
                   value={fields.structure || ''}

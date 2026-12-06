@@ -4,7 +4,7 @@ import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuild
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFIndianBankRenderer } from '@/lib/banks/pdf-indian-bank-renderer';
 import * as XLSX from 'xlsx';
-import { Field, UnitInput, inputCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
+import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 import { Lock, Info } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 
@@ -1996,9 +1996,20 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                 <DropdownWithCustom label="a) Type of Building" fieldKey="indianBankBuildingType"
                   options={['Residential Building', 'Commercial Building', 'Industrial Building']}
                   fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
-                <DropdownWithCustom label="b) Type of construction" fieldKey="indianBankConstructionType"
-                  options={['Load bearing', 'RCC Frame', 'Steel Framed']}
-                  fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
+                <Field label="b) Type of construction">
+                  <SelectWithCustom
+                    multiple
+                    options={['Load bearing', 'RCC Frame', 'Steel Framed']}
+                    includeNA
+                    value={fields.indianBankConstructionType === 'custom' ? (fields.indianBankConstructionTypeCustom || '') : (fields.indianBankConstructionType || '')}
+                    onChange={val => {
+                      handleChange('indianBankConstructionType', val);
+                      handleChange('indianBankConstructionTypeDropdown', val);
+                      handleChange('indianBankConstructionTypeCustom', '');
+                    }}
+                    disabled={isReadOnly}
+                  />
+                </Field>
                 <Field label="c) Year of construction">
                   <textarea className={inputCls} rows={2} value={fields.indianBankYearOfConstruction || ''} onChange={e => handleChange('indianBankYearOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="" />
                 </Field>

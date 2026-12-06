@@ -3833,6 +3833,7 @@ Our valuation is based on information obtained from the client and on data gathe
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="01 Type of construction">
                 <SelectWithCustom
+                  multiple
                   options={STANDARD_STRUCTURE_OPTIONS}
                   includeNA
                   naToggle

@@ -1152,6 +1152,7 @@ export default function AnnapurnaMicroFinance({
             </Field>
             <Field label="Structure Type">
               <SelectWithCustom
+                multiple
                 options={STANDARD_STRUCTURE_OPTIONS}
                 includeNA
                 value={fields.structureType || 'NA'}

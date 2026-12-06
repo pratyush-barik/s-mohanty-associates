@@ -23,6 +23,7 @@ import {
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
   UnitInput,
+  SelectWithCustom,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { Lock } from 'lucide-react';
@@ -4163,15 +4164,17 @@ export default function ShriramFinance({
                   </div>
                 </Field>
 
-                <DropdownWithCustomInput
-                  label="Type of structure"
-                  fieldKey="structureType"
-                  options={TYPE_OF_STRUCTURE_OPTIONS}
-                  fields={fields}
-                  handleChange={handleChange}
-                  isReadOnly={isReadOnly}
-                  customPlaceholder="Enter custom structure type..."
-                />
+                <Field label="Type of structure">
+                  <SelectWithCustom
+                    multiple
+                    options={TYPE_OF_STRUCTURE_OPTIONS}
+                    includeNA
+                    value={fields.structureType || ''}
+                    onChange={val => handleChange('structureType', val)}
+                    disabled={isReadOnly}
+                    customPlaceholder="Enter custom structure type..."
+                  />
+                </Field>
 
                 <Field
                   label={

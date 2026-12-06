@@ -25,6 +25,7 @@ import { SignatureStampControl,
   inputCls,
   selectCls,
   UnitInput,
+  SelectWithCustom,
 } from '../BaseBankReportComponents';
 import {
   BandhanSMEReportFields,
@@ -4414,20 +4415,21 @@ export default function BandhanSME({
               </div>
             </div>
             <Field label="C. Construction Type:">
-              {renderSelect(
-                fields.typeOfConstruction,
-                ['RCC Frames', 'Load Bearing Masonry', 'Steel Framed Structure', 'Aluform / Mivan Structure'],
-                (v) => {
+              <SelectWithCustom
+                multiple
+                options={['RCC Frames', 'Load Bearing Masonry', 'Steel Framed Structure', 'Aluform / Mivan Structure']}
+                includeNA
+                value={fields.typeOfConstruction || 'RCC Frames'}
+                onChange={(v) => {
                   const actualStmt = formatActualBuiltUpStatement(fields.floorDetails, v);
                   setFields((prev) => ({
                     ...prev,
                     typeOfConstruction: v,
                     builtUpAreaAsPerActual: actualStmt,
                   }));
-                },
-                isReadOnly,
-                'RCC Frames'
-              )}
+                }}
+                disabled={isReadOnly}
+              />
             </Field>
             <Field label="D. Estimated Future Life:">
               <UnitInput

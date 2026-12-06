@@ -782,6 +782,7 @@ export default function TataCapitalSMEBLG({
 
               <Field label="4. Type of construction">
                 <SelectWithCustom
+                  multiple
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.typeOfConstruction || ''}

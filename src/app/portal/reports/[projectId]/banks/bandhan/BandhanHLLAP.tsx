@@ -1899,6 +1899,7 @@ export default function BandhanHLLAP({
                 <div>
                   <Field label="21. Type of Structure:">
                     <SelectWithCustom
+                      multiple
                       className={selectCls}
                       value={fields.typeOfStructure || 'RCC'}
                       onChange={(val) => handleChange('typeOfStructure', val)}

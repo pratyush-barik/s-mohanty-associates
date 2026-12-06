@@ -4,7 +4,7 @@ import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuild
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFBankOfMaharashtraRenderer } from '@/lib/banks/pdf-bank-of-maharashtra-renderer';
 import * as XLSX from 'xlsx';
-import { Field, UnitInput, inputCls, BaseDateInput, SignatureStampControl } from '../BaseBankReportComponents';
+import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput, SignatureStampControl } from '../BaseBankReportComponents';
 import { Lock, Info } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 
@@ -1989,9 +1989,20 @@ export const BANK_OF_MAHARASHTRA_CONFIG: BankConfig = {
                 <DropdownWithCustom label="a) Type of Building" fieldKey="bomBuildingType"
                   options={['Residential Building', 'Commercial Building', 'Industrial Building']}
                   fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
-                <DropdownWithCustom label="b) Type of construction" fieldKey="bomConstructionType"
-                  options={['Load bearing', 'RCC Frame', 'Steel Framed']}
-                  fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
+                <Field label="b) Type of construction">
+                  <SelectWithCustom
+                    multiple
+                    options={['Load bearing', 'RCC Frame', 'Steel Framed']}
+                    includeNA
+                    value={fields.bomConstructionType === 'custom' ? (fields.bomConstructionTypeCustom || '') : (fields.bomConstructionType || '')}
+                    onChange={val => {
+                      handleChange('bomConstructionType', val);
+                      handleChange('bomConstructionTypeDropdown', val);
+                      handleChange('bomConstructionTypeCustom', '');
+                    }}
+                    disabled={isReadOnly}
+                  />
+                </Field>
                 <Field label="c) Year of construction">
                   <textarea className={inputCls} rows={2} value={fields.bomYearOfConstruction || ''} onChange={e => handleChange('bomYearOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="" />
                 </Field>

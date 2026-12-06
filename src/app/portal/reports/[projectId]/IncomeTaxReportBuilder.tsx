@@ -2455,6 +2455,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
               </Field>
               <Field label="05. Construction Type">
                 <SelectWithCustom
+                  multiple
                   options={STANDARD_STRUCTURE_OPTIONS}
                   includeNA
                   naToggle

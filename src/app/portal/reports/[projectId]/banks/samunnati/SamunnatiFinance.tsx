@@ -1035,6 +1035,7 @@ export default function SamunnatiFinance({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Type of Structure">
               <SelectWithCustom
+                multiple
                 value={fields.structureType || ''}
                 onChange={(val) => updateField('structureType', val)}
                 options={STANDARD_STRUCTURE_OPTIONS}

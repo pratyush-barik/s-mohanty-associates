@@ -1567,6 +1567,7 @@ export default function StateBankOfIndiaLandAndBuilding({
 
             <Field label="Type of structure - RCC framed/ Stone">
               <SelectWithCustom
+                multiple
                 className={inputCls}
                 value={fields.typeOfStructure || 'RCC framed'}
                 onChange={val => handleChange('typeOfStructure', val)}

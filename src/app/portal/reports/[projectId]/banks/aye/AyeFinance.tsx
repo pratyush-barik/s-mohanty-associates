@@ -1032,6 +1032,7 @@ export default function AyeFinance({
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <Field label="1. Type of Construction">
                 <SelectWithCustom
+                  multiple
                   options={STANDARD_STRUCTURE_OPTIONS}
                   includeNA
                   value={fields.typeOfConstruction || ''}

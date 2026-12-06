@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, UnitInput } from '../BaseBankReportComponents';
+import { Field, inputCls, UnitInput, SelectWithCustom } from '../BaseBankReportComponents';
 import { numberToWords } from '@/lib/numberToWords';
 import { PDFISFCRenderer } from '@/lib/banks/pdf-isfc-renderer';
 import {
@@ -2278,7 +2278,7 @@ export function TechnicalDetailsSection({
             />
           </Field>
 
-          {/* Construction type: Dropdown with Custom */}
+          {/* Construction type: Multi-select Dropdown with Custom */}
           <Field
             label={
               <span className="font-semibold text-gray-700 text-xs md:text-sm">
@@ -2286,15 +2286,19 @@ export function TechnicalDetailsSection({
               </span>
             }
           >
-            <CustomSelect
-              value={fields.isfcConstructionType || 'RCC framed structure'}
-              customValue={fields.isfcConstructionTypeCustom || ''}
-              onChange={(val) => handleChange('isfcConstructionType', val)}
-              onCustomChange={(val) => handleChange('isfcConstructionTypeCustom', val)}
-              options={[
-                { value: 'RCC framed structure', label: 'RCC framed structure' },
-                { value: 'Load Bearing', label: 'Load Bearing' },
-              ]}
+            <SelectWithCustom
+              multiple
+              options={['RCC framed structure', 'Load Bearing', 'Steel Structure', 'Composite Structure', 'Industrial Shed', 'Aluform / Mivan']}
+              includeNA
+              value={
+                fields.isfcConstructionType === 'Custom' || fields.isfcConstructionType === 'custom'
+                  ? (fields.isfcConstructionTypeCustom || '')
+                  : (fields.isfcConstructionType || 'RCC framed structure')
+              }
+              onChange={(val) => {
+                handleChange('isfcConstructionType', val);
+                handleChange('isfcConstructionTypeCustom', '');
+              }}
               disabled={isReadOnly}
               placeholder="Select Construction Type"
             />

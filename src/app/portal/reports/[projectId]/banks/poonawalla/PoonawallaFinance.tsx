@@ -3,7 +3,7 @@
 import React, { useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, BaseDateInput, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
+import { Field, inputCls, BaseDateInput, DocumentsProvidedCheckboxGroup, SelectWithCustom } from '../BaseBankReportComponents';
 import { PDFPoonawallaFinanceRenderer } from '@/lib/banks/pdf-poonawalla-finance-renderer';
 import {
   Building,
@@ -2205,7 +2205,7 @@ function BuildingDetailsSection({
             />
           </Field>
 
-          {/* Type of structure: Dropdown (Options: RCC, Load Bearing, Custom) + Conditional Standard Input Box */}
+          {/* Type of structure: Multi-select Dropdown with Custom */}
           <Field
             label={
               <span className="font-semibold text-gray-700 text-xs md:text-sm">
@@ -2213,27 +2213,21 @@ function BuildingDetailsSection({
               </span>
             }
           >
-            <CustomSelect
-              value={fields.poonawallaTypeOfStructure || 'RCC'}
-              customValue={fields.poonawallaTypeOfStructureCustom || ''}
+            <SelectWithCustom
+              multiple
+              options={['RCC', 'Load Bearing', 'Steel Structure', 'Composite Structure']}
+              includeNA
+              value={
+                fields.poonawallaTypeOfStructure === 'Custom' || fields.poonawallaTypeOfStructure === 'custom'
+                  ? (fields.poonawallaTypeOfStructureCustom || '')
+                  : (fields.poonawallaTypeOfStructure || 'RCC')
+              }
               onChange={(val) => {
                 handleChange('poonawallaTypeOfStructure', val);
-                const finalVal =
-                  val === 'Custom'
-                    ? fields.poonawallaTypeOfStructureCustom || ''
-                    : val;
-                handleChange('typeOfStructure', finalVal);
-                handleChange('structureType', finalVal);
-              }}
-              onCustomChange={(val) => {
-                handleChange('poonawallaTypeOfStructureCustom', val);
+                handleChange('poonawallaTypeOfStructureCustom', '');
                 handleChange('typeOfStructure', val);
                 handleChange('structureType', val);
               }}
-              options={[
-                { value: 'RCC', label: 'RCC' },
-                { value: 'Load Bearing', label: 'Load Bearing' },
-              ]}
               disabled={isReadOnly}
               placeholder="Select Type of structure..."
             />
@@ -4687,7 +4681,7 @@ function ValueExtraAmenitiesSection({
             )}
           </Field>
 
-          {/* Structure type (RCC/Load Bearing/MIS): Dropdown (Options: RCC, Load Bearing, MIS, Custom) + Conditional Standard Input Box (when Custom is selected) */}
+          {/* Structure type (RCC/Load Bearing/MIS): Multi-select Dropdown with Custom */}
           <Field
             label={
               <span className="font-semibold text-gray-700 text-xs md:text-sm">
@@ -4695,26 +4689,20 @@ function ValueExtraAmenitiesSection({
               </span>
             }
           >
-            <CustomSelect
-              value={fields.poonawallaStructureTypeSpecs || 'RCC'}
-              customValue={fields.poonawallaStructureTypeSpecsCustom || ''}
+            <SelectWithCustom
+              multiple
+              options={['RCC', 'Load Bearing', 'MIS']}
+              includeNA
+              value={
+                fields.poonawallaStructureTypeSpecs === 'Custom' || fields.poonawallaStructureTypeSpecs === 'custom'
+                  ? (fields.poonawallaStructureTypeSpecsCustom || '')
+                  : (fields.poonawallaStructureTypeSpecs || 'RCC')
+              }
               onChange={(val) => {
                 handleChange('poonawallaStructureTypeSpecs', val);
-                const finalVal =
-                  val === 'Custom'
-                    ? fields.poonawallaStructureTypeSpecsCustom || ''
-                    : val;
-                handleChange('structureTypeSpecs', finalVal);
-              }}
-              onCustomChange={(val) => {
-                handleChange('poonawallaStructureTypeSpecsCustom', val);
+                handleChange('poonawallaStructureTypeSpecsCustom', '');
                 handleChange('structureTypeSpecs', val);
               }}
-              options={[
-                { value: 'RCC', label: 'RCC' },
-                { value: 'Load Bearing', label: 'Load Bearing' },
-                { value: 'MIS', label: 'MIS' },
-              ]}
               disabled={isReadOnly}
               placeholder="Select Structure type..."
             />

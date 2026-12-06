@@ -763,6 +763,7 @@ export default function PNBHousingHLLAP({
                 </Field>
                 <Field label="Type of structure">
                   <SelectWithCustom
+                    multiple
                     className={inputCls}
                     value={fields.structureType || ''}
                     onChange={val => handleFieldChange('structureType', val)}

@@ -1937,6 +1937,7 @@ export default function AdityaBirlaCapitalSTSL({
                 </Field>
                 <Field label="Type of Structure">
                   <SelectWithCustom
+                    multiple
                     value={fields.structureType || 'RCC'}
                     onChange={val => handleChange('structureType', val)}
                     options={['RCC', 'Load Bearing', 'Steel Structure', 'Composite Structure']}

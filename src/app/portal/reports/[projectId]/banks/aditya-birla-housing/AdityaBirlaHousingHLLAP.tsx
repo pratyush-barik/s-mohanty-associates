@@ -992,7 +992,7 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
           { key: 'propertyDemarcation', label: 'Property Demarcation', default: 'Yes' },
           { key: 'propertyIdentifiedYN', label: 'Property Identified (Y/N)', type: 'yesno', default: 'Yes' },
           { key: 'propertyIdentifiedThrough', label: 'Property Identified through' },
-          { key: 'typeOfStructure', label: 'Type of structure', default: 'R.C.C' },
+          { key: 'typeOfStructure', label: 'Type of structure', type: 'multiselect', options: ['RCC', 'Load Bearing', 'Steel Structure', 'Composite Structure', 'Industrial Shed', 'Aluform / Mivan'], default: 'R.C.C' },
           { key: 'landPlotAreaUDS', label: 'Land/Plot Area -UDS' },
           { key: 'noOfBlocks', label: 'No of Blocks' },
           { key: 'noOfUnitsOnEachFloor', label: 'No of Units on each floor' },

@@ -826,6 +826,7 @@ export default function VarthanaFinance({
               </Field>
               <Field label="Construction Type">
                 <SelectWithCustom
+                  multiple
                   className={inputCls}
                   value={fields.constructionType || ''}
                   onChange={(val) => updateField('constructionType', val)}

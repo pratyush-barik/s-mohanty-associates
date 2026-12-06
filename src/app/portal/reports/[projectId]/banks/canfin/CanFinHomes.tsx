@@ -2,7 +2,7 @@
 import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, UnitInput, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput } from '../BaseBankReportComponents';
 import { Lock } from 'lucide-react';
 
 export const CANFIN_HOMES_CONFIG: BankConfig = {
@@ -1359,34 +1359,23 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 </Field>
                 <div className="flex flex-col gap-2">
                   <Field label="Type of Construction">
-                    <select 
-                      className={inputCls} 
-                      value={fields.canfinHomesTypeOfConstructionDropdown || ''} 
-                      onChange={e => {
-                        handleChange('canfinHomesTypeOfConstructionDropdown', e.target.value);
-                        if (e.target.value !== 'Custom') {
-                          handleChange('canfinHomesTypeOfConstruction', e.target.value);
-                        } else {
-                          handleChange('canfinHomesTypeOfConstruction', '');
-                        }
-                      }} 
+                    <SelectWithCustom
+                      multiple
+                      options={['RCC construction', 'GCI Sheet', 'Load bearing structure']}
+                      includeNA
+                      value={
+                        fields.canfinHomesTypeOfConstructionDropdown === 'Custom'
+                          ? (fields.canfinHomesTypeOfConstruction || fields.canfinHomesTypeOfConstructionCustom || '')
+                          : (fields.canfinHomesTypeOfConstructionDropdown || fields.canfinHomesTypeOfConstruction || '')
+                      }
+                      onChange={val => {
+                        handleChange('canfinHomesTypeOfConstructionDropdown', val);
+                        handleChange('canfinHomesTypeOfConstruction', val);
+                        handleChange('canfinHomesTypeOfConstructionCustom', '');
+                      }}
                       disabled={isReadOnly}
-                    >
-                      <option value="RCC construction">RCC construction</option>
-                      <option value="GCI Sheet">GCI Sheet</option>
-                      <option value="Load bearing structure">Load bearing structure</option>
-                      <option value="Custom">Custom</option>
-                    </select>
-                  </Field>
-                  {fields.canfinHomesTypeOfConstructionDropdown === 'Custom' && (
-                    <input 
-                      className={inputCls} 
-                      placeholder="Enter custom type..."
-                      value={fields.canfinHomesTypeOfConstruction || ''} 
-                      onChange={e => handleChange('canfinHomesTypeOfConstruction', e.target.value)} 
-                      disabled={isReadOnly} 
                     />
-                  )}
+                  </Field>
                 </div>
                 <div className="flex flex-col gap-2">
                   <Field label="Quality of The Construction">

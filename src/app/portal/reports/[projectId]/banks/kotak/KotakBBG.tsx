@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput, SelectWithCustom } from '../BaseBankReportComponents';
 import { Lock, Unlock } from 'lucide-react';
 import { PDFKotakBbgRenderer } from '@/lib/banks/pdf-kotak-bbg-renderer';
 
@@ -1075,19 +1075,20 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                       </label>
                     </div>
                     {!fields.kotakBbgConstructionTypeNA ? (
-                      <div className="space-y-2">
-                        <select className={inputCls} value={fields.kotakBbgConstructionType || ''} onChange={e => handleChange('kotakBbgConstructionType', e.target.value)} disabled={isReadOnly}>
-                          <option value="">Select Option</option>
-                          <option value="RCC Framed Structure">RCC Framed Structure</option>
-                          <option value="Load Bearing Walls">Load Bearing Walls</option>
-                          <option value="Composite">Composite</option>
-                          <option value="Shed">Shed</option>
-                          <option value="Custom">Custom</option>
-                        </select>
-                        {fields.kotakBbgConstructionType === 'Custom' && (
-                          <input type="text" className={`${inputCls} mt-2`} value={fields.kotakBbgConstructionTypeCustom || ''} onChange={e => handleChange('kotakBbgConstructionTypeCustom', e.target.value)} disabled={isReadOnly} />
-                        )}
-                      </div>
+                      <SelectWithCustom
+                        multiple
+                        options={['RCC Framed Structure', 'Load Bearing Walls', 'Composite', 'Shed']}
+                        value={
+                          fields.kotakBbgConstructionType === 'Custom'
+                            ? (fields.kotakBbgConstructionTypeCustom || '')
+                            : (fields.kotakBbgConstructionType || '')
+                        }
+                        onChange={val => {
+                          handleChange('kotakBbgConstructionType', val);
+                          handleChange('kotakBbgConstructionTypeCustom', '');
+                        }}
+                        disabled={isReadOnly}
+                      />
                     ) : (
                       <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
                     )}

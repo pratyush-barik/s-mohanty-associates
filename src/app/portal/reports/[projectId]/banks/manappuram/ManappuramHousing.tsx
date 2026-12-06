@@ -1333,6 +1333,7 @@ export default function ManappuramHousing({
               </Field>
               <Field label="b) Type of Construction">
                 <SelectWithCustom
+                  multiple
                   value={fields.bldgConstructionType ?? ''}
                   onChange={(val) => handleChange('bldgConstructionType', val)}
                   options={STANDARD_STRUCTURE_OPTIONS}
@@ -1683,6 +1684,7 @@ export default function ManappuramHousing({
               </Field>
               <Field label="2. Structure Type with Flooring">
                 <SelectWithCustom
+                  multiple
                   value={fields.ndmaStructureType ?? ''}
                   onChange={(val) => handleChange('ndmaStructureType', val)}
                   options={STANDARD_STRUCTURE_OPTIONS}

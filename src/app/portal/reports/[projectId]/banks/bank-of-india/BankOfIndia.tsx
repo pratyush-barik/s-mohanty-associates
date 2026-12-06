@@ -4,7 +4,7 @@ import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuild
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFBankOfIndiaRenderer } from '@/lib/banks/pdf-bank-of-india-renderer';
 import * as XLSX from 'xlsx';
-import { Field, UnitInput, inputCls, BaseDateInput, SignatureStampControl } from '../BaseBankReportComponents';
+import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput, SignatureStampControl } from '../BaseBankReportComponents';
 import { Lock, Info } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 
@@ -1989,9 +1989,20 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
                 <DropdownWithCustom label="a) Type of Building" fieldKey="boiBuildingType"
                   options={['Residential Building', 'Commercial Building', 'Industrial Building']}
                   fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
-                <DropdownWithCustom label="b) Type of construction" fieldKey="boiConstructionType"
-                  options={['Load bearing', 'RCC Frame', 'Steel Framed']}
-                  fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
+                <Field label="b) Type of construction">
+                  <SelectWithCustom
+                    multiple
+                    options={['Load bearing', 'RCC Frame', 'Steel Framed']}
+                    includeNA
+                    value={fields.boiConstructionType === 'custom' ? (fields.boiConstructionTypeCustom || '') : (fields.boiConstructionType || '')}
+                    onChange={val => {
+                      handleChange('boiConstructionType', val);
+                      handleChange('boiConstructionTypeDropdown', val);
+                      handleChange('boiConstructionTypeCustom', '');
+                    }}
+                    disabled={isReadOnly}
+                  />
+                </Field>
                 <Field label="c) Year of construction">
                   <textarea className={inputCls} rows={2} value={fields.boiYearOfConstruction || ''} onChange={e => handleChange('boiYearOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="" />
                 </Field>

@@ -16,6 +16,7 @@ import { SignatureStampControl,
   Section,
   Field,
   UnitInput,
+  SelectWithCustom,
   inputCls,
   selectCls,
   FloatingNavigator,
@@ -1192,19 +1193,17 @@ export default function ArkaFinance({
                 )}
               </Field>
               <Field label="Type of Structure">
-                <select className={selectCls} value={fields.structureType || ''} onChange={e => handleChange('structureType', e.target.value)} disabled={isReadOnly}>
-                  <option value="">-- Select --</option>
-                  <option value="Load Bearing">Load Bearing</option>
-                  <option value="RCC">RCC</option>
-                  <option value="Aluform Shuttering">Aluform Shuttering</option>
-                  <option value="NA">NA</option>
-                  <option value="custom">custom</option>
-                </select>
-                {fields.structureType === 'custom' && (
-                  <div className="mt-3">
-                    <input className={inputCls} value={fields.structureTypeOther || ''} onChange={e => handleChange('structureTypeOther', e.target.value)} disabled={isReadOnly} placeholder="Describe structure type..." />
-                  </div>
-                )}
+                <SelectWithCustom
+                  multiple
+                  options={['Load Bearing', 'RCC', 'Aluform Shuttering']}
+                  includeNA
+                  value={fields.structureType === 'custom' ? (fields.structureTypeOther || '') : (fields.structureType || '')}
+                  onChange={val => {
+                    handleChange('structureType', val);
+                    handleChange('structureTypeOther', '');
+                  }}
+                  disabled={isReadOnly}
+                />
               </Field>
               <Field label="No. of Floors">
                 <input className={inputCls} type="number" min="0" value={fields.numberOfFloors || ''} onChange={e => handleChange('numberOfFloors', e.target.value)} disabled={isReadOnly} />

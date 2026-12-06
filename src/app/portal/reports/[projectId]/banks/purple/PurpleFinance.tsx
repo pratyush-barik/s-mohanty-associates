@@ -709,6 +709,7 @@ export default function PurpleFinance({
 
               <Field label="t. Type of Structure">
                 <SelectWithCustom
+                  multiple
                   className={inputCls}
                   value={fields.typeOfStructure || ''}
                   onChange={val => handleChange('typeOfStructure', val)}

@@ -4,7 +4,7 @@ import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuild
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFUCOBankRenderer } from '@/lib/banks/pdf-uco-bank-renderer';
 import * as XLSX from 'xlsx';
-import { Field, UnitInput, inputCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
+import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 import { Lock, Info } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 
@@ -1996,9 +1996,20 @@ export const UCO_BANK_CONFIG: BankConfig = {
                 <DropdownWithCustom label="a) Type of Building" fieldKey="ucoBuildingType"
                   options={['Residential Building', 'Commercial Building', 'Industrial Building']}
                   fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
-                <DropdownWithCustom label="b) Type of construction" fieldKey="ucoConstructionType"
-                  options={['Load bearing', 'RCC Frame', 'Steel Framed']}
-                  fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} />
+                <Field label="b) Type of construction">
+                  <SelectWithCustom
+                    multiple
+                    options={['Load bearing', 'RCC Frame', 'Steel Framed']}
+                    includeNA
+                    value={fields.ucoConstructionType === 'custom' ? (fields.ucoConstructionTypeCustom || '') : (fields.ucoConstructionType || '')}
+                    onChange={val => {
+                      handleChange('ucoConstructionType', val);
+                      handleChange('ucoConstructionTypeDropdown', val);
+                      handleChange('ucoConstructionTypeCustom', '');
+                    }}
+                    disabled={isReadOnly}
+                  />
+                </Field>
                 <Field label="c) Year of construction">
                   <textarea className={inputCls} rows={2} value={fields.ucoYearOfConstruction || ''} onChange={e => handleChange('ucoYearOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="" />
                 </Field>
