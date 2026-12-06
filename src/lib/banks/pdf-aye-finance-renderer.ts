@@ -57,6 +57,7 @@ export interface AyeFinanceFields {
   distanceFromCityCenter?: string;
   modeOfTransportAccessibility?: string;
   landTenure?: string;
+  landTenureDetails?: string;
   approvedPlanDetails?: string;
 
   // Boundaries
@@ -324,10 +325,16 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('C', 'Nearest Hospital', this.getF('nearestHospital'), false, 180);
     this.drawSlRow('16', 'Distance from City Center', this.getF('distanceFromCityCenter'), false, 180);
     this.drawSlRow('17', 'Mode of transport / Accessibility to the property', this.getF('modeOfTransportAccessibility'), false, 180);
+    const tenure = this.getF('landTenure', 'Freehold');
+    const tenureDetails = this.getF('landTenureDetails', '');
+    const tenureValue =
+      tenure.toLowerCase() === 'leasehold' && tenureDetails && tenureDetails !== '-'
+        ? `Leasehold, ${tenureDetails}`
+        : tenure;
     this.drawSlRow(
       '18',
       'Land Tenure: freehold or leasehold (if Leasehold, term of lease, period expired, balance and lease rent)',
-      this.getF('landTenure', 'Freehold'),
+      tenureValue,
       false,
       180
     );

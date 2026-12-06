@@ -141,6 +141,7 @@ export default function AyeFinance({
       distanceFromCityCenter: raw.distanceFromCityCenter ?? '',
       modeOfTransportAccessibility: raw.modeOfTransportAccessibility ?? '',
       landTenure: raw.landTenure ?? 'Freehold',
+      landTenureDetails: raw.landTenureDetails ?? '',
       approvedPlanDetails: raw.approvedPlanDetails ?? '',
 
       // Boundaries
@@ -710,48 +711,57 @@ export default function AyeFinance({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <Field label="15. Proximity to Amenities">
-                <select
-                  className={selectCls}
-                  value={fields.proximityCivicAmenities || 'Yes'}
-                  onChange={(e) => handleChange('proximityCivicAmenities', e.target.value)}
-                  disabled={isReadOnly}
-                >
-                  <option value="Yes">Yes</option>
-                  <option value="No">No</option>
-                </select>
-              </Field>
-              <Field label="15.A. Nearest Railway Station">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.nearestRailwayStation || ''}
-                  onChange={(e) => handleChange('nearestRailwayStation', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="e.g. 4-Kms from Maneswar"
-                />
-              </Field>
-              <Field label="15.B. Nearest Bus Stop">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.nearestBusStop || ''}
-                  onChange={(e) => handleChange('nearestBusStop', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="e.g. 500-Mtrs from Naksapali"
-                />
-              </Field>
-              <Field label="15.C. Nearest Hospital">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.nearestHospital || ''}
-                  onChange={(e) => handleChange('nearestHospital', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="e.g. 3-Kms from Dhanupali"
-                />
-              </Field>
+            {/* 15. Proximity to Civic Amenities (with a, b, c) */}
+            <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#0f2038] border-b border-slate-200 pb-2">
+                15. Proximity to Civic Amenities (Yes / No)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <Field label="Proximity to Amenities">
+                  <select
+                    className={selectCls}
+                    value={fields.proximityCivicAmenities || 'Yes'}
+                    onChange={(e) => handleChange('proximityCivicAmenities', e.target.value)}
+                    disabled={isReadOnly}
+                  >
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </Field>
+                <Field label="a. Nearest Railway Station">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={fields.nearestRailwayStation || ''}
+                    onChange={(e) => handleChange('nearestRailwayStation', e.target.value)}
+                    disabled={isReadOnly}
+                    placeholder="e.g. 4-Kms from Maneswar"
+                  />
+                </Field>
+                <Field label="b. Nearest Bus Stop">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={fields.nearestBusStop || ''}
+                    onChange={(e) => handleChange('nearestBusStop', e.target.value)}
+                    disabled={isReadOnly}
+                    placeholder="e.g. 500-Mtrs from Naksapali"
+                  />
+                </Field>
+                <Field label="c. Nearest Hospital">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={fields.nearestHospital || ''}
+                    onChange={(e) => handleChange('nearestHospital', e.target.value)}
+                    disabled={isReadOnly}
+                    placeholder="e.g. 3-Kms from Dhanupali"
+                  />
+                </Field>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="16. Distance from City Center">
                 <input
                   type="text"
@@ -762,7 +772,7 @@ export default function AyeFinance({
                   placeholder="e.g. 8-Kms from Sambalpur"
                 />
               </Field>
-              <Field label="17. Transport Accessibility">
+              <Field label="17. Mode of transport / Accessibility to the property">
                 <input
                   type="text"
                   className={inputCls}
@@ -772,18 +782,30 @@ export default function AyeFinance({
                   placeholder="e.g. 1-2 Kms"
                 />
               </Field>
-              <Field label="18. Land Tenure">
-                <select
-                  className={selectCls}
-                  value={fields.landTenure || 'Freehold'}
-                  onChange={(e) => handleChange('landTenure', e.target.value)}
-                  disabled={isReadOnly}
-                >
-                  <option value="Freehold">Freehold</option>
-                  <option value="Leasehold">Leasehold</option>
-                </select>
+              <Field label="18. Land Tenure: freehold or leasehold (if Leasehold, term of lease, period expired, balance and lease rent)">
+                <div className="space-y-2">
+                  <select
+                    className={selectCls}
+                    value={fields.landTenure || 'Freehold'}
+                    onChange={(e) => handleChange('landTenure', e.target.value)}
+                    disabled={isReadOnly}
+                  >
+                    <option value="Freehold">Freehold</option>
+                    <option value="Leasehold">Leasehold</option>
+                  </select>
+                  {fields.landTenure === 'Leasehold' && (
+                    <input
+                      type="text"
+                      className={inputCls}
+                      value={fields.landTenureDetails || ''}
+                      onChange={(e) => handleChange('landTenureDetails', e.target.value)}
+                      disabled={isReadOnly}
+                      placeholder="Term of lease, period expired, balance and lease rent..."
+                    />
+                  )}
+                </div>
               </Field>
-              <Field label="19. Approved Plan & OC Details">
+              <Field label="19. Details of Approved plan and Construction Permission and OC (Order No. with approving Authority and level of approvals and validity period)">
                 <input
                   type="text"
                   className={inputCls}
