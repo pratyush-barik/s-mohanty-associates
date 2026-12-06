@@ -1376,20 +1376,56 @@ export class PDFGeneralRenderer {
    * If images exist, adds a new page (or continues), draws the section header, and lays out images cleanly
    * with bounding borders, captions, and page break checking.
    */
+  private async resolveGalleryImageBytes(item: any): Promise<Uint8Array | null> {
+    if (!item) return null;
+    if (item instanceof Uint8Array || item?.byteLength !== undefined) {
+      return item as Uint8Array;
+    }
+    const url = typeof item === 'string' ? item : item?.url;
+    if (typeof url === 'string' && url.trim()) {
+      try {
+        const res = await fetch(url.trim());
+        if (!res.ok) return null;
+        return new Uint8Array(await res.arrayBuffer());
+      } catch {
+        return null;
+      }
+    }
+    if (item.bytes instanceof Uint8Array || item.bytes?.byteLength !== undefined) {
+      return item.bytes as Uint8Array;
+    }
+    if (typeof item.bytes === 'string' && item.bytes.trim()) {
+      try {
+        const res = await fetch(item.bytes.trim());
+        if (!res.ok) return null;
+        return new Uint8Array(await res.arrayBuffer());
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
   async drawMapGallery(
-    images: (Uint8Array | { bytes: Uint8Array; caption?: string })[],
+    images: (string | Uint8Array | { bytes?: Uint8Array; url?: string; caption?: string; label?: string })[],
     title: string,
     maxImageH: number = 230,
     forceNewPage: boolean = false
   ): Promise<void> {
     if (!images || images.length === 0) return;
 
-    const normalized = images.map(item => {
-      if (item instanceof Uint8Array || (item as any)?.byteLength !== undefined) {
-        return { bytes: item as Uint8Array, caption: '' };
-      }
-      return { bytes: (item as any)?.bytes as Uint8Array, caption: (item as any)?.caption || '' };
-    }).filter(i => i.bytes && i.bytes.length > 0);
+    const resolved = await Promise.all(
+      images.map(async (item) => {
+        const bytes = await this.resolveGalleryImageBytes(item);
+        const caption = typeof item === 'object' && item !== null
+          ? ((item as any).caption ?? (item as any).label ?? '')
+          : '';
+        return { bytes, caption: String(caption || '') };
+      })
+    );
+    const normalized = resolved.filter(
+      (i): i is { bytes: Uint8Array; caption: string } => Boolean(i.bytes && i.bytes.length > 0)
+    );
 
     if (normalized.length === 0) return;
 
@@ -1422,23 +1458,28 @@ export class PDFGeneralRenderer {
    * Fits images with proper page-break checking.
    */
   async drawDocumentsGallery(
-    images: (Uint8Array | { bytes: Uint8Array; caption?: string; name?: string; title?: string })[],
+    images: (string | Uint8Array | { bytes?: Uint8Array; url?: string; caption?: string; name?: string; title?: string })[],
     _title?: string,
     maxImageH: number = 240,
     forceNewPage: boolean = false
   ): Promise<void> {
     if (!images || images.length === 0) return;
 
-    const normalized = images.map((item, idx) => {
-      if (item instanceof Uint8Array || (item as any)?.byteLength !== undefined) {
-        return { bytes: item as Uint8Array, title: `DOCUMENT ${idx + 1}` };
-      }
-      const rawTitle = (item as any)?.name ?? (item as any)?.caption ?? (item as any)?.title;
-      const titleStr = rawTitle !== undefined && rawTitle !== null && String(rawTitle).trim().length > 0
-        ? String(rawTitle).trim()
-        : `DOCUMENT ${idx + 1}`;
-      return { bytes: (item as any)?.bytes as Uint8Array, title: titleStr };
-    }).filter(i => i.bytes && i.bytes.length > 0);
+    const resolved = await Promise.all(
+      images.map(async (item, idx) => {
+        const bytes = await this.resolveGalleryImageBytes(item);
+        const rawTitle = typeof item === 'object' && item !== null
+          ? ((item as any).name ?? (item as any).caption ?? (item as any).title)
+          : undefined;
+        const titleStr = rawTitle !== undefined && rawTitle !== null && String(rawTitle).trim().length > 0
+          ? String(rawTitle).trim()
+          : `DOCUMENT ${idx + 1}`;
+        return { bytes, title: titleStr };
+      })
+    );
+    const normalized = resolved.filter(
+      (i): i is { bytes: Uint8Array; title: string } => Boolean(i.bytes && i.bytes.length > 0)
+    );
 
     if (normalized.length === 0) return;
 

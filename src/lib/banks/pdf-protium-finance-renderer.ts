@@ -782,7 +782,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
 
     const fAny = this.fields as any;
     const maps = [
-      ...(this.fields.locationMaps || []),
+      ...(this.fields.locationMaps?.length ? this.fields.locationMaps : (fAny.locationMapImages || [])),
       ...(fAny.mouzaMapImages || []),
       ...(fAny.sketchMapImages || []),
       ...(fAny.cadastralMapImages || []),

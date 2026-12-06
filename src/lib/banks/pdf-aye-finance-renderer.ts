@@ -755,7 +755,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
     const fAny = this.f as any;
     const maps = [
-      ...(this.f.locationMaps || []),
+      ...(this.f.locationMaps?.length ? this.f.locationMaps : (fAny.locationMapImages || [])),
       ...(fAny.mouzaMapImages || []),
       ...(fAny.sketchMapImages || []),
       ...(fAny.cadastralMapImages || []),

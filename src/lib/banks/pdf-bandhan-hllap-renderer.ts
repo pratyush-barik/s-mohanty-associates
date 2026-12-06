@@ -2025,7 +2025,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
         title: 'Google Satellite Map',
         urls: (fields.locationMapImages && fields.locationMapImages.length > 0)
           ? fields.locationMapImages
-          : (fields.locationMapImageUrl ? [fields.locationMapImageUrl] : []),
+          : (fields.locationMapImageUrl ? [fields.locationMapImageUrl] : ((fields as any).locationMapImage ? [(fields as any).locationMapImage] : [])),
       },
       {
         title: 'Mouza Map',

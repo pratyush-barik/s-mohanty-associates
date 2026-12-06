@@ -705,6 +705,7 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     this.cursorY += 10;
 
     // ── (Additional sections will be added here as prompts are provided) ──
+    await this.drawStandardAttachments(this.fields);
 
   }
 }

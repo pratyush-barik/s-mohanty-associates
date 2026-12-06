@@ -2774,33 +2774,39 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
     if (!fileList || fileList.length === 0) return;
     setUploading('documentImages');
     setUploadError(null);
-    const newUrls = [...(fields.documentImages || [])];
-    const newNames = [...(fields.documentImageNames || [])];
-    for (let i = 0; i < fileList.length; i++) {
-      const file = fileList[i];
-      if (file.size > 10 * 1024 * 1024) {
-        setUploadError(`${file.name}: exceeds 10MB.`);
-        continue;
+    try {
+      const newUrls = [...(fields.documentImages || [])];
+      const newNames = [...(fields.documentImageNames || [])];
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        if (file.size > 10 * 1024 * 1024) {
+          setUploadError(`${file.name}: exceeds 10MB.`);
+          continue;
+        }
+        const ext = file.name.split('.').pop();
+        const fileName = `doc-${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
+        const filePath = `temp-photos/${projectId}/${fileName}`;
+        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
+        if (error) {
+          setUploadError(`Failed: ${error.message}`);
+          continue;
+        }
+        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
+        newUrls.push(data.publicUrl);
+        const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+        newNames.push(nameWithoutExt || 'Document');
       }
-      const ext = file.name.split('.').pop();
-      const fileName = `doc-${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
-      const filePath = `temp-photos/${projectId}/${fileName}`;
-      const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-      if (error) {
-        setUploadError(`Failed: ${error.message}`);
-        continue;
-      }
-      const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-      newUrls.push(data.publicUrl);
-      const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
-      newNames.push(nameWithoutExt || 'Document');
+      setFields(prev => ({
+        ...prev,
+        documentImages: newUrls,
+        documentImageNames: newNames,
+      }));
+    } catch (err: any) {
+      setUploadError(`Failed: ${err?.message || String(err)}`);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
     }
-    setFields(prev => ({
-      ...prev,
-      documentImages: newUrls,
-      documentImageNames: newNames,
-    }));
-    setUploading(false);
   };
 
   const handleDocumentRemove = (index: number) => {
@@ -2832,44 +2838,51 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
 
   // ── Unified Map Upload Handlers ──
   const handleMapUploadHelper = async (
-    files: FileList | null,
+    e: React.ChangeEvent<HTMLInputElement>,
     fieldKey: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
     uploadTag: string
   ) => {
+    const files = e.target.files;
     if (!files || files.length === 0) return;
     setUploading(uploadTag);
     setUploadError(null);
-    const currentImages = normalizeMapImages(fields[fieldKey]);
-    const newUrls = [...currentImages];
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      if (file.size > 10 * 1024 * 1024) {
-        setUploadError(`${file.name}: exceeds 10MB.`);
-        continue;
+    try {
+      const currentImages = normalizeMapImages(fields[fieldKey]);
+      const newUrls = [...currentImages];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (file.size > 10 * 1024 * 1024) {
+          setUploadError(`${file.name}: exceeds 10MB.`);
+          continue;
+        }
+        const ext = file.name.split('.').pop();
+        const fileName = `map-${uploadTag}-${projectId}-${Date.now()}-${Math.random().toString(36).substring(2)}.${ext}`;
+        const filePath = `temp-photos/${projectId}/${fileName}`;
+        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
+        if (error) {
+          setUploadError(`Failed: ${error.message}`);
+          continue;
+        }
+        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
+        newUrls.push(data.publicUrl);
       }
-      const ext = file.name.split('.').pop();
-      const fileName = `map-${uploadTag}-${projectId}-${Date.now()}-${Math.random().toString(36).substring(2)}.${ext}`;
-      const filePath = `temp-photos/${projectId}/${fileName}`;
-      const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-      if (error) {
-        setUploadError(`Failed: ${error.message}`);
-        continue;
-      }
-      const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-      newUrls.push(data.publicUrl);
+      setFields(prev => ({
+        ...prev,
+        [fieldKey]: newUrls,
+        ...(fieldKey === 'locationMapImages' ? { locationMapImage: newUrls[0] || '' } : {}),
+        ...(fieldKey === 'mouzaMapImages' ? { mouzaMapImage: newUrls } : {}),
+        ...(fieldKey === 'cadastralMapImages' ? { cadastralMapImage: newUrls } : {}),
+      }));
+    } catch (err: any) {
+      setUploadError(`Failed: ${err?.message || String(err)}`);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
     }
-    setFields(prev => ({
-      ...prev,
-      [fieldKey]: newUrls,
-      ...(fieldKey === 'locationMapImages' ? { locationMapImage: newUrls[0] || '' } : {}),
-      ...(fieldKey === 'mouzaMapImages' ? { mouzaMapImage: newUrls } : {}),
-      ...(fieldKey === 'cadastralMapImages' ? { cadastralMapImage: newUrls } : {}),
-    }));
-    setUploading(false);
   };
 
   const handleLocationMapUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleMapUploadHelper(e.target.files, 'locationMapImages', 'location');
+    handleMapUploadHelper(e, 'locationMapImages', 'location');
   };
   const handleLocationMapRemove = (index?: number) => {
     const current = normalizeMapImages(fields.locationMapImages || fields.locationMapImage);
@@ -2889,7 +2902,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
   };
 
   const handleMouzaMapUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleMapUploadHelper(e.target.files, 'mouzaMapImages', 'mouza');
+    handleMapUploadHelper(e, 'mouzaMapImages', 'mouza');
   };
   const handleMouzaMapRemove = (index?: number) => {
     const current = normalizeMapImages(fields.mouzaMapImages || fields.mouzaMapImage);
@@ -2909,7 +2922,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
   };
 
   const handleSketchMapUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleMapUploadHelper(e.target.files, 'sketchMapImages', 'sketch');
+    handleMapUploadHelper(e, 'sketchMapImages', 'sketch');
   };
   const handleSketchMapRemove = (index: number) => {
     const current = normalizeMapImages(fields.sketchMapImages);
@@ -2927,7 +2940,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
   };
 
   const handleCadastralMapUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleMapUploadHelper(e.target.files, 'cadastralMapImages', 'cadastral');
+    handleMapUploadHelper(e, 'cadastralMapImages', 'cadastral');
   };
   const handleCadastralMapRemove = (index?: number) => {
     const current = normalizeMapImages(fields.cadastralMapImages || fields.cadastralMapImage);
@@ -2947,7 +2960,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
   };
 
   const handleBdaMapUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleMapUploadHelper(e.target.files, 'bdaMapImages', 'bda');
+    handleMapUploadHelper(e, 'bdaMapImages', 'bda');
   };
   const handleBdaMapRemove = (index?: number) => {
     const current = normalizeMapImages(fields.bdaMapImages);
@@ -2971,20 +2984,26 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
     setUploading(true);
     setUploadError(null);
 
-    const newUrls = [...(fields[fieldName] || [])];
-    for (let i = 0; i < fileList.length; i++) {
-      const file = fileList[i];
-      if (file.size > 5 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 5MB.`); continue; }
-      const ext = file.name.split('.').pop();
-      const fileName = `${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
-      const filePath = `temp-photos/${projectId}/${fileName}`;
-      const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-      if (error) { setUploadError(`Failed: ${error.message}`); continue; }
-      const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-      newUrls.push(data.publicUrl);
+    try {
+      const newUrls = [...(fields[fieldName] || [])];
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); continue; }
+        const ext = file.name.split('.').pop();
+        const fileName = `${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
+        const filePath = `temp-photos/${projectId}/${fileName}`;
+        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
+        if (error) { setUploadError(`Failed: ${error.message}`); continue; }
+        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
+        newUrls.push(data.publicUrl);
+      }
+      handleChange(fieldName, newUrls);
+    } catch (err: any) {
+      setUploadError(`Failed: ${err?.message || String(err)}`);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
     }
-    handleChange(fieldName, newUrls);
-    setUploading(false);
   };
 
   const removeImage = (index: number) => {
@@ -4187,12 +4206,18 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
       });
     }
 
-    // ── BLOCK: Sketch Map ──
-    if (fields.sketchMapImages && fields.sketchMapImages.length > 0) {
-      fields.sketchMapImages.forEach((imgUrl, idx) => {
+    // ── BLOCK: Mouza, Sketch, Cadastral & BDA Maps ──
+    const extraMapCategories: { imgs: string[]; title: string }[] = [
+      { imgs: normalizeMapImages(fields.mouzaMapImages || fields.mouzaMapImage), title: 'MOUZA MAP' },
+      { imgs: normalizeMapImages(fields.sketchMapImages), title: 'SKETCH MAP' },
+      { imgs: normalizeMapImages(fields.cadastralMapImages || fields.cadastralMapImage), title: 'CADASTRAL MAP' },
+      { imgs: normalizeMapImages(fields.bdaMapImages), title: 'BDA MAP' },
+    ];
+    for (const cat of extraMapCategories) {
+      cat.imgs.forEach((imgUrl, idx) => {
         if (!imgUrl) return;
         allBlocks.push(`<div style="font-family:${ff};color:#000;">
-          <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin-bottom:12px;">SKETCH MAP${fields.sketchMapImages.length > 1 ? ` ${idx + 1}` : ''}</p>
+          <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin-bottom:12px;">${cat.title}${cat.imgs.length > 1 ? ` ${idx + 1}` : ''}</p>
           <div style="text-align:center;border:1px solid #000;padding:6px;">
             <img src="${imgUrl}" style="max-width:100%;max-height:680px;" crossOrigin="anonymous" />
           </div>
@@ -5667,6 +5692,12 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
           </div>
         </div>
       </Section>
+
+      {uploadError && (
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+          ⚠️ {uploadError}
+        </div>
+      )}
 
       {(!isReadOnly || (Array.isArray(fields.documentImages) && fields.documentImages.length > 0)) && (
         <DocumentsSection

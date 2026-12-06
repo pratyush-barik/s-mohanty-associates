@@ -307,5 +307,7 @@ export class PDFClixCapitalRenderer extends PDFBankRenderer {
       { label: 'Valuer\'s Name / Executed By', value: this.getF('clixS12ValuerNameNA') ? 'NA' : this.getF('clixS12ValuerName'), hideTop: true },
       { label: 'Digital Signature appended?', value: this.getF('clixS12DigitalSignature') ? 'Yes' : 'No (Requires manual wet signature)', hideTop: true },
     ]);
+
+    await this.drawStandardAttachments(this.fields);
   }
 }

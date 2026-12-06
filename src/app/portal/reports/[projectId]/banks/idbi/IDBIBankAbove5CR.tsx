@@ -20,6 +20,8 @@ import { SignatureStampControl,
   BasePhotographsSection,
   ActiveConfigBanner,
   useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
   UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
@@ -329,6 +331,16 @@ export default function IDBIBankAbove5CR({
   const { getMapSectionProps } = useMapUploadHandlers({
     projectId,
     locationField: 'locationMapImages',
+    setFields,
+  });
+
+  const { getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    setFields,
+  });
+
+  const { getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
     setFields,
   });
 
@@ -990,10 +1002,8 @@ export default function IDBIBankAbove5CR({
       {/* ── Section: Base Documents ── */}
       <BaseDocumentsSection
         title="Documents" sectionNumber={10}
-        documentImages={fields.documentImages || []}
-        documentImageNames={fields.documentImageNames || []}
+        {...getDocumentSectionProps(fields)}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionId="section-documents"
       />
 
@@ -1014,10 +1024,8 @@ export default function IDBIBankAbove5CR({
       {/* ── Section: Photographs ── */}
       <BasePhotographsSection
         title="Photographs" sectionNumber={12}
-        propertyImages={fields.propertyImages || []}
-        propertyImageNames={fields.propertyImageNames || []}
+        {...getPhotoSectionProps(fields)}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionId="section-photographs"
       />
     </div>

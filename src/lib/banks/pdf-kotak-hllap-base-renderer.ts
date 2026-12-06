@@ -825,7 +825,7 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
     const docNames = (this.fields as any).propertyDocumentNames || [];
     const fAny = this.fields as any;
     const maps = [
-      ...(fAny.locationMaps || this.fields.mapImages || []),
+      ...(fAny.locationMaps?.length ? fAny.locationMaps : (fAny.locationMapImages?.length ? fAny.locationMapImages : (this.fields.mapImages || []))),
       ...(fAny.mouzaMapImages || []),
       ...(fAny.sketchMapImages || []),
       ...(fAny.cadastralMapImages || []),

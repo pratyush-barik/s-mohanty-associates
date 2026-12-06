@@ -28,6 +28,8 @@ import { SignatureStampControl,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
   useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFProtiumFinanceRenderer } from '@/lib/banks/pdf-protium-finance-renderer';
@@ -226,6 +228,20 @@ export default function ProtiumFinance({
   const { getMapSectionProps } = useMapUploadHandlers({
     projectId,
     locationField: 'locationMaps',
+    setFields,
+  });
+
+  const { getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    docField: 'propertyDocuments',
+    nameField: 'propertyDocumentNames',
+    setFields,
+  });
+
+  const { getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    photoField: 'propertyPhotos',
+    nameField: 'propertyPhotoNames',
     setFields,
   });
 
@@ -1959,23 +1975,8 @@ export default function ProtiumFinance({
           title="Documents"
           sectionId="sec-documents"
           sectionNumber={10}
-          documentImages={fields.propertyDocuments || []}
-          documentImageNames={fields.propertyDocumentNames || []}
+          {...getDocumentSectionProps(fields)}
           isReadOnly={isReadOnly}
-          onRemoveDocument={idx => {
-            handleChange('propertyDocuments', (fields.propertyDocuments || []).filter((_: any, i: number) => i !== idx));
-            handleChange('propertyDocumentNames', (fields.propertyDocumentNames || []).filter((_: any, i: number) => i !== idx));
-          }}
-          onDocumentNameChange={(idx, name) => {
-            const arr = [...(fields.propertyDocumentNames || [])];
-            while (arr.length <= idx) arr.push('');
-            arr[idx] = name;
-            handleChange('propertyDocumentNames', arr);
-          }}
-          onReorderDocuments={(newDocs, newNames) => {
-            handleChange('propertyDocuments', newDocs);
-            handleChange('propertyDocumentNames', newNames);
-          }}
         />
 
         {/* Section 11: Location Maps */}
@@ -1996,27 +1997,12 @@ export default function ProtiumFinance({
           title="Property Photographs"
           sectionId="sec-photos"
           sectionNumber={12}
-          propertyImages={fields.propertyPhotos || []}
-          propertyImageNames={fields.propertyPhotoNames || []}
+          {...getPhotoSectionProps(fields)}
           isReadOnly={isReadOnly}
           bucketCount={bucketImages?.length || 0}
           onOpenBucketPicker={() => {
             setPhotoModalTarget('photos');
             setIsPhotoModalOpen(true);
-          }}
-          onRemoveImage={idx => {
-            handleChange('propertyPhotos', (fields.propertyPhotos || []).filter((_: any, i: number) => i !== idx));
-            handleChange('propertyPhotoNames', (fields.propertyPhotoNames || []).filter((_: any, i: number) => i !== idx));
-          }}
-          onImageNameChange={(idx, name) => {
-            const arr = [...(fields.propertyPhotoNames || [])];
-            while (arr.length <= idx) arr.push('');
-            arr[idx] = name;
-            handleChange('propertyPhotoNames', arr);
-          }}
-          onReorderImages={(newImgs, newNames) => {
-            handleChange('propertyPhotos', newImgs);
-            handleChange('propertyPhotoNames', newNames);
           }}
         />
 

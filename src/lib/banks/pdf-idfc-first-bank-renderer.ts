@@ -430,14 +430,8 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     // ==========================================
     // INHERITED ATTACHMENTS (DOCUMENTS, MAPS, PHOTOGRAPHS)
     // ==========================================
-    if (this.fields.documents?.length > 0) {
-      await this.drawDocumentsGallery(this.fields.documents);
-    }
-    if (this.fields.maps?.length > 0) {
-      await this.drawMapGallery(this.fields.maps, 'LOCATION SKETCH / ROUTE MAP (GOOGLE & MAP IMAGES)');
-    }
-    if (this.fields.photographs?.length > 0) {
-      await this.drawPhotoGrid(this.fields.photographs);
-    }
+    await this.drawStandardAttachments(this.fields, {
+      mapTitle: 'LOCATION SKETCH / ROUTE MAP (GOOGLE & MAP IMAGES)',
+    });
   }
 }

@@ -1594,34 +1594,40 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
     setUploading(true);
     setUploadError(null);
 
-    if (fieldName === 'propertyImages' || fieldName === 'sketchMapImages') {
-      const newUrls = [...(fields[fieldName] || [])];
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        if (file.size > 5 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 5MB.`); continue; }
+    try {
+      if (fieldName === 'propertyImages' || fieldName === 'sketchMapImages') {
+        const newUrls = [...(fields[fieldName] || [])];
+        for (let i = 0; i < fileList.length; i++) {
+          const file = fileList[i];
+          if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); continue; }
+          const ext = file.name.split('.').pop();
+          const fileName = `${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
+          const filePath = `temp-photos/${projectId}/${fileName}`;
+          const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
+          if (error) { setUploadError(`Failed: ${error.message}`); continue; }
+          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
+          newUrls.push(data.publicUrl);
+        }
+        handleChange(fieldName, newUrls);
+      } else {
+        const file = fileList[0];
+        if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); return; }
         const ext = file.name.split('.').pop();
-        const fileName = `${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
+        const fileName = `${projectId}-${fieldName}-${Date.now()}.${ext}`;
         const filePath = `temp-photos/${projectId}/${fileName}`;
         const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) { setUploadError(`Failed: ${error.message}`); continue; }
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
+        if (error) { setUploadError(`Failed: ${error.message}`); }
+        else {
+          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
+          handleChange(fieldName, data.publicUrl);
+        }
       }
-      handleChange(fieldName, newUrls);
-    } else {
-      const file = fileList[0];
-      if (file.size > 5 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 5MB.`); setUploading(false); return; }
-      const ext = file.name.split('.').pop();
-      const fileName = `${projectId}-${fieldName}-${Date.now()}.${ext}`;
-      const filePath = `temp-photos/${projectId}/${fileName}`;
-      const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-      if (error) { setUploadError(`Failed: ${error.message}`); }
-      else {
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        handleChange(fieldName, data.publicUrl);
-      }
+    } catch (err: any) {
+      setUploadError(`Upload failed: ${err?.message || String(err)}`);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
     }
-    setUploading(false);
   };
 
   const removeSketchMap = (index: number) => {
@@ -2696,6 +2702,16 @@ Our valuation is based on information obtained from the client and on data gathe
       if (rorPattaBytes && rorPattaBytes.length > 0) {
         await r.drawTitledImageBlock(fields.rorPattaTitle || 'ROR/PATTA', rorPattaBytes, { bold: true, underline: true }, { maxWidth: 500, maxHeight: 500, centered: true });
         r.advanceCursor(4);
+      }
+      // ── Sketch Maps (inside Section 14) ──
+      if (sketchBytesList && sketchBytesList.length > 0) {
+        for (let i = 0; i < sketchBytesList.length; i++) {
+          const sBytes = sketchBytesList[i];
+          if (sBytes && sBytes.length > 0) {
+            await r.drawTitledImageBlock(`SKETCH MAP${sketchBytesList.length > 1 ? ` ${i + 1}` : ''}`, sBytes as Uint8Array, { bold: true, underline: true }, { maxWidth: 500, maxHeight: 500, centered: true });
+            r.advanceCursor(4);
+          }
+        }
       }
       r.advanceCursor(8);
 
@@ -4756,6 +4772,11 @@ Our valuation is based on information obtained from the client and on data gathe
             ))}
 
             {/* Property Photos */}
+            {uploadError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700 mb-3">
+                ⚠️ {uploadError}
+              </div>
+            )}
             <BasePhotographsSection
               propertyImages={fields.propertyImages || []}
               propertyImageNames={fields.propertyImageNames || []}

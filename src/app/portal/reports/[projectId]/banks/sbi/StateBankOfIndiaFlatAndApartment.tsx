@@ -23,6 +23,8 @@ import {
   formatReportDate,
   SignatureStampControl,
   useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
   DocumentsProvidedCheckboxGroup,
   UnitInput,
 } from '../BaseBankReportComponents';
@@ -582,6 +584,16 @@ export default function StateBankOfIndiaFlatAndApartment({
   const { getMapSectionProps } = useMapUploadHandlers({
     projectId,
     locationField: 'locationMapImages',
+    setFields,
+  });
+
+  const { getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    setFields,
+  });
+
+  const { getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
     setFields,
   });
 
@@ -3319,10 +3331,8 @@ export default function StateBankOfIndiaFlatAndApartment({
       {/* â”€â”€ Section: Base Documents â”€â”€ */}
       <BaseDocumentsSection
         title="Documents" sectionNumber={10}
-        documentImages={fields.documentImages || []}
-        documentImageNames={fields.documentImageNames || []}
+        {...getDocumentSectionProps(fields)}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionId="section-documents"
       />
 
@@ -3344,10 +3354,8 @@ export default function StateBankOfIndiaFlatAndApartment({
       {/* â”€â”€ Section: Photographs â”€â”€ */}
       <BasePhotographsSection
         title="Photographs" sectionNumber={12}
-        propertyImages={fields.propertyImages || []}
-        propertyImageNames={fields.propertyImageNames || []}
+        {...getPhotoSectionProps(fields)}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionId="section-photographs"
       />
           {/* â”€â”€ Standard Sticky Bottom Action Bar with 4 Buttons â”€â”€ */}

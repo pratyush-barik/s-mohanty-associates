@@ -519,20 +519,8 @@ export class PDFNavdhanFinanceRenderer extends PDFBankRenderer {
       },
     ]);
 
-    // Attachments
-    if (this.fields.documentImages?.length > 0) {
-      await this.drawDocumentsGallery(this.fields.documentImages);
-    }
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-    ];
-    if (maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION SKETCH / ROUTE MAP');
-    }
-    if (this.fields.propertyImages?.length > 0) {
-      await this.drawPhotoGrid(this.fields.propertyImages);
-    }
+    await this.drawStandardAttachments(this.fields, {
+      mapTitle: 'LOCATION SKETCH / ROUTE MAP',
+    });
   }
 }

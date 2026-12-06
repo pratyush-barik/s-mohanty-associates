@@ -928,23 +928,49 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
     }
   }
 
+  private async resolveImageBytes(item: any): Promise<Uint8Array | null> {
+    if (!item) return null;
+    if (item instanceof Uint8Array || item?.byteLength !== undefined) {
+      return item as Uint8Array;
+    }
+    if (typeof item === 'string') {
+      return await fetchBytes(item);
+    }
+    if (item.bytes instanceof Uint8Array || item.bytes?.byteLength !== undefined) {
+      return item.bytes as Uint8Array;
+    }
+    if (typeof item.bytes === 'string') {
+      return await fetchBytes(item.bytes);
+    }
+    if (typeof item.url === 'string') {
+      return await fetchBytes(item.url);
+    }
+    return null;
+  }
+
   /**
    * Draw a 2-column Photograph Grid with dynamic user labels
    */
   async drawPhotoGrid(
-    photos: (Uint8Array | { bytes: Uint8Array; label?: string })[],
+    photos: (string | Uint8Array | { bytes?: Uint8Array; url?: string; label?: string; caption?: string; name?: string })[],
     title: string = 'PHOTOGRAPHS OF PROPERTY',
     maxCellH: number = 180,
     forceNewPage: boolean = true
   ): Promise<void> {
     if (!photos || photos.length === 0) return;
 
-    const normalizedPhotos = photos.map(p => {
-      if (p instanceof Uint8Array || (p as any)?.byteLength !== undefined) {
-        return { bytes: p as Uint8Array, label: '' };
-      }
-      return { bytes: (p as any)?.bytes as Uint8Array, label: (p as any)?.label || '' };
-    }).filter(p => p.bytes && p.bytes.length > 0);
+    const resolvedPhotos = await Promise.all(
+      photos.map(async (p) => {
+        const bytes = await this.resolveImageBytes(p);
+        const label = typeof p === 'object' && p !== null
+          ? ((p as any).label ?? (p as any).caption ?? (p as any).name ?? '')
+          : '';
+        return { bytes, label: String(label || '') };
+      })
+    );
+    const normalizedPhotos = resolvedPhotos.filter(
+      (p): p is { bytes: Uint8Array; label: string } => Boolean(p.bytes && p.bytes.length > 0)
+    );
 
     if (normalizedPhotos.length === 0) return;
 
@@ -969,11 +995,7 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
         const curX = MARGIN_L + j * (cellW + 10);
 
         try {
-          let img = null;
-          try { img = await this.doc.embedPng(p.bytes); } catch { /* ignore */ }
-          if (!img) {
-            try { img = await this.doc.embedJpg(p.bytes); } catch { /* ignore */ }
-          }
+          const img = await this.embedImgSafe(p.bytes);
           if (img) {
             const scale = Math.min((cellW - 8) / img.width, (cellH - 24) / img.height, 1);
             const w = img.width * scale;
@@ -1020,19 +1042,25 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
    * with bounding borders, captions, and page break checking.
    */
   async drawMapGallery(
-    images: (Uint8Array | { bytes: Uint8Array; caption?: string })[],
+    images: (string | Uint8Array | { bytes?: Uint8Array; url?: string; caption?: string; label?: string })[],
     title: string,
     maxImageH: number = 230,
     forceNewPage: boolean = false
   ): Promise<void> {
     if (!images || images.length === 0) return;
 
-    const normalized = images.map(item => {
-      if (item instanceof Uint8Array || (item as any)?.byteLength !== undefined) {
-        return { bytes: item as Uint8Array, caption: '' };
-      }
-      return { bytes: (item as any)?.bytes as Uint8Array, caption: (item as any)?.caption || '' };
-    }).filter(i => i.bytes && i.bytes.length > 0);
+    const resolved = await Promise.all(
+      images.map(async (item) => {
+        const bytes = await this.resolveImageBytes(item);
+        const caption = typeof item === 'object' && item !== null
+          ? ((item as any).caption ?? (item as any).label ?? '')
+          : '';
+        return { bytes, caption: String(caption || '') };
+      })
+    );
+    const normalized = resolved.filter(
+      (i): i is { bytes: Uint8Array; caption: string } => Boolean(i.bytes && i.bytes.length > 0)
+    );
 
     if (normalized.length === 0) return;
 
@@ -1069,23 +1097,28 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
    * Does NOT force a trailing page break so maps can continue directly with a line break.
    */
   async drawDocumentsGallery(
-    images: (Uint8Array | { bytes: Uint8Array; caption?: string; name?: string; title?: string })[],
+    images: (string | Uint8Array | { bytes?: Uint8Array; url?: string; caption?: string; name?: string; title?: string })[],
     _title?: string,
     maxImageH: number = 240,
     forceNewPage: boolean = false
   ): Promise<void> {
     if (!images || images.length === 0) return;
 
-    const normalized = images.map((item, idx) => {
-      if (item instanceof Uint8Array || (item as any)?.byteLength !== undefined) {
-        return { bytes: item as Uint8Array, title: `DOCUMENT ${idx + 1}` };
-      }
-      const rawTitle = (item as any)?.name ?? (item as any)?.caption ?? (item as any)?.title;
-      const titleStr = rawTitle !== undefined && rawTitle !== null && String(rawTitle).trim().length > 0
-        ? String(rawTitle).trim()
-        : `DOCUMENT ${idx + 1}`;
-      return { bytes: (item as any)?.bytes as Uint8Array, title: titleStr };
-    }).filter(i => i.bytes && i.bytes.length > 0);
+    const resolved = await Promise.all(
+      images.map(async (item, idx) => {
+        const bytes = await this.resolveImageBytes(item);
+        const rawTitle = typeof item === 'object' && item !== null
+          ? ((item as any).name ?? (item as any).caption ?? (item as any).title)
+          : undefined;
+        const titleStr = rawTitle !== undefined && rawTitle !== null && String(rawTitle).trim().length > 0
+          ? String(rawTitle).trim()
+          : `DOCUMENT ${idx + 1}`;
+        return { bytes, title: titleStr };
+      })
+    );
+    const normalized = resolved.filter(
+      (i): i is { bytes: Uint8Array; title: string } => Boolean(i.bytes && i.bytes.length > 0)
+    );
 
     if (normalized.length === 0) return;
 
@@ -1141,6 +1174,63 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
         this.drawMergedTable(pd.allRows, pd.merges || [], pd.colWidths || []);
       } else if (pd.headers && pd.headers.length > 0) {
         this.drawDataTable(pd.headers, pd.rows || []);
+      }
+    }
+  }
+
+  /**
+   * Draw all standard attachments (Documents, all 5 Map categories, Property Photographs)
+   * using safe field resolution across standard and legacy keys.
+   */
+  async drawStandardAttachments(
+    rawFields?: any,
+    opts?: {
+      mapTitle?: string;
+      photoTitle?: string;
+      order?: ('docs' | 'maps' | 'photos')[];
+    }
+  ): Promise<void> {
+    const f = rawFields || (this as any).fields || {};
+    const toList = (val: any): any[] => {
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (typeof val === 'string' && val.trim()) return [val.trim()];
+      return [];
+    };
+
+    const rawDocs = toList(f.documentImages?.length ? f.documentImages : (f.propertyDocuments?.length ? f.propertyDocuments : f.documents));
+    const docNames: string[] = Array.isArray(f.documentImageNames)
+      ? f.documentImageNames
+      : (Array.isArray(f.propertyDocumentNames) ? f.propertyDocumentNames : []);
+    const docs = rawDocs.map((d: any, i: number) =>
+      typeof d === 'string' ? { url: d, name: docNames[i] || '' } : d
+    );
+
+    const maps = [
+      ...toList(f.locationMapImages?.length ? f.locationMapImages : (f.locationMaps?.length ? f.locationMaps : f.locationMapImage)),
+      ...toList(f.mouzaMapImages?.length ? f.mouzaMapImages : f.mouzaMapImage),
+      ...toList(f.sketchMapImages?.length ? f.sketchMapImages : f.sketchMapImage),
+      ...toList(f.cadastralMapImages?.length ? f.cadastralMapImages : f.cadastralMapImage),
+      ...toList(f.bdaMapImages?.length ? f.bdaMapImages : f.bdaMapImage),
+      ...toList(f.maps),
+      ...toList(f.mapImages),
+    ];
+
+    const rawPhotos = toList(f.propertyImages?.length ? f.propertyImages : (f.propertyPhotos?.length ? f.propertyPhotos : (f.photographs?.length ? f.photographs : f.photos)));
+    const photoNames: string[] = Array.isArray(f.propertyImageNames)
+      ? f.propertyImageNames
+      : (Array.isArray(f.propertyPhotoNames) ? f.propertyPhotoNames : []);
+    const photos = rawPhotos.map((p: any, i: number) =>
+      typeof p === 'string' ? { url: p, label: photoNames[i] || '' } : p
+    );
+
+    const order = opts?.order || ['docs', 'maps', 'photos'];
+    for (const part of order) {
+      if (part === 'docs' && docs.length > 0) {
+        await this.drawDocumentsGallery(docs);
+      } else if (part === 'maps' && maps.length > 0) {
+        await this.drawMapGallery(maps, opts?.mapTitle || 'LOCATION SKETCH / ROUTE MAP');
+      } else if (part === 'photos' && photos.length > 0) {
+        await this.drawPhotoGrid(photos, opts?.photoTitle || 'PHOTOGRAPHS OF PROPERTY');
       }
     }
   }

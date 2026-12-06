@@ -256,5 +256,7 @@ export class PDFIciciBankHlLapBbgRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([{ label: 'Date', value: this.getF('iciciBbgDeclDate') || 'NA', labelWidth: 250, valueWidth: CONTENT_W - 250 }]);
     this.drawKeyValueRow([{ label: 'Place', value: this.getF('iciciBbgDeclPlace') || 'NA', labelWidth: 250, valueWidth: CONTENT_W - 250 }]);
     this.cursorY += 10;
+
+    await this.drawStandardAttachments(this.fields);
   }
 }

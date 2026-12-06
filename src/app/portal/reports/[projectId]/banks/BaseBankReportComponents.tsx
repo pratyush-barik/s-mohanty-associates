@@ -2933,6 +2933,202 @@ export function useMapUploadHandlers({
   };
 }
 
+async function uploadReportMediaFiles(
+  files: FileList,
+  projectId: string | undefined,
+  prefix: string,
+  maxMb: number = 10
+): Promise<string[]> {
+  const pid = projectId || 'general';
+  const urls: string[] = [];
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    if (file.size > maxMb * 1024 * 1024) {
+      throw new Error(`${file.name} exceeds ${maxMb}MB limit.`);
+    }
+    const ext = file.name.split('.').pop() || 'jpg';
+    const fileName = `${prefix}-${pid}-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
+    const filePath = `temp-photos/${pid}/${fileName}`;
+    const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
+    if (error) throw error;
+    const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
+    urls.push(data.publicUrl);
+  }
+  return urls;
+}
+
+/**
+ * Reusable local upload/remove/rename/reorder handlers for <BaseDocumentsSection />.
+ */
+export function useDocumentUploadHandlers({
+  projectId,
+  docField = 'documentImages',
+  nameField = 'documentImageNames',
+  fields,
+  setFields,
+  onUpdateField,
+}: {
+  projectId?: string;
+  docField?: string;
+  nameField?: string;
+  fields?: Record<string, any>;
+  setFields?: React.Dispatch<React.SetStateAction<any>>;
+  onUpdateField?: (key: string, value: any) => void;
+}) {
+  const [docUploading, setDocUploading] = useState(false);
+  const fieldsRef = useRef(fields);
+  fieldsRef.current = fields;
+
+  const updateBoth = (nextDocs: string[], nextNames: string[]) => {
+    if (setFields) {
+      setFields((prev: any) => ({ ...prev, [docField]: nextDocs, [nameField]: nextNames }));
+    } else if (onUpdateField) {
+      onUpdateField(docField, nextDocs);
+      onUpdateField(nameField, nextNames);
+    }
+  };
+
+  const handleUploadDocument = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setDocUploading(true);
+    try {
+      const urls = await uploadReportMediaFiles(files, projectId, 'doc', 10);
+      const newNames = urls.map(() => '');
+      if (setFields) {
+        setFields((prev: any) => ({
+          ...prev,
+          [docField]: [...(Array.isArray(prev?.[docField]) ? prev[docField] : []), ...urls],
+          [nameField]: [...(Array.isArray(prev?.[nameField]) ? prev[nameField] : []), ...newNames],
+        }));
+      } else if (onUpdateField) {
+        const curDocs = Array.isArray(fieldsRef.current?.[docField]) ? fieldsRef.current[docField] : [];
+        const curNames = Array.isArray(fieldsRef.current?.[nameField]) ? fieldsRef.current[nameField] : [];
+        onUpdateField(docField, [...curDocs, ...urls]);
+        onUpdateField(nameField, [...curNames, ...newNames]);
+      }
+    } catch (err: any) {
+      alert(`Error uploading document: ${err?.message || String(err)}`);
+    } finally {
+      setDocUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const getDocumentSectionProps = (currentFields: Record<string, any>) => {
+    const docs: string[] = Array.isArray(currentFields?.[docField]) ? currentFields[docField] : [];
+    const names: string[] = Array.isArray(currentFields?.[nameField]) ? currentFields[nameField] : [];
+    return {
+      documentImages: docs,
+      documentImageNames: names,
+      uploading: docUploading,
+      onUploadDocument: handleUploadDocument,
+      onRemoveDocument: (idx: number) => {
+        updateBoth(docs.filter((_, i) => i !== idx), names.filter((_, i) => i !== idx));
+      },
+      onDocumentNameChange: (idx: number, name: string) => {
+        const nextNames = [...names];
+        while (nextNames.length <= idx) nextNames.push('');
+        nextNames[idx] = name;
+        if (setFields) {
+          setFields((prev: any) => ({ ...prev, [nameField]: nextNames }));
+        } else if (onUpdateField) {
+          onUpdateField(nameField, nextNames);
+        }
+      },
+      onReorderDocuments: (newDocs: string[], newNames: string[]) => updateBoth(newDocs, newNames),
+    };
+  };
+
+  return { docUploading, handleUploadDocument, getDocumentSectionProps };
+}
+
+/**
+ * Reusable local upload/remove/rename/reorder handlers for <BasePhotographsSection />.
+ */
+export function usePhotoUploadHandlers({
+  projectId,
+  photoField = 'propertyImages',
+  nameField = 'propertyImageNames',
+  fields,
+  setFields,
+  onUpdateField,
+}: {
+  projectId?: string;
+  photoField?: string;
+  nameField?: string;
+  fields?: Record<string, any>;
+  setFields?: React.Dispatch<React.SetStateAction<any>>;
+  onUpdateField?: (key: string, value: any) => void;
+}) {
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const fieldsRef = useRef(fields);
+  fieldsRef.current = fields;
+
+  const updateBoth = (nextPhotos: string[], nextNames: string[]) => {
+    if (setFields) {
+      setFields((prev: any) => ({ ...prev, [photoField]: nextPhotos, [nameField]: nextNames }));
+    } else if (onUpdateField) {
+      onUpdateField(photoField, nextPhotos);
+      onUpdateField(nameField, nextNames);
+    }
+  };
+
+  const handleUploadPhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setPhotoUploading(true);
+    try {
+      const urls = await uploadReportMediaFiles(files, projectId, 'photo', 10);
+      const newNames = urls.map(() => '');
+      if (setFields) {
+        setFields((prev: any) => ({
+          ...prev,
+          [photoField]: [...(Array.isArray(prev?.[photoField]) ? prev[photoField] : []), ...urls],
+          [nameField]: [...(Array.isArray(prev?.[nameField]) ? prev[nameField] : []), ...newNames],
+        }));
+      } else if (onUpdateField) {
+        const curPhotos = Array.isArray(fieldsRef.current?.[photoField]) ? fieldsRef.current[photoField] : [];
+        const curNames = Array.isArray(fieldsRef.current?.[nameField]) ? fieldsRef.current[nameField] : [];
+        onUpdateField(photoField, [...curPhotos, ...urls]);
+        onUpdateField(nameField, [...curNames, ...newNames]);
+      }
+    } catch (err: any) {
+      alert(`Error uploading property image: ${err?.message || String(err)}`);
+    } finally {
+      setPhotoUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const getPhotoSectionProps = (currentFields: Record<string, any>) => {
+    const photos: string[] = Array.isArray(currentFields?.[photoField]) ? currentFields[photoField] : [];
+    const names: string[] = Array.isArray(currentFields?.[nameField]) ? currentFields[nameField] : [];
+    return {
+      propertyImages: photos,
+      propertyImageNames: names,
+      uploading: photoUploading,
+      onUploadImages: handleUploadPhotos,
+      onRemoveImage: (idx: number) => {
+        updateBoth(photos.filter((_, i) => i !== idx), names.filter((_, i) => i !== idx));
+      },
+      onImageNameChange: (idx: number, name: string) => {
+        const nextNames = [...names];
+        while (nextNames.length <= idx) nextNames.push('');
+        nextNames[idx] = name;
+        if (setFields) {
+          setFields((prev: any) => ({ ...prev, [nameField]: nextNames }));
+        } else if (onUpdateField) {
+          onUpdateField(nameField, nextNames);
+        }
+      },
+      onReorderImages: (newPhotos: string[], newNames: string[]) => updateBoth(newPhotos, newNames),
+    };
+  };
+
+  return { photoUploading, handleUploadPhotos, getPhotoSectionProps };
+}
+
 export const STANDARD_DOCUMENTS_PROVIDED_OPTIONS: string[] = [
   'Copy of Sale Deed',
   'ROR / Patta / Khata',

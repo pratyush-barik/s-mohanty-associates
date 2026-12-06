@@ -372,6 +372,7 @@ export class PDFVarthanaFinanceRenderer extends PDFBankRenderer {
       ...(this.fields.sketchMapImages || []),
       ...(this.fields.mouzaMapImages || []),
       ...(this.fields.cadastralMapImages || []),
+      ...(this.fields.bdaMapImages || []),
       ...(this.fields.maps || []),
     ];
     if (maps && maps.length > 0) {

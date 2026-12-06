@@ -15,6 +15,8 @@ import { SignatureStampControl,
   ReportActionBar,
   BasePhotoBucketModal,
   useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
   UnitInput,
 } from '../BaseBankReportComponents';
 import {
@@ -1423,6 +1425,22 @@ export function KotakEnclosuresSections({
     onUpdateField: (k, v) => handleChange(k as keyof KotakHLLAPFields, v),
   });
 
+  const { getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    docField: 'propertyDocuments',
+    nameField: 'propertyDocumentNames',
+    fields,
+    onUpdateField: (k, v) => handleChange(k as keyof KotakHLLAPFields, v),
+  });
+
+  const { getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    photoField: 'propertyPhotos',
+    nameField: 'propertyPhotoNames',
+    fields,
+    onUpdateField: (k, v) => handleChange(k as keyof KotakHLLAPFields, v),
+  });
+
   return (
     <>
       {/* Enclosure 1: Documents */}
@@ -1431,23 +1449,8 @@ export function KotakEnclosuresSections({
           title="Property Documents"
           sectionId="sec-docs-gallery"
           sectionNumber={sectionNumbers.docs}
-          documentImages={fields.propertyDocuments || []}
-          documentImageNames={fields.propertyDocumentNames || []}
+          {...getDocumentSectionProps(fields)}
           isReadOnly={isReadOnly}
-          onRemoveDocument={(idx: number) => {
-            handleChange('propertyDocuments', (fields.propertyDocuments || []).filter((_: any, i: number) => i !== idx));
-            handleChange('propertyDocumentNames', (fields.propertyDocumentNames || []).filter((_: any, i: number) => i !== idx));
-          }}
-          onDocumentNameChange={(idx: number, name: string) => {
-            const arr = [...(fields.propertyDocumentNames || [])];
-            while (arr.length <= idx) arr.push('');
-            arr[idx] = name;
-            handleChange('propertyDocumentNames', arr);
-          }}
-          onReorderDocuments={(newDocs: string[], newNames: string[]) => {
-            handleChange('propertyDocuments', newDocs);
-            handleChange('propertyDocumentNames', newNames);
-          }}
         />
       </div>
 
@@ -1474,25 +1477,10 @@ export function KotakEnclosuresSections({
           title="Property Site Photographs"
           sectionId="sec-photos"
           sectionNumber={sectionNumbers.photos}
-          propertyImages={fields.propertyPhotos || []}
-          propertyImageNames={fields.propertyPhotoNames || []}
+          {...getPhotoSectionProps(fields)}
           isReadOnly={isReadOnly}
           bucketCount={bucketImages?.length || 0}
           onOpenBucketPicker={() => setIsPhotoModalOpen(true)}
-          onRemoveImage={(idx: number) => {
-            handleChange('propertyPhotos', (fields.propertyPhotos || []).filter((_: any, i: number) => i !== idx));
-            handleChange('propertyPhotoNames', (fields.propertyPhotoNames || []).filter((_: any, i: number) => i !== idx));
-          }}
-          onImageNameChange={(idx: number, name: string) => {
-            const arr = [...(fields.propertyPhotoNames || [])];
-            while (arr.length <= idx) arr.push('');
-            arr[idx] = name;
-            handleChange('propertyPhotoNames', arr);
-          }}
-          onReorderImages={(newImgs: string[], newNames: string[]) => {
-            handleChange('propertyPhotos', newImgs);
-            handleChange('propertyPhotoNames', newNames);
-          }}
         />
       </div>
     </>
@@ -1542,6 +1530,22 @@ export function KotakUniversalEnclosuresAndActions({
     onUpdateField: (k, v) => handleChange(k as keyof KotakHLLAPFields, v),
   });
 
+  const { getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    docField: 'propertyDocuments',
+    nameField: 'propertyDocumentNames',
+    fields,
+    onUpdateField: (k, v) => handleChange(k as keyof KotakHLLAPFields, v),
+  });
+
+  const { getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    photoField: 'propertyPhotos',
+    nameField: 'propertyPhotoNames',
+    fields,
+    onUpdateField: (k, v) => handleChange(k as keyof KotakHLLAPFields, v),
+  });
+
   return (
     <>
       {/* Enclosure 1: Documents */}
@@ -1550,23 +1554,8 @@ export function KotakUniversalEnclosuresAndActions({
           title="Property Documents"
           sectionId="sec-docs-gallery"
           sectionNumber={sectionNumbers.docs}
-          documentImages={fields.propertyDocuments || []}
-          documentImageNames={fields.propertyDocumentNames || []}
+          {...getDocumentSectionProps(fields)}
           isReadOnly={isReadOnly}
-          onRemoveDocument={(idx: number) => {
-            handleChange('propertyDocuments', (fields.propertyDocuments || []).filter((_: any, i: number) => i !== idx));
-            handleChange('propertyDocumentNames', (fields.propertyDocumentNames || []).filter((_: any, i: number) => i !== idx));
-          }}
-          onDocumentNameChange={(idx: number, name: string) => {
-            const arr = [...(fields.propertyDocumentNames || [])];
-            while (arr.length <= idx) arr.push('');
-            arr[idx] = name;
-            handleChange('propertyDocumentNames', arr);
-          }}
-          onReorderDocuments={(newDocs: string[], newNames: string[]) => {
-            handleChange('propertyDocuments', newDocs);
-            handleChange('propertyDocumentNames', newNames);
-          }}
         />
       </div>
 
@@ -1593,25 +1582,10 @@ export function KotakUniversalEnclosuresAndActions({
           title="Property Site Photographs"
           sectionId="sec-photos"
           sectionNumber={sectionNumbers.photos}
-          propertyImages={fields.propertyPhotos || []}
-          propertyImageNames={fields.propertyPhotoNames || []}
+          {...getPhotoSectionProps(fields)}
           isReadOnly={isReadOnly}
           bucketCount={bucketImages?.length || 0}
           onOpenBucketPicker={() => setIsPhotoModalOpen(true)}
-          onRemoveImage={(idx: number) => {
-            handleChange('propertyPhotos', (fields.propertyPhotos || []).filter((_: any, i: number) => i !== idx));
-            handleChange('propertyPhotoNames', (fields.propertyPhotoNames || []).filter((_: any, i: number) => i !== idx));
-          }}
-          onImageNameChange={(idx: number, name: string) => {
-            const arr = [...(fields.propertyPhotoNames || [])];
-            while (arr.length <= idx) arr.push('');
-            arr[idx] = name;
-            handleChange('propertyPhotoNames', arr);
-          }}
-          onReorderImages={(newImgs: string[], newNames: string[]) => {
-            handleChange('propertyPhotos', newImgs);
-            handleChange('propertyPhotoNames', newNames);
-          }}
         />
       </div>
 

@@ -25,6 +25,8 @@ import { SignatureStampControl,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
   useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFDcbHlLapSmeRenderer } from '@/lib/banks/pdf-dcb-hl-lap-sme-renderer';
@@ -182,6 +184,16 @@ export default function DCBHLLAPSME({
   const { getMapSectionProps } = useMapUploadHandlers({
     projectId,
     locationField: 'locationMapImages',
+    setFields,
+  });
+
+  const { getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    setFields,
+  });
+
+  const { getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
     setFields,
   });
 
@@ -1401,23 +1413,8 @@ export default function DCBHLLAPSME({
               title="Verified Property Documents"
               sectionId="section-documents"
               sectionNumber={8}
-              documentImages={fields.documentImages || []}
-              documentImageNames={fields.documentImageNames || []}
+              {...getDocumentSectionProps(fields)}
               isReadOnly={isReadOnly}
-              onRemoveDocument={(idx) => {
-                handleChange('documentImages', (fields.documentImages || []).filter((_: any, i: number) => i !== idx));
-                handleChange('documentImageNames', (fields.documentImageNames || []).filter((_: any, i: number) => i !== idx));
-              }}
-              onDocumentNameChange={(idx, name) => {
-                const arr = [...(fields.documentImageNames || [])];
-                while (arr.length <= idx) arr.push('');
-                arr[idx] = name;
-                handleChange('documentImageNames', arr);
-              }}
-              onReorderDocuments={(newImgs, newNames) => {
-                handleChange('documentImages', newImgs);
-                handleChange('documentImageNames', newNames);
-              }}
             />
           </div>
 
@@ -1442,27 +1439,12 @@ export default function DCBHLLAPSME({
               title="Actual Site Photographs"
               sectionId="section-photographs"
               sectionNumber={10}
-              propertyImages={fields.propertyImages || []}
-              propertyImageNames={fields.propertyImageNames || []}
+              {...getPhotoSectionProps(fields)}
               isReadOnly={isReadOnly}
               bucketCount={bucketImages?.length || 0}
               onOpenBucketPicker={() => {
                 setPhotoModalTarget('photos');
                 setShowBucketModal(true);
-              }}
-              onRemoveImage={(idx) => {
-                handleChange('propertyImages', (fields.propertyImages || []).filter((_: any, i: number) => i !== idx));
-                handleChange('propertyImageNames', (fields.propertyImageNames || []).filter((_: any, i: number) => i !== idx));
-              }}
-              onImageNameChange={(idx, name) => {
-                const arr = [...(fields.propertyImageNames || [])];
-                while (arr.length <= idx) arr.push('');
-                arr[idx] = name;
-                handleChange('propertyImageNames', arr);
-              }}
-              onReorderImages={(newImgs, newNames) => {
-                handleChange('propertyImages', newImgs);
-                handleChange('propertyImageNames', newNames);
               }}
             />
           </div>

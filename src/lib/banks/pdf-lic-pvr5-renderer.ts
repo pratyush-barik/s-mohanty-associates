@@ -185,15 +185,9 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
       { label: 'SIGNATURE OF THE VALUER\n(S MOHANTY ASSOCIATES)', value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
     ]);
 
-    // Attachments
-    if (this.fields.propertyImages?.length > 0) {
-      await this.drawPhotoGrid(this.fields.propertyImages);
-    }
-    if (this.fields.locationMapImages?.length > 0 || this.fields.mouzaMapImages?.length > 0) {
-      await this.drawMapGallery([...(this.fields.locationMapImages || []), ...(this.fields.mouzaMapImages || [])], 'LOCATION SKETCH / PROGRESS MAPS');
-    }
-    if (this.fields.documentImages?.length > 0) {
-      await this.drawDocumentsGallery(this.fields.documentImages);
-    }
+    await this.drawStandardAttachments(this.fields, {
+      mapTitle: 'LOCATION SKETCH / PROGRESS MAPS',
+      order: ['photos', 'maps', 'docs'],
+    });
   }
 }

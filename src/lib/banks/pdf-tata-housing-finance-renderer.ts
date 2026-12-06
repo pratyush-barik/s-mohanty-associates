@@ -382,25 +382,9 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
       },
     ]);
 
-    // ═══════════════════════════════════════════════
-    // ATTACHMENTS (DOCUMENTS, MAPS, PHOTOGRAPHS)
-    // ═══════════════════════════════════════════════
-    if (this.fields.documentImages && this.fields.documentImages.length > 0) {
-      await this.drawDocumentsGallery(this.fields.documentImages);
-    }
-
-    const maps = [
-      ...(this.fields.locationMapImages || []),
-      ...(this.fields.mouzaMapImages || []),
-      ...(this.fields.sketchMapImages || []),
-    ];
-    if (maps.length > 0) {
-      await this.drawMapGallery(maps, 'LOCATION ROUTE & REVENUE MOUZA MAPS');
-    }
-
-    if (this.fields.propertyImages && this.fields.propertyImages.length > 0) {
-      await this.drawPhotoGrid(this.fields.propertyImages);
-    }
+    await this.drawStandardAttachments(this.fields, {
+      mapTitle: 'LOCATION ROUTE & REVENUE MOUZA MAPS',
+    });
   }
 }
 

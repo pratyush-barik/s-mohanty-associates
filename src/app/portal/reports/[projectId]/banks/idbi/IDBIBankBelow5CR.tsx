@@ -20,6 +20,8 @@ import { SignatureStampControl,
   BasePhotographsSection,
   ActiveConfigBanner,
   useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
   DocumentsProvidedCheckboxGroup,
   UnitInput,
 } from '../BaseBankReportComponents';
@@ -261,6 +263,16 @@ export default function IDBIBankBelow5CR({
   const { getMapSectionProps } = useMapUploadHandlers({
     projectId,
     locationField: 'locationMapImages',
+    setFields,
+  });
+
+  const { getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    setFields,
+  });
+
+  const { getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
     setFields,
   });
 
@@ -1337,10 +1349,8 @@ export default function IDBIBankBelow5CR({
       {/* ── Section: Base Documents ── */}
       <BaseDocumentsSection
         title="Documents" sectionNumber={11}
-        documentImages={fields.documentImages || []}
-        documentImageNames={fields.documentImageNames || []}
+        {...getDocumentSectionProps(fields)}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionId="section-documents"
       />
 
@@ -1361,10 +1371,8 @@ export default function IDBIBankBelow5CR({
       {/* ── Section: Photographs ── */}
       <BasePhotographsSection
         title="Photographs" sectionNumber={13}
-        propertyImages={fields.propertyImages || []}
-        propertyImageNames={fields.propertyImageNames || []}
+        {...getPhotoSectionProps(fields)}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionId="section-photographs"
       />
     </div>

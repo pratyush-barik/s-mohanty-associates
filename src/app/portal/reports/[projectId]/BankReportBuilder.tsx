@@ -1077,41 +1077,47 @@ export default function BankReportBuilder({
     setUploading(fieldName);
     setUploadError(null);
 
-    const arrayFields = ['propertyImages', 'sketchMapImages', 'locationMapImages', 'mouzaMapImages', 'cadastralMapImages', 'bdaMapImages'];
-    if (arrayFields.includes(fieldName)) {
-      const currentList = Array.isArray((fields as any)[fieldName])
-        ? [...(fields as any)[fieldName]]
-        : normalizeMapImages((fields as any)[fieldName]);
-      const newUrls = [...currentList];
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); continue; }
+    try {
+      const arrayFields = ['propertyImages', 'sketchMapImages', 'locationMapImages', 'mouzaMapImages', 'cadastralMapImages', 'bdaMapImages'];
+      if (arrayFields.includes(fieldName)) {
+        const currentList = Array.isArray((fields as any)[fieldName])
+          ? [...(fields as any)[fieldName]]
+          : normalizeMapImages((fields as any)[fieldName]);
+        const newUrls = [...currentList];
+        for (let i = 0; i < fileList.length; i++) {
+          const file = fileList[i];
+          if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); continue; }
+          const ext = file.name.split('.').pop();
+          const fileName = `${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
+          const filePath = `temp-photos/${projectId}/${fileName}`;
+          const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
+          if (error) { setUploadError(`Failed: ${error.message}`); continue; }
+          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
+          newUrls.push(data.publicUrl);
+        }
+        handleChange(fieldName as any, newUrls);
+        if (fieldName === 'locationMapImages') handleChange('locationMapImage', newUrls[0] || '');
+        if (fieldName === 'mouzaMapImages') handleChange('mouzaMapImage', newUrls[0] || '');
+        if (fieldName === 'cadastralMapImages') handleChange('cadastralMapImage', newUrls[0] || '');
+      } else {
+        const file = fileList[0];
+        if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); return; }
         const ext = file.name.split('.').pop();
-        const fileName = `${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
+        const fileName = `${projectId}-${fieldName}-${Date.now()}.${ext}`;
         const filePath = `temp-photos/${projectId}/${fileName}`;
         const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) { setUploadError(`Failed: ${error.message}`); continue; }
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
+        if (error) { setUploadError(`Failed: ${error.message}`); }
+        else {
+          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
+          handleChange(fieldName as any, data.publicUrl);
+        }
       }
-      handleChange(fieldName as any, newUrls);
-      if (fieldName === 'locationMapImages') handleChange('locationMapImage', newUrls[0] || '');
-      if (fieldName === 'mouzaMapImages') handleChange('mouzaMapImage', newUrls[0] || '');
-      if (fieldName === 'cadastralMapImages') handleChange('cadastralMapImage', newUrls[0] || '');
-    } else {
-      const file = fileList[0];
-      if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); setUploading(false); return; }
-      const ext = file.name.split('.').pop();
-      const fileName = `${projectId}-${fieldName}-${Date.now()}.${ext}`;
-      const filePath = `temp-photos/${projectId}/${fileName}`;
-      const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-      if (error) { setUploadError(`Failed: ${error.message}`); }
-      else {
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        handleChange(fieldName as any, data.publicUrl);
-      }
+    } catch (err: any) {
+      setUploadError(`Upload failed: ${err?.message || String(err)}`);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
     }
-    setUploading(false);
   };
 
   const removeImage = (index: number) => {
@@ -1160,9 +1166,11 @@ export default function BankReportBuilder({
       handleChange('documentImages' as any, [...(fields.documentImages || []), ...urls]);
       handleChange('documentImageNames' as any, [...(fields.documentImageNames || []), ...names]);
     } catch (err: any) {
-      alert(`Upload error: ${err.message}`);
+      setUploadError(`Document upload failed: ${err?.message || String(err)}`);
+      alert(`Upload error: ${err?.message || String(err)}`);
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   };
 
@@ -1244,13 +1252,14 @@ export default function BankReportBuilder({
     try {
       const propertyImgs = Array.isArray(fields.propertyImages) ? fields.propertyImages.filter(img => typeof img === 'string' && img.length > 0) : [];
 
+      const normLocationImages = normalizeMapImages(fields.locationMapImages || fields.locationMapImage);
       const normMouzaImages = fields.mouzaMapImages || normalizeMapImages(fields.mouzaMapImage);
       const normCadastralImages = fields.cadastralMapImages || normalizeMapImages(fields.cadastralMapImage);
       const normBdaImages = normalizeMapImages(fields.bdaMapImages);
 
       const imageResults = await Promise.all([
         ...propertyImgs.map(url => fetchBytes(url)),
-        ...(fields.locationMapImage ? [fetchBytes(fields.locationMapImage)] : []),
+        ...normLocationImages.map(url => fetchBytes(url)),
         ...normMouzaImages.map(url => fetchBytes(url)),
         ...(fields.sketchMapImages && fields.sketchMapImages.length > 0 ? fields.sketchMapImages.map(u => fetchBytes(u)) : []),
         ...normCadastralImages.map(url => fetchBytes(url)),
@@ -1259,7 +1268,8 @@ export default function BankReportBuilder({
 
       const propImageBytes: Uint8Array[] = imageResults.slice(0, propertyImgs.length).filter(Boolean) as Uint8Array[];
       let imgIdx = propertyImgs.length;
-      const locationBytes = fields.locationMapImage ? imageResults[imgIdx++] : null;
+      const locationBytesList = normLocationImages.length > 0 ? imageResults.slice(imgIdx, imgIdx + normLocationImages.length).filter(Boolean) as Uint8Array[] : null;
+      if (normLocationImages.length) imgIdx += normLocationImages.length;
 
       const mouzaBytesList = normMouzaImages.length > 0 ? imageResults.slice(imgIdx, imgIdx + normMouzaImages.length).filter(Boolean) as Uint8Array[] : null;
       if (normMouzaImages.length) imgIdx += normMouzaImages.length;
@@ -1643,16 +1653,21 @@ export default function BankReportBuilder({
       };
 
       // ── 1. Google Satellite Map (Location Map) ──
-      if (locationBytes && locationBytes.length > 0) {
-        const latLongStr = (fields.latitude || fields.longitude) 
-          ? ` (LAT: ${fields.latitude || 'N/A'}, LONG: ${fields.longitude || 'N/A'})` 
+      if (locationBytesList && locationBytesList.length > 0) {
+        const latLongStr = (fields.latitude || fields.longitude)
+          ? ` (LAT: ${fields.latitude || 'N/A'}, LONG: ${fields.longitude || 'N/A'})`
           : '';
-        drawMapHeader(`GOOGLE SATELLITE MAP${latLongStr}`);
-        r.advanceCursor(8);
-        await r.drawImageBlock(locationBytes, {
-          maxWidth: 450, maxHeight: 300, centered: true,
-        });
-        r.advanceCursor(10);
+        for (let i = 0; i < locationBytesList.length; i++) {
+          const lBytes = locationBytesList[i];
+          if (lBytes) {
+            drawMapHeader(`GOOGLE SATELLITE MAP${locationBytesList.length > 1 ? ` ${i + 1}` : ''}${i === 0 ? latLongStr : ''}`);
+            r.advanceCursor(8);
+            await r.drawImageBlock(lBytes, {
+              maxWidth: 450, maxHeight: 300, centered: true,
+            });
+            r.advanceCursor(10);
+          }
+        }
       }
 
       // ── 2. Mouza Map ──
@@ -2932,6 +2947,12 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
             {sec.render(fields, handleChange, isReadOnly, projectCode)}
           </Section>
         ))}
+
+        {uploadError && (
+          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+            ⚠️ {uploadError}
+          </div>
+        )}
 
         {/* ── Section Documents ── */}
         {!isSectionHidden('documents') && (

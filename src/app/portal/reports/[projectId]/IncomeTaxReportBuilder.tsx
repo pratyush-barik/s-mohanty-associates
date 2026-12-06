@@ -1316,33 +1316,39 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
     setUploading(true);
     setUploadError(null);
 
-    const uploadedUrls: string[] = [];
-    for (let i = 0; i < fileList.length; i++) {
-      const file = fileList[i];
-      if (file.size > 5 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 5MB.`); continue; }
-      const ext = file.name.split('.').pop();
-      const fileName = `${projectId}-${fieldName}-${Date.now()}-${i}.${ext}`;
-      const filePath = `temp-photos/${projectId}/${fileName}`;
-      const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-      if (error) { setUploadError(`Failed: ${error.message}`); }
-      else {
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        uploadedUrls.push(data.publicUrl);
+    try {
+      const uploadedUrls: string[] = [];
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
+        if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); continue; }
+        const ext = file.name.split('.').pop();
+        const fileName = `${projectId}-${fieldName}-${Date.now()}-${i}.${ext}`;
+        const filePath = `temp-photos/${projectId}/${fileName}`;
+        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
+        if (error) { setUploadError(`Failed: ${error.message}`); }
+        else {
+          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
+          uploadedUrls.push(data.publicUrl);
+        }
       }
-    }
 
-    if (uploadedUrls.length > 0) {
-      if (fieldName === 'propertyImages') {
-        handleChange('propertyImages', [...(fields.propertyImages || []), ...uploadedUrls]);
-      } else if (fieldName === 'sketchMapImages') {
-        handleChange('sketchMapImages', [...(fields.sketchMapImages || []), ...uploadedUrls]);
-      } else if (fieldName === 'easementImages') {
-        handleChange('easementImages', [...(fields.easementImages || []), ...uploadedUrls]);
-      } else {
-        handleChange(fieldName, uploadedUrls[0]);
+      if (uploadedUrls.length > 0) {
+        if (fieldName === 'propertyImages') {
+          handleChange('propertyImages', [...(fields.propertyImages || []), ...uploadedUrls]);
+        } else if (fieldName === 'sketchMapImages') {
+          handleChange('sketchMapImages', [...(fields.sketchMapImages || []), ...uploadedUrls]);
+        } else if (fieldName === 'easementImages') {
+          handleChange('easementImages', [...(fields.easementImages || []), ...uploadedUrls]);
+        } else {
+          handleChange(fieldName, uploadedUrls[0]);
+        }
       }
+    } catch (err: any) {
+      setUploadError(`Upload failed: ${err?.message || String(err)}`);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
     }
-    setUploading(false);
   };
 
   const removeImage = (index: number) => {
@@ -2699,6 +2705,11 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
           </SubSection>
 
           <SubSection id="subsection-photos" title="Appendices: Photos & Maps" defaultOpen={false}>
+{uploadError && (
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700 mb-3">
+              ⚠️ {uploadError}
+            </div>
+          )}
 {/* Property Photographs */}
             <BasePhotographsSection
               propertyImages={fields.propertyImages || []}

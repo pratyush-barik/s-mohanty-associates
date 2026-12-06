@@ -21,6 +21,8 @@ import { SignatureStampControl,
   ActiveConfigBanner,
   FloatingNavigator,
   useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
   UnitInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency } from '@/lib/numberToWords';
@@ -224,6 +226,16 @@ export default function LICPVR1({
   const { getMapSectionProps } = useMapUploadHandlers({
     projectId,
     locationField: 'locationMapImages',
+    setFields,
+  });
+
+  const { getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    setFields,
+  });
+
+  const { getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
     setFields,
   });
 
@@ -728,10 +740,8 @@ export default function LICPVR1({
       {/* â”€â”€ Section: Inherited Documents â”€â”€ */}
       <BaseDocumentsSection
         title="Documents"
-        documentImages={fields.documentImages || []}
-        documentImageNames={fields.documentImageNames || []}
+        {...getDocumentSectionProps(fields)}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionNumber={9}
         sectionId="section-documents"
       />
@@ -752,10 +762,8 @@ export default function LICPVR1({
       {/* â”€â”€ Section: Inherited Photographs â”€â”€ */}
       <BasePhotographsSection
         title="Photographs"
-        propertyImages={fields.propertyImages || []}
-        propertyImageNames={fields.propertyImageNames || []}
+        {...getPhotoSectionProps(fields)}
         isReadOnly={isReadOnly}
-        uploading={false}
         sectionNumber={11}
         sectionId="section-photographs"
       />

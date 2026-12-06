@@ -313,15 +313,8 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
       { label: 'SIGNATURE OF THE VALUER\n(S MOHANTY ASSOCIATES)', value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
     ]);
 
-    // Attachments
-    if (this.fields.documentImages?.length > 0) {
-      await this.drawDocumentsGallery(this.fields.documentImages);
-    }
-    if (this.fields.locationMapImages?.length > 0 || this.fields.mouzaMapImages?.length > 0) {
-      await this.drawMapGallery([...(this.fields.locationMapImages || []), ...(this.fields.mouzaMapImages || [])], 'LOCATION SKETCH / ROUTE MAP');
-    }
-    if (this.fields.propertyImages?.length > 0) {
-      await this.drawPhotoGrid(this.fields.propertyImages);
-    }
+    await this.drawStandardAttachments(this.fields, {
+      mapTitle: 'LOCATION SKETCH / ROUTE MAP',
+    });
   }
 }

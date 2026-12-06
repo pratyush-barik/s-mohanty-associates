@@ -705,5 +705,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: datePlaceText, value: 'Signature / Stamp of empanelled valuer', labelWidth: (CONTENT_W - 30) / 2 }
     ]);
+
+    await this.drawStandardAttachments(this.fields);
   }
 }
