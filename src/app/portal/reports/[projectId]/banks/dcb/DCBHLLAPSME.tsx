@@ -14,7 +14,6 @@ import { SignatureStampControl,
   UnitInput,
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
-  YearInput,
   inputCls,
   selectCls,
   textareaCls,
@@ -825,11 +824,12 @@ export default function DCBHLLAPSME({
             <Section title="Structure & Specifications" number={3} defaultOpen={false}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="1. Year of Construction">
-                  <YearInput
-                    naToggle
+                  <UnitInput
+                    className={inputCls}
                     value={fields.yearOfConstruction || ''}
                     onChange={(val) => handleChange('yearOfConstruction', val)}
                     disabled={isReadOnly}
+                    suffix="Years"
                   />
                 </Field>
                 <Field label="2. Age of the Property">

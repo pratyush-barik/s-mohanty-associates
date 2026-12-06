@@ -13,7 +13,6 @@ import { SignatureStampControl,
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
   STANDARD_ROOF_OPTIONS,
-  YearInput,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -1041,10 +1040,10 @@ export default function AyeFinance({
                 />
               </Field>
               <Field label="2. Year of Construction">
-                <YearInput
-                  naToggle
+                <UnitInput
                   value={fields.yearOfConstruction || ''}
                   onChange={(val) => handleChange('yearOfConstruction', val)}
+                  suffix="Years"
                   disabled={isReadOnly}
                 />
               </Field>

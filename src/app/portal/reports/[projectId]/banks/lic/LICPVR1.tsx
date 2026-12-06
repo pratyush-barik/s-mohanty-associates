@@ -24,7 +24,6 @@ import { SignatureStampControl,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
   UnitInput,
-  YearInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency } from '@/lib/numberToWords';
 
@@ -700,11 +699,11 @@ export default function LICPVR1({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="1. Year of Construction">
-            <YearInput
+            <UnitInput
               className={inputCls}
-              value={fields.annexureYearOfConstruction}
+              value={fields.annexureYearOfConstruction || ''}
               onChange={(val) => handleChange('annexureYearOfConstruction', val)}
-              naToggle
+              suffix="Years"
               disabled={isReadOnly}
             />
           </Field>

@@ -25,7 +25,6 @@ import type { Suggestion } from '@/lib/ai/predictor';
 import { BasePhotographsSection, BaseDateInput, formatReportDate, getEarliestFieldVisit, EarliestFieldVisitBadge } from './banks/BaseBankReportComponents';
 import { UnitInput } from '@/components/UnitInput';
 import { SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, STANDARD_ROOF_OPTIONS } from '@/components/SelectWithCustom';
-import { YearInput } from '@/components/YearInput';
 import { decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 import { formatYearsValue } from '@/lib/unit-input-formatters';
 import { sanitizeFilenameCode } from '@/lib/utils';
@@ -2141,7 +2140,7 @@ Our valuation is based on information obtained from the client and on data gathe
       r.drawSimpleRow('11  Visible damage in the building', fields.visibleDamage);
       r.drawSimpleRow('12  System of air-conditioning', fields.airConditioning || 'N/A');
       r.drawSimpleRow('13  Provision of fire-fighting', fields.fireFighting || 'N/A');
-      r.drawSimpleRow('14  Year of construction', fields.yearOfConstruction || 'N/A');
+      r.drawSimpleRow('14  Year of construction', formatYearsValue(fields.yearOfConstruction, 'N/A').toUpperCase());
       r.drawSimpleRow('15  Type of foundation', fields.foundationType || 'N/A');
       r.drawSimpleRow('16  Superstructure', fields.superstructure || 'N/A');
       r.drawSimpleRow('17  Type of building', fields.buildingType || 'N/A');
@@ -3856,11 +3855,11 @@ Our valuation is based on information obtained from the client and on data gathe
               <Field label="12 System of air-conditioning"><input type="text" value={fields.airConditioning || ''} onChange={e => handleChange('airConditioning', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>
               <Field label="13 Provision of fire-fighting"><input type="text" value={fields.fireFighting || ''} onChange={e => handleChange('fireFighting', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE" disabled={isReadOnly} /></Field>
               <Field label="14 Year of construction">
-                <YearInput
-                  naToggle
-                  naValue="None at site"
+                <UnitInput
                   value={fields.yearOfConstruction || ''}
                   onChange={v => handleChange('yearOfConstruction', v)}
+                  suffix="Years"
+                  inputClassName={inputCls}
                   disabled={isReadOnly}
                 />
               </Field>

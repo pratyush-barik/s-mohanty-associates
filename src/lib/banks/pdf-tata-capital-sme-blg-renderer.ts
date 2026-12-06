@@ -11,6 +11,7 @@ import {
 } from '../pdf-bank-renderer';
 import { rgb } from 'pdf-lib';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
+import { formatYearsValue } from '../bank-input-constraints';
 
 export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
   private fields: any;
@@ -114,7 +115,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     // ==========================================
     this.drawTataPartHeader('B', 'Details of Structure and Specification');
 
-    this.drawTataRow('1', 'Year of construction', this.getF('yearOfConstruction'));
+    this.drawTataRow('1', 'Year of construction', formatYearsValue(this.getF('yearOfConstruction'), 'NA'));
     this.drawTataRow('2', 'Age of the building and anticipated future life', this.getF('ageAndLife'));
     this.drawTataRow('3', 'Present condition of flat & building and maintenance & repair required, if any', this.getF('presentCondition'));
     this.drawTataRow('4', 'Type of construction', this.getF('typeOfConstruction', 'RCC Roofing'));

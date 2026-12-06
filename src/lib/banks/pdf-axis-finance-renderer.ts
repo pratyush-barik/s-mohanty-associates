@@ -214,7 +214,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
     ];
     
     for (const [l1, k1, l2, k2] of sec5Fields) {
-      const v1 = k1 === 'axisAgeOfBuilding' ? formatYearsValue(fv(k1)) : fv(k1);
+      const v1 = (k1 === 'axisAgeOfBuilding' || k1 === 'axisConstructionYear') ? formatYearsValue(fv(k1)) : fv(k1);
       const v2 = k2 === 'axisEstimatedLifeOfBuilding' ? formatYearsValue(fv(k2)) : fv(k2);
       this.drawKeyValueRow([
         { label: l1, value: v1 },

@@ -14,7 +14,6 @@ import { SignatureStampControl,
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
   STANDARD_ROOF_OPTIONS,
-  YearInput,
   BaseDateInput,
   inputCls,
   selectCls,
@@ -1342,11 +1341,12 @@ export default function ManappuramHousing({
                 />
               </Field>
               <Field label="c) Year of Construction">
-                <YearInput
+                <UnitInput
                   value={fields.bldgYearOfConstruction ?? ''}
                   onChange={(val) => handleChange('bldgYearOfConstruction', val)}
-                  naToggle
                   className={inputCls}
+                  disabled={isReadOnly}
+                  suffix="Years"
                 />
               </Field>
               <Field label="Residual Age">

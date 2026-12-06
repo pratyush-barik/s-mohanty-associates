@@ -490,7 +490,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.checkPageBreak(320);
     this.drawSlSection('II', 'Details of Structure and Specifications :');
     this.drawSlRow('1', 'Type of Construction', this.getF('typeOfConstruction', 'RCC Frame'), false, 180);
-    this.drawSlRow('2', 'Year of Construction', this.getF('yearOfConstruction'), false, 180);
+    this.drawSlRow('2', 'Year of Construction', formatYearsValue(this.f.yearOfConstruction, '-'), false, 180);
     this.drawSlRow('3', 'Age of the Property', formatYearsValue(this.f.ageOfProperty, '-'), false, 180);
     this.drawSlRow('4', 'Estimated Future Life', formatYearsValue(this.f.estimatedFutureLife, '-'), false, 180);
     this.drawSlRow('5', 'Present Condition of Building', this.getF('presentConditionOfBuilding', 'Good'), false, 180);

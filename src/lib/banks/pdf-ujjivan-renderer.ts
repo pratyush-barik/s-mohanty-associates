@@ -254,7 +254,7 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
       { label: '8. Flooring', value: this.getF('flooring'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: '9. Year of Construction', value: this.getF('yearOfConstruction'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: '9. Year of Construction', value: formatYearsValue(this.getF('yearOfConstruction')), labelWidth: 140, valueWidth: halfW - 140 },
       { label: '10. Age of Building', value: formatYearsValue(this.getF('ageOfBuilding')), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([

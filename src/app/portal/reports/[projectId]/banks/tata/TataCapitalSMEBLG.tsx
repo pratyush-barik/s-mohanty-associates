@@ -15,7 +15,6 @@ import { SignatureStampControl,
   UnitInput,
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
-  YearInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -751,12 +750,12 @@ export default function TataCapitalSMEBLG({
           <Section title="Structure & Boundaries" id="tata-sec-structure" number={2}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Field label="1. Year of construction">
-                <YearInput
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.yearOfConstruction || ''}
                   onChange={val => handleFieldChange('yearOfConstruction', val)}
-                  naToggle
+                  suffix="Years"
                 />
               </Field>
 

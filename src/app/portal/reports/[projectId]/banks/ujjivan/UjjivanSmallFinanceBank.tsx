@@ -16,7 +16,6 @@ import { SignatureStampControl,
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
   STANDARD_ROOF_OPTIONS,
-  YearInput,
   inputCls,
   selectCls,
   BaseDocumentsSection,
@@ -170,7 +169,7 @@ export default function UjjivanSmallFinanceBank({
     if (!d.roofType) d.roofType = 'RCC Roof';
     if (!d.doorsWindows) d.doorsWindows = 'grilled door & window';
     if (!d.flooring) d.flooring = 'Tile';
-    if (!d.yearOfConstruction) d.yearOfConstruction = '2026';
+    if (!d.yearOfConstruction) d.yearOfConstruction = '';
     if (!d.ageOfBuilding) d.ageOfBuilding = '0';
     if (!d.futureLifeRcc) d.futureLifeRcc = '60';
     if (!d.futureLifeAcSheet) d.futureLifeAcSheet = '0';
@@ -1190,12 +1189,12 @@ export default function UjjivanSmallFinanceBank({
               </Field>
 
               <Field label="Year of Construction">
-                <YearInput
+                <UnitInput
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.yearOfConstruction || ''}
                   onChange={val => handleFieldChange('yearOfConstruction', val)}
-                  naToggle
+                  suffix="Years"
                 />
               </Field>
 

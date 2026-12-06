@@ -25,7 +25,6 @@ import { SignatureStampControl,
   UnitInput,
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
-  YearInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -40,6 +39,7 @@ export const IDBI_ABOVE_5CR_CONFIG: BankConfig = {
     return new PDFSBIFlatAndApartmentRenderer({
       bankName: 'IDBI BANK',
       ...data,
+      formatYearOfConstructionAsYears: true,
     }, projectCode);
   },
 };
@@ -453,6 +453,7 @@ export default function IDBIBankAbove5CR({
       const renderer = new PDFSBIFlatAndApartmentRenderer({
         bankName: 'IDBI BANK',
         ...fields,
+        formatYearOfConstructionAsYears: true,
       }, projectCode);
       const pdfBytes = await renderer.render();
       const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
@@ -703,10 +704,11 @@ export default function IDBIBankAbove5CR({
                 />
               </Field>
               <Field label="Year of Construction">
-                <YearInput
-                  naToggle
+                <UnitInput
+                  className={inputCls}
                   value={fields.yearOfConstruction || ''}
                   onChange={(val) => handleChange('yearOfConstruction', val)}
+                  suffix="Years"
                   disabled={isReadOnly}
                 />
               </Field>

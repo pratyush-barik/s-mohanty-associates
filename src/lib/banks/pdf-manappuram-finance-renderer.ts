@@ -520,7 +520,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('Part - B (Valuation of Building) — Technical Details');
     this.draw4Col('a) Type of Building', this.getF('bldgType'), 'b) Type of construction', this.getF('bldgConstructionType'));
-    this.draw4Col('c) Year of construction', this.getF('bldgYearOfConstruction'), 'Residual age', formatYearsValue(this.getF('bldgResidualAge')));
+    this.draw4Col('c) Year of construction', formatYearsValue(this.getF('bldgYearOfConstruction')), 'Residual age', formatYearsValue(this.getF('bldgResidualAge')));
     this.draw2Col('d) Number of floors & height including basement', this.getF('bldgFloorsAndHeight'));
     this.draw2Col('e) Plinth area floor-wise (Measured BUA)', this.getF('bldgPlinthAreaMeasured'));
     this.draw4Col('f) i) Condition Exterior', this.getF('bldgConditionExterior', 'Good'), 'ii) Condition Interior', this.getF('bldgConditionInterior', 'Good'));

@@ -13,6 +13,7 @@ import {
   fetchBytes,
 } from '../pdf-bank-renderer';
 import { rgb } from 'pdf-lib';
+import { formatYearsValue } from '../bank-input-constraints';
 
 export interface LICPVR1ReportFields {
   // Top Header Metadata
@@ -537,7 +538,7 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
 
     // Age / Life Points
     this.drawTextAt('1.      Year of Construction', MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
-    this.drawTextAt(`: ${d.annexureYearOfConstruction || ''}`, MARGIN_L + 180, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
+    this.drawTextAt(`: ${formatYearsValue(d.annexureYearOfConstruction, '')}`, MARGIN_L + 180, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
     this.cursorY += 14;
 
     this.drawTextAt('2.      Age of the Building and future life', MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });

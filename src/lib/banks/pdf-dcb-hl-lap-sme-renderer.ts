@@ -284,7 +284,7 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
 
     // ── III. Structure and Specifications ────────────────────────────────────
     this.drawSectionHeader('III. DETAILS OF STRUCTURE AND SPECIFICATIONS (PART II)');
-    this.draw2Col('1. Year of construction of building', this.dcb.yearOfConstruction || 'Under construction');
+    this.draw2Col('1. Year of construction of building', formatYearsValue(this.dcb.yearOfConstruction || 'Under construction', 'Under construction'));
     this.draw2Col('2. Age of the property', formatYearsValue(this.dcb.ageOfProperty || '0-Years'));
     this.draw2Col('3. Estimated future life', formatYearsValue(this.dcb.estimatedFutureLife || '60-years'));
     this.draw2Col('4. Present condition of building', this.dcb.presentCondition || 'Good');

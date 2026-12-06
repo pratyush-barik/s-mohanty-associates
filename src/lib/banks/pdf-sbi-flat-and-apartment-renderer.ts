@@ -140,6 +140,7 @@ export interface SBIFlatReportFields {
   aptLocationDoorRoadPin?: string;
   localityDescription?: string;
   yearOfConstruction?: string;
+  formatYearOfConstructionAsYears?: boolean;
   numberOfFloors?: string;
   typeOfStructure?: string;
   dwellingUnitsCount?: string;
@@ -608,7 +609,9 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     ], 'Location');
 
     this.draw2ColRow('3.', 'Description of the locality Residential / Commercial / Mixed', d.sbiFlatLocalityDescription || d.localityDescription || 'Residential');
-    this.draw2ColRow('4.', 'Year of Construction', d.sbiFlatYearOfConstruction || d.yearOfConstruction || '');
+    const rawYoc = d.sbiFlatYearOfConstruction || d.yearOfConstruction || '';
+    const displayYoc = d.formatYearOfConstructionAsYears ? formatYearsValue(rawYoc, '') : rawYoc;
+    this.draw2ColRow('4.', 'Year of Construction', displayYoc);
     this.draw2ColRow('5.', 'Number of Floors', d.sbiFlatNumberOfFloors || d.numberOfFloors || '');
     this.draw2ColRow('6.', 'Type of Structure', d.sbiFlatTypeOfStructure || d.typeOfStructure || 'RCC Frame Structure');
     this.draw2ColRow('7.', 'Number of Dwelling units in the building', d.sbiFlatDwellingUnitsCount || d.dwellingUnitsCount || '');
