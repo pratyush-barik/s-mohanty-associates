@@ -496,7 +496,7 @@ export default function AyeFinance({
         subjectType={fields.subjectType || prefill?.propertyType || undefined}
         onResetWizard={onResetWizard}
         title="Valuation Report Builder"
-        description="Annexure 1.1 Technical Report â€” Comprehensive 5-Page Standard Layout."
+        description="Annexure 1.1 Technical Report — Comprehensive 5-Page Standard Layout."
         earliestVisit={getEarliestFieldVisit(bucketImages, prefill)}
         onSyncInspectionDate={handleSyncInspectionDate}
         projectCode={projectCode}
@@ -1804,7 +1804,7 @@ export default function AyeFinance({
                 <option value="Poor">Poor</option>
               </select>
             </Field>
-            <Field label="2. For Lease â€“ Rental Income">
+            <Field label="2. For Lease – Estimated Rental Income">
               <select
                 className={selectCls}
                 value={fields.marketabilityLease || 'Average'}

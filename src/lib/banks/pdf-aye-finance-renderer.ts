@@ -6,6 +6,7 @@ import {
   FONT_SIZE_HEADER,
   FONT_SIZE_TITLE,
   LINE_HEIGHT,
+  BORDER_W,
 } from '../pdf-bank-renderer';
 import { rgb } from 'pdf-lib';
 
@@ -248,6 +249,80 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       { label: sl2, value: '', labelWidth: slW, valueWidth: 0, labelBold: true },
       { label: l2, value: v2 || '-', labelWidth: lw, valueWidth: valW, labelBold: true, bold: bold2 },
     ]);
+  }
+
+  private drawSectionWithBox(
+    sl: string,
+    title: string,
+    entries: { text: string; bold?: boolean; align?: 'left' | 'justify' }[],
+    itemGap: number = 3
+  ) {
+    const padX = 5;
+    const padY = 5;
+    const innerW = CONTENT_W - padX * 2;
+    const lineH = FONT_SIZE * LINE_HEIGHT;
+    const safeEntries = entries.length > 0 ? entries : [{ text: '-', align: 'left' as const }];
+
+    const prepared = safeEntries.map((e) => ({
+      ...e,
+      lines: this.wrapText(String(e.text || '-'), innerW, FONT_SIZE, !!e.bold),
+    }));
+    const contentH =
+      prepared.reduce((sum, item) => sum + item.lines.length * lineH, 0) +
+      Math.max(0, prepared.length - 1) * itemGap;
+    const boxH = Math.max(20, contentH + padY * 2);
+
+    const headerH = 20;
+    if (headerH + boxH <= 480) {
+      this.checkPageBreak(headerH + boxH);
+    } else {
+      this.checkPageBreak(60);
+    }
+
+    this.drawSlSection(sl, title);
+
+    if (boxH <= this.availableHeight || boxH <= 480) {
+      this.checkPageBreak(boxH);
+      const yTop = this.pdfY(this.cursorY);
+      this.page.drawRectangle({
+        x: MARGIN_L,
+        y: yTop - boxH,
+        width: CONTENT_W,
+        height: boxH,
+        borderColor: rgb(0, 0, 0),
+        borderWidth: BORDER_W,
+      });
+      let textY = this.cursorY + padY;
+      for (const item of prepared) {
+        const h = this.drawWrappedTextAt(item.text, MARGIN_L + padX, textY, innerW, {
+          bold: !!item.bold,
+          align: item.align ?? 'left',
+        });
+        textY += h + itemGap;
+      }
+      this.advanceCursor(boxH);
+    } else {
+      for (const item of prepared) {
+        const entryH = item.lines.length * lineH + padY * 2;
+        if (entryH > this.availableHeight) {
+          this.addPage();
+        }
+        const yTop = this.pdfY(this.cursorY);
+        this.page.drawRectangle({
+          x: MARGIN_L,
+          y: yTop - entryH,
+          width: CONTENT_W,
+          height: entryH,
+          borderColor: rgb(0, 0, 0),
+          borderWidth: BORDER_W,
+        });
+        this.drawWrappedTextAt(item.text, MARGIN_L + padX, this.cursorY + padY, innerW, {
+          bold: !!item.bold,
+          align: item.align ?? 'left',
+        });
+        this.advanceCursor(entryH);
+      }
+    }
   }
 
   async render(): Promise<Uint8Array> {
@@ -612,31 +687,26 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       ? rawDocsList.map((d: string, idx: number) => (/^\d+\./.test(d.trim()) ? d.trim() : `${idx + 1}. ${d.trim()}`))
       : ['-'];
     this.advanceCursor(10);
-    this.checkPageBreak(50);
-    this.drawSlSection('VI', 'Property Documents Submitted in Details :');
-    for (const d of docsList) {
-      const h = this.drawWrappedTextAt(d, MARGIN_L + 10, this.cursorY, CONTENT_W - 20);
-      this.advanceCursor(h + 3);
-    }
+    this.drawSectionWithBox(
+      'VI',
+      'Property Documents Submitted in Details :',
+      docsList.map((d: string) => ({ text: d, align: 'left' as const }))
+    );
 
     // SECTION VII: REMARKS
     this.advanceCursor(10);
-    this.checkPageBreak(60);
-    this.drawSlSection('VII', 'Remarks & Observations :');
     const remText = this.getF('remarks', '-');
-    const remH = this.drawWrappedTextAt(remText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
-    this.advanceCursor(remH + 6);
-
     const noteText = this.getF('valuationNote', '');
-    if (noteText) {
-      const noteH = this.drawWrappedTextAt(noteText, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify', bold: true });
-      this.advanceCursor(noteH + 6);
+    const remarkEntries: { text: string; bold?: boolean; align?: 'left' | 'justify' }[] = [
+      { text: remText, align: 'justify' },
+    ];
+    if (noteText && noteText !== '-') {
+      remarkEntries.push({ text: noteText, bold: true, align: 'justify' });
     }
+    this.drawSectionWithBox('VII', 'Remarks & Observations :', remarkEntries, 5);
 
     // SECTION VIII: DECLARATION
     this.advanceCursor(10);
-    this.checkPageBreak(60);
-    this.drawSlSection('VIII', 'Declaration :');
     const engName = this.getF('inspectingEngineerName');
     const inspDate = this.getF('inspectionDateDeclaration', visitDate);
 
@@ -648,13 +718,13 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       '5. The fair market value of such properties / localities may increase or decrease, depending on the future market conditions and scenarios.',
       '6. This report does not certify or confirm any ownership or title of the property that has been valued.',
     ];
-    for (const pt of declarationPoints) {
-      this.checkPageBreak(36);
-      const h = this.drawWrappedTextAt(pt, MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify' });
-      this.advanceCursor(h + 3);
-    }
+    this.drawSectionWithBox(
+      'VIII',
+      'Declaration :',
+      declarationPoints.map((pt) => ({ text: pt, align: 'justify' as const }))
+    );
 
-    this.advanceCursor(10);
+    this.advanceCursor(8);
     this.checkPageBreak(50);
     const decDate = this.getF('declarationDate', repDate);
     const decPlace = this.getF('declarationPlace', 'Bhubaneswar');
