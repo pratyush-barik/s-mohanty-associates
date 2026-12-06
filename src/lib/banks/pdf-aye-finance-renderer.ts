@@ -508,8 +508,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       ]);
     });
 
-    this.drawSlRow('10', 'Final Carpet Area considered for valuation (Lower of above Point No.9)', this.getF('finalCarpetAreaConsidered'), true, 180);
-    this.drawSlRow('10 A', 'Considered BUA / SBUA (Sq.Ft.)', this.getF('consideredBuaSbua'), true, 180);
+    this.drawSlRow('10 A', 'Final Carpet Area considered for valuation (Lower of above Point No.9)', this.getF('finalCarpetAreaConsidered'), true, 180);
+    this.drawSlRow('10 B', 'Considered BUA / SBUA (Sq.Ft.)', this.getF('consideredBuaSbua'), true, 180);
     this.drawSlRow('11', 'If plans not available then is the structure confirming to the local bye laws', this.getF('structureConfirmingToByeLaws'), false, 180);
 
     this.drawSlRow('12', 'Deviation from building byelaws ( if any )', this.getF('deviationFromByeLaws', 'NA'), false, 180);

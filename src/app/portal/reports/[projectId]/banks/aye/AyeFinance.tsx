@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
@@ -36,7 +36,6 @@ import {
   Plus,
   Trash2,
   Coins,
-  Calculator,
 } from 'lucide-react';
 
 export const AYE_FINANCE_CONFIG: BankConfig = {
@@ -269,11 +268,11 @@ export default function AyeFinance({
     setFields((prev) => ({ ...prev, [name]: value }));
   }, []);
 
-  // â”€â”€ Auto Calculations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Auto Calculations (Always Live) ───────────────────────────────
   const autoCalculations = useMemo(() => {
     const parseSafe = (v: any) => {
       if (!v) return 0;
-      const n = parseFloat(String(v).replace(/,/g, '').trim());
+      const n = parseFloat(String(v).replace(/,/g, '').replace(/[^0-9.-]/g, '').trim());
       return isNaN(n) ? 0 : n;
     };
 
@@ -283,16 +282,23 @@ export default function AyeFinance({
 
     const bArea = parseSafe(fields.consideredBuaGf);
     const bRate = parseSafe(fields.rateConstructionBuilding);
+    const repairsVal = Math.max(0, parseSafe(fields.lessImmediateRepairs));
     const age = parseFloat(String(fields.ageOfProperty || '').replace(/[^0-9.]/g, '')) || 0;
     const depPct = Math.min(Math.round(age * 1.0), 80); // 1% per annum
     const depAmountPerSqft = Math.round(bRate * (depPct / 100));
-    const netRate = bRate - depAmountPerSqft;
-    const bVal = Math.round(bArea * netRate);
+    const netRate = Math.max(0, bRate - depAmountPerSqft);
+    const bVal = Math.max(0, Math.round(bArea * netRate) - repairsVal);
 
     const totalFMV = lVal + bVal;
-    const fsv = Math.round(totalFMV * 0.8);
-    const consv = Math.round(totalFMV * 0.9);
-    const words = totalFMV > 0 ? rupeesInWords(totalFMV) : 'Zero Rupees';
+
+    const aptArea = parseSafe(fields.apartmentConsideredArea);
+    const aptRate = parseSafe(fields.apartmentMarketRate);
+    const aptFMV = aptArea > 0 && aptRate > 0 ? Math.round(aptArea * aptRate) : 0;
+
+    const effectiveFMV = totalFMV > 0 ? totalFMV : aptFMV;
+    const fsv = Math.round(effectiveFMV * 0.8);
+    const consv = Math.round(effectiveFMV * 0.9);
+    const words = effectiveFMV > 0 ? rupeesInWords(effectiveFMV) : 'Zero Rupees';
 
     return {
       lArea,
@@ -300,11 +306,14 @@ export default function AyeFinance({
       lVal,
       bArea,
       bRate,
+      repairsVal,
       age,
       depPct,
       netRate,
       bVal,
       totalFMV,
+      aptFMV,
+      effectiveFMV,
       fsv,
       consv,
       words,
@@ -314,23 +323,50 @@ export default function AyeFinance({
     fields.landRatePerSqft,
     fields.consideredBuaGf,
     fields.rateConstructionBuilding,
+    fields.lessImmediateRepairs,
     fields.ageOfProperty,
+    fields.apartmentConsideredArea,
+    fields.apartmentMarketRate,
   ]);
 
-  const applyAutoCalculations = useCallback(() => {
+  useEffect(() => {
     const calc = autoCalculations;
-    setFields((prev) => ({
-      ...prev,
-      landValueTotal: `Rs. ${formatIndianCurrency(calc.lVal)}/-`,
-      depreciationRatePastAge: `Rs. ${calc.netRate}/- (Depreciated Rate @ ${calc.depPct}%)`,
-      constructionValueBuilding: `Rs. ${formatIndianCurrency(calc.bVal)}/-`,
-      presentMarketValueCombined: `Rs. ${formatIndianCurrency(calc.lVal)}/- + Rs. ${formatIndianCurrency(
-        calc.bVal
-      )}/- = Rs. ${formatIndianCurrency(calc.totalFMV)}/-`,
-      marketValue100Percent: `Rs. ${formatIndianCurrency(calc.totalFMV)}/-`,
-      forcedSaleValue: `Rs. ${formatIndianCurrency(calc.fsv)}/-`,
-      conservativeValue: `Rs. ${formatIndianCurrency(calc.consv)}/-`,
-    }));
+    const nextLandValue = `Rs. ${formatIndianCurrency(calc.lVal)}/-`;
+    const nextDepRate = `Rs. ${calc.netRate}/- (Depreciated Rate @ ${calc.depPct}%)`;
+    const nextConstValue = `Rs. ${formatIndianCurrency(calc.bVal)}/-`;
+    const nextPresentMarket = `Rs. ${formatIndianCurrency(calc.lVal)}/- + Rs. ${formatIndianCurrency(
+      calc.bVal
+    )}/- = Rs. ${formatIndianCurrency(calc.totalFMV)}/-`;
+    const nextMarket100 = `Rs. ${formatIndianCurrency(calc.totalFMV)}/-`;
+    const nextAptFMV = calc.aptFMV > 0 ? `Rs. ${formatIndianCurrency(calc.aptFMV)}/-` : 'NA';
+    const nextFsv = `Rs. ${formatIndianCurrency(calc.fsv)}/-`;
+    const nextConsv = `Rs. ${formatIndianCurrency(calc.consv)}/-`;
+
+    setFields((prev) => {
+      if (
+        prev.landValueTotal === nextLandValue &&
+        prev.depreciationRatePastAge === nextDepRate &&
+        prev.constructionValueBuilding === nextConstValue &&
+        prev.presentMarketValueCombined === nextPresentMarket &&
+        prev.marketValue100Percent === nextMarket100 &&
+        prev.apartmentFairMarketValue === nextAptFMV &&
+        prev.forcedSaleValue === nextFsv &&
+        prev.conservativeValue === nextConsv
+      ) {
+        return prev;
+      }
+      return {
+        ...prev,
+        landValueTotal: nextLandValue,
+        depreciationRatePastAge: nextDepRate,
+        constructionValueBuilding: nextConstValue,
+        presentMarketValueCombined: nextPresentMarket,
+        marketValue100Percent: nextMarket100,
+        apartmentFairMarketValue: nextAptFMV,
+        forcedSaleValue: nextFsv,
+        conservativeValue: nextConsv,
+      };
+    });
   }, [autoCalculations]);
 
   // Boundaries Table Handlers
@@ -1349,27 +1385,36 @@ export default function AyeFinance({
               )}
             </div>
 
+            {/* 10. Area Considered for Valuation (10 A & 10 B) */}
+            <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#0f2038] border-b border-slate-200 pb-2">
+                10. Area Considered for Valuation
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field label="10 A. Final Carpet Area considered for valuation (Lower of above Point No.9)">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={fields.finalCarpetAreaConsidered || ''}
+                    onChange={(e) => handleChange('finalCarpetAreaConsidered', e.target.value)}
+                    disabled={isReadOnly}
+                    placeholder="357 sqft"
+                  />
+                </Field>
+                <Field label="10 B. Considered BUA / SBUA (Sq.Ft.)">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={fields.consideredBuaSbua || ''}
+                    onChange={(e) => handleChange('consideredBuaSbua', e.target.value)}
+                    disabled={isReadOnly}
+                    placeholder="420 sqft"
+                  />
+                </Field>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              <Field label="10. Final Carpet Area considered for valuation (Lower of above Point No.9)">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.finalCarpetAreaConsidered || ''}
-                  onChange={(e) => handleChange('finalCarpetAreaConsidered', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="357 sqft"
-                />
-              </Field>
-              <Field label="10 A. Considered BUA / SBUA (Sq.Ft.)">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.consideredBuaSbua || ''}
-                  onChange={(e) => handleChange('consideredBuaSbua', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="420 sqft"
-                />
-              </Field>
               <Field label="11. If plans not available then is the structure confirming to the local bye laws">
                 <input
                   type="text"
@@ -1491,16 +1536,6 @@ export default function AyeFinance({
                     A. For Land + Building (Row Houses/ Bungalow/ Villa) :
                   </h4>
                 </div>
-                {!isReadOnly && (
-                  <button
-                    type="button"
-                    onClick={applyAutoCalculations}
-                    className="px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-medium shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Calculator className="w-3.5 h-3.5" />
-                    Auto-Compute All Values
-                  </button>
-                )}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 <Field label="1. Land Area / Plot Area (Sq.ft.)">
@@ -1524,11 +1559,14 @@ export default function AyeFinance({
                 <Field label="3. Land Value (1*2)">
                   <input
                     type="text"
-                    className={`${inputCls} font-bold text-slate-900`}
+                    className={`${inputCls} bg-[#f1f3f5] text-[#495057] font-bold cursor-not-allowed`}
                     value={fields.landValueTotal || ''}
-                    onChange={(e) => handleChange('landValueTotal', e.target.value)}
-                    disabled={isReadOnly}
+                    readOnly
+                    disabled
                   />
+                  <p className="text-[11px] text-slate-500 mt-1 italic">
+                    Derived from: Land Area (1) &times; Land Rate adopted (2)
+                  </p>
                 </Field>
                 <Field label="4. Considered BUA (Sq.ft.)(GF)">
                   <input
@@ -1551,11 +1589,14 @@ export default function AyeFinance({
                 <Field label="6. Less: depreciation for past age of the building @ 1.0% P.A (9%)">
                   <input
                     type="text"
-                    className={inputCls}
+                    className={`${inputCls} bg-[#f1f3f5] text-[#495057] font-semibold cursor-not-allowed`}
                     value={fields.depreciationRatePastAge || ''}
-                    onChange={(e) => handleChange('depreciationRatePastAge', e.target.value)}
-                    disabled={isReadOnly}
+                    readOnly
+                    disabled
                   />
+                  <p className="text-[11px] text-slate-500 mt-1 italic">
+                    Derived from: Construction Rate (5) &amp; Age of Property (Sec II.3 @ 1.0% p.a.)
+                  </p>
                 </Field>
                 <Field label="7. Less: for immediate repairs / Painting / structural repairs for the flat and building">
                   <input
@@ -1569,30 +1610,39 @@ export default function AyeFinance({
                 <Field label="8. Construction Value of building">
                   <input
                     type="text"
-                    className={`${inputCls} font-bold text-slate-900`}
+                    className={`${inputCls} bg-[#f1f3f5] text-[#495057] font-bold cursor-not-allowed`}
                     value={fields.constructionValueBuilding || ''}
-                    onChange={(e) => handleChange('constructionValueBuilding', e.target.value)}
-                    disabled={isReadOnly}
+                    readOnly
+                    disabled
                   />
+                  <p className="text-[11px] text-slate-500 mt-1 italic">
+                    Derived from: Considered BUA GF (4) &times; Depreciated Rate (6) &minus; Repairs (7)
+                  </p>
                 </Field>
                 <Field label="9. Present Market Value of Building/ House (3+8) as on date stage">
                   <input
                     type="text"
-                    className={`${inputCls} font-bold text-teal-800`}
+                    className={`${inputCls} bg-[#f1f3f5] text-teal-900 font-bold cursor-not-allowed`}
                     value={fields.presentMarketValueCombined || ''}
-                    onChange={(e) => handleChange('presentMarketValueCombined', e.target.value)}
-                    disabled={isReadOnly}
+                    readOnly
+                    disabled
                   />
+                  <p className="text-[11px] text-slate-500 mt-1 italic">
+                    Derived from: Land Value (3) + Construction Value of Building (8)
+                  </p>
                 </Field>
                 <div className="sm:col-span-2 md:col-span-3">
                   <Field label="10. Market Value of Property after 100% Completion">
                     <input
                       type="text"
-                      className={`${inputCls} font-bold text-teal-900 text-sm`}
+                      className={`${inputCls} bg-[#f1f3f5] text-teal-900 font-bold text-sm cursor-not-allowed`}
                       value={fields.marketValue100Percent || ''}
-                      onChange={(e) => handleChange('marketValue100Percent', e.target.value)}
-                      disabled={isReadOnly}
+                      readOnly
+                      disabled
                     />
+                    <p className="text-[11px] text-slate-500 mt-1 italic">
+                      Derived from: Total Fair Market Value (Land Value 3 + Construction Value 8)
+                    </p>
                   </Field>
                 </div>
               </div>
@@ -1636,12 +1686,15 @@ export default function AyeFinance({
                 <Field label="3. Fair Market Value of property (1*2)">
                   <input
                     type="text"
-                    className={inputCls}
+                    className={`${inputCls} bg-[#f1f3f5] text-[#495057] font-bold cursor-not-allowed`}
                     value={fields.apartmentFairMarketValue || ''}
-                    onChange={(e) => handleChange('apartmentFairMarketValue', e.target.value)}
-                    disabled={isReadOnly}
+                    readOnly
+                    disabled
                     placeholder="NA"
                   />
+                  <p className="text-[11px] text-slate-500 mt-1 italic">
+                    Derived from: Considered Area (B.1) &times; Market Rate (B.2)
+                  </p>
                 </Field>
                 <Field label="4. Present Value of Property w.r.t. current work stage (In under Construction property)">
                   <input
@@ -1685,20 +1738,26 @@ export default function AyeFinance({
                 <Field label="3. Forced Sale Value (80% of FMV)">
                   <input
                     type="text"
-                    className={`${inputCls} font-bold text-rose-800`}
+                    className={`${inputCls} bg-[#f1f3f5] text-rose-800 font-bold cursor-not-allowed`}
                     value={fields.forcedSaleValue || ''}
-                    onChange={(e) => handleChange('forcedSaleValue', e.target.value)}
-                    disabled={isReadOnly}
+                    readOnly
+                    disabled
                   />
+                  <p className="text-[11px] text-slate-500 mt-1 italic">
+                    Derived from: 80% of Total FMV (A.9 / B.3)
+                  </p>
                 </Field>
                 <Field label="4. Conservative Value (90% of FMV)">
                   <input
                     type="text"
-                    className={`${inputCls} font-bold text-amber-800`}
+                    className={`${inputCls} bg-[#f1f3f5] text-amber-800 font-bold cursor-not-allowed`}
                     value={fields.conservativeValue || ''}
-                    onChange={(e) => handleChange('conservativeValue', e.target.value)}
-                    disabled={isReadOnly}
+                    readOnly
+                    disabled
                   />
+                  <p className="text-[11px] text-slate-500 mt-1 italic">
+                    Derived from: 90% of Total FMV (A.9 / B.3)
+                  </p>
                 </Field>
               </div>
             </div>
