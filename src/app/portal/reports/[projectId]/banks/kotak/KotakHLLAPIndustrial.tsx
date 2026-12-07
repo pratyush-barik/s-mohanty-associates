@@ -189,11 +189,14 @@ export default function KotakHLLAPIndustrial({
     <div className="space-y-6 pb-28 w-full">
       {/* Header with Wizard Reset */}
       <BankReportHeader
+        clientType="organisation"
+        category="Bank & FIS"
         bankName="KOTAK MAHINDRA BANK"
         subclass="HL-LAP"
         formatName="Industrial Property Method"
         serviceType={resolveReportService(prefill, fields)}
         subjectType={resolveReportSubject(prefill, fields)}
+        layoutLabel="Industrial Property"
         prefill={prefill}
         title="Kotak Mahindra Bank — Industrial Property Valuation"
         description="Comprehensive technical and financial valuation format for industrial sheds, plots, factories, and warehouses."

@@ -3,7 +3,6 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import * as XLSX from 'xlsx';
 import {
   BankReportHeader,
@@ -19,6 +18,7 @@ import {
   useDocumentUploadHandlers,
   useMapUploadHandlers,
   usePhotoUploadHandlers,
+  uploadReportStorageFile,
   resolveReportService,
   resolveReportSubject,
 } from '../BaseBankReportComponents';
@@ -148,14 +148,7 @@ export default function HDFCBankHLLAPBLG({
       const ext = file.name.split('.').pop() || 'xlsx';
       const fileName = `annexure_${Date.now()}.${ext}`;
       const filePath = `${projectId}/${fileName}`;
-      const { error: uploadError } = await supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .upload(filePath, file);
-      if (uploadError) throw uploadError;
-
-      const { data: urlData } = supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .getPublicUrl(filePath);
+      const publicUrl = await uploadReportStorageFile(filePath, file);
 
       // Parse spreadsheet for preview
       const arrayBuffer = await file.arrayBuffer();
@@ -187,7 +180,7 @@ export default function HDFCBankHLLAPBLG({
         a.id === id
           ? {
               ...a,
-              excelFileUrl: urlData.publicUrl,
+              excelFileUrl: publicUrl,
               excelFileName: file.name,
               parsedData,
             }
@@ -256,11 +249,14 @@ export default function HDFCBankHLLAPBLG({
     <div className="space-y-6 pb-28 w-full">
       {/* Bank Report Header */}
       <BankReportHeader
+        clientType={fields.clientType || 'organisation'}
+        category={fields.institutionCategory || 'Bank & FIS'}
         bankName="HDFC BANK"
         subclass="HL-LAP-BLG"
         formatName="Home Loan / LAP / Business Loan Group"
         serviceType={resolveReportService(prefill, fields)}
         subjectType={resolveReportSubject(prefill, fields)}
+        layoutLabel={fields.valuationLayout === 'apartment' ? 'Flat / Apartment' : 'Land & Building'}
         prefill={prefill}
         title="HDFC Bank — HL-LAP-BLG Valuation Report"
         description="Standardized institutional technical and financial valuation format for HDFC Bank Home Loans and Loan Against Property."

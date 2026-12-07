@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { decodeHtmlEntities } from '@/lib/html-entities';
+import SubjectServicePills from './SubjectServicePills';
 
 type ProjectType = any; // Using any for simplicity as it's a complex prisma inclusion
 
@@ -28,7 +30,12 @@ export default function MyProjectsClient({
     // Search filter
     let passesSearch = true;
     if (searchQ) {
-      passesSearch = project.projectCode.toLowerCase().includes(searchQ.toLowerCase());
+      const q = searchQ.toLowerCase();
+      passesSearch =
+        project.projectCode.toLowerCase().includes(q) ||
+        decodeHtmlEntities(project.serviceRequest?.contactName ?? '').toLowerCase().includes(q) ||
+        decodeHtmlEntities(project.serviceRequest?.propertyType ?? '').toLowerCase().includes(q) ||
+        decodeHtmlEntities(project.serviceRequest?.purpose ?? '').toLowerCase().includes(q);
     }
 
     return passesTab && passesSearch;
@@ -52,7 +59,7 @@ export default function MyProjectsClient({
               type="text" 
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
-              placeholder="Search Project Code..." 
+              placeholder="Search Code, Client, Subject, Service..." 
               className="w-full pl-9 pr-4 py-1.5 bg-white border border-[#e9ecef] rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#b8860b]/50 transition-shadow shadow-sm"
             />
             <svg className="w-4 h-4 text-[#6c757d] absolute left-3 top-[0.55rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -125,11 +132,21 @@ export default function MyProjectsClient({
                     </h3>
                   </div>
                   {/* Property Details */}
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-bold text-[#0f2038] truncate">{project.serviceRequest.contactName}</h4>
-                    <p className="text-xs font-semibold text-[#b8860b] mt-0.5">{project.serviceRequest.propertyType}</p>
-                    <p className="text-xs text-[#6c757d] truncate mt-1">{project.serviceRequest.propertyAddress}</p>
-                  </div>
+                  {(() => {
+                    const contactName = decodeHtmlEntities(project.serviceRequest?.contactName || '');
+                    const propertyAddress = decodeHtmlEntities(project.serviceRequest?.propertyAddress || '');
+                    return (
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-sm font-bold text-[#0f2038] truncate">{contactName || '—'}</h4>
+                        <SubjectServicePills
+                          subject={project.serviceRequest?.propertyType}
+                          service={project.serviceRequest?.purpose}
+                          className="mt-1"
+                        />
+                        <p className="text-xs text-[#6c757d] truncate mt-1">{propertyAddress}</p>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Action button */}

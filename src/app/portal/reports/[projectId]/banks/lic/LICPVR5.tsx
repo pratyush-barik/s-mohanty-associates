@@ -266,27 +266,25 @@ export default function LICPVR5({
   };
 
   return (
-    <div className="relative bg-slate-950 text-slate-100 pb-28 rounded-2xl p-3 sm:p-4">
+    <div className="relative bg-slate-950 text-slate-100 pb-28 rounded-2xl p-3 sm:p-4 space-y-6">
       {/* Universal Standardized Bank Report Header */}
-      <div className="w-full">
-        <BankReportHeader
-          bankName="LIC HOUSING FINANCE LTD"
-          subclass="PVR-5 (Subsequent Valuation Report)"
-          serviceType={resolveReportService(prefill, formData)}
-          subjectType={resolveReportSubject(prefill, formData)}
-          prefill={prefill}
-          clientType="organisation"
-          category="Bank & FIS"
-          onResetWizard={onResetWizard}
-          title="Valuation Report Builder"
-          description="Subsequent Progress & Stage Disbursement Inspection Valuation Report."
-          earliestVisit={earliestVisit}
-          projectCode={projectCode}
-          status={status}
-          message={message}
-          onDismissMessage={() => setMessage(null)}
-        />
-      </div>
+      <BankReportHeader
+        bankName="LIC HOUSING FINANCE LTD"
+        subclass="PVR-5 (Subsequent Valuation Report)"
+        serviceType={resolveReportService(prefill, formData)}
+        subjectType={resolveReportSubject(prefill, formData)}
+        prefill={prefill}
+        clientType="organisation"
+        category="Bank & FIS"
+        onResetWizard={onResetWizard}
+        title="Valuation Report Builder"
+        description="Subsequent Progress & Stage Disbursement Inspection Valuation Report."
+        earliestVisit={earliestVisit}
+        projectCode={projectCode}
+        status={status}
+        message={message}
+        onDismissMessage={() => setMessage(null)}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">

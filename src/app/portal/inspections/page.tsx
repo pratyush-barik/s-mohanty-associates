@@ -31,7 +31,7 @@ export default async function FieldAgentDashboard() {
     include: {
       project: {
         include: {
-          serviceRequest: { select: { propertyAddress: true, propertyType: true, contactName: true } }
+          serviceRequest: { select: { propertyAddress: true, propertyType: true, purpose: true, contactName: true } }
         }
       }
     },

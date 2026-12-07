@@ -27,8 +27,10 @@ import {
   EarliestFieldVisitBadge,
   resolveReportService,
   resolveReportSubject,
+  useDocumentUploadHandlers,
+  useMapUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFIndusIndBBGRenderer } from '@/lib/banks/pdf-indusind-bbg-renderer';
@@ -67,7 +69,6 @@ export default function IndusIndBBG({
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [uploading, setUploading] = useState<boolean | string>(false);
   const [showBucketModal, setShowBucketModal] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -412,100 +413,24 @@ export default function IndusIndBBG({
   };
 
   // Upload Handlers
-  const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading('documents');
-    try {
-      const uploadPromises = Array.from(files).map(async file => {
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `doc_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-        const filePath = `${projectId}/${fileName}`;
-        const { error: uploadError } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(filePath, file);
-        if (uploadError) throw uploadError;
-        const { data: urlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(filePath);
-        return urlData.publicUrl;
-      });
-      const urls = await Promise.all(uploadPromises);
-      setFields((p: any) => ({
-        ...p,
-        documentImages: [...(p.documentImages || []), ...urls],
-        documentImageNames: [...(p.documentImageNames || []), ...urls.map(() => '')],
-      }));
-    } catch (err: any) {
-      setMessage({ text: `Error uploading documents: ${err.message}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapUpload = async (category: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading(category);
-    try {
-      const uploadPromises = Array.from(files).map(async file => {
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `map_${category}_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-        const filePath = `${projectId}/${fileName}`;
-        const { error: uploadError } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(filePath, file);
-        if (uploadError) throw uploadError;
-        const { data: urlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(filePath);
-        return urlData.publicUrl;
-      });
-      const urls = await Promise.all(uploadPromises);
-      setFields((p: any) => ({
-        ...p,
-        [category]: [...(p[category] || []), ...urls],
-      }));
-    } catch (err: any) {
-      setMessage({ text: `Error uploading map: ${err.message}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading('photos');
-    try {
-      const uploadPromises = Array.from(files).map(async file => {
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `photo_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-        const filePath = `${projectId}/${fileName}`;
-        const { error: uploadError } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(filePath, file);
-        if (uploadError) throw uploadError;
-        const { data: urlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(filePath);
-        return urlData.publicUrl;
-      });
-      const urls = await Promise.all(uploadPromises);
-      setFields((p: any) => ({
-        ...p,
-        propertyImages: [...(p.propertyImages || []), ...urls],
-        propertyImageNames: [
-          ...(p.propertyImageNames || []),
-          ...urls.map((_, i) => `Photograph ${(p.propertyImages?.length || 0) + i + 1}`),
-        ],
-      }));
-    } catch (err: any) {
-      setMessage({ text: `Error uploading photos: ${err.message}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
 
   // Nav Items
   const navSections: NavItem[] = [
@@ -527,12 +452,12 @@ export default function IndusIndBBG({
           {/* Standardized Universal Bank Report Header */}
           <BankReportHeader
             bankName={fields.organisationTemplate || 'INDUSIND BANK'}
-            subclass={fields.organisationSubTemplate || 'BBG Format'}
+            subclass={fields.organisationSubTemplate || 'BBG'}
             serviceType={resolveReportService(prefill, fields)}
             subjectType={resolveReportSubject(prefill, fields)}
             prefill={prefill}
             clientType="organisation"
-            category="Bank & FIS"
+            category={fields.institutionCategory || 'Bank & FIS'}
             onResetWizard={onResetWizard}
             title="Valuation Report Builder"
             description="IndusInd Bank Business Banking Group Commercial Format."
@@ -1070,23 +995,8 @@ export default function IndusIndBBG({
             <BaseDocumentsSection
               title="Documents" sectionNumber={6}
               sectionId="bbg-sec-docs"
-              documentImages={fields.documentImages || []}
-              documentImageNames={fields.documentImageNames || []}
               isReadOnly={isReadOnly}
-              uploading={uploading}
-              onUploadDocument={handleDocumentUpload}
-              onRemoveDocument={(idx) => setFields((p: any) => ({
-                ...p,
-                documentImages: (p.documentImages || []).filter((_: any, i: number) => i !== idx),
-                documentImageNames: (p.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-              }))}
-              onDocumentNameChange={(idx, name) => {
-                const arr = [...(fields.documentImageNames || [])];
-                while (arr.length <= idx) arr.push('');
-                arr[idx] = name;
-                setFields((p: any) => ({ ...p, documentImageNames: arr }));
-              }}
-              onReorderDocuments={(newImgs, newNames) => setFields((p: any) => ({ ...p, documentImages: newImgs, documentImageNames: newNames }))}
+              {...getDocumentSectionProps(fields)}
             />
           </div>
 
@@ -1094,11 +1004,6 @@ export default function IndusIndBBG({
             <BaseMapsSection
               title="Maps" sectionNumber={7}
               sectionId="bbg-sec-maps"
-              locationMapImages={fields.locationMapImages || []}
-              mouzaMapImages={fields.mouzaMapImages || []}
-              sketchMapImages={fields.sketchMapImages || []}
-              cadastralMapImages={fields.cadastralMapImages || []}
-              bdaMapImages={fields.bdaMapImages || []}
               latitude={fields.latitude}
               longitude={fields.longitude}
               fields={fields}
@@ -1106,22 +1011,7 @@ export default function IndusIndBBG({
               technicalAddress={fields.indusBBGAddressSite || ''}
               propertyAddress={fields.indusBBGAddressLegal || ''}
               isReadOnly={isReadOnly}
-              uploading={uploading}
-              onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
-              onLocationMapRemove={(idx) => setFields((p: any) => ({ ...p, locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onMouzaMapUpload={(e) => handleMapUpload('mouzaMapImages', e)}
-              onMouzaMapRemove={(idx) => setFields((p: any) => ({ ...p, mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onSketchMapUpload={(e) => handleMapUpload('sketchMapImages', e)}
-              onSketchMapRemove={(idx) => setFields((p: any) => ({ ...p, sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== idx) }))}
-              onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
-              onCadastralMapRemove={(idx) => setFields((p: any) => ({ ...p, cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
-              onBdaMapRemove={(idx) => setFields((p: any) => ({ ...p, bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onReorderLocationMap={(newImgs) => setFields((p: any) => ({ ...p, locationMapImages: newImgs }))}
-              onReorderMouzaMap={(newImgs) => setFields((p: any) => ({ ...p, mouzaMapImages: newImgs }))}
-              onReorderSketchMap={(newImgs) => setFields((p: any) => ({ ...p, sketchMapImages: newImgs }))}
-              onReorderCadastralMap={(newImgs) => setFields((p: any) => ({ ...p, cadastralMapImages: newImgs }))}
-              onReorderBdaMap={(newImgs) => setFields((p: any) => ({ ...p, bdaMapImages: newImgs }))}
+              {...getMapSectionProps(fields)}
             />
           </div>
 
@@ -1129,25 +1019,10 @@ export default function IndusIndBBG({
             <BasePhotographsSection
               title="Photographs" sectionNumber={8}
               sectionId="bbg-sec-photos"
-              propertyImages={fields.propertyImages || []}
-              propertyImageNames={fields.propertyImageNames || []}
               isReadOnly={isReadOnly}
-              uploading={uploading}
               bucketCount={bucketImages?.length || 0}
               onOpenBucketPicker={() => setShowBucketModal(true)}
-              onUploadImages={handlePhotoUpload}
-              onRemoveImage={(idx) => setFields((p: any) => ({
-                ...p,
-                propertyImages: (p.propertyImages || []).filter((_: any, i: number) => i !== idx),
-                propertyImageNames: (p.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-              }))}
-              onImageNameChange={(idx, name) => {
-                const arr = [...(fields.propertyImageNames || [])];
-                while (arr.length <= idx) arr.push('');
-                arr[idx] = name;
-                setFields((p: any) => ({ ...p, propertyImageNames: arr }));
-              }}
-              onReorderImages={(newImgs, newNames) => setFields((p: any) => ({ ...p, propertyImages: newImgs, propertyImageNames: newNames }))}
+              {...getPhotoSectionProps(fields)}
             />
           </div>
           {/* Action Bar */}
@@ -1156,7 +1031,7 @@ export default function IndusIndBBG({
             userRole={userRole}
             autoSaveStatus={autoSaveStatus}
             message={message}
-            loading={saving || submitting || previewing || !!uploading}
+            loading={saving || submitting || previewing || docUploading || !!mapUploading || photoUploading}
             onSaveDraft={handleSaveDraft}
             onSubmit={handleSubmit}
             onPreviewPDF={handlePreviewPDF}

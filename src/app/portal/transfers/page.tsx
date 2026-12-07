@@ -22,6 +22,7 @@ export default async function IncomingTransfersPage() {
       serviceRequest: {
         select: {
           propertyType: true,
+          purpose: true,
           contactName: true,
         },
       },

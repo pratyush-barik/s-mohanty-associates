@@ -5,7 +5,6 @@ import { sanitizeFilenameCode } from '@/lib/utils';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification, deleteBucketImage } from '@/app/actions/project';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import * as XLSX from 'xlsx';
 import { formatIndianCurrency } from '@/lib/numberToWords';
 import { MARGIN_L, CONTENT_W } from '@/lib/pdf-bank-renderer';
@@ -39,6 +38,8 @@ import {
   useDocumentUploadHandlers,
   useMapUploadHandlers,
   usePhotoUploadHandlers,
+  uploadReportStorageFile,
+  removeReportStorageFiles,
   resolveReportService,
   resolveReportSubject,
 } from '../BaseBankReportComponents';
@@ -254,9 +255,7 @@ export default function AdityaBirlaCapitalMLAP({
   const handleDeleteBucketImage = async (img: any) => {
     if (!confirm('Delete this photo from the bucket?')) return;
     try {
-      await supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .remove([img.storagePath]);
+      await removeReportStorageFiles([img.storagePath]);
 
       const res = await deleteBucketImage(img.id);
       if (res.error) {
@@ -366,18 +365,10 @@ export default function AdityaBirlaCapitalMLAP({
       const fileName = `annexure-${annexureId}-${Date.now()}.${ext}`;
       const filePath = `annexures/${projectId}/${fileName}`;
 
-      const { error: uploadError } = await supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .upload(filePath, file, { cacheControl: '3600', upsert: true });
-
-      if (uploadError) throw uploadError;
-
-      const { data } = supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .getPublicUrl(filePath);
+      const publicUrl = await uploadReportStorageFile(filePath, file, { cacheControl: '3600', upsert: true });
 
       handleChange('annexures', (fields.annexures || []).map(a =>
-        a.id === annexureId ? { ...a, excelFileUrl: data.publicUrl, excelFileName: file.name, parsedData } : a
+        a.id === annexureId ? { ...a, excelFileUrl: publicUrl, excelFileName: file.name, parsedData } : a
       ));
     } catch (err: any) {
       setMessage({ text: `Failed to upload/parse annexure: ${err.message}`, type: 'error' });

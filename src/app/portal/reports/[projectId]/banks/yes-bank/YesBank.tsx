@@ -403,6 +403,8 @@ export default function YesBank({
     <div className="space-y-6 pb-28 w-full">
       {/* ── Bank Report Header ── */}
       <BankReportHeader
+        clientType="organisation"
+        category="Bank & FIS"
         bankName="YES Bank"
         subTemplate={fields.organisationSubTemplate || 'Standard Format'}
         serviceType={resolveReportService(prefill, fields)}

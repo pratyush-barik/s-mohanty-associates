@@ -878,10 +878,10 @@ export default function StateBankOfIndiaLandAndBuilding({
           {/* Universal Bank Report Header */}
           <BankReportHeader
             bankName="State Bank of India (SBI)"
-            subclass="Land & Building (Below 5CR)"
-            formatName="SBI Valuation Format (Land & Building)"
+            subclass={fields.organisationSubTemplate === 'BELOW 5CR' ? 'Below 5CR' : undefined}
             serviceType={resolveReportService(prefill, fields)}
             subjectType={resolveReportSubject(prefill, fields)}
+            layoutLabel="Land & Building"
             prefill={prefill}
             clientType="organisation"
             category={fields.institutionCategory || 'Bank & FIS'}

@@ -477,7 +477,7 @@ export default function UjjivanSmallFinanceBank({
             subjectType={resolveReportSubject(prefill, fields)}
             prefill={prefill}
             clientType="organisation"
-            category="Small Finance Banking"
+            category="Bank & FIS"
             onResetWizard={onResetWizard}
             earliestVisit={earliestVisit}
             projectCode={fields.clientId || projectCode}

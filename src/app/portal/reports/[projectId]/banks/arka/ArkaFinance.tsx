@@ -7,7 +7,6 @@ import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useRef, useEffect } from 'react';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFArkaFinanceRenderer, ArkaReportFields } from '@/lib/banks/pdf-arka-finance-renderer';
 import { fetchBytes } from '@/lib/pdf-bank-renderer';
 import {
@@ -33,6 +32,9 @@ import {
   resolveReportService,
   resolveReportSubject,
   resolveInitialPurposeValue,
+  useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 
 export default function ArkaFinance({
@@ -203,7 +205,35 @@ export default function ArkaFinance({
   const [bucketPickerOpen, setBucketPickerOpen] = useState(false);
   const [message, setMessage] = useState<any>(null);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle'|'saving'|'saved'|'error'>('idle');
-  const [uploading, setUploading] = useState(false);
+  const {
+    uploading: mapUploading,
+    getMapSectionProps,
+  } = useMapUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+
+  const {
+    docUploading,
+    getDocumentSectionProps,
+  } = useDocumentUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+
+  const {
+    photoUploading,
+    getPhotoSectionProps,
+  } = usePhotoUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
   const [plotKhasraEditMode, setPlotKhasraEditMode] = useState(false);
   const isInitialMount = useRef(true);
   const debouncedTimer = useRef<NodeJS.Timeout | null>(null);
@@ -383,112 +413,9 @@ export default function ArkaFinance({
     { id: 'arka-photos', title: 'Photographs' },
   ];
 
-  const handleMapUpload = async (key: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const ext = file.name.split('.').pop() || 'png';
-      const fileName = `map-${key}-${Date.now()}.${ext}`;
-      const path = `maps/${projectId}/${fileName}`;
-      const { error } = await supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .upload(path, file);
-      if (error) throw error;
-      const { data } = supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .getPublicUrl(path);
-      const existing = fields[key] || [];
-      handleChange(key, [...existing, data.publicUrl]);
-    } catch (err: any) {
-      setMessage({ text: `Upload failed: ${err.message}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapRemove = (key: string, idx?: number) => {
-    if (idx === undefined) {
-      handleChange(key, []);
-    } else {
-      const existing = fields[key] || [];
-      handleChange(key, existing.filter((_: any, i: number) => i !== idx));
-    }
-  };
-
-  const handleReorderMap = (key: string, newImgs: any[]) => {
-    handleChange(key, newImgs);
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading(true);
-    try {
-      const uploadedUrls = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `photo-${Date.now()}-${i}.${ext}`;
-        const path = `property-images/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(path, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage
-            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-            .getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
-      const existing = fields.propertyImages || [];
-      handleChange('propertyImages', [...existing, ...uploadedUrls]);
-    } catch (err) {
-      setMessage({ text: `Upload error: ${err instanceof Error ? err.message : String(err)}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
   const handleBucketConfirm = (selectedUrls: string[]) => {
     const existing = fields.propertyImages || [];
     handleChange('propertyImages', [...existing, ...selectedUrls]);
-  };
-
-  // Document upload / remove handlers
-  const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading(true);
-    try {
-      const uploadedUrls = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `document-${Date.now()}-${i}.${ext}`;
-        const path = `documents/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(path, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage
-            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-            .getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
-      const existing = fields.documentImages || [];
-      handleChange('documentImages', [...existing, ...uploadedUrls]);
-    } catch (err) {
-      setMessage({ text: `Upload error: ${err instanceof Error ? err.message : String(err)}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleDocumentRemove = (idx: number) => {
-    handleChange('documentImages', (fields.documentImages || []).filter((_: any, i: number) => i !== idx));
-    handleChange('documentImageNames', (fields.documentImageNames || []).filter((_: any, i: number) => i !== idx));
   };
 
   const handleDownloadPDF = async () => {
@@ -1687,35 +1614,14 @@ export default function ArkaFinance({
         <BaseDocumentsSection
           title="Documents" sectionNumber={8}
           sectionId="arka-docs"
-          
-          documentImages={fields.documentImages || []}
-          documentImageNames={fields.documentImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploading}
-          onImageNameChange={(idx: number, name: string) => {
-            const updated = [...(fields.documentImageNames || [])];
-            while (updated.length <= idx) updated.push("");
-            updated[idx] = name;
-            handleChange("documentImageNames", updated);
-          }}
-          onRemoveImage={handleDocumentRemove}
-          onUploadImages={handleDocumentUpload}
-          onReorderImages={(newImgs: string[], newNames: string[]) => {
-            handleChange('documentImages', newImgs);
-            handleChange('documentImageNames', newNames);
-          }}
+          {...getDocumentSectionProps(fields)}
           withoutSectionWrapper={false}
         />
 
         <BaseMapsSection
           title="Maps" sectionNumber={9}
           sectionId="arka-maps"
-          
-          locationMapImages={fields.locationMapImages || []}
-          mouzaMapImages={fields.mouzaMapImages || []}
-          sketchMapImages={fields.sketchMapImages || []}
-          cadastralMapImages={fields.cadastralMapImages || []}
-          bdaMapImages={fields.bdaMapImages || []}
           latitude={fields.latitude}
           longitude={fields.longitude}
           technicalAddress={fields.arkaAddressOfTheProperty || ''}
@@ -1723,49 +1629,16 @@ export default function ArkaFinance({
           hasExternalCoordinatesField={true}
           coordinatesSectionName="Section 2: Property Details"
           isReadOnly={isReadOnly}
-          uploading={uploading}
-          onLocationMapUpload={e => handleMapUpload('locationMapImages', e)}
-          onLocationMapRemove={idx => handleMapRemove('locationMapImages', idx)}
-          onMouzaMapUpload={e => handleMapUpload('mouzaMapImages', e)}
-          onMouzaMapRemove={idx => handleMapRemove('mouzaMapImages', idx)}
-          onSketchMapUpload={e => handleMapUpload('sketchMapImages', e)}
-          onSketchMapRemove={idx => handleMapRemove('sketchMapImages', idx)}
-          onCadastralMapUpload={e => handleMapUpload('cadastralMapImages', e)}
-          onCadastralMapRemove={idx => handleMapRemove('cadastralMapImages', idx)}
-          onBdaMapUpload={e => handleMapUpload('bdaMapImages', e)}
-          onBdaMapRemove={idx => handleMapRemove('bdaMapImages', idx)}
-          onReorderLocationMap={newImgs => handleReorderMap('locationMapImages', newImgs)}
-          onReorderMouzaMap={newImgs => handleReorderMap('mouzaMapImages', newImgs)}
-          onReorderSketchMap={newImgs => handleReorderMap('sketchMapImages', newImgs)}
-          onReorderCadastralMap={newImgs => handleReorderMap('cadastralMapImages', newImgs)}
-          onReorderBdaMap={newImgs => handleReorderMap('bdaMapImages', newImgs)}
+          {...getMapSectionProps(fields)}
         />
 
         <BasePhotographsSection
           title="Photographs" sectionNumber={10}
           sectionId="arka-photos"
-          
-          propertyImages={fields.propertyImages || []}
-          propertyImageNames={fields.propertyImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploading}
           bucketCount={bucketImages?.length || 0}
           onOpenBucketPicker={() => setBucketPickerOpen(true)}
-          onImageNameChange={(idx: number, name: string) => {
-            const updated = [...(fields.propertyImageNames || [])];
-            while (updated.length <= idx) updated.push("");
-            updated[idx] = name;
-            handleChange("propertyImageNames", updated);
-          }}
-          onRemoveImage={(idx: number) => {
-            handleChange("propertyImages", (fields.propertyImages || []).filter((_: any, i: number) => i !== idx));
-            handleChange("propertyImageNames", (fields.propertyImageNames || []).filter((_: any, i: number) => i !== idx));
-          }}
-          onUploadImages={handlePhotoUpload}
-          onReorderImages={(newImgs: string[], newNames: string[]) => {
-            handleChange('propertyImages', newImgs);
-            handleChange('propertyImageNames', newNames);
-          }}
+          {...getPhotoSectionProps(fields)}
           withoutSectionWrapper={false}
         />
 
@@ -1775,7 +1648,7 @@ export default function ArkaFinance({
           userRole={userRole}
           autoSaveStatus={autoSaveStatus}
           message={message}
-          loading={loading || uploading}
+          loading={loading || docUploading || !!mapUploading || photoUploading}
           onSaveDraft={handleSaveDraft}
           onSubmit={handleSubmitForVerification}
           onPreviewPDF={handlePreviewPDF}

@@ -19,7 +19,7 @@ export default async function AllProjectsPage() {
 
   const projects = await prisma.project.findMany({
     include: {
-      serviceRequest: { select: { propertyType: true, contactName: true } },
+      serviceRequest: { select: { propertyType: true, purpose: true, contactName: true } },
       manager: { select: { name: true } },
       fieldEmployees: { select: { name: true } },
       reportEmployee: { select: { name: true } },

@@ -30,9 +30,12 @@ import {
   DocumentsProvidedCheckboxGroup,
   resolveReportService,
   resolveReportSubject,
+  useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
+import { supabaseBrowser } from '@/lib/supabase-client';
 import { PDFUnitySFBRenderer } from '@/lib/banks/pdf-unity-sfb-renderer';
 
 export const UNITY_SFB_CONFIG: BankConfig = {
@@ -66,7 +69,6 @@ export default function UnitySmallFinanceBank({
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [uploading, setUploading] = useState<string | boolean>(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [showBucketModal, setShowBucketModal] = useState(false);
@@ -293,104 +295,35 @@ export default function UnitySmallFinanceBank({
     });
   }, []);
 
-  // Upload handler for maps
-  const handleMapUpload = async (fieldKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading(fieldKey);
-      const urls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `reports/${projectId}/maps/${Date.now()}_${i}.${ext}`;
-        const { error: uploadErr } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(path, file);
-        if (uploadErr) throw uploadErr;
-        const { data: publicUrlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(path);
-        urls.push(publicUrlData.publicUrl);
-      }
-      setFields((prev) => ({
-        ...prev,
-        [fieldKey]: [...(prev[fieldKey] || []), ...urls],
-      }));
-    } catch (err: any) {
-      setMessage({ text: 'Error uploading map: ' + err.message, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
+  const {
+    uploading: mapUploading,
+    getMapSectionProps,
+  } = useMapUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
 
-  // Upload handler for documents
-  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('documents');
-      const urls: string[] = [];
-      const names: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `reports/${projectId}/documents/${Date.now()}_${i}.${ext}`;
-        const { error: uploadErr } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(path, file);
-        if (uploadErr) throw uploadErr;
-        const { data: publicUrlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(path);
-        urls.push(publicUrlData.publicUrl);
-        names.push(file.name.replace(/\.[^/.]+$/, ''));
-      }
-      setFields((prev) => ({
-        ...prev,
-        documentImages: [...(prev.documentImages || []), ...urls],
-        documentImageNames: [...(prev.documentImageNames || []), ...names],
-      }));
-    } catch (err: any) {
-      setMessage({ text: 'Error uploading documents: ' + err.message, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
+  const {
+    docUploading,
+    getDocumentSectionProps,
+  } = useDocumentUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
 
-  // Upload handler for photos
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('photos');
-      const urls: string[] = [];
-      const names: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `reports/${projectId}/photos/${Date.now()}_${i}.${ext}`;
-        const { error: uploadErr } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(path, file);
-        if (uploadErr) throw uploadErr;
-        const { data: publicUrlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(path);
-        urls.push(publicUrlData.publicUrl);
-        names.push(`Photograph ${(fields.propertyImages?.length || 0) + i + 1}`);
-      }
-      setFields((prev) => ({
-        ...prev,
-        propertyImages: [...(prev.propertyImages || []), ...urls],
-        propertyImageNames: [...(prev.propertyImageNames || []), ...names],
-      }));
-    } catch (err: any) {
-      setMessage({ text: 'Error uploading photos: ' + err.message, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
+  const {
+    photoUploading,
+    getPhotoSectionProps,
+  } = usePhotoUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
 
   // Save Draft
   const handleSaveDraft = async () => {
@@ -484,6 +417,8 @@ export default function UnitySmallFinanceBank({
     <div className="space-y-6 pb-28 w-full">
       {/* ── Bank Report Header ── */}
       <BankReportHeader
+        clientType="organisation"
+        category="Bank & FIS"
         bankName="Unity Small Finance Bank"
         subTemplate="Standard Format"
         serviceType={resolveReportService(prefill, fields)}
@@ -926,109 +861,26 @@ export default function UnitySmallFinanceBank({
             title="Documents"
             sectionNumber={9}
             sectionId="unity-sec-docs"
-            documentImages={fields.documentImages || []}
-            documentImageNames={fields.documentImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onUploadDocuments={handleDocUpload}
-            onRemoveDocument={(idx) =>
-              setFields((p) => ({
-                ...p,
-                documentImages: (p.documentImages || []).filter((_: any, i: number) => i !== idx),
-                documentImageNames: (p.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-              }))
-            }
-            onDocumentNameChange={(idx, name) => {
-              const arr = [...(fields.documentImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFields((p) => ({ ...p, documentImageNames: arr }));
-            }}
-            onReorderDocuments={(newImgs, newNames) =>
-              setFields((p) => ({ ...p, documentImages: newImgs, documentImageNames: newNames }))
-            }
+            {...getDocumentSectionProps(fields)}
           />
 
           <BaseMapsSection
             title="Maps"
             sectionNumber={10}
             sectionId="unity-sec-maps"
-            locationMapImages={fields.locationMapImages || []}
-            mouzaMapImages={fields.mouzaMapImages || []}
-            sketchMapImages={fields.sketchMapImages || []}
-            cadastralMapImages={fields.cadastralMapImages || []}
-            bdaMapImages={fields.bdaMapImages || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
-            onLocationMapRemove={(idx) =>
-              setFields((p) => ({
-                ...p,
-                locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
-              }))
-            }
-            onMouzaMapUpload={(e) => handleMapUpload('mouzaMapImages', e)}
-            onMouzaMapRemove={(idx) =>
-              setFields((p) => ({
-                ...p,
-                mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
-              }))
-            }
-            onSketchMapUpload={(e) => handleMapUpload('sketchMapImages', e)}
-            onSketchMapRemove={(idx) =>
-              setFields((p) => ({
-                ...p,
-                sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== idx),
-              }))
-            }
-            onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
-            onCadastralMapRemove={(idx) =>
-              setFields((p) => ({
-                ...p,
-                cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
-              }))
-            }
-            onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
-            onBdaMapRemove={(idx) =>
-              setFields((p) => ({
-                ...p,
-                bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
-              }))
-            }
-            onReorderLocationMap={(newImgs) => setFields((p) => ({ ...p, locationMapImages: newImgs }))}
-            onReorderMouzaMap={(newImgs) => setFields((p) => ({ ...p, mouzaMapImages: newImgs }))}
-            onReorderSketchMap={(newImgs) => setFields((p) => ({ ...p, sketchMapImages: newImgs }))}
-            onReorderCadastralMap={(newImgs) => setFields((p) => ({ ...p, cadastralMapImages: newImgs }))}
-            onReorderBdaMap={(newImgs) => setFields((p) => ({ ...p, bdaMapImages: newImgs }))}
+            {...getMapSectionProps(fields)}
           />
 
           <BasePhotographsSection
             title="Photographs"
             sectionNumber={11}
             sectionId="unity-sec-photos"
-            propertyImages={fields.propertyImages || []}
-            propertyImageNames={fields.propertyImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
             bucketCount={bucketImages?.length || 0}
             onOpenBucketPicker={() => setShowBucketModal(true)}
-            onUploadImages={handlePhotoUpload}
-            onRemoveImage={(idx) =>
-              setFields((p) => ({
-                ...p,
-                propertyImages: (p.propertyImages || []).filter((_: any, i: number) => i !== idx),
-                propertyImageNames: (p.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-              }))
-            }
-            onImageNameChange={(idx, name) => {
-              const arr = [...(fields.propertyImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFields((p) => ({ ...p, propertyImageNames: arr }));
-            }}
-            onReorderImages={(newImgs, newNames) =>
-              setFields((p) => ({ ...p, propertyImages: newImgs, propertyImageNames: newNames }))
-            }
+            {...getPhotoSectionProps(fields)}
           />
         </div>
         {/* Floating Action Bar */}
@@ -1037,7 +889,7 @@ export default function UnitySmallFinanceBank({
           userRole={userRole}
           autoSaveStatus={autoSaveStatus}
           message={message}
-          loading={saving || submitting || previewing || !!uploading}
+          loading={saving || submitting || previewing || docUploading || !!mapUploading || photoUploading}
           onSaveDraft={handleSaveDraft}
           onSubmit={handleSubmit}
           onPreviewPDF={handlePreviewPDF}

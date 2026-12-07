@@ -412,7 +412,7 @@ export default function TataCapitalSMEBLG({
             subjectType={resolveReportSubject(prefill, fields)}
             prefill={prefill}
             clientType="organisation"
-            category="SME & Business Loans"
+            category="Bank & FIS"
             onResetWizard={onResetWizard}
             earliestVisit={earliestVisit}
             projectCode={projectCode}

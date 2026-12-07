@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { decodeHtmlEntities } from '@/lib/html-entities';
+import SubjectServicePills from './SubjectServicePills';
 
 type InspectionType = any;
 
@@ -118,10 +120,15 @@ export default function InspectionsClient({
                 <h3 className="font-mono text-[#0f2038] font-bold text-base mb-1">
                   {inspection.project.projectCode}
                 </h3>
-                <div className="flex items-center gap-2 text-xs text-[#6c757d]">
-                  <span className="font-medium text-[#0f2038]">{inspection.project.serviceRequest.contactName}</span>
-                  <span>•</span>
-                  <span>{inspection.project.serviceRequest.propertyType}</span>
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-[#0f2038]">
+                    {decodeHtmlEntities(inspection.project.serviceRequest?.contactName || '') || '—'}
+                  </p>
+                  <SubjectServicePills
+                    subject={inspection.project.serviceRequest?.propertyType}
+                    service={inspection.project.serviceRequest?.purpose}
+                    size="xs"
+                  />
                 </div>
               </div>
 

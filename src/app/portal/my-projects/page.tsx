@@ -25,7 +25,7 @@ export default async function ReportAgentDashboard() {
   const projects = await prisma.project.findMany({
     where: whereClause,
     include: {
-      serviceRequest: { select: { propertyAddress: true, propertyType: true, contactName: true } },
+      serviceRequest: { select: { propertyAddress: true, propertyType: true, purpose: true, contactName: true } },
       inspection: true,
       report: true
     },

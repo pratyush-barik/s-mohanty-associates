@@ -409,7 +409,7 @@ export default function TataHousingFinance({
             subjectType={resolveReportSubject(prefill, fields)}
             prefill={prefill}
             clientType="organisation"
-            category="Housing Finance"
+            category="Bank & FIS"
             onResetWizard={onResetWizard}
             earliestVisit={earliestVisit}
             projectCode={fields.webTopNo || projectCode}

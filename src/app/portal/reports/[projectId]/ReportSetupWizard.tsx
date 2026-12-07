@@ -193,6 +193,16 @@ export default function ReportSetupWizard({
             Set up the valuation parameters for Project{' '}
             <span className="font-mono font-bold text-[#b8860b]">{projectCode}</span>
           </p>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[#926806] font-semibold">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700/80">Subject</span>
+              <span>{prefill?.propertyType?.trim() || 'Not specified'}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 font-semibold">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600/80">Service</span>
+              <span>{prefill?.purpose?.trim() || 'Not specified'}</span>
+            </span>
+          </div>
           {/* Step Indicators */}
           <div className="flex items-center justify-center gap-2 mt-4">
             <span

@@ -119,6 +119,16 @@ export default async function ReportEditorPage({ params, searchParams }: { param
             <p className="text-xs font-semibold text-[#0f2038]">{serviceRequest?.contactName ? decodeHtmlEntities(serviceRequest.contactName) : 'N/A'}</p>
             <p className="text-xs text-gray-500">{serviceRequest?.contactPhone || 'No Phone'}</p>
             <p className="text-xs text-gray-500">{serviceRequest?.contactEmail || 'No Email'}</p>
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 border border-amber-200/80 text-[#926806] text-[11px] font-semibold">
+                <span className="text-[9px] uppercase tracking-wider text-amber-700/80">Subject:</span>
+                <span>{serviceRequest?.propertyType ? decodeHtmlEntities(serviceRequest.propertyType) : 'Not specified'}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[#0f2038] text-[11px] font-semibold">
+                <span className="text-[9px] uppercase tracking-wider text-slate-500">Service:</span>
+                <span>{serviceRequest?.purpose ? decodeHtmlEntities(serviceRequest.purpose) : 'Not specified'}</span>
+              </span>
+            </div>
           </div>
           <div>
             <p className="text-[10px] font-bold text-[#adb5bd] uppercase tracking-wider mb-1.5">Field Engineer & Phone</p>

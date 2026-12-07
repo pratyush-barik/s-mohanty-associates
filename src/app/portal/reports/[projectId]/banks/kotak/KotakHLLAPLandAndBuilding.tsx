@@ -196,11 +196,14 @@ export default function KotakHLLAPLandAndBuilding({
     <div className="space-y-6 pb-28 w-full">
       {/* Header with Wizard Reset */}
       <BankReportHeader
+        clientType="organisation"
+        category="Bank & FIS"
         bankName="KOTAK MAHINDRA BANK"
         subclass="HL-LAP"
         formatName="Land and Building Method"
         serviceType={resolveReportService(prefill, fields)}
         subjectType={resolveReportSubject(prefill, fields)}
+        layoutLabel="Land & Building"
         prefill={prefill}
         title="Kotak Mahindra Bank — Land and Building Valuation"
         description="Comprehensive technical and financial valuation format for independent houses, villas, and residential plots with construction."

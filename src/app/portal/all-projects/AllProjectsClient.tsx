@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { decodeHtmlEntities } from '@/lib/html-entities';
+import SubjectServicePills from '@/components/portal/SubjectServicePills';
 
 type ProjectType = any;
 
@@ -174,8 +176,13 @@ export default function AllProjectsClient({ projects }: { projects: ProjectType[
                           {project.projectCode}
                         </td>
                         <td className={`px-5 pt-4 ${terminationReason ? 'pb-1' : 'pb-4'}`}>
-                          <p className="font-medium text-[#0f2038]">{project.serviceRequest?.contactName ?? '—'}</p>
-                          <p className="text-xs text-[#6c757d]">{project.serviceRequest?.propertyType ?? ''}</p>
+                          <p className="font-medium text-[#0f2038]">{decodeHtmlEntities(project.serviceRequest?.contactName ?? '') || '—'}</p>
+                          <SubjectServicePills
+                            subject={project.serviceRequest?.propertyType}
+                            service={project.serviceRequest?.purpose}
+                            size="xs"
+                            className="mt-1"
+                          />
                         </td>
                         <td className={`px-5 pt-4 ${terminationReason ? 'pb-1' : 'pb-4'}`}>
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${sourceColor(project.source)}`}>

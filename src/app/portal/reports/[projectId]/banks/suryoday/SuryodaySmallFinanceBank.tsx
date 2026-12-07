@@ -476,7 +476,7 @@ export default function SuryodaySmallFinanceBank({
             subjectType={resolveReportSubject(prefill, form)}
             prefill={prefill}
             clientType="organisation"
-            category="Affordable Housing & MSME"
+            category="Bank & FIS"
             onResetWizard={onResetWizard}
             earliestVisit={earliestVisit}
             projectCode={projectCode}

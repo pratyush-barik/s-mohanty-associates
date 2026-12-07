@@ -685,6 +685,26 @@ export function FloatingNavigator({ sections }: { sections: NavItem[] }) {
 }
 
 // ─── Standard Active Configuration Top Banner ────────────────────────
+const GENERIC_SUBCLASS_LABELS = new Set([
+  'valuation report',
+  'standard',
+  'standard format',
+  'standard valuation format',
+  'technical valuation report format',
+  'immovable property valuation format',
+]);
+
+const getLayoutDotColor = (label: string): string => {
+  const low = label.toLowerCase();
+  if (low.includes('flat') || low.includes('apartment')) return 'bg-purple-500';
+  if (low.includes('industrial')) return 'bg-amber-600';
+  if (low.includes('resi') || low.includes('comm') || low.includes('mixed')) return 'bg-indigo-500';
+  if (low.includes('vacant') || low.includes('land only') || low === 'plot') return 'bg-emerald-600';
+  if (low.includes('cuttack')) return 'bg-amber-500';
+  if (low.includes('standard')) return 'bg-blue-500';
+  return 'bg-green-500';
+};
+
 export function ActiveConfigBanner({
   clientType = 'organisation',
   bankName,
@@ -693,30 +713,38 @@ export function ActiveConfigBanner({
   category,
   serviceType,
   subjectType,
+  layoutLabel,
+  showEmptyClassification = true,
   onResetWizard,
   sticky = true,
 }: {
-  clientType?: 'individual' | 'organisation';
+  clientType?: 'individual' | 'organisation' | string;
   bankName?: string;
   subclass?: string;
   formatName?: string;
   category?: string;
   serviceType?: string;
   subjectType?: string;
+  layoutLabel?: string;
+  showEmptyClassification?: boolean;
   onResetWizard?: () => void;
   sticky?: boolean;
 }) {
   const activeSubclass = (subclass || formatName || '').trim();
   const isIndividual = clientType === 'individual';
-  const serviceTitle = serviceType
-    ? (SERVICES_LIST.find((s) => s.id === serviceType)?.title || serviceType).replace(/_/g, ' ')
-    : undefined;
+  const resolvedServiceTitle = serviceType
+    ? (SERVICES_LIST.find((s) => s.id === serviceType)?.title || serviceType).replace(/_/g, ' ').trim()
+    : '';
+  const resolvedSubjectTitle = subjectType
+    ? subjectType.replace(/_/g, ' ').trim()
+    : '';
 
   const isGenericValuationReport =
     !activeSubclass ||
-    activeSubclass.toLowerCase() === 'valuation report' ||
-    activeSubclass.toLowerCase() === 'standard';
+    GENERIC_SUBCLASS_LABELS.has(activeSubclass.toLowerCase());
   const displaySubclass = isGenericValuationReport ? undefined : activeSubclass;
+
+  const pillCls = 'text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase';
 
   return (
     <div className={`p-3 sm:p-4 bg-white border border-[#dee2e6] flex flex-wrap items-center justify-between gap-3 shadow-md rounded-2xl ${sticky ? 'sticky top-2 z-40' : ''}`}>
@@ -725,32 +753,45 @@ export function ActiveConfigBanner({
           Active<br />Configuration
         </div>
         <div className="flex flex-wrap gap-2">
-          <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
+          {/* 1. Client Type */}
+          <span className={pillCls}>
             {isIndividual ? 'Individual' : 'Organisation / Bank'}
           </span>
+          {/* 2. Category (Organisation only) */}
           {!isIndividual && category && (
-            <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
+            <span className={pillCls}>
               {category}
             </span>
           )}
+          {/* 3. Bank / Authority */}
           {!isIndividual && bankName && (
-            <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
+            <span className={pillCls}>
               {bankName}
             </span>
           )}
+          {/* 4. Subclass / Format */}
           {!isIndividual && displaySubclass && (
-            <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
+            <span className={pillCls}>
               {displaySubclass}
             </span>
           )}
-          {serviceTitle && (
-            <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-              Service: {serviceTitle}
+          {/* 5. Subject */}
+          {(resolvedSubjectTitle || showEmptyClassification) && (
+            <span className={pillCls}>
+              Subject: <span className={resolvedSubjectTitle ? '' : 'text-slate-400'}>{resolvedSubjectTitle || 'Not specified'}</span>
             </span>
           )}
-          {subjectType && (
-            <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-              Subject: {subjectType.replace(/_/g, ' ')}
+          {/* 6. Service */}
+          {(resolvedServiceTitle || showEmptyClassification) && (
+            <span className={pillCls}>
+              Service: <span className={resolvedServiceTitle ? '' : 'text-slate-400'}>{resolvedServiceTitle || 'Not specified'}</span>
+            </span>
+          )}
+          {/* 7. Live Inner Mode / Layout */}
+          {layoutLabel && (
+            <span className={pillCls}>
+              <span className={`w-1.5 h-1.5 rounded-full ${getLayoutDotColor(layoutLabel)}`} />
+              {layoutLabel}
             </span>
           )}
         </div>
@@ -779,6 +820,7 @@ export interface BankReportHeaderProps {
   formatName?: string;
   serviceType?: string;
   subjectType?: string;
+  layoutLabel?: string;
   prefill?: { purpose?: string; propertyType?: string } | null;
   onResetWizard?: () => void;
   stickyBanner?: boolean;
@@ -809,9 +851,10 @@ export function BankReportHeader({
   formatName,
   serviceType,
   subjectType,
+  layoutLabel,
   prefill,
   onResetWizard,
-  stickyBanner = false,
+  stickyBanner = true,
   title = 'Valuation Report Builder',
   description,
   earliestVisit,
@@ -828,28 +871,30 @@ export function BankReportHeader({
   const effectiveSubject = subjectType || resolveReportSubject(prefill, { subjectType }) || undefined;
 
   return (
-    <div className={`space-y-4 ${className}`.trim()}>
-      {/* Layer 1: Active Configuration Top Banner */}
+    <>
+      {/* Layer 1: Active Configuration Top Banner (sibling so sticky spans full form) */}
       <ActiveConfigBanner
-        clientType={clientType as 'organisation' | 'individual'}
+        clientType={clientType}
         category={category}
         bankName={bankName}
         subclass={activeSubclass || undefined}
         serviceType={effectiveService}
         subjectType={effectiveSubject}
+        layoutLabel={layoutLabel}
         onResetWizard={onResetWizard}
         sticky={stickyBanner}
       />
 
-      {/* Layer 2: Standardized Bank Report Title Card */}
-      <BankReportTitleCard
-        bankName={bankName}
-        subclass={activeSubclass || 'Standard Format'}
-        title={title}
-        description={description}
-        earliestVisit={earliestVisit}
-        projectCode={projectCode}
-      />
+      <div className={`space-y-4 ${className}`.trim()}>
+        {/* Layer 2: Standardized Bank Report Title Card */}
+        <BankReportTitleCard
+          bankName={bankName}
+          subclass={activeSubclass || 'Standard Format'}
+          title={title}
+          description={description}
+          earliestVisit={earliestVisit}
+          projectCode={projectCode}
+        />
 
       {/* Layer 2.5: Inspection Date Detection / Sync Banner */}
       {earliestVisit && onSyncInspectionDate && (
@@ -901,7 +946,8 @@ export function BankReportHeader({
           )}
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -2903,6 +2949,8 @@ export function useMapUploadHandlers({
   fields,
   setFields,
   onUpdateField,
+  uploadFiles,
+  onFieldChange,
   onError,
 }: {
   projectId?: string;
@@ -2910,6 +2958,8 @@ export function useMapUploadHandlers({
   fields?: Record<string, any>;
   setFields?: React.Dispatch<React.SetStateAction<any>>;
   onUpdateField?: (key: string, value: any) => void;
+  uploadFiles?: (files: FileList, fieldKey: string) => Promise<string[]>;
+  onFieldChange?: (fieldKey: string, nextUrls: string[], prev: Record<string, any>) => Record<string, any>;
   onError?: (msg: string) => void;
 }) {
   const [mapUploading, setMapUploading] = useState<string | false>(false);
@@ -2924,13 +2974,19 @@ export function useMapUploadHandlers({
     setMapUploading(fieldKey);
     setMapError(null);
     try {
-      const urls = await uploadReportMediaFiles(files, projectId, fieldKey, 10, '');
+      const urls = uploadFiles
+        ? await uploadFiles(files, fieldKey)
+        : await uploadReportMediaFiles(files, projectId, fieldKey, 10, '');
 
       if (setFields) {
-        setFields((prev: any) => ({
-          ...prev,
-          [fieldKey]: [...(Array.isArray(prev?.[fieldKey]) ? prev[fieldKey] : []), ...urls],
-        }));
+        setFields((prev: any) => {
+          const nextUrls = [...(Array.isArray(prev?.[fieldKey]) ? prev[fieldKey] : []), ...urls];
+          return {
+            ...prev,
+            [fieldKey]: nextUrls,
+            ...(onFieldChange ? onFieldChange(fieldKey, nextUrls, prev) : {}),
+          };
+        });
       } else if (onUpdateField) {
         const existing = Array.isArray(fieldsRef.current?.[fieldKey]) ? fieldsRef.current[fieldKey] : [];
         onUpdateField(fieldKey, [...existing, ...urls]);
@@ -2947,13 +3003,17 @@ export function useMapUploadHandlers({
 
   const removeFromField = (fieldKey: string, idx?: number) => {
     if (setFields) {
-      setFields((prev: any) => ({
-        ...prev,
-        [fieldKey]:
+      setFields((prev: any) => {
+        const nextUrls =
           idx === undefined
             ? []
-            : (Array.isArray(prev?.[fieldKey]) ? prev[fieldKey] : []).filter((_: any, i: number) => i !== idx),
-      }));
+            : (Array.isArray(prev?.[fieldKey]) ? prev[fieldKey] : []).filter((_: any, i: number) => i !== idx);
+        return {
+          ...prev,
+          [fieldKey]: nextUrls,
+          ...(onFieldChange ? onFieldChange(fieldKey, nextUrls, prev) : {}),
+        };
+      });
     } else if (onUpdateField) {
       const existing = Array.isArray(fieldsRef.current?.[fieldKey]) ? fieldsRef.current[fieldKey] : [];
       onUpdateField(fieldKey, idx === undefined ? [] : existing.filter((_: any, i: number) => i !== idx));
@@ -2962,7 +3022,11 @@ export function useMapUploadHandlers({
 
   const reorderField = (fieldKey: string, reordered: string[]) => {
     if (setFields) {
-      setFields((prev: any) => ({ ...prev, [fieldKey]: reordered }));
+      setFields((prev: any) => ({
+        ...prev,
+        [fieldKey]: reordered,
+        ...(onFieldChange ? onFieldChange(fieldKey, reordered, prev) : {}),
+      }));
     } else if (onUpdateField) {
       onUpdateField(fieldKey, reordered);
     }
@@ -3004,6 +3068,30 @@ export function useMapUploadHandlers({
   };
 }
 
+export async function uploadReportStorageFile(
+  filePath: string,
+  file: File | Blob,
+  options?: { cacheControl?: string; contentType?: string; upsert?: boolean }
+): Promise<string> {
+  const { error } = await supabaseBrowser.storage
+    .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
+    .upload(filePath, file, options);
+  if (error) throw error;
+  const { data } = supabaseBrowser.storage
+    .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
+    .getPublicUrl(filePath);
+  return data.publicUrl;
+}
+
+export async function removeReportStorageFiles(paths: string[]): Promise<void> {
+  const validPaths = paths.filter(Boolean);
+  if (validPaths.length === 0) return;
+  const { error } = await supabaseBrowser.storage
+    .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
+    .remove(validPaths);
+  if (error) throw error;
+}
+
 export async function uploadReportMediaFiles(
   files: FileList,
   projectId: string | undefined,
@@ -3021,10 +3109,7 @@ export async function uploadReportMediaFiles(
     const ext = file.name.split('.').pop() || 'jpg';
     const fileName = `${prefix}-${pid}-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
     const filePath = folder ? `${folder}/${pid}/${fileName}` : `${pid}/${fileName}`;
-    const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-    if (error) throw error;
-    const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-    urls.push(data.publicUrl);
+    urls.push(await uploadReportStorageFile(filePath, file));
   }
   return urls;
 }
@@ -3039,6 +3124,8 @@ export function useDocumentUploadHandlers({
   fields,
   setFields,
   onUpdateField,
+  uploadFiles,
+  defaultName = '',
   onError,
 }: {
   projectId?: string;
@@ -3047,6 +3134,8 @@ export function useDocumentUploadHandlers({
   fields?: Record<string, any>;
   setFields?: React.Dispatch<React.SetStateAction<any>>;
   onUpdateField?: (key: string, value: any) => void;
+  uploadFiles?: (files: FileList) => Promise<string[]>;
+  defaultName?: string;
   onError?: (msg: string) => void;
 }) {
   const [docUploading, setDocUploading] = useState(false);
@@ -3069,8 +3158,10 @@ export function useDocumentUploadHandlers({
     setDocUploading(true);
     setDocError(null);
     try {
-      const urls = await uploadReportMediaFiles(files, projectId, 'doc', 10);
-      const newNames = urls.map(() => '');
+      const urls = uploadFiles
+        ? await uploadFiles(files)
+        : await uploadReportMediaFiles(files, projectId, 'doc', 10);
+      const newNames = urls.map(() => defaultName);
       if (setFields) {
         setFields((prev: any) => ({
           ...prev,
@@ -3108,7 +3199,7 @@ export function useDocumentUploadHandlers({
       },
       onDocumentNameChange: (idx: number, name: string) => {
         const nextNames = [...names];
-        while (nextNames.length <= idx) nextNames.push('');
+        while (nextNames.length <= idx) nextNames.push(defaultName);
         nextNames[idx] = name;
         if (setFields) {
           setFields((prev: any) => ({ ...prev, [nameField]: nextNames }));
@@ -3133,6 +3224,9 @@ export function usePhotoUploadHandlers({
   fields,
   setFields,
   onUpdateField,
+  uploadFiles,
+  defaultName = '',
+  onPhotosChange,
   onError,
 }: {
   projectId?: string;
@@ -3141,6 +3235,9 @@ export function usePhotoUploadHandlers({
   fields?: Record<string, any>;
   setFields?: React.Dispatch<React.SetStateAction<any>>;
   onUpdateField?: (key: string, value: any) => void;
+  uploadFiles?: (files: FileList) => Promise<string[]>;
+  defaultName?: string;
+  onPhotosChange?: (nextUrls: string[], nextNames: string[], prev: Record<string, any>) => Record<string, any>;
   onError?: (msg: string) => void;
 }) {
   const [photoUploading, setPhotoUploading] = useState(false);
@@ -3150,7 +3247,12 @@ export function usePhotoUploadHandlers({
 
   const updateBoth = (nextPhotos: string[], nextNames: string[]) => {
     if (setFields) {
-      setFields((prev: any) => ({ ...prev, [photoField]: nextPhotos, [nameField]: nextNames }));
+      setFields((prev: any) => ({
+        ...prev,
+        [photoField]: nextPhotos,
+        [nameField]: nextNames,
+        ...(onPhotosChange ? onPhotosChange(nextPhotos, nextNames, prev) : {}),
+      }));
     } else if (onUpdateField) {
       onUpdateField(photoField, nextPhotos);
       onUpdateField(nameField, nextNames);
@@ -3163,14 +3265,21 @@ export function usePhotoUploadHandlers({
     setPhotoUploading(true);
     setPhotoError(null);
     try {
-      const urls = await uploadReportMediaFiles(files, projectId, 'photo', 10);
-      const newNames = urls.map(() => '');
+      const urls = uploadFiles
+        ? await uploadFiles(files)
+        : await uploadReportMediaFiles(files, projectId, 'photo', 10);
+      const newNames = urls.map(() => defaultName);
       if (setFields) {
-        setFields((prev: any) => ({
-          ...prev,
-          [photoField]: [...(Array.isArray(prev?.[photoField]) ? prev[photoField] : []), ...urls],
-          [nameField]: [...(Array.isArray(prev?.[nameField]) ? prev[nameField] : []), ...newNames],
-        }));
+        setFields((prev: any) => {
+          const nextPhotos = [...(Array.isArray(prev?.[photoField]) ? prev[photoField] : []), ...urls];
+          const nextNames = [...(Array.isArray(prev?.[nameField]) ? prev[nameField] : []), ...newNames];
+          return {
+            ...prev,
+            [photoField]: nextPhotos,
+            [nameField]: nextNames,
+            ...(onPhotosChange ? onPhotosChange(nextPhotos, nextNames, prev) : {}),
+          };
+        });
       } else if (onUpdateField) {
         const curPhotos = Array.isArray(fieldsRef.current?.[photoField]) ? fieldsRef.current[photoField] : [];
         const curNames = Array.isArray(fieldsRef.current?.[nameField]) ? fieldsRef.current[nameField] : [];
@@ -3202,10 +3311,14 @@ export function usePhotoUploadHandlers({
       },
       onImageNameChange: (idx: number, name: string) => {
         const nextNames = [...names];
-        while (nextNames.length <= idx) nextNames.push('');
+        while (nextNames.length <= idx) nextNames.push(defaultName);
         nextNames[idx] = name;
         if (setFields) {
-          setFields((prev: any) => ({ ...prev, [nameField]: nextNames }));
+          setFields((prev: any) => ({
+            ...prev,
+            [nameField]: nextNames,
+            ...(onPhotosChange ? onPhotosChange(Array.isArray(prev?.[photoField]) ? prev[photoField] : photos, nextNames, prev) : {}),
+          }));
         } else if (onUpdateField) {
           onUpdateField(nameField, nextNames);
         }

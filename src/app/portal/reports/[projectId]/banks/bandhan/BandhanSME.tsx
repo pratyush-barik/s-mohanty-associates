@@ -27,6 +27,10 @@ import {
   SelectWithCustom,
   resolveReportService,
   resolveReportSubject,
+  uploadReportStorageFile,
+  useDocumentUploadHandlers,
+  useMapUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 import {
   BandhanSMEReportFields,
@@ -35,7 +39,6 @@ import {
   BandhanSMEBuildingValuationRow,
   BandhanSMESubScheduleItem,
   BandhanSMEChecklistItem,
-  BandhanSMEPhoto,
   PDFBandhanSMERenderer,
   generateBandhanSMEReportWithCount,
   convertAreaToSqft,
@@ -57,7 +60,6 @@ import {
 import { BankConfig } from '@/lib/bank-fields';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
 import { formatIndianCurrency } from '@/lib/numberToWords';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 
 export const BANDHAN_SME_CONFIG: BankConfig = {
   bankId: 'BANDHAN BANK',
@@ -1231,6 +1233,12 @@ export default function BandhanSME({
       bhuNakshaImageUrl: raw.bhuNakshaImageUrl || '',
       guidelineValueImageUrl: raw.guidelineValueImageUrl || '',
       propertyPhotos: Array.isArray(raw.propertyPhotos) ? raw.propertyPhotos : [],
+      propertyImages: (Array.isArray(raw.propertyPhotos) && raw.propertyPhotos.length > 0)
+        ? raw.propertyPhotos.map((p: any) => (typeof p === 'string' ? p : p.url)).filter(Boolean)
+        : (Array.isArray(raw.propertyImages) ? raw.propertyImages : []),
+      propertyImageNames: (Array.isArray(raw.propertyImageNames) && raw.propertyImageNames.length > 0)
+        ? raw.propertyImageNames
+        : (Array.isArray(raw.propertyPhotos) ? raw.propertyPhotos.map((p: any) => (typeof p === 'string' ? '' : (p.caption ?? ''))) : []),
     };
   });
 
@@ -1910,238 +1918,70 @@ export default function BandhanSME({
     }
   };
 
-  // Multiple Photo Upload
-  const handleUploadMultiplePhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      const newPhotos: BandhanSMEPhoto[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const caption = '';
-        const { dataUrl, blob } = await compressImageFile(file, 1280, 1280, 0.8);
-        let uploadedUrl = dataUrl;
-        try {
-          const ext = 'jpg';
-          const fileName = `${projectId}-photo-${Date.now()}-${i}.${ext}`;
-          const filePath = `temp-photos/${projectId}/${fileName}`;
-          const { error: uploadErr } = await supabaseBrowser.storage
-            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-            .upload(filePath, blob, { contentType: 'image/jpeg', upsert: true });
-
-          if (!uploadErr) {
-            const { data: publicUrlData } = supabaseBrowser.storage
-              .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-              .getPublicUrl(filePath);
-            if (publicUrlData?.publicUrl) {
-              uploadedUrl = publicUrlData.publicUrl;
-            }
-          }
-        } catch (storageErr) {
-          console.warn('Supabase storage upload fallback to compressed base64:', storageErr);
-        }
-
-        newPhotos.push({ url: uploadedUrl, caption });
+  const uploadCompressedBandhanFiles = async (
+    fileList: FileList,
+    tag: string,
+    maxWidth: number,
+    quality: number
+  ): Promise<string[]> => {
+    const urls: string[] = [];
+    for (let i = 0; i < fileList.length; i++) {
+      const { dataUrl, blob } = await compressImageFile(fileList[i], maxWidth, maxWidth, quality);
+      let uploadedUrl = dataUrl;
+      try {
+        const fileName = `${projectId}-${tag}-${Date.now()}-${i}.jpg`;
+        const filePath = `temp-photos/${projectId}/${fileName}`;
+        uploadedUrl = await uploadReportStorageFile(filePath, blob, {
+          contentType: 'image/jpeg',
+          upsert: true,
+        });
+      } catch (storageErr) {
+        console.warn(`${tag} storage upload fallback to compressed base64:`, storageErr);
       }
-
-      setFields((prev) => ({
-        ...prev,
-        propertyPhotos: [...(prev.propertyPhotos || []), ...newPhotos],
-      }));
-    } catch (err: any) {
-      console.error('Photo upload error:', err);
-      setMessage({ text: `Photo upload failed: ${err.message || 'Unknown error'}`, type: 'error' });
-    } finally {
-      e.target.value = '';
+      urls.push(uploadedUrl);
     }
+    return urls;
   };
 
-  const handlePhotoRemove = (idx: number) => {
-    const updatedPhotos = (fields.propertyPhotos || []).filter((_, i) => i !== idx);
-    setFields((prev) => ({
-      ...prev,
-      propertyPhotos: updatedPhotos,
-      propertyImages: Array.isArray(prev.propertyImages) ? prev.propertyImages.filter((_: any, i: number) => i !== idx) : undefined,
-      propertyImageNames: Array.isArray(prev.propertyImageNames) ? prev.propertyImageNames.filter((_: any, i: number) => i !== idx) : undefined,
-    }));
-  };
+  const {
+    photoUploading,
+    getPhotoSectionProps,
+  } = usePhotoUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    uploadFiles: (files) => uploadCompressedBandhanFiles(files, 'photo', 1280, 0.8),
+    onPhotosChange: (nextUrls, nextNames) => ({
+      propertyPhotos: nextUrls.map((url, idx) => ({
+        url,
+        caption: nextNames[idx] ?? '',
+      })),
+    }),
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
 
-  const handlePhotoRename = (idx: number, name: string) => {
-    const updatedPhotos = [...(fields.propertyPhotos || [])];
-    if (updatedPhotos[idx]) {
-      updatedPhotos[idx] = { ...updatedPhotos[idx], caption: name };
-    } else if (propertyImages[idx]) {
-      updatedPhotos[idx] = { url: propertyImages[idx], caption: name };
-    }
-    const updatedNames = [...(Array.isArray(fields.propertyImageNames) ? fields.propertyImageNames : [])];
-    while (updatedNames.length <= idx) {
-      updatedNames.push('');
-    }
-    updatedNames[idx] = name;
-    setFields((prev) => ({
-      ...prev,
-      propertyPhotos: updatedPhotos,
-      propertyImageNames: updatedNames,
-    }));
-  };
+  const {
+    uploading: mapUploading,
+    getMapSectionProps,
+  } = useMapUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    uploadFiles: (files, fieldKey) => uploadCompressedBandhanFiles(files, fieldKey, 1600, 0.85),
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
 
-  const handlePhotoReorder = (newImages: string[], newNames: string[]) => {
-    const newPhotos: BandhanSMEPhoto[] = newImages.map((url, idx) => ({
-      url,
-      caption: newNames[idx] ?? '',
-    }));
-    setFields((prev) => ({
-      ...prev,
-      propertyPhotos: newPhotos,
-      propertyImages: newImages,
-      propertyImageNames: newNames,
-    }));
-  };
-
-  // Map Handlers for BaseMapsSection
-  const handleMapUpload = async (fieldKey: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages', e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const { dataUrl, blob } = await compressImageFile(file, 1600, 1600, 0.85);
-        let uploadedUrl = dataUrl;
-        try {
-          const ext = 'jpg';
-          const fileName = `${projectId}-${fieldKey}-${Date.now()}-${i}.${ext}`;
-          const filePath = `temp-photos/${projectId}/${fileName}`;
-          const { error: uploadErr } = await supabaseBrowser.storage
-            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-            .upload(filePath, blob, { contentType: 'image/jpeg', upsert: true });
-
-          if (!uploadErr) {
-            const { data: publicUrlData } = supabaseBrowser.storage
-              .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-              .getPublicUrl(filePath);
-            if (publicUrlData?.publicUrl) {
-              uploadedUrl = publicUrlData.publicUrl;
-            }
-          }
-        } catch (storageErr) {
-          console.warn('Map upload storage fallback to base64:', storageErr);
-        }
-        uploadedUrls.push(uploadedUrl);
-      }
-      setFields(prev => {
-        const curr = Array.isArray(prev[fieldKey]) ? prev[fieldKey] : (prev[fieldKey] ? [prev[fieldKey]] : []);
-        return {
-          ...prev,
-          [fieldKey]: [...curr, ...uploadedUrls],
-        };
-      });
-    } catch (err: any) {
-      console.error('Map upload error:', err);
-    } finally {
-      e.target.value = '';
-    }
-  };
-
-  const handleMapRemove = (fieldKey: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages', idx?: number) => {
-    if (idx === undefined) {
-      setFields(prev => ({ ...prev, [fieldKey]: [] }));
-      return;
-    }
-    setFields(prev => {
-      const curr = Array.isArray(prev[fieldKey]) ? prev[fieldKey] : (prev[fieldKey] ? [prev[fieldKey]] : []);
-      return {
-        ...prev,
-        [fieldKey]: curr.filter((_, i) => i !== idx),
-      };
-    });
-  };
-
-  const handleMapReorder = (fieldKey: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages', newImgs: string[]) => {
-    setFields(prev => ({ ...prev, [fieldKey]: newImgs }));
-  };
-
-  // Document Handlers for BaseDocumentsSection
-  const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const { dataUrl, blob } = await compressImageFile(file, 1600, 1600, 0.85);
-        let uploadedUrl = dataUrl;
-        try {
-          const ext = 'jpg';
-          const fileName = `${projectId}-document-${Date.now()}-${i}.${ext}`;
-          const filePath = `temp-photos/${projectId}/${fileName}`;
-          const { error: uploadErr } = await supabaseBrowser.storage
-            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-            .upload(filePath, blob, { contentType: 'image/jpeg', upsert: true });
-
-          if (!uploadErr) {
-            const { data: publicUrlData } = supabaseBrowser.storage
-              .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-              .getPublicUrl(filePath);
-            if (publicUrlData?.publicUrl) {
-              uploadedUrl = publicUrlData.publicUrl;
-            }
-          }
-        } catch (storageErr) {
-          console.warn('Document upload storage fallback to base64:', storageErr);
-        }
-        uploadedUrls.push(uploadedUrl);
-      }
-      setFields(prev => {
-        const currImgs = Array.isArray(prev.documentImages) ? prev.documentImages : [];
-        const currNames = Array.isArray(prev.documentImageNames) ? prev.documentImageNames : [];
-        const newNames = uploadedUrls.map(() => DEFAULT_DOCUMENT_LABEL);
-        return {
-          ...prev,
-          documentImages: [...currImgs, ...uploadedUrls],
-          documentImageNames: [...currNames, ...newNames],
-        };
-      });
-    } catch (err: any) {
-      console.error('Document upload error:', err);
-    } finally {
-      e.target.value = '';
-    }
-  };
-
-  const handleDocumentRemove = (idx: number) => {
-    setFields(prev => {
-      const currImgs = Array.isArray(prev.documentImages) ? prev.documentImages : [];
-      const currNames = Array.isArray(prev.documentImageNames) ? prev.documentImageNames : [];
-      return {
-        ...prev,
-        documentImages: currImgs.filter((_, i) => i !== idx),
-        documentImageNames: currNames.filter((_, i) => i !== idx),
-      };
-    });
-  };
-
-  const handleDocumentRename = (idx: number, name: string) => {
-    setFields(prev => {
-      const currNames = [...(Array.isArray(prev.documentImageNames) ? prev.documentImageNames : [])];
-      while (currNames.length <= idx) {
-        currNames.push('');
-      }
-      currNames[idx] = name;
-      return {
-        ...prev,
-        documentImageNames: currNames,
-      };
-    });
-  };
-
-  const handleDocumentReorder = (newImages: string[], newNames: string[]) => {
-    setFields(prev => ({
-      ...prev,
-      documentImages: newImages,
-      documentImageNames: newNames,
-    }));
-  };
+  const {
+    docUploading,
+    getDocumentSectionProps,
+  } = useDocumentUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    uploadFiles: (files) => uploadCompressedBandhanFiles(files, 'document', 1600, 0.85),
+    defaultName: DEFAULT_DOCUMENT_LABEL,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900 font-sans">
@@ -6161,15 +6001,8 @@ export default function BandhanSME({
         <BaseDocumentsSection
           title="Documents" sectionNumber={18}
           sectionId="sec-documents"
-          
-          documentImages={fields.documentImages || []}
-          documentImageNames={fields.documentImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={saving}
-          onUploadDocument={handleDocumentUpload}
-          onRemoveDocument={handleDocumentRemove}
-          onDocumentNameChange={handleDocumentRename}
-          onReorderDocuments={handleDocumentReorder}
+          {...getDocumentSectionProps(fields)}
           defaultOpen={true}
         />
 
@@ -6177,12 +6010,6 @@ export default function BandhanSME({
         <BaseMapsSection
           title="Maps" sectionNumber={19}
           sectionId="sec-maps"
-          
-          locationMapImages={fields.locationMapImages || (fields.locationMapImageUrl ? [fields.locationMapImageUrl] : [])}
-          mouzaMapImages={fields.mouzaMapImages || (fields.rorImageUrl ? [fields.rorImageUrl] : [])}
-          sketchMapImages={fields.sketchMapImages || (fields.guidelineValueImageUrl ? [fields.guidelineValueImageUrl] : [])}
-          cadastralMapImages={fields.cadastralMapImages || (fields.bhuNakshaImageUrl ? [fields.bhuNakshaImageUrl] : [])}
-          bdaMapImages={fields.bdaMapImages || []}
           latitude={fields.latitude || ''}
           longitude={fields.longitude || ''}
           technicalAddress={fields.detailedAddressWithPin || ''}
@@ -6190,7 +6017,6 @@ export default function BandhanSME({
           hasExternalCoordinatesField={true}
           coordinatesSectionName="Section 5 (Point U. Latitude / Longitude Coordinates)"
           isReadOnly={isReadOnly}
-          uploading={saving}
           onLatitudeChange={(val) => {
             const lng = fields.longitude || '';
             const combined = deriveCoordinates(val, lng);
@@ -6209,39 +6035,22 @@ export default function BandhanSME({
               latitudeLongitude: combined,
             }));
           }}
-          onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
-          onLocationMapRemove={(idx) => handleMapRemove('locationMapImages', idx)}
-          onReorderLocationMap={(imgs) => handleMapReorder('locationMapImages', imgs)}
-          onMouzaMapUpload={(e) => handleMapUpload('mouzaMapImages', e)}
-          onMouzaMapRemove={(idx) => handleMapRemove('mouzaMapImages', idx)}
-          onReorderMouzaMap={(imgs) => handleMapReorder('mouzaMapImages', imgs)}
-          onSketchMapUpload={(e) => handleMapUpload('sketchMapImages', e)}
-          onSketchMapRemove={(idx) => handleMapRemove('sketchMapImages', idx)}
-          onReorderSketchMap={(imgs) => handleMapReorder('sketchMapImages', imgs)}
-          onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
-          onCadastralMapRemove={(idx) => handleMapRemove('cadastralMapImages', idx)}
-          onReorderCadastralMap={(imgs) => handleMapReorder('cadastralMapImages', imgs)}
-          onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
-          onBdaMapRemove={(idx) => handleMapRemove('bdaMapImages', idx)}
-          onReorderBdaMap={(imgs) => handleMapReorder('bdaMapImages', imgs)}
+          {...getMapSectionProps(fields)}
+          locationMapImages={fields.locationMapImages || (fields.locationMapImageUrl ? [fields.locationMapImageUrl] : [])}
+          mouzaMapImages={fields.mouzaMapImages || (fields.rorImageUrl ? [fields.rorImageUrl] : [])}
+          sketchMapImages={fields.sketchMapImages || (fields.guidelineValueImageUrl ? [fields.guidelineValueImageUrl] : [])}
+          cadastralMapImages={fields.cadastralMapImages || (fields.bhuNakshaImageUrl ? [fields.bhuNakshaImageUrl] : [])}
           defaultOpen={true}
         />
 
         {/* 20. Property Photographs */}
         <BasePhotographsSection
           title="Photographs" sectionNumber={20}
-          
           sectionId="sec-photos"
-          propertyImages={propertyImages}
-          propertyImageNames={propertyImageNames}
           isReadOnly={isReadOnly}
-          uploading={saving}
           bucketCount={bucketImages?.length || 0}
           onOpenBucketPicker={() => setShowBucketModal(true)}
-          onUploadImages={handleUploadMultiplePhotos}
-          onRemoveImage={handlePhotoRemove}
-          onImageNameChange={handlePhotoRename}
-          onReorderImages={handlePhotoReorder}
+          {...getPhotoSectionProps(fields)}
           defaultOpen={true}
         />
 
@@ -6251,7 +6060,7 @@ export default function BandhanSME({
           userRole={userRole}
           autoSaveStatus={autoSaveStatus}
           message={message}
-          loading={saving || submitting}
+          loading={saving || submitting || docUploading || !!mapUploading || photoUploading}
           onSaveDraft={handleSaveDraft}
           onSubmit={handleSubmit}
           onPreviewPDF={handlePreviewPDF}
@@ -6279,6 +6088,8 @@ export default function BandhanSME({
             }));
             setFields((prev) => ({
               ...prev,
+              propertyImages: mergedImgs,
+              propertyImageNames: mergedNames,
               propertyPhotos: mergedPhotos,
             }));
             setShowBucketModal(false);

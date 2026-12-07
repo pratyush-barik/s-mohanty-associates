@@ -16,6 +16,7 @@ import { PDFKotakHLLAPResiCommRenderer } from '@/lib/banks/pdf-kotak-hllap-resi-
 import { PDFKotakHLLAPVacantLandRenderer } from '@/lib/banks/pdf-kotak-hllap-vacant-land-renderer';
 import { Building2, Factory, Home, Sparkles, Trees, ArrowRight } from 'lucide-react';
 import { saveReportDraft } from '@/app/actions/project';
+import { ActiveConfigBanner, resolveReportService, resolveReportSubject } from '../BaseBankReportComponents';
 
 export const KOTAK_HLLAP_CATEGORIES: {
   id: KotakHLLAPCategory;
@@ -116,7 +117,18 @@ export default function KotakHLLAP(props: BankReportBuilderProps) {
   // If no category is selected yet, show full-page selection cards
   if (!category) {
     return (
-      <div className="w-full bg-[#f8f9fa] p-4 sm:p-6 lg:p-8 rounded-2xl border border-slate-200 text-slate-900">
+      <div className="w-full space-y-4">
+        <ActiveConfigBanner
+          clientType="organisation"
+          category={props.initialFields?.institutionCategory || 'Bank & FIS'}
+          bankName="KOTAK MAHINDRA BANK"
+          subclass="HL-LAP"
+          serviceType={resolveReportService(props.prefill, props.initialFields)}
+          subjectType={resolveReportSubject(props.prefill, props.initialFields)}
+          onResetWizard={props.onResetWizard}
+          sticky
+        />
+        <div className="w-full bg-[#f8f9fa] p-4 sm:p-6 lg:p-8 rounded-2xl border border-slate-200 text-slate-900">
         <div className="w-full bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-8 lg:p-10 space-y-6">
           <div className="text-center space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
@@ -169,6 +181,7 @@ export default function KotakHLLAP(props: BankReportBuilderProps) {
               ← Back to Bank Selection
             </button>
           </div>
+        </div>
         </div>
       </div>
     );

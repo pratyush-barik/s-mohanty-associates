@@ -382,7 +382,7 @@ export default function SwarnaFinance({
             subjectType={resolveReportSubject(prefill, fields)}
             prefill={prefill}
             clientType="organisation"
-            category="Housing Microfinance"
+            category="Bank & FIS"
             onResetWizard={onResetWizard}
             earliestVisit={earliestVisit}
             projectCode={projectCode}

@@ -30,8 +30,10 @@ import {
   resolveReportService,
   resolveReportSubject,
   resolveInitialPurposeValue,
+  useDocumentUploadHandlers,
+  useMapUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { Lock } from 'lucide-react';
 import { sanitizePositiveFloat, sanitizePositiveInt, parseSafeFloat } from '@/lib/bank-input-constraints';
 import { PDFShriramFinanceRenderer } from '@/lib/banks/pdf-shriram-finance-renderer';
@@ -1479,7 +1481,6 @@ export default function ShriramFinance({
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [uploading, setUploading] = useState<string | boolean>(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [showBucketModal, setShowBucketModal] = useState(false);
@@ -2957,118 +2958,24 @@ export default function ShriramFinance({
     }
   };
 
-  // Document upload handler
-  const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileList = e.target.files;
-    if (!fileList || fileList.length === 0) return;
-    setUploading('documents');
-    try {
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `shriram_doc_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-        const filePath = `${projectId}/${fileName}`;
-
-        const { error: uploadError } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(filePath, file);
-
-        if (uploadError) throw uploadError;
-
-        const { data: urlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(filePath);
-
-        newUrls.push(urlData.publicUrl);
-        newNames.push(file.name.replace(/\.[^/.]+$/, ''));
-      }
-
-      setFields(prev => ({
-        ...prev,
-        documentImages: [...(prev.documentImages || []), ...newUrls],
-        documentImageNames: [...(prev.documentImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      setMessage({ text: `Error uploading documents: ${err.message}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  // Map upload handler
-  const handleMapUpload = async (mapField: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(mapField);
-    try {
-      const ext = file.name.split('.').pop() || 'png';
-      const fileName = `shriram_map_${mapField}_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-      const filePath = `${projectId}/${fileName}`;
-
-      const { error: uploadError } = await supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: urlData } = supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .getPublicUrl(filePath);
-
-      setFields(prev => ({
-        ...prev,
-        [mapField]: [...(prev[mapField] || []), urlData.publicUrl],
-      }));
-    } catch (err: any) {
-      setMessage({ text: `Error uploading map: ${err.message}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  // Photo upload handler
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileList = e.target.files;
-    if (!fileList || fileList.length === 0) return;
-    setUploading('photos');
-    try {
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        const ext = file.name.split('.').pop() || 'jpg';
-        const fileName = `shriram_photo_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-        const filePath = `${projectId}/${fileName}`;
-
-        const { error: uploadError } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(filePath, file);
-
-        if (uploadError) throw uploadError;
-
-        const { data: urlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(filePath);
-
-        newUrls.push(urlData.publicUrl);
-        newNames.push(`Photograph ${((fields.propertyImages || []).length + i + 1)}`);
-      }
-
-      setFields(prev => ({
-        ...prev,
-        propertyImages: [...(prev.propertyImages || []), ...newUrls],
-        propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      setMessage({ text: `Error uploading photographs: ${err.message}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900">
@@ -3084,7 +2991,7 @@ export default function ShriramFinance({
           subjectType={resolveReportSubject(prefill, fields)}
           prefill={prefill}
           clientType="organisation"
-          category="Retail & Commercial Assets"
+          category="Bank & FIS"
           onResetWizard={onResetWizard}
           earliestVisit={earliestVisit}
           projectCode={projectCode}
@@ -6193,37 +6100,13 @@ export default function ShriramFinance({
         <BaseDocumentsSection
           title="Documents"
           sectionId="sec-documents"
-          documentImages={fields.documentImages || []}
-          documentImageNames={fields.documentImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploading}
-          onUploadDocument={handleDocumentUpload}
-          onRemoveDocument={(idx) => setFields((p: any) => ({
-            ...p,
-            documentImages: (p.documentImages || []).filter((_: any, i: number) => i !== idx),
-            documentImageNames: (p.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-          }))}
-          onDocumentNameChange={(idx, name) => {
-            const arr = [...(fields.documentImageNames || [])];
-            while (arr.length <= idx) arr.push('');
-            arr[idx] = name;
-            setFields((p: any) => ({ ...p, documentImageNames: arr }));
-          }}
-          onReorderDocuments={(newImgs, newNames) => setFields((p: any) => ({
-            ...p,
-            documentImages: newImgs,
-            documentImageNames: newNames,
-          }))}
+          {...getDocumentSectionProps(fields)}
         />
 
         <BaseMapsSection
           title="Maps"
           sectionId="sec-maps"
-          locationMapImages={fields.locationMapImages || []}
-          mouzaMapImages={fields.mouzaMapImages || []}
-          sketchMapImages={fields.sketchMapImages || []}
-          cadastralMapImages={fields.cadastralMapImages || []}
-          bdaMapImages={fields.bdaMapImages || []}
           latitude={fields.latitude || ''}
           longitude={fields.longitude || ''}
           onLatitudeChange={(v) => handleChange('latitude', v)}
@@ -6232,65 +6115,16 @@ export default function ShriramFinance({
           propertyAddress={fields.addressAsPerDocument || fields.addressAtSite || ''}
           fields={fields}
           isReadOnly={isReadOnly}
-          uploading={uploading}
-          onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
-          onLocationMapRemove={(idx) => setFields((p: any) => ({
-            ...p,
-            locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
-          }))}
-          onMouzaMapUpload={(e) => handleMapUpload('mouzaMapImages', e)}
-          onMouzaMapRemove={(idx) => setFields((p: any) => ({
-            ...p,
-            mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
-          }))}
-          onSketchMapUpload={(e) => handleMapUpload('sketchMapImages', e)}
-          onSketchMapRemove={(idx) => setFields((p: any) => ({
-            ...p,
-            sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== idx),
-          }))}
-          onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
-          onCadastralMapRemove={(idx) => setFields((p: any) => ({
-            ...p,
-            cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
-          }))}
-          onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
-          onBdaMapRemove={(idx) => setFields((p: any) => ({
-            ...p,
-            bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)),
-          }))}
-          onReorderLocationMap={(newImgs) => setFields((p: any) => ({ ...p, locationMapImages: newImgs }))}
-          onReorderMouzaMap={(newImgs) => setFields((p: any) => ({ ...p, mouzaMapImages: newImgs }))}
-          onReorderSketchMap={(newImgs) => setFields((p: any) => ({ ...p, sketchMapImages: newImgs }))}
-          onReorderCadastralMap={(newImgs) => setFields((p: any) => ({ ...p, cadastralMapImages: newImgs }))}
-          onReorderBdaMap={(newImgs) => setFields((p: any) => ({ ...p, bdaMapImages: newImgs }))}
+          {...getMapSectionProps(fields)}
         />
 
         <BasePhotographsSection
           title="Photographs"
           sectionId="sec-photographs"
-          propertyImages={fields.propertyImages || []}
-          propertyImageNames={fields.propertyImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploading}
           bucketCount={bucketImages?.length || 0}
           onOpenBucketPicker={() => setShowBucketModal(true)}
-          onUploadImages={handlePhotoUpload}
-          onRemoveImage={(idx) => setFields((p: any) => ({
-            ...p,
-            propertyImages: (p.propertyImages || []).filter((_: any, i: number) => i !== idx),
-            propertyImageNames: (p.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-          }))}
-          onImageNameChange={(idx, name) => {
-            const arr = [...(fields.propertyImageNames || [])];
-            while (arr.length <= idx) arr.push('');
-            arr[idx] = name;
-            setFields((p: any) => ({ ...p, propertyImageNames: arr }));
-          }}
-          onReorderImages={(newImgs, newNames) => setFields((p: any) => ({
-            ...p,
-            propertyImages: newImgs,
-            propertyImageNames: newNames,
-          }))}
+          {...getPhotoSectionProps(fields)}
         />
 
         {/* ═══════════════════════════════════════════════════════════════
@@ -6301,7 +6135,7 @@ export default function ShriramFinance({
           userRole={userRole}
           autoSaveStatus={autoSaveStatus}
           message={message}
-          loading={saving || submitting || previewing || !!uploading}
+          loading={saving || submitting || previewing || docUploading || !!mapUploading || photoUploading}
           onSaveDraft={handleSaveDraft}
           onSubmit={handleSubmitReport}
           onPreviewPDF={handlePreviewPdf}

@@ -1033,10 +1033,10 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* Universal Bank Report Header */}
           <BankReportHeader
             bankName="State Bank of India (SBI)"
-            subclass="Flat & Apartment (Above 5CR)"
-            formatName="SBI Valuation Format (Flat & Apartment)"
+            subclass={fields.organisationSubTemplate === 'ABOVE 5CR' ? 'Above 5CR' : undefined}
             serviceType={resolveReportService(prefill, fields)}
             subjectType={resolveReportSubject(prefill, fields)}
+            layoutLabel="Flat / Apartment"
             prefill={prefill}
             clientType="organisation"
             category={fields.institutionCategory || 'Bank & FIS'}

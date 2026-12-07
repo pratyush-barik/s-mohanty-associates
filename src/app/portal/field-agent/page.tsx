@@ -1,6 +1,8 @@
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
+import SubjectServicePills from '@/components/portal/SubjectServicePills';
+import { decodeHtmlEntities } from '@/lib/html-entities';
 
 const roleLabels: Record<string, string> = {
   OWNER: 'Owner', MANAGER: 'Manager', FIELD_EMPLOYEE: 'Field Engineer', REPORT_EMPLOYEE: 'Report Analyst',
@@ -41,7 +43,7 @@ export default async function FieldAgentDashboard() {
       },
     },
     include: { 
-      serviceRequest: { select: { propertyType: true, contactName: true } },
+      serviceRequest: { select: { propertyType: true, purpose: true, contactName: true } },
       inspection: { select: { completedFieldAgents: true, status: true } }
     },
     orderBy: { createdAt: 'desc' },
@@ -125,8 +127,15 @@ export default async function FieldAgentDashboard() {
               return (
               <div key={project.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-[#f8f9fa] border border-[#e9ecef] hover:border-accent-500/30 transition-colors">
                 <div>
-                  <p className="text-sm font-bold text-[#0f2038]">{project.projectCode}</p>
-                  <p className="text-xs text-[#6c757d] mt-0.5">{project.serviceRequest.propertyType} • {project.serviceRequest.contactName}</p>
+                  <p className="text-sm font-bold text-[#0f2038]">
+                    {project.projectCode} • {decodeHtmlEntities(project.serviceRequest?.contactName || '') || '—'}
+                  </p>
+                  <SubjectServicePills
+                    subject={project.serviceRequest?.propertyType}
+                    service={project.serviceRequest?.purpose}
+                    size="xs"
+                    className="mt-1"
+                  />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`px-3 py-1 rounded-sm text-[10px] font-bold uppercase tracking-wider border ${agentStatusColor}`}>

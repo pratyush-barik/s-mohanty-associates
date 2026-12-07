@@ -36,7 +36,7 @@ export default async function ReportAgentDashboard() {
 
   const reportProjects = await prisma.project.findMany({
     where: { reportEmployeeId: session.user.id },
-    include: { serviceRequest: { select: { propertyType: true, contactName: true } } },
+    include: { serviceRequest: { select: { propertyType: true, purpose: true, contactName: true } } },
     orderBy: { createdAt: 'desc' },
   });
   
@@ -99,7 +99,9 @@ export default async function ReportAgentDashboard() {
               <div key={project.id} className="flex items-center justify-between p-4 rounded-xl bg-[#f8f9fa] border border-[#e9ecef] hover:border-[#b8860b]/30 transition-colors">
                 <div>
                   <p className="text-sm font-bold text-[#0f2038]">{project.projectCode}</p>
-                  <p className="text-xs text-[#6c757d] mt-0.5">{project.serviceRequest.propertyType} • {project.serviceRequest.contactName}</p>
+                  <p className="text-xs text-[#6c757d] mt-0.5">
+                    Subject: {project.serviceRequest?.propertyType || 'Not specified'} • Service: {project.serviceRequest?.purpose || 'Not specified'} • {project.serviceRequest?.contactName || '—'}
+                  </p>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium border ${statusColors[project.status]}`}>{formatStatus(project.status)}</span>
               </div>

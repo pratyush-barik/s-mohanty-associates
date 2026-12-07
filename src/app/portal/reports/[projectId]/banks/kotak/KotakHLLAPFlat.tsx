@@ -158,11 +158,14 @@ export default function KotakHLLAPFlat({
     <div className="space-y-6 pb-28 w-full">
       {/* Header with Wizard Reset */}
       <BankReportHeader
+        clientType="organisation"
+        category="Bank & FIS"
         bankName="KOTAK MAHINDRA BANK"
         subclass="HL-LAP"
         formatName="Flat / Apartment Method"
         serviceType={resolveReportService(prefill, fields)}
         subjectType={resolveReportSubject(prefill, fields)}
+        layoutLabel="Flat / Apartment"
         prefill={prefill}
         title="Kotak Mahindra Bank — Flat / Apartment Valuation"
         description="Comprehensive technical and financial valuation format for multi-storey residential flats and apartments."

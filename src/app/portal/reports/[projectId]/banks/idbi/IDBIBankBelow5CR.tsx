@@ -388,9 +388,10 @@ export default function IDBIBankBelow5CR({
       {/* ── Standardized Universal Bank Report Header ── */}
       <BankReportHeader
         bankName="IDBI Bank"
-        subclass="Below 5CR (Land & Building)"
+        subclass="BELOW 5CR"
         serviceType={resolveReportService(prefill, fields)}
         subjectType={resolveReportSubject(prefill, fields)}
+        layoutLabel="Land & Building"
         prefill={prefill}
         clientType="organisation"
         category="Bank & FIS"

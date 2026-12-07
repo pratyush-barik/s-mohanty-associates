@@ -3,7 +3,6 @@
 import { useState, useMemo, useRef, useCallback, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification, getBucketImages, deleteBucketImage } from '@/app/actions/project';
-import { SERVICES_LIST } from './constants';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { PDFBankRenderer, fetchBytes, formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -25,8 +24,6 @@ import {
   BaseAnnexureSection,
   AnnexureRefSelector,
   BankReportHeader,
-  ActiveConfigBanner,
-  BankReportTitleCard,
   BasePhotoBucketModal,
   BaseDateInput,
   getEarliestFieldVisit,
@@ -2265,12 +2262,13 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
       <div className="min-w-0 w-full space-y-4">
         {/* Standardized Universal Bank Report Header */}
         <BankReportHeader
-          clientType={fields.clientType}
+          clientType={fields.clientType || 'organisation'}
           category={fields.institutionCategory || 'Bank & FIS'}
           bankName={fields.organisationTemplate || fields.bankName || config?.bankId || config?.displayName || ''}
           subclass={fields.organisationSubTemplate || config?.subTemplateId || undefined}
-          serviceType={fields.serviceType}
-          subjectType={fields.subjectType}
+          serviceType={resolveReportService(prefill, fields)}
+          subjectType={resolveReportSubject(prefill, fields)}
+          layoutLabel={fields.valuationLayout === 'apartment' ? 'Flat / Apartment' : 'Land & Building'}
           prefill={prefill}
           onResetWizard={onResetWizard}
           title="Valuation Report Builder"

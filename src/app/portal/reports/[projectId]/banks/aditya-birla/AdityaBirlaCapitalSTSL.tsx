@@ -6,7 +6,6 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import * as XLSX from 'xlsx';
 import { formatIndianCurrency } from '@/lib/numberToWords';
 import { MARGIN_L, CONTENT_W } from '@/lib/pdf-bank-renderer';
@@ -38,6 +37,7 @@ import {
   useDocumentUploadHandlers,
   useMapUploadHandlers,
   usePhotoUploadHandlers,
+  uploadReportStorageFile,
   resolveReportService,
   resolveReportSubject,
 } from '../BaseBankReportComponents';
@@ -730,21 +730,15 @@ export default function AdityaBirlaCapitalSTSL({
       const fileName = `annexure-${annexureId}-${Date.now()}.${ext}`;
       const filePath = `annexures/${projectId}/${fileName}`;
 
-      const { error: uploadError } = await supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .upload(filePath, file, { contentType: file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-
-      if (uploadError) throw uploadError;
-
-      const { data } = supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .getPublicUrl(filePath);
+      const publicUrl = await uploadReportStorageFile(filePath, file, {
+        contentType: file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
 
       setFields(prev => ({
         ...prev,
         annexures: (prev.annexures || []).map(a =>
           a.id === annexureId
-            ? { ...a, excelFileUrl: data.publicUrl, excelFileName: file.name, parsedData }
+            ? { ...a, excelFileUrl: publicUrl, excelFileName: file.name, parsedData }
             : a
         ),
       }));

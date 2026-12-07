@@ -5,7 +5,6 @@ import { sanitizeFilenameCode } from '@/lib/utils';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { formatIndianCurrency } from '@/lib/numberToWords';
 import {
   PDFAnnapurnaMicroFinanceRenderer,
@@ -41,6 +40,10 @@ import {
   DocumentsProvidedCheckboxGroup,
   resolveReportService,
   resolveReportSubject,
+  useDocumentUploadHandlers,
+  useMapUploadHandlers,
+  usePhotoUploadHandlers,
+  uploadReportStorageFile,
 } from '../BaseBankReportComponents';
 import { reorderAndLabelAnnexures, normalizeMapImages, BankConfig } from '@/lib/bank-fields';
 import { sanitizePositiveFloatWithNA, sanitizePercentage } from '@/lib/bank-input-constraints';
@@ -296,7 +299,6 @@ export default function AnnapurnaMicroFinance({
 
   const [fields, setFields] = useState<AnnapurnaMicroReportFields>(() => decodeHtmlEntitiesDeep(initialData));
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [bucketPickerOpen, setBucketPickerOpen] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -454,149 +456,30 @@ export default function AnnapurnaMicroFinance({
     });
   }, []);
 
-  // Multi-upload handler
-  const handleMapUpload = async (
-    key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    setUploading(true);
-    try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.size > 10 * 1024 * 1024) continue;
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `temp-photos/${projectId}/map-${key}-${Date.now()}-${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(path, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage
-            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-            .getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
-
-      const existing = fields[key] || [];
-      const updated = [...existing, ...uploadedUrls];
-      handleChange(key, updated);
-
-      // Sync legacy single string
-      if (key === 'locationMapImages') handleChange('locationMapImage', updated[0] || '');
-      if (key === 'mouzaMapImages') handleChange('mouzaMapImage', updated[0] || '');
-      if (key === 'cadastralMapImages') handleChange('cadastralMapImage', updated[0] || '');
-    } catch (err: any) {
-      setMessage({ text: `Upload error: ${err.message}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapRemove = (
-    key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
-    index?: number
-  ) => {
-    const existing = fields[key] || [];
-    const updated = typeof index === 'number' ? existing.filter((_: any, i: number) => i !== index) : [];
-    handleChange(key, updated);
-    if (key === 'locationMapImages') handleChange('locationMapImage', updated[0] || '');
-    if (key === 'mouzaMapImages') handleChange('mouzaMapImage', updated[0] || '');
-    if (key === 'cadastralMapImages') handleChange('cadastralMapImage', updated[0] || '');
-  };
-
-  const handleReorderMap = (
-    key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
-    newImages: string[]
-  ) => {
-    handleChange(key, newImages);
-    if (key === 'locationMapImages') handleChange('locationMapImage', newImages[0] || '');
-    if (key === 'mouzaMapImages') handleChange('mouzaMapImage', newImages[0] || '');
-    if (key === 'cadastralMapImages') handleChange('cadastralMapImage', newImages[0] || '');
-  };
-
-  // Property Photos Handlers
-  const handlePhotosUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    setUploading(true);
-    try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.size > 10 * 1024 * 1024) continue;
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `temp-photos/${projectId}/property-${Date.now()}-${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(path, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage
-            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-            .getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
-      const existing = fields.propertyImages || [];
-      const updated = [...existing, ...uploadedUrls];
-      handleChange('propertyImages', updated);
-    } catch (err: any) {
-      setMessage({ text: `Upload error: ${err.message}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handlePhotoRemove = (idx: number) => {
-    const updated = (fields.propertyImages || []).filter((_, i) => i !== idx);
-    const updatedNames = (fields.propertyImageNames || []).filter((_, i) => i !== idx);
-    handleChange('propertyImages', updated);
-    handleChange('propertyImageNames', updatedNames);
-  };
-
-  // Documents Handlers
-  const handleDocumentsUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    setUploading(true);
-    try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.size > 10 * 1024 * 1024) continue;
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `temp-photos/${projectId}/document-${Date.now()}-${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(path, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage
-            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-            .getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
-      const existing = fields.documentImages || [];
-      const updated = [...existing, ...uploadedUrls];
-      handleChange('documentImages', updated);
-    } catch (err: any) {
-      setMessage({ text: `Upload error: ${err.message}`, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleDocumentRemove = (idx: number) => {
-    const updated = (fields.documentImages || []).filter((_, i) => i !== idx);
-    const updatedNames = (fields.documentImageNames || []).filter((_, i) => i !== idx);
-    handleChange('documentImages', updated);
-    handleChange('documentImageNames', updatedNames);
-  };
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onFieldChange: (fieldKey, nextUrls) => {
+      if (fieldKey === 'locationMapImages') return { locationMapImage: nextUrls[0] || '' };
+      if (fieldKey === 'mouzaMapImages') return { mouzaMapImage: nextUrls[0] || '' };
+      if (fieldKey === 'cadastralMapImages') return { cadastralMapImage: nextUrls[0] || '' };
+      return {};
+    },
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
 
   const handleBucketConfirm = (selectedUrls: string[]) => {
     const existing = fields.propertyImages || [];
@@ -852,18 +735,10 @@ export default function AnnapurnaMicroFinance({
       const fileName = `annexure-${annexureId}-${Date.now()}.${ext}`;
       const filePath = `annexures/${projectId}/${fileName}`;
 
-      const { error: uploadError } = await supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .upload(filePath, file, { cacheControl: '3600', upsert: true });
-
-      if (uploadError) throw uploadError;
-
-      const { data } = supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .getPublicUrl(filePath);
+      const publicUrl = await uploadReportStorageFile(filePath, file, { cacheControl: '3600', upsert: true });
 
       handleChange('annexures', (fields.annexures || []).map(a =>
-        a.id === annexureId ? { ...a, excelFileUrl: data.publicUrl, excelFileName: file.name, parsedData } : a
+        a.id === annexureId ? { ...a, excelFileUrl: publicUrl, excelFileName: file.name, parsedData } : a
       ));
     } catch (err: any) {
       console.error('Annexure upload error:', err);
@@ -1855,36 +1730,16 @@ export default function AnnapurnaMicroFinance({
 
         {/* ════ SECTION 9: DOCUMENTS (MULTI-PHOTO) ════ */}
         <BaseDocumentsSection
-          documentImages={fields.documentImages || []}
-          documentImageNames={fields.documentImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploading}
-          onImageNameChange={(idx: number, name: string) => {
-            const updated = [...(fields.documentImageNames || [])];
-            while (updated.length <= idx) updated.push('');
-            updated[idx] = name;
-            handleChange('documentImageNames', updated);
-          }}
-          onRemoveImage={handleDocumentRemove}
-          onReorderImages={(newImgs: string[], newNames: string[]) => {
-            handleChange('documentImages', newImgs);
-            handleChange('documentImageNames', newNames);
-          }}
-          onUploadImages={handleDocumentsUpload}
           sectionNumber={9}
           sectionId="sec-docs"
+          {...getDocumentSectionProps(fields)}
         />
 
         {/* ════ SECTION 10: MAPS (MULTI-PHOTO) ════ */}
         <BaseMapsSection
           title="Maps" sectionNumber={10}
-          
           sectionId="sec-maps"
-          locationMapImages={fields.locationMapImages || []}
-          mouzaMapImages={fields.mouzaMapImages || []}
-          sketchMapImages={fields.sketchMapImages || []}
-          cadastralMapImages={fields.cadastralMapImages || []}
-          bdaMapImages={fields.bdaMapImages || []}
           latitude={fields.latitude}
           longitude={fields.longitude}
           technicalAddress={fields.propertyAddressSite || fields.addressAsPerSite || ''}
@@ -1892,53 +1747,24 @@ export default function AnnapurnaMicroFinance({
           hasExternalCoordinatesField={true}
           coordinatesSectionName="Section 2: Location Details & Schedule"
           isReadOnly={isReadOnly}
-          uploading={uploading}
-          onLocationMapUpload={e => handleMapUpload('locationMapImages', e)}
-          onLocationMapRemove={idx => handleMapRemove('locationMapImages', idx)}
-          onMouzaMapUpload={e => handleMapUpload('mouzaMapImages', e)}
-          onMouzaMapRemove={idx => handleMapRemove('mouzaMapImages', idx)}
-          onSketchMapUpload={e => handleMapUpload('sketchMapImages', e)}
-          onSketchMapRemove={idx => handleMapRemove('sketchMapImages', idx)}
-          onCadastralMapUpload={e => handleMapUpload('cadastralMapImages', e)}
-          onCadastralMapRemove={idx => handleMapRemove('cadastralMapImages', idx)}
-          onBdaMapUpload={e => handleMapUpload('bdaMapImages', e)}
-          onBdaMapRemove={idx => handleMapRemove('bdaMapImages', idx)}
-          onReorderLocationMap={newImgs => handleReorderMap('locationMapImages', newImgs)}
-          onReorderMouzaMap={newImgs => handleReorderMap('mouzaMapImages', newImgs)}
-          onReorderSketchMap={newImgs => handleReorderMap('sketchMapImages', newImgs)}
-          onReorderCadastralMap={newImgs => handleReorderMap('cadastralMapImages', newImgs)}
-          onReorderBdaMap={newImgs => handleReorderMap('bdaMapImages', newImgs)}
+          {...getMapSectionProps(fields)}
         />
 
         {/* ════ SECTION 11: PHOTOGRAPHS OF THE PROPERTY ════ */}
         <BasePhotographsSection
-          propertyImages={fields.propertyImages || []}
-          propertyImageNames={fields.propertyImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploading}
           bucketCount={bucketImages.length}
-          onImageNameChange={(idx, name) => {
-            const updated = [...(fields.propertyImageNames || [])];
-            while (updated.length <= idx) updated.push('');
-            updated[idx] = name;
-            handleChange('propertyImageNames', updated);
-          }}
-          onRemoveImage={handlePhotoRemove}
-          onReorderImages={(newImgs, newNames) => {
-            handleChange('propertyImages', newImgs);
-            handleChange('propertyImageNames', newNames);
-          }}
-          onUploadImages={handlePhotosUpload}
           onOpenBucketPicker={() => setBucketPickerOpen(true)}
           sectionNumber={11}
           sectionId="sec-photos"
+          {...getPhotoSectionProps(fields)}
         />
 
         {/* ════ SECTION 12: ANNEXURES ════ */}
         <BaseAnnexureSection
           annexures={fields.annexures || []}
           isReadOnly={isReadOnly}
-          uploading={uploadingTarget !== null}
+          uploading={uploadingTarget !== null || docUploading || !!mapUploading || photoUploading}
           onAddAnnexure={() => {
             const updated = [...(fields.annexures || []), { id: String(Date.now()), label: 'A', title: '', excelFileUrl: '', excelFileName: '' }];
             handleChange('annexures', reorderAndLabelAnnexures(updated, fields.annexureRef, '', fields.annexureEnabled, false));
@@ -1963,7 +1789,7 @@ export default function AnnapurnaMicroFinance({
           userRole={userRole}
           autoSaveStatus={autoSaveStatus}
           message={message}
-          loading={loading}
+          loading={loading || uploadingTarget !== null || docUploading || !!mapUploading || photoUploading}
           onSaveDraft={handleSaveDraft}
           onSubmit={handleSubmitForVerification}
           onPreviewPDF={handlePreviewPDF}

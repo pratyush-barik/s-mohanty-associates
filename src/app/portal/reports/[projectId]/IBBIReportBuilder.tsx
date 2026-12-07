@@ -23,7 +23,7 @@ import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { PDFIBBIRenderer } from '@/lib/pdf-ibbi-renderer';
 import AiAssistPanel from '@/components/AiAssistPanel';
 import type { Suggestion } from '@/lib/ai/predictor';
-import { BasePhotographsSection, BaseDateInput, formatReportDate, getEarliestFieldVisit, EarliestFieldVisitBadge, uploadReportMediaFiles } from './banks/BaseBankReportComponents';
+import { BasePhotographsSection, BaseDateInput, formatReportDate, getEarliestFieldVisit, EarliestFieldVisitBadge, uploadReportMediaFiles, ActiveConfigBanner, resolveReportService, resolveReportSubject } from './banks/BaseBankReportComponents';
 import { UnitInput } from '@/components/UnitInput';
 import { SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, STANDARD_ROOF_OPTIONS } from '@/components/SelectWithCustom';
 import { decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/html-entities';
@@ -31,12 +31,6 @@ import { formatYearsValue } from '@/lib/unit-input-formatters';
 import { sanitizeFilenameCode } from '@/lib/utils';
 // @ts-ignore
 import * as XLSX from 'xlsx';
-
-const SERVICES_LIST = [
-  { id: 'mortgage_loan', title: 'Mortgage & Loan Security Valuation' },
-  { id: 'land_valuation', title: 'Land Valuation' },
-  { id: 'apartment_valuation', title: 'Apartment Valuation' },
-];
 
 // ─── Types ─────────────────────────────────────────────────────────
 const MODEL_CODE_TEXT = `MODEL CODE OF CONDUCT FOR VALUERS
@@ -444,6 +438,9 @@ interface IBBIFields {
   // ── Meta ──
   clientType?: string;
   organisationTemplate?: string;
+  institutionCategory?: string;
+  serviceType?: string;
+  subjectType?: string;
   [key: string]: any;
 }
 
@@ -987,6 +984,7 @@ interface IBBIReportBuilderProps {
     contactEmail?: string;
   };
   onReset?: () => void;
+  onResetWizard?: () => void;
 }
 
 const cleanAddressForMap = (rawAddr: string): string => {
@@ -1021,7 +1019,7 @@ const getIBBILocationAddress = (fields: IBBIFields): string => {
   return '';
 };
 
-export default function IBBIReportBuilder({ projectId, projectCode, initialFields, status, userRole = 'REPORT_EMPLOYEE', bucketImages = [], prefill, onReset }: IBBIReportBuilderProps) {
+export default function IBBIReportBuilder({ projectId, projectCode, initialFields, status, userRole = 'REPORT_EMPLOYEE', bucketImages = [], prefill, onReset, onResetWizard }: IBBIReportBuilderProps) {
   const router = useRouter();
 
   const firstFieldAgentVisit = useMemo(() => {
@@ -1044,6 +1042,11 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
     
     clientType: 'organisation',
     organisationTemplate: 'IBBI_IVS',
+    institutionCategory: initialFields?.institutionCategory && initialFields.institutionCategory !== 'IBBI' && initialFields.institutionCategory !== 'IBBI_IVS'
+      ? initialFields.institutionCategory
+      : 'IBBI - IVS',
+    serviceType: resolveReportService(prefill, initialFields),
+    subjectType: resolveReportSubject(prefill, initialFields),
     cuttackLandComponentDescGuideline: initialFields?.cuttackLandComponentDescGuideline || DEFAULT_FIELDS.cuttackLandComponentDescGuideline,
     cuttackLandComponentDescPresent: initialFields?.cuttackLandComponentDescPresent || DEFAULT_FIELDS.cuttackLandComponentDescPresent,
   };
@@ -1426,8 +1429,9 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
 
   const handleResetWizard = async () => {
     if (confirm("Are you sure you want to change report parameters? This will permanently clear all your typed data and reset the report.")) {
-      if (onReset) {
-        onReset();
+      const resetFn = onResetWizard || onReset;
+      if (resetFn) {
+        resetFn();
       }
     }
   };
@@ -3090,36 +3094,16 @@ Our valuation is based on information obtained from the client and on data gathe
       {/* ── Main Form Column ── */}
       <div className="min-w-0 w-full space-y-4">
         {/* Template Info Banner */}
-        <div className="p-3 sm:p-4 bg-white border border-[#dee2e6] flex flex-wrap items-center justify-between gap-3 shadow-md rounded-2xl sticky top-2 z-40">
-          <div className="flex flex-wrap items-center gap-3 min-w-0 flex-1">
-            <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider leading-tight min-w-[80px] select-none">
-              Active<br />Configuration
-            </div>
-             <div className="flex flex-wrap gap-2">
-               <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-                 {fields.clientType === 'organisation' ? 'Organisation / Bank' : 'Individual'}
-               </span>
-               {fields.institutionCategory && fields.institutionCategory !== 'IBBI' && fields.institutionCategory !== 'IBBI_IVS' && (
-                 <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-                   {fields.institutionCategory}
-                 </span>
-               )}
-               <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-                 Service: {(SERVICES_LIST.find(s => s.id === fields.serviceType)?.title || fields.serviceType || 'Land Valuation').replace(/_/g, ' ')}
-               </span>
-               <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-                 Subject: {(fields.subjectType || 'Residential Land').replace(/_/g, ' ')}
-               </span>
-             </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleResetWizard}
-            className="text-xs text-[#b8860b] hover:text-[#8a6507] hover:underline font-bold transition-colors shrink-0 pr-2 uppercase"
-          >
-            Change Parameters
-          </button>
-        </div>
+        <ActiveConfigBanner
+          clientType={(fields.clientType as 'individual' | 'organisation') || 'organisation'}
+          category={fields.institutionCategory || 'IBBI - IVS'}
+          bankName="IBBI Registered Valuer"
+          serviceType={resolveReportService(prefill, fields)}
+          subjectType={resolveReportSubject(prefill, fields)}
+          layoutLabel={fields.valuationVariant === 'cuttack' ? 'Cuttack' : 'Standard'}
+          onResetWizard={(onResetWizard || onReset) ? handleResetWizard : undefined}
+          sticky
+        />
 
         {/* Rework Banner */}
         {fields.reworkNotes && status === 'REPORT_DRAFTING' && (

@@ -158,11 +158,14 @@ export default function KotakHLLAPResiCumComm({
     <div className="space-y-6 pb-28 w-full">
       {/* Header with Wizard Reset */}
       <BankReportHeader
+        clientType="organisation"
+        category="Bank & FIS"
         bankName="KOTAK MAHINDRA BANK"
         subclass="HL-LAP"
         formatName="Residential cum Commercial Method"
         serviceType={resolveReportService(prefill, fields)}
         subjectType={resolveReportSubject(prefill, fields)}
+        layoutLabel="Residential cum Commercial"
         prefill={prefill}
         title="Kotak Mahindra Bank — Residential cum Commercial Valuation"
         description="Comprehensive technical and financial valuation format for mixed-use residential and commercial buildings and shop-cum-residence units."

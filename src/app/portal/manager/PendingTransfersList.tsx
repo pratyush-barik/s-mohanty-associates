@@ -2,12 +2,15 @@
 
 import { useState } from 'react';
 import { acceptManagerTransfer, declineManagerTransfer } from '@/app/actions/project';
+import SubjectServicePills from '@/components/portal/SubjectServicePills';
+import { decodeHtmlEntities } from '@/lib/html-entities';
 
 interface Project {
   id: string;
   projectCode: string;
   serviceRequest: {
     propertyType: string;
+    purpose?: string | null;
     contactName: string;
   };
 }
@@ -49,10 +52,15 @@ export default function PendingTransfersList({ transfers: initialTransfers }: Pe
         {transfers.map((project) => (
           <div key={project.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-white border border-amber-100 shadow-sm gap-3">
             <div>
-              <p className="text-sm font-semibold text-[#0f2038]">{project.projectCode}</p>
-              <p className="text-xs text-[#6c757d] mt-0.5">
-                {project.serviceRequest.propertyType} Valuation • Client: {project.serviceRequest.contactName}
+              <p className="text-sm font-semibold text-[#0f2038]">
+                {project.projectCode} • Client: {decodeHtmlEntities(project.serviceRequest?.contactName || '') || '—'}
               </p>
+              <SubjectServicePills
+                subject={project.serviceRequest?.propertyType}
+                service={project.serviceRequest?.purpose}
+                size="xs"
+                className="mt-1"
+              />
             </div>
             <div className="flex items-center gap-2">
               <button

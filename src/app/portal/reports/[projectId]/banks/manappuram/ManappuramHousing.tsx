@@ -668,6 +668,8 @@ export default function ManappuramHousing({
     <div className="space-y-6 pb-28 w-full">
       {/* ── Main Top Header ─────────────────────────────────────────── */}
       <BankReportHeader
+        clientType="organisation"
+        category="Bank & FIS"
         bankName="MANAPPURAM HOME FINANCE LTD."
         formatName="Property Valuation Report Format"
         serviceType={resolveReportService(prefill, fields)}

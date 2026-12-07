@@ -21,7 +21,7 @@ export default async function PortalProjectsPage() {
   const projects = await prisma.project.findMany({
     where: whereClause,
     include: {
-      serviceRequest: { select: { propertyType: true, contactName: true } },
+      serviceRequest: { select: { propertyType: true, purpose: true, contactName: true } },
       fieldEmployees: { select: { name: true } },
       reportEmployee: { select: { name: true } },
       messages: {

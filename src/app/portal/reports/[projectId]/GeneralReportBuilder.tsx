@@ -4,7 +4,6 @@ import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification, getBucketImages, deleteBucketImage } from '@/app/actions/project';
-import { SERVICES_LIST } from './constants';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { PDFGeneralRenderer, formatReportDate } from '@/lib/pdf-general-renderer';
@@ -15,7 +14,7 @@ import { sanitizeFilenameCode } from '@/lib/utils';
 import { UnitInput } from '@/components/UnitInput';
 import { SelectWithCustom, STANDARD_ROOF_OPTIONS } from '@/components/SelectWithCustom';
 import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue } from '@/lib/unit-input-formatters';
-import { BaseDateInput, getEarliestFieldVisit, uploadReportMediaFiles, type FieldVisitInfo } from './banks/BaseBankReportComponents';
+import { BaseDateInput, getEarliestFieldVisit, uploadReportMediaFiles, ActiveConfigBanner, type FieldVisitInfo } from './banks/BaseBankReportComponents';
 import { resolveReportService, resolveReportSubject } from '@/lib/bank-fields';
 // @ts-ignore
 import * as XLSX from 'xlsx';
@@ -3378,43 +3377,14 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
       {/* ── Main Form Column ── */}
       <div className="min-w-0 w-full space-y-4">
         {/* Active Configuration Banner (Individual Report) */}
-        <div className="p-3 sm:p-4 bg-white border border-[#dee2e6] flex flex-wrap items-center justify-between gap-3 shadow-md rounded-2xl sticky top-2 z-40">
-          <div className="flex flex-wrap items-center gap-3 min-w-0 flex-1">
-            <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider leading-tight min-w-[80px] select-none">
-              Active<br />Configuration
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-                Individual
-              </span>
-              {fields.serviceType && (
-                <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-                  Service: {(SERVICES_LIST.find(s => s.id === fields.serviceType)?.title || fields.serviceType || '').replace(/_/g, ' ')}
-                </span>
-              )}
-              {fields.subjectType && (
-                <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-                  Subject: {(fields.subjectType || '').replace(/_/g, ' ')}
-                </span>
-              )}
-              {fields.valuationLayout && (
-                <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-                  <span className={`w-1.5 h-1.5 rounded-full ${fields.valuationLayout === 'apartment' ? 'bg-purple-500' : 'bg-green-500'}`}></span>
-                  {fields.valuationLayout === 'apartment' ? 'Flat / Apartment' : 'Land & Building'}
-                </span>
-              )}
-            </div>
-          </div>
-          {onResetWizard && (
-            <button
-              type="button"
-              onClick={onResetWizard}
-              className="text-xs text-[#b8860b] hover:text-[#8a6507] hover:underline font-bold transition-colors shrink-0 pr-2 uppercase cursor-pointer"
-            >
-              Change Parameters
-            </button>
-          )}
-        </div>
+        <ActiveConfigBanner
+          clientType={fields.clientType || 'individual'}
+          serviceType={resolveReportService(prefill, fields)}
+          subjectType={resolveReportSubject(prefill, fields)}
+          layoutLabel={fields.valuationLayout ? (fields.valuationLayout === 'apartment' ? 'Flat / Apartment' : 'Land & Building') : undefined}
+          onResetWizard={onResetWizard}
+          sticky
+        />
 
       {/* Rework Banner */}
       {fields.reworkNotes && status === 'REPORT_DRAFTING' && (

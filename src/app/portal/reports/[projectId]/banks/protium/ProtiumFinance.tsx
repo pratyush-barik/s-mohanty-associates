@@ -389,6 +389,8 @@ export default function ProtiumFinance({
     <div className="space-y-6 pb-24 w-full text-slate-800">
       {/* Universal Bank Report Header */}
       <BankReportHeader
+        clientType="organisation"
+        category="Bank & FIS"
         bankName="PROTIUM FINANCE LIMITED"
         subclass="Standard"
         serviceType={resolveReportService(prefill, fields)}
