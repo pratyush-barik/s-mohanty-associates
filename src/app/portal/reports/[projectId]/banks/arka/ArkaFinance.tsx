@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useMemo } from 'react';
@@ -9,10 +10,10 @@ import { saveReportDraft, submitReportForVerification } from '@/app/actions/proj
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFArkaFinanceRenderer, ArkaReportFields } from '@/lib/banks/pdf-arka-finance-renderer';
 import { fetchBytes } from '@/lib/pdf-bank-renderer';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
   Section,
   Field,
   UnitInput,
@@ -21,7 +22,6 @@ import { SignatureStampControl,
   selectCls,
   FloatingNavigator,
   ReportActionBar,
-  ActiveConfigBanner,
   NavItem,
   BaseDateInput,
   BaseDocumentsSection,
@@ -237,7 +237,7 @@ export default function ArkaFinance({
       if (isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) { console.warn('Unload beacon draft save failed:', err); }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -284,7 +284,7 @@ export default function ArkaFinance({
     const extractNum = (val: any) => {
       if (!val) return 0;
       const str = String(val).replace(/Rs\.?\s*/ig, '').replace(/[^0-9.]/g, '');
-      const parsed = parseFloat(str);
+      const parsed = parseSafeFloat(str, NaN);
       return isNaN(parsed) ? 0 : parsed;
     };
 
@@ -399,7 +399,7 @@ export default function ArkaFinance({
       const existing = fields[key] || [];
       handleChange(key, [...existing, data.publicUrl]);
     } catch (err: any) {
-      alert(`Upload failed: ${err.message}`);
+      setMessage({ text: `Upload failed: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -442,7 +442,7 @@ export default function ArkaFinance({
       const existing = fields.propertyImages || [];
       handleChange('propertyImages', [...existing, ...uploadedUrls]);
     } catch (err) {
-      alert(`Upload error: ${err instanceof Error ? err.message : String(err)}`);
+      setMessage({ text: `Upload error: ${err instanceof Error ? err.message : String(err)}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -478,7 +478,7 @@ export default function ArkaFinance({
       const existing = fields.documentImages || [];
       handleChange('documentImages', [...existing, ...uploadedUrls]);
     } catch (err) {
-      alert(`Upload error: ${err instanceof Error ? err.message : String(err)}`);
+      setMessage({ text: `Upload error: ${err instanceof Error ? err.message : String(err)}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -495,14 +495,14 @@ export default function ArkaFinance({
       // Convert image URLs to byte arrays for the PDF renderer
       const docImages = fields.documentImages || [];
       const docBytesList = await Promise.all(docImages.map(fetchBytes));
-      const documents = docImages.map((url: string, idx: number) => ({
+      const documents = docImages.map((_url: string, idx: number) => ({
         bytes: docBytesList[idx] as Uint8Array,
         caption: fields.documentImageNames?.[idx] !== undefined && fields.documentImageNames?.[idx] !== null ? fields.documentImageNames[idx] : '',
       })).filter((d: any) => d.bytes && d.bytes.length > 0);
 
       const propImages = fields.propertyImages || [];
       const photoBytesList = await Promise.all(propImages.map(fetchBytes));
-      const photos = propImages.map((url: string, idx: number) => ({
+      const photos = propImages.map((_url: string, idx: number) => ({
         bytes: photoBytesList[idx] as Uint8Array,
         label: fields.propertyImageNames?.[idx] !== undefined && fields.propertyImageNames?.[idx] !== null ? fields.propertyImageNames[idx] : '',
       })).filter((p: any) => p.bytes && p.bytes.length > 0);
@@ -544,7 +544,7 @@ export default function ArkaFinance({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err) {
-      alert(`PDF Download Failed: ${err instanceof Error ? err.message : String(err)}`);
+      setMessage({ text: `PDF Download Failed: ${err instanceof Error ? err.message : String(err)}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -552,11 +552,11 @@ export default function ArkaFinance({
 
   const handleSubmitForVerification = async () => {
     if (fields.pinCode && fields.pinCode.length > 0 && fields.pinCode.length < 6) {
-      alert('PIN code must be exactly 6 digits');
+      setMessage({ text: 'PIN code must be exactly 6 digits', type: 'error' });
       return;
     }
     if ((fields.propertyImages || []).length < 2) {
-      alert('Please upload at least 2 photographs of the property before submitting.');
+      setMessage({ text: 'Please upload at least 2 photographs of the property before submitting.', type: 'error' });
       return;
     }
     setLoading(true);
@@ -569,7 +569,7 @@ export default function ArkaFinance({
         router.refresh();
       }
     } catch (err) {
-      alert(`Submission failed: ${err instanceof Error ? err.message : String(err)}`);
+      setMessage({ text: `Submission failed: ${err instanceof Error ? err.message : String(err)}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -600,14 +600,14 @@ export default function ArkaFinance({
       // Convert image URLs to byte arrays for the PDF renderer
       const docImages = fields.documentImages || [];
       const docBytesList = await Promise.all(docImages.map(fetchBytes));
-      const documents = docImages.map((url: string, idx: number) => ({
+      const documents = docImages.map((_url: string, idx: number) => ({
         bytes: docBytesList[idx] as Uint8Array,
         caption: fields.documentImageNames?.[idx] !== undefined && fields.documentImageNames?.[idx] !== null ? fields.documentImageNames[idx] : '',
       })).filter((d: any) => d.bytes && d.bytes.length > 0);
 
       const propImages = fields.propertyImages || [];
       const photoBytesList = await Promise.all(propImages.map(fetchBytes));
-      const photos = propImages.map((url: string, idx: number) => ({
+      const photos = propImages.map((_url: string, idx: number) => ({
         bytes: photoBytesList[idx] as Uint8Array,
         label: fields.propertyImageNames?.[idx] !== undefined && fields.propertyImageNames?.[idx] !== null ? fields.propertyImageNames[idx] : '',
       })).filter((p: any) => p.bytes && p.bytes.length > 0);
@@ -654,7 +654,7 @@ export default function ArkaFinance({
       }
     } catch (err: any) {
       if (previewWindow && !previewWindow.closed) previewWindow.close();
-      alert('Preview failed: ' + err.message);
+      setMessage({ text: 'Preview failed: ' + err.message, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -667,7 +667,7 @@ export default function ArkaFinance({
       setMessage({ type: 'success', text: 'Draft saved' });
       setTimeout(() => setMessage(null), 3000);
     } catch(err) {
-      alert('Save failed');
+      setMessage({ text: 'Save failed', type: 'error' });
     } finally {
       setLoading(false);
     }

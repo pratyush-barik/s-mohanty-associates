@@ -280,7 +280,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     if (title.toUpperCase().startsWith('ANNEXURE')) {
       if (!this.drawnAnnexureHeader) {
         this.drawnAnnexureHeader = true;
-        super.drawSectionHeader('13. DOCUMENTS AND ANNEXTURE', true, false);
+        super.drawSectionHeader('14. DOCUMENTS AND ANNEXURES', true, false);
         this.cursorY += 10;
       }
     }
@@ -367,7 +367,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     if (title.toUpperCase().includes('MAP') || title.toUpperCase().includes('BENCHMARK')) {
       if (!this.drawnMapHeader) {
         this.drawnMapHeader = true;
-        super.drawSectionHeader('12. LOCATION & SKECTH MAP OR MAPS', addSpaceBefore, preserveCase);
+        super.drawSectionHeader('12. LOCATION & SKETCH MAP OR MAPS', addSpaceBefore, preserveCase);
       }
       super.drawSectionHeader(title.toUpperCase(), false, preserveCase);
       return;
@@ -1036,7 +1036,9 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
       floors.forEach((f: any) => {
         sumConstructed += (Number(f.constructedArea) || 0);
       });
-    } catch (e) {}
+    } catch (e) {
+      console.warn('Axis SBB floor data parse failed:', e);
+    }
     const buildingAreaPrefill = sumConstructed ? String(sumConstructed) : '';
     const getLandArea = () => fields.axisSbbValuationLandAreaIsNA ? 0 : (fields.axisSbbValuationLandAreaEditOn ? fields.axisSbbValuationLandArea : landAreaPrefill);
     const getBldgArea = () => fields.axisSbbValuationBuildingAreaIsNA ? 0 : (fields.axisSbbValuationBuildingAreaEditOn ? fields.axisSbbValuationBuildingArea : buildingAreaPrefill);

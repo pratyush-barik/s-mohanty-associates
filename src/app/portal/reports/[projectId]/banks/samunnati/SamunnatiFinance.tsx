@@ -29,7 +29,7 @@ import { SignatureStampControl,
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFSamunnatiFinanceRenderer } from '@/lib/banks/pdf-samunnati-finance-renderer';
-import { sanitizePositiveFloat } from '@/lib/bank-input-constraints';
+import { sanitizePositiveFloat, parseSafeFloat } from '@/lib/bank-input-constraints';
 
 export const SAMUNNATI_FINANCE_CONFIG: BankConfig = {
   bankId: 'SAMUNNATI FINANCE',
@@ -86,7 +86,6 @@ export default function SamunnatiFinance({
   }, [bucketImages, prefill]);
 
   const defaultValues: Record<string, any> = useMemo(() => {
-    const today = formatReportDate(new Date());
     const visitDate = earliestVisit ? formatReportDate(earliestVisit.date) : '';
     const p = (prefill || {}) as any;
 
@@ -196,10 +195,10 @@ export default function SamunnatiFinance({
       const updated = { ...prev, [name]: value };
 
       if (['landAreaVal', 'landRateVal', 'bldAreaVal', 'bldRateVal'].includes(name)) {
-        const lArea = parseFloat(name === 'landAreaVal' ? value : updated.landAreaVal) || 0;
-        const lRate = parseFloat(name === 'landRateVal' ? value : updated.landRateVal) || 0;
-        const bArea = parseFloat(name === 'bldAreaVal' ? value : updated.bldAreaVal) || 0;
-        const bRate = parseFloat(name === 'bldRateVal' ? value : updated.bldRateVal) || 0;
+        const lArea = parseSafeFloat(name === 'landAreaVal' ? value : updated.landAreaVal) || 0;
+        const lRate = parseSafeFloat(name === 'landRateVal' ? value : updated.landRateVal) || 0;
+        const bArea = parseSafeFloat(name === 'bldAreaVal' ? value : updated.bldAreaVal) || 0;
+        const bRate = parseSafeFloat(name === 'bldRateVal' ? value : updated.bldRateVal) || 0;
 
         const landTot = lArea * lRate;
         const bldTot = bArea * bRate;
@@ -217,10 +216,10 @@ export default function SamunnatiFinance({
   }, []);
 
   const totalMarketValueNum = useMemo(() => {
-    const lArea = parseFloat(fields.landAreaVal) || 0;
-    const lRate = parseFloat(fields.landRateVal) || 0;
-    const bArea = parseFloat(fields.bldAreaVal) || 0;
-    const bRate = parseFloat(fields.bldRateVal) || 0;
+    const lArea = parseSafeFloat(fields.landAreaVal) || 0;
+    const lRate = parseSafeFloat(fields.landRateVal) || 0;
+    const bArea = parseSafeFloat(fields.bldAreaVal) || 0;
+    const bRate = parseSafeFloat(fields.bldRateVal) || 0;
     return lArea * lRate + bArea * bRate;
   }, [fields.landAreaVal, fields.landRateVal, fields.bldAreaVal, fields.bldRateVal]);
 
@@ -259,7 +258,7 @@ export default function SamunnatiFinance({
       await handleSaveDraft();
       router.push(`/portal/reports/${projectId}?status=submitted`);
     } catch (e: any) {
-      alert(`Error submitting report: ${e.message}`);
+      setMessage({ text: `Error submitting report: ${e.message}`, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -278,7 +277,7 @@ export default function SamunnatiFinance({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (e: any) {
-      alert(`Error generating PDF preview: ${e.message}`);
+      setMessage({ text: `Error generating PDF preview: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -298,7 +297,7 @@ export default function SamunnatiFinance({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (e: any) {
-      alert(`Error downloading PDF: ${e.message}`);
+      setMessage({ text: `Error downloading PDF: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -338,7 +337,7 @@ export default function SamunnatiFinance({
         documentImageNames: [...(prev.documentImageNames || []), ...newNames],
       }));
     } catch (err: any) {
-      alert(`Error uploading documents: ${err.message}`);
+      setMessage({ text: `Error uploading documents: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -368,7 +367,7 @@ export default function SamunnatiFinance({
         [mapField]: [...(prev[mapField] || []), urlData.publicUrl],
       }));
     } catch (err: any) {
-      alert(`Error uploading map: ${err.message}`);
+      setMessage({ text: `Error uploading map: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -408,7 +407,7 @@ export default function SamunnatiFinance({
         propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
       }));
     } catch (err: any) {
-      alert(`Error uploading photographs: ${err.message}`);
+      setMessage({ text: `Error uploading photographs: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -1190,7 +1189,7 @@ export default function SamunnatiFinance({
                       />
                     </td>
                     <td className="py-2.5 px-4 font-semibold text-emerald-600">
-                      â‚¹ {formatIndianCurrency((parseFloat(fields.landAreaVal) || 0) * (parseFloat(fields.landRateVal) || 0))}
+                      â‚¹ {formatIndianCurrency((parseSafeFloat(fields.landAreaVal) || 0) * (parseSafeFloat(fields.landRateVal) || 0))}
                     </td>
                   </tr>
                   <tr>
@@ -1216,7 +1215,7 @@ export default function SamunnatiFinance({
                       />
                     </td>
                     <td className="py-2.5 px-4 font-semibold text-emerald-600">
-                      â‚¹ {formatIndianCurrency((parseFloat(fields.bldAreaVal) || 0) * (parseFloat(fields.bldRateVal) || 0))}
+                      â‚¹ {formatIndianCurrency((parseSafeFloat(fields.bldAreaVal) || 0) * (parseSafeFloat(fields.bldRateVal) || 0))}
                     </td>
                   </tr>
                   <tr className="bg-amber-50 font-bold border-t-2 border-amber-300">

@@ -1,10 +1,9 @@
 'use client';
-import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFAxisFinanceRenderer } from '@/lib/banks/pdf-axis-finance-renderer';
 import { Field, UnitInput, SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, inputCls, BaseDateInput } from '../BaseBankReportComponents';
-import { sanitizePositiveFloatWithNA } from '@/lib/bank-input-constraints';
+import { sanitizePositiveFloatWithNA, parseSafeFloat } from '@/lib/bank-input-constraints';
 
 export const AXIS_FINANCE_CONFIG: BankConfig = {
   bankId: 'AXIS FINANCE LTD',
@@ -892,7 +891,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
       render: (fields, handleChange, isReadOnly) => {
         const safeNum = (val: any) => {
           if (val === 'NA' || !val) return 0;
-          const num = parseFloat(val);
+          const num = parseSafeFloat(val, NaN);
           return isNaN(num) ? 0 : num;
         };
 
@@ -997,10 +996,6 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
         const totalConstructionVal = fields.axisCostBreakupTotalBUAValueTotal_isManual ? safeNum(fields.axisCostBreakupTotalBUAValueTotal) : totalBuaValueSum;
         const marketValueUnitCalc = (totalLandVal + totalConstructionVal).toFixed(2);
         
-        const recommendedConstructionRate = safeNum(fields.axisRecommendedConstructionRate);
-        const recommendedConstCostCalc = (approvedBuaTotal * recommendedConstructionRate).toFixed(2);
-        const recommendedConstCost = fields.axisRecommendedCostOfConstruction_isManual ? safeNum(fields.axisRecommendedCostOfConstruction) : safeNum(recommendedConstCostCalc);
-        const totalValueCalc = (totalLandVal + recommendedConstCost).toFixed(2);
 
         return (
           <div className="animate-fade-in space-y-6">
@@ -1092,7 +1087,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
       defaultOpen: true,
       render: (fields, handleChange, isReadOnly) => {
         const safeNum = (val: any) => {
-          const n = parseFloat(val);
+          const n = parseSafeFloat(val, NaN);
           return isNaN(n) ? 0 : n;
         };
 
@@ -1215,7 +1210,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
       render: (fields, handleChange, isReadOnly) => {
         const safeNum = (val: any) => {
           if (val === 'NA' || !val) return 0;
-          const num = parseFloat(val);
+          const num = parseSafeFloat(val, NaN);
           return isNaN(num) ? 0 : num;
         };
 
@@ -1521,7 +1516,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
     // Inject calculated values for Section 7 into fields for PDF renderer if they are auto-calculated
     const safeNum = (val: any) => {
       if (val === 'NA' || !val) return 0;
-      const num = parseFloat(val);
+      const num = parseSafeFloat(val, NaN);
       return isNaN(num) ? 0 : num;
     };
     

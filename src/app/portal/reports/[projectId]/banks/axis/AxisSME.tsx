@@ -1,14 +1,14 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { SignatureStampControl,
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { saveReportDraft } from '@/app/actions/project';
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
   Section,
   Field,
   UnitInput,
@@ -16,7 +16,6 @@ import { SignatureStampControl,
   inputCls,
   selectCls,
   FloatingNavigator,
-  ActiveConfigBanner,
   ReportActionBar,
   NavItem,
   formatReportDate,
@@ -28,12 +27,12 @@ import { SignatureStampControl,
   fetchBytes,
   getFloorName,
   EarliestFieldVisitBadge,
-  DEFAULT_DOCUMENT_LABEL,
-  DEFAULT_PHOTO_LABEL,
   DocumentsProvidedCheckboxGroup,
+  useDocumentUploadHandlers,
+  useMapUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
-import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
+import { rupeesInWords } from '@/lib/numberToWords';
 import { BankConfig } from '@/lib/bank-fields';
 import { decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 import {
@@ -120,8 +119,6 @@ export default function AxisSME({
   prefill,
   onResetWizard,
 }: AxisSmeProps) {
-  const router = useRouter();
-  const isManagerOrOwner = userRole === 'MANAGER' || userRole === 'OWNER';
   const isReadOnly = status === 'COMPLETED' || (status === 'MANAGER_REVIEW' && userRole === 'REPORT_EMPLOYEE');
 
   // â”€â”€ Auto-derive default REF NO: from projectCode or projectId â”€â”€
@@ -270,10 +267,10 @@ export default function AxisSME({
       landRevenueTaxesPaid: raw.landRevenueTaxesPaid || '',
       municipalTaxesPaid: raw.municipalTaxesPaid || '',
       govtBenchmarkRateAcre: raw.govtBenchmarkRateAcre || '',
-      govtBenchmarkRateSft: raw.govtBenchmarkRateSft || (raw.govtBenchmarkRateAcre && !isNaN(parseFloat(raw.govtBenchmarkRateAcre)) ? (parseFloat(raw.govtBenchmarkRateAcre) / 43560).toFixed(2) : ''),
+      govtBenchmarkRateSft: raw.govtBenchmarkRateSft || (raw.govtBenchmarkRateAcre && !isNaN(parseSafeFloat(raw.govtBenchmarkRateAcre, NaN)) ? (parseSafeFloat(raw.govtBenchmarkRateAcre) / 43560).toFixed(2) : ''),
       totalLandAreaDec: raw.totalLandAreaDec || '',
-      totalLandAreaAcre: raw.totalLandAreaAcre || (raw.totalLandAreaDec && !isNaN(parseFloat(raw.totalLandAreaDec)) ? (parseFloat(raw.totalLandAreaDec) / 100).toString() : ''),
-      totalLandAreaSft: raw.totalLandAreaSft || (raw.totalLandAreaDec && !isNaN(parseFloat(raw.totalLandAreaDec)) ? (parseFloat(raw.totalLandAreaDec) * 435.6).toFixed(2) : ''),
+      totalLandAreaAcre: raw.totalLandAreaAcre || (raw.totalLandAreaDec && !isNaN(parseSafeFloat(raw.totalLandAreaDec, NaN)) ? (parseSafeFloat(raw.totalLandAreaDec) / 100).toString() : ''),
+      totalLandAreaSft: raw.totalLandAreaSft || (raw.totalLandAreaDec && !isNaN(parseSafeFloat(raw.totalLandAreaDec, NaN)) ? (parseSafeFloat(raw.totalLandAreaDec) * 435.6).toFixed(2) : ''),
       totalGovtValueLand: raw.totalGovtValueLand || '',
       prevailingMarketRateMin: raw.prevailingMarketRateMin || '',
       prevailingMarketRateMax: raw.prevailingMarketRateMax || '',
@@ -385,7 +382,6 @@ export default function AxisSME({
     return decoded;
   });
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState<string | boolean>(false);
   const [bucketPickerOpen, setBucketPickerOpen] = useState(false);
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -425,10 +421,10 @@ export default function AxisSME({
       cleaned = parts[0] + '.' + parts.slice(1).join('');
     }
     handleChange('govtBenchmarkRateAcre', cleaned);
-    if (!cleaned || isNaN(parseFloat(cleaned))) {
+    if (!cleaned || isNaN(parseSafeFloat(cleaned, NaN))) {
       handleChange('govtBenchmarkRateSft', '');
     } else {
-      const perAcre = parseFloat(cleaned);
+      const perAcre = parseSafeFloat(cleaned);
       if (perAcre > 0) {
         handleChange('govtBenchmarkRateSft', (perAcre / 43560).toFixed(2));
       } else {
@@ -444,11 +440,11 @@ export default function AxisSME({
       cleaned = parts[0] + '.' + parts.slice(1).join('');
     }
     handleChange('totalLandAreaDec', cleaned);
-    if (!cleaned || isNaN(parseFloat(cleaned))) {
+    if (!cleaned || isNaN(parseSafeFloat(cleaned, NaN))) {
       handleChange('totalLandAreaAcre', '');
       handleChange('totalLandAreaSft', '');
     } else {
-      const dec = parseFloat(cleaned);
+      const dec = parseSafeFloat(cleaned);
       if (dec > 0) {
         // 1 Acre = 100 Decimals
         const acreVal = (dec / 100).toString();
@@ -742,18 +738,18 @@ export default function AxisSME({
     const distRatio = (distPctStr === '' ? 0 : parseNum(distPctStr)) / 100;
 
     // Realisable: Land, Building, Amenities breakdown + Total (sum of all three)
-    const realLand = parseFloat((landMkt * realRatio).toFixed(2));
-    const realBldg = parseFloat((bldgMkt * realRatio).toFixed(2));
-    const realAmen = parseFloat((amenMkt * realRatio).toFixed(2));
+    const realLand = parseSafeFloat((landMkt * realRatio).toFixed(2));
+    const realBldg = parseSafeFloat((bldgMkt * realRatio).toFixed(2));
+    const realAmen = parseSafeFloat((amenMkt * realRatio).toFixed(2));
     const totalReal = realLand + realBldg + realAmen;
     handleChange('realisableValueLand', landMkt > 0 ? realLand.toFixed(2) : '');
     handleChange('realisableValueBuilding', bldgMkt > 0 ? realBldg.toFixed(2) : '');
     handleChange('realisableValueAmenities', amenMkt > 0 ? realAmen.toFixed(2) : '');
 
     // Distress: Land, Building, Amenities breakdown + Total (sum of all three)
-    const distLand = parseFloat((landMkt * distRatio).toFixed(2));
-    const distBldg = parseFloat((bldgMkt * distRatio).toFixed(2));
-    const distAmen = parseFloat((amenMkt * distRatio).toFixed(2));
+    const distLand = parseSafeFloat((landMkt * distRatio).toFixed(2));
+    const distBldg = parseSafeFloat((bldgMkt * distRatio).toFixed(2));
+    const distAmen = parseSafeFloat((amenMkt * distRatio).toFixed(2));
     const totalDist = distLand + distBldg + distAmen;
     handleChange('distressValueLand', landMkt > 0 ? distLand.toFixed(2) : '');
     handleChange('distressValueBuilding', bldgMkt > 0 ? distBldg.toFixed(2) : '');
@@ -814,48 +810,24 @@ export default function AxisSME({
   ]);
 
   // Photo upload & bucket handlers (Sec 18)
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading('photos');
-    try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.size > 10 * 1024 * 1024) continue;
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `temp-photos/${projectId}/property-${Date.now()}-${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(path, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
-      const existing = fields.propertyImages || [];
-      const newImages = [...existing, ...uploadedUrls];
-      const existingNames = fields.propertyImageNames || [];
-      const newNames = [...existingNames, ...uploadedUrls.map(() => '')];
-      handleChange('propertyImages', newImages);
-      handleChange('propertyImageNames', newNames);
-    } catch (err: any) {
-      alert(`Upload error: ${err.message}`);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handlePhotoRemove = (idx: number) => {
-    const updated = (fields.propertyImages || []).filter((_, i) => i !== idx);
-    const updatedNames = (fields.propertyImageNames || []).filter((_, i) => i !== idx);
-    handleChange('propertyImages', updated);
-    handleChange('propertyImageNames', updatedNames);
-  };
-
-  const handleReorderPhotos = (newImgs: string[], newNames: string[]) => {
-    handleChange('propertyImages', newImgs);
-    handleChange('propertyImageNames', newNames);
-  };
-
+  const { getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
   const handleBucketConfirm = (selectedUrls: string[]) => {
     const existing = fields.propertyImages || [];
     const newImages = [...existing, ...selectedUrls];
@@ -867,94 +839,7 @@ export default function AxisSME({
   };
 
   // Document upload handlers (Sec 16)
-  const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading('documents');
-    try {
-      const uploadPromises = Array.from(files).map(async file => {
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `doc_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-        const filePath = `${projectId}/${fileName}`;
-        const { error: uploadError } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(filePath, file);
-        if (uploadError) throw uploadError;
-        const { data: urlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(filePath);
-        return urlData.publicUrl;
-      });
-      const urls = await Promise.all(uploadPromises);
-      handleChange('documentImages', [...(fields.documentImages || []), ...urls]);
-      handleChange('documentImageNames', [
-        ...(fields.documentImageNames || []),
-        ...urls.map(() => ''),
-      ]);
-    } catch (err: any) {
-      alert(`Error uploading documents: ${err.message}`);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleDocumentRemove = (idx: number) => {
-    const nextUrls = (fields.documentImages || []).filter((_, i) => i !== idx);
-    const nextNames = (fields.documentImageNames || []).filter((_, i) => i !== idx);
-    handleChange('documentImages', nextUrls);
-    handleChange('documentImageNames', nextNames);
-  };
-
-  const handleDocumentRename = (idx: number, name: string) => {
-    const arr = [...(fields.documentImageNames || [])];
-    while (arr.length <= idx) {
-      arr.push('');
-    }
-    arr[idx] = name;
-    handleChange('documentImageNames', arr);
-  };
-
-  const handleDocumentReorder = (newImages: string[], newNames: string[]) => {
-    handleChange('documentImages', newImages);
-    handleChange('documentImageNames', newNames);
-  };
-
   // Local map upload handlers (Sec 14 â€” device upload only)
-  const handleMultiMapUpload = async (e: React.ChangeEvent<HTMLInputElement>, key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages') => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading(key);
-    try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.size > 10 * 1024 * 1024) continue;
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `temp-photos/${projectId}/${key}-${Date.now()}-${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(path, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
-      const existing = (fields[key] as string[]) || [];
-      handleChange(key, [...existing, ...uploadedUrls]);
-    } catch (err: any) {
-      alert(`Upload error: ${err.message}`);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapRemove = (key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages', idx?: number) => {
-    if (idx === undefined) {
-      handleChange(key, []);
-      return;
-    }
-    const updated = ((fields[key] as string[]) || []).filter((_: any, i: number) => i !== idx);
-    handleChange(key, updated);
-  };
-
   // Auto-save debounced
   useEffect(() => {
     if (isInitialMount.current) {
@@ -974,7 +859,7 @@ export default function AxisSME({
       if (typeof window !== 'undefined') {
         try {
           localStorage.setItem(`draft_backup_${projectId}`, JSON.stringify(fields));
-        } catch {}
+        } catch (err) { console.warn('Local draft backup failed:', err); }
       }
 
       try {
@@ -1001,7 +886,7 @@ export default function AxisSME({
       if (isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) { console.warn('Unload beacon draft save failed:', err); }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -1034,7 +919,7 @@ export default function AxisSME({
       ? fields.propertyImages
       : (fields.propertyPhotos || fields.property_images || []);
     const photoBytesList = await Promise.all(propImages.map(fetchBytes));
-    const photos = propImages.map((url: string, idx: number) => ({
+    const photos = propImages.map((_url: string, idx: number) => ({
       bytes: photoBytesList[idx] as Uint8Array,
       label: fields.propertyImageNames?.[idx] || `Photograph ${idx + 1}`,
     })).filter((p: {bytes: Uint8Array; label: string}) => p.bytes && p.bytes.length > 0);
@@ -1136,7 +1021,7 @@ export default function AxisSME({
       }
     } catch (err: any) {
       if (previewWindow && !previewWindow.closed) previewWindow.close();
-      alert(`PDF Preview Failed: ${err.message}`);
+      setMessage({ text: `PDF Preview Failed: ${err.message}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -1156,7 +1041,7 @@ export default function AxisSME({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(`PDF Download Failed: ${err.message}`);
+      setMessage({ text: `PDF Download Failed: ${err.message}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -3358,11 +3243,11 @@ export default function AxisSME({
                         <span className="text-emerald-700 font-bold">â‚¹ {fields.marketValueTotal}</span>
                         {fields.marketValueSay && (
                           <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                            Math.abs(parseFloat(fields.marketValueSay) - parseFloat(fields.marketValueTotal)) < 1
+                            Math.abs(parseSafeFloat(fields.marketValueSay) - parseSafeFloat(fields.marketValueTotal)) < 1
                               ? 'bg-emerald-100 text-emerald-700'
                               : 'bg-amber-100 text-amber-700'
                           }`}>
-                            Î” â‚¹{(parseFloat(fields.marketValueSay || '0') - parseFloat(fields.marketValueTotal || '0')).toFixed(2)}
+                            Î” â‚¹{(parseSafeFloat(fields.marketValueSay || '0') - parseSafeFloat(fields.marketValueTotal || '0')).toFixed(2)}
                           </span>
                         )}
                       </div>
@@ -3406,11 +3291,11 @@ export default function AxisSME({
                         <span className="text-blue-700 font-bold">â‚¹ {fields.realisableValueTotal}</span>
                         {fields.realizableValueSay && (
                           <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                            Math.abs(parseFloat(fields.realizableValueSay) - parseFloat(fields.realisableValueTotal)) < 1
+                            Math.abs(parseSafeFloat(fields.realizableValueSay) - parseSafeFloat(fields.realisableValueTotal)) < 1
                               ? 'bg-blue-100 text-blue-700'
                               : 'bg-amber-100 text-amber-700'
                           }`}>
-                            Î” â‚¹{(parseFloat(fields.realizableValueSay || '0') - parseFloat(fields.realisableValueTotal || '0')).toFixed(2)}
+                            Î” â‚¹{(parseSafeFloat(fields.realizableValueSay || '0') - parseSafeFloat(fields.realisableValueTotal || '0')).toFixed(2)}
                           </span>
                         )}
                       </div>
@@ -3454,11 +3339,11 @@ export default function AxisSME({
                         <span className="text-amber-700 font-bold">â‚¹ {fields.distressValueTotal}</span>
                         {fields.distressValueSay && (
                           <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                            Math.abs(parseFloat(fields.distressValueSay) - parseFloat(fields.distressValueTotal)) < 1
+                            Math.abs(parseSafeFloat(fields.distressValueSay) - parseSafeFloat(fields.distressValueTotal)) < 1
                               ? 'bg-amber-100 text-amber-700'
                               : 'bg-orange-100 text-orange-700'
                           }`}>
-                            Î” â‚¹{(parseFloat(fields.distressValueSay || '0') - parseFloat(fields.distressValueTotal || '0')).toFixed(2)}
+                            Î” â‚¹{(parseSafeFloat(fields.distressValueSay || '0') - parseSafeFloat(fields.distressValueTotal || '0')).toFixed(2)}
                           </span>
                         )}
                       </div>
@@ -3775,16 +3660,9 @@ export default function AxisSME({
         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BaseDocumentsSection
           title="Documents" sectionNumber={16}
-          
           sectionId="sec-16"
-          documentImages={fields.documentImages || []}
-          documentImageNames={fields.documentImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploading === 'documents'}
-          onImageNameChange={handleDocumentRename}
-          onRemoveImage={handleDocumentRemove}
-          onReorderImages={handleDocumentReorder}
-          onUploadImages={handleDocumentUpload}
+          {...getDocumentSectionProps(fields)}
         />
 
         {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
@@ -3792,7 +3670,6 @@ export default function AxisSME({
         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BaseMapsSection
           title="Maps" sectionNumber={17}
-          
           sectionId="sec-17"
           isReadOnly={isReadOnly}
           hasExternalCoordinatesField={true}
@@ -3801,26 +3678,7 @@ export default function AxisSME({
           propertyAddress={fields.localityLandmark || fields.colonyNagarSector || ''}
           latitude={fields.latitude}
           longitude={fields.longitude}
-          locationMapImages={fields.locationMapImages}
-          mouzaMapImages={fields.mouzaMapImages}
-          sketchMapImages={fields.sketchMapImages}
-          cadastralMapImages={fields.cadastralMapImages}
-          bdaMapImages={fields.bdaMapImages}
-          onLocationMapUpload={(e) => handleMultiMapUpload(e, 'locationMapImages')}
-          onLocationMapRemove={(idx) => handleMapRemove('locationMapImages', idx)}
-          onMouzaMapUpload={(e) => handleMultiMapUpload(e, 'mouzaMapImages')}
-          onMouzaMapRemove={(idx) => handleMapRemove('mouzaMapImages', idx)}
-          onSketchMapUpload={(e) => handleMultiMapUpload(e, 'sketchMapImages')}
-          onSketchMapRemove={(idx) => handleMapRemove('sketchMapImages', idx)}
-          onCadastralMapUpload={(e) => handleMultiMapUpload(e, 'cadastralMapImages')}
-          onCadastralMapRemove={(idx) => handleMapRemove('cadastralMapImages', idx)}
-          onBdaMapUpload={(e) => handleMultiMapUpload(e, 'bdaMapImages')}
-          onBdaMapRemove={(idx) => handleMapRemove('bdaMapImages', idx)}
-          onReorderLocationMap={(imgs) => handleChange('locationMapImages', imgs)}
-          onReorderMouzaMap={(imgs) => handleChange('mouzaMapImages', imgs)}
-          onReorderSketchMap={(imgs) => handleChange('sketchMapImages', imgs)}
-          onReorderCadastralMap={(imgs) => handleChange('cadastralMapImages', imgs)}
-          onReorderBdaMap={(imgs) => handleChange('bdaMapImages', imgs)}
+          {...getMapSectionProps(fields)}
         />
 
         {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
@@ -3828,23 +3686,11 @@ export default function AxisSME({
         â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <BasePhotographsSection
           title="Photographs" sectionNumber={18}
-          
           sectionId="sec-18"
-          propertyImages={fields.propertyImages || []}
-          propertyImageNames={fields.propertyImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploading === 'photos'}
           bucketCount={bucketImages?.length || 0}
-          onImageNameChange={(idx, name) => {
-            const next = [...(fields.propertyImageNames || [])];
-            while (next.length <= idx) next.push('');
-            next[idx] = name;
-            handleChange('propertyImageNames', next);
-          }}
-          onRemoveImage={handlePhotoRemove}
-          onReorderImages={handleReorderPhotos}
-          onUploadImages={handlePhotoUpload}
           onOpenBucketPicker={() => setBucketPickerOpen(true)}
+          {...getPhotoSectionProps(fields)}
         />
 
         {/* Global Action Bar (Sticky Bottom) */}

@@ -1,3 +1,4 @@
+import { parseSafeFloat } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 import { 
   PDFBankRenderer, 
@@ -373,12 +374,12 @@ export class PDFBajajHousingRenderer extends PDFBankRenderer {
     const vHeaders = ['Items', 'Area Details in Sq. Ft.', 'Rate per Sq. Ft.', 'Total Values in Rupees'];
     
     // Calculate totals for the PDF
-    const landArea = parseFloat(fv('bajajValuationLandArea')) || 0;
-    const landRate = parseFloat(fv('bajajValuationLandRate')) || 0;
+    const landArea = parseSafeFloat(fv('bajajValuationLandArea')) || 0;
+    const landRate = parseSafeFloat(fv('bajajValuationLandRate')) || 0;
     const landVal = landArea * landRate;
 
-    const buaArea = parseFloat(fv('bajajValuationBUAArea')) || 0;
-    const buaRate = parseFloat(fv('bajajValuationBUARate')) || 0;
+    const buaArea = parseSafeFloat(fv('bajajValuationBUAArea')) || 0;
+    const buaRate = parseSafeFloat(fv('bajajValuationBUARate')) || 0;
     const buaVal = buaArea * buaRate;
 
     const formatINR = (num: number) => {

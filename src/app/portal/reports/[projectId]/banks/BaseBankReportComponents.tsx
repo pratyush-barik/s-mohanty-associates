@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { normalizeMapImages } from '@/lib/bank-fields';
-import { toDecimalString } from '@/lib/bank-input-constraints';
 import { DEFAULT_LETTERHEAD_PATH, fetchDefaultLetterhead, fetchBytes, formatReportDate } from '@/lib/pdf-bank-renderer';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { SERVICES_LIST } from '../constants';
@@ -445,16 +444,20 @@ export function BaseDateInput({
   label,
   placeholder = 'DD/MM/YYYY',
   disabled = false,
+  readOnly = false,
+  title,
   span,
   className = '',
   max,
   min,
 }: {
   value?: string | null;
-  onChange: (val: string) => void;
+  onChange?: (val: string) => void;
   label?: React.ReactNode;
   placeholder?: string;
   disabled?: boolean;
+  readOnly?: boolean;
+  title?: string;
   span?: number;
   className?: string;
   max?: string;
@@ -463,9 +466,10 @@ export function BaseDateInput({
   const hiddenDateRef = useRef<HTMLInputElement>(null);
   const strVal = value || '';
   const isoVal = toISODate(strVal);
+  const isDisabled = disabled || readOnly;
 
   const handleOpenPicker = () => {
-    if (disabled) return;
+    if (isDisabled) return;
     try {
       if (hiddenDateRef.current && typeof (hiddenDateRef.current as any).showPicker === 'function') {
         (hiddenDateRef.current as any).showPicker();
@@ -478,24 +482,24 @@ export function BaseDateInput({
   };
 
   const inputContent = (
-    <div className="relative flex items-center w-full group">
+    <div className="relative flex items-center w-full group" title={title}>
       <input
         type="text"
         className={`${inputCls} pr-10 ${className}`.trim()}
         value={strVal}
-        onChange={e => onChange(e.target.value)}
+        onChange={e => onChange?.(e.target.value)}
         onBlur={() => {
           if (strVal && strVal.trim() && strVal !== 'NA' && strVal !== 'N/A') {
             const formatted = formatReportDate(strVal);
             if (formatted && formatted !== '________' && formatted !== strVal) {
-              onChange(formatted);
+              onChange?.(formatted);
             }
           }
         }}
-        disabled={disabled}
+        disabled={isDisabled}
         placeholder={placeholder}
       />
-      {!disabled ? (
+      {!isDisabled ? (
         <div className="absolute right-1.5 flex items-center">
           <input
             ref={hiddenDateRef}
@@ -508,7 +512,7 @@ export function BaseDateInput({
             className="opacity-0 absolute pointer-events-none w-0 h-0"
             onChange={e => {
               if (e.target.value) {
-                onChange(formatReportDate(e.target.value));
+                onChange?.(formatReportDate(e.target.value));
               }
             }}
           />
@@ -892,7 +896,7 @@ export function BankReportHeader({
 // ─── Standard Report Action Bar (Sticky Bottom) ──────────────────────
 export function ReportActionBar({
   isReadOnly,
-  userRole,
+  userRole: _userRole,
   autoSaveStatus,
   message,
   loading,
@@ -991,6 +995,20 @@ export function ReportActionBar({
   );
 }
 
+function UploadErrorBanner({ error, onDismiss }: { error?: string | null; onDismiss?: () => void }) {
+  if (!error) return null;
+  return (
+    <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium">
+      <span>⚠️ {error}</span>
+      {onDismiss && (
+        <button type="button" onClick={onDismiss} className="text-red-600 hover:text-red-900 font-bold cursor-pointer">
+          ✕
+        </button>
+      )}
+    </div>
+  );
+}
+
 export const DEFAULT_PHOTO_LABEL = 'Site Picture';
 
 // ─── Standard Photographs Section (Boxed UI with Drag & Drop Reordering) ───
@@ -1005,6 +1023,8 @@ export function BasePhotographsSection({
   onRemoveImage,
   onImageNameChange,
   onReorderImages,
+  uploadError,
+  onDismissError,
   sectionNumber,
   sectionId = 'section-photographs',
   title = 'Photographs',
@@ -1021,6 +1041,8 @@ export function BasePhotographsSection({
   onRemoveImage?: (idx: number) => void;
   onImageNameChange?: (idx: number, name: string) => void;
   onReorderImages?: (newImages: string[], newNames: string[]) => void;
+  uploadError?: string | null;
+  onDismissError?: () => void;
   sectionNumber?: number | string;
   sectionId?: string;
   title?: string;
@@ -1108,6 +1130,7 @@ export function BasePhotographsSection({
 
   const content = (
     <div className="space-y-4">
+      <UploadErrorBanner error={uploadError} onDismiss={onDismissError} />
       {/* Photo Grid */}
       {propertyImages.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -1278,6 +1301,8 @@ export function BaseDocumentsSection({
   onImageNameChange,
   onReorderDocuments,
   onReorderImages,
+  uploadError,
+  onDismissError,
   sectionNumber,
   sectionId = 'sec-documents',
   title = 'Documents',
@@ -1297,6 +1322,8 @@ export function BaseDocumentsSection({
   onImageNameChange?: (idx: number, name: string) => void;
   onReorderDocuments?: (newImages: string[], newNames: string[]) => void;
   onReorderImages?: (newImages: string[], newNames: string[]) => void;
+  uploadError?: string | null;
+  onDismissError?: () => void;
   sectionNumber?: number | string;
   sectionId?: string;
   title?: string;
@@ -1387,6 +1414,7 @@ export function BaseDocumentsSection({
 
   const content = (
     <div className="space-y-4">
+      <UploadErrorBanner error={uploadError} onDismiss={onDismissError} />
       {/* Document Image Grid — 2 per row matching map layout */}
       {documentImages.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1556,12 +1584,14 @@ export function BaseMapsSection({
   onBdaMapUpload,
   onBdaMapRemove,
   onReorderBdaMap,
+  uploadError,
+  onDismissError,
   sectionNumber,
   sectionId = 'section-maps',
   title = 'Maps',
   mapOrder = ['location', 'mouza', 'sketch', 'cadastral', 'bda'],
   withoutSectionWrapper = false,
-  defaultOpen = false,
+  defaultOpen: _defaultOpen = false,
 }: {
   locationMapImage?: string | string[];
   locationMapImages?: string[];
@@ -1597,6 +1627,8 @@ export function BaseMapsSection({
   onBdaMapUpload?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBdaMapRemove?: (index?: number) => void;
   onReorderBdaMap?: (newImages: string[]) => void;
+  uploadError?: string | null;
+  onDismissError?: () => void;
   sectionNumber?: number | string;
   sectionId?: string;
   title?: string;
@@ -1987,6 +2019,7 @@ export function BaseMapsSection({
 
   const content = (
     <div className="space-y-6">
+      <UploadErrorBanner error={uploadError} onDismiss={onDismissError} />
       {mapOrder.map((key) => contentMap[key]?.())}
     </div>
   );
@@ -2212,7 +2245,7 @@ function MapImageCategoryCard({
 export function BasePhotoBucketModal({
   isOpen,
   bucketImages = [],
-  mode = 'propertyImages',
+  mode: _mode = 'propertyImages',
   onClose,
   onConfirm,
   onDeleteImage,
@@ -2370,17 +2403,17 @@ export function BasePhotoBucketModal({
 
 // ─── Standard Annexure Reference Selector (Used in Address / Legal Sections) ───
 export function AnnexureRefSelector({
-  label,
+  label: _label,
   annexureEnabled,
-  annexureRef,
+  annexureRef: _annexureRef,
   annexureRefShowAlso,
-  annexures = [],
+  annexures: _annexures = [],
   isReadOnly = false,
   onToggleEnabled,
   onToggleShowAlso,
-  onSelectRef,
-  onAutoCreateAnnexure,
-  reportRefText = 'Property Address',
+  onSelectRef: _onSelectRef,
+  onAutoCreateAnnexure: _onAutoCreateAnnexure,
+  reportRefText: _reportRefText = 'Property Address',
 }: {
   label: string;
   annexureEnabled?: boolean;
@@ -2394,8 +2427,6 @@ export function AnnexureRefSelector({
   onAutoCreateAnnexure?: () => void;
   reportRefText?: string;
 }) {
-  const linked = annexures.find(a => a.id === annexureRef) || (annexures.find(a => a.parsedData) || annexures[0]);
-  const displayTitle = linked ? (linked.title || `Annexure ${linked.label}`) : 'Annexure';
 
   return (
     <div className="flex items-center gap-3 flex-wrap justify-end">
@@ -2860,14 +2891,17 @@ export function useMapUploadHandlers({
   fields,
   setFields,
   onUpdateField,
+  onError,
 }: {
   projectId?: string;
   locationField?: string;
   fields?: Record<string, any>;
   setFields?: React.Dispatch<React.SetStateAction<any>>;
   onUpdateField?: (key: string, value: any) => void;
+  onError?: (msg: string) => void;
 }) {
   const [mapUploading, setMapUploading] = useState<string | false>(false);
+  const [mapError, setMapError] = useState<string | null>(null);
   const fieldsRef = useRef(fields);
   fieldsRef.current = fields;
 
@@ -2875,28 +2909,10 @@ export function useMapUploadHandlers({
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    const pid = projectId || 'general';
     setMapUploading(fieldKey);
+    setMapError(null);
     try {
-      const urls = await Promise.all(
-        Array.from(files).map(async (file) => {
-          const ext = file.name.split('.').pop() || 'png';
-          const fileName = `${fieldKey}_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-          const filePath = `${pid}/${fileName}`;
-
-          const { error: uploadError } = await supabaseBrowser.storage
-            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-            .upload(filePath, file);
-
-          if (uploadError) throw uploadError;
-
-          const { data: urlData } = supabaseBrowser.storage
-            .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-            .getPublicUrl(filePath);
-
-          return urlData.publicUrl;
-        })
-      );
+      const urls = await uploadReportMediaFiles(files, projectId, fieldKey, 10, '');
 
       if (setFields) {
         setFields((prev: any) => ({
@@ -2908,7 +2924,9 @@ export function useMapUploadHandlers({
         onUpdateField(fieldKey, [...existing, ...urls]);
       }
     } catch (err: any) {
-      alert(`Error uploading map: ${err.message}`);
+      const msg = `Error uploading map: ${err?.message || String(err)}`;
+      setMapError(msg);
+      onError?.(msg);
     } finally {
       setMapUploading(false);
       e.target.value = '';
@@ -2960,10 +2978,13 @@ export function useMapUploadHandlers({
     onBdaMapUpload: (e: React.ChangeEvent<HTMLInputElement>) => uploadToField('bdaMapImages', e),
     onBdaMapRemove: (idx?: number) => removeFromField('bdaMapImages', idx),
     onReorderBdaMap: (newImgs: string[]) => reorderField('bdaMapImages', newImgs),
+    uploadError: mapError,
+    onDismissError: () => setMapError(null),
   });
 
   return {
     uploading: mapUploading,
+    uploadError: mapError,
     handleMapUpload: uploadToField,
     handleMapRemove: removeFromField,
     handleMapReorder: reorderField,
@@ -2971,11 +2992,12 @@ export function useMapUploadHandlers({
   };
 }
 
-async function uploadReportMediaFiles(
+export async function uploadReportMediaFiles(
   files: FileList,
   projectId: string | undefined,
   prefix: string,
-  maxMb: number = 10
+  maxMb: number = 10,
+  folder: string = 'temp-photos'
 ): Promise<string[]> {
   const pid = projectId || 'general';
   const urls: string[] = [];
@@ -2986,7 +3008,7 @@ async function uploadReportMediaFiles(
     }
     const ext = file.name.split('.').pop() || 'jpg';
     const fileName = `${prefix}-${pid}-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
-    const filePath = `temp-photos/${pid}/${fileName}`;
+    const filePath = folder ? `${folder}/${pid}/${fileName}` : `${pid}/${fileName}`;
     const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
     if (error) throw error;
     const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
@@ -3005,6 +3027,7 @@ export function useDocumentUploadHandlers({
   fields,
   setFields,
   onUpdateField,
+  onError,
 }: {
   projectId?: string;
   docField?: string;
@@ -3012,8 +3035,10 @@ export function useDocumentUploadHandlers({
   fields?: Record<string, any>;
   setFields?: React.Dispatch<React.SetStateAction<any>>;
   onUpdateField?: (key: string, value: any) => void;
+  onError?: (msg: string) => void;
 }) {
   const [docUploading, setDocUploading] = useState(false);
+  const [docError, setDocError] = useState<string | null>(null);
   const fieldsRef = useRef(fields);
   fieldsRef.current = fields;
 
@@ -3030,6 +3055,7 @@ export function useDocumentUploadHandlers({
     const files = e.target.files;
     if (!files || files.length === 0) return;
     setDocUploading(true);
+    setDocError(null);
     try {
       const urls = await uploadReportMediaFiles(files, projectId, 'doc', 10);
       const newNames = urls.map(() => '');
@@ -3046,7 +3072,9 @@ export function useDocumentUploadHandlers({
         onUpdateField(nameField, [...curNames, ...newNames]);
       }
     } catch (err: any) {
-      alert(`Error uploading document: ${err?.message || String(err)}`);
+      const msg = `Error uploading document: ${err?.message || String(err)}`;
+      setDocError(msg);
+      onError?.(msg);
     } finally {
       setDocUploading(false);
       e.target.value = '';
@@ -3060,6 +3088,8 @@ export function useDocumentUploadHandlers({
       documentImages: docs,
       documentImageNames: names,
       uploading: docUploading,
+      uploadError: docError,
+      onDismissError: () => setDocError(null),
       onUploadDocument: handleUploadDocument,
       onRemoveDocument: (idx: number) => {
         updateBoth(docs.filter((_, i) => i !== idx), names.filter((_, i) => i !== idx));
@@ -3078,7 +3108,7 @@ export function useDocumentUploadHandlers({
     };
   };
 
-  return { docUploading, handleUploadDocument, getDocumentSectionProps };
+  return { docUploading, docError, handleUploadDocument, getDocumentSectionProps };
 }
 
 /**
@@ -3091,6 +3121,7 @@ export function usePhotoUploadHandlers({
   fields,
   setFields,
   onUpdateField,
+  onError,
 }: {
   projectId?: string;
   photoField?: string;
@@ -3098,8 +3129,10 @@ export function usePhotoUploadHandlers({
   fields?: Record<string, any>;
   setFields?: React.Dispatch<React.SetStateAction<any>>;
   onUpdateField?: (key: string, value: any) => void;
+  onError?: (msg: string) => void;
 }) {
   const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const fieldsRef = useRef(fields);
   fieldsRef.current = fields;
 
@@ -3116,6 +3149,7 @@ export function usePhotoUploadHandlers({
     const files = e.target.files;
     if (!files || files.length === 0) return;
     setPhotoUploading(true);
+    setPhotoError(null);
     try {
       const urls = await uploadReportMediaFiles(files, projectId, 'photo', 10);
       const newNames = urls.map(() => '');
@@ -3132,7 +3166,9 @@ export function usePhotoUploadHandlers({
         onUpdateField(nameField, [...curNames, ...newNames]);
       }
     } catch (err: any) {
-      alert(`Error uploading property image: ${err?.message || String(err)}`);
+      const msg = `Error uploading property image: ${err?.message || String(err)}`;
+      setPhotoError(msg);
+      onError?.(msg);
     } finally {
       setPhotoUploading(false);
       e.target.value = '';
@@ -3146,6 +3182,8 @@ export function usePhotoUploadHandlers({
       propertyImages: photos,
       propertyImageNames: names,
       uploading: photoUploading,
+      uploadError: photoError,
+      onDismissError: () => setPhotoError(null),
       onUploadImages: handleUploadPhotos,
       onRemoveImage: (idx: number) => {
         updateBoth(photos.filter((_, i) => i !== idx), names.filter((_, i) => i !== idx));
@@ -3164,7 +3202,7 @@ export function usePhotoUploadHandlers({
     };
   };
 
-  return { photoUploading, handleUploadPhotos, getPhotoSectionProps };
+  return { photoUploading, photoError, handleUploadPhotos, getPhotoSectionProps };
 }
 
 export const STANDARD_DOCUMENTS_PROVIDED_OPTIONS: string[] = [

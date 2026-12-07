@@ -1,4 +1,3 @@
-import { formatIndianCurrency } from './numberToWords';
 
 /**
  * bank-input-constraints.ts — Standardized input sanitizers and calculation helpers

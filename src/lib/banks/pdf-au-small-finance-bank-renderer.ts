@@ -3,7 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue } from '../bank-input-constraints';
+import { formatYearsValue, parseSafeFloat } from '../bank-input-constraints';
 
 export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
   private fields: any;
@@ -207,11 +207,11 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
       { label: 'Adopted Rate (Rs.)', value: 'Total Value (Rs.)', labelWidth: vColW, valueWidth: vColW, labelBold: true, bold: true },
     ]);
 
-    const landArea = parseFloat(this.getF('landAreaSqft', '0')) || 0;
-    const dlcRate = parseFloat(this.getF('dlcRate', '0')) || 0;
-    const marketLandRate = parseFloat(this.getF('marketLandRate', '0')) || 0;
-    const totalBUA = parseFloat(this.getF('totalBUA', '0')) || 0;
-    const constRate = parseFloat(this.getF('constructionRate', '0')) || 0;
+    const landArea = parseSafeFloat(this.getF('landAreaSqft', '0')) || 0;
+    const dlcRate = parseSafeFloat(this.getF('dlcRate', '0')) || 0;
+    const marketLandRate = parseSafeFloat(this.getF('marketLandRate', '0')) || 0;
+    const totalBUA = parseSafeFloat(this.getF('totalBUA', '0')) || 0;
+    const constRate = parseSafeFloat(this.getF('constructionRate', '0')) || 0;
 
     const dlcLandVal = landArea * dlcRate;
     const marketLandVal = landArea * marketLandRate;

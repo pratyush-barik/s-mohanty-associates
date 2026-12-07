@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
@@ -31,7 +30,7 @@ import { SignatureStampControl,
   usePhotoUploadHandlers,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
-import { sanitizePositiveFloatWithNA, toDecimalString, extractDecimalFromLegacy } from '@/lib/bank-input-constraints';
+import { sanitizePositiveFloatWithNA, extractDecimalFromLegacy, parseSafeFloat } from '@/lib/bank-input-constraints';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import {
   PDFAyeFinanceRenderer,
@@ -102,7 +101,6 @@ export default function AyeFinance({
   prefill = {},
   onResetWizard,
 }: AyeFinanceProps) {
-  const router = useRouter();
   const isReadOnly = isReadOnlyProp || userRole === 'viewer' || status === 'completed';
 
   // â”€â”€ State Initialization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -315,7 +313,7 @@ export default function AyeFinance({
     const rawDepRate = isNAVal(fields.depreciationRatePerAnnum)
       ? '0'
       : String(fields.depreciationRatePerAnnum ?? '1.0').replace(/[^0-9.]/g, '').trim();
-    const annualDepRate = rawDepRate === '' ? 0 : Math.max(0, parseFloat(rawDepRate) || 0);
+    const annualDepRate = rawDepRate === '' ? 0 : Math.max(0, parseSafeFloat(rawDepRate) || 0);
     const depPct = isNAVal(fields.depreciationRatePerAnnum) ? 0 : Math.min(Number((age * annualDepRate).toFixed(2)), 80);
     const depAmountPerSqft = Math.round(bRate * (depPct / 100));
     const netRate = Math.max(0, bRate - depAmountPerSqft);
@@ -497,7 +495,8 @@ export default function AyeFinance({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (err: any) {
-      alert(`PDF Preview failed: ${err.message}`);
+      setSaveSuccess(false);
+      setSaveError(`PDF Preview failed: ${err.message}`);
     } finally {
       setPreviewing(false);
     }
@@ -516,7 +515,8 @@ export default function AyeFinance({
         `Valuation_Report_Aye_${projectCode || fields.applicationNo || 'Report'}.pdf`
       );
     } catch (err: any) {
-      alert(`PDF Generation failed: ${err.message}`);
+      setSaveSuccess(false);
+      setSaveError(`PDF Generation failed: ${err.message}`);
     } finally {
       setPreviewing(false);
     }

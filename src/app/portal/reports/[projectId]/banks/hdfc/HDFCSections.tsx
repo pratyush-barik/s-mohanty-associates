@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
-import { SignatureStampControl,
+import { useState } from 'react';
+import {
+  SignatureStampControl,
   Section,
   Field,
   UnitInput,
@@ -11,10 +12,6 @@ import { SignatureStampControl,
   selectCls,
   textareaCls,
   BaseDateInput,
-  StructureDerivationBadge,
-  getConstructionDetailsForStructure,
-  getNdmaStructureTypeForStructure,
-  getWorkProgressStructureLabel,
   getFloorName,
 } from '../BaseBankReportComponents';
 import {
@@ -26,11 +23,9 @@ import {
   deriveAgeOfPropertyRange,
   calculateTotalLandValue,
   parseNum,
-  formatNum,
 } from './HDFCTypes';
-import { Plus, Trash2, Calculator } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
-import { sanitizePositiveFloat } from '@/lib/bank-input-constraints';
 
 export interface HDFCSectionProps {
   fields: HDFCReportFields;

@@ -1,10 +1,9 @@
 import { PDFBankRenderer } from '../pdf-bank-renderer';
-import { formatYearsValue, formatRatePerUnitValue } from '../bank-input-constraints';
+import { formatYearsValue, formatRatePerUnitValue, parseSafeFloat } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 import {
   FONT_SIZE,
   FONT_SIZE_HEADER,
-  FONT_SIZE_TITLE,
   LINE_HEIGHT,
   BORDER_W,
   LBL_BG,
@@ -18,22 +17,17 @@ import {
 
 export class PDFKotakBbgRenderer extends PDFBankRenderer {
   private fields: any;
-  private projectCode?: string;
   private currentSection: string = '';
 
   constructor(opts: any = {}) {
     super();
     this.fields = opts || {};
-    this.projectCode = opts.projectCode;
   }
 
   private getF(key: string, defaultVal: any = ''): any {
     return this.fields[key] ?? defaultVal;
   }
 
-  private stripHtml(html: string): string {
-    return (html || '').replace(/<[^>]*>?/gm, '');
-  }
 
   override drawSectionHeader(title: string, addSpaceBefore = true, preserveCase = false): void {
     if (addSpaceBefore && this.cursorY > 10) this.cursorY += 10;
@@ -284,7 +278,6 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     this.drawMainHeader(`VALUATION REPORT FOR ${bankNameVal.toUpperCase()}`);
 
     this.drawSectionHeader('1. GENERAL DETAILS');
-    const bankBranch = this.getF('kotakBbgBankBranch') === 'Custom' ? this.getF('kotakBbgBankBranchCustom') : this.getF('kotakBbgBankBranch');
     
     const oldPurpose = 'To ascertain Market value, Realizable value & Distress value for bank decision-making';
     const newPurpose = 'To ascertain Market value, Realizable value & Distress value of the property for assisting Kotak Mahindra Bank Limited in making prudent banking decision';
@@ -294,7 +287,8 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: 'a. Purpose of Valuation', value: purposeVal, labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
-    const siteEng = this.getF('kotakBbgSiteEngineerNA') ? 'NA' : (this.getF('kotakBbgSiteEngineer') === 'Custom' ? this.getF('kotakBbgSiteEngineerCustom') : this.getF('kotakBbgSiteEngineer'));
+    const rawSiteEng = this.getF('kotakBbgSiteEngineer') || this.getF('nameOfEngineerVisitingProperty');
+    const siteEng = this.getF('kotakBbgSiteEngineerNA') ? 'NA' : (rawSiteEng === 'Custom' ? this.getF('kotakBbgSiteEngineerCustom') : rawSiteEng);
     this.drawKeyValueRow([
       { label: 'b. Date of valuation', value: fmtDate(this.getF('kotakBbgDateOfValuation')) },
       { label: 'c. Name of the Valuer', value: this.getF('kotakBbgValuerName') || 'Er. Satyajit Mohanty' },
@@ -314,8 +308,11 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
        if (phone && phone !== 'NA') personMetStr += ` - Ph: ${phone}`;
     }
     
+    const ownerName = this.getF('kotakBbgOwnerSameAsBorrower')
+      ? this.getF('kotakBbgBorrowerName')
+      : (this.getF('kotakBbgOwnerName') || this.getF('kotakBbgBorrowerName'));
     this.drawKeyValueRow([
-      { label: 'f. Name of the property owner/owners as per legal docs', value: this.getF('kotakBbgOwnerSameAsBorrower') ? this.getF('kotakBbgBorrowerName') : this.getF('kotakBbgOwnerName'), labelWidth: 250, valueWidth: CONTENT_W - 250 },
+      { label: 'f. Name of the property owner/owners as per legal docs', value: ownerName, labelWidth: 250, valueWidth: CONTENT_W - 250 },
     ]);
     this.drawKeyValueRow([
       { label: 'g. Date of Technical Visit', value: fmtDate(this.getF('kotakBbgDateOfSiteVisit')), labelWidth: 250, valueWidth: CONTENT_W - 250 },
@@ -582,7 +579,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
       const match = landDetails.match(/[\d,]+(\.\d+)?/);
       if (match) {
         const numStr = match[0].replace(/,/g, '');
-        const acres = parseFloat(numStr) / 43560;
+        const acres = parseSafeFloat(numStr, NaN) / 43560;
         autoAcres = isNaN(acres) ? '' : acres.toFixed(3);
       }
     }

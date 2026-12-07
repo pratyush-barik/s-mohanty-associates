@@ -2,17 +2,15 @@
 
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import {
   PDFArthanFinanceRenderer,
   ArthanFinanceReportFields,
   ArthanFinanceBUAFloor,
   sanitizePositiveFloat,
   sanitizePositiveFloatWithNA,
-  sanitizePositiveInt,
   sanitizePositiveIntWithNA,
   sanitizePercentage,
   sanitizePositiveRange,
@@ -23,10 +21,10 @@ import {
   multiplyExactDecimals,
   calculatePercentageValue,
 } from '@/lib/banks/pdf-arthan-finance-renderer';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
   Section,
   Field,
   UnitInput,
@@ -35,7 +33,6 @@ import { SignatureStampControl,
   inputCls,
   selectCls,
   FloatingNavigator,
-  ActiveConfigBanner,
   ReportActionBar,
   NavItem,
   getFloorName,
@@ -49,6 +46,9 @@ import { SignatureStampControl,
   fetchBytes,
   EarliestFieldVisitBadge,
   DocumentsProvidedCheckboxGroup,
+  useDocumentUploadHandlers,
+  useMapUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 import { normalizeMapImages, BankConfig } from '@/lib/bank-fields';
 import { decodeHtmlEntitiesDeep } from '@/lib/html-entities';
@@ -70,11 +70,6 @@ export interface ArthanFinanceProps {
   onResetWizard?: () => void;
 }
 
-const parseNum = (v: any): number => {
-  if (!v) return 0;
-  const n = parseFloat(String(v).replace(/[^0-9.]/g, ''));
-  return isNaN(n) ? 0 : n;
-};
 
 export default function ArthanFinance({
   projectId,
@@ -88,7 +83,6 @@ export default function ArthanFinance({
 }: ArthanFinanceProps) {
   const router = useRouter();
   const isReadOnly = status === 'COMPLETED' || (status === 'MANAGER_REVIEW' && userRole === 'REPORT_EMPLOYEE');
-  const isManagerOrOwner = userRole === 'MANAGER' || userRole === 'OWNER';
 
   const firstFieldAgentVisit = useMemo(() => {
     return getEarliestFieldVisit(bucketImages, prefill?.fieldVisitDate || prefill?.inspectionDate || prefill?.dateOfInspection);
@@ -338,7 +332,6 @@ export default function ArthanFinance({
 
   const [fields, setFields] = useState<ArthanFinanceReportFields>(() => decodeHtmlEntitiesDeep(initialData));
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState<string | boolean>(false);
   const [bucketPickerOpen, setBucketPickerOpen] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -365,7 +358,7 @@ export default function ArthanFinance({
       if (isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) { console.warn('Unload beacon draft save failed:', err); }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -622,51 +615,24 @@ export default function ArthanFinance({
   };
 
   // Map Upload Handlers (device upload only)
-  const handleMapUpload = async (
-    key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading(key);
-    try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.size > 10 * 1024 * 1024) continue;
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `temp-photos/${projectId}/${key}-${Date.now()}-${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(path, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
-      const existing = (fields[key] as string[]) || [];
-      handleChange(key, [...existing, ...uploadedUrls]);
-    } catch (err: any) {
-      alert(`Upload error: ${err.message}`);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapRemove = (key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages', index?: number) => {
-    if (index === undefined) {
-      setFields(prev => ({ ...prev, [key]: [] }));
-      return;
-    }
-    const updated = ((fields[key] as string[]) || []).filter((_: any, i: number) => i !== index);
-    setFields(prev => ({ ...prev, [key]: updated }));
-  };
-
-  const handleReorderMap = (key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages', newImgs: string[]) => {
-    setFields(prev => ({
-      ...prev,
-      [key]: newImgs,
-    }));
-  };
-
+  const { getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
   // Photo Handlers
   const handleBucketConfirm = (selectedUrls: string[]) => {
     const existing = fields.propertyImages || [];
@@ -676,87 +642,7 @@ export default function ArthanFinance({
     }));
   };
 
-  const handlePhotoRemove = (idx: number) => {
-    const updated = (fields.propertyImages || []).filter((_, i) => i !== idx);
-    const updatedNames = (fields.propertyImageNames || []).filter((_, i) => i !== idx);
-    setFields(prev => ({
-      ...prev,
-      propertyImages: updated,
-      propertyImageNames: updatedNames,
-    }));
-  };
-
-  const handleReorderPhotos = (newImgs: string[], newNames: string[]) => {
-    setFields(prev => ({
-      ...prev,
-      propertyImages: newImgs,
-      propertyImageNames: newNames,
-    }));
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading('photos');
-    try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.size > 10 * 1024 * 1024) continue;
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `temp-photos/${projectId}/photo-${Date.now()}-${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(path, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
-      const existing = fields.propertyImages || [];
-      handleChange('propertyImages', [...existing, ...uploadedUrls]);
-    } catch (err: any) {
-      alert(`Upload error: ${err.message}`);
-    } finally {
-      setUploading(false);
-    }
-  };
-
   // Documents Handlers
-  const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading('documents');
-    try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.size > 10 * 1024 * 1024) continue;
-        const ext = file.name.split('.').pop() || 'jpg';
-        const path = `temp-photos/${projectId}/document-${Date.now()}-${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(path, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(path);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
-      const existing = fields.documentImages || [];
-      handleChange('documentImages', [...existing, ...uploadedUrls]);
-    } catch (err: any) {
-      alert(`Upload error: ${err.message}`);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleDocumentRemove = (idx: number) => {
-    const updated = (fields.documentImages || []).filter((_, i) => i !== idx);
-    const updatedNames = (fields.documentImageNames || []).filter((_, i) => i !== idx);
-    setFields(prev => ({
-      ...prev,
-      documentImages: updated,
-      documentImageNames: updatedNames,
-    }));
-  };
-
   // Save Draft
   const handleSaveDraft = async () => {
     setLoading(true);
@@ -781,7 +667,7 @@ export default function ArthanFinance({
     // Fetch document images
     const docImages = fields.documentImages || [];
     const docBytesList = await Promise.all(docImages.map(fetchBytes));
-    const documents = docImages.map((url, idx) => ({
+    const documents = docImages.map((_url, idx) => ({
       bytes: docBytesList[idx] as Uint8Array,
       caption: fields.documentImageNames?.[idx] !== undefined && fields.documentImageNames?.[idx] !== null ? fields.documentImageNames[idx] : '',
     })).filter(d => d.bytes && d.bytes.length > 0);
@@ -789,7 +675,7 @@ export default function ArthanFinance({
     // Fetch property photos
     const propImages = fields.propertyImages || [];
     const photoBytesList = await Promise.all(propImages.map(fetchBytes));
-    const photos = propImages.map((url, idx) => ({
+    const photos = propImages.map((_url, idx) => ({
       bytes: photoBytesList[idx] as Uint8Array,
       label: fields.propertyImageNames?.[idx] !== undefined && fields.propertyImageNames?.[idx] !== null ? fields.propertyImageNames[idx] : '',
     })).filter(p => p.bytes && p.bytes.length > 0);
@@ -866,7 +752,7 @@ export default function ArthanFinance({
       console.error('PDF Preview failed:', err);
       if (previewWindow && !previewWindow.closed) previewWindow.close();
       setMessage({ text: `PDF Preview Failed: ${err?.message || String(err)}`, type: 'error' });
-      alert(`PDF Preview Failed: ${err?.message || String(err)}`);
+      setMessage({ text: `PDF Preview Failed: ${err?.message || String(err)}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -888,7 +774,7 @@ export default function ArthanFinance({
     } catch (err: any) {
       console.error('PDF Download failed:', err);
       setMessage({ text: `PDF Download Failed: ${err?.message || String(err)}`, type: 'error' });
-      alert(`PDF Download Failed: ${err?.message || String(err)}`);
+      setMessage({ text: `PDF Download Failed: ${err?.message || String(err)}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -896,7 +782,7 @@ export default function ArthanFinance({
 
   const handleSubmitForVerification = async () => {
     if ((fields.propertyImages || []).length < 2) {
-      alert('Please upload at least 2 photographs of the property before submitting.');
+      setMessage({ text: 'Please upload at least 2 photographs of the property before submitting.', type: 'error' });
       return;
     }
     setLoading(true);
@@ -909,7 +795,7 @@ export default function ArthanFinance({
         router.refresh();
       }
     } catch (err: any) {
-      alert(`Submission failed: ${err.message}`);
+      setMessage({ text: `Submission failed: ${err.message}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -2220,27 +2106,10 @@ export default function ArthanFinance({
 
         {/* â•â•â•â• SECTION 12: DOCUMENTS â•â•â•â• */}
         <BaseDocumentsSection
-          documentImages={fields.documentImages || []}
-          documentImageNames={fields.documentImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploading === 'documents'}
-          onImageNameChange={(idx: number, name: string) => {
-            const updated = [...(fields.documentImageNames || [])];
-            while (updated.length <= idx) updated.push('');
-            updated[idx] = name;
-            handleChange('documentImageNames', updated);
-          }}
-          onRemoveImage={handleDocumentRemove}
-          onReorderImages={(newImgs: string[], newNames: string[]) => {
-            setFields(prev => ({
-              ...prev,
-              documentImages: newImgs,
-              documentImageNames: newNames,
-            }));
-          }}
-          onUploadImages={handleDocumentUpload}
           sectionNumber={12}
           sectionId="sec-docs"
+          {...getDocumentSectionProps(fields)}
         />
 
         {/* â•â•â•â• SECTION 13: MAPS â•â•â•â• */}
@@ -2317,11 +2186,6 @@ export default function ArthanFinance({
 
           {/* Maps Gallery & Upload */}
           <BaseMapsSection
-            locationMapImages={fields.locationMapImages || []}
-            mouzaMapImages={fields.mouzaMapImages || []}
-            sketchMapImages={fields.sketchMapImages || []}
-            cadastralMapImages={fields.cadastralMapImages || []}
-            bdaMapImages={fields.bdaMapImages || []}
             latitude={fields.latitude}
             longitude={fields.longitude}
             technicalAddress={fields.addressAsPerActualSite || fields.addressAsPerDocument || ''}
@@ -2329,26 +2193,11 @@ export default function ArthanFinance({
             hasExternalCoordinatesField={true}
             coordinatesSectionName="Section 3: Location Details"
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onLocationMapUpload={e => handleMapUpload('locationMapImages', e)}
-            onLocationMapRemove={idx => handleMapRemove('locationMapImages', idx)}
-            onMouzaMapUpload={e => handleMapUpload('mouzaMapImages', e)}
-            onMouzaMapRemove={idx => handleMapRemove('mouzaMapImages', idx)}
-            onSketchMapUpload={e => handleMapUpload('sketchMapImages', e)}
-            onSketchMapRemove={idx => handleMapRemove('sketchMapImages', idx)}
-            onCadastralMapUpload={e => handleMapUpload('cadastralMapImages', e)}
-            onCadastralMapRemove={idx => handleMapRemove('cadastralMapImages', idx)}
-            onBdaMapUpload={e => handleMapUpload('bdaMapImages', e)}
-            onBdaMapRemove={idx => handleMapRemove('bdaMapImages', idx)}
-            onReorderLocationMap={newImgs => handleReorderMap('locationMapImages', newImgs)}
-            onReorderMouzaMap={newImgs => handleReorderMap('mouzaMapImages', newImgs)}
-            onReorderSketchMap={newImgs => handleReorderMap('sketchMapImages', newImgs)}
-            onReorderCadastralMap={newImgs => handleReorderMap('cadastralMapImages', newImgs)}
-            onReorderBdaMap={newImgs => handleReorderMap('bdaMapImages', newImgs)}
             sectionNumber={13}
             sectionId="sec-13"
             title="Maps"
             withoutSectionWrapper={true}
+            {...getMapSectionProps(fields)}
           />
 
           {/* Footer Reference Card (Printed Below Maps in Bank Report) */}
@@ -2479,24 +2328,13 @@ export default function ArthanFinance({
 
           {/* Photographs Gallery & Upload */}
           <BasePhotographsSection
-            propertyImages={fields.propertyImages || []}
-            propertyImageNames={fields.propertyImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
             bucketCount={bucketImages.length}
-            onImageNameChange={(idx, name) => {
-              const updated = [...(fields.propertyImageNames || [])];
-              while (updated.length <= idx) updated.push('');
-              updated[idx] = name;
-              handleChange('propertyImageNames', updated);
-            }}
-            onRemoveImage={handlePhotoRemove}
-            onReorderImages={handleReorderPhotos}
-            onUploadImages={handlePhotoUpload}
             onOpenBucketPicker={() => setBucketPickerOpen(true)}
             sectionNumber={14}
-            sectionId="sec-12"
+            sectionId="sec-14"
             withoutSectionWrapper={true}
+            {...getPhotoSectionProps(fields)}
           />
 
           {/* Footer Reference Card (Printed Below Images in Bank Report) */}
@@ -2562,6 +2400,16 @@ export default function ArthanFinance({
           onPreviewPDF={handlePreviewPDF}
           onDownloadPDF={handleDownloadPDF}
           onSubmit={handleSubmitForVerification}
+        />
+
+        <BasePhotoBucketModal
+          isOpen={bucketPickerOpen}
+          bucketImages={bucketImages || []}
+          onClose={() => setBucketPickerOpen(false)}
+          onConfirm={(urls) => {
+            handleBucketConfirm(urls);
+            setBucketPickerOpen(false);
+          }}
         />
       </div>
 

@@ -1,14 +1,15 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
   Section,
   Field,
   UnitInput,
@@ -17,25 +18,19 @@ import { SignatureStampControl,
   inputCls,
   selectCls,
   FloatingNavigator,
-  ActiveConfigBanner,
   ReportActionBar,
   NavItem,
-  formatReportDate,
   BaseDateInput,
   BaseDocumentsSection,
   BasePhotographsSection,
   BaseMapsSection,
   BasePhotoBucketModal,
   fetchBytes,
-  getFloorName,
   EarliestFieldVisitBadge,
-  DEFAULT_DOCUMENT_LABEL,
-  DEFAULT_PHOTO_LABEL,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { BankConfig } from '@/lib/bank-fields';
-import { decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 import { PDFIndusIndHLLAPRenderer } from '@/lib/banks/pdf-indusind-hllap-renderer';
 
 export const INDUSIND_HLLAP_CONFIG: BankConfig = {
@@ -71,12 +66,10 @@ export default function IndusIndHLLAP({
   const router = useRouter();
 
   const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [uploading, setUploading] = useState<boolean | string>(false);
   const [showBucketModal, setShowBucketModal] = useState(false);
-  const [activeTab, setActiveTab] = useState('section-1');
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
@@ -252,8 +245,8 @@ export default function IndusIndHLLAP({
 
   const calculatedLandValue = useMemo(() => {
     if (isLandNA) return 0;
-    const area = parseFloat(fields.indusValuationLandAreaAct) || 0;
-    const rate = parseFloat(fields.indusLandRateAdopted) || 0;
+    const area = parseSafeFloat(fields.indusValuationLandAreaAct) || 0;
+    const rate = parseSafeFloat(fields.indusLandRateAdopted) || 0;
     return Math.round(area * rate);
   }, [fields.indusValuationLandAreaAct, fields.indusLandRateAdopted, isLandNA]);
 
@@ -266,9 +259,9 @@ export default function IndusIndHLLAP({
     const bldgRows = Array.isArray(fields.indusBldgValueRows) ? fields.indusBldgValueRows : [];
     for (const r of bldgRows) {
       const rowNA = isNAVal(r.actArea) || isNAVal(r.rate);
-      const appA = isNAVal(r.appArea) ? 0 : parseFloat(r.appArea) || 0;
-      const actA = rowNA ? 0 : parseFloat(r.actArea) || 0;
-      const rate = rowNA ? 0 : parseFloat(r.rate) || 0;
+      const appA = isNAVal(r.appArea) ? 0 : parseSafeFloat(r.appArea) || 0;
+      const actA = rowNA ? 0 : parseSafeFloat(r.actArea) || 0;
+      const rate = rowNA ? 0 : parseSafeFloat(r.rate) || 0;
       appSum += appA;
       if (!rowNA) {
         anyActive = true;
@@ -277,7 +270,7 @@ export default function IndusIndHLLAP({
       }
     }
 
-    const depPct = isNAVal(fields.indusDepreciationPct) ? 0 : parseFloat(fields.indusDepreciationPct) || 0;
+    const depPct = isNAVal(fields.indusDepreciationPct) ? 0 : parseSafeFloat(fields.indusDepreciationPct) || 0;
     const depVal = Math.round((constCost * depPct) / 100);
     const netConst = constCost - depVal;
     const fmv = calculatedLandValue + netConst;
@@ -351,7 +344,7 @@ export default function IndusIndHLLAP({
       await submitReportForVerification(projectId);
       router.push(`/portal/projects/${projectId}`);
     } catch (e: any) {
-      alert(`Error submitting report: ${e.message}`);
+      setMessage({ text: `Error submitting report: ${e.message}`, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -403,7 +396,7 @@ export default function IndusIndHLLAP({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (e: any) {
-      alert(`Error generating PDF preview: ${e.message}`);
+      setMessage({ text: `Error generating PDF preview: ${e.message}`, type: 'error' });
       console.error(e);
     } finally {
       setPreviewing(false);
@@ -421,7 +414,7 @@ export default function IndusIndHLLAP({
       a.click();
       URL.revokeObjectURL(url);
     } catch (e: any) {
-      alert(`Error downloading PDF: ${e.message}`);
+      setMessage({ text: `Error downloading PDF: ${e.message}`, type: 'error' });
     }
   };
 
@@ -454,7 +447,7 @@ export default function IndusIndHLLAP({
         ],
       }));
     } catch (err: any) {
-      alert(`Error uploading documents: ${err.message}`);
+      setMessage({ text: `Error uploading documents: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -504,7 +497,7 @@ export default function IndusIndHLLAP({
         [category]: [...(p[category] || []), ...urls],
       }));
     } catch (err: any) {
-      alert(`Error uploading map: ${err.message}`);
+      setMessage({ text: `Error uploading map: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -550,7 +543,7 @@ export default function IndusIndHLLAP({
         ],
       }));
     } catch (err: any) {
-      alert(`Error uploading photos: ${err.message}`);
+      setMessage({ text: `Error uploading photos: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -649,11 +642,9 @@ export default function IndusIndHLLAP({
                   />
                 </Field>
                 <Field label="Date of Valuation Report">
-                  <input
-                    type="date"
-                    className={inputCls}
+                  <BaseDateInput
                     value={fields.indusDateOfReport}
-                    onChange={(e) => updateField('indusDateOfReport', e.target.value)}
+                    onChange={(val) => updateField('indusDateOfReport', val)}
                   />
                 </Field>
                 <Field label="Field Engineer Name">
@@ -666,11 +657,9 @@ export default function IndusIndHLLAP({
                 </Field>
                 <div className="space-y-1.5">
                   <Field label="Date of Visit / Inspection">
-                    <input
-                      type="date"
-                      className={inputCls}
+                    <BaseDateInput
                       value={fields.indusDateOfVisit}
-                      onChange={(e) => updateField('indusDateOfVisit', e.target.value)}
+                      onChange={(val) => updateField('indusDateOfVisit', val)}
                     />
                   </Field>
                   <EarliestFieldVisitBadge
@@ -1244,7 +1233,7 @@ export default function IndusIndHLLAP({
                         <tbody className="divide-y">
                           {(fields.indusBldgValueRows || []).map((row: any, idx: number) => {
                             const rowNA = isNAVal(row.actArea) || isNAVal(row.rate);
-                            const rowTot = rowNA ? 0 : Math.round((parseFloat(row.actArea) || 0) * (parseFloat(row.rate) || 0));
+                            const rowTot = rowNA ? 0 : Math.round((parseSafeFloat(row.actArea) || 0) * (parseSafeFloat(row.rate) || 0));
                             return (
                               <tr key={idx}>
                                 <td className="p-2 font-medium">{row.desc}</td>
@@ -1271,7 +1260,7 @@ export default function IndusIndHLLAP({
                                       copy[idx].actArea = val;
                                       copy[idx].total = (isNAVal(val) || isNAVal(row.rate))
                                         ? 'NA'
-                                        : String(Math.round((parseFloat(val) || 0) * (parseFloat(row.rate) || 0)));
+                                        : String(Math.round((parseSafeFloat(val) || 0) * (parseSafeFloat(row.rate) || 0)));
                                       updateField('indusBldgValueRows', copy);
                                     }}
                                     naToggle
@@ -1287,7 +1276,7 @@ export default function IndusIndHLLAP({
                                       copy[idx].rate = val;
                                       copy[idx].total = (isNAVal(row.actArea) || isNAVal(val))
                                         ? 'NA'
-                                        : String(Math.round((parseFloat(row.actArea) || 0) * (parseFloat(val) || 0)));
+                                        : String(Math.round((parseSafeFloat(row.actArea) || 0) * (parseSafeFloat(val) || 0)));
                                       updateField('indusBldgValueRows', copy);
                                     }}
                                     naToggle
@@ -1500,11 +1489,9 @@ export default function IndusIndHLLAP({
                   />
                 </Field>
                 <Field label="Signature Date">
-                  <input
-                    type="date"
-                    className={inputCls}
+                  <BaseDateInput
                     value={fields.indusDateOfReport}
-                    onChange={(e) => updateField('indusDateOfReport', e.target.value)}
+                    onChange={(val) => updateField('indusDateOfReport', val)}
                   />
                 </Field>
               </div>

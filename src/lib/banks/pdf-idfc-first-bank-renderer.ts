@@ -5,7 +5,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue, formatAreaValue, formatRatePerUnitValue } from '../bank-input-constraints';
+import { formatYearsValue, formatAreaValue, formatRatePerUnitValue, parseSafeFloat } from '../bank-input-constraints';
 
 export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
   private fields: any;
@@ -276,17 +276,17 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
       { label: 'Amount (in Rs.)', value: '', labelWidth: valGridW[4], valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
-    const landArea = parseFloat(this.getF('land_area_sqft', '0')) || 0;
-    const landRate = parseFloat(this.getF('land_rate_sft', '0')) || 0;
-    const landAmount = parseFloat(this.getF('land_amount', '0')) || (landArea * landRate);
+    const landArea = parseSafeFloat(this.getF('land_area_sqft', '0')) || 0;
+    const landRate = parseSafeFloat(this.getF('land_rate_sft', '0')) || 0;
+    const landAmount = parseSafeFloat(this.getF('land_amount', '0')) || (landArea * landRate);
 
-    const buaArea = parseFloat(this.getF('builtup_area_sqft', '0')) || 0;
-    const constRate100 = parseFloat(this.getF('construction_rate_100', '0')) || 0;
-    const constAmount100 = parseFloat(this.getF('construction_amount_100', '0')) || (buaArea * constRate100);
+    const buaArea = parseSafeFloat(this.getF('builtup_area_sqft', '0')) || 0;
+    const constRate100 = parseSafeFloat(this.getF('construction_rate_100', '0')) || 0;
+    const constAmount100 = parseSafeFloat(this.getF('construction_amount_100', '0')) || (buaArea * constRate100);
 
-    const stagePct = parseFloat(this.getF('stage_of_construction_pct', '100')) || 100;
+    const stagePct = parseSafeFloat(this.getF('stage_of_construction_pct', '100')) || 100;
     const stageRate = constRate100 * (stagePct / 100);
-    const stageAmount = parseFloat(this.getF('stage_construction_amount', '0')) || (constAmount100 * (stagePct / 100));
+    const stageAmount = parseSafeFloat(this.getF('stage_construction_amount', '0')) || (constAmount100 * (stagePct / 100));
 
     // Land row
     this.drawKeyValueRow([
@@ -317,8 +317,8 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
 
     const total100 = landAmount + constAmount100;
     const totalCurrent = landAmount + stageAmount;
-    const forcedSaleVal = parseFloat(this.getF('forced_sale_value', '0')) || (totalCurrent * 0.8);
-    const insuranceCost = parseFloat(this.getF('reconstruction_cost_insurance', '0')) || (buaArea * (parseFloat(this.getF('reconstruction_rate_sqft', '0')) || 0));
+    const forcedSaleVal = parseSafeFloat(this.getF('forced_sale_value', '0')) || (totalCurrent * 0.8);
+    const insuranceCost = parseSafeFloat(this.getF('reconstruction_cost_insurance', '0')) || (buaArea * (parseSafeFloat(this.getF('reconstruction_rate_sqft', '0')) || 0));
 
     this.drawKeyValueRow([
       { label: 'Total Value by Land & Building (100% completion):', value: `Rs.${formatIndianCurrency(total100)}/- (Land: ${formatIndianCurrency(landAmount)} + Const: ${formatIndianCurrency(constAmount100)})`, labelWidth: 260, valueWidth: CONTENT_W - 260, labelBold: true },

@@ -1,16 +1,17 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  Section,
   Field,
   inputCls,
   selectCls,
@@ -21,12 +22,13 @@ import { SignatureStampControl,
   FloatingNavigator,
   NavItem,
   formatReportDate,
-  EarliestFieldVisitBadge,
   BasePhotoBucketModal,
   UnitInput,
+  useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFLICPVR4Renderer } from '@/lib/banks/pdf-lic-pvr4-renderer';
 
 export const LIC_PVR4_CONFIG: BankConfig = {
@@ -155,7 +157,6 @@ export default function LICPVR4({
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [uploading, setUploading] = useState<string | boolean>(false);
   const [showBucketModal, setShowBucketModal] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -167,9 +168,9 @@ export default function LICPVR4({
   }, []);
 
   const valuationMath = useMemo(() => {
-    const area = parseFloat(formData.plotAreaSqft) || 0;
-    const rateMV = parseFloat(formData.unitRateMV) || 0;
-    const rateGV = parseFloat(formData.unitRateGV) || 0;
+    const area = parseSafeFloat(formData.plotAreaSqft) || 0;
+    const rateMV = parseSafeFloat(formData.unitRateMV) || 0;
+    const rateGV = parseSafeFloat(formData.unitRateGV) || 0;
     const marketVal = Math.round(area * rateMV);
     const guideVal = Math.round(area * rateGV);
 
@@ -184,90 +185,25 @@ export default function LICPVR4({
     };
   }, [formData.plotAreaSqft, formData.unitRateMV, formData.unitRateGV]);
 
-  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('documents');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/docs/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(file.name.replace(/\.[^/.]+$/, ''));
-      }
-      setFormData((prev) => ({
-        ...prev,
-        documentImages: [...(prev.documentImages || []), ...newUrls],
-        documentImageNames: [...(prev.documentImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('photos');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/photos/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(`Photograph ${(formData.propertyImages?.length || 0) + i + 1}`);
-      }
-      setFormData((prev) => ({
-        ...prev,
-        propertyImages: [...(prev.propertyImages || []), ...newUrls],
-        propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapUpload = async (mapKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading(mapKey);
-      const newUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/maps/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-      }
-      setFormData((prev) => ({
-        ...prev,
-        [mapKey]: [...(prev[mapKey] || []), ...newUrls],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields: formData,
+    setFields: setFormData,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields: formData,
+    setFields: setFormData,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields: formData,
+    setFields: setFormData,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const uploading = docUploading || !!mapUploading || photoUploading;
   const handleSaveDraft = async () => {
     try {
       setSaving(true);
@@ -297,10 +233,10 @@ export default function LICPVR4({
         calculatedValuation: valuationMath,
         updated_at: new Date().toISOString(),
       });
-      alert('Report submitted for verification!');
+      setMessage({ text: 'Report submitted for verification!', type: 'success' });
       router.refresh();
     } catch (err: any) {
-      alert('Error submitting report: ' + err.message);
+      setMessage({ text: 'Error submitting report: ' + err.message, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -319,7 +255,7 @@ export default function LICPVR4({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (err: any) {
-      alert('Error generating preview: ' + err.message);
+      setMessage({ text: 'Error generating preview: ' + err.message, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -344,7 +280,7 @@ export default function LICPVR4({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert('Error generating PDF: ' + err.message);
+      setMessage({ text: 'Error generating PDF: ' + err.message, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -547,23 +483,8 @@ export default function LICPVR4({
           <BaseDocumentsSection
             title="Documents"
             sectionId="pvr4-docs"
-            documentImages={formData.documentImages || []}
-            documentImageNames={formData.documentImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onUploadDocuments={handleDocUpload}
-            onRemoveDocument={(idx) => setFormData((p) => ({
-              ...p,
-              documentImages: (p.documentImages || []).filter((_: any, i: number) => i !== idx),
-              documentImageNames: (p.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-            }))}
-            onDocumentNameChange={(idx, name) => {
-              const arr = [...(formData.documentImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFormData((p) => ({ ...p, documentImageNames: arr }));
-            }}
-            onReorderDocuments={(newImgs, newNames) => setFormData((p) => ({ ...p, documentImages: newImgs, documentImageNames: newNames }))}
+            {...getDocumentSectionProps(formData)}
           />
         </div>
 
@@ -571,28 +492,8 @@ export default function LICPVR4({
           <BaseMapsSection
             title="Maps"
             sectionId="pvr4-maps"
-            locationMapImages={formData.locationMapImages || []}
-            mouzaMapImages={formData.mouzaMapImages || []}
-            sketchMapImages={formData.sketchMapImages || []}
-            cadastralMapImages={formData.cadastralMapImages || []}
-            bdaMapImages={formData.bdaMapImages || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
-            onLocationMapRemove={(idx) => setFormData((p) => ({ ...p, locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onMouzaMapUpload={(e) => handleMapUpload('mouzaMapImages', e)}
-            onMouzaMapRemove={(idx) => setFormData((p) => ({ ...p, mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onSketchMapUpload={(e) => handleMapUpload('sketchMapImages', e)}
-            onSketchMapRemove={(idx) => setFormData((p) => ({ ...p, sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== idx) }))}
-            onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
-            onCadastralMapRemove={(idx) => setFormData((p) => ({ ...p, cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
-            onBdaMapRemove={(idx) => setFormData((p) => ({ ...p, bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onReorderLocationMap={(newImgs) => setFormData((p) => ({ ...p, locationMapImages: newImgs }))}
-            onReorderMouzaMap={(newImgs) => setFormData((p) => ({ ...p, mouzaMapImages: newImgs }))}
-            onReorderSketchMap={(newImgs) => setFormData((p) => ({ ...p, sketchMapImages: newImgs }))}
-            onReorderCadastralMap={(newImgs) => setFormData((p) => ({ ...p, cadastralMapImages: newImgs }))}
-            onReorderBdaMap={(newImgs) => setFormData((p) => ({ ...p, bdaMapImages: newImgs }))}
+            {...getMapSectionProps(formData)}
           />
         </div>
 
@@ -600,25 +501,10 @@ export default function LICPVR4({
           <BasePhotographsSection
             title="Photographs"
             sectionId="pvr4-photos"
-            propertyImages={formData.propertyImages || []}
-            propertyImageNames={formData.propertyImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
             bucketCount={bucketImages?.length || 0}
             onOpenBucketPicker={() => setShowBucketModal(true)}
-            onUploadImages={handlePhotoUpload}
-            onRemoveImage={(idx) => setFormData((p) => ({
-              ...p,
-              propertyImages: (p.propertyImages || []).filter((_: any, i: number) => i !== idx),
-              propertyImageNames: (p.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-            }))}
-            onImageNameChange={(idx, name) => {
-              const arr = [...(formData.propertyImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFormData((p) => ({ ...p, propertyImageNames: arr }));
-            }}
-            onReorderImages={(newImgs, newNames) => setFormData((p) => ({ ...p, propertyImages: newImgs, propertyImageNames: newNames }))}
+            {...getPhotoSectionProps(formData)}
           />
         </div>
         <ReportActionBar

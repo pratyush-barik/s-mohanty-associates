@@ -1,8 +1,7 @@
 'use client';
 
 import { sanitizeFilenameCode } from '@/lib/utils';
-import React, { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useCallback } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
@@ -38,7 +37,7 @@ import {
   ManappuramBuildingValRow,
   ManappuramWorkEstimateRow,
 } from '@/lib/banks/pdf-manappuram-finance-renderer';
-import { Plus, Trash2, Coins, Calculator } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 
 export const MANAPPURAM_HOUSING_CONFIG: BankConfig = {
   bankId: 'MANAPPURAM HOUSING FINANCE',
@@ -100,21 +99,18 @@ export default function ManappuramHousing({
   projectId,
   projectCode,
   initialFields,
-  status,
+  status: _status,
   userRole = 'REPORT_EMPLOYEE',
   bucketImages = [],
   prefill,
   onResetWizard,
   isReadOnly = false,
 }: ManappuramHousingProps) {
-  const router = useRouter();
 
   const [fields, setFields] = useState<ManappuramFinanceFields>(() => {
     const raw = (initialFields || {}) as Partial<ManappuramFinanceFields>;
     const p = (prefill || {}) as any;
 
-    const earliestVisit = getEarliestFieldVisit(bucketImages, prefill);
-    const visitDate = earliestVisit?.date ? formatReportDate(earliestVisit.date) : '';
     const repDate = formatReportDate(new Date().toISOString());
 
     return {
@@ -646,7 +642,8 @@ export default function ManappuramHousing({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (err: any) {
-      alert(`PDF Preview failed: ${err.message}`);
+      setSaveSuccess(false);
+      setSaveError(`PDF Preview failed: ${err.message}`);
     } finally {
       setPreviewing(false);
     }
@@ -661,7 +658,8 @@ export default function ManappuramHousing({
       const safeCode = sanitizeFilenameCode(projectCode || fields.applicationNo || 'Report');
       await renderer.generateAndDownload(`Valuation_Report_Manappuram_${safeCode}.pdf`);
     } catch (err: any) {
-      alert(`PDF Generation failed: ${err.message}`);
+      setSaveSuccess(false);
+      setSaveError(`PDF Generation failed: ${err.message}`);
     } finally {
       setPreviewing(false);
     }

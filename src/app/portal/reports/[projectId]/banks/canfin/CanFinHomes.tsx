@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput } from '../BaseBankReportComponents';
@@ -2067,15 +2067,15 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => {
         // Calculations
-        const currentLandRate = parseFloat(fields.canfinHomesCurrentMarketLandRate || '0') || 0;
-        const constructionMarketRate = parseFloat(fields.canfinHomesConstructionMarketRate || '0') || 0;
+        const currentLandRate = parseSafeFloat(fields.canfinHomesCurrentMarketLandRate || '0') || 0;
+        const constructionMarketRate = parseSafeFloat(fields.canfinHomesConstructionMarketRate || '0') || 0;
         
         const autoFairMarketRate = (currentLandRate + constructionMarketRate).toFixed(2);
         
-        const fairMarketRateValue = parseFloat(fields.canfinHomesEnableFairMarketRateEdit ? (fields.canfinHomesFairMarketRateManual || '0') : autoFairMarketRate) || 0;
+        const fairMarketRateValue = parseSafeFloat(fields.canfinHomesEnableFairMarketRateEdit ? (fields.canfinHomesFairMarketRateManual || '0') : autoFairMarketRate) || 0;
         const autoTotalFairMarketValue = fairMarketRateValue.toFixed(2);
 
-        const totalFairMarketValue = parseFloat(fields.canfinHomesEnableTotalFairMarketValueEdit ? (fields.canfinHomesTotalFairMarketValueManual || '0') : autoTotalFairMarketValue) || 0;
+        const totalFairMarketValue = parseSafeFloat(fields.canfinHomesEnableTotalFairMarketValueEdit ? (fields.canfinHomesTotalFairMarketValueManual || '0') : autoTotalFairMarketValue) || 0;
 
         const autoDistressValue = (totalFairMarketValue * 0.8).toFixed(2);
         const autoRealizableValue = (totalFairMarketValue * 0.9).toFixed(2);

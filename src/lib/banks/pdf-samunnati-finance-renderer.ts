@@ -7,6 +7,7 @@ import {
   formatYearsValue,
   formatAreaValue,
   formatRatePerUnitValue,
+  parseSafeFloat,
 } from '../bank-input-constraints';
 
 export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
@@ -216,12 +217,12 @@ export class PDFSamunnatiFinanceRenderer extends PDFBankRenderer {
       { label: 'Adopted Rate', value: 'Total Value (Rs.)', labelWidth: vColW, valueWidth: vColW, labelBold: true, bold: true },
     ]);
 
-    const landArea = parseFloat(this.getF('landAreaVal', '0')) || 0;
-    const landRate = parseFloat(this.getF('landRateVal', '0')) || 0;
+    const landArea = parseSafeFloat(this.getF('landAreaVal', '0')) || 0;
+    const landRate = parseSafeFloat(this.getF('landRateVal', '0')) || 0;
     const landVal = landArea * landRate;
 
-    const bldArea = parseFloat(this.getF('bldAreaVal', '0')) || 0;
-    const bldRate = parseFloat(this.getF('bldRateVal', '0')) || 0;
+    const bldArea = parseSafeFloat(this.getF('bldAreaVal', '0')) || 0;
+    const bldRate = parseSafeFloat(this.getF('bldRateVal', '0')) || 0;
     const bldVal = bldArea * bldRate;
 
     const totalValNum = landVal + bldVal;

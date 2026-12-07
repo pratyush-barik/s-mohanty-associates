@@ -1155,7 +1155,7 @@ export class PDFAnnapurnaMicroFinanceRenderer extends PDFBankRenderer {
     const isPlural = rawEngName.includes(' and ');
     const engPrefix = isPlural || rawEngName.startsWith('Mr.') ? '' : 'Mr. ';
     const engineerName = `${engPrefix}${rawEngName}`;
-    const inspDate = formatReportDate(fields.declarationInspectionDate || fields.dateOfVisit || fields.reportDate, '12/07/2026');
+    const inspDate = formatReportDate(fields.declarationInspectionDate || fields.dateOfVisit || fields.reportDate, '________');
     const verb = isPlural ? 'have' : 'has';
 
     const declBullets = [

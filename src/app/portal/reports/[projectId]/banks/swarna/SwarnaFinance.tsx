@@ -2,7 +2,7 @@
 
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
@@ -25,15 +25,14 @@ import { SignatureStampControl,
   NavItem,
   formatReportDate,
   BasePhotoBucketModal,
+  useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFSwarnaFinanceRenderer } from '@/lib/banks/pdf-swarna-finance-renderer';
 import {
-  sanitizePositiveFloat,
-  sanitizePositiveInt,
   sanitizePercentage,
-  sanitizeYearsWithNA,
   parseSafeFloat,
   multiplyExactDecimals,
   sumDecimals,
@@ -134,9 +133,9 @@ export default function SwarnaFinance({
     if (!d.noOfWings) d.noOfWings = 'NA';
     if (!d.noOfFlatsPerFloor) d.noOfFlatsPerFloor = 'NA';
     if (!d.noOfLifts) d.noOfLifts = 'NA';
-    if (!d.completenessProperty) d.completenessProperty = '80';
-    if (!d.ageOfProperty) d.ageOfProperty = '1-Year';
-    if (!d.estimatedFurtherLife) d.estimatedFurtherLife = '59-Years';
+    if (!d.completenessProperty) d.completenessProperty = '';
+    if (!d.ageOfProperty) d.ageOfProperty = '';
+    if (!d.estimatedFurtherLife) d.estimatedFurtherLife = '';
     if (!d.buildingDemolitionRisk) d.buildingDemolitionRisk = 'Low';
 
     // SECTION 5: Quality of Construction (G)
@@ -163,10 +162,10 @@ export default function SwarnaFinance({
     if (!d.additionalAmenities) d.additionalAmenities = 'NA';
 
     // SECTION 7: Valuation Engine & Boundaries (J)
-    if (!d.landAreaSqft) d.landAreaSqft = '1307';
-    if (!d.carpetAreaSqft) d.carpetAreaSqft = '765';
+    if (!d.landAreaSqft) d.landAreaSqft = '';
+    if (!d.carpetAreaSqft) d.carpetAreaSqft = '';
     if (!d.loadingForBua) d.loadingForBua = 'NA';
-    if (!d.builtUpAreaSqft) d.builtUpAreaSqft = '900';
+    if (!d.builtUpAreaSqft) d.builtUpAreaSqft = '';
     if (!d.landRatePerSqft) d.landRatePerSqft = '0';
     if (!d.buildingRatePerSqft) d.buildingRatePerSqft = '0';
 
@@ -196,8 +195,7 @@ export default function SwarnaFinance({
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [uploading, setUploading] = useState<string | false>(false);
-  const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [autoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [showBucketModal, setShowBucketModal] = useState(false);
 
@@ -248,90 +246,25 @@ export default function SwarnaFinance({
   ]);
 
   // Document, Map, and Photograph upload handlers
-  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('documents');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/docs/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(file.name.replace(/\.[^/.]+$/, ''));
-      }
-      setFields(prev => ({
-        ...prev,
-        documentImages: [...(prev.documentImages || []), ...newUrls],
-        documentImageNames: [...(prev.documentImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapUpload = async (mapKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading(mapKey);
-      const newUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/maps/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-      }
-      setFields(prev => ({
-        ...prev,
-        [mapKey]: [...(prev[mapKey] || []), ...newUrls],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('photos');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/photos/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(`Photograph ${(fields.propertyImages?.length || 0) + i + 1}`);
-      }
-      setFields(prev => ({
-        ...prev,
-        propertyImages: [...(prev.propertyImages || []), ...newUrls],
-        propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields: fields,
+    setFields: setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields: fields,
+    setFields: setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields: fields,
+    setFields: setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const uploading = docUploading || !!mapUploading || photoUploading;
   // PDF Preview Handler
   const handlePreviewPDF = useCallback(async () => {
     setPreviewing(true);
@@ -353,7 +286,7 @@ export default function SwarnaFinance({
       window.open(url, '_blank');
     } catch (err: any) {
       console.error('Failed to preview PDF:', err);
-      alert('Error generating PDF preview: ' + (err.message || 'Unknown error'));
+      setMessage({ text: 'Error generating PDF preview: ' + (err.message || 'Unknown error'), type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -385,7 +318,7 @@ export default function SwarnaFinance({
       URL.revokeObjectURL(url);
     } catch (err: any) {
       console.error('Failed to download PDF:', err);
-      alert('Error downloading PDF: ' + (err.message || 'Unknown error'));
+      setMessage({ text: 'Error downloading PDF: ' + (err.message || 'Unknown error'), type: 'error' });
     }
   }, [fields, projectCode, calculations]);
 
@@ -426,10 +359,10 @@ export default function SwarnaFinance({
         calculatedDistressValue: calculations.distressVal,
         updated_at: new Date().toISOString(),
       });
-      alert('Report submitted for verification!');
+      setMessage({ text: 'Report submitted for verification!', type: 'success' });
       router.refresh();
     } catch (err: any) {
-      alert('Error submitting report: ' + err.message);
+      setMessage({ text: 'Error submitting report: ' + err.message, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -1313,76 +1246,26 @@ export default function SwarnaFinance({
             title="Documents"
             sectionNumber={9}
             sectionId="swarna-sec-docs"
-            documentImages={fields.documentImages || []}
-            documentImageNames={fields.documentImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onUploadDocuments={handleDocUpload}
-            onRemoveDocument={(idx: number) => setFields(p => ({
-              ...p,
-              documentImages: (p.documentImages || []).filter((_: any, i: number) => i !== idx),
-              documentImageNames: (p.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-            }))}
-            onDocumentNameChange={(idx: number, name: string) => {
-              const arr = [...(fields.documentImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFields(p => ({ ...p, documentImageNames: arr }));
-            }}
-            onReorderDocuments={(newImgs: string[], newNames: string[]) => setFields(p => ({ ...p, documentImages: newImgs, documentImageNames: newNames }))}
+            {...getDocumentSectionProps(fields)}
           />
 
           <BaseMapsSection
             title="Maps"
             sectionNumber={10}
             sectionId="swarna-sec-maps"
-            locationMapImages={fields.locationMapImages || []}
-            mouzaMapImages={fields.mouzaMapImages || []}
-            sketchMapImages={fields.sketchMapImages || []}
-            cadastralMapImages={fields.cadastralMapImages || []}
-            bdaMapImages={fields.bdaMapImages || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onLocationMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('locationMapImages', e)}
-            onLocationMapRemove={(idx?: number) => setFields(p => ({ ...p, locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onMouzaMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('mouzaMapImages', e)}
-            onMouzaMapRemove={(idx?: number) => setFields(p => ({ ...p, mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onSketchMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('sketchMapImages', e)}
-            onSketchMapRemove={(idx?: number) => setFields(p => ({ ...p, sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onCadastralMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('cadastralMapImages', e)}
-            onCadastralMapRemove={(idx?: number) => setFields(p => ({ ...p, cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onBdaMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('bdaMapImages', e)}
-            onBdaMapRemove={(idx?: number) => setFields(p => ({ ...p, bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onReorderLocationMap={(newImgs: string[]) => setFields(p => ({ ...p, locationMapImages: newImgs }))}
-            onReorderMouzaMap={(newImgs: string[]) => setFields(p => ({ ...p, mouzaMapImages: newImgs }))}
-            onReorderSketchMap={(newImgs: string[]) => setFields(p => ({ ...p, sketchMapImages: newImgs }))}
-            onReorderCadastralMap={(newImgs: string[]) => setFields(p => ({ ...p, cadastralMapImages: newImgs }))}
-            onReorderBdaMap={(newImgs: string[]) => setFields(p => ({ ...p, bdaMapImages: newImgs }))}
+            {...getMapSectionProps(fields)}
           />
 
           <BasePhotographsSection
             title="Photographs"
             sectionNumber={11}
             sectionId="swarna-sec-photos"
-            propertyImages={fields.propertyImages || []}
-            propertyImageNames={fields.propertyImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
             bucketCount={bucketImages?.length || 0}
             onOpenBucketPicker={() => setShowBucketModal(true)}
-            onUploadImages={handlePhotoUpload}
-            onRemoveImage={(idx: number) => setFields(p => ({
-              ...p,
-              propertyImages: (p.propertyImages || []).filter((_: any, i: number) => i !== idx),
-              propertyImageNames: (p.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-            }))}
-            onImageNameChange={(idx: number, name: string) => {
-              const arr = [...(fields.propertyImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFields(p => ({ ...p, propertyImageNames: arr }));
-            }}
-            onReorderImages={(newImgs: string[], newNames: string[]) => setFields(p => ({ ...p, propertyImages: newImgs, propertyImageNames: newNames }))}
+            {...getPhotoSectionProps(fields)}
           />
           {/* Sticky Action Bar */}
           <ReportActionBar

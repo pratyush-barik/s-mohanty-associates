@@ -1,20 +1,20 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
   Section,
   Field,
   inputCls,
   selectCls,
   FloatingNavigator,
-  ActiveConfigBanner,
   ReportActionBar,
   NavItem,
   formatReportDate,
@@ -86,11 +86,9 @@ import {
   BandhanHLLAPReportFields,
   BandhanHLLAPFloor,
   BandhanHLLAPDRCFloor,
-  BandhanHLLAPPhoto,
   getConstructionDetailsForStructure,
   getNdmaStructureTypeForStructure,
   getWorkProgressStructureLabel,
-  formatDateDisplay,
   formatCommencementCompletion,
   formatAreaOfLandStatement,
   convertAreaToSqft,
@@ -147,7 +145,7 @@ const sanitizePositiveFloat = (val: string): string => {
 const sanitizePercentage = (val: string): string => {
   const clean = sanitizePositiveFloat(val.replace(/%/g, ''));
   if (!clean) return '';
-  const num = parseFloat(clean);
+  const num = parseSafeFloat(clean);
   if (num > 100) return '100';
   return clean;
 };
@@ -698,7 +696,7 @@ export default function BandhanHLLAP({
       if (isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) { console.warn('Unload beacon draft save failed:', err); }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -1185,7 +1183,7 @@ export default function BandhanHLLAP({
       }));
     } catch (err: any) {
       console.error('Photo upload error:', err);
-      alert(`Photo upload failed: ${err.message || 'Unknown error'}`);
+      setMessage({ text: `Photo upload failed: ${err.message || 'Unknown error'}`, type: 'error' });
     } finally {
       e.target.value = '';
     }
@@ -1400,7 +1398,7 @@ export default function BandhanHLLAP({
       const blobUrl = URL.createObjectURL(blob);
       window.open(blobUrl, '_blank');
     } catch (e: any) {
-      alert('Failed to generate PDF preview: ' + e.message);
+      setMessage({ text: 'Failed to generate PDF preview: ' + e.message, type: 'error' });
     }
   };
 
@@ -1420,7 +1418,7 @@ export default function BandhanHLLAP({
       document.body.removeChild(a);
       URL.revokeObjectURL(blobUrl);
     } catch (e: any) {
-      alert('Failed to download PDF: ' + e.message);
+      setMessage({ text: 'Failed to download PDF: ' + e.message, type: 'error' });
     }
   };
 
@@ -1431,10 +1429,10 @@ export default function BandhanHLLAP({
     try {
       await saveReportDraft(projectId, fields);
       await submitReportForVerification(projectId);
-      alert('Report submitted successfully!');
+      setMessage({ text: 'Report submitted successfully!', type: 'success' });
       router.refresh();
     } catch (e: any) {
-      alert('Failed to submit report: ' + e.message);
+      setMessage({ text: 'Failed to submit report: ' + e.message, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -2103,7 +2101,7 @@ export default function BandhanHLLAP({
                     </div>
                     {(() => {
                       const val = fields.propertyAreaValue || '';
-                      if (!val || parseFloat(val) <= 0) return null;
+                      if (!val || parseSafeFloat(val) <= 0) return null;
                       const conv = convertAreaToSqft(fields.propertyAreaUnit || 'ACRE_DEC', val);
                       return conv.sqftStr ? (
                         <span className="text-[11px] font-semibold text-indigo-900 bg-white/90 px-2.5 py-0.5 rounded border border-indigo-200 shadow-2xs">
@@ -2183,7 +2181,7 @@ export default function BandhanHLLAP({
                         className={`${inputCls} bg-slate-100/90 text-slate-800 font-semibold cursor-not-allowed border-slate-300`}
                         value={(() => {
                           const val = fields.propertyAreaValue || '';
-                          if (!val || parseFloat(val) <= 0) return '';
+                          if (!val || parseSafeFloat(val) <= 0) return '';
                           const conv = convertAreaToSqft(fields.propertyAreaUnit || 'ACRE_DEC', val);
                           return conv.sqftStr || '';
                         })()}
@@ -3646,12 +3644,10 @@ export default function BandhanHLLAP({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Field label="Date of Project Commencement:">
-                      <input
-                        type="date"
-                        className={inputCls}
+                      <BaseDateInput
                         value={fields.projectCommencementDate || ''}
-                        onChange={(e) => {
-                          const val = e.target.value;
+                        onChange={(dateVal) => {
+                          const val = dateVal;
                           const comp = fields.expectedCompletionDate || '';
                           const rendered = formatCommencementCompletion(val, comp);
                           setFields(prev => ({
@@ -3665,12 +3661,10 @@ export default function BandhanHLLAP({
                     </Field>
 
                     <Field label="Date of Expected Project Completion:">
-                      <input
-                        type="date"
-                        className={inputCls}
+                      <BaseDateInput
                         value={fields.expectedCompletionDate || ''}
-                        onChange={(e) => {
-                          const val = e.target.value;
+                        onChange={(dateVal) => {
+                          const val = dateVal;
                           const comm = fields.projectCommencementDate || '';
                           const rendered = formatCommencementCompletion(comm, val);
                           setFields(prev => ({

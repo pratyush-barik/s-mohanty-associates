@@ -38,7 +38,7 @@ import {
   hexToRgb,
   formatReportDate,
 } from '../pdf-bank-renderer';
-import { formatYearsValue } from '../bank-input-constraints';
+import { formatYearsValue, parseSafeFloat } from '../bank-input-constraints';
 
 export interface AxisSmeFloorItem {
   floorName: string; // e.g. 'Basement', 'Stilt', 'Ground Floor', 'First Floor', 'Second Floor'
@@ -1708,7 +1708,7 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
     const benchAcre = fields.govtBenchmarkRateAcre || '';
     const benchSft = fields.govtBenchmarkRateSft || '';
     const landDec = fields.totalLandAreaDec || '';
-    const landAcre = fields.totalLandAreaAcre || (fields.totalLandAreaDec && !isNaN(parseFloat(fields.totalLandAreaDec)) ? (parseFloat(fields.totalLandAreaDec) / 100).toString() : '');
+    const landAcre = fields.totalLandAreaAcre || (fields.totalLandAreaDec && !isNaN(parseSafeFloat(fields.totalLandAreaDec, NaN)) ? (parseSafeFloat(fields.totalLandAreaDec) / 100).toString() : '');
     const landSft = fields.totalLandAreaSft || '';
     const govtVal = fields.totalGovtValueLand || '';
     const mktMin = fields.prevailingMarketRateMin || '';
@@ -2245,7 +2245,9 @@ export class PDFAxisSmeRenderer extends PDFBankRenderer {
                     color: rgb(0, 0, 0),
                   });
                 }
-              } catch {}
+              } catch (err) {
+                console.warn('Axis SME photo render failed:', err);
+              }
             }
           }
           this.cursorY += cellH + rowGap;

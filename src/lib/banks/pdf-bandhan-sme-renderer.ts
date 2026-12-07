@@ -14,7 +14,7 @@
  */
 
 import { rgb, PDFImage } from 'pdf-lib';
-import { formatYearsValue, formatRupeesValue } from '@/lib/bank-input-constraints';
+import { formatYearsValue, formatRupeesValue, parseSafeFloat } from '@/lib/bank-input-constraints';
 import {
   PDFBankRenderer,
   PAGE_W,
@@ -63,7 +63,7 @@ export const parseNum = (v: any): number => {
   if (parts.length > 2) {
     clean = parts[0] + '.' + parts.slice(1).join('');
   }
-  const n = parseFloat(clean);
+  const n = parseSafeFloat(clean, NaN);
   return isNaN(n) || n < 0 ? 0 : n;
 };
 
@@ -274,8 +274,8 @@ export function getStructurePrefix(constructionType?: string): string {
 }
 
 export function formatAssessmentHoldingStatement(residential?: string, commercial?: string): string {
-  const resNum = parseFloat(residential || '0') || 0;
-  const commNum = parseFloat(commercial || '0') || 0;
+  const resNum = parseSafeFloat(residential || '0') || 0;
+  const commNum = parseSafeFloat(commercial || '0') || 0;
   if (resNum <= 0 && commNum <= 0) return '';
   const lines: string[] = [];
   if (resNum > 0) lines.push(`Residential Plinth Area: ${resNum.toFixed(2)} Sft`);
@@ -313,7 +313,7 @@ export function formatActualBuiltUpStatement(
 export function formatCarpetAreaStatement(val?: string): string {
   if (!val) return '';
   const clean = val.replace(/[^0-9.]/g, '');
-  const num = parseFloat(clean);
+  const num = parseSafeFloat(clean, NaN);
   if (isNaN(num) || num <= 0) return val;
   return `${num.toFixed(2)} Sft (Approx.)`;
 }
@@ -321,7 +321,7 @@ export function formatCarpetAreaStatement(val?: string): string {
 export function formatSaleableAreaStatement(val?: string): string {
   if (!val) return '';
   const clean = val.replace(/[^0-9.]/g, '');
-  const num = parseFloat(clean);
+  const num = parseSafeFloat(clean, NaN);
   if (isNaN(num) || num <= 0) return val;
   return `${num.toFixed(2)} Sft`;
 }
@@ -355,14 +355,14 @@ export function parseSqftFromArea(
   // 3. Look for 'Ac.<digits> Dec' -> convert to sqft (1 Acre = 43560 sqft)
   const acMatch = s.match(/Ac\.?\s*(\d+(?:\.\d+)?)\s*Dec/i);
   if (acMatch && acMatch[1]) {
-    const ac = parseFloat(acMatch[1]);
+    const ac = parseSafeFloat(acMatch[1], NaN);
     if (!isNaN(ac) && ac > 0) return Math.round(ac * 43560);
   }
 
   // 4. Look for '<digits> Dec' -> convert to sqft (1 Dec = 435.6 sqft)
   const decMatch = s.match(/(\d+(?:\.\d+)?)\s*Dec/i);
   if (decMatch && decMatch[1]) {
-    const dec = parseFloat(decMatch[1]);
+    const dec = parseSafeFloat(decMatch[1], NaN);
     if (!isNaN(dec) && dec > 0) return Math.round(dec * 435.6);
   }
 
@@ -1584,8 +1584,8 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
 
     this.drawBandhanSpannedRow('H.', 'BUILT UP AREA DETAILS:');
     this.drawBandhanRow('1)', 'BUILT UP AREA:', combinedBuiltUp || 'Not Verified');
-    this.drawBandhanRow('2)', 'CARPET AREA:', fields.carpetAreaTotal ? (fields.carpetAreaTotal.includes('Sft') ? fields.carpetAreaTotal : `${parseFloat(fields.carpetAreaTotal).toFixed(2)} Sft (Approx.)`) : (fields.carpetAreaValue ? formatCarpetAreaStatement(fields.carpetAreaValue) : ''));
-    this.drawBandhanRow('3)', 'SALEABLE AREA:', fields.saleableAreaTotal ? (fields.saleableAreaTotal.includes('Sft') ? fields.saleableAreaTotal : `${parseFloat(fields.saleableAreaTotal).toFixed(2)} Sft`) : (fields.saleableAreaValue ? formatSaleableAreaStatement(fields.saleableAreaValue) : ''));
+    this.drawBandhanRow('2)', 'CARPET AREA:', fields.carpetAreaTotal ? (fields.carpetAreaTotal.includes('Sft') ? fields.carpetAreaTotal : `${parseSafeFloat(fields.carpetAreaTotal).toFixed(2)} Sft (Approx.)`) : (fields.carpetAreaValue ? formatCarpetAreaStatement(fields.carpetAreaValue) : ''));
+    this.drawBandhanRow('3)', 'SALEABLE AREA:', fields.saleableAreaTotal ? (fields.saleableAreaTotal.includes('Sft') ? fields.saleableAreaTotal : `${parseSafeFloat(fields.saleableAreaTotal).toFixed(2)} Sft`) : (fields.saleableAreaValue ? formatSaleableAreaStatement(fields.saleableAreaValue) : ''));
 
     // Points I to AB (Occupancy & Statutory details)
     this.drawBandhanRow('I.', 'IS THE BUILDING OWNER-OCCUPIED / TENANTED / BOTH?:', fields.buildingOwnerOccupiedTenanted || 'Owner Occupied');

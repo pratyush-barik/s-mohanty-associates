@@ -69,31 +69,84 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     this.drawSectionHeader('1. VALUATION OF IMMOVABLE PROPERTY', false);
     this.drawSectionHeader('General Information', false);
 
-    // Property Owner (prefill from Customer Name, Section 2)
-    const propertyOwner = this.getF('icicinpaPropOwner') || this.getF('icicinpaCustomerName') || 'NA';
+    // Property Owner (prefill from Cover owners list or Customer Name, Section 2)
+    const coverOwners = Array.isArray(this.fields.icicinpaCoverPropertyOwners)
+      ? this.fields.icicinpaCoverPropertyOwners
+          .map((o: any) => [o?.name, o?.relationship, o?.relativeName || o?.fatherName].filter(Boolean).join(' ').trim())
+          .filter(Boolean)
+          .join(', ')
+      : '';
+    const propertyOwner = this.getF('icicinpaPropOwner') || coverOwners || this.getF('icicinpaCustomerName') || 'NA';
     this.drawKeyValueRow([{ label: 'PROPERTY OWNER', value: propertyOwner, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
-    // Address of Property (prefill from Property Address, Section 3)
-    const propAddress = this.getF('icicinpaPropAddress') || this.getF('icicinpaPropertyAddress') || 'NA';
+    // Address of Property (prefill from Cover address or Property Address, Section 3)
+    const propAddress =
+      this.getF('icicinpaPropAddress') ||
+      this.getF('icicinpaCoverAddressOfTheProperty') ||
+      this.getF('icicinpaPropertyAddress') ||
+      'NA';
     this.drawKeyValueRow([{ label: 'ADDRESS OF THE PROPERTY', value: propAddress, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
-    // Present Market Value (prefill from Round Off Total, Section 9)
-    const pmv = this.getF('icicinpaPresentMarketValue') || this.getF('icicinpaRoundOffTotal') || 'NA';
+    // Valuation figures: compute fallback from Section 9 rows when Cover edit override is off
+    const valRows = Array.isArray(this.fields.icicinpaValuationRows) ? this.fields.icicinpaValuationRows : [];
+    const autoSum = valRows.reduce((acc: number, r: any) => {
+      const amt = r?.amount !== undefined && r?.amount !== ''
+        ? parseFloat(String(r.amount).replace(/,/g, ''))
+        : (parseFloat(String(r?.area || '0').replace(/,/g, '')) || 0) * (parseFloat(String(r?.rate || '0').replace(/,/g, '')) || 0);
+      return acc + (isNaN(amt) ? 0 : amt);
+    }, 0);
+    const computedBase = parseFloat(String(this.getF('icicinpaRoundOffTotal') || Math.round(autoSum) || 0).replace(/,/g, '')) || 0;
+
+    // Present Market Value
+    const pmv =
+      this.getF('icicinpaPresentMarketValue') ||
+      (this.fields.icicinpaCoverEnableValueEdit ? this.getF('icicinpaCoverPresentMarketValue') : '') ||
+      this.getF('icicinpaCoverPresentMarketValue') ||
+      this.getF('icicinpaRoundOffTotal') ||
+      (computedBase > 0 ? computedBase.toFixed(2) : 'NA');
     this.drawKeyValueRow([{ label: 'PRESENT MARKET VALUE', value: pmv, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
-    // Distress Sale Value (prefill from Section 7)
-    const distress = this.getF('icicinpaDistressSaleValue') || this.getF('icicinpaDistressValue') || 'NA';
+    // Distress Sale Value
+    const distress =
+      this.getF('icicinpaDistressSaleValue') ||
+      (this.fields.icicinpaCoverEnableValueEdit ? this.getF('icicinpaCoverDistressSaleValue') : '') ||
+      this.getF('icicinpaCoverDistressSaleValue') ||
+      this.getF('icicinpaDistressValue') ||
+      (computedBase > 0 ? Math.round(computedBase * 0.8).toFixed(2) : 'NA');
     this.drawKeyValueRow([{ label: 'DISTRESS SALE VALUE', value: distress, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
-    // Realizable Value (prefill from Section 7)
-    const realize = this.getF('icicinpaRealizableValue') || this.getF('icicinpaRealizeValue') || 'NA';
+    // Realizable Value
+    const realize =
+      this.getF('icicinpaRealizableValue') ||
+      (this.fields.icicinpaCoverEnableValueEdit ? this.getF('icicinpaCoverRealizableValue') : '') ||
+      this.getF('icicinpaCoverRealizableValue') ||
+      this.getF('icicinpaRealizeValue') ||
+      (computedBase > 0 ? Math.round(computedBase * 0.85).toFixed(2) : 'NA');
     this.drawKeyValueRow([{ label: 'REALIZABLE VALUE', value: realize, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
     // Purpose of Valuation
-    this.drawKeyValueRow([{ label: 'PURPOSE OF VALUATION', value: this.getF('icicinpaPurposeOfValuation') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    const coverPurposeDropdown = this.getF('icicinpaCoverPurposeOfValuationDropdown');
+    const fallbackCoverPurpose =
+      coverPurposeDropdown === 'present_market_value'
+        ? 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY'
+        : (!coverPurposeDropdown || coverPurposeDropdown === 'default'
+            ? 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY'
+            : '');
+    const purposeVal =
+      this.getF('icicinpaPurposeOfValuation') ||
+      this.getF('icicinpaCoverPurposeOfValuation') ||
+      fallbackCoverPurpose ||
+      'NA';
+    this.drawKeyValueRow([{ label: 'PURPOSE OF VALUATION', value: purposeVal, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
-    // Prepared By (prefill from valuer profile)
-    const preparedBy = this.getF('icicinpaPreparedBy') || this.getF('valuerName') || 'NA';
+    // Prepared By (prefill from Cover Prepared By or valuer profile)
+    const coverPreparedBy = [
+      this.getF('icicinpaCoverPreparedByCompany'),
+      this.getF('icicinpaCoverPreparedByDesignation'),
+    ]
+      .filter(Boolean)
+      .join(', ');
+    const preparedBy = this.getF('icicinpaPreparedBy') || coverPreparedBy || this.getF('valuerName') || 'NA';
     this.drawKeyValueRow([{ label: 'PREPARED BY', value: preparedBy, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
     this.cursorY += 10;

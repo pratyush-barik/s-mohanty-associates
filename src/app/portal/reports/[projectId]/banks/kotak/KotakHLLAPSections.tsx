@@ -1,11 +1,12 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React from 'react';
 import { useParams } from 'next/navigation';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   Section,
   Field,
-  BaseDateInput,
   inputCls,
   selectCls,
   textareaCls,
@@ -27,7 +28,7 @@ import {
   KotakBoundaryVerificationRow,
   KOTAK_DECLARATION_CLAUSES,
 } from './KotakHLLAPTypes';
-import { Building2, Home, Factory, Trees, ShieldAlert, Sparkles, MapPin, FileCheck } from 'lucide-react';
+import { Building2, Home, Factory, Trees, Sparkles, MapPin, FileCheck } from 'lucide-react';
 
 interface SharedSectionProps {
   fields: KotakHLLAPFields;
@@ -1188,7 +1189,7 @@ export function KotakAmenitiesSubTableUI({
             value={fields.valueOfParking || ''}
             onChange={(val) => {
               handleChange('valueOfParking', val);
-              const p = parseFloat(val || '0') || 0;
+              const p = parseSafeFloat(val || '0') || 0;
               handleChange('totalValueOfAmenities', String(p + otherVal));
             }}
             disabled={isReadOnly}
@@ -1201,7 +1202,7 @@ export function KotakAmenitiesSubTableUI({
             value={fields.valueOfOtherAmenities || ''}
             onChange={(val) => {
               handleChange('valueOfOtherAmenities', val);
-              const o = parseFloat(val || '0') || 0;
+              const o = parseSafeFloat(val || '0') || 0;
               handleChange('totalValueOfAmenities', String(parkVal + o));
             }}
             disabled={isReadOnly}

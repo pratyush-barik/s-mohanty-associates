@@ -11,6 +11,7 @@ import {
   formatRupeesValue,
   formatRatePerUnitValue,
   formatAreaValue,
+  parseSafeFloat,
 } from '../bank-input-constraints';
 
 interface ISFCFloorDef {
@@ -48,7 +49,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     if (typeof val === 'number') return isNaN(val) || !isFinite(val) ? 0 : Math.max(0, val);
     const cleaned = String(val).replace(/[^0-9.]/g, '');
     if (!cleaned) return 0;
-    const n = parseFloat(cleaned);
+    const n = parseSafeFloat(cleaned, NaN);
     return isNaN(n) || !isFinite(n) ? 0 : Math.max(0, n);
   }
 

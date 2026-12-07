@@ -1,9 +1,12 @@
 'use client';
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput, SelectWithCustom } from '../BaseBankReportComponents';
-import { Lock, Unlock } from 'lucide-react';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput, SelectWithCustom,
+  BaseDateInput,
+} from '../BaseBankReportComponents';
+import { Lock } from 'lucide-react';
 import { PDFKotakBbgRenderer } from '@/lib/banks/pdf-kotak-bbg-renderer';
 
 const PrefillField = ({ label, value, onChange, tooltip, isReadOnly, type = 'text', fallbackValue, options, customInputProps, hideEditToggle = false, rows = 3 }: any) => {
@@ -156,7 +159,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
       defaultOpen: true,
       render: (fields, handleChange, isReadOnly, projectCode) => {
         const today = new Date().toISOString().split('T')[0];
-        const valuerName = 'Er. Satyajit Mohanty'; // Mock
+// Mock
         const borrowerName = fields.kotakBbgBorrowerName != null && fields.kotakBbgBorrowerName !== undefined ? fields.kotakBbgBorrowerName : '[Borrower Name from App]';
         
         // Ensure legacy pre-fills are overwritten with new text
@@ -212,11 +215,9 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             />
             
             <Field label="b. Date of valuation">
-              <input
-                type="date"
-                className={inputCls}
+              <BaseDateInput
                 value={fields.kotakBbgDateOfValuation || today}
-                onChange={e => handleChange('kotakBbgDateOfValuation', e.target.value)}
+                onChange={(val) => handleChange('kotakBbgDateOfValuation', val)}
                 disabled={isReadOnly}
               />
             </Field>
@@ -277,11 +278,9 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             </Field>
 
             <Field label="g. Date of Technical Visit">
-              <input
-                type="date"
-                className={inputCls}
+              <BaseDateInput
                 value={fields.kotakBbgDateOfSiteVisit || today}
-                onChange={e => handleChange('kotakBbgDateOfSiteVisit', e.target.value)}
+                onChange={(val) => handleChange('kotakBbgDateOfSiteVisit', val)}
                 disabled={isReadOnly}
               />
             </Field>
@@ -848,7 +847,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                     </div>
                     <div className="flex flex-col space-y-1.5">
                       <span className="text-sm font-medium text-gray-700">Date of Issue</span>
-                      <input type="date" className={inputCls} value={fields.kotakBbgCommencementDate || ''} onChange={e => handleChange('kotakBbgCommencementDate', e.target.value)} disabled={isReadOnly} />
+                      <BaseDateInput value={fields.kotakBbgCommencementDate || ''} onChange={(val) => handleChange('kotakBbgCommencementDate', val)} disabled={isReadOnly} />
                     </div>
                   </div>
                 )}
@@ -874,7 +873,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                     </div>
                     <div className="flex flex-col space-y-1.5">
                       <span className="text-sm font-medium text-gray-700">Date of Issue</span>
-                      <input type="date" className={inputCls} value={fields.kotakBbgOccupationDate || ''} onChange={e => handleChange('kotakBbgOccupationDate', e.target.value)} disabled={isReadOnly} />
+                      <BaseDateInput value={fields.kotakBbgOccupationDate || ''} onChange={(val) => handleChange('kotakBbgOccupationDate', val)} disabled={isReadOnly} />
                     </div>
                   </div>
                 )}
@@ -934,7 +933,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                     </label>
                   </div>
                   {!fields.kotakBbgDeedDateNA ? (
-                    <input type="date" className={inputCls} value={fields.kotakBbgDeedDate || ''} onChange={e => handleChange('kotakBbgDeedDate', e.target.value)} disabled={isReadOnly} />
+                    <BaseDateInput value={fields.kotakBbgDeedDate || ''} onChange={(val) => handleChange('kotakBbgDeedDate', val)} disabled={isReadOnly} />
                   ) : (
                     <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
                   )}
@@ -1035,14 +1034,6 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
         const resAge = standardLife - calculatedAge;
         const calculatedResidualAge = resAge > 0 ? resAge.toString() : '0';
 
-        const flooringSystems = Array.isArray(fields.kotakBbgFlooringSystem) ? fields.kotakBbgFlooringSystem : [];
-        const toggleFlooring = (val: string) => {
-          if (flooringSystems.includes(val)) {
-            handleChange('kotakBbgFlooringSystem', flooringSystems.filter(v => v !== val));
-          } else {
-            handleChange('kotakBbgFlooringSystem', [...flooringSystems, val]);
-          }
-        };
 
         const amenities = Array.isArray(fields.kotakBbgAmenities) ? fields.kotakBbgAmenities : [];
         const toggleAmenity = (val: string) => {
@@ -1296,7 +1287,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
           const match = fields.kotakBbgLandAreaDescriptiveDetails.match(/[\d,]+(\.\d+)?/);
           if (match) {
             const numStr = match[0].replace(/,/g, '');
-            const acres = parseFloat(numStr) / 43560;
+            const acres = parseSafeFloat(numStr, NaN) / 43560;
             calculatedAcres = isNaN(acres) ? '' : acres.toFixed(3);
           }
         }
@@ -1412,7 +1403,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
 
         // f. Calculated values
         const calculatedLandValue = extractedSqFt * landRate;
-        const buildingValue = parseFloat(fields.kotakBbgBuildingValue) || 0;
+        const buildingValue = parseSafeFloat(fields.kotakBbgBuildingValue) || 0;
         const totalValuation = calculatedLandValue + (fields.kotakBbgBuildingValueNA || isVacantLand ? 0 : buildingValue);
 
         // f. Generated calculation summary
@@ -1661,19 +1652,19 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
         }
 
         const calculatedLandValue = extractedSqFt * landRate;
-        const buildingValue = parseFloat(fields.kotakBbgBuildingValue) || 0;
+        const buildingValue = parseSafeFloat(fields.kotakBbgBuildingValue) || 0;
         const exactBuildingValue = fields.kotakBbgBuildingValueNA || isVacantLand ? 0 : buildingValue;
         const exactFmv = calculatedLandValue + exactBuildingValue;
         
         const autoRoundedFmv = Math.round(exactFmv / 100000) * 100000;
         const fmvSummary = `Rs.${exactFmv.toLocaleString('en-IN')}/- or Say Rs.${autoRoundedFmv.toLocaleString('en-IN')}/-`;
 
-        const rvPercent = fields.kotakBbgRvPercent !== undefined ? parseFloat(fields.kotakBbgRvPercent) : 90;
+        const rvPercent = fields.kotakBbgRvPercent !== undefined ? parseSafeFloat(fields.kotakBbgRvPercent) : 90;
         const exactRv = (exactFmv * rvPercent) / 100;
         const autoRoundedRv = Math.round(exactRv / 100000) * 100000;
         const rvSummary = `Rs.${autoRoundedRv.toLocaleString('en-IN')}/-`;
         
-        const dvPercent = fields.kotakBbgDvPercent !== undefined ? parseFloat(fields.kotakBbgDvPercent) : 80;
+        const dvPercent = fields.kotakBbgDvPercent !== undefined ? parseSafeFloat(fields.kotakBbgDvPercent) : 80;
         const exactDv = (exactFmv * dvPercent) / 100;
         const autoRoundedDv = Math.round(exactDv / 100000) * 100000;
         const dvSummary = `Rs.${autoRoundedDv.toLocaleString('en-IN')}/-`;
@@ -1952,11 +1943,9 @@ The valuation has been carried out for both the land and the measured built-up a
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <span className="text-sm text-gray-600 block mb-1">Date</span>
-                    <input
-                      type="date"
-                      className={inputCls}
+                    <BaseDateInput
                       value={fields.kotakBbgReportIssueDate || today}
-                      onChange={e => handleChange('kotakBbgReportIssueDate', e.target.value)}
+                      onChange={(val) => handleChange('kotakBbgReportIssueDate', val)}
                       disabled={isReadOnly}
                     />
                   </div>

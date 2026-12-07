@@ -18,6 +18,7 @@ import {
   formatRupeesValue,
   formatRatePerUnitValue,
   formatAreaValue,
+  parseSafeFloat,
 } from '@/lib/bank-input-constraints';
 import {
   PDFBankRenderer,
@@ -979,7 +980,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     if (!val37 || fields.distressSaleLocked !== false) {
       const baseNum = parseNum(fields.totalMarketValue || fields.recommendedValueOfProperty || fields.valuationAsOnDate);
       const pctStr = fields.distressSalePct !== undefined && fields.distressSalePct !== '' ? fields.distressSalePct : '100';
-      const pctNum = parseFloat(pctStr);
+      const pctNum = parseSafeFloat(pctStr, NaN);
       if (baseNum > 0 && !isNaN(pctNum)) {
         const amt = Math.round((baseNum * pctNum) / 100);
         val37 = amt === 0 ? 'Rs.0/-' : `Rs.${formatCurrencyINR(amt)}/-`;
@@ -990,7 +991,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     if (!valRealisable || fields.realisableValueLocked !== false) {
       const baseNum = parseNum(fields.totalMarketValue || fields.recommendedValueOfProperty || fields.valuationAsOnDate);
       const pctStr = fields.realisableValuePct !== undefined && fields.realisableValuePct !== '' ? fields.realisableValuePct : '100';
-      const pctNum = parseFloat(pctStr);
+      const pctNum = parseSafeFloat(pctStr, NaN);
       if (baseNum > 0 && !isNaN(pctNum)) {
         const amt = Math.round((baseNum * pctNum) / 100);
         valRealisable = amt === 0 ? 'Rs.0/-' : `Rs.${formatCurrencyINR(amt)}/-`;
@@ -1903,8 +1904,8 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const rawMktVal = fields.summaryMarketValue || (fields.totalMarketValue ? fields.totalMarketValue.replace(/^Rs\./i, '').replace(/\/-$/i, '') : '') || (fields.recommendedValueOfProperty ? fields.recommendedValueOfProperty.replace(/^Rs\./i, '').replace(/\/-$/i, '') : '') || '2,59,72,000';
     const mktNum = parseNum(rawMktVal);
     const finalMktValStr = mktNum > 0 ? `Rs.${formatCurrencyINR(mktNum)}/-` : `Rs.${rawMktVal}/-`;
-    const realPct = (fields.realisableValuePct !== undefined && fields.realisableValuePct !== '') ? parseFloat(fields.realisableValuePct) : 100;
-    const distPct = (fields.distressSalePct !== undefined && fields.distressSalePct !== '') ? parseFloat(fields.distressSalePct) : 100;
+    const realPct = (fields.realisableValuePct !== undefined && fields.realisableValuePct !== '') ? parseSafeFloat(fields.realisableValuePct) : 100;
+    const distPct = (fields.distressSalePct !== undefined && fields.distressSalePct !== '') ? parseSafeFloat(fields.distressSalePct) : 100;
     const finalRealVal = fields.realisableValue || (mktNum > 0 ? `Rs.${formatCurrencyINR(Math.round((mktNum * (!isNaN(realPct) ? realPct : 100)) / 100))}/-` : 'Rs.2,46,73,400/-');
     const finalDistVal = fields.distressSaleValue || (mktNum > 0 ? `Rs.${formatCurrencyINR(Math.round((mktNum * (!isNaN(distPct) ? distPct : 100)) / 100))}/-` : 'Rs.2,33,74,800/-');
 

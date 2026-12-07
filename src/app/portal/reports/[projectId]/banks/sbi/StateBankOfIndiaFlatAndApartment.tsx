@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -29,9 +30,10 @@ import {
   UnitInput,
   SelectWithCustom,
   YearInput,
+  BaseDateInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
-import { Lock, Plus, Trash2 } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { PDFSBIRenderer } from '@/lib/banks/pdf-sbi-flat-and-apartment-renderer';
 
 // â”€â”€â”€ PrefillField component with Edit Toggle & Hover Tooltip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -44,7 +46,7 @@ const PrefillField = ({
   type = 'text',
   fallbackValue,
   options,
-  customInputProps,
+  customInputProps: _customInputProps,
   hideEditToggle = false,
   rows = 3
 }: any) => {
@@ -100,9 +102,16 @@ const PrefillField = ({
           >
             {options?.map((opt: any, i: number) => <option key={i} value={opt.value}>{opt.label}</option>)}
           </select>
+        ) : type === 'date' ? (
+          <BaseDateInput
+            className={!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}
+            value={displayValue}
+            onChange={onChange}
+            disabled={isReadOnly || !isEdit}
+          />
         ) : (
           <input
-            type={type === 'number' ? 'number' : type === 'date' ? 'date' : 'text'}
+            type={type === 'number' ? 'number' : 'text'}
             className={`${inputCls} pr-8 ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
             value={displayValue}
             onChange={e => onChange(e.target.value)}
@@ -144,7 +153,7 @@ export default function StateBankOfIndiaFlatAndApartment({
   isReadOnly: isReadOnlyProp = false,
   bucketImages = [],
   prefill = {},
-  config,
+  config: _config,
   onResetWizard,
 }: SBIProps) {
   const router = useRouter();
@@ -152,6 +161,7 @@ export default function StateBankOfIndiaFlatAndApartment({
   const earliestVisit = useMemo(() => getEarliestFieldVisit(bucketImages, prefill), [bucketImages, prefill]);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // â”€â”€ Initial State with Pure Project Prefill & Dual Mode Support â”€â”€
   const initialFields = useMemo(() => {
@@ -581,7 +591,7 @@ export default function StateBankOfIndiaFlatAndApartment({
     };
   }, [rawInitialFields, initialData, projectCode, projectId, prefill]);
 
-  const [fields, setFields] = useState<any>(() => initialData);
+  const [fields, setFields] = useState<any>(() => initialFields);
 
   const { getMapSectionProps } = useMapUploadHandlers({
     projectId,
@@ -606,7 +616,7 @@ export default function StateBankOfIndiaFlatAndApartment({
   const parseNum = (val: any): number => {
     if (val === undefined || val === null || val === '') return 0;
     const str = String(val).replace(/,/g, '').replace(/[^0-9.-]/g, '');
-    const n = parseFloat(str);
+    const n = parseSafeFloat(str, NaN);
     return isNaN(n) ? 0 : n;
   };
 
@@ -690,6 +700,7 @@ export default function StateBankOfIndiaFlatAndApartment({
   const handleSaveInternal = async () => {
     if (!projectId || isReadOnly) return;
     setSaving(true);
+    setSaveError(null);
     try {
       await saveReportDraft(projectId, {
         ...fields,
@@ -702,14 +713,16 @@ export default function StateBankOfIndiaFlatAndApartment({
       });
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
-    } catch (e) {
+    } catch (e: any) {
       console.error('Failed to save report draft', e);
+      setSaveError(e?.message || 'Failed to save report draft.');
     } finally {
       setSaving(false);
     }
   };
 
   const handlePreviewPdfInternal = async () => {
+    setSaveError(null);
     try {
       const renderer = new PDFSBIRenderer(fields, projectCode);
       const pdfBytes = await renderer.render();
@@ -718,7 +731,7 @@ export default function StateBankOfIndiaFlatAndApartment({
       window.open(url, '_blank');
     } catch (e) {
       console.error('Error generating SBI PDF Preview:', e);
-      alert('Error generating PDF preview.');
+      setSaveError('Error generating PDF preview.');
     }
   };
 
@@ -742,6 +755,7 @@ export default function StateBankOfIndiaFlatAndApartment({
     if (!projectId || isReadOnly) return;
     if (!confirm('Are you sure you want to submit this report for manager verification?')) return;
     setSaving(true);
+    setSaveError(null);
     try {
       await saveReportDraft(projectId, {
         ...fields,
@@ -754,14 +768,14 @@ export default function StateBankOfIndiaFlatAndApartment({
       });
       const res = await submitReportForVerification(projectId);
       if (res && 'error' in res && res.error) {
-        alert(`Failed to submit report: ${res.error}`);
+        setSaveError(`Failed to submit report: ${res.error}`);
       } else {
-        alert('Report submitted successfully to Manager!');
+        setSaveSuccess(true);
         router.refresh();
       }
     } catch (e: any) {
       console.error('Failed to submit report', e);
-      alert(`Error submitting report: ${e?.message || e}`);
+      setSaveError(`Error submitting report: ${e?.message || e}`);
     } finally {
       setSaving(false);
     }
@@ -1018,6 +1032,8 @@ export default function StateBankOfIndiaFlatAndApartment({
             onResetWizard={onResetWizard}
             earliestVisit={earliestVisit}
             projectCode={projectCode}
+            message={saveError ? { text: saveError, type: 'error' } : saveSuccess ? { text: 'Report saved / submitted successfully!', type: 'success' } : null}
+            onDismissMessage={() => setSaveError(null)}
           />
 
 {/* â”€â”€ Section 1: General Details â”€â”€ */}
@@ -1049,13 +1065,11 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* 2. a) Date of inspection & 2. b) Date on which the valuation is made */}
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="2. a) Date of inspection">
-              <input
-                type="date"
-                className={inputCls}
+              <BaseDateInput
                 value={fields.sbiFlatInspectionDate || ''}
-                onChange={e => {
-                  handleChange('sbiFlatInspectionDate', e.target.value);
-                  handleChange('inspectionDate', e.target.value);
+                onChange={(val) => {
+                  handleChange('sbiFlatInspectionDate', val);
+                  handleChange('inspectionDate', val);
                 }}
                 disabled={isReadOnly}
               />
@@ -2856,13 +2870,11 @@ export default function StateBankOfIndiaFlatAndApartment({
 
             {/* Date (Branch Manager Sign-off) */}
             <Field label="Date (Branch Manager Sign-off)">
-              <input
-                type="date"
-                className={inputCls}
+              <BaseDateInput
                 value={fields.sbiFlatBmSignDate || fields.bmSignatureDate || ''}
-                onChange={e => {
-                  handleChange('sbiFlatBmSignDate', e.target.value);
-                  handleChange('bmSignatureDate', e.target.value);
+                onChange={(val) => {
+                  handleChange('sbiFlatBmSignDate', val);
+                  handleChange('bmSignatureDate', val);
                 }}
                 disabled={isReadOnly}
               />
@@ -3362,7 +3374,8 @@ export default function StateBankOfIndiaFlatAndApartment({
           <ReportActionBar
             isReadOnly={isReadOnly}
             userRole={userRole}
-            autoSaveStatus={saving ? 'saving' : saveSuccess ? 'saved' : 'idle'}
+            autoSaveStatus={saving ? 'saving' : saveError ? 'error' : saveSuccess ? 'saved' : 'idle'}
+            message={saveError ? { text: saveError, type: 'error' } : saveSuccess ? { text: 'Report saved / submitted successfully!', type: 'success' } : null}
             loading={saving}
             onSaveDraft={handleSaveInternal}
             onSubmit={handleSubmitInternal}

@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useCallback } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
 import {
@@ -21,7 +20,6 @@ import {
   KotakHLLAPCategory,
   getKotakInitialFields,
   parseNum,
-  formatNum,
 } from './KotakHLLAPTypes';
 import {
   KotakGeneralSection,
@@ -34,7 +32,7 @@ import {
   KotakEnclosuresSections,
 } from './KotakHLLAPSections';
 import { PDFKotakHLLAPFlatRenderer } from '@/lib/banks/pdf-kotak-hllap-flat-renderer';
-import { Calculator, Sparkles } from 'lucide-react';
+import { Calculator } from 'lucide-react';
 
 export interface KotakHLLAPCategoryProps extends BankReportBuilderProps {
   initialData?: any;
@@ -60,15 +58,14 @@ export default function KotakHLLAPFlat({
   projectId,
   projectCode,
   initialFields,
-  status,
+  status: _status,
   userRole = 'REPORT_EMPLOYEE',
   bucketImages = [],
   prefill,
   onResetWizard,
   isReadOnly = false,
-  onCategoryChange,
+  onCategoryChange: _onCategoryChange,
 }: KotakHLLAPCategoryProps) {
-  const router = useRouter();
 
   const [fields, setFields] = useState<KotakHLLAPFields>(() =>
     getKotakInitialFields('FLAT', initialFields, prefill, bucketImages, projectCode)

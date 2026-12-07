@@ -1,19 +1,17 @@
 'use client';
 
-import React, { useMemo, useRef, useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFJanaSmallFinanceBankRenderer } from '@/lib/banks/pdf-jana-small-finance-bank-renderer';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, SelectWithCustom } from '../BaseBankReportComponents';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, SelectWithCustom,
+  BaseDateInput,
+} from '../BaseBankReportComponents';
 import {
   Lock,
   Users,
-  Calendar,
-  Phone,
-  FileText,
   UserCheck,
   Building,
-  MapPin,
   FileCheck,
   Compass,
   Map,
@@ -336,13 +334,11 @@ function CustomerDetailsSection({
               </span>
             }
           >
-            <input
-              type="date"
-              className={inputCls}
+            <BaseDateInput
               value={fields.janaDateOfInspection ?? fields.dateOfInspection ?? ''}
-              onChange={(e) => {
-                handleChange('janaDateOfInspection', e.target.value);
-                handleChange('dateOfInspection', e.target.value);
+              onChange={(val) => {
+                handleChange('janaDateOfInspection', val);
+                handleChange('dateOfInspection', val);
               }}
               disabled={isReadOnly}
             />
@@ -809,15 +805,6 @@ function DocumentDetailsSection({
     ? fields.janaOtherLegalDocsSelected.split(',').map((s: string) => s.trim())
     : ['Sale Deed'];
 
-  const handleToggleOtherDoc = (doc: string) => {
-    let updated: string[];
-    if (selectedOtherDocs.includes(doc)) {
-      updated = selectedOtherDocs.filter((d) => d !== doc);
-    } else {
-      updated = [...selectedOtherDocs, doc];
-    }
-    handleChange('janaOtherLegalDocsSelected', updated);
-  };
 
   return (
     <div className="space-y-6">
@@ -1358,12 +1345,6 @@ function PhysicalDetailsSection({
     { value: 'Others', label: 'Others' },
   ];
 
-  const structureOptions = [
-    { value: 'RCC', label: 'RCC' },
-    { value: 'Load Bearing', label: 'Load Bearing' },
-    { value: 'Mixed', label: 'Mixed' },
-    { value: 'Steel Structure', label: 'Steel Structure' },
-  ];
 
   // 4.8 Vicinity Amenities multi-select
   const vicinityAmenitiesList = ['Electricity', 'Water', 'Drainage'];
@@ -3346,15 +3327,9 @@ function ValuationSection({
   // 7.25 Land value as per Govt Rate
   const govtRate = parseNum(fields.janaGovtGuidelineRate);
   const autoGovtLandValue = Math.round(effectiveLandArea * govtRate);
-  const effectiveGovtLandValue = fields.janaGovtLandValueEdit
-    ? parseNum(fields.janaGovtLandValueManual)
-    : autoGovtLandValue;
 
   // 7.22 Distressed Value (75% of Future Value)
   const autoDistressedValue = Math.round(effectiveFuturePropertyValue * 0.75);
-  const effectiveDistressedValue = fields.janaDistressedValueEdit
-    ? parseNum(fields.janaDistressedValueManual)
-    : autoDistressedValue;
 
   const existingAreaTypeOptions = [
     { value: 'Built Up Area', label: 'Built Up Area' },
@@ -3667,7 +3642,7 @@ function ValuationSection({
               </tr>
             </thead>
             <tbody className="divide-y divide-teal-100">
-              {existingRows.map((r, idx) => {
+              {existingRows.map((r, _idx) => {
                 const areaKey = 'janaConstArea_' + r.id;
                 const rateKey = 'janaConstRate_' + r.id;
                 const amtKey = 'janaConstAmount_' + r.id;
@@ -3870,7 +3845,7 @@ function ValuationSection({
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-200">
-              {proposedRows.map((p, idx) => {
+              {proposedRows.map((p, _idx) => {
                 const areaKey = 'janaProposedArea_' + p.id;
                 const rateKey = 'janaProposedRate_' + p.id;
                 const amtKey = 'janaProposedAmount_' + p.id;
@@ -4474,13 +4449,6 @@ function StageOfConstructionSection({
   handleChange: (name: string, value: any) => void;
   isReadOnly: boolean;
 }) {
-  const structureOptions = [
-    { value: 'RCC', label: 'RCC' },
-    { value: 'Load Bearing', label: 'Load Bearing' },
-    { value: 'Mix', label: 'Mix' },
-    { value: 'Steel Structure', label: 'Steel Structure' },
-    { value: 'Prefabricated', label: 'Prefabricated' },
-  ];
 
   const stageOptions = [
     { value: 'Initial', label: 'Initial' },
@@ -5167,7 +5135,7 @@ function SignatureSealInput({
     if (!canvas) return;
     try {
       canvas.releasePointerCapture(e.pointerId);
-    } catch {}
+    } catch { /* pointer capture already released */ }
     onChange(canvas.toDataURL('image/png'));
   };
 
@@ -5466,11 +5434,10 @@ function FinalDeclarationsSection({
             }
           >
             {fields.janaDeclarationDateEdit ? (
-              <input
-                type="date"
-                className={`${inputCls} bg-white font-medium border-sky-400`}
+              <BaseDateInput
+                className={`bg-white font-medium border-sky-400`}
                 value={fields.janaDeclarationDateManual ?? prefillDate}
-                onChange={(e) => handleChange('janaDeclarationDateManual', e.target.value)}
+                onChange={(val) => handleChange('janaDeclarationDateManual', val)}
                 disabled={isReadOnly}
               />
             ) : (

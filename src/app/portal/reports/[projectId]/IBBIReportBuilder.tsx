@@ -14,6 +14,7 @@
  *   - No wizard flow — this builder is directly for IBBI organisation clients
  */
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification, getBucketImages, deleteBucketImage } from '@/app/actions/project';
@@ -22,7 +23,7 @@ import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { PDFIBBIRenderer } from '@/lib/pdf-ibbi-renderer';
 import AiAssistPanel from '@/components/AiAssistPanel';
 import type { Suggestion } from '@/lib/ai/predictor';
-import { BasePhotographsSection, BaseDateInput, formatReportDate, getEarliestFieldVisit, EarliestFieldVisitBadge } from './banks/BaseBankReportComponents';
+import { BasePhotographsSection, BaseDateInput, formatReportDate, getEarliestFieldVisit, EarliestFieldVisitBadge, uploadReportMediaFiles } from './banks/BaseBankReportComponents';
 import { UnitInput } from '@/components/UnitInput';
 import { SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, STANDARD_ROOF_OPTIONS } from '@/components/SelectWithCustom';
 import { decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/html-entities';
@@ -1049,7 +1050,7 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
 
   const [fields, setFields] = useState<IBBIFields>(() => decodeHtmlEntitiesDeep(merged));
   const [loading, setLoading] = useState(false);
-  const [loadingText, setLoadingText] = useState('Loading...');
+  const [loadingText] = useState('Loading...');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -1074,7 +1075,7 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
 
       const res = await deleteBucketImage(img.id);
       if (res.error) {
-        alert(res.error);
+        setMessage({ text: res.error, type: 'error' });
       } else {
         setLocalBucketImages(prev => prev.filter(i => i.id !== img.id));
         setBucketSelected(prev => {
@@ -1085,7 +1086,7 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
       }
     } catch (e) {
       console.error('Delete error:', e);
-      alert('Failed to delete photo.');
+      setMessage({ text: 'Failed to delete photo.', type: 'error' });
     }
   };
 
@@ -1134,7 +1135,9 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
       if (bypassUnloadRef.current || isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) {
+        console.warn('Unload beacon draft save failed:', err);
+      }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -1144,7 +1147,7 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
     const calcTotalByField = (rows: any[], field: string) => {
       return rows.reduce((acc, row) => {
         const cleanAmount = String(row[field] || '').replace(/[^0-9.]/g, '');
-        const val = parseFloat(cleanAmount);
+        const val = parseSafeFloat(cleanAmount, NaN);
         return acc + (isNaN(val) ? 0 : val);
       }, 0);
     };
@@ -1157,8 +1160,8 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
     const newGuidelineTotal = guidelineSum > 0 ? `Rs. ${formatIndianCurrency(guidelineSum.toString())}` : '';
     const newPresentTotal = presentSum > 0 ? `Rs. ${formatIndianCurrency(presentSum.toString())}` : '';
 
-    const guidelineDiscPct = parseFloat(fields.guidelineDiscountPercent) || 0;
-    const presentDiscPct = parseFloat(fields.presentDiscountPercent) || 0;
+    const guidelineDiscPct = parseSafeFloat(fields.guidelineDiscountPercent) || 0;
+    const presentDiscPct = parseSafeFloat(fields.presentDiscountPercent) || 0;
 
     const guidelineDiscounted = guidelineSum * (1 - (guidelineDiscPct / 100));
     const presentDiscounted = presentSum * (1 - (presentDiscPct / 100));
@@ -1251,14 +1254,6 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
 
     // ─── CUTTACK AUTO-CALCULATIONS ───
     // Area sums for label renaming
-    const guidelineAreaSum = (fields.guidelinePlotRows || []).reduce((sum: number, row: any) => {
-      const m = String(row.area || '').match(/(\d+\.?\d*)/);
-      return sum + (m ? parseFloat(m[1]) || 0 : 0);
-    }, 0);
-    const presentAreaSum = (fields.presentPlotRows || []).reduce((sum: number, row: any) => {
-      const m = String(row.area || '').match(/(\d+\.?\d*)/);
-      return sum + (m ? parseFloat(m[1]) || 0 : 0);
-    }, 0);
 
     // Cuttack: auto-calc Total Guideline Value for Land and Building
     const cuttackGuidelinePlotNum = parseFloat(String(fields.guidelinePlotTotal || '').replace(/Rs\.?\s*/gi, '').replace(/[^\d.]/g, '')) || 0;
@@ -1506,7 +1501,7 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
     handleChange(fieldKey, value);
   }, [handleChange]);
 
-  const handleAiAcceptFloorSuggestion = useCallback((floorId: string, fieldName: string, value: string) => {
+  const handleAiAcceptFloorSuggestion = useCallback((_floorId: string, _fieldName: string, _value: string) => {
     // No-op for IBBI signature compatibility
   }, []);
 
@@ -1521,72 +1516,6 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
   }, []);
 
   // ── Annexure helpers ──
-  const addAnnexure = () => {
-    const nextIndex = fields.annexures.length;
-    const label = String.fromCharCode(65 + nextIndex); // A, B, C, ...
-    handleChange('annexures', [...fields.annexures, {
-      id: String(Date.now()),
-      label,
-      title: '',
-      excelFileUrl: '',
-      excelFileName: '',
-    }]);
-  };
-  const removeAnnexure = (id: string) => {
-    handleChange('annexures', fields.annexures.filter((a: AnnexureItem) => a.id !== id));
-  };
-  const updateAnnexureTitle = (id: string, title: string) => {
-    handleChange('annexures', fields.annexures.map((a: AnnexureItem) => a.id === id ? { ...a, title } : a));
-  };
-  const handleAnnexureUpload = async (annexureId: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) { setUploadError('File exceeds 10MB limit.'); return; }
-
-    setUploading(true);
-    setUploadError(null);
-
-    let parsedData: { headers: string[]; rows: string[][] } | undefined;
-    try {
-      const arrayBuffer = await file.arrayBuffer();
-      const workbook = XLSX.read(arrayBuffer, { type: 'array' });
-      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-      const jsonData: string[][] = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
-      if (jsonData.length > 0) {
-        parsedData = {
-          headers: jsonData[0].map(h => String(h)),
-          rows: jsonData.slice(1).map(row => row.map(cell => String(cell))),
-        };
-      }
-    } catch (parseErr) {
-      console.warn('Could not parse Excel file:', parseErr);
-    }
-
-    const ext = file.name.split('.').pop();
-    const fileName = `annexure-${annexureId}-${Date.now()}.${ext}`;
-    const filePath = `annexures/${projectId}/${fileName}`;
-
-    const { error } = await supabaseBrowser.storage
-      .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-      .upload(filePath, file);
-
-    if (error) {
-      setUploadError(`Upload failed: ${error.message}`);
-    } else {
-      const { data } = supabaseBrowser.storage
-        .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-        .getPublicUrl(filePath);
-      handleChange('annexures', fields.annexures.map((a: AnnexureItem) =>
-        a.id === annexureId ? { ...a, excelFileUrl: data.publicUrl, excelFileName: file.name, parsedData } : a
-      ));
-    }
-    setUploading(false);
-  };
-  const removeAnnexureFile = (annexureId: string) => {
-    handleChange('annexures', fields.annexures.map((a: AnnexureItem) =>
-      a.id === annexureId ? { ...a, excelFileUrl: '', excelFileName: '', parsedData: undefined } : a
-    ));
-  };
 
   // ── File upload (photos + maps) ──
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, fieldName: 'propertyImages' | 'sketchMapImages' | 'locationMapImage' | 'coverPageImage' | 'mouzaMapImage' | 'revenueMapImage' | 'cdpMapImage' | 'guidelineValueImage' | 'rorPattaImage') => {
@@ -1597,30 +1526,12 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
 
     try {
       if (fieldName === 'propertyImages' || fieldName === 'sketchMapImages') {
-        const newUrls = [...(fields[fieldName] || [])];
-        for (let i = 0; i < fileList.length; i++) {
-          const file = fileList[i];
-          if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); continue; }
-          const ext = file.name.split('.').pop();
-          const fileName = `${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
-          const filePath = `temp-photos/${projectId}/${fileName}`;
-          const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-          if (error) { setUploadError(`Failed: ${error.message}`); continue; }
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-          newUrls.push(data.publicUrl);
-        }
-        handleChange(fieldName, newUrls);
+        const uploaded = await uploadReportMediaFiles(fileList, projectId, fieldName, 10);
+        handleChange(fieldName, [...(fields[fieldName] || []), ...uploaded]);
       } else {
-        const file = fileList[0];
-        if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); return; }
-        const ext = file.name.split('.').pop();
-        const fileName = `${projectId}-${fieldName}-${Date.now()}.${ext}`;
-        const filePath = `temp-photos/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) { setUploadError(`Failed: ${error.message}`); }
-        else {
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-          handleChange(fieldName, data.publicUrl);
+        const uploaded = await uploadReportMediaFiles([fileList[0]] as unknown as FileList, projectId, fieldName, 10);
+        if (uploaded[0]) {
+          handleChange(fieldName, uploaded[0]);
         }
       }
     } catch (err: any) {
@@ -1631,9 +1542,6 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
     }
   };
 
-  const removeSketchMap = (index: number) => {
-    handleChange('sketchMapImages', (fields.sketchMapImages || []).filter((_, i) => i !== index));
-  };
 
   const removeImage = (index: number) => {
     handleChange('propertyImages', fields.propertyImages.filter((_: any, i: number) => i !== index));
@@ -1829,7 +1737,6 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
       const certOwner = fields.clientName || '________';
       const certCurrentOwner = fields.certCurrentOwner || certOwner;
       const certAddress = fields.propertyAddress || fields.ownerAddress || '________';
-      const certDate = fmtDateDDMMYYYY(fields.dateOfInspection);
       const coverDesc = (fields.propertyType === 'Other' ? fields.customPropertyType : fields.propertyType) || 'Property';
       if (fields.valuationCertificateIntro && fields.valuationCertificateIntro.trim()) {
         r.drawTextBlock(fields.valuationCertificateIntro, { fontSize: 10, align: 'left' });
@@ -1848,7 +1755,7 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
       r.drawSimpleRow('STATUS OF PLOT', fields.certStatusOfPlot || '');
       r.drawSimpleRow('VALUATION METHOD', (fields.valuationMethod || 'Sale Comparison Method').toUpperCase());
       r.drawSimpleRow('VALUATION DATE', fmtDateDDMMYYYY(fields.dateOfValuation) || 'N/A');
-      const presentValueFinalNumStr = String((fields.valuationVariant === 'cuttack' ? fields.cuttackPresentOrSay : fields.totalPresentValueOrSay) || (parseFloat(fields.fairMarketValueTotal) || 0)).replace(/Rs\.?\s*/gi, '').replace(/[^\d.]/g, '');
+      const presentValueFinalNumStr = String((fields.valuationVariant === 'cuttack' ? fields.cuttackPresentOrSay : fields.totalPresentValueOrSay) || (parseSafeFloat(fields.fairMarketValueTotal) || 0)).replace(/Rs\.?\s*/gi, '').replace(/[^\d.]/g, '');
       r.drawSimpleRow('PRESENT MARKET VALUE (Rs)', `Rs. ${formatIndianCurrency(presentValueFinalNumStr)}/-`);
       r.drawSimpleRow('VALUERS DETAILS', [
           fields.representativeName ? `${fields.representativeName.toUpperCase()}${fields.valuerQualifications ? ' ' + fields.valuerQualifications : ''}` : '',
@@ -1858,9 +1765,8 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
       r.advanceCursor(8);
 
       // Certificate closing + realisable value
-      const certValue = fields.fairMarketValueTotal || fields.presentMarketValueTotal || '0';
-      const realValue = String(fields.realisableValueOrSay || (parseFloat(fields.realisableValueTotal) || 0)).replace(/Rs\.?\s*/gi, '').replace(/[^\d.]/g, '');
-      r.drawTextBlock(`After considering various important factors discussed above, we are of the opinion that the Realisable value of the property is INR. ${formatIndianCurrency(realValue)} (${rupeesInWords(parseFloat(realValue) || 0)}).`, { fontSize: 10 });
+      const realValue = String(fields.realisableValueOrSay || (parseSafeFloat(fields.realisableValueTotal) || 0)).replace(/Rs\.?\s*/gi, '').replace(/[^\d.]/g, '');
+      r.drawTextBlock(`After considering various important factors discussed above, we are of the opinion that the Realisable value of the property is INR. ${formatIndianCurrency(realValue)} (${rupeesInWords(parseSafeFloat(realValue) || 0)}).`, { fontSize: 10 });
       r.advanceCursor(6);
 
       // Signature (Place on left, Signature + Name on right)
@@ -2020,11 +1926,11 @@ Our valuation is based on information obtained from the client and on data gathe
         { label: 'North', value: fields.boundNorth },
         { label: 'South', value: fields.boundSouth }
       ]);
-      r.drawSection4SingleRow('4.15', 'Extent of site.(1 acre = 1000 dec)', fields.extentOfSite ? `Ac.${fields.extentOfSite} DEC (PLEASE REFER ANNEXTURE)` : '', true);
+      r.drawSection4SingleRow('4.15', 'Extent of site.(1 acre = 1000 dec)', fields.extentOfSite ? `Ac.${fields.extentOfSite} DEC (PLEASE REFER ANNEXURE)` : '', true);
       
       let extentStr = '';
       if (fields.extentOfSiteConsidered) {
-        const val16 = parseFloat(fields.extentOfSiteConsidered) || 0;
+        const val16 = parseSafeFloat(fields.extentOfSiteConsidered) || 0;
         const dec16 = Math.round(val16 * 1000);
         const sqft16 = +(dec16 * 43.56).toFixed(1);
         extentStr = `Ac.${fields.extentOfSiteConsidered} DEC (${dec16} Decimal = ${sqft16} SQFT)`;
@@ -2158,7 +2064,7 @@ Our valuation is based on information obtained from the client and on data gathe
       
       if (fields.plinthAreaOption === 'AS BELOW' && fields.plinthAreaTable && fields.plinthAreaTable.length > 0) {
         r.drawTextBlock('(if applicable)', { align: 'left', fontSize: 10, italic: true });
-        const tableRows = fields.plinthAreaTable.map((row: PlinthAreaRow, i: number) => [
+        const tableRows = fields.plinthAreaTable.map((row: PlinthAreaRow, _i: number) => [
           '',
           row.floorDetails,
           row.actualArea,
@@ -2237,7 +2143,7 @@ Our valuation is based on information obtained from the client and on data gathe
           r.drawDataTable(headers, rows);
           r.advanceCursor(6);
         } else {
-          if (fields.guidelinePlotTotal) r.drawTextBlock(`Total Guideline Plot Value FOR AC.${(fields.guidelinePlotRows || []).reduce((s: number, r: any) => { const m = String(r.area || '').match(/([\\d.]+)/); return s + (m ? parseFloat(m[1]) || 0 : 0); }, 0).toFixed(3)} dec: ${fields.guidelinePlotTotal}`, { bold: true, align: 'right' });
+          if (fields.guidelinePlotTotal) r.drawTextBlock(`Total Guideline Plot Value FOR AC.${(fields.guidelinePlotRows || []).reduce((s: number, r: any) => { const m = String(r.area || '').match(/([\\d.]+)/); return s + (m ? parseSafeFloat(m[1]) || 0 : 0); }, 0).toFixed(3)} dec: ${fields.guidelinePlotTotal}`, { bold: true, align: 'right' });
           if (fields.guidelineDiscountedTotal) r.drawTextBlock(`Total Accessed Value Post Discounted reduction of ${String(fields.guidelineDiscountPercent || 0).replace(/%/g, '')}% on Total Guideline Value = ${fields.guidelineDiscountedTotal}`, { bold: true, align: 'right' });
           r.advanceCursor(6);
         }
@@ -2455,7 +2361,7 @@ Our valuation is based on information obtained from the client and on data gathe
           }
 
           // Total Guideline Plot Value
-          const guidelineAreaSum = (fields.guidelinePlotRows || []).reduce((s: number, rw: any) => { const m = String(rw.area || '').match(/(\d+\.?\d*)/); return s + (m ? parseFloat(m[1]) || 0 : 0); }, 0);
+          const guidelineAreaSum = (fields.guidelinePlotRows || []).reduce((s: number, rw: any) => { const m = String(rw.area || '').match(/(\d+\.?\d*)/); return s + (m ? parseSafeFloat(m[1]) || 0 : 0); }, 0);
           guidelineTableRows.push([
             `!!SPAN:6!!!!BOLD!!TOTAL GUIDELINE PLOT VALUE FOR AC.${guidelineAreaSum.toFixed(3)} dec`, '', '', '', '', '',
             '!!BOLD!!' + (fields.guidelinePlotTotal || '')
@@ -2525,7 +2431,7 @@ Our valuation is based on information obtained from the client and on data gathe
           }
 
           // Total Present Market Value Plot
-          const presentAreaSum = (fields.presentPlotRows || []).reduce((s: number, rw: any) => { const m = String(rw.area || '').match(/(\d+\.?\d*)/); return s + (m ? parseFloat(m[1]) || 0 : 0); }, 0);
+          const presentAreaSum = (fields.presentPlotRows || []).reduce((s: number, rw: any) => { const m = String(rw.area || '').match(/(\d+\.?\d*)/); return s + (m ? parseSafeFloat(m[1]) || 0 : 0); }, 0);
           presentTableRows.push([
             `!!SPAN:6!!!!BOLD!!TOTAL PRESENT MARKET VALUE PLOT FOR AC.${presentAreaSum.toFixed(3)} dec`, '', '', '', '', '',
             '!!BOLD!!' + (fields.presentPlotTotal || '')
@@ -2800,9 +2706,9 @@ Our valuation is based on information obtained from the client and on data gathe
       r.drawSectionHeader('CONCLUSION');
       tocPageMap['CONCLUSION'] = r.getPageCount();
       r.advanceCursor(4);
-      const fmvVal = parseFloat(fields.fairMarketValueTotal) || 0;
-      const realVal = parseFloat(fields.realisableValueTotal) || 0;
-      const guideVal = parseFloat(fields.bookValueTotal) || 0;
+      const fmvVal = parseSafeFloat(fields.fairMarketValueTotal) || 0;
+      const realVal = parseSafeFloat(fields.realisableValueTotal) || 0;
+      const guideVal = parseSafeFloat(fields.bookValueTotal) || 0;
       const propDesc = fields.typeOfPropertyDescription || coverDesc || '________';
       const address = fields.propertyAddress || certAddress || '________';
       const owner = fields.applicantName || fields.ownerName || certOwner || '________';
@@ -3098,7 +3004,7 @@ Our valuation is based on information obtained from the client and on data gathe
 
   const handlePreviewPDF = async () => {
     if (!fields.objectiveIntro?.trim() || !fields.valuationCertificateIntro?.trim() || (fields.addressPrefixType === 'idco_plot' && !fields.idcoPlotNo?.trim())) {
-      alert('Please, fill the required field(s)');
+      setMessage({ text: 'Please, fill the required field(s)', type: 'error' });
       return;
     }
 
@@ -3139,7 +3045,7 @@ Our valuation is based on information obtained from the client and on data gathe
 
   const handleDownloadPDF = async () => {
     if (!fields.objectiveIntro?.trim() || !fields.valuationCertificateIntro?.trim() || (fields.addressPrefixType === 'idco_plot' && !fields.idcoPlotNo?.trim())) {
-      alert('Please, fill the required field(s)');
+      setMessage({ text: 'Please, fill the required field(s)', type: 'error' });
       return;
     }
 
@@ -4095,7 +4001,7 @@ Our valuation is based on information obtained from the client and on data gathe
                                         const newRow = { ...r[idx], [field]: val };
                                         if (field === 'replacementCost') {
                                           const repCost = parseFloat(val.replace(/[^\d.-]/g, '')) || 0;
-                                          const pct = parseFloat(fields.rccDepreciationPercentFMV) || 0;
+                                          const pct = parseSafeFloat(fields.rccDepreciationPercentFMV) || 0;
                                           const dep = repCost * (pct / 100);
                                           newRow.depreciation = isNaN(dep) || !val ? '' : 'RS. ' + Math.round(dep).toLocaleString('en-IN');
                                         }
@@ -4115,7 +4021,7 @@ Our valuation is based on information obtained from the client and on data gathe
                           <Field label="RCC Depreciation %"><input type="text" value={fields.rccDepreciationPercentFMV} onChange={e => {
                             const val = e.target.value;
                             handleChange('rccDepreciationPercentFMV', val);
-                            const pct = parseFloat(val) || 0;
+                            const pct = parseSafeFloat(val) || 0;
                             const newRows = fields.rccRowsFMV.map(row => {
                               const repCost = parseFloat((row.replacementCost || '').replace(/[^\d.-]/g, '')) || 0;
                               const dep = repCost * (pct / 100);
@@ -4154,7 +4060,7 @@ Our valuation is based on information obtained from the client and on data gathe
                                         const newRow = { ...r[idx], [field]: val };
                                         if (field === 'replacementCost') {
                                           const repCost = parseFloat(val.replace(/[^\d.-]/g, '')) || 0;
-                                          const pct = parseFloat(fields.shedDepreciationPercentFMV) || 0;
+                                          const pct = parseSafeFloat(fields.shedDepreciationPercentFMV) || 0;
                                           const dep = repCost * (pct / 100);
                                           newRow.depreciation = isNaN(dep) || !val ? '' : 'RS. ' + Math.round(dep).toLocaleString('en-IN');
                                         }
@@ -4174,7 +4080,7 @@ Our valuation is based on information obtained from the client and on data gathe
                           <Field label="Shed Depreciation %"><input type="text" value={fields.shedDepreciationPercentFMV} onChange={e => {
                             const val = e.target.value;
                             handleChange('shedDepreciationPercentFMV', val);
-                            const pct = parseFloat(val) || 0;
+                            const pct = parseSafeFloat(val) || 0;
                             const newRows = fields.shedRowsFMV.map(row => {
                               const repCost = parseFloat((row.replacementCost || '').replace(/[^\d.-]/g, '')) || 0;
                               const dep = repCost * (pct / 100);
@@ -4223,7 +4129,7 @@ Our valuation is based on information obtained from the client and on data gathe
                                         const newRow = { ...r[idx], [field]: val };
                                         if (field === 'replacementCost') {
                                           const repCost = parseFloat(val.replace(/[^\d.-]/g, '')) || 0;
-                                          const pct = parseFloat(fields.rccDepreciationPercentGuideline) || 0;
+                                          const pct = parseSafeFloat(fields.rccDepreciationPercentGuideline) || 0;
                                           const dep = repCost * (pct / 100);
                                           newRow.depreciation = isNaN(dep) || !val ? '' : 'RS. ' + Math.round(dep).toLocaleString('en-IN');
                                         }
@@ -4243,7 +4149,7 @@ Our valuation is based on information obtained from the client and on data gathe
                           <Field label="RCC Depreciation %"><input type="text" value={fields.rccDepreciationPercentGuideline} onChange={e => {
                             const val = e.target.value;
                             handleChange('rccDepreciationPercentGuideline', val);
-                            const pct = parseFloat(val) || 0;
+                            const pct = parseSafeFloat(val) || 0;
                             const newRows = fields.rccRowsGuideline.map(row => {
                               const repCost = parseFloat((row.replacementCost || '').replace(/[^\d.-]/g, '')) || 0;
                               const dep = repCost * (pct / 100);
@@ -4282,7 +4188,7 @@ Our valuation is based on information obtained from the client and on data gathe
                                         const newRow = { ...r[idx], [field]: val };
                                         if (field === 'replacementCost') {
                                           const repCost = parseFloat(val.replace(/[^\d.-]/g, '')) || 0;
-                                          const pct = parseFloat(fields.shedDepreciationPercentGuideline) || 0;
+                                          const pct = parseSafeFloat(fields.shedDepreciationPercentGuideline) || 0;
                                           const dep = repCost * (pct / 100);
                                           newRow.depreciation = isNaN(dep) || !val ? '' : 'RS. ' + Math.round(dep).toLocaleString('en-IN');
                                         }
@@ -4302,7 +4208,7 @@ Our valuation is based on information obtained from the client and on data gathe
                           <Field label="Shed Depreciation %"><input type="text" value={fields.shedDepreciationPercentGuideline} onChange={e => {
                             const val = e.target.value;
                             handleChange('shedDepreciationPercentGuideline', val);
-                            const pct = parseFloat(val) || 0;
+                            const pct = parseSafeFloat(val) || 0;
                             const newRows = fields.shedRowsGuideline.map(row => {
                               const repCost = parseFloat((row.replacementCost || '').replace(/[^\d.-]/g, '')) || 0;
                               const dep = repCost * (pct / 100);
@@ -4400,7 +4306,7 @@ Our valuation is based on information obtained from the client and on data gathe
                     </div>
                     {!isReadOnly && <button type="button" onClick={() => handleChange('guidelinePlotRows', [...fields.guidelinePlotRows, { id: String(Date.now()), mouza: '', nature: '', owner: '', plotNo: '', khataNo: '', area: '', ratePerDec: '', amount: '' }])} className="text-xs font-bold text-amber-700 hover:underline mt-2">+ Add Row</button>}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
-                      <Field label={`Total Guideline Plot Value FOR AC.${(fields.guidelinePlotRows || []).reduce((s: number, r: any) => { const m = String(r.area || '').match(/(\d+\.?\d*)/); return s + (m ? parseFloat(m[1]) || 0 : 0); }, 0).toFixed(3)} dec`}><input type="text" value={fields.guidelinePlotTotal} className={inputCls + ' bg-gray-50 text-gray-500 cursor-not-allowed'} placeholder="Auto-calculated" readOnly disabled /></Field>
+                      <Field label={`Total Guideline Plot Value FOR AC.${(fields.guidelinePlotRows || []).reduce((s: number, r: any) => { const m = String(r.area || '').match(/(\d+\.?\d*)/); return s + (m ? parseSafeFloat(m[1]) || 0 : 0); }, 0).toFixed(3)} dec`}><input type="text" value={fields.guidelinePlotTotal} className={inputCls + ' bg-gray-50 text-gray-500 cursor-not-allowed'} placeholder="Auto-calculated" readOnly disabled /></Field>
                       <Field label="Compound Wall Length (rft)"><UnitInput value={fields.cuttackCompoundWallLengthGuideline} onChange={v => handleChange('cuttackCompoundWallLengthGuideline', v)} suffix="rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
                           <Field label="Compound Wall Rate (per rft)"><UnitInput value={fields.cuttackCompoundWallRateGuideline} onChange={v => handleChange('cuttackCompoundWallRateGuideline', v)} prefix="Rs." suffix="/rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
                           <Field label="Compound Wall Value (Guideline Value)" span={2}><textarea rows={2} value={fields.cuttackCompoundWallGuideline} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
@@ -4449,7 +4355,7 @@ Our valuation is based on information obtained from the client and on data gathe
                     </div>
                     {!isReadOnly && <button type="button" onClick={() => handleChange('presentPlotRows', [...fields.presentPlotRows, { id: String(Date.now()), mouza: '', nature: '', owner: '', plotNo: '', khataNo: '', area: '', ratePerDec: '', amount: '' }])} className="text-xs font-bold text-blue-700 hover:underline mt-2">+ Add Row</button>}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
-                      <Field label={`TOTAL PRESENT MARKET VALUE PLOT FOR AC.${(fields.presentPlotRows || []).reduce((s: number, r: any) => { const m = String(r.area || '').match(/(\d+\.?\d*)/); return s + (m ? parseFloat(m[1]) || 0 : 0); }, 0).toFixed(3)} dec`}><input type="text" value={fields.presentPlotTotal} className={inputCls + ' bg-gray-50 text-gray-500 cursor-not-allowed'} placeholder="Auto-calculated" readOnly disabled /></Field>
+                      <Field label={`TOTAL PRESENT MARKET VALUE PLOT FOR AC.${(fields.presentPlotRows || []).reduce((s: number, r: any) => { const m = String(r.area || '').match(/(\d+\.?\d*)/); return s + (m ? parseSafeFloat(m[1]) || 0 : 0); }, 0).toFixed(3)} dec`}><input type="text" value={fields.presentPlotTotal} className={inputCls + ' bg-gray-50 text-gray-500 cursor-not-allowed'} placeholder="Auto-calculated" readOnly disabled /></Field>
                       <Field label="Compound Wall Length (rft)"><UnitInput value={fields.cuttackCompoundWallLengthPresent} onChange={v => handleChange('cuttackCompoundWallLengthPresent', v)} suffix="rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
                           <Field label="Compound Wall Rate (per rft)"><UnitInput value={fields.cuttackCompoundWallRatePresent} onChange={v => handleChange('cuttackCompoundWallRatePresent', v)} prefix="Rs." suffix="/rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
                           <Field label="Compound Wall Value (Fair Market Value)" span={2}><textarea rows={2} value={fields.cuttackCompoundWallPresent} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
@@ -4491,7 +4397,7 @@ Our valuation is based on information obtained from the client and on data gathe
                                     const newRow = { ...r[idx], [field]: val };
                                     if (field === 'replacementCost') {
                                       const repCost = parseFloat(val.replace(/[^\d.-]/g, '')) || 0;
-                                      const pct = parseFloat(fields.cuttackBuildingDepreciationPercent) || 0;
+                                      const pct = parseSafeFloat(fields.cuttackBuildingDepreciationPercent) || 0;
                                       const dep = repCost * (pct / 100);
                                       newRow.depreciation = isNaN(dep) || !val ? '' : 'RS. ' + Math.round(dep).toLocaleString('en-IN');
                                     }
@@ -4511,7 +4417,7 @@ Our valuation is based on information obtained from the client and on data gathe
                       <Field label="Depreciation %"><input type="text" value={fields.cuttackBuildingDepreciationPercent} onChange={e => {
                             const val = e.target.value;
                             handleChange('cuttackBuildingDepreciationPercent', val);
-                            const pct = parseFloat(val) || 0;
+                            const pct = parseSafeFloat(val) || 0;
                             const newRows = fields.cuttackBuildingRows.map(row => {
                               const repCost = parseFloat((row.replacementCost || '').replace(/[^\d.-]/g, '')) || 0;
                               const dep = repCost * (pct / 100);
@@ -4828,8 +4734,6 @@ Our valuation is based on information obtained from the client and on data gathe
               }}
               onUploadImages={(e) => handleFileUpload(e, 'propertyImages')}
               onOpenBucketPicker={openBucketPicker}
-              sectionNumber={14}
-              sectionId="section-14-photos"
               withoutSectionWrapper={true}
             />
 

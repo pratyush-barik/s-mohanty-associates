@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -17,6 +16,9 @@ import {
   BaseAnnexureSection,
   BasePhotoBucketModal,
   getEarliestFieldVisit,
+  useDocumentUploadHandlers,
+  useMapUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 import {
   HDFCReportFields,
@@ -62,7 +64,6 @@ export default function HDFCBankHLLAPBLG({
   prefill,
   onResetWizard,
 }: BankReportBuilderProps) {
-  const router = useRouter();
 
   const [fields, setFields] = useState<HDFCReportFields>(() =>
     getHDFCInitialFields(initialFields, prefill, bucketImages, projectCode)
@@ -85,167 +86,26 @@ export default function HDFCBankHLLAPBLG({
     setFields((prev) => ({ ...prev, [key]: value }));
   }, []);
 
-  // â”€â”€ Document Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  const handleDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading('documents');
-    try {
-      const uploadPromises = Array.from(files).map(async (file) => {
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `doc_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-        const filePath = `${projectId}/${fileName}`;
-        const { error: uploadError } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(filePath, file);
-        if (uploadError) throw uploadError;
-        const { data: urlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(filePath);
-        return urlData.publicUrl;
-      });
-      const urls = await Promise.all(uploadPromises);
-      setFields((prev) => ({
-        ...prev,
-        documentImages: [...(prev.documentImages || []), ...urls],
-        documentImageNames: [
-          ...(prev.documentImageNames || []),
-          ...urls.map((_, i) => `Document ${(prev.documentImages?.length || 0) + i + 1}`),
-        ],
-      }));
-    } catch (err: any) {
-      alert(`Error uploading documents: ${err.message}`);
-    } finally {
-      setUploading(false);
-    }
-  };
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setSaveError(msg),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setSaveError(msg),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setSaveError(msg),
+  });
 
-  const handleDocumentRemove = (idx: number) => {
-    setFields((prev) => ({
-      ...prev,
-      documentImages: (prev.documentImages || []).filter((_, i) => i !== idx),
-      documentImageNames: (prev.documentImageNames || []).filter((_, i) => i !== idx),
-    }));
-  };
-
-  const handleDocumentRename = (idx: number, name: string) => {
-    const arr = [...(fields.documentImageNames || [])];
-    while (arr.length <= idx) arr.push('');
-    arr[idx] = name;
-    setFields((prev) => ({ ...prev, documentImageNames: arr }));
-  };
-
-  const handleDocumentReorder = (newImages: string[], newNames: string[]) => {
-    setFields((prev) => ({ ...prev, documentImages: newImages, documentImageNames: newNames }));
-  };
-
-  // â”€â”€ Map Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  const handleMapUpload = async (
-    fieldKey: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading(fieldKey);
-    try {
-      const uploadPromises = Array.from(files).map(async (file) => {
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `map_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-        const filePath = `${projectId}/${fileName}`;
-        const { error: uploadError } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(filePath, file);
-        if (uploadError) throw uploadError;
-        const { data: urlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(filePath);
-        return urlData.publicUrl;
-      });
-      const urls = await Promise.all(uploadPromises);
-      setFields((prev) => ({
-        ...prev,
-        [fieldKey]: [...((prev[fieldKey] as string[]) || []), ...urls],
-      }));
-    } catch (err: any) {
-      alert(`Error uploading map: ${err.message}`);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapRemove = (
-    fieldKey: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
-    idx?: number
-  ) => {
-    const targetIdx = idx ?? 0;
-    setFields((prev) => ({
-      ...prev,
-      [fieldKey]: ((prev[fieldKey] as string[]) || []).filter((_, i) => i !== targetIdx),
-    }));
-  };
-
-  const handleMapReorder = (
-    fieldKey: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
-    newImgs: string[]
-  ) => {
-    setFields((prev) => ({ ...prev, [fieldKey]: newImgs }));
-  };
-
-  // â”€â”€ Photograph Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading('photos');
-    try {
-      const uploadPromises = Array.from(files).map(async (file) => {
-        const ext = file.name.split('.').pop() || 'png';
-        const fileName = `prop_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-        const filePath = `${projectId}/${fileName}`;
-        const { error: uploadError } = await supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .upload(filePath, file);
-        if (uploadError) throw uploadError;
-        const { data: urlData } = supabaseBrowser.storage
-          .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-          .getPublicUrl(filePath);
-        return urlData.publicUrl;
-      });
-      const urls = await Promise.all(uploadPromises);
-      setFields((prev) => ({
-        ...prev,
-        propertyImages: [...(prev.propertyImages || []), ...urls],
-        propertyImageNames: [
-          ...(prev.propertyImageNames || []),
-          ...urls.map((_, i) => `Photograph ${(prev.propertyImages?.length || 0) + i + 1}`),
-        ],
-      }));
-    } catch (err: any) {
-      alert(`Error uploading photos: ${err.message}`);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handlePhotoRemove = (idx: number) => {
-    setFields((prev) => ({
-      ...prev,
-      propertyImages: (prev.propertyImages || []).filter((_, i) => i !== idx),
-      propertyImageNames: (prev.propertyImageNames || []).filter((_, i) => i !== idx),
-    }));
-  };
-
-  const handlePhotoRename = (idx: number, name: string) => {
-    const arr = [...(fields.propertyImageNames || [])];
-    while (arr.length <= idx) arr.push('');
-    arr[idx] = name;
-    setFields((prev) => ({ ...prev, propertyImageNames: arr }));
-  };
-
-  const handlePhotoReorder = (newImages: string[], newNames: string[]) => {
-    setFields((prev) => ({ ...prev, propertyImages: newImages, propertyImageNames: newNames }));
-  };
-
-  // â”€â”€ Annexure Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Annexure Handlers ─────────────────────────────────────────────────────
   const handleAddAnnexure = () => {
     const current = fields.annexures || [];
     const nextLabel = String.fromCharCode(65 + current.length);
@@ -333,7 +193,8 @@ export default function HDFCBankHLLAPBLG({
       );
       handleChange('annexures', updated);
     } catch (err: any) {
-      alert(`Excel upload error: ${err.message}`);
+      setSaveSuccess(false);
+      setSaveError(`Excel upload error: ${err.message}`);
     } finally {
       setUploading(false);
     }
@@ -370,7 +231,8 @@ export default function HDFCBankHLLAPBLG({
       URL.revokeObjectURL(url);
     } catch (err: any) {
       console.error('PDF download error:', err);
-      alert('Failed to generate PDF: ' + (err?.message || String(err)));
+      setSaveSuccess(false);
+      setSaveError('Failed to generate PDF: ' + (err?.message || String(err)));
     }
   };
 
@@ -383,7 +245,8 @@ export default function HDFCBankHLLAPBLG({
       window.open(url, '_blank');
     } catch (err: any) {
       console.error('PDF preview error:', err);
-      alert('Failed to preview PDF: ' + (err?.message || String(err)));
+      setSaveSuccess(false);
+      setSaveError('Failed to preview PDF: ' + (err?.message || String(err)));
     }
   };
 
@@ -399,6 +262,8 @@ export default function HDFCBankHLLAPBLG({
         projectCode={projectCode}
         earliestVisit={earliestVisit}
         onResetWizard={onResetWizard}
+        message={saveSuccess ? { text: 'Report draft saved successfully', type: 'success' } : saveError ? { text: saveError, type: 'error' } : null}
+        onDismissMessage={() => setSaveError(null)}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
@@ -446,14 +311,8 @@ export default function HDFCBankHLLAPBLG({
               title="Verified Document Copies"
               sectionNumber="Enclosure 1"
               sectionId="sec-documents"
-              documentImages={fields.documentImages || []}
-              documentImageNames={fields.documentImageNames || []}
               isReadOnly={isReadOnly}
-              uploading={uploading}
-              onUploadDocument={handleDocumentUpload}
-              onRemoveDocument={handleDocumentRemove}
-              onDocumentNameChange={handleDocumentRename}
-              onReorderDocuments={handleDocumentReorder}
+              {...getDocumentSectionProps(fields)}
             />
           </div>
 
@@ -462,28 +321,11 @@ export default function HDFCBankHLLAPBLG({
               title="Maps &amp; Layout Plans"
               sectionNumber="Enclosure 2"
               sectionId="sec-maps"
-              locationMapImages={fields.locationMapImages || []}
-              mouzaMapImages={fields.mouzaMapImages || []}
-              sketchMapImages={fields.sketchMapImages || []}
-              cadastralMapImages={fields.cadastralMapImages || []}
-              bdaMapImages={fields.bdaMapImages || []}
               latitude={fields.latitude}
               longitude={fields.longitude}
               propertyAddress={[fields.ownerAddress, fields.city, fields.state, fields.pincode].filter(Boolean).join(', ')}
               isReadOnly={isReadOnly}
-              uploading={uploading}
-              onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
-              onLocationMapRemove={(idx) => handleMapRemove('locationMapImages', idx)}
-              onMouzaMapUpload={(e) => handleMapUpload('mouzaMapImages', e)}
-              onMouzaMapRemove={(idx) => handleMapRemove('mouzaMapImages', idx)}
-              onSketchMapUpload={(e) => handleMapUpload('sketchMapImages', e)}
-              onSketchMapRemove={(idx) => handleMapRemove('sketchMapImages', idx)}
-              onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
-              onCadastralMapRemove={(idx) => handleMapRemove('cadastralMapImages', idx)}
-              onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
-              onBdaMapRemove={(idx) => handleMapRemove('bdaMapImages', idx)}
-              onReorderLocationMap={(newImgs) => handleMapReorder('locationMapImages', newImgs)}
-              onReorderMouzaMap={(newImgs) => handleMapReorder('mouzaMapImages', newImgs)}
+              {...getMapSectionProps(fields)}
             />
           </div>
 
@@ -492,16 +334,10 @@ export default function HDFCBankHLLAPBLG({
               title="Photographs of Subject Property"
               sectionNumber="Enclosure 3"
               sectionId="sec-photos"
-              propertyImages={fields.propertyImages || []}
-              propertyImageNames={fields.propertyImageNames || []}
               isReadOnly={isReadOnly}
-              uploading={uploading}
               bucketCount={bucketImages.length}
               onOpenBucketPicker={() => setIsPhotoModalOpen(true)}
-              onUploadImages={handlePhotoUpload}
-              onRemoveImage={handlePhotoRemove}
-              onImageNameChange={handlePhotoRename}
-              onReorderImages={handlePhotoReorder}
+              {...getPhotoSectionProps(fields)}
             />
           </div>
 
@@ -512,7 +348,7 @@ export default function HDFCBankHLLAPBLG({
               sectionId="sec-annexures"
               annexures={fields.annexures || []}
               isReadOnly={isReadOnly}
-              uploading={uploading}
+              uploading={uploading || docUploading || !!mapUploading || photoUploading}
               onAddAnnexure={handleAddAnnexure}
               onRemoveAnnexure={handleRemoveAnnexure}
               onUpdateTitle={handleUpdateAnnexureTitle}

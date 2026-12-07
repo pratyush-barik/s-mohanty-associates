@@ -1332,16 +1332,6 @@ function SanctionPlanAndDocumentsSection({
         .filter(Boolean)
     : [];
 
-  const handleDocToggle = (docName: string) => {
-    let next: string[];
-    if (checkedDocs.includes(docName)) {
-      next = checkedDocs.filter((d) => d !== docName);
-    } else {
-      next = [...checkedDocs, docName];
-    }
-    handleChange('poonawallaPropertyDocsVerified', next);
-    handleChange('documentsVerified', next.join(', '));
-  };
 
   return (
     <div className="space-y-6">

@@ -1,13 +1,13 @@
 'use client';
 
-import { sanitizeFilenameCode } from '@/lib/utils';
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useCallback } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
@@ -20,7 +20,6 @@ import { SignatureStampControl,
   selectCls,
   textareaCls,
   renderedParagraphCls,
-  renderedBoxedContentCls,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
@@ -65,7 +64,6 @@ export default function ProtiumFinance({
   prefill = {},
   onResetWizard,
 }: ProtiumFinanceProps) {
-  const router = useRouter();
   const isReadOnly = isReadOnlyProp || userRole === 'viewer' || status === 'completed';
 
   // State initialization with pre-fill bindings
@@ -257,8 +255,8 @@ export default function ProtiumFinance({
     if (fields.landValueManual && !isNaN(Number(fields.landValueManual))) {
       return Number(fields.landValueManual);
     }
-    const area = parseFloat(fields.landAreaSqft) || 0;
-    const rate = parseFloat(fields.landRatePerSqft) || 0;
+    const area = parseSafeFloat(fields.landAreaSqft) || 0;
+    const rate = parseSafeFloat(fields.landRatePerSqft) || 0;
     return Math.round(area * rate);
   }, [fields.landAreaSqft, fields.landRatePerSqft, fields.landValueManual]);
 
@@ -268,9 +266,9 @@ export default function ProtiumFinance({
     let totalNet = 0;
 
     const rows = (fields.buildingValuationRows || []).map((row: any) => {
-      const bua = parseFloat(row.bua) || 0;
-      const rate = parseFloat(row.ratePerUnit) || 0;
-      const depPct = parseFloat(row.depreciationPct) || 0;
+      const bua = parseSafeFloat(row.bua) || 0;
+      const rate = parseSafeFloat(row.ratePerUnit) || 0;
+      const depPct = parseSafeFloat(row.depreciationPct) || 0;
 
       const replacement = Math.round(bua * rate);
       const lessDep = Math.round(replacement * (depPct / 100));
@@ -288,7 +286,7 @@ export default function ProtiumFinance({
       };
     });
 
-    const amenities = parseFloat(fields.amenitiesValue) || 0;
+    const amenities = parseSafeFloat(fields.amenitiesValue) || 0;
     const grandBuildingValue = totalNet + amenities;
 
     return {
@@ -309,7 +307,7 @@ export default function ProtiumFinance({
   }, [totalPropertyValue]);
 
   const calculatedDistressValue = useMemo(() => {
-    const pct = parseFloat(fields.distressSalePct) || 80;
+    const pct = parseSafeFloat(fields.distressSalePct) || 80;
     return Math.round(totalPropertyValue * (pct / 100));
   }, [totalPropertyValue, fields.distressSalePct]);
 
@@ -365,7 +363,8 @@ export default function ProtiumFinance({
       const renderer = new PDFProtiumFinanceRenderer(payload);
       await renderer.generateAndDownload(`Valuation_Report_Protium_${projectCode || fields.leadIdLan}.pdf`);
     } catch (err: any) {
-      alert(`PDF Generation failed: ${err.message}`);
+      setSaveSuccess(false);
+      setSaveError(`PDF Generation failed: ${err.message}`);
     }
   };
 
@@ -1151,7 +1150,7 @@ export default function ProtiumFinance({
                               updated[idx].bua = e.target.value;
                               handleChange('buaItems', updated);
                               // Auto update total
-                              const sum = updated.reduce((acc, curr) => acc + (parseFloat(curr.bua) || 0), 0);
+                              const sum = updated.reduce((acc, curr) => acc + (parseSafeFloat(curr.bua) || 0), 0);
                               handleChange('totalMeasuredBua', String(sum));
                             }}
                             disabled={isReadOnly}
@@ -1178,7 +1177,7 @@ export default function ProtiumFinance({
                               onClick={() => {
                                 const updated = fields.buaItems.filter((_: any, i: number) => i !== idx);
                                 handleChange('buaItems', updated);
-                                const sum = updated.reduce((acc: number, curr: any) => acc + (parseFloat(curr.bua) || 0), 0);
+                                const sum = updated.reduce((acc: number, curr: any) => acc + (parseSafeFloat(curr.bua) || 0), 0);
                                 handleChange('totalMeasuredBua', String(sum));
                               }}
                               className="text-red-500 hover:text-red-700 font-bold"

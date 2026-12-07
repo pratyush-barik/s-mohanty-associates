@@ -150,6 +150,41 @@ export async function convertToJpgBytes(bytes: Uint8Array): Promise<Uint8Array |
   }
 }
 
+/**
+ * Safely fetches an image or asset from a URL or data-URI into Uint8Array in the browser.
+ */
+export async function fetchBytes(url?: string | null): Promise<Uint8Array | null> {
+  if (!url || !url.trim()) return null;
+  const trimmed = url.trim();
+
+  if (trimmed.startsWith('data:')) {
+    try {
+      const base64Index = trimmed.indexOf(';base64,');
+      if (base64Index !== -1) {
+        const base64 = trimmed.substring(base64Index + 8);
+        const binaryString = atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes;
+      }
+    } catch {
+      // fallback to fetch
+    }
+  }
+
+  try {
+    const res = await fetch(trimmed);
+    if (!res.ok) return null;
+    const buf = await res.arrayBuffer();
+    return new Uint8Array(buf);
+  } catch {
+    return null;
+  }
+}
+
 export class PDFGeneralRenderer {
   protected doc!: PDFDocument;
   protected page!: PDFPage;
@@ -161,6 +196,7 @@ export class PDFGeneralRenderer {
   protected letterheadForm: PDFEmbeddedPage | null = null;
   protected cursorY = 0; // distance from top of content area (top-down)
   protected initialized = false;
+  protected readonly defaultImageTrailingSpace: number = 8;
 
   /** Predefined default letterhead asset path */
   public static readonly DEFAULT_LETTERHEAD_PATH = '/templates/letterhead.png';
@@ -308,10 +344,6 @@ export class PDFGeneralRenderer {
   // ─── Text Measurement ──────────────────────────────────────────
 
   /** Measure the width of a string at a given font size */
-  private textWidth(text: string, fontSize: number, bold?: boolean, italic?: boolean): number {
-    const font = this.getFont(bold, italic);
-    return font.widthOfTextAtSize(this.sanitizeText(text), fontSize);
-  }
 
   /** Break text into lines that fit within maxWidth */
   protected wrapText(text: string, maxWidth: number, fontSize: number, bold?: boolean, italic?: boolean): string[] {
@@ -709,7 +741,7 @@ export class PDFGeneralRenderer {
    * Draw a section header: full-width bold cell with background.
    * Advances cursor.
    */
-  drawSectionHeader(title: string): void {
+  drawSectionHeader(title: string, _addSpaceBefore = true): void {
     const text = (title || '').toUpperCase();
     const h = this.cellHeight(text, CONTENT_W, { bold: true, fontSize: FONT_SIZE_HEADER });
     // Require an extra 150pt of space to prevent orphaned headings or single rows
@@ -1216,7 +1248,6 @@ export class PDFGeneralRenderer {
   drawCertificateBox(lines: { segments: TextSegment[]; bold?: boolean }[]): void {
     const boxPad = 8;
     const fs = FONT_SIZE;
-    const lineH = fs * LINE_HEIGHT;
     const innerW = CONTENT_W - boxPad * 2;
 
     // Measure total height
@@ -1378,10 +1409,10 @@ export class PDFGeneralRenderer {
         });
         this.cursorY += boxH + captionSpace;
       } else {
-        this.cursorY += boxH + 8;
+        this.cursorY += boxH + this.defaultImageTrailingSpace;
       }
-    } catch {
-      // ignore
+    } catch (e) {
+      console.error('Failed to embed image:', e);
     }
   }
 
@@ -1391,32 +1422,22 @@ export class PDFGeneralRenderer {
    * If images exist, adds a new page (or continues), draws the section header, and lays out images cleanly
    * with bounding borders, captions, and page break checking.
    */
-  private async resolveGalleryImageBytes(item: any): Promise<Uint8Array | null> {
+  protected async resolveGalleryImageBytes(item: any): Promise<Uint8Array | null> {
     if (!item) return null;
     if (item instanceof Uint8Array || item?.byteLength !== undefined) {
       return item as Uint8Array;
     }
-    const url = typeof item === 'string' ? item : item?.url;
-    if (typeof url === 'string' && url.trim()) {
-      try {
-        const res = await fetch(url.trim());
-        if (!res.ok) return null;
-        return new Uint8Array(await res.arrayBuffer());
-      } catch {
-        return null;
-      }
+    if (typeof item === 'string') {
+      return await fetchBytes(item);
     }
     if (item.bytes instanceof Uint8Array || item.bytes?.byteLength !== undefined) {
       return item.bytes as Uint8Array;
     }
-    if (typeof item.bytes === 'string' && item.bytes.trim()) {
-      try {
-        const res = await fetch(item.bytes.trim());
-        if (!res.ok) return null;
-        return new Uint8Array(await res.arrayBuffer());
-      } catch {
-        return null;
-      }
+    if (typeof item.bytes === 'string') {
+      return await fetchBytes(item.bytes);
+    }
+    if (typeof item.url === 'string') {
+      return await fetchBytes(item.url);
     }
     return null;
   }
@@ -1454,7 +1475,7 @@ export class PDFGeneralRenderer {
       this.advanceCursor(14);
     }
 
-    this.drawSectionHeader(title);
+    this.drawSectionHeader(title, false);
     this.advanceCursor(8);
 
     for (let i = 0; i < normalized.length; i++) {
@@ -1509,7 +1530,7 @@ export class PDFGeneralRenderer {
         this.advanceCursor(14);
       }
 
-      this.drawSectionHeader(docTitle);
+      this.drawSectionHeader(docTitle, false);
       this.advanceCursor(8);
 
       await this.drawImageSection(bytes, '', maxImageH, true);

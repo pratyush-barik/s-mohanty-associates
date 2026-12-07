@@ -11,7 +11,7 @@ import {
   hexToRgb,
 } from '../pdf-bank-renderer';
 import { BaseReportFields } from '../bank-fields';
-import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue, formatAreaValue } from '../bank-input-constraints';
+import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue, formatAreaValue, parseSafeFloat } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 
 export interface ArkaReportFields extends BaseReportFields {
@@ -387,7 +387,7 @@ export class PDFArkaFinanceRenderer extends PDFBankRenderer {
           hasAnyValue = true;
           const numbers = text.match(/\d+(\.\d+)?/g);
           if (numbers && numbers.length > 0) {
-            const sum = numbers.reduce((acc, val) => acc + parseFloat(val), 0);
+            const sum = numbers.reduce((acc, val) => acc + parseSafeFloat(val), 0);
             
             // Extract abbreviation logically
             let floorAbbr = '';

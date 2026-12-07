@@ -12,10 +12,10 @@ import {
   AnnapurnaMicroFinanceReportFields,
   AnnapurnaMicroReportFields,
 } from '@/lib/banks/pdf-annapurna-micro-finance-renderer';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
   Section,
   Field,
   UnitInput,
@@ -25,7 +25,6 @@ import { SignatureStampControl,
   inputCls,
   selectCls,
   FloatingNavigator,
-  ActiveConfigBanner,
   ReportActionBar,
   NavItem,
   getFloorName,
@@ -41,8 +40,8 @@ import { SignatureStampControl,
   EarliestFieldVisitBadge,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
-import { reorderAndLabelAnnexures, AnnexureItem, normalizeMapImages, BankConfig } from '@/lib/bank-fields';
-import { sanitizePositiveFloatWithNA, sanitizePositiveFloat, sanitizePercentage } from '@/lib/bank-input-constraints';
+import { reorderAndLabelAnnexures, normalizeMapImages, BankConfig } from '@/lib/bank-fields';
+import { sanitizePositiveFloatWithNA, sanitizePercentage } from '@/lib/bank-input-constraints';
 import { decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 // @ts-ignore
 import * as XLSX from 'xlsx';
@@ -84,7 +83,6 @@ export default function AnnapurnaMicroFinance({
 }: AnnapurnaMicroFinanceProps) {
   const router = useRouter();
   const isReadOnly = status === 'COMPLETED' || (status === 'MANAGER_REVIEW' && userRole === 'REPORT_EMPLOYEE');
-  const isManagerOrOwner = userRole === 'MANAGER' || userRole === 'OWNER';
 
   const firstFieldAgentVisit = useMemo(() => {
     return getEarliestFieldVisit(bucketImages, prefill?.fieldVisitDate || prefill?.inspectionDate || prefill?.dateOfInspection);
@@ -338,7 +336,7 @@ export default function AnnapurnaMicroFinance({
       if (isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) { console.warn('Unload beacon draft save failed:', err); }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -490,7 +488,7 @@ export default function AnnapurnaMicroFinance({
       if (key === 'mouzaMapImages') handleChange('mouzaMapImage', updated[0] || '');
       if (key === 'cadastralMapImages') handleChange('cadastralMapImage', updated[0] || '');
     } catch (err: any) {
-      alert(`Upload error: ${err.message}`);
+      setMessage({ text: `Upload error: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -545,7 +543,7 @@ export default function AnnapurnaMicroFinance({
       const updated = [...existing, ...uploadedUrls];
       handleChange('propertyImages', updated);
     } catch (err: any) {
-      alert(`Upload error: ${err.message}`);
+      setMessage({ text: `Upload error: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -585,7 +583,7 @@ export default function AnnapurnaMicroFinance({
       const updated = [...existing, ...uploadedUrls];
       handleChange('documentImages', updated);
     } catch (err: any) {
-      alert(`Upload error: ${err.message}`);
+      setMessage({ text: `Upload error: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -645,7 +643,7 @@ export default function AnnapurnaMicroFinance({
     // 0. Fetch document images
     const docImages = fields.documentImages || [];
     const docBytesList = await Promise.all(docImages.map(fetchBytes));
-    const documents = docImages.map((url, idx) => ({
+    const documents = docImages.map((_url, idx) => ({
       bytes: docBytesList[idx] as Uint8Array,
       caption: fields.documentImageNames?.[idx] !== undefined && fields.documentImageNames?.[idx] !== null ? fields.documentImageNames[idx] : '',
     })).filter(d => d.bytes && d.bytes.length > 0);
@@ -653,7 +651,7 @@ export default function AnnapurnaMicroFinance({
     // 1. Fetch property photographs
     const propImages = fields.propertyImages || [];
     const photoBytesList = await Promise.all(propImages.map(fetchBytes));
-    const photos = propImages.map((url, idx) => ({
+    const photos = propImages.map((_url, idx) => ({
       bytes: photoBytesList[idx] as Uint8Array,
       label: fields.propertyImageNames?.[idx] !== undefined && fields.propertyImageNames?.[idx] !== null ? fields.propertyImageNames[idx] : '',
     })).filter(p => p.bytes && p.bytes.length > 0);
@@ -763,7 +761,7 @@ export default function AnnapurnaMicroFinance({
       }
     } catch (err: any) {
       if (previewWindow && !previewWindow.closed) previewWindow.close();
-      alert(`PDF Preview Failed: ${err.message}`);
+      setMessage({ text: `PDF Preview Failed: ${err.message}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -783,7 +781,7 @@ export default function AnnapurnaMicroFinance({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(`PDF Download Failed: ${err.message}`);
+      setMessage({ text: `PDF Download Failed: ${err.message}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -791,7 +789,7 @@ export default function AnnapurnaMicroFinance({
 
   const handleSubmitForVerification = async () => {
     if ((fields.propertyImages || []).length < 2) {
-      alert('Please upload at least 2 photographs of the property before submitting.');
+      setMessage({ text: 'Please upload at least 2 photographs of the property before submitting.', type: 'error' });
       return;
     }
     setLoading(true);
@@ -804,7 +802,7 @@ export default function AnnapurnaMicroFinance({
         router.refresh();
       }
     } catch (err: any) {
-      alert(`Submission failed: ${err.message}`);
+      setMessage({ text: `Submission failed: ${err.message}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -867,7 +865,7 @@ export default function AnnapurnaMicroFinance({
       ));
     } catch (err: any) {
       console.error('Annexure upload error:', err);
-      alert(`Failed to upload Excel sheet: ${err.message}`);
+      setMessage({ text: `Failed to upload Excel sheet: ${err.message}`, type: 'error' });
     } finally {
       setUploadingTarget(null);
     }

@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useMemo, useCallback } from 'react';
@@ -7,7 +8,8 @@ import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
   Section,
@@ -24,7 +26,6 @@ import { SignatureStampControl,
   FloatingNavigator,
   NavItem,
   formatReportDate,
-  EarliestFieldVisitBadge,
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
@@ -171,8 +172,10 @@ export default function VarthanaFinance({
     // Floor-wise
     if (!d.floorConstGF) d.floorConstGF = '';
     if (!d.floorConstFF) d.floorConstFF = '';
+    if (!d.floorConstFourth) d.floorConstFourth = 'NA';
     if (!d.floorPermGF) d.floorPermGF = '';
     if (!d.floorPermFF) d.floorPermFF = '';
+    if (!d.floorPermFourth) d.floorPermFourth = 'NA';
 
     // Completion Status
     if (!d.stageOfConstruction) d.stageOfConstruction = '';
@@ -238,11 +241,11 @@ export default function VarthanaFinance({
       const next = { ...prev, [key]: value };
 
       // Live valuation calculation
-      const landA = parseFloat(String(next.valLandAreaNum ?? 0)) || 0;
-      const landR = parseFloat(String(next.valLandRateNum ?? 0)) || 0;
-      const constA = parseFloat(String(next.valConstAreaNum ?? 0)) || 0;
-      const constR = parseFloat(String(next.valConstRateNum ?? 0)) || 0;
-      const depP = parseFloat(String(next.valDepPercentNum ?? 0)) || 0;
+      const landA = parseSafeFloat(String(next.valLandAreaNum ?? 0)) || 0;
+      const landR = parseSafeFloat(String(next.valLandRateNum ?? 0)) || 0;
+      const constA = parseSafeFloat(String(next.valConstAreaNum ?? 0)) || 0;
+      const constR = parseSafeFloat(String(next.valConstRateNum ?? 0)) || 0;
+      const depP = parseSafeFloat(String(next.valDepPercentNum ?? 0)) || 0;
 
       const calcLandTotal = Math.round(landA * landR);
       const calcConstTotal = Math.round(constA * constR);
@@ -304,7 +307,7 @@ export default function VarthanaFinance({
         [fieldKey]: [...(prev[fieldKey] || []), ...urls],
       }));
     } catch (err: any) {
-      alert('Error uploading map image: ' + err.message);
+      setMessage({ text: 'Error uploading map image: ' + err.message, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -338,7 +341,7 @@ export default function VarthanaFinance({
         documentImageNames: [...(prev.documentImageNames || []), ...names],
       }));
     } catch (err: any) {
-      alert('Error uploading documents: ' + err.message);
+      setMessage({ text: 'Error uploading documents: ' + err.message, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -372,7 +375,7 @@ export default function VarthanaFinance({
         propertyImageNames: [...(prev.propertyImageNames || []), ...names],
       }));
     } catch (err: any) {
-      alert('Error uploading photos: ' + err.message);
+      setMessage({ text: 'Error uploading photos: ' + err.message, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -414,10 +417,10 @@ export default function VarthanaFinance({
         valuation_amount: fields.valTotalValueNum || 0,
         updated_at: new Date().toISOString(),
       });
-      alert('Report submitted successfully!');
+      setMessage({ text: 'Report submitted successfully!', type: 'success' });
       router.refresh();
     } catch (err: any) {
-      alert('Error submitting report: ' + err.message);
+      setMessage({ text: 'Error submitting report: ' + err.message, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -440,7 +443,7 @@ export default function VarthanaFinance({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (err: any) {
-      alert(`Error previewing PDF: ${err.message}`);
+      setMessage({ text: `Error previewing PDF: ${err.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -460,7 +463,7 @@ export default function VarthanaFinance({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(`Error downloading PDF: ${err.message}`);
+      setMessage({ text: `Error downloading PDF: ${err.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -879,6 +882,7 @@ export default function VarthanaFinance({
                     <th className="px-3 py-2 text-left">First Floor</th>
                     <th className="px-3 py-2 text-left">Second Floor</th>
                     <th className="px-3 py-2 text-left">Third Floor</th>
+                    <th className="px-3 py-2 text-left">Fourth Floor</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
@@ -889,6 +893,7 @@ export default function VarthanaFinance({
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstFF || ''} onChange={(e) => updateField('floorConstFF', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstSF || 'NA'} onChange={(e) => updateField('floorConstSF', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstTF || 'NA'} onChange={(e) => updateField('floorConstTF', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstFourth || 'NA'} onChange={(e) => updateField('floorConstFourth', e.target.value)} disabled={isReadOnly} /></td>
                   </tr>
                   <tr>
                     <td className="px-3 py-2 font-medium bg-slate-50 dark:bg-slate-800/40">Permissible Area</td>
@@ -897,6 +902,7 @@ export default function VarthanaFinance({
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermFF || ''} onChange={(e) => updateField('floorPermFF', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermSF || 'NA'} onChange={(e) => updateField('floorPermSF', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermTF || 'NA'} onChange={(e) => updateField('floorPermTF', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermFourth || 'NA'} onChange={(e) => updateField('floorPermFourth', e.target.value)} disabled={isReadOnly} /></td>
                   </tr>
                 </tbody>
               </table>
@@ -937,7 +943,7 @@ export default function VarthanaFinance({
                 <UnitInput
                   suffix="Sq.ft."
                   value={fields.valLandAreaNum ?? 0}
-                  onChange={(v) => updateField('valLandAreaNum', v === '' ? '' : parseFloat(v) || 0)}
+                  onChange={(v) => updateField('valLandAreaNum', v === '' ? '' : parseSafeFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -946,7 +952,7 @@ export default function VarthanaFinance({
                   prefix="Rs."
                   suffix="/Sq.ft."
                   value={fields.valLandRateNum ?? 0}
-                  onChange={(v) => updateField('valLandRateNum', v === '' ? '' : parseFloat(v) || 0)}
+                  onChange={(v) => updateField('valLandRateNum', v === '' ? '' : parseSafeFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -962,7 +968,7 @@ export default function VarthanaFinance({
                 <UnitInput
                   suffix="Sq.ft."
                   value={fields.valConstAreaNum ?? 0}
-                  onChange={(v) => updateField('valConstAreaNum', v === '' ? '' : parseFloat(v) || 0)}
+                  onChange={(v) => updateField('valConstAreaNum', v === '' ? '' : parseSafeFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -971,7 +977,7 @@ export default function VarthanaFinance({
                   prefix="Rs."
                   suffix="/Sq.ft."
                   value={fields.valConstRateNum ?? 0}
-                  onChange={(v) => updateField('valConstRateNum', v === '' ? '' : parseFloat(v) || 0)}
+                  onChange={(v) => updateField('valConstRateNum', v === '' ? '' : parseSafeFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -987,7 +993,7 @@ export default function VarthanaFinance({
                 <UnitInput
                   suffix="%"
                   value={fields.valDepPercentNum ?? 0}
-                  onChange={(v) => updateField('valDepPercentNum', v === '' ? '' : parseFloat(v) || 0)}
+                  onChange={(v) => updateField('valDepPercentNum', v === '' ? '' : parseSafeFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>

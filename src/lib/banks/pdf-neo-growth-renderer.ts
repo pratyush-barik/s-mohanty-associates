@@ -3,7 +3,15 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue, formatRupeesValue, formatAreaValue } from '../bank-input-constraints';
+import {
+  formatYearsValue,
+  formatRupeesValue,
+  formatAreaValue,
+  parseSafeFloat,
+  multiplyExactDecimals,
+  sumDecimals,
+  calculatePercentageValue,
+} from '../bank-input-constraints';
 
 export class PDFNeoGrowthRenderer extends PDFBankRenderer {
   private fields: any;
@@ -318,12 +326,14 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     // Land row
     const landArea = this.getF('landAreaSqft', '');
     const landRate = this.getF('landRateSqft', '');
-    const landVal = Number(this.getF('landValuationVal', 1828800));
+    const landRateNum = parseSafeFloat(landRate, 0);
+    const landValRaw = this.getF('landValuationVal', '');
+    const landVal = landValRaw !== '' ? parseSafeFloat(landValRaw, 0) : multiplyExactDecimals(landArea, landRate);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Land', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
-      { label: `${landArea}sqft`, value: '', labelWidth: 70, valueWidth: 0 },
-      { label: `Rs. ${formatIndianCurrency(Number(landRate))}/-`, value: '', labelWidth: 75, valueWidth: 0 },
+      { label: landArea ? `${landArea}sqft` : 'NA', value: '', labelWidth: 70, valueWidth: 0 },
+      { label: `Rs. ${formatIndianCurrency(landRateNum)}/-`, value: '', labelWidth: 75, valueWidth: 0 },
       { label: `Rs. ${formatIndianCurrency(landVal)}/-`, value: '', labelWidth: CONTENT_W - 389, valueWidth: 0, labelBold: true },
     ]);
 
@@ -331,17 +341,20 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     const constrDesc = this.getF('constructionDesc');
     const constrArea = this.getF('constructionAreaSqft', '');
     const constrRate = this.getF('constructionRateSqft', '');
-    const constrVal = Number(this.getF('constructionValuationVal', 2612000));
+    const constrRateNum = parseSafeFloat(constrRate, 0);
+    const constrValRaw = this.getF('constructionValuationVal', '');
+    const constrVal = constrValRaw !== '' ? parseSafeFloat(constrValRaw, 0) : multiplyExactDecimals(constrArea, constrRate);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: constrDesc, value: '', labelWidth: 220, valueWidth: 0 },
-      { label: `${constrArea}sqft`, value: '', labelWidth: 70, valueWidth: 0 },
-      { label: `Rs. ${formatIndianCurrency(Number(constrRate))}/-`, value: '', labelWidth: 75, valueWidth: 0 },
+      { label: constrArea ? `${constrArea}sqft` : 'NA', value: '', labelWidth: 70, valueWidth: 0 },
+      { label: `Rs. ${formatIndianCurrency(constrRateNum)}/-`, value: '', labelWidth: 75, valueWidth: 0 },
       { label: `Rs. ${formatIndianCurrency(constrVal)}/-`, value: '', labelWidth: CONTENT_W - 389, valueWidth: 0 },
     ]);
 
     // Present stage of construction & Total
     const stage = this.getF('stageOfConstruction', '100%');
+    const totalLandAndConstr = sumDecimals([landVal, constrVal]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Present stage of construction', value: '', labelWidth: 220, valueWidth: 0 },
@@ -353,7 +366,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Total', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
       { label: '', value: '', labelWidth: 145, valueWidth: 0 },
-      { label: `Rs. ${formatIndianCurrency(landVal + constrVal)}/-`, value: '', labelWidth: CONTENT_W - 389, valueWidth: 0, labelBold: true },
+      { label: `Rs. ${formatIndianCurrency(totalLandAndConstr)}/-`, value: '', labelWidth: CONTENT_W - 389, valueWidth: 0, labelBold: true },
     ]);
 
     // Extra Amenities
@@ -386,9 +399,11 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     ]);
 
     // Market Value Summary
-    const totalMarketVal = Number(this.getF('totalMarketValue', landVal + constrVal));
-    const forcedSalePct = Number(this.getF('forcedSalePercent', 80));
-    const forcedSaleVal = Number(this.getF('forcedSaleValue', Math.round((totalMarketVal * forcedSalePct) / 100)));
+    const totalMarketValRaw = this.getF('totalMarketValue', '');
+    const totalMarketVal = totalMarketValRaw !== '' ? parseSafeFloat(totalMarketValRaw, 0) : totalLandAndConstr;
+    const forcedSalePct = parseSafeFloat(this.getF('forcedSalePercent', 80), 80);
+    const forcedSaleValRaw = this.getF('forcedSaleValue', '');
+    const forcedSaleVal = forcedSaleValRaw !== '' ? parseSafeFloat(forcedSaleValRaw, 0) : calculatePercentageValue(totalMarketVal, forcedSalePct);
     const approxRentals = formatRupeesValue(this.getF('approxRentals', ''), 'NA');
 
     this.drawKeyValueRow([

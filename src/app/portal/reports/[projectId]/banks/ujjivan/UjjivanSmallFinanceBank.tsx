@@ -2,7 +2,7 @@
 
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
@@ -26,17 +26,15 @@ import { SignatureStampControl,
   NavItem,
   formatReportDate,
   BasePhotoBucketModal,
+  useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFUjjivanRenderer } from '@/lib/banks/pdf-ujjivan-renderer';
 import {
   sanitizePositiveFloat,
-  sanitizePositiveFloatWithNA,
-  sanitizePositiveInt,
   sanitizePercentage,
-  sanitizePositiveRange,
-  sanitizeYearsWithNA,
   sanitizeDimensionWithNA,
   parseSafeFloat,
   multiplyExactDecimals,
@@ -155,8 +153,8 @@ export default function UjjivanSmallFinanceBank({
 
     if (!d.dimAminEW) d.dimAminEW = 'NA';
     if (!d.dimAminNS) d.dimAminNS = 'NA';
-    if (!d.dimActEW) d.dimActEW = '90\'-0"';
-    if (!d.dimActNS) d.dimActNS = '13\'-0"';
+    if (!d.dimActEW) d.dimActEW = '';
+    if (!d.dimActNS) d.dimActNS = '';
 
     // SECTION 4: Technical & Structural Details
     if (!d.typeOfConstruction) d.typeOfConstruction = 'RCC Framed';
@@ -167,37 +165,37 @@ export default function UjjivanSmallFinanceBank({
     if (!d.compoundWall) d.compoundWall = 'No';
     if (!d.superStructure) d.superStructure = 'RCC Framed structure';
     if (!d.roofType) d.roofType = 'RCC Roof';
-    if (!d.doorsWindows) d.doorsWindows = 'grilled door & window';
-    if (!d.flooring) d.flooring = 'Tile';
+    if (!d.doorsWindows) d.doorsWindows = '';
+    if (!d.flooring) d.flooring = '';
     if (!d.yearOfConstruction) d.yearOfConstruction = '';
-    if (!d.ageOfBuilding) d.ageOfBuilding = '0';
-    if (!d.futureLifeRcc) d.futureLifeRcc = '60';
-    if (!d.futureLifeAcSheet) d.futureLifeAcSheet = '0';
+    if (!d.ageOfBuilding) d.ageOfBuilding = '';
+    if (!d.futureLifeRcc) d.futureLifeRcc = '';
+    if (!d.futureLifeAcSheet) d.futureLifeAcSheet = '';
 
     // SECTION 5: Statutory & Floor Areas
-    if (!d.siteAreaSchedule) d.siteAreaSchedule = '1176sqft (As per ROR)';
+    if (!d.siteAreaSchedule) d.siteAreaSchedule = '';
     if (!d.siteAreaPlan) d.siteAreaPlan = 'NA';
-    if (!d.siteAreaActual) d.siteAreaActual = '1176sqft (As per Actual)';
-    if (!d.statutoryApprovalDetails) d.statutoryApprovalDetails = 'Approval Plan not Provided';
+    if (!d.siteAreaActual) d.siteAreaActual = '';
+    if (!d.statutoryApprovalDetails) d.statutoryApprovalDetails = '';
     if (!d.approvalNumberAndDate) d.approvalNumberAndDate = 'NA';
     if (!d.fsiFarPermitted) d.fsiFarPermitted = 'NA';
     if (!d.permittedUse) d.permittedUse = 'NA';
-    if (!d.actualUse) d.actualUse = 'Under construction (Residential)';
+    if (!d.actualUse) d.actualUse = '';
     if (!d.approvedFloors) d.approvedFloors = 'NA';
-    if (!d.asBuiltFloors) d.asBuiltFloors = 'G+3';
+    if (!d.asBuiltFloors) d.asBuiltFloors = '';
     if (!d.adheresToNbcBis) d.adheresToNbcBis = 'Yes';
     if (!d.adheresToNdma) d.adheresToNdma = 'Yes';
 
     // Floorwise BUA
     if (!d.buaGfPerm) d.buaGfPerm = 'NA';
-    if (!d.buaGfAct) d.buaGfAct = '1162';
+    if (!d.buaGfAct) d.buaGfAct = '';
     if (!d.buaFfPerm) d.buaFfPerm = 'NA';
-    if (!d.buaFfAct) d.buaFfAct = '1162';
+    if (!d.buaFfAct) d.buaFfAct = '';
     if (!d.buaSfPerm) d.buaSfPerm = 'NA';
-    if (!d.buaSfAct) d.buaSfAct = '1162';
+    if (!d.buaSfAct) d.buaSfAct = '';
     if (!d.buaTfPerm) d.buaTfPerm = 'NA';
-    if (!d.buaTfAct) d.buaTfAct = '1162';
-    if (!d.carpetArea) d.carpetArea = '3950.8';
+    if (!d.buaTfAct) d.buaTfAct = '';
+    if (!d.carpetArea) d.carpetArea = '';
     if (!d.adherenceSanctionPlan) d.adherenceSanctionPlan = 'NA';
     if (!d.devHorizontal) d.devHorizontal = 'NA';
     if (!d.devVertical) d.devVertical = 'NA';
@@ -205,31 +203,31 @@ export default function UjjivanSmallFinanceBank({
     if (!d.riskOfDemolition) d.riskOfDemolition = 'LOW';
     if (!d.propertyTenure) d.propertyTenure = 'Free Hold';
     if (!d.internalComposition) d.internalComposition = 'Good';
-    if (!d.presentOccupancy) d.presentOccupancy = 'Vacant (Under construction)';
+    if (!d.presentOccupancy) d.presentOccupancy = '';
 
     // SECTION 6: Valuation & Calculations (Table 22)
-    if (!d.vicinityMarketRateMin) d.vicinityMarketRateMin = '6000';
-    if (!d.vicinityMarketRateMax) d.vicinityMarketRateMax = '8000';
-    if (!d.adoptedSalesRate) d.adoptedSalesRate = '8000';
+    if (!d.vicinityMarketRateMin) d.vicinityMarketRateMin = '';
+    if (!d.vicinityMarketRateMax) d.vicinityMarketRateMax = '';
+    if (!d.adoptedSalesRate) d.adoptedSalesRate = '';
     if (!d.constructionEstimateCustomer) d.constructionEstimateCustomer = 'NA';
-    if (!d.landAreaSqft) d.landAreaSqft = '1176';
-    if (!d.buaFar100) d.buaFar100 = '1764';
-    if (!d.rateFar100) d.rateFar100 = '2000';
-    if (!d.buaFarStage) d.buaFarStage = '1764';
-    if (!d.rateFarStage) d.rateFarStage = '1600';
-    if (!d.stagePercentage) d.stagePercentage = '80';
-    if (!d.valOthers) d.valOthers = '0';
-    if (!d.valElevation) d.valElevation = '0';
-    if (!d.valInteriors) d.valInteriors = '0';
+    if (!d.landAreaSqft) d.landAreaSqft = '';
+    if (!d.buaFar100) d.buaFar100 = '';
+    if (!d.rateFar100) d.rateFar100 = '';
+    if (!d.buaFarStage) d.buaFarStage = '';
+    if (!d.rateFarStage) d.rateFarStage = '';
+    if (!d.stagePercentage) d.stagePercentage = '';
+    if (!d.valOthers) d.valOthers = '';
+    if (!d.valElevation) d.valElevation = '';
+    if (!d.valInteriors) d.valInteriors = '';
 
     // SECTION 7: Work Status & Recommendation
     if (!d.geoTagLatitude) d.geoTagLatitude = p.latitude || '';
     if (!d.geoTagLongitude) d.geoTagLongitude = p.longitude || '';
-    if (!d.workStatusDescription) d.workStatusDescription = 'G+3=plastering work completed.';
-    if (!d.progressCivil) d.progressCivil = '80';
-    if (!d.recommendedCivil) d.recommendedCivil = '85';
-    if (!d.progressInteriors) d.progressInteriors = '80';
-    if (!d.recommendedInteriors) d.recommendedInteriors = '85';
+    if (!d.workStatusDescription) d.workStatusDescription = '';
+    if (!d.progressCivil) d.progressCivil = '';
+    if (!d.recommendedCivil) d.recommendedCivil = '';
+    if (!d.progressInteriors) d.progressInteriors = '';
+    if (!d.recommendedInteriors) d.recommendedInteriors = '';
 
     // SECTION 8: Remarks & Declaration
     if (!d.synthesisRemarks) {
@@ -245,8 +243,7 @@ export default function UjjivanSmallFinanceBank({
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [uploading, setUploading] = useState<string | false>(false);
-  const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [autoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [showBucketModal, setShowBucketModal] = useState(false);
 
@@ -259,6 +256,12 @@ export default function UjjivanSmallFinanceBank({
   const totalActualBua = useMemo(() => {
     return sumDecimals([fields.buaGfAct, fields.buaFfAct, fields.buaSfAct, fields.buaTfAct]);
   }, [fields.buaGfAct, fields.buaFfAct, fields.buaSfAct, fields.buaTfAct]);
+
+  const totalPermBua = useMemo(() => {
+    const vals = [fields.buaGfPerm, fields.buaFfPerm, fields.buaSfPerm, fields.buaTfPerm];
+    const hasNumeric = vals.some(v => v && !/^n\/?a$/i.test(String(v).trim()) && parseSafeFloat(v, 0) > 0);
+    return hasNumeric ? sumDecimals(vals) : null;
+  }, [fields.buaGfPerm, fields.buaFfPerm, fields.buaSfPerm, fields.buaTfPerm]);
 
   // Table 22 Financial Valuation Engine Calculations
   const calculations = useMemo(() => {
@@ -333,6 +336,7 @@ export default function UjjivanSmallFinanceBank({
       const mergedFields = {
         ...fields,
         buaTotalAct: totalActualBua,
+        buaTotalPerm: totalPermBua !== null ? String(totalPermBua) : 'NA',
         calculatedLandValue: calculations.landValue,
         calculatedVal100: calculations.val100,
         calculatedValStage: calculations.valStage,
@@ -350,11 +354,11 @@ export default function UjjivanSmallFinanceBank({
       window.open(url, '_blank');
     } catch (err: any) {
       console.error('Failed to preview PDF:', err);
-      alert('Error generating PDF preview: ' + (err.message || 'Unknown error'));
+      setMessage({ text: 'Error generating PDF preview: ' + (err.message || 'Unknown error'), type: 'error' });
     } finally {
       setPreviewing(false);
     }
-  }, [fields, projectCode, totalActualBua, calculations]);
+  }, [fields, projectCode, totalActualBua, totalPermBua, calculations]);
 
   // PDF Download Handler
   const handleDownloadPDF = useCallback(async () => {
@@ -362,6 +366,7 @@ export default function UjjivanSmallFinanceBank({
       const mergedFields = {
         ...fields,
         buaTotalAct: totalActualBua,
+        buaTotalPerm: totalPermBua !== null ? String(totalPermBua) : 'NA',
         calculatedLandValue: calculations.landValue,
         calculatedVal100: calculations.val100,
         calculatedValStage: calculations.valStage,
@@ -385,9 +390,9 @@ export default function UjjivanSmallFinanceBank({
       URL.revokeObjectURL(url);
     } catch (err: any) {
       console.error('Failed to download PDF:', err);
-      alert('Error downloading PDF: ' + (err.message || 'Unknown error'));
+      setMessage({ text: 'Error downloading PDF: ' + (err.message || 'Unknown error'), type: 'error' });
     }
-  }, [fields, projectCode, totalActualBua, calculations]);
+  }, [fields, projectCode, totalActualBua, totalPermBua, calculations]);
 
   // Draft Save Handler
   const handleSaveDraft = useCallback(async () => {
@@ -396,6 +401,7 @@ export default function UjjivanSmallFinanceBank({
       const payload = {
         ...fields,
         buaTotalAct: totalActualBua,
+        buaTotalPerm: totalPermBua !== null ? String(totalPermBua) : 'NA',
         calculatedPresentValue: calculations.presentValue,
         calculatedForcedSaleValue: calculations.forcedSaleValue,
         calculatedAfterCompletionValue: calculations.afterCompletionValue,
@@ -412,93 +418,28 @@ export default function UjjivanSmallFinanceBank({
     } finally {
       setSaving(false);
     }
-  }, [projectId, fields, totalActualBua, calculations]);
+  }, [projectId, fields, totalActualBua, totalPermBua, calculations]);
 
   // Document, Map, and Photograph upload handlers
-  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('documents');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/docs/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(file.name.replace(/\.[^/.]+$/, ''));
-      }
-      setFields(prev => ({
-        ...prev,
-        documentImages: [...(prev.documentImages || []), ...newUrls],
-        documentImageNames: [...(prev.documentImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapUpload = async (mapKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading(mapKey);
-      const newUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/maps/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-      }
-      setFields(prev => ({
-        ...prev,
-        [mapKey]: [...(prev[mapKey] || []), ...newUrls],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('photos');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/photos/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(`Photograph ${(fields.propertyImages?.length || 0) + i + 1}`);
-      }
-      setFields(prev => ({
-        ...prev,
-        propertyImages: [...(prev.propertyImages || []), ...newUrls],
-        propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields: fields,
+    setFields: setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields: fields,
+    setFields: setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields: fields,
+    setFields: setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const uploading = docUploading || !!mapUploading || photoUploading;
   const handleSubmit = async () => {
     if (!confirm('Are you sure you want to submit this Ujjivan Small Finance Bank report?')) return;
     try {
@@ -511,10 +452,10 @@ export default function UjjivanSmallFinanceBank({
         calculatedAfterCompletionValue: calculations.afterCompletionValue,
         updated_at: new Date().toISOString(),
       });
-      alert('Report submitted for verification!');
+      setMessage({ text: 'Report submitted for verification!', type: 'success' });
       router.refresh();
     } catch (err: any) {
-      alert('Error submitting report: ' + err.message);
+      setMessage({ text: 'Error submitting report: ' + err.message, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -1464,7 +1405,7 @@ export default function UjjivanSmallFinanceBank({
                   </tr>
                   <tr className="bg-slate-900/60 font-semibold text-emerald-400">
                     <td className="p-3">Total Built-up Area</td>
-                    <td className="p-3">NA</td>
+                    <td className="p-3">{totalPermBua !== null ? `${totalPermBua.toLocaleString('en-IN')} Sft` : 'NA'}</td>
                     <td className="p-3">{totalActualBua.toLocaleString('en-IN')} Sft</td>
                   </tr>
                 </tbody>
@@ -1919,80 +1860,30 @@ export default function UjjivanSmallFinanceBank({
             title="Documents"
             sectionId="ujjivan-sec-docs"
             sectionNumber={9}
-            documentImages={fields.documentImages || []}
-            documentImageNames={fields.documentImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onUploadDocuments={handleDocUpload}
-            onRemoveDocument={(idx: number) => setFields(p => ({
-              ...p,
-              documentImages: (p.documentImages || []).filter((_: any, i: number) => i !== idx),
-              documentImageNames: (p.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-            }))}
-            onDocumentNameChange={(idx: number, name: string) => {
-              const arr = [...(fields.documentImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFields(p => ({ ...p, documentImageNames: arr }));
-            }}
-            onReorderDocuments={(newImgs: string[], newNames: string[]) => setFields(p => ({ ...p, documentImages: newImgs, documentImageNames: newNames }))}
+            {...getDocumentSectionProps(fields)}
           />
 
           <BaseMapsSection
             title="Maps"
             sectionId="ujjivan-sec-maps"
             sectionNumber={10}
-            locationMapImages={fields.locationMapImages || []}
-            mouzaMapImages={fields.mouzaMapImages || []}
-            sketchMapImages={fields.sketchMapImages || []}
-            cadastralMapImages={fields.cadastralMapImages || []}
-            bdaMapImages={fields.bdaMapImages || []}
             latitude={fields.geoTagLatitude}
             longitude={fields.geoTagLongitude}
             fields={fields}
             hasExternalCoordinatesField={true}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onLocationMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('locationMapImages', e)}
-            onLocationMapRemove={(idx?: number) => setFields(p => ({ ...p, locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onMouzaMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('mouzaMapImages', e)}
-            onMouzaMapRemove={(idx?: number) => setFields(p => ({ ...p, mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onSketchMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('sketchMapImages', e)}
-            onSketchMapRemove={(idx?: number) => setFields(p => ({ ...p, sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onCadastralMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('cadastralMapImages', e)}
-            onCadastralMapRemove={(idx?: number) => setFields(p => ({ ...p, cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onBdaMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('bdaMapImages', e)}
-            onBdaMapRemove={(idx?: number) => setFields(p => ({ ...p, bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onReorderLocationMap={(newImgs: string[]) => setFields(p => ({ ...p, locationMapImages: newImgs }))}
-            onReorderMouzaMap={(newImgs: string[]) => setFields(p => ({ ...p, mouzaMapImages: newImgs }))}
-            onReorderSketchMap={(newImgs: string[]) => setFields(p => ({ ...p, sketchMapImages: newImgs }))}
-            onReorderCadastralMap={(newImgs: string[]) => setFields(p => ({ ...p, cadastralMapImages: newImgs }))}
-            onReorderBdaMap={(newImgs: string[]) => setFields(p => ({ ...p, bdaMapImages: newImgs }))}
+            {...getMapSectionProps(fields)}
           />
 
           <BasePhotographsSection
             title="Photographs"
             sectionId="ujjivan-sec-photos"
             sectionNumber={11}
-            propertyImages={fields.propertyImages || []}
-            propertyImageNames={fields.propertyImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
             bucketCount={bucketImages?.length || 0}
             onOpenBucketPicker={() => setShowBucketModal(true)}
-            onUploadImages={handlePhotoUpload}
-            onRemoveImage={(idx: number) => setFields(p => ({
-              ...p,
-              propertyImages: (p.propertyImages || []).filter((_: any, i: number) => i !== idx),
-              propertyImageNames: (p.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-            }))}
-            onImageNameChange={(idx: number, name: string) => {
-              const arr = [...(fields.propertyImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFields(p => ({ ...p, propertyImageNames: arr }));
-            }}
-            onReorderImages={(newImgs: string[], newNames: string[]) => setFields(p => ({ ...p, propertyImages: newImgs, propertyImageNames: newNames }))}
+            {...getPhotoSectionProps(fields)}
           />
           {/* Sticky Action Bar */}
           <ReportActionBar

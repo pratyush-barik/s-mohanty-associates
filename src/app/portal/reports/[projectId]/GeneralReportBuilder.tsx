@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification, getBucketImages, deleteBucketImage } from '@/app/actions/project';
@@ -14,6 +15,7 @@ import { sanitizeFilenameCode } from '@/lib/utils';
 import { UnitInput } from '@/components/UnitInput';
 import { SelectWithCustom, STANDARD_ROOF_OPTIONS } from '@/components/SelectWithCustom';
 import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue } from '@/lib/unit-input-formatters';
+import { BaseDateInput, getEarliestFieldVisit, uploadReportMediaFiles, type FieldVisitInfo } from './banks/BaseBankReportComponents';
 // @ts-ignore
 import * as XLSX from 'xlsx';
 
@@ -101,86 +103,6 @@ export function getFloorName(index: number): string {
   return `${numberToOrdinalWord(index)} Floor`;
 }
 
-// ─── Field Visit Info & Helpers ─────────────────────────────────────────
-export interface FieldVisitInfo {
-  dateStr: string;
-  date?: string;
-  rawDate?: Date;
-  engineerName?: string;
-  source: 'first_photo' | 'prefill' | 'today';
-}
-
-export function getEarliestFieldVisit(bucketImages?: any[], prefill?: any): FieldVisitInfo {
-  if (Array.isArray(bucketImages) && bucketImages.length > 0) {
-    const valid = bucketImages
-      .map(img => {
-        const d = img?.createdAt ? new Date(img.createdAt) : null;
-        return {
-          img,
-          date: d && !isNaN(d.getTime()) ? d : null,
-          name: img?.employee?.name || img?.employeeId || ''
-        };
-      })
-      .filter(item => item.date !== null)
-      .sort((a, b) => a.date!.getTime() - b.date!.getTime());
-
-    if (valid.length > 0) {
-      const dateFormatted = formatReportDate(valid[0].date!);
-      return {
-        dateStr: dateFormatted,
-        date: dateFormatted,
-        rawDate: valid[0].date!,
-        engineerName: valid[0].name,
-        source: 'first_photo'
-      };
-    }
-  }
-
-  const preDate = prefill?.fieldVisitDate || prefill?.inspectionDate || prefill?.dateOfInspection || prefill?.dateOfVisit;
-  if (preDate) {
-    const dateFormatted = formatReportDate(preDate);
-    return {
-      dateStr: dateFormatted,
-      date: dateFormatted,
-      engineerName: prefill?.assignedEngineerName || prefill?.visitingEngineer || prefill?.engineerName || '',
-      source: 'prefill'
-    };
-  }
-
-  const todayFormatted = formatReportDate(new Date());
-  return {
-    dateStr: todayFormatted,
-    date: todayFormatted,
-    source: 'today'
-  };
-}
-
-export function toISODate(d?: string | null | Date): string {
-  if (!d) return '';
-  if (d instanceof Date) {
-    if (isNaN(d.getTime())) return '';
-    return d.toISOString().split('T')[0];
-  }
-  const t = String(d).trim();
-  if (!t || t === 'NA' || t === 'N/A') return '';
-  const ddmmyyyy = t.match(/^(\d{1,2})[\/\.](\d{1,2})[\/\.](\d{4})/);
-  if (ddmmyyyy) {
-    const [, dd, mm, yyyy] = ddmmyyyy;
-    return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
-  }
-  const dd_mm_yyyy = t.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
-  if (dd_mm_yyyy) {
-    const [, dd, mm, yyyy] = dd_mm_yyyy;
-    return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
-  }
-  const yyyymmdd = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (yyyymmdd) {
-    const [, yyyy, mm, dd] = yyyymmdd;
-    return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
-  }
-  return '';
-}
-
 const fmtDate = (d?: string | null) => formatReportDate(d, '________');
 
 // ─── Types ─────────────────────────────────────────────────────────
@@ -200,7 +122,7 @@ export function deriveApproachRoadWidthRange(actualStr: string): string {
   if (!actualStr || !actualStr.trim()) return '';
   const numMatch = actualStr.match(/[\d.]+/);
   if (!numMatch) return '';
-  let valInFeet = parseFloat(numMatch[0]);
+  let valInFeet = parseSafeFloat(numMatch[0], NaN);
   if (isNaN(valInFeet) || valInFeet <= 0) return '';
   if (/m|meter|mtr/i.test(actualStr)) {
     valInFeet = valInFeet * 3.28084;
@@ -216,7 +138,7 @@ export function deriveAgeOfPropertyRange(actualStr: string): string {
   if (/new|under construction/i.test(actualStr.trim())) return '1-10 years';
   const numMatch = actualStr.match(/[\d.]+/);
   if (!numMatch) return '';
-  const age = parseFloat(numMatch[0]);
+  const age = parseSafeFloat(numMatch[0], NaN);
   if (isNaN(age) || age < 0) return '';
   if (age <= 10) return '1-10 years';
   if (age <= 25) return '11-25 years';
@@ -315,21 +237,7 @@ const calculateTotalLandValue = (
   return Math.round((totalValue + Number.EPSILON) * 100) / 100;
 };
 
-const blockNegativeKeys = (e: React.KeyboardEvent<HTMLInputElement>) => {
-  if (['-', '+', 'e', 'E'].includes(e.key)) {
-    e.preventDefault();
-  }
-};
 
-const sanitizePositiveDecimal = (val: string): string => {
-  if (!val) return '';
-  let cleaned = val.replace(/[^0-9.]/g, '');
-  const parts = cleaned.split('.');
-  if (parts.length > 2) {
-    cleaned = parts[0] + '.' + parts.slice(1).join('');
-  }
-  return cleaned;
-};
 
 interface ReportFields {
   // Section 1 – General Details
@@ -784,110 +692,6 @@ export function EarliestFieldVisitBadge({
   );
 }
 
-export function BaseDateInput({
-  value,
-  onChange,
-  label,
-  placeholder = 'DD/MM/YYYY',
-  disabled = false,
-  span,
-  className = '',
-  max,
-  min,
-}: {
-  value?: string | null;
-  onChange: (val: string) => void;
-  label?: React.ReactNode;
-  placeholder?: string;
-  disabled?: boolean;
-  span?: number;
-  className?: string;
-  max?: string;
-  min?: string;
-}) {
-  const hiddenDateRef = useRef<HTMLInputElement>(null);
-  const strVal = value || '';
-  const isoVal = toISODate(strVal);
-
-  const handleOpenPicker = () => {
-    if (disabled) return;
-    try {
-      if (hiddenDateRef.current && typeof (hiddenDateRef.current as any).showPicker === 'function') {
-        (hiddenDateRef.current as any).showPicker();
-      } else {
-        hiddenDateRef.current?.click();
-      }
-    } catch {
-      hiddenDateRef.current?.click();
-    }
-  };
-
-  const inputContent = (
-    <div className="relative flex items-center w-full group">
-      <input
-        type="text"
-        className={`${inputCls} pr-10 ${className}`.trim()}
-        value={strVal}
-        onChange={e => onChange(e.target.value)}
-        onBlur={() => {
-          if (strVal && strVal.trim() && strVal !== 'NA' && strVal !== 'N/A') {
-            const formatted = formatReportDate(strVal);
-            if (formatted && formatted !== '________' && formatted !== strVal) {
-              onChange(formatted);
-            }
-          }
-        }}
-        disabled={disabled}
-        placeholder={placeholder}
-      />
-      {!disabled ? (
-        <div className="absolute right-1.5 flex items-center">
-          <input
-            ref={hiddenDateRef}
-            type="date"
-            value={isoVal}
-            max={max ? toISODate(max) : undefined}
-            min={min ? toISODate(min) : undefined}
-            tabIndex={-1}
-            aria-hidden="true"
-            className="opacity-0 absolute pointer-events-none w-0 h-0"
-            onChange={e => {
-              if (e.target.value) {
-                onChange(formatReportDate(e.target.value));
-              }
-            }}
-          />
-          <button
-            type="button"
-            onClick={handleOpenPicker}
-            title="Choose date from calendar"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors cursor-pointer flex items-center justify-center"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </button>
-        </div>
-      ) : (
-        <div className="absolute right-2.5 flex items-center pointer-events-none text-slate-300">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        </div>
-      )}
-    </div>
-  );
-
-  if (label) {
-    return (
-      <Field label={typeof label === 'string' ? label : ''} span={span}>
-        {inputContent}
-      </Field>
-    );
-  }
-  return inputContent;
-}
-
 export function BasePhotographsSection({
   propertyImages = [],
   propertyImageNames = [],
@@ -1147,89 +951,8 @@ export function BasePhotographsSection({
 
 /** 3-Column Option Field matching sample report format:
  * Col1 = Label | Col2 = All Options (clickable) | Col3 = Selected Value */
-function OptionField({ label, options, value, onChange, disabled, customValue, onCustomChange, showCustomInput = false }: {
-  label: string; options: string[]; value: string; onChange: (v: string) => void; disabled?: boolean;
-  customValue?: string; onCustomChange?: (v: string) => void; showCustomInput?: boolean;
-}) {
-  return (
-    <div className="border border-[#c8d6e5] rounded-lg overflow-hidden">
-      <div className="flex min-h-[40px]">
-        {/* Col 1: Label */}
-        <div className="w-44 md:w-52 shrink-0 bg-[#d5e8f5] px-3 py-2 text-[10px] font-bold text-[#1a3a5c] uppercase tracking-wider border-r border-[#c8d6e5] flex items-start pt-2.5">
-          {label}
-        </div>
-        {/* Col 2: Options List */}
-        <div className="w-48 md:w-56 shrink-0 border-r border-[#c8d6e5]">
-          {options.map(opt => (
-            <div
-              key={opt}
-              onClick={() => !disabled && onChange(opt)}
-              className={`px-3 py-1.5 text-xs border-b border-[#c8d6e5] last:border-b-0 transition-colors
-                ${value === opt ? 'bg-[#a8cce0] font-bold text-[#0f2038]' : 'bg-[#e8f0f8] text-[#333]'}
-                ${disabled ? 'cursor-default opacity-70' : 'cursor-pointer hover:bg-[#c5ddf0]'}`}
-            >
-              {opt}
-            </div>
-          ))}
-        </div>
-        {/* Col 3: Selected Value */}
-        <div className="flex-1 flex items-center px-4 py-2 bg-white min-w-0">
-          {showCustomInput ? (
-            <div className="w-full space-y-1.5">
-              <span className="text-sm font-semibold text-[#0f2038] block">{value || '\u2014'}</span>
-              <input
-                className="w-full px-2 py-1.5 rounded border border-[#dee2e6] bg-white text-[#212529] text-xs focus:outline-none focus:ring-1 focus:ring-[#b8860b]/30 disabled:bg-[#f1f3f5]"
-                value={customValue || ''}
-                onChange={e => onCustomChange?.(e.target.value)}
-                disabled={disabled}
-                placeholder="Additional remarks..."
-              />
-            </div>
-          ) : (
-            <span className="text-sm font-semibold text-[#0f2038]">{value || '\u2014'}</span>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /** Landmark/Distance field: Label | Sub-labels | Input values */
-function LandmarkField({ label, rows, disabled }: {
-  label: string;
-  rows: { subLabel: string; value: string; onChange: (v: string) => void }[];
-  disabled?: boolean;
-}) {
-  return (
-    <div className="border border-[#c8d6e5] rounded-lg overflow-hidden">
-      <div className="flex min-h-[40px]">
-        <div className="w-44 md:w-52 shrink-0 bg-[#d5e8f5] px-3 py-2 text-[10px] font-bold text-[#1a3a5c] uppercase tracking-wider border-r border-[#c8d6e5] flex items-start pt-2.5">
-          {label}
-        </div>
-        <div className="w-48 md:w-56 shrink-0 border-r border-[#c8d6e5]">
-          {rows.map((r, i) => (
-            <div key={i} className="px-3 py-1.5 text-xs border-b border-[#c8d6e5] last:border-b-0 bg-[#e8f0f8] font-semibold text-[#333]">
-              {r.subLabel}
-            </div>
-          ))}
-        </div>
-        <div className="flex-1 min-w-0">
-          {rows.map((r, i) => (
-            <div key={i} className="border-b border-[#c8d6e5] last:border-b-0">
-              <input
-                className="w-full px-3 py-1.5 text-xs bg-white text-[#212529] focus:outline-none focus:bg-[#fffbf0] disabled:bg-[#f1f3f5] disabled:text-[#6c757d]"
-                value={r.value}
-                onChange={e => r.onChange(e.target.value)}
-                disabled={disabled}
-                placeholder="Enter details..."
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const DEFAULT_DOCUMENT_LABEL = 'Document';
 
@@ -2201,7 +1924,7 @@ interface GeneralReportBuilderProps {
   onResetWizard?: () => void;
 }
 
-export default function GeneralReportBuilder({ projectId, projectCode, initialFields, status, userRole = 'REPORT_EMPLOYEE', bucketImages = [], prefill, onWizardComplete, onNavigateToBuilder, onResetWizard }: GeneralReportBuilderProps) {
+export default function GeneralReportBuilder({ projectId, projectCode, initialFields, status, userRole = 'REPORT_EMPLOYEE', bucketImages = [], prefill, onWizardComplete: _onWizardComplete, onNavigateToBuilder: _onNavigateToBuilder, onResetWizard }: GeneralReportBuilderProps) {
   const mappedServiceId = prefill?.propertyType
     ? SERVICES_LIST.find(s => s.title.toLowerCase() === prefill.propertyType?.toLowerCase())?.id
     : undefined;
@@ -2262,7 +1985,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
 
   const [fields, setFields] = useState<ReportFields>(() => decodeHtmlEntitiesDeep(merged));
   const [loading, setLoading] = useState(false);
-  const [loadingText, setLoadingText] = useState('Loading...');
+  const [loadingText] = useState('Loading...');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [uploading, setUploading] = useState<boolean | string>(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -2283,7 +2006,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
 
       const res = await deleteBucketImage(img.id);
       if (res.error) {
-        alert(res.error);
+        setMessage({ text: res.error, type: 'error' });
       } else {
         setLocalBucketImages(prev => prev.filter(i => i.id !== img.id));
         setBucketSelected(prev => {
@@ -2294,7 +2017,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
       }
     } catch (e) {
       console.error('Delete error:', e);
-      alert('Failed to delete photo.');
+      setMessage({ text: 'Failed to delete photo.', type: 'error' });
     }
   };
 
@@ -2414,7 +2137,9 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
       if (bypassUnloadRef.current || isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) {
+        console.warn('Unload beacon draft save failed:', err);
+      }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -2466,13 +2191,6 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
     handleChange('additionalAmenities', next.length > 0 ? next.join(', ') : 'Not Applicable');
   };
 
-  const handleResetWizard = async () => {
-    if (confirm("Are you sure you want to change report parameters? This will permanently clear all your typed data and reset the report.")) {
-      if (onResetWizard) {
-        onResetWizard();
-      }
-    }
-  };
   const isManagerOrOwner = userRole === 'MANAGER' || userRole === 'OWNER';
 
   const handleChange = useCallback((field: keyof ReportFields, value: any) => {
@@ -2776,31 +2494,14 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
     setUploading('documentImages');
     setUploadError(null);
     try {
-      const newUrls = [...(fields.documentImages || [])];
-      const newNames = [...(fields.documentImageNames || [])];
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        if (file.size > 10 * 1024 * 1024) {
-          setUploadError(`${file.name}: exceeds 10MB.`);
-          continue;
-        }
-        const ext = file.name.split('.').pop();
-        const fileName = `doc-${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
-        const filePath = `temp-photos/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) {
-          setUploadError(`Failed: ${error.message}`);
-          continue;
-        }
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
-        newNames.push(nameWithoutExt || 'Document');
-      }
+      const uploaded = await uploadReportMediaFiles(fileList, projectId, 'doc', 10);
+      const uploadedNames = Array.from(fileList)
+        .slice(0, uploaded.length)
+        .map(file => file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ') || 'Document');
       setFields(prev => ({
         ...prev,
-        documentImages: newUrls,
-        documentImageNames: newNames,
+        documentImages: [...(prev.documentImages || []), ...uploaded],
+        documentImageNames: [...(prev.documentImageNames || []), ...uploadedNames],
       }));
     } catch (err: any) {
       setUploadError(`Failed: ${err?.message || String(err)}`);
@@ -2849,24 +2550,8 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
     setUploadError(null);
     try {
       const currentImages = normalizeMapImages(fields[fieldKey]);
-      const newUrls = [...currentImages];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.size > 10 * 1024 * 1024) {
-          setUploadError(`${file.name}: exceeds 10MB.`);
-          continue;
-        }
-        const ext = file.name.split('.').pop();
-        const fileName = `map-${uploadTag}-${projectId}-${Date.now()}-${Math.random().toString(36).substring(2)}.${ext}`;
-        const filePath = `temp-photos/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) {
-          setUploadError(`Failed: ${error.message}`);
-          continue;
-        }
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-      }
+      const uploaded = await uploadReportMediaFiles(files, projectId, `map-${uploadTag}`, 10);
+      const newUrls = [...currentImages, ...uploaded];
       setFields(prev => ({
         ...prev,
         [fieldKey]: newUrls,
@@ -2986,19 +2671,8 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
     setUploadError(null);
 
     try {
-      const newUrls = [...(fields[fieldName] || [])];
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); continue; }
-        const ext = file.name.split('.').pop();
-        const fileName = `${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
-        const filePath = `temp-photos/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) { setUploadError(`Failed: ${error.message}`); continue; }
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-      }
-      handleChange(fieldName, newUrls);
+      const uploaded = await uploadReportMediaFiles(fileList, projectId, 'photo', 10);
+      handleChange(fieldName, [...(fields[fieldName] || []), ...uploaded]);
     } catch (err: any) {
       setUploadError(`Failed: ${err?.message || String(err)}`);
     } finally {
@@ -3693,623 +3367,6 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
   };
 
   // ── PDF Content Blocks (dynamically paginated) ──
-  function generatePDFBlocks(): string[] {
-    const ff = "'Times New Roman', serif";
-    const ts = `width:100%;border-collapse:collapse;font-family:${ff};`;
-    const cellBorder = '1px solid #000';
-    const cellPad = '4px 6px 4px 6px';
-    const lblBg = 'rgba(219, 230, 240, 0.5)';
-    const optLblBg = 'rgba(219, 230, 240, 0.5)';
-
-    // ── Row helpers ──
-    // Simple inline row: full-width "Label: - Value"
-    const simpleRow = (label: string, val: string) => {
-      return `<tr><td colspan="3" style="border:${cellBorder};padding:${cellPad};font-family:${ff};font-size:12pt;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${label}: - <b>${val || 'N/A'}</b></td></tr>`;
-    };
-
-    // Inline slash option row: full-width bordered box with slash-separated options, only selected bolded
-    const inlineSlashOptionRow = (
-      prefix: string,
-      options: string[],
-      selectedVal: string,
-      otherVal?: string,
-      separator: string = '/ '
-    ) => {
-      const selLower = (selectedVal || '').trim().toLowerCase();
-      const isOther = selLower === 'other' || (!options.some(o => o.toLowerCase() === selLower) && Boolean(selectedVal && selectedVal !== 'N/A'));
-      const customVal = isOther ? (otherVal?.trim() || (selLower !== 'other' ? selectedVal.trim() : '')) : '';
-
-      const partsHtml = options.map((opt, i) => {
-        const isSelected = !isOther && opt.toLowerCase() === selLower;
-        const boldTag = isSelected ? `<b>${opt}</b>` : opt;
-        return (i > 0 ? separator : '') + boldTag;
-      }).join('');
-
-      const otherHtml = customVal ? `${separator}<b>${customVal}</b>` : '';
-
-      return `<tr><td colspan="3" style="border:${cellBorder};padding:${cellPad};font-family:${ff};font-size:12pt;vertical-align:middle;line-height:1.25em;word-break:break-word;word-wrap:break-word;overflow:visible;">${prefix}${partsHtml}${otherHtml}</td></tr>`;
-    };
-
-    // Option row: 3 columns — Label | Options list (matching option is bolded) | Selected value
-    const optionRow = (label: string, rawOpts: string[], val: string) => {
-      const selectedList = val ? val.split(',').map(s => s.trim().toLowerCase()).filter(Boolean) : [];
-      let opts = [...rawOpts];
-      const otherIdx = opts.findIndex(o => o.toLowerCase() === 'other');
-      if (otherIdx !== -1) {
-        const isPredefined = opts.some(o => o.toLowerCase() !== 'other' && (o.toLowerCase() === val.toLowerCase() || selectedList.includes(o.toLowerCase())));
-        if (!isPredefined && val && val.toLowerCase() !== 'other') {
-          opts[otherIdx] = val;
-        } else {
-          opts.splice(otherIdx, 1);
-        }
-      } else {
-        const isPredefined = opts.some(o => o.toLowerCase() === val.toLowerCase() || selectedList.includes(o.toLowerCase()));
-        if (!isPredefined && val && val.toLowerCase() !== 'other' && val !== 'N/A') {
-          opts.push(val);
-        }
-      }
-
-      const selectedItems = val ? val.split(',').map(s => s.trim()).filter(Boolean) : [];
-      let col3HTML = val || 'N/A';
-      if (selectedItems.length > 1) {
-        const sortedSelected = [...selectedItems].sort((a, b) => {
-          const idxA = opts.findIndex(o => o.toLowerCase() === a.toLowerCase());
-          const idxB = opts.findIndex(o => o.toLowerCase() === b.toLowerCase());
-          if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-          return 0;
-        });
-        col3HTML = sortedSelected.map((it, idx) => idx < sortedSelected.length - 1 ? `${it},` : it).join('<br/>');
-      }
-
-      const n = opts.length;
-      const innerDivs = opts.map((o, i) => {
-        const isSelected = Boolean(val && (o.toLowerCase() === val.toLowerCase() || selectedList.includes(o.toLowerCase())));
-        const fontStyle = isSelected ? 'font-weight:bold;' : '';
-        return `<div style="border-bottom:${i === n - 1 ? 'none' : '1px solid #000'};padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;background:${optLblBg};word-break:break-word;word-wrap:break-word;overflow:visible;${fontStyle}">${o}</div>`;
-      }).join('');
-      return `<tr>
-        <td style="border:${cellBorder};padding:${cellPad};font-family:${ff};font-size:12pt;vertical-align:middle;font-weight:bold;background:${lblBg};line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;" width="28%">${label}</td>
-        <td style="border:${cellBorder};padding:0;font-family:${ff};font-size:12pt;vertical-align:top;background:${optLblBg};" width="35%">${innerDivs}</td>
-        <td style="border:${cellBorder};padding:${cellPad};font-family:${ff};font-size:12pt;vertical-align:middle;font-weight:bold;text-align:center;background:${optLblBg};line-height:1.2em;word-break:break-word;word-wrap:break-word;overflow:visible;" width="37%">${col3HTML}</td>
-      </tr>`;
-    };
-
-    // Age option row: 3 columns — Label | Options list (selected range is bolded) | Actual age value
-    const ageOptionRow = (label: string, opts: string[], selectedOpt: string, actualVal: string) => {
-      const n = opts.length;
-      const innerDivs = opts.map((o, i) => {
-        const isSelected = Boolean(selectedOpt && o.toLowerCase() === selectedOpt.toLowerCase());
-        const fontStyle = isSelected ? 'font-weight:bold;' : '';
-        return `<div style="border-bottom:${i === n - 1 ? 'none' : '1px solid #000'};padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;background:${optLblBg};word-break:break-word;word-wrap:break-word;overflow:visible;${fontStyle}">${o}</div>`;
-      }).join('');
-      return `<tr>
-        <td style="border:${cellBorder};padding:${cellPad};font-family:${ff};font-size:12pt;vertical-align:middle;font-weight:bold;background:${lblBg};line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;" width="28%">${label}</td>
-        <td style="border:${cellBorder};padding:0;font-family:${ff};font-size:12pt;vertical-align:top;background:${optLblBg};" width="35%">${innerDivs}</td>
-        <td style="border:${cellBorder};padding:${cellPad};font-family:${ff};font-size:12pt;vertical-align:middle;font-weight:bold;text-align:center;background:${optLblBg};line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;" width="37%">${actualVal || ''}</td>
-      </tr>`;
-    };
-
-    // Section header row
-    const sectionHeader = (title: string) => {
-      const upperTitle = (title || '').toUpperCase();
-      return `<tr><td colspan="3" style="border:${cellBorder};padding:4px 8px 4px 8px;font-family:${ff};font-size:14pt;font-weight:bold;text-transform:uppercase;background:${lblBg};vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${upperTitle}</td></tr>`;
-    };
-
-    // Wrap rows in a table
-    const wrapTable = (rows: string) => `<table style="${ts};margin-bottom:10px;">${rows}</table>`;
-
-    // ═══════════════════════════════════════════════════════════════════
-    // Build content blocks — each block is an independently measurable chunk
-    // ═══════════════════════════════════════════════════════════════════
-    const allBlocks: string[] = [];
-
-    let titleText = '• &nbsp;VALUATION REPORT';
-
-    // ── BLOCK: "To" block + Title (always page 1 start) ──
-    allBlocks.push(`<div style="font-family:${ff};font-size:12pt;margin-bottom:10px;line-height:0.5em;">
-      <p style="margin:0;"><b>To</b></p>
-      <p style="margin:0;"><b>${fields.to || '________'}</b></p>
-      <p style="margin:0;">Date of valuation report: <b>${fields.dateOfValuation ? (() => { const t = fields.dateOfValuation.trim(); if (/^\\d{4}-\\d{2}-\\d{2}$/.test(t)) { const [y,m,d] = t.split('-'); return d+'/'+m+'/'+y; } return t; })() : '________'}</b></p>
-      <p style="margin:0;">Ref: <b>${fields.refNo || '________'}</b></p>
-    </div>
-    <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin:6px 0 12px;">${titleText}</p>`);
-
-    // ── BLOCK: General Details ──
-    const loanAppLabel = fields.loanApplicationType ? `${fields.loanApplicationType} Application number` : 'Application number';
-    const effectivePropertyType = fields.propertyType === 'Other'
-      ? (fields.propertyTypeOther?.trim() || 'Other')
-      : fields.propertyType;
-    allBlocks.push(wrapTable(`
-      ${sectionHeader('GENERAL DETAILS')}
-      ${optionRow('Type of property', ['Residential', 'Commercial', 'Residential cum Commercial', 'Industrial', 'Institutional', 'Vacant Plot', 'Other'], effectivePropertyType)}
-      ${simpleRow('Name of the Customer(s)', `"${fields.ownerName || 'N/A'}"`)}
-      ${fields.annexureEnabled && fields.annexures.length > 0 && !fields.annexureRefShowAlso
-        ? (() => {
-            const linkedAnn = fields.annexureRef
-              ? fields.annexures.find(a => a.id === fields.annexureRef)
-              : (fields.annexures.find(a => a.parsedData) || fields.annexures[0]);
-            const annexureTitle = linkedAnn ? (linkedAnn.title || `Annexure ${linkedAnn.label}`) : 'Annexure';
-            return simpleRow('Property Address', `Refer to annexure ${annexureTitle}`);
-          })()
-        : `${simpleRow('Property Address', getFullAddress())}
-           ${simpleRow('Landmark', fields.landmark || '')}`
-      }
-      ${simpleRow(loanAppLabel, fields.loanApplicationNo)}
-      ${simpleRow('Name of Document holder', fields.documentHolderName || fields.ownerName)}
-      ${simpleRow('Date of Inspection', fmtDate(fields.dateOfInspection))}
-      ${simpleRow('Date of Valuation Report', fmtDate(fields.dateOfValuation))}
-      ${fields.clientType === 'organisation'
-        ? `${simpleRow('Name of Bank / Institution', fields.organisationSubTemplate ? `${fields.bankName || fields.organisationTemplate || 'N/A'} (${fields.organisationSubTemplate})` : (fields.bankName || fields.organisationTemplate || 'N/A'))}
-           ${simpleRow('Branch Name', fields.branchName || 'N/A')}`
-        : ''
-      }
-    `));
-
-    const roadRange = fields.approachRoadWidthActual
-      ? deriveApproachRoadWidthRange(fields.approachRoadWidthActual)
-      : (fields.approachRoadWidth || '');
-    const roadActualDisplay = fields.approachRoadWidthActual
-      ? (fields.approachRoadWidthActual.toLowerCase().includes('ft') || fields.approachRoadWidthActual.toLowerCase().includes('feet') || fields.approachRoadWidthActual.toLowerCase().includes('m')
-          ? fields.approachRoadWidthActual
-          : `${fields.approachRoadWidthActual} Feet`)
-      : (fields.approachRoadWidth || '');
-
-    const formatCivicItem = (num: number, name?: string, dist?: string) => {
-      const n = (name || '').trim();
-      const d = (dist || '').trim();
-      if (!n && !d) return `${num}. `;
-      if (n && d) return `${num}. ${n} — ${d} km`;
-      if (n) return `${num}. ${n}`;
-      return `${num}. ${d} km`;
-    };
-
-    const formatLandmarkItem = (num: number, val?: string) => {
-      const v = (val || '').trim();
-      return v ? `${num}. ${v}` : `${num}. `;
-    };
-
-    // ── BLOCK: Surrounding Locality Details ──
-    allBlocks.push(wrapTable(`
-      ${sectionHeader('SURROUNDING LOCALITY DETAILS')}
-      ${simpleRow('Ward No / Municipal Land No', fields.wardNo)}
-      ${optionRow('Vicinity', ['Slum', 'Residential', 'Commercial', 'Mixed', 'Industrial'], fields.vicinity)}
-      ${optionRow('Locality Type', ['Elite/Posh/High Class', 'Upper Middle Class', 'Middle Class', 'Lower Middle Class'], fields.classOfLocality)}
-      ${ageOptionRow('Approach Road Width', ['>=60 Feet Road', '60-40 Feet Road', '40-20 Feet Road', '<20 Feet Road'], roadRange, roadActualDisplay)}
-      ${optionRow('Plot Demarcated at Site', ['Yes', 'No'], fields.plotDemarcated)}
-      <tr>
-        <td style="border:${cellBorder};padding:${cellPad};font-family:${ff};font-size:12pt;vertical-align:middle;font-weight:bold;background:${lblBg};line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;" width="28%">Proximity to Civic Amenities</td>
-        <td style="border:${cellBorder};padding:0;font-family:${ff};font-size:12pt;vertical-align:top;background:${optLblBg};" width="35%">
-          <div style="border-bottom:1px solid #000;padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">Nearest Railway Station</div>
-          <div style="border-bottom:1px solid #000;padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">Nearest Bus Stop</div>
-          <div style="padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">Nearest Hospital</div>
-        </td>
-        <td style="border:${cellBorder};padding:0;font-family:${ff};font-size:12pt;vertical-align:top;background:${optLblBg};" width="37%">
-          <div style="border-bottom:1px solid #000;padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">${formatCivicItem(1, fields.railwayStationName, fields.distanceRailwayStation)}</div>
-          <div style="border-bottom:1px solid #000;padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">${formatCivicItem(2, fields.busStopName, fields.distanceBusStop)}</div>
-          <div style="padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">${formatCivicItem(3, fields.hospitalName, fields.distanceHospital)}</div>
-        </td>
-      </tr>
-      ${optionRow('Property Identification', ['Easy to Identify', 'Identification by documents', 'Additional documents required', 'Difficult to identify'], fields.propertyIdentification)}
-      ${optionRow('Proximity to Facilities', ['<1 Km', '1-3 Kms', '3-5 Kms', '>5 Kms'], fields.proximityToFacilities)}
-      <tr>
-        <td style="border:${cellBorder};padding:${cellPad};font-family:${ff};font-size:12pt;vertical-align:middle;font-weight:bold;background:${lblBg};line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;" width="28%">Landmark Details</td>
-        <td style="border:${cellBorder};padding:0;font-family:${ff};font-size:12pt;vertical-align:top;background:${optLblBg};" width="35%">
-          <div style="border-bottom:1px solid #000;padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">Nearest Railway Station</div>
-          <div style="border-bottom:1px solid #000;padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">Nearest Bus Stop</div>
-          <div style="border-bottom:1px solid #000;padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">Nearest Hospital</div>
-          <div style="padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">Nearest Landmark</div>
-        </td>
-        <td style="border:${cellBorder};padding:0;font-family:${ff};font-size:12pt;vertical-align:top;background:${optLblBg};" width="37%">
-          <div style="border-bottom:1px solid #000;padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">${formatLandmarkItem(1, fields.landmarkRailway)}</div>
-          <div style="border-bottom:1px solid #000;padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">${formatLandmarkItem(2, fields.landmarkBusStop)}</div>
-          <div style="border-bottom:1px solid #000;padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">${formatLandmarkItem(3, fields.landmarkHospital)}</div>
-          <div style="padding:4px 6px 4px 6px;font-family:${ff};font-size:12pt;line-height:0.5em;box-sizing:border-box;word-break:break-word;word-wrap:break-word;overflow:visible;">${formatLandmarkItem(4, fields.landmarkNearest || fields.landmark)}</div>
-        </td>
-      </tr>
-    `));
-
-    // ── BLOCK: Property Details ──
-    allBlocks.push(wrapTable(`
-      ${sectionHeader('PROPERTY DETAILS')}
-      ${inlineSlashOptionRow(
-        'Type of Usage of entire property- ',
-        ['Institutional', 'Residential', 'Commercial', 'Commercial cum Residential', 'Industrial', 'Vacant Plot'],
-        fields.usageType,
-        fields.usageTypeOther,
-        '/ '
-      )}
-      ${simpleRow('Additional Amenities', fields.additionalAmenities || 'N/A')}
-      ${optionRow('Legal Status of Property', ['Freehold', 'Lease hold >30 yrs.', 'Lease hold 15-30 yrs.', 'Lease hold <15 yrs.'], fields.legalStatus)}
-    `));
-
-    // ── BLOCK: Subject Property Details ──
-    allBlocks.push(wrapTable(`
-      ${sectionHeader('SUBJECT PROPERTY DETAILS')}
-      ${inlineSlashOptionRow(
-        'Type of Premises-',
-        ['Residential flat', 'Gala', 'Shop', 'Bungalow', 'Row House', 'Office', 'Chawl', 'Open Plot', 'Showroom', 'Duplex Flat', 'Pent House', 'Factory', 'Hotel', 'Lodge'],
-        fields.premisesType,
-        fields.premisesTypeOther,
-        '/ '
-      )}
-      ${simpleRow('Occupied by / Vacant', fields.occupiedBy)}
-      ${simpleRow('Is Property Rented', fields.isPropertyRented)}
-      ${simpleRow('If Rented, List of Occupants', fields.rentedOccupants)}
-      ${optionRow('Property Taxation / Maintenance', ['Low', 'Average', 'High', 'Very High'], fields.propertyTaxation)}
-      ${(() => {
-        const rawDoc = fields.boundaryDocType !== undefined ? fields.boundaryDocType : 'Sketch Map';
-        const cleanDoc = (rawDoc || '').trim().replace(/^as per\s+/i, '');
-        const boundaryDocLabel = cleanDoc ? `Boundary (As per ${cleanDoc})` : 'Boundary';
-        return simpleRow(boundaryDocLabel, `N: ${fields.boundaryNorth || '-'} &nbsp;|&nbsp; E: ${fields.boundaryEast || '-'} &nbsp;|&nbsp; S: ${fields.boundarySouth || '-'} &nbsp;|&nbsp; W: ${fields.boundaryWest || '-'}`);
-      })()}
-      ${simpleRow('Boundary (At Site)', `N: ${fields.buildingBoundaryNorth || '-'} &nbsp;|&nbsp; E: ${fields.buildingBoundaryEast || '-'} &nbsp;|&nbsp; S: ${fields.buildingBoundarySouth || '-'} &nbsp;|&nbsp; W: ${fields.buildingBoundaryWest || '-'}`)}
-    `));
-
-    const ageRange = fields.ageOfPropertyActual
-      ? deriveAgeOfPropertyRange(fields.ageOfPropertyActual)
-      : (fields.ageOfProperty || '');
-    const ageActualDisplay = fields.ageOfPropertyActual
-      ? (fields.ageOfPropertyActual.toLowerCase().includes('yr') || fields.ageOfPropertyActual.toLowerCase().includes('year')
-          ? fields.ageOfPropertyActual
-          : `${fields.ageOfPropertyActual} Years`)
-      : (fields.ageOfProperty || '');
-
-    // ── BLOCK: Structural Details ──
-    allBlocks.push(wrapTable(`
-      ${sectionHeader('STRUCTURAL DETAILS')}
-      ${optionRow('Type of Structure', ['RCC', 'Load Bearing', 'Steel Structure', 'Composite Structure', 'Industrial Shed', 'A/C Sheet', 'G/I Sheet', 'Asbestos Roofing'], fields.structureType)}
-      ${simpleRow('No. of Floors', fields.numberOfFloors)}
-      ${simpleRow('No. of Wings', fields.numberOfWings)}
-      ${simpleRow('No. of Units on Each Floor', fields.unitsPerFloor)}
-      ${simpleRow('Internal Composition', fields.internalComposition)}
-      ${simpleRow('No. of Lifts', fields.numberOfLifts)}
-      ${ageOptionRow('Age of Property', ['1-10 years', '11-25 years', '26-50 years', '>50 years'], ageRange, ageActualDisplay)}
-      ${simpleRow('Estimated Future Life', formatYearsValue(fields.estimatedFutureLife, ''))}
-      ${simpleRow('Exteriors', fields.exteriors)}
-      ${optionRow('Quality of Construction', ['Very Good', 'Good', 'Average', 'Poor'], fields.qualityOfConstruction)}
-      ${simpleRow('Common Areas Remarks', fields.commonAreasRemarks)}
-      ${simpleRow('Other Observations', fields.otherObservations)}
-      ${simpleRow('Flooring &amp; Finishing', fields.flooringType)}
-      ${simpleRow('Roofing &amp; Terracing', fields.roofType)}
-      ${simpleRow('Quality of Fixtures', fields.qualityOfFixtures)}
-    `));
-
-    // ── BLOCK: Plan Approvals ──
-    allBlocks.push(wrapTable(`
-      ${sectionHeader('PLAN APPROVALS')}
-      ${optionRow('Construction as per Approved Plans', ['Yes', 'No'], fields.constructionApproved)}
-      ${simpleRow('Details of Approved Plan', fields.approvalDetails)}
-      ${simpleRow('Construction Permission No. &amp; Date', fields.constructionPermission || 'Not mentioned')}
-      ${simpleRow('Violations / Risk of Demolition', fields.violationsObserved)}
-      ${simpleRow('Conforms to Local Byelaws', fields.conformsToByelaws)}
-      ${simpleRow('Other Documents Verified', fields.documentsVerified)}
-    `));
-
-    // ── BLOCK: 1. Flat & Apartment Valuation (Always rendered first in PDF) ──
-    const aptRowsHTML = isApartmentFlat
-      ? floorValuations.map((f, idx) => {
-          const bg = idx % 2 === 0 ? '#FFF' : '#F5F5F5';
-          return `<tr style="background:${bg};">
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${f.name}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${f.basisOfValuation || 'Built-up Area'}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${formatIndianCurrency(f.area)}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">\u20B9${formatIndianCurrency(f.rate)}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">\u20B9${formatIndianCurrency(f.estimated)}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${f.lifeYears}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${f.ageYears}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${f.depPct}%</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">\u20B9${formatIndianCurrency(f.netValue)}</td>
-          </tr>`;
-        }).join('')
-      : `<tr style="background:#FFF;">
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;">Ground</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;">NA</td>
-        </tr>`;
-
-    allBlocks.push(`
-      <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 6px;">VALUATION - APARTMENT/FLAT</p>
-      <table style="width:100%;border-collapse:collapse;margin-bottom:10px;font-family:${ff};font-size:12pt;">
-        <tr style="background:#000;">
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:center;">Floor</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:left;">Basis of Valuation</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:right;">Area</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:right;">Rate (\u20B9)</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:right;">Estimated (\u20B9)</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:center;">Life</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:center;">Age</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:center;">Dep%</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:right;">Net Value (\u20B9)</th>
-        </tr>
-        ${aptRowsHTML}
-        <tr style="font-weight:bold;">
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;" colspan="8"><b>Total Apartment/Flat Value</b></td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;"><b>${isApartmentFlat ? `\u20B9${formatIndianCurrency(totalBuildingValue)}` : 'NA'}</b></td>
-        </tr>
-      </table>
-    `);
-
-    allBlocks.push(wrapTable(`
-      ${simpleRow('Recommended Rate and basis for recommendation', isApartmentFlat ? (fields.aptRecommendedRateAndBasis || 'NA') : 'NA')}
-    `));
-
-    // ── BLOCK: 2. Land Valuation (Rendered second in PDF) ──
-    const landTableRows = !isApartmentFlat
-      ? `
-        ${simpleRow('Land Area', `${fields.landArea || '0'} ${fields.landAreaUnit}`)}
-        ${simpleRow('Current Govt. Approved Rates for Land', (fields.govtLandRate || fields.guidelineValue) ? formatRatePerUnitValue(fields.govtLandRate || fields.guidelineValue, fields.landAreaUnit, 'N/A') : `Rs.N/A/- Per ${fields.landAreaUnit}`)}
-        ${simpleRow('Recommended Rate &amp; Basis', `${fields.landRatePerUnit ? formatRatePerUnitValue(fields.landRatePerUnit, fields.landAreaUnit, 'N/A') : `Rs.N/A/- Per ${fields.landAreaUnit}`} ${fields.recommendedRateBasis ? '(' + fields.recommendedRateBasis + ')' : ''}`)}
-        ${simpleRow('Land Value', `${fields.landArea || '0'} ${fields.landAreaUnit} \u00D7 ${formatRupeesValue(fields.landRatePerUnit || '0', 'Rs.0/-')} = Rs.${formatIndianCurrency(landValue)}/-`)}
-        ${simpleRow('Actual BUA of Premises', `${formatIndianCurrency(totalPlinthArea)} ${fields.floorAreaUnit || 'Sqft'}`)}
-        ${fields.buaAsPerApprovals ? simpleRow('BUA as per Approvals', fields.buaAsPerApprovals) : ''}
-      `
-      : `
-        ${simpleRow('Land Area', 'NA')}
-        ${simpleRow('Current Govt. Approved Rates for Land', 'NA')}
-        ${simpleRow('Recommended Rate &amp; Basis', 'NA')}
-        ${simpleRow('Land Value', 'NA')}
-        ${simpleRow('Actual BUA of Premises', 'NA')}
-        ${simpleRow('BUA as per Approvals', 'NA')}
-      `;
-
-    allBlocks.push(`
-      <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 6px;">VALUATION - LAND</p>
-      ${wrapTable(landTableRows)}
-    `);
-
-    // ── BLOCK: 3. Building Valuation ──
-    const bldgRowsHTML = !isApartmentFlat
-      ? floorValuations.map((f, idx) => {
-          const bg = idx % 2 === 0 ? '#FFF' : '#F5F5F5';
-          return `<tr style="background:${bg};">
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${f.name}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${formatIndianCurrency(f.area)}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">\u20B9${formatIndianCurrency(f.rate)}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">\u20B9${formatIndianCurrency(f.estimated)}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${f.lifeYears}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${f.ageYears}</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">${f.depPct}%</td>
-            <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;vertical-align:middle;line-height:0.5em;word-break:break-word;word-wrap:break-word;overflow:visible;">\u20B9${formatIndianCurrency(f.netValue)}</td>
-          </tr>`;
-        }).join('')
-      : `<tr style="background:#FFF;">
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;">Ground</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:center;">NA</td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;">NA</td>
-        </tr>`;
-
-    allBlocks.push(`
-      <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin:8px 0 6px;">VALUATION - BUILDING</p>
-      <table style="width:100%;border-collapse:collapse;margin-bottom:10px;font-family:${ff};font-size:12pt;">
-        <tr style="background:#000;">
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:center;">Floor</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:right;">Area</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:right;">Rate (\u20B9)</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:right;">Estimated (\u20B9)</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:center;">Life</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:center;">Age</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:center;">Dep%</th>
-          <th style="border:${cellBorder};padding:4px 6px;color:#FFF;font-weight:bold;text-align:right;">Net Value (\u20B9)</th>
-        </tr>
-        ${bldgRowsHTML}
-        <tr style="font-weight:bold;">
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;" colspan="7"><b>Total Building Value</b></td>
-          <td style="border:${cellBorder};padding:4px 6px;font-family:${ff};font-size:12pt;text-align:right;"><b>${!isApartmentFlat ? `\u20B9${formatIndianCurrency(totalBuildingValue)}` : 'NA'}</b></td>
-        </tr>
-      </table>
-    `);
-
-    // ── BLOCK: Abstract of Valuation ──
-    allBlocks.push(wrapTable(`
-      ${sectionHeader('ABSTRACT OF VALUATION')}
-      ${simpleRow(isApartmentFlat ? 'Market Value (Apartment/Flat)' : 'Market Value (Land + Building)', `Rs.${formatIndianCurrency(totalPropertyValue)}/- (${rupeesInWords(totalPropertyValue)})`)}
-      ${simpleRow(`Realizable Value (${fields.realizablePct || '90'}%)`, `Rs.${formatIndianCurrency(realizableValue)}/-`)}
-      ${simpleRow(`Forced Sale / Distress Value (${fields.distressPct || '80'}%)`, `Rs.${formatIndianCurrency(distressValue)}/- (${rupeesInWords(distressValue)})`)}
-      ${optionRow('Marketability', ['Excellent', 'Very Good', 'Good', 'Difficult'], fields.marketability)}
-      ${optionRow('Valuation Result', ['Positive', 'Negative'], fields.valuationResult)}
-      ${simpleRow('Replacement Cost / Insurance Value', fields.replacementCost ? `Rs.${formatIndianCurrency(fields.replacementCost)}/-` : 'N/A')}
-      ${simpleRow('Deviations in Property', fields.deviations)}
-      ${fields.guidelineValue ? simpleRow('Govt./Guideline Value', `Rs.${formatIndianCurrency(fields.guidelineValue)}/-`) : ''}
-    `));
-
-    // ── BLOCK: Demarcation & Possession ──
-    allBlocks.push(wrapTable(`
-      ${sectionHeader('DEMARCATION & POSSESSION')}
-      ${simpleRow('Demarcation', fields.demarcation)}
-      ${simpleRow('Possession', fields.possession)}
-    `));
-
-    // ── BLOCK: Remarks ──
-    const remarksText = (fields.remarks || '').trim();
-    const remarkParagraphs = remarksText
-      ? remarksText.split('\n').filter(l => l.trim()).map(l =>
-          `<p style="margin:6px 0;text-align:justify;line-height:1.4em;font-weight:normal;">${l.trim()}</p>`
-        ).join('')
-      : '<p style="margin:6px 0;font-weight:normal;">Nil</p>';
-    allBlocks.push(`
-      <div style="font-family:${ff};font-size:12pt;margin-top:12px;margin-bottom:10px;">
-        <p style="font-weight:bold;margin-bottom:6px;">Remarks if any:-</p>
-        <div style="font-weight:normal;text-align:justify;">
-          ${remarkParagraphs}
-        </div>
-      </div>
-    `);
-
-    // ── BLOCK: Declaration ──
-    const effectiveRepName = fields.representativeName || firstFieldAgentVisit.engineerName || '';
-    allBlocks.push(`<div style="margin-top:10px;font-family:${ff};font-size:12pt;line-height:0.5em;">
-      <p style="font-weight:bold;font-size:14pt;margin-bottom:4px;">Declaration:</p>
-      <p style="margin-bottom:3px;">I hereby declare that:</p>
-      <p style="margin-bottom:3px;">\u2022 I have deputed my representative <b>${effectiveRepName ? 'Mr. ' + effectiveRepName : '______'}</b> to inspect the property on <b>${fmtDate(fields.dateOfInspection) || '______'}</b>.</p>
-      <p style="margin-bottom:3px;">\u2022 I have no direct or indirect interest in the property valued.</p>
-      <p style="margin-bottom:3px;">\u2022 The information furnished is true and correct to the best of my knowledge and belief.</p>
-    </div>`);
-
-    // ── BLOCK: Valuation Certificate + Signature ──
-    allBlocks.push(`
-      <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin:14px 0 8px;">VALUATION CERTIFICATE</p>
-      <div style="border:1.5px solid #000;padding:12px;font-family:${ff};font-size:12pt;line-height:0.5em;">
-        <p style="margin-top:0;">This is to certify that the undersigned has personally inspected the property belonging to
-        <b>${fields.ownerName}</b> situated at <b>${fields.annexureEnabled && fields.annexures.length > 0 ? `address as provided in Annexure ${(fields.annexures.find(a => a.parsedData) || fields.annexures[0]).label}` : (getFullAddress() || '________')}</b> on
-        <b>${fmtDate(fields.dateOfInspection)}</b> and after careful examination and consideration of all relevant factors,
-        the Fair Market Value of the said property is assessed as under:</p>
-        <p style="padding:4px 0;margin:4px 0;"><b>Fair Market Value: \u20B9 ${formatIndianCurrency(totalPropertyValue)} (${rupeesInWords(totalPropertyValue)})</b></p>
-        <p style="padding:4px 0;margin:2px 0;"><b>Realizable Value (${fields.realizablePct || '90'}%): \u20B9 ${formatIndianCurrency(realizableValue)} (${rupeesInWords(realizableValue)})</b></p>
-        <p style="padding:4px 0;margin:2px 0;"><b>Distress Sale Value (${fields.distressPct || '80'}%): \u20B9 ${formatIndianCurrency(distressValue)} (${rupeesInWords(distressValue)})</b></p>
-      </div>
-      <div style="margin-top:28px;text-align:right;font-family:${ff};font-size:12pt;line-height:0.5em;">
-        <p style="margin:0;">_______________________________</p>
-        <p style="font-weight:bold;margin:3px 0;font-size:14pt;">Er. Satyajit Mohanty</p>
-        <p style="margin:2px 0;font-style:italic;font-size:12pt;">B.E.(Civil), M.Tech (Structural)</p>
-        <p style="margin:2px 0;font-style:italic;font-size:12pt;">Registered Valuer \u2014 IBBI/RV/02/2019/10594</p>
-        <p style="margin:2px 0;font-style:italic;font-size:12pt;">S MOHANTY ASSOCIATES, Bhubaneswar</p>
-      </div>
-    `);
-
-    // ── BLOCKS: Documents ──
-    if (Array.isArray(fields.documentImages) && fields.documentImages.length > 0) {
-      fields.documentImages.forEach((docUrl, idx) => {
-        if (!docUrl) return;
-        const docName = fields.documentImageNames?.[idx] || `Document ${idx + 1}`;
-        allBlocks.push(`<div style="font-family:${ff};color:#000;">
-          <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin-bottom:12px;">${docName.toUpperCase()}</p>
-          <div style="text-align:center;border:1px solid #000;padding:6px;">
-            <img src="${docUrl}" style="max-width:100%;max-height:680px;" crossOrigin="anonymous" />
-          </div>
-        </div>`);
-      });
-    }
-
-    // ── BLOCK: Location Map ──
-    if (fields.locationMapImage || (fields.locationMapImages && fields.locationMapImages.length > 0)) {
-      const locImgs = fields.locationMapImages && fields.locationMapImages.length > 0 ? fields.locationMapImages : (fields.locationMapImage ? [fields.locationMapImage] : []);
-      locImgs.forEach((imgUrl) => {
-        if (!imgUrl) return;
-        allBlocks.push(`<div style="font-family:${ff};color:#000;">
-          <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin-bottom:12px;">GOOGLE SATELLITE MAP</p>
-          <div style="text-align:center;border:1px solid #000;padding:6px;">
-            <img src="${imgUrl}" style="max-width:100%;max-height:630px;" crossOrigin="anonymous" />
-          </div>
-          ${fields.latitude || fields.longitude ? `<p style="text-align:center;font-family:${ff};font-size:12pt;margin-top:6px;font-weight:bold;">Lat: ${fields.latitude || 'N/A'}, Long: ${fields.longitude || 'N/A'}</p>` : ''}
-          <p style="font-family:${ff};font-size:12pt;font-style:italic;text-align:center;margin-top:2px;">Source: Site Visit dated ${fmtDate(fields.dateOfInspection) || 'N/A'}</p>
-        </div>`);
-      });
-    }
-
-    // ── BLOCK: Mouza, Sketch, Cadastral & BDA Maps ──
-    const extraMapCategories: { imgs: string[]; title: string }[] = [
-      { imgs: normalizeMapImages(fields.mouzaMapImages || fields.mouzaMapImage), title: 'MOUZA MAP' },
-      { imgs: normalizeMapImages(fields.sketchMapImages), title: 'SKETCH MAP' },
-      { imgs: normalizeMapImages(fields.cadastralMapImages || fields.cadastralMapImage), title: 'CADASTRAL MAP' },
-      { imgs: normalizeMapImages(fields.bdaMapImages), title: 'BDA MAP' },
-    ];
-    for (const cat of extraMapCategories) {
-      cat.imgs.forEach((imgUrl, idx) => {
-        if (!imgUrl) return;
-        allBlocks.push(`<div style="font-family:${ff};color:#000;">
-          <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin-bottom:12px;">${cat.title}${cat.imgs.length > 1 ? ` ${idx + 1}` : ''}</p>
-          <div style="text-align:center;border:1px solid #000;padding:6px;">
-            <img src="${imgUrl}" style="max-width:100%;max-height:680px;" crossOrigin="anonymous" />
-          </div>
-          <p style="font-family:${ff};font-size:12pt;font-style:italic;text-align:center;margin-top:4px;">Source: Site Visit dated ${fmtDate(fields.dateOfInspection) || 'N/A'}</p>
-        </div>`);
-      });
-    }
-
-    // ── BLOCKS: Property Photographs (6 per page) ──
-    if (Array.isArray(fields.propertyImages) && fields.propertyImages.length > 0) {
-      const IMGS_PER_PAGE = 6;
-      const totalImages = fields.propertyImages.length;
-      const totalPhotoPages = Math.ceil(totalImages / IMGS_PER_PAGE);
-
-      for (let pg = 0; pg < totalPhotoPages; pg++) {
-        const startIdx = pg * IMGS_PER_PAGE;
-        const pageImages = fields.propertyImages.slice(startIdx, startIdx + IMGS_PER_PAGE);
-        const imgCount = pageImages.length;
-        const rows = Math.ceil(imgCount / 2);
-        const availableH = 680;
-        const gapBetweenRows = rows > 1 ? Math.min(16, Math.floor((availableH - rows * 160) / (rows + 1))) : 20;
-        const imgH = Math.min(220, Math.max(140, Math.floor((availableH - (rows + 1) * gapBetweenRows - rows * 22) / rows)));
-
-        const title = pg === 0
-          ? `<p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin-bottom:${gapBetweenRows}px;">PROPERTY PHOTOGRAPHS</p>`
-          : `<p style="font-family:${ff};font-size:12pt;font-weight:bold;text-align:center;margin-bottom:${gapBetweenRows}px;font-style:italic;">Property Photographs (Contd.)</p>`;
-
-        let gridHTML = '';
-        for (let r = 0; r < rows; r++) {
-          const img1 = pageImages[r * 2];
-          const img2 = pageImages[r * 2 + 1];
-          const gIdx1 = startIdx + r * 2;
-          const gIdx2 = startIdx + r * 2 + 1;
-          const caption1 = fields.propertyImageNames?.[gIdx1] !== undefined ? fields.propertyImageNames[gIdx1] : 'Site Picture';
-          const caption2 = fields.propertyImageNames?.[gIdx2] !== undefined ? fields.propertyImageNames[gIdx2] : 'Site Picture';
-
-          gridHTML += `<tr>`;
-          gridHTML += `<td style="width:50%;padding:${r === 0 ? 0 : gapBetweenRows}px 4px 0 0;vertical-align:top;"><div style="border:1px solid #000;padding:4px;text-align:center;"><img src="${img1}" style="width:100%;height:${imgH}px;object-fit:cover;" crossOrigin="anonymous" /><p style="font-family:${ff};font-size:10pt;margin:4px 0 0;font-style:italic;">${caption1}</p></div></td>`;
-          if (img2) {
-            gridHTML += `<td style="width:50%;padding:${r === 0 ? 0 : gapBetweenRows}px 0 0 4px;vertical-align:top;"><div style="border:1px solid #000;padding:4px;text-align:center;"><img src="${img2}" style="width:100%;height:${imgH}px;object-fit:cover;" crossOrigin="anonymous" /><p style="font-family:${ff};font-size:10pt;margin:4px 0 0;font-style:italic;">${caption2}</p></div></td>`;
-          } else {
-            gridHTML += `<td style="width:50%;padding:0;"></td>`;
-          }
-          gridHTML += `</tr>`;
-        }
-
-        allBlocks.push(`<div style="font-family:${ff};color:#000;">
-          ${title}
-          <table style="width:100%;border-collapse:collapse;">${gridHTML}</table>
-        </div>`);
-      }
-    }
-
-    // ── BLOCKS: Annexure Sections ──
-    if ((fields.annexureEnabled || fields.legalAnnexureEnabled) && fields.annexures.length > 0) {
-      for (const annexure of fields.annexures) {
-        if (annexure.parsedData && annexure.parsedData.headers.length > 0) {
-          const numCols = annexure.parsedData.headers.length;
-          const isFullWidth = (row: string[]) => row.length > 0 && row[0].trim() !== '' && (row.slice(1).every(c => !c || c.trim() === ''));
-          
-          let headerCells = '';
-          if (isFullWidth(annexure.parsedData.headers)) {
-            headerCells = `<th colspan="${numCols}" style="border:1px solid #000;padding:4px 6px;font-family:${ff};font-size:10pt;font-weight:bold;background:${lblBg};text-align:left;">${annexure.parsedData.headers[0]}</th>`;
-          } else {
-            headerCells = annexure.parsedData.headers.map((h: string) =>
-              `<th style="border:1px solid #000;padding:4px 6px;font-family:${ff};font-size:10pt;font-weight:bold;background:${lblBg};text-align:left;">${h}</th>`
-            ).join('');
-          }
-
-          const dataRows = annexure.parsedData.rows.map((row: string[]) => {
-            if (isFullWidth(row)) {
-              return `<tr><td colspan="${numCols}" style="border:1px solid #000;padding:3px 6px;font-family:${ff};font-size:10pt;">${row[0]}</td></tr>`;
-            } else {
-              return `<tr>${row.map((cell: string) =>
-                `<td style="border:1px solid #000;padding:3px 6px;font-family:${ff};font-size:10pt;">${cell}</td>`
-              ).join('')}</tr>`;
-            }
-          }).join('');
-          allBlocks.push(`<div style="font-family:${ff};color:#000;">
-            <p style="font-family:${ff};font-size:14pt;font-weight:bold;text-align:center;margin-bottom:8px;">ANNEXURE ${annexure.label}${annexure.title ? ` - ${annexure.title.toUpperCase()}` : ''}</p>
-            <table style="width:100%;border-collapse:collapse;">
-              <thead><tr>${headerCells}</tr></thead>
-              <tbody>${dataRows}</tbody>
-            </table>
-          </div>`);
-        }
-      }
-    }
-
-    return allBlocks;
-  }
 
   // ═══════════════════════════════════════════════════════════
   // RENDER

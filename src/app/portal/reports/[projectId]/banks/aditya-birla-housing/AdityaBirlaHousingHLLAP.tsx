@@ -1,13 +1,10 @@
 'use client';
 
-import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig, normalizeMapImages } from '@/lib/bank-fields';
-import { PDFAdityaBirlaHousingRenderer, HLLAPReportFields } from '@/lib/banks/pdf-aditya-birla-housing-renderer';
+import { PDFAdityaBirlaHousingRenderer } from '@/lib/banks/pdf-aditya-birla-housing-renderer';
 import { rgb } from 'pdf-lib';
-import { CONTENT_W, MARGIN_L, fetchBytes } from '@/lib/pdf-bank-renderer';
-import { LBL_BG, BG_OPACITY, hexToRgb } from '@/lib/pdf-general-renderer';
-import { BaseDateInput, inputCls } from '../BaseBankReportComponents';
+import { CONTENT_W, MARGIN_L, fetchBytes } from '@/lib/pdf-bank-renderer';import { BaseDateInput, inputCls } from '../BaseBankReportComponents';
 import { formatYearsValue } from '@/lib/bank-input-constraints';
 
 

@@ -1,9 +1,12 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useMemo, useRef, useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, UnitInput } from '../BaseBankReportComponents';
+import { Field, inputCls, UnitInput,
+  BaseDateInput,
+} from '../BaseBankReportComponents';
 import { Lock, Plus, Trash2 } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 import { PDFGICHousingRenderer } from '@/lib/banks/pdf-gic-housing-renderer';
@@ -421,13 +424,12 @@ function CoverPageDetailsContainer({
             }
           >
             <div className="relative">
-              <input
-                type="date"
-                className={`${inputCls} pr-8 ${
+              <BaseDateInput
+                className={`pr-8 ${
                   !fields.gicDateEditOn ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'
                 }`}
                 value={effectiveDate}
-                onChange={(e) => handleChange('gicDate', e.target.value)}
+                onChange={(val) => handleChange('gicDate', val)}
                 disabled={isReadOnly || !fields.gicDateEditOn}
               />
               {!fields.gicDateEditOn && (
@@ -658,11 +660,10 @@ function BasicValuationDetailsContainer({
 
           {/* DATE OF INSPECTION */}
           <Field label={<span className="font-semibold text-gray-700">DATE OF INSPECTION</span>}>
-            <input
-              type="date"
-              className={`${inputCls} bg-white`}
+            <BaseDateInput
+              className={`bg-white`}
               value={effectiveDateOfInspection}
-              onChange={(e) => handleChange('gicDateOfInspection', e.target.value)}
+              onChange={(val) => handleChange('gicDateOfInspection', val)}
               disabled={isReadOnly}
             />
           </Field>
@@ -1828,13 +1829,13 @@ function ValuationDetailsSection({
     const updated = houseRows.map((r, idx) => {
       if (idx !== index) return r;
       const next = { ...r, ...patch };
-      const area = parseFloat(next.areaSqft) || 0;
+      const area = parseSafeFloat(next.areaSqft) || 0;
       if (!next.estimatedMarketValueEditOn) {
-        const rate = parseFloat(next.unitRate) || 0;
+        const rate = parseSafeFloat(next.unitRate) || 0;
         next.estimatedMarketValue = area && rate ? String(Math.round(area * rate)) : '';
       }
       if (!next.guidelineValueEditOn) {
-        const glRate = parseFloat(next.guidelineUnitRate) || 0;
+        const glRate = parseSafeFloat(next.guidelineUnitRate) || 0;
         next.guidelineValue = area && glRate ? String(Math.round(area * glRate)) : '';
       }
       return next;
@@ -1843,9 +1844,9 @@ function ValuationDetailsSection({
 
     if (!fields.gicTotalValueBeforeRenovationEditOn) {
       const sum = updated.reduce((s, r) => {
-        const area = parseFloat(r.areaSqft) || 0;
-        const rate = parseFloat(r.unitRate) || 0;
-        const val = r.estimatedMarketValueEditOn ? parseFloat(r.estimatedMarketValue) || 0 : area * rate;
+        const area = parseSafeFloat(r.areaSqft) || 0;
+        const rate = parseSafeFloat(r.unitRate) || 0;
+        const val = r.estimatedMarketValueEditOn ? parseSafeFloat(r.estimatedMarketValue) || 0 : area * rate;
         return s + val;
       }, 0);
       if (sum > 0) {
@@ -1878,10 +1879,10 @@ function ValuationDetailsSection({
   // House sum of market values
   const totalSumHouseMarketValue = useMemo(() => {
     return houseRows.reduce((sum, r) => {
-      const area = parseFloat(r.areaSqft) || 0;
-      const rate = parseFloat(r.unitRate) || 0;
+      const area = parseSafeFloat(r.areaSqft) || 0;
+      const rate = parseSafeFloat(r.unitRate) || 0;
       const val = r.estimatedMarketValueEditOn
-        ? parseFloat(r.estimatedMarketValue) || 0
+        ? parseSafeFloat(r.estimatedMarketValue) || 0
         : area * rate;
       return sum + val;
     }, 0);
@@ -1892,9 +1893,9 @@ function ValuationDetailsSection({
     : (totalSumHouseMarketValue > 0 ? String(Math.round(totalSumHouseMarketValue)) : (fields.gicTotalValueBeforeRenovation || ''));
 
   // Flat calculations
-  const flatArea = parseFloat(fields.gicFlatBua) || parseFloat(fields.gicFlatCarpetArea) || 0;
-  const flatAdoptedRate = parseFloat(fields.gicFlatAdoptedRate) || 0;
-  const flatGuidelineRate = parseFloat(fields.gicFlatGuidelineRate) || 0;
+  const flatArea = parseSafeFloat(fields.gicFlatBua) || parseSafeFloat(fields.gicFlatCarpetArea) || 0;
+  const flatAdoptedRate = parseSafeFloat(fields.gicFlatAdoptedRate) || 0;
+  const flatGuidelineRate = parseSafeFloat(fields.gicFlatGuidelineRate) || 0;
 
   const autoFlatMarketVal = flatArea && flatAdoptedRate ? flatArea * flatAdoptedRate : 0;
   const effectiveFlatMarketVal = fields.gicFlatMarketValueEditOn
@@ -1958,9 +1959,9 @@ function ValuationDetailsSection({
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {houseRows.map((row, index) => {
-                    const rowArea = parseFloat(row.areaSqft) || 0;
-                    const rowRate = parseFloat(row.unitRate) || 0;
-                    const rowGlRate = parseFloat(row.guidelineUnitRate) || 0;
+                    const rowArea = parseSafeFloat(row.areaSqft) || 0;
+                    const rowRate = parseSafeFloat(row.unitRate) || 0;
+                    const rowGlRate = parseSafeFloat(row.guidelineUnitRate) || 0;
                     const calcMkt = rowArea && rowRate ? rowArea * rowRate : 0;
                     const calcGl = rowArea && rowGlRate ? rowArea * rowGlRate : 0;
                     const effMkt = row.estimatedMarketValueEditOn
@@ -2689,18 +2690,18 @@ function ProgressOfWorkSection({
 
   // Calculate sum of amounts incurred from rows
   const sumAmountIncurred = useMemo(() => {
-    return rows.reduce((acc, r) => acc + (parseFloat(r.amountIncurred) || 0), 0);
+    return rows.reduce((acc, r) => acc + (parseSafeFloat(r.amountIncurred) || 0), 0);
   }, [rows]);
 
   // Base property value + completed repair value
   const basePropertyValue =
-    parseFloat(fields.gicTotalValueBeforeRenovation) ||
-    parseFloat(fields.gicFlatMarketValue) ||
-    parseFloat(fields.gicValueOfProperty) ||
+    parseSafeFloat(fields.gicTotalValueBeforeRenovation) ||
+    parseSafeFloat(fields.gicFlatMarketValue) ||
+    parseSafeFloat(fields.gicValueOfProperty) ||
     0;
 
   const completedRepairValue =
-    parseFloat(fields.gicValueOfRepairWorkCompleted) ||
+    parseSafeFloat(fields.gicValueOfRepairWorkCompleted) ||
     sumAmountIncurred ||
     0;
 
@@ -2963,28 +2964,28 @@ function EstimatedValueAfterRenovationSection({
   const amenitiesRow = houseRows.find((r) => r.id === 'row-amenities' || r.description?.toLowerCase().includes('amenities')) || houseRows[2];
 
   const landVal = landRow
-    ? (landRow.estimatedMarketValueEditOn ? parseFloat(landRow.estimatedMarketValue) || 0 : (parseFloat(landRow.areaSqft) || 0) * (parseFloat(landRow.unitRate) || 0))
+    ? (landRow.estimatedMarketValueEditOn ? parseSafeFloat(landRow.estimatedMarketValue) || 0 : (parseSafeFloat(landRow.areaSqft) || 0) * (parseSafeFloat(landRow.unitRate) || 0))
     : 0;
 
   const bldgVal = bldgRow
-    ? (bldgRow.estimatedMarketValueEditOn ? parseFloat(bldgRow.estimatedMarketValue) || 0 : (parseFloat(bldgRow.areaSqft) || 0) * (parseFloat(bldgRow.unitRate) || 0))
+    ? (bldgRow.estimatedMarketValueEditOn ? parseSafeFloat(bldgRow.estimatedMarketValue) || 0 : (parseSafeFloat(bldgRow.areaSqft) || 0) * (parseSafeFloat(bldgRow.unitRate) || 0))
     : 0;
 
   const amenitiesVal = amenitiesRow
-    ? (amenitiesRow.estimatedMarketValueEditOn ? parseFloat(amenitiesRow.estimatedMarketValue) || 0 : (parseFloat(amenitiesRow.areaSqft) || 0) * (parseFloat(amenitiesRow.unitRate) || 0))
+    ? (amenitiesRow.estimatedMarketValueEditOn ? parseSafeFloat(amenitiesRow.estimatedMarketValue) || 0 : (parseSafeFloat(amenitiesRow.areaSqft) || 0) * (parseSafeFloat(amenitiesRow.unitRate) || 0))
     : 0;
 
   const renovVal =
-    parseFloat(fields.gicReasonableEstimateAmount) ||
-    parseFloat(fields.gicRepairEstimateApplicant) ||
-    parseFloat(fields.gicValueOfRepairWorkCompleted) ||
+    parseSafeFloat(fields.gicReasonableEstimateAmount) ||
+    parseSafeFloat(fields.gicRepairEstimateApplicant) ||
+    parseSafeFloat(fields.gicValueOfRepairWorkCompleted) ||
     0;
 
   const basePropVal =
-    parseFloat(fields.gicTotalValueBeforeRenovation) ||
+    parseSafeFloat(fields.gicTotalValueBeforeRenovation) ||
     (landVal + bldgVal + amenitiesVal) ||
-    parseFloat(fields.gicFlatMarketValue) ||
-    parseFloat(fields.gicValueOfProperty) ||
+    parseSafeFloat(fields.gicFlatMarketValue) ||
+    parseSafeFloat(fields.gicValueOfProperty) ||
     0;
 
   const totalAfterRenov = basePropVal + renovVal;
@@ -3454,13 +3455,12 @@ function RemarksAndCertificateSection({
             }
           >
             <div className="relative">
-              <input
-                type="date"
-                className={`${inputCls} ${
+              <BaseDateInput
+                className={`${
                   !fields.gicCertificateDateEditOn ? 'bg-lime-50/70 border-lime-300' : 'bg-white'
                 }`}
                 value={effectiveCertificateDate}
-                onChange={(e) => handleChange('gicCertificateDate', e.target.value)}
+                onChange={(val) => handleChange('gicCertificateDate', val)}
                 disabled={isReadOnly || !fields.gicCertificateDateEditOn}
               />
               {!fields.gicCertificateDateEditOn && (

@@ -1,3 +1,4 @@
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { formatReportDate, getEarliestFieldVisit } from '../BaseBankReportComponents';
 
 export type KotakHLLAPCategory = 'FLAT' | 'IND' | 'L&B' | 'RES-COM' | 'VL';
@@ -237,7 +238,7 @@ export function parseNum(val: any): number {
   if (typeof val === 'number') return isNaN(val) ? 0 : val;
   if (!val) return 0;
   const cleaned = String(val).replace(/[^0-9.-]/g, '');
-  const parsed = parseFloat(cleaned);
+  const parsed = parseSafeFloat(cleaned, NaN);
   return isNaN(parsed) ? 0 : parsed;
 }
 

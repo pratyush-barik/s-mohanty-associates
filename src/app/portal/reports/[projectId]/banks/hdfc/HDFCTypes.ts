@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
 import { getEarliestFieldVisit } from '../BaseBankReportComponents';
 import { decodeHtmlEntitiesDeep, decodeHtmlEntities } from '@/lib/html-entities';
@@ -295,7 +296,7 @@ export function deriveApproachRoadWidthRange(actualStr: string): string {
   if (!actualStr || !actualStr.trim()) return '';
   const numMatch = actualStr.match(/[\d.]+/);
   if (!numMatch) return '';
-  let valInFeet = parseFloat(numMatch[0]);
+  let valInFeet = parseSafeFloat(numMatch[0], NaN);
   if (isNaN(valInFeet) || valInFeet <= 0) return '';
   if (/m|meter|mtr/i.test(actualStr)) {
     valInFeet = valInFeet * 3.28084;
@@ -311,7 +312,7 @@ export function deriveAgeOfPropertyRange(actualStr: string): string {
   if (/new|under construction/i.test(actualStr.trim())) return '1-10 years';
   const numMatch = actualStr.match(/[\d.]+/);
   if (!numMatch) return '';
-  const age = parseFloat(numMatch[0]);
+  const age = parseSafeFloat(numMatch[0], NaN);
   if (isNaN(age) || age < 0) return '';
   if (age <= 10) return '1-10 years';
   if (age <= 25) return '11-25 years';

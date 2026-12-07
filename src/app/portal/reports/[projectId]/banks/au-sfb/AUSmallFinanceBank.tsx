@@ -7,9 +7,9 @@ import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   BankReportHeader,
-  BankReportTitleCard,
   Section,
   Field,
   UnitInput,
@@ -27,11 +27,10 @@ import { SignatureStampControl,
   formatReportDate,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
-  ActiveConfigBanner,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
-import { sanitizePositiveFloat } from '@/lib/bank-input-constraints';
+import { sanitizePositiveFloat, parseSafeFloat } from '@/lib/bank-input-constraints';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFAUSmallFinanceBankRenderer } from '@/lib/banks/pdf-au-small-finance-bank-renderer';
 
@@ -217,10 +216,10 @@ export default function AUSmallFinanceBank({
       const updated = { ...prev, [name]: value };
 
       if (['landAreaSqft', 'dlcRate', 'marketLandRate', 'totalBUA', 'constructionRate'].includes(name)) {
-        const lArea = parseFloat(name === 'landAreaSqft' ? value : updated.landAreaSqft) || 0;
-        const mRate = parseFloat(name === 'marketLandRate' ? value : updated.marketLandRate) || 0;
-        const bua = parseFloat(name === 'totalBUA' ? value : updated.totalBUA) || 0;
-        const cRate = parseFloat(name === 'constructionRate' ? value : updated.constructionRate) || 0;
+        const lArea = parseSafeFloat(name === 'landAreaSqft' ? value : updated.landAreaSqft) || 0;
+        const mRate = parseSafeFloat(name === 'marketLandRate' ? value : updated.marketLandRate) || 0;
+        const bua = parseSafeFloat(name === 'totalBUA' ? value : updated.totalBUA) || 0;
+        const cRate = parseSafeFloat(name === 'constructionRate' ? value : updated.constructionRate) || 0;
 
         const landVal = lArea * mRate;
         const bldVal = bua * cRate;
@@ -240,10 +239,10 @@ export default function AUSmallFinanceBank({
   }, []);
 
   const totalMarketValueNum = useMemo(() => {
-    const lArea = parseFloat(fields.landAreaSqft) || 0;
-    const mRate = parseFloat(fields.marketLandRate) || 0;
-    const bua = parseFloat(fields.totalBUA) || 0;
-    const cRate = parseFloat(fields.constructionRate) || 0;
+    const lArea = parseSafeFloat(fields.landAreaSqft) || 0;
+    const mRate = parseSafeFloat(fields.marketLandRate) || 0;
+    const bua = parseSafeFloat(fields.totalBUA) || 0;
+    const cRate = parseSafeFloat(fields.constructionRate) || 0;
     return lArea * mRate + bua * cRate;
   }, [fields.landAreaSqft, fields.marketLandRate, fields.totalBUA, fields.constructionRate]);
 
@@ -256,8 +255,8 @@ export default function AUSmallFinanceBank({
   }, [totalMarketValueNum]);
 
   const insurableValueNum = useMemo(() => {
-    const bua = parseFloat(fields.totalBUA) || 0;
-    const cRate = parseFloat(fields.constructionRate) || 0;
+    const bua = parseSafeFloat(fields.totalBUA) || 0;
+    const cRate = parseSafeFloat(fields.constructionRate) || 0;
     return Math.round(bua * cRate);
   }, [fields.totalBUA, fields.constructionRate]);
 
@@ -288,7 +287,7 @@ export default function AUSmallFinanceBank({
       await handleSaveDraft();
       router.push(`/portal/reports/${projectId}?status=submitted`);
     } catch (e: any) {
-      alert(`Error submitting report: ${e.message}`);
+      setMessage({ text: `Error submitting report: ${e.message}`, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -307,7 +306,7 @@ export default function AUSmallFinanceBank({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (e: any) {
-      alert(`Error generating PDF preview: ${e.message}`);
+      setMessage({ text: `Error generating PDF preview: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -327,7 +326,7 @@ export default function AUSmallFinanceBank({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (e: any) {
-      alert(`Error downloading PDF: ${e.message}`);
+      setMessage({ text: `Error downloading PDF: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -367,7 +366,7 @@ export default function AUSmallFinanceBank({
         documentImageNames: [...(prev.documentImageNames || []), ...newNames],
       }));
     } catch (err: any) {
-      alert(`Error uploading documents: ${err.message}`);
+      setMessage({ text: `Error uploading documents: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -397,7 +396,7 @@ export default function AUSmallFinanceBank({
         [mapField]: [...(prev[mapField] || []), urlData.publicUrl],
       }));
     } catch (err: any) {
-      alert(`Error uploading map: ${err.message}`);
+      setMessage({ text: `Error uploading map: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -437,7 +436,7 @@ export default function AUSmallFinanceBank({
         propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
       }));
     } catch (err: any) {
-      alert(`Error uploading photographs: ${err.message}`);
+      setMessage({ text: `Error uploading photographs: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -1361,7 +1360,7 @@ export default function AUSmallFinanceBank({
                     />
                   </td>
                   <td className="py-2.5 px-4 font-semibold text-slate-600">
-                    â‚¹ {formatIndianCurrency((parseFloat(fields.landAreaSqft) || 0) * (parseFloat(fields.dlcRate) || 0))}
+                    â‚¹ {formatIndianCurrency((parseSafeFloat(fields.landAreaSqft) || 0) * (parseSafeFloat(fields.dlcRate) || 0))}
                   </td>
                 </tr>
                 <tr>
@@ -1380,7 +1379,7 @@ export default function AUSmallFinanceBank({
                     />
                   </td>
                   <td className="py-2.5 px-4 font-semibold text-emerald-600">
-                    â‚¹ {formatIndianCurrency((parseFloat(fields.landAreaSqft) || 0) * (parseFloat(fields.marketLandRate) || 0))}
+                    â‚¹ {formatIndianCurrency((parseSafeFloat(fields.landAreaSqft) || 0) * (parseSafeFloat(fields.marketLandRate) || 0))}
                   </td>
                 </tr>
                 <tr>
@@ -1406,7 +1405,7 @@ export default function AUSmallFinanceBank({
                     />
                   </td>
                   <td className="py-2.5 px-4 font-semibold text-emerald-600">
-                    â‚¹ {formatIndianCurrency((parseFloat(fields.totalBUA) || 0) * (parseFloat(fields.constructionRate) || 0))}
+                    â‚¹ {formatIndianCurrency((parseSafeFloat(fields.totalBUA) || 0) * (parseSafeFloat(fields.constructionRate) || 0))}
                   </td>
                 </tr>
                 <tr className="bg-amber-50 font-bold border-t-2 border-amber-300">

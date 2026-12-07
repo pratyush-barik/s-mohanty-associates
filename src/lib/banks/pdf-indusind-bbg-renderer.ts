@@ -15,7 +15,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue } from '../bank-input-constraints';
+import { formatYearsValue, parseSafeFloat, sumDecimals } from '../bank-input-constraints';
 
 export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
   private fields: any;
@@ -230,11 +230,17 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
         { label: '', value: `: ${this.getF(permFloors[i].key, '0.00 sqft')}`, labelWidth: 0, valueWidth: valW - 70 },
       ]);
     }
+    const permTotalExplicit = this.getF('indusBBGPerm_Total');
+    const permFloorSum = sumDecimals(permFloors.map(f => parseSafeFloat(this.getF(f.key), 0)));
+    const permDevRows = Array.isArray(this.fields.indusBBGDeviationRows) ? this.fields.indusBBGDeviationRows : [];
+    const devPermSum = sumDecimals(permDevRows.map((r: any) => parseSafeFloat(r?.perm, 0)));
+    const resolvedPermTotal = permTotalExplicit || (permFloorSum > 0 ? `${permFloorSum.toFixed(2)} sqft` : (devPermSum > 0 ? `${devPermSum.toFixed(2)} sqft` : '0.00 sqft'));
+
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: numW, valueWidth: 0 },
       { label: '', value: '', labelWidth: labelW, valueWidth: 0 },
       { label: 'Total', value: '', labelWidth: 70, valueWidth: 0, labelBold: true, highlight: true },
-      { label: '', value: `: ${this.getF('indusBBGPerm_Total')}`, labelWidth: 0, valueWidth: valW - 70, valueBold: true },
+      { label: '', value: `: ${resolvedPermTotal}`, labelWidth: 0, valueWidth: valW - 70, valueBold: true },
     ]);
 
     this.drawBBGRow(10, 'Area as per sale Deed/Sale agreement', this.getF('indusBBGAreaSaleDeed', ''));
@@ -414,7 +420,7 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
       { label: '', value: '', labelWidth: 20, valueWidth: 0 },
       { label: '', value: rawLandArea, labelWidth: 0, valueWidth: lbCol1W - 20 },
       { label: '', value: rawLandRate, labelWidth: 0, valueWidth: lbCol2W },
-      { label: '', value: isLandNA ? 'NA' : `Rs.${formatIndianCurrency(parseFloat(rawLandVal) || 0)}/-`, labelWidth: 0, valueWidth: lbCol3W, valueBold: true },
+      { label: '', value: isLandNA ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawLandVal) || 0)}/-`, labelWidth: 0, valueWidth: lbCol3W, valueBold: true },
     ]);
 
     const b4W = (CONTENT_W - 20) / 4;
@@ -430,10 +436,10 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
       { label: '', value: rawBua, labelWidth: 0, valueWidth: b4W },
       { label: '', value: rawBldgRate, labelWidth: 0, valueWidth: b4W },
       { label: '', value: rawRepairs, labelWidth: 0, valueWidth: b4W },
-      { label: '', value: isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(parseFloat(rawBldgVal) || 0)}/-`, labelWidth: 0, valueWidth: b4W, valueBold: true },
+      { label: '', value: isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawBldgVal) || 0)}/-`, labelWidth: 0, valueWidth: b4W, valueBold: true },
     ]);
 
-    const totalVal = (isLandNA ? 0 : parseFloat(rawLandVal) || 0) + (isBldgNA ? 0 : parseFloat(rawBldgVal) || 0);
+    const totalVal = (isLandNA ? 0 : parseSafeFloat(rawLandVal) || 0) + (isBldgNA ? 0 : parseSafeFloat(rawBldgVal) || 0);
     this.drawKeyValueRow([
       { label: 'C', value: '', labelWidth: 20, valueWidth: 0, labelBold: true },
       { label: 'Total value of property (A + B ) (In Rs.)', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
@@ -462,7 +468,7 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: isNAVal(rawFlatBua) ? 'NA' : `${rawFlatBua} Sq. ft`, labelWidth: 0, valueWidth: f3W },
       { label: '', value: isNAVal(rawFlatRate) ? 'NA' : `Rs. ${rawFlatRate}`, labelWidth: 0, valueWidth: f3W },
-      { label: '', value: isFlatNA ? 'NA' : `Rs. ${formatIndianCurrency(parseFloat(rawFlatPresent) || 0)}`, labelWidth: 0, valueWidth: f3W, valueBold: true },
+      { label: '', value: isFlatNA ? 'NA' : `Rs. ${formatIndianCurrency(parseSafeFloat(rawFlatPresent) || 0)}`, labelWidth: 0, valueWidth: f3W, valueBold: true },
     ]);
 
     const rawMortgage = this.getF('indusBBGMortgageValue', isTotalLBNA ? 'NA' : String(totalVal));
@@ -470,9 +476,9 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     const rawInsurance = this.getF('indusBBGInsuranceValue', '0');
     this.drawBBGRow(11, 'Construction estimate given by the customer', this.getF('indusBBGConstructionEstimate', ''));
     this.drawBBGRow(12, 'Is the estimate given by the customer valid', this.getF('indusBBGEstimateValid'));
-    this.drawBBGRow(13, 'Value of the property (i.e mortgage value)(as on date) (In Rs.)', isNAVal(rawMortgage) ? 'NA' : `Rs.${formatIndianCurrency(parseFloat(rawMortgage) || 0)}/-`);
-    this.drawBBGRow(14, 'Forced/distress sale value (In Rs.)', isNAVal(rawDistress) ? 'NA' : `Rs.${formatIndianCurrency(parseFloat(rawDistress) || 0)}/-`);
-    this.drawBBGRow(15, 'Replacement value for insurance purposes (In Rs.)', isNAVal(rawInsurance) ? 'NA' : `Rs.${formatIndianCurrency(parseFloat(rawInsurance) || 0)}/-`);
+    this.drawBBGRow(13, 'Value of the property (i.e mortgage value)(as on date) (In Rs.)', isNAVal(rawMortgage) ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawMortgage) || 0)}/-`);
+    this.drawBBGRow(14, 'Forced/distress sale value (In Rs.)', isNAVal(rawDistress) ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawDistress) || 0)}/-`);
+    this.drawBBGRow(15, 'Replacement value for insurance purposes (In Rs.)', isNAVal(rawInsurance) ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawInsurance) || 0)}/-`);
 
     this.drawBBGRow('1', 'For sale', this.getF('indusBBGForSale'));
     this.drawBBGRow('2', 'For lease – estimated rental Income', this.getF('indusBBGForLeaseRental'));

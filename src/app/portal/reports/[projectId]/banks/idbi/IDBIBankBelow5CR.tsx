@@ -1,24 +1,23 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useMemo } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
+  ReportActionBar,
   Section,
   Field,
   inputCls,
-  selectCls,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
-  ActiveConfigBanner,
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
@@ -27,7 +26,7 @@ import { SignatureStampControl,
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
 } from '../BaseBankReportComponents';
-import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import { rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
 
 export const IDBI_BELOW_5CR_CONFIG: BankConfig = {
@@ -59,10 +58,9 @@ export default function IDBIBankBelow5CR({
   isReadOnly: isReadOnlyProp = false,
   bucketImages = [],
   prefill = {},
-  config,
+  config: _config,
   onResetWizard,
 }: IDBIBelow5CRProps) {
-  const router = useRouter();
   const isReadOnly = isReadOnlyProp || status === 'COMPLETED';
   const earliestVisit = useMemo(() => getEarliestFieldVisit(bucketImages, prefill), [bucketImages, prefill]);
   const [saving, setSaving] = useState(false);
@@ -292,8 +290,8 @@ export default function IDBIBankBelow5CR({
 
     // Auto-calculate cost = plinthArea * replacementRate if numeric
     if (key === 'plinthArea' || key === 'replacementRate') {
-      const p = parseFloat(key === 'plinthArea' ? value : nextRows[index].plinthArea) || 0;
-      const r = parseFloat(key === 'replacementRate' ? value : nextRows[index].replacementRate) || 0;
+      const p = parseSafeFloat(key === 'plinthArea' ? value : nextRows[index].plinthArea) || 0;
+      const r = parseSafeFloat(key === 'replacementRate' ? value : nextRows[index].replacementRate) || 0;
       if (p && r) {
         const c = p * r;
         nextRows[index].cost = String(c);
@@ -302,7 +300,7 @@ export default function IDBIBankBelow5CR({
     }
 
     // Auto-sum total net value
-    const sumNet = nextRows.reduce((acc, row) => acc + (parseFloat(row.netValue) || 0), 0);
+    const sumNet = nextRows.reduce((acc, row) => acc + (parseSafeFloat(row.netValue) || 0), 0);
     setFields((prev: any) => ({
       ...prev,
       valFloorRows: nextRows,
@@ -329,7 +327,7 @@ export default function IDBIBankBelow5CR({
 
   // Auto-fill words on value changes
   useEffect(() => {
-    const mv = parseFloat(fields.valTableMarketTotal) || 0;
+    const mv = parseSafeFloat(fields.valTableMarketTotal) || 0;
     if (mv > 0) {
       const words = rupeesInWords(mv);
       if (words && !fields.opinionMarketWords) {
@@ -1378,6 +1376,16 @@ export default function IDBIBankBelow5CR({
         {...getPhotoSectionProps(fields)}
         isReadOnly={isReadOnly}
         sectionId="section-photographs"
+      />
+
+      <ReportActionBar
+        isReadOnly={isReadOnly}
+        userRole={userRole}
+        autoSaveStatus={saving ? 'saving' : saveSuccess ? 'saved' : 'idle'}
+        loading={saving}
+        onSaveDraft={handleSaveInternal}
+        onPreviewPDF={handleDownloadPdfInternal}
+        onDownloadPDF={handleDownloadPdfInternal}
       />
     </div>
   );

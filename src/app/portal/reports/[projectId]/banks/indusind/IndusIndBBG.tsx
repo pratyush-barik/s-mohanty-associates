@@ -1,24 +1,23 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
   Section,
   Field,
   UnitInput,
   inputCls,
   selectCls,
   FloatingNavigator,
-  ActiveConfigBanner,
   ReportActionBar,
   NavItem,
-  formatReportDate,
   BaseDateInput,
   BaseDocumentsSection,
   BasePhotographsSection,
@@ -69,7 +68,6 @@ export default function IndusIndBBG({
   const [previewing, setPreviewing] = useState(false);
   const [uploading, setUploading] = useState<boolean | string>(false);
   const [showBucketModal, setShowBucketModal] = useState(false);
-  const [activeTab, setActiveTab] = useState('bbg-sec-a');
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
@@ -262,16 +260,16 @@ export default function IndusIndBBG({
 
   const calculatedLandValue = useMemo(() => {
     if (isLandNA) return 0;
-    const area = parseFloat(fields.indusBBGLandAreaSqft) || 0;
-    const rate = parseFloat(fields.indusBBGLandRate) || 0;
+    const area = parseSafeFloat(fields.indusBBGLandAreaSqft) || 0;
+    const rate = parseSafeFloat(fields.indusBBGLandRate) || 0;
     return Math.round(area * rate);
   }, [fields.indusBBGLandAreaSqft, fields.indusBBGLandRate, isLandNA]);
 
   const calculatedBldgValue = useMemo(() => {
     if (isBldgNA) return 0;
-    const bua = parseFloat(fields.indusBBGBuiltUpAreaSqft) || 0;
-    const rate = parseFloat(fields.indusBBGBldgRateDep) || 0;
-    const less = isNAVal(fields.indusBBGLessRepairs) ? 0 : parseFloat(fields.indusBBGLessRepairs) || 0;
+    const bua = parseSafeFloat(fields.indusBBGBuiltUpAreaSqft) || 0;
+    const rate = parseSafeFloat(fields.indusBBGBldgRateDep) || 0;
+    const less = isNAVal(fields.indusBBGLessRepairs) ? 0 : parseSafeFloat(fields.indusBBGLessRepairs) || 0;
     return Math.max(0, Math.round(bua * rate - less));
   }, [fields.indusBBGBuiltUpAreaSqft, fields.indusBBGBldgRateDep, fields.indusBBGLessRepairs, isBldgNA]);
 
@@ -279,8 +277,8 @@ export default function IndusIndBBG({
 
   const calculatedFlatValue = useMemo(() => {
     if (isFlatNA) return 0;
-    const bua = parseFloat(fields.indusBBGFlatBUA) || 0;
-    const rate = parseFloat(fields.indusBBGFlatRate) || 0;
+    const bua = parseSafeFloat(fields.indusBBGFlatBUA) || 0;
+    const rate = parseSafeFloat(fields.indusBBGFlatRate) || 0;
     return Math.round(bua * rate);
   }, [fields.indusBBGFlatBUA, fields.indusBBGFlatRate, isFlatNA]);
 
@@ -342,7 +340,7 @@ export default function IndusIndBBG({
       await submitReportForVerification(projectId);
       router.push(`/portal/projects/${projectId}`);
     } catch (e: any) {
-      alert(`Error submitting report: ${e.message}`);
+      setMessage({ text: `Error submitting report: ${e.message}`, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -390,7 +388,7 @@ export default function IndusIndBBG({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (e: any) {
-      alert(`Error generating PDF preview: ${e.message}`);
+      setMessage({ text: `Error generating PDF preview: ${e.message}`, type: 'error' });
       console.error(e);
     } finally {
       setPreviewing(false);
@@ -408,7 +406,7 @@ export default function IndusIndBBG({
       a.click();
       URL.revokeObjectURL(url);
     } catch (e: any) {
-      alert(`Error downloading PDF: ${e.message}`);
+      setMessage({ text: `Error downloading PDF: ${e.message}`, type: 'error' });
     }
   };
 
@@ -438,7 +436,7 @@ export default function IndusIndBBG({
         documentImageNames: [...(p.documentImageNames || []), ...urls.map(() => '')],
       }));
     } catch (err: any) {
-      alert(`Error uploading documents: ${err.message}`);
+      setMessage({ text: `Error uploading documents: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -468,7 +466,7 @@ export default function IndusIndBBG({
         [category]: [...(p[category] || []), ...urls],
       }));
     } catch (err: any) {
-      alert(`Error uploading map: ${err.message}`);
+      setMessage({ text: `Error uploading map: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -502,7 +500,7 @@ export default function IndusIndBBG({
         ],
       }));
     } catch (err: any) {
-      alert(`Error uploading photos: ${err.message}`);
+      setMessage({ text: `Error uploading photos: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -556,11 +554,9 @@ export default function IndusIndBBG({
                   />
                 </Field>
                 <Field label="Date of Report (DATED)">
-                  <input
-                    type="date"
-                    className={inputCls}
+                  <BaseDateInput
                     value={fields.indusBBGReportDate}
-                    onChange={(e) => updateField('indusBBGReportDate', e.target.value)}
+                    onChange={(val) => updateField('indusBBGReportDate', val)}
                   />
                 </Field>
                 <Field label="1. Name of Customer (Applicant)">
@@ -634,11 +630,9 @@ export default function IndusIndBBG({
                 </div>
                 <div className="md:col-span-2 space-y-1.5">
                   <Field label="8. Date of Inspection">
-                    <input
-                      type="date"
-                      className={inputCls}
+                    <BaseDateInput
                       value={fields.indusBBGInspectionDate}
-                      onChange={(e) => updateField('indusBBGInspectionDate', e.target.value)}
+                      onChange={(val) => updateField('indusBBGInspectionDate', val)}
                     />
                   </Field>
                   <EarliestFieldVisitBadge
@@ -1051,11 +1045,9 @@ export default function IndusIndBBG({
                   />
                 </Field>
                 <Field label="Date">
-                  <input
-                    type="date"
-                    className={inputCls}
+                  <BaseDateInput
                     value={fields.indusBBGReportDate}
-                    onChange={(e) => updateField('indusBBGReportDate', e.target.value)}
+                    onChange={(val) => updateField('indusBBGReportDate', val)}
                   />
                 </Field>
               </div>

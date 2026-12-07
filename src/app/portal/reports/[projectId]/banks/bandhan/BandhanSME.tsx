@@ -1,15 +1,15 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
-  ActiveConfigBanner,
   FloatingNavigator,
   Section,
   Field,
@@ -18,7 +18,6 @@ import { SignatureStampControl,
   BasePhotographsSection,
   BaseMapsSection,
   BaseDocumentsSection,
-  DEFAULT_PHOTO_LABEL,
   DEFAULT_DOCUMENT_LABEL,
   ReportActionBar,
   NavItem,
@@ -36,15 +35,11 @@ import {
   BandhanSMEChecklistItem,
   BandhanSMEPhoto,
   PDFBandhanSMERenderer,
-  generateBandhanSMEReport,
   generateBandhanSMEReportWithCount,
   convertAreaToSqft,
   parseSqftFromArea,
   parseAreaValueAndUnit,
   formatAreaOfLandStatement,
-  formatDateDisplay,
-  formatCommencementCompletion,
-  getConstructionDetailsForStructure,
   getFloorNameForIndex,
   deriveBuildingStories,
   formatFloorSummaryStatement,
@@ -185,7 +180,7 @@ const sanitizePositiveFloat = (val: string): string => {
 const sanitizePercentage = (val: string): string => {
   const clean = sanitizePositiveFloat(val.replace(/%/g, ''));
   if (!clean) return '';
-  const num = parseFloat(clean);
+  const num = parseSafeFloat(clean);
   if (num > 100) return '100';
   return clean;
 };
@@ -270,7 +265,7 @@ const renderSelect = (
 function AreaOfLandField({
   label,
   value,
-  fieldKey,
+  fieldKey: _fieldKey,
   onChange,
   isReadOnly = false,
 }: {
@@ -1243,7 +1238,7 @@ export default function BandhanSME({
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [showBucketModal, setShowBucketModal] = useState(false);
-  const [previewedPageCount, setPreviewedPageCount] = useState<number | null>(null);
+  const [, setPreviewedPageCount] = useState<number | null>(null);
   const isInitialMount = useRef(true);
   const debouncedTimer = useRef<NodeJS.Timeout | null>(null);
 
@@ -1284,7 +1279,7 @@ export default function BandhanSME({
       if (isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) { console.warn('Unload beacon draft save failed:', err); }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -1876,7 +1871,7 @@ export default function BandhanSME({
       const blobUrl = URL.createObjectURL(blob);
       window.open(blobUrl, '_blank');
     } catch (e: any) {
-      alert('Failed to generate PDF preview: ' + e.message);
+      setMessage({ text: 'Failed to generate PDF preview: ' + e.message, type: 'error' });
     }
   };
 
@@ -1894,7 +1889,7 @@ export default function BandhanSME({
       document.body.removeChild(a);
       URL.revokeObjectURL(blobUrl);
     } catch (e: any) {
-      alert('Failed to download PDF: ' + e.message);
+      setMessage({ text: 'Failed to download PDF: ' + e.message, type: 'error' });
     }
   };
 
@@ -1905,10 +1900,10 @@ export default function BandhanSME({
     try {
       await saveReportDraft(projectId, fields);
       await submitReportForVerification(projectId);
-      alert('Report submitted successfully!');
+      setMessage({ text: 'Report submitted successfully!', type: 'success' });
       router.refresh();
     } catch (e: any) {
-      alert('Failed to submit report: ' + e.message);
+      setMessage({ text: 'Failed to submit report: ' + e.message, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -1954,7 +1949,7 @@ export default function BandhanSME({
       }));
     } catch (err: any) {
       console.error('Photo upload error:', err);
-      alert(`Photo upload failed: ${err.message || 'Unknown error'}`);
+      setMessage({ text: `Photo upload failed: ${err.message || 'Unknown error'}`, type: 'error' });
     } finally {
       e.target.value = '';
     }
@@ -4067,7 +4062,7 @@ export default function BandhanSME({
                         onChange={(e) => {
                           const newUnit = e.target.value;
                           const rawVal = fields.landGovtBenchmarkValue || fields.landGovtBenchmarkPerAcre || '';
-                          const valNum = parseFloat(rawVal) || 0;
+                          const valNum = parseSafeFloat(rawVal) || 0;
                           const factor = getBenchmarkUnitFactor(newUnit);
                           const sftRate = valNum > 0 ? (valNum / factor) : 0;
                           const roundedRate = sftRate > 0 ? (sftRate % 1 === 0 ? String(Math.round(sftRate)) : sftRate.toFixed(2)) : '';
@@ -4105,7 +4100,7 @@ export default function BandhanSME({
                         onChange={(clean) => {
                           const unit = fields.landGovtBenchmarkUnit || 'ACRE';
                           const factor = getBenchmarkUnitFactor(unit);
-                          const valNum = parseFloat(clean) || 0;
+                          const valNum = parseSafeFloat(clean) || 0;
                           const sftRate = valNum > 0 ? (valNum / factor) : 0;
                           const roundedRate = sftRate > 0 ? (sftRate % 1 === 0 ? String(Math.round(sftRate)) : sftRate.toFixed(2)) : '';
                           const perAcreVal = unit === 'ACRE' ? clean : (valNum > 0 ? String(Math.round(sftRate * 43560)) : '');
@@ -4202,7 +4197,7 @@ export default function BandhanSME({
                         onChange={(e) => {
                           const newUnit = e.target.value;
                           const rawVal = fields.landMarketRateInput !== undefined ? fields.landMarketRateInput : (fields.landMarketRate || '');
-                          const valNum = parseFloat(rawVal) || 0;
+                          const valNum = parseSafeFloat(rawVal) || 0;
                           const factor = getBenchmarkUnitFactor(newUnit);
                           const sftRate = valNum > 0 ? (valNum / factor) : 0;
                           const roundedRate = sftRate > 0 ? (sftRate % 1 === 0 ? String(Math.round(sftRate)) : sftRate.toFixed(2)) : '';
@@ -4238,7 +4233,7 @@ export default function BandhanSME({
                         onChange={(clean) => {
                           const unit = fields.landMarketUnit || 'SQFT';
                           const factor = getBenchmarkUnitFactor(unit);
-                          const valNum = parseFloat(clean) || 0;
+                          const valNum = parseSafeFloat(clean) || 0;
                           const sftRate = valNum > 0 ? (valNum / factor) : 0;
                           const roundedRate = sftRate > 0 ? (sftRate % 1 === 0 ? String(Math.round(sftRate)) : sftRate.toFixed(2)) : '';
                           const pArea = parseSqftFromArea(fields.landAreaTotal || fields.extentOfSite || fields.areaLandDoc, fields.landAreaUnit, fields.landAreaValue);
@@ -4494,7 +4489,7 @@ export default function BandhanSME({
                       </span>
                       {fields.assessmentResidentialArea || fields.assessmentCommercialArea ? (
                         <span className="text-[10px] font-bold text-slate-700 bg-white border border-slate-300 px-2 py-0.5 rounded shadow-2xs">
-                          Total: {((parseFloat(fields.assessmentResidentialArea || '0') || 0) + (parseFloat(fields.assessmentCommercialArea || '0') || 0)).toFixed(2)} Sft
+                          Total: {((parseSafeFloat(fields.assessmentResidentialArea || '0') || 0) + (parseSafeFloat(fields.assessmentCommercialArea || '0') || 0)).toFixed(2)} Sft
                         </span>
                       ) : null}
                     </div>

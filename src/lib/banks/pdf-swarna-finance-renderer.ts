@@ -231,9 +231,9 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
     // ═══════════════════════════════════════════════
     this.drawSwarnaSectionHeader('J', 'VALUATION');
 
-    const landArea = parseSafeFloat(this.getF('landAreaSqft', 1307));
-    const carpetArea = parseSafeFloat(this.getF('carpetAreaSqft', 765));
-    const bua = parseSafeFloat(this.getF('builtUpAreaSqft', 900));
+    const landArea = parseSafeFloat(this.getF('landAreaSqft', 0));
+    const carpetArea = parseSafeFloat(this.getF('carpetAreaSqft', 0));
+    const bua = parseSafeFloat(this.getF('builtUpAreaSqft', 0));
     const landRate = parseSafeFloat(this.getF('landRatePerSqft', 0));
     const buildingRate = parseSafeFloat(this.getF('buildingRatePerSqft', 0));
 

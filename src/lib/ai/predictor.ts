@@ -9,6 +9,7 @@
  * for a given combination of inputs.
  */
 
+import { parseSafeFloat } from '../bank-input-constraints';
 import modelWeights from './model_weights.json';
 
 // ─── Types ──────────────────────────────────────────────────────
@@ -391,8 +392,8 @@ const PREDICTION_RULES: PredictionRule[] = [
 
       let totalEstimated = 0;
       for (const f of floors) {
-        const area = parseFloat(f.area) || 0;
-        const rate = parseFloat(f.rate) || 0;
+        const area = parseSafeFloat(f.area) || 0;
+        const rate = parseSafeFloat(f.rate) || 0;
         totalEstimated += area * rate;
       }
 
@@ -441,8 +442,8 @@ export function predictFloorFields(
 
   // Depreciation %
   if (!isFilled(floor.depreciationPct) && isFilled(floor.lifeYears) && isFilled(floor.ageYears)) {
-    const life = parseFloat(floor.lifeYears) || 0;
-    const age = parseFloat(floor.ageYears) || 0;
+    const life = parseSafeFloat(floor.lifeYears) || 0;
+    const age = parseSafeFloat(floor.ageYears) || 0;
     if (life > 0) {
       const dep = Math.round((age / life) * 100 * 100) / 100;
       suggestions[`floor_${floor.id}_depreciationPct`] = {

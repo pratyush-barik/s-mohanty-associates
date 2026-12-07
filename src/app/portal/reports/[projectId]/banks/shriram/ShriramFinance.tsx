@@ -30,7 +30,7 @@ import {
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { Lock } from 'lucide-react';
-import { sanitizePositiveFloat, sanitizePositiveInt } from '@/lib/bank-input-constraints';
+import { sanitizePositiveFloat, sanitizePositiveInt, parseSafeFloat } from '@/lib/bank-input-constraints';
 import { PDFShriramFinanceRenderer } from '@/lib/banks/pdf-shriram-finance-renderer';
 
 const SHRIRAM_BRANCH_SUGGESTIONS = [
@@ -206,7 +206,7 @@ const computeSetbackDeviation = (
     if (!str) return null;
     const m = str.match(/^([+-]?\d+(?:\.\d+)?)\s*(.*)$/);
     if (!m) return null;
-    const num = parseFloat(m[1]);
+    const num = parseSafeFloat(m[1]);
     if (!Number.isFinite(num)) return null;
     return { num, unit: m[2].trim() };
   };
@@ -299,7 +299,7 @@ const getSbuaInSqftString = (fieldsObj: Record<string, any>): string => {
     numStr = parsed.value;
     unit = parsed.unit;
   }
-  const num = parseFloat(numStr);
+  const num = parseSafeFloat(numStr);
   if (!numStr || !Number.isFinite(num)) return '';
   if (unit === 'Sq.mt.') {
     const sqft = Math.round(num * 10.7639 * 100) / 100;
@@ -351,7 +351,7 @@ const parsePositiveFloatOrNull = (val: any): number | null => {
   if (val === null || val === undefined) return null;
   const s = String(val).replace(/,/g, '').replace(/Rs.?|â‚¹/gi, '').trim();
   if (!s || isNaLike(s) || /^including$/i.test(s)) return null;
-  const n = parseFloat(s);
+  const n = parseSafeFloat(s, NaN);
   return Number.isFinite(n) ? n : null;
 };
 
@@ -2867,7 +2867,7 @@ export default function ShriramFinance({
     try {
       await saveReportDraft(projectId, {
         custom_fields: fields,
-        valuation_amount: parseFloat(fields.marketValueAsOnDate || fields.amountAsOnDate || 0) || 0,
+        valuation_amount: parseSafeFloat(fields.marketValueAsOnDate || fields.amountAsOnDate || 0) || 0,
         updated_at: new Date().toISOString(),
       });
       setAutoSaveStatus('saved');
@@ -2901,7 +2901,7 @@ export default function ShriramFinance({
   // Submit action
   const handleSubmitReport = async () => {
     if (isVisitAfterReport) {
-      alert(`Date of Visit (${fields.dateOfVisit}) must be on or before Date of Report (${fields.dateOfReport}). Please update it before submitting.`);
+      setMessage({ text: `Date of Visit (${fields.dateOfVisit}) must be on or before Date of Report (${fields.dateOfReport}). Please update it before submitting.`, type: 'error' });
       return;
     }
     if (!confirm('Are you sure you want to finalize and submit this valuation report?')) return;
@@ -2910,7 +2910,7 @@ export default function ShriramFinance({
       await handleSaveDraft();
       router.push(`/portal/reports/${projectId}?status=submitted`);
     } catch (e: any) {
-      alert(`Error submitting report: ${e.message}`);
+      setMessage({ text: `Error submitting report: ${e.message}`, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -2931,7 +2931,7 @@ export default function ShriramFinance({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (e: any) {
-      alert(`Error generating PDF preview: ${e.message}`);
+      setMessage({ text: `Error generating PDF preview: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -2952,7 +2952,7 @@ export default function ShriramFinance({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (e: any) {
-      alert(`Error downloading PDF: ${e.message}`);
+      setMessage({ text: `Error downloading PDF: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -2993,7 +2993,7 @@ export default function ShriramFinance({
         documentImageNames: [...(prev.documentImageNames || []), ...newNames],
       }));
     } catch (err: any) {
-      alert(`Error uploading documents: ${err.message}`);
+      setMessage({ text: `Error uploading documents: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -3024,7 +3024,7 @@ export default function ShriramFinance({
         [mapField]: [...(prev[mapField] || []), urlData.publicUrl],
       }));
     } catch (err: any) {
-      alert(`Error uploading map: ${err.message}`);
+      setMessage({ text: `Error uploading map: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -3065,7 +3065,7 @@ export default function ShriramFinance({
         propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
       }));
     } catch (err: any) {
-      alert(`Error uploading photographs: ${err.message}`);
+      setMessage({ text: `Error uploading photographs: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }

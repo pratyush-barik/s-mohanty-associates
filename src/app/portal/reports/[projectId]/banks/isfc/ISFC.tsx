@@ -1,9 +1,12 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, UnitInput, SelectWithCustom } from '../BaseBankReportComponents';
+import { Field, inputCls, UnitInput, SelectWithCustom,
+  BaseDateInput,
+} from '../BaseBankReportComponents';
 import { numberToWords } from '@/lib/numberToWords';
 import { PDFISFCRenderer } from '@/lib/banks/pdf-isfc-renderer';
 import {
@@ -271,7 +274,7 @@ export function ValuationImmovablePropertySection({
   const section5TotalVal = useMemo(() => {
     const raw = fields.isfcSection5TotalValue ?? fields.isfcTotalValue ?? fields.totalMarketValue ?? fields.fairMarketValue ?? fields.totalValuation ?? '';
     const cleaned = String(raw).replace(/[^0-9.]/g, '');
-    return cleaned ? parseFloat(cleaned) : 0;
+    return cleaned ? parseSafeFloat(cleaned) : 0;
   }, [fields.isfcSection5TotalValue, fields.isfcTotalValue, fields.totalMarketValue, fields.fairMarketValue, fields.totalValuation]);
 
   const autoPmvStr = section5TotalVal > 0 ? String(section5TotalVal) : (fields.isfcPresentMarketValue || fields.presentMarketValue || '');
@@ -283,7 +286,7 @@ export function ValuationImmovablePropertySection({
   const isDistressEdit = Boolean(fields.isfcDistressSaleValueEditOn);
   const pmvNum = useMemo(() => {
     const cleaned = String(effectivePmv).replace(/[^0-9.]/g, '');
-    return cleaned ? parseFloat(cleaned) : 0;
+    return cleaned ? parseSafeFloat(cleaned) : 0;
   }, [effectivePmv]);
 
   const autoDistressStr = useMemo(() => {
@@ -647,17 +650,16 @@ export function ValuationImmovablePropertySection({
               </div>
             }
           >
-            <input
-              type="date"
-              className={`${inputCls} ${
+            <BaseDateInput
+              className={`${
                 !isDateEdit
                   ? 'bg-gray-100 cursor-not-allowed text-gray-700'
                   : 'bg-[#e8f5e9] border-emerald-500 text-emerald-950 font-semibold'
               }`}
               value={effectiveDate}
-              onChange={(e) => {
-                handleChange('isfcDate', e.target.value);
-                handleChange('dateOfValuation', e.target.value);
+              onChange={(val) => {
+                handleChange('isfcDate', val);
+                handleChange('dateOfValuation', val);
               }}
               disabled={isReadOnly || !isDateEdit}
             />
@@ -2844,7 +2846,7 @@ export function CompletionStatusSection({
   const isResidualEdit = Boolean(fields.isfcResidualAgeEditOn);
   const ageNumeric = useMemo(() => {
     const cleaned = String(effectiveAge).replace(/[^0-9.]/g, '');
-    return cleaned ? parseFloat(cleaned) : null;
+    return cleaned ? parseSafeFloat(cleaned) : null;
   }, [effectiveAge]);
 
   const autoResidualStr = useMemo(() => {
@@ -4116,17 +4118,16 @@ function DeclarationSection({
                 </div>
               }
             >
-              <input
-                type="date"
-                className={`${inputCls} ${
+              <BaseDateInput
+                className={`${
                   !isDateEdit
                     ? 'bg-gray-100 cursor-not-allowed text-gray-700 font-semibold'
                     : 'bg-[#e8f5e9] border-emerald-500 text-emerald-950 font-semibold'
                 }`}
                 value={effectiveDate}
-                onChange={(e) => {
-                  handleChange('isfcDate', e.target.value);
-                  handleChange('date', e.target.value);
+                onChange={(val) => {
+                  handleChange('isfcDate', val);
+                  handleChange('date', val);
                 }}
                 disabled={isReadOnly || !isDateEdit}
               />
@@ -4199,9 +4200,8 @@ export const ISFC_CONFIG: BankConfig = {
     { id: 'isfc-section-5', title: 'VALUATION' },
     { id: 'isfc-section-6', title: 'NET MORTGAGABLE VALUATION' },
     { id: 'isfc-section-7', title: 'DECLARATION' },
-    { id: 'section-9', title: 'Valuation Abstract' },
-    { id: 'section-10', title: 'Remarks' },
-    { id: 'section-12', title: 'Certificate' },
+    { id: 'section-7b', title: 'Land Valuation' },
+    { id: 'section-7c', title: 'Valuation Abstract' },
     { id: 'section-documents', title: 'Documents' },
     { id: 'section-maps', title: 'Maps' },
     { id: 'section-photographs', title: 'Photographs' },

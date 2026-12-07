@@ -12,7 +12,7 @@ import {
   fetchBytes,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue, formatRupeesValue, formatAreaValue } from '../bank-input-constraints';
+import { formatYearsValue, formatRupeesValue, formatAreaValue, parseSafeFloat } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 
 export interface ProtiumFinanceFields {
@@ -548,8 +548,8 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     this.draw2Col('Valuation Methodology', this.getF('valuationMethodology'), true);
 
     // Land Valuation Calculation
-    const landArea = parseFloat(this.getF('landAreaSqft', '0')) || 0;
-    const landRate = parseFloat(this.getF('landRatePerSqft', '0')) || 0;
+    const landArea = parseSafeFloat(this.getF('landAreaSqft', '0')) || 0;
+    const landRate = parseSafeFloat(this.getF('landRatePerSqft', '0')) || 0;
     const landVal = this.fields.calculatedLandValue ?? (this.fields.landValueManual ? Number(this.fields.landValueManual) : Math.round(landArea * landRate));
 
     this.drawKeyValueRow([
@@ -572,9 +572,9 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
 
     const bldgRows = (this.fields.buildingValuationRows && this.fields.buildingValuationRows.length > 0)
       ? this.fields.buildingValuationRows.map(row => {
-          const bua = parseFloat(row.bua) || 0;
-          const rate = parseFloat(row.ratePerUnit) || 0;
-          const depPct = parseFloat(row.depreciationPct) || 0;
+          const bua = parseSafeFloat(row.bua) || 0;
+          const rate = parseSafeFloat(row.ratePerUnit) || 0;
+          const depPct = parseSafeFloat(row.depreciationPct) || 0;
           const repl = row.replacementCost ?? Math.round(bua * rate);
           const lessDep = row.lessDepreciation ?? Math.round(repl * (depPct / 100));
           const net = row.netDepreciatedValue ?? (repl - lessDep);
@@ -611,7 +611,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
       sumNet = 30254464;
     }
 
-    const amenitiesVal = parseFloat(this.getF('amenitiesValue', '0')) || 0;
+    const amenitiesVal = parseSafeFloat(this.getF('amenitiesValue', '0')) || 0;
     const grandBldgVal = this.fields.totalBuildingValue ?? (sumNet + amenitiesVal);
 
     bldgRows.push([
@@ -660,7 +660,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     // Overall Property Grand Totals
     const totPropVal = this.fields.totalPropertyValue ?? (landVal + grandBldgVal);
     const totWords = this.fields.totalPropertyValueWords || rupeesInWords(totPropVal);
-    const distressPct = parseFloat(this.getF('distressSalePct', '80')) || 80;
+    const distressPct = parseSafeFloat(this.getF('distressSalePct', '80')) || 80;
     const distressVal = this.fields.distressSaleValue ?? Math.round(totPropVal * (distressPct / 100));
 
     this.advanceCursor(2);

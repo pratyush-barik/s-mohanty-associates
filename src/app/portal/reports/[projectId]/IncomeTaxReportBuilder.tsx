@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification, getBucketImages, deleteBucketImage, getOrGenerateTaxRef } from '@/app/actions/project';
@@ -7,11 +8,10 @@ import { SERVICES_LIST } from './constants';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { generateIncomeTaxPDF } from '@/lib/pdf-it-renderer';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
-import { BasePhotographsSection, BaseDateInput, formatReportDate, getEarliestFieldVisit, EarliestFieldVisitBadge } from './banks/BaseBankReportComponents';
+import { BasePhotographsSection, BaseDateInput, formatReportDate, getEarliestFieldVisit, EarliestFieldVisitBadge, uploadReportMediaFiles } from './banks/BaseBankReportComponents';
 import { UnitInput } from '@/components/UnitInput';
 import { SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, STANDARD_ROOF_OPTIONS } from '@/components/SelectWithCustom';
 import { YearInput } from '@/components/YearInput';
-import { formatYearsValue } from '@/lib/unit-input-formatters';
 import { decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/html-entities';
 import * as XLSX from 'xlsx';
 import { sanitizeFilenameCode } from '@/lib/utils';
@@ -80,7 +80,7 @@ const getSqftFactor = (unitStr: string): number => {
 };
 
 const convertLandRate = (rateVal: string | number, fromUnit: string, toUnit: string): string => {
-  const rate = typeof rateVal === 'number' ? rateVal : parseFloat(rateVal);
+  const rate = typeof rateVal === 'number' ? rateVal : parseSafeFloat(rateVal);
   if (!rate || isNaN(rate) || rate <= 0) return '';
   const fromArea = getSqftFactor(fromUnit);
   const toArea = getSqftFactor(toUnit);
@@ -105,21 +105,7 @@ const calculateTotalLandValue = (
   return Math.round((totalValue + Number.EPSILON) * 100) / 100;
 };
 
-const blockNegativeKeys = (e: React.KeyboardEvent<HTMLInputElement>) => {
-  if (['-', '+', 'e', 'E'].includes(e.key)) {
-    e.preventDefault();
-  }
-};
 
-const sanitizePositiveDecimal = (val: string): string => {
-  if (!val) return '';
-  let cleaned = val.replace(/[^0-9.]/g, '');
-  const parts = cleaned.split('.');
-  if (parts.length > 2) {
-    cleaned = parts[0] + '.' + parts.slice(1).join('');
-  }
-  return cleaned;
-};
 
 const formatLandAreaWithSqft = (rawLine: string): string => {
   if (!rawLine || !rawLine.trim()) return '';
@@ -132,7 +118,7 @@ const formatLandAreaWithSqft = (rawLine: string): string => {
   const match = str.match(/^(?:AC\.)?(\d+(?:\.\d+)?)\s*(ACRE|ACRES|DEC|DECIMAL|SQMT|SQ\.MTR\.|SQFT|SQ\.FT\.|SFT)?(.*)$/i);
   if (!match) return str;
 
-  const numVal = parseFloat(match[1]);
+  const numVal = parseSafeFloat(match[1], NaN);
   if (isNaN(numVal) || numVal <= 0) return str;
 
   let unit = (match[2] || 'DEC').toUpperCase();
@@ -743,7 +729,7 @@ function BulletEditor({ label, lines, onChange, disabled, placeholder, span = 2 
   );
 }
 
-const FloatingNavigator = ({ isLandOnly, showLandAnnexure }: { isLandOnly: boolean; showLandAnnexure: boolean }) => {
+const FloatingNavigator = ({ isLandOnly, showLandAnnexure: _showLandAnnexure }: { isLandOnly: boolean; showLandAnnexure: boolean }) => {
   const [activeId, setActiveId] = useState<string>('');
 
   const NAV_SECTIONS: { id: string; title: string; sub?: string; indent: boolean }[] = [
@@ -974,7 +960,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
 
   const [fields, setFields] = useState<IncomeTaxFields>(() => decodeHtmlEntitiesDeep(merged));
   const [loading, setLoading] = useState(false);
-  const [loadingText, setLoadingText] = useState('Loading...');
+  const [loadingText] = useState('Loading...');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -1006,7 +992,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
 
       const res = await deleteBucketImage(img.id);
       if (res.error) {
-        alert(res.error);
+        setMessage({ text: res.error, type: 'error' });
       } else {
         setLocalBucketImages(prev => prev.filter(i => i.id !== img.id));
         setBucketSelected(prev => {
@@ -1017,7 +1003,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
       }
     } catch (e) {
       console.error('Delete error:', e);
-      alert('Failed to delete photo.');
+      setMessage({ text: 'Failed to delete photo.', type: 'error' });
     }
   };
 
@@ -1066,7 +1052,9 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
       if (bypassUnloadRef.current || isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) {
+        console.warn('Unload beacon draft save failed:', err);
+      }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -1284,15 +1272,6 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
   };
 
   // ── Valuation Bullet Helpers ──
-  const addBullet = () => {
-    handleChange('valuationBullets', [...fields.valuationBullets, '']);
-  };
-  const removeBullet = (idx: number) => {
-    handleChange('valuationBullets', fields.valuationBullets.filter((_, i) => i !== idx));
-  };
-  const updateBullet = (idx: number, value: string) => {
-    handleChange('valuationBullets', fields.valuationBullets.map((b, i) => i === idx ? value : b));
-  };
 
   // ── Computed Values ──
   const computedLandValue = parseNum(fields.totalLandValue);
@@ -1319,20 +1298,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
     setUploadError(null);
 
     try {
-      const uploadedUrls: string[] = [];
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); continue; }
-        const ext = file.name.split('.').pop();
-        const fileName = `${projectId}-${fieldName}-${Date.now()}-${i}.${ext}`;
-        const filePath = `temp-photos/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) { setUploadError(`Failed: ${error.message}`); }
-        else {
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-          uploadedUrls.push(data.publicUrl);
-        }
-      }
+      const uploadedUrls = await uploadReportMediaFiles(fileList, projectId, fieldName, 10);
 
       if (uploadedUrls.length > 0) {
         if (fieldName === 'propertyImages') {

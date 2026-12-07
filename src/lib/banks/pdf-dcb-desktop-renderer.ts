@@ -15,7 +15,12 @@ import {
   fetchBytes,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue } from '../bank-input-constraints';
+import {
+  parseSafeFloat,
+  multiplyExactDecimals,
+  sumDecimals,
+  formatYearsValue,
+} from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 
 export interface DCBDesktopFields {
@@ -125,7 +130,7 @@ export class PDFDcbDesktopRenderer extends PDFBankRenderer {
 
   private async drawContent(): Promise<void> {
     // Top Date (Right Aligned)
-    const topDateStr = `Date: ${this.dcb.reportDate || '25/07/2026'}`;
+    const topDateStr = `Date: ${this.dcb.reportDate || ''}`;
     const tw = this.fontBold.widthOfTextAtSize(topDateStr, FONT_SIZE);
     const startY = this.pdfY(this.cursorY);
     this.page.drawText(topDateStr, {
@@ -142,17 +147,17 @@ export class PDFDcbDesktopRenderer extends PDFBankRenderer {
     this.advanceCursor(12);
 
     // Calculations
-    const landSqft = parseFloat(String(this.dcb.landAreaSqft || '871').replace(/,/g, '')) || 871;
-    const landRate = parseFloat(String(this.dcb.landRate || '150').replace(/,/g, '')) || 150;
-    const computedLandVal = landSqft * landRate;
+    const landSqft = parseSafeFloat(this.dcb.landAreaSqft, 0);
+    const landRate = parseSafeFloat(this.dcb.landRate, 0);
+    const computedLandVal = multiplyExactDecimals(landSqft, landRate);
 
-    const buaSqft = parseFloat(String(this.dcb.buaAreaSqft || '1560').replace(/,/g, '')) || 1560;
-    const buaRate = parseFloat(String(this.dcb.buaRate || '1000').replace(/,/g, '')) || 1000;
-    const computedBuaVal = buaSqft * buaRate;
+    const buaSqft = parseSafeFloat(this.dcb.buaAreaSqft, 0);
+    const buaRate = parseSafeFloat(this.dcb.buaRate, 0);
+    const computedBuaVal = multiplyExactDecimals(buaSqft, buaRate);
 
-    const computedTotalVal = computedLandVal + computedBuaVal;
-    const realisablePct = parseFloat(String(this.dcb.realisablePercentage || '80').replace(/%/g, '')) / 100 || 0.8;
-    const distressPct = parseFloat(String(this.dcb.distressPercentage || '75').replace(/%/g, '')) / 100 || 0.75;
+    const computedTotalVal = sumDecimals([computedLandVal, computedBuaVal]);
+    const realisablePct = parseSafeFloat(this.dcb.realisablePercentage || '80', 80) / 100;
+    const distressPct = parseSafeFloat(this.dcb.distressPercentage || '75', 75) / 100;
 
     const computedRealisableVal = Math.round(computedTotalVal * realisablePct);
     const computedDistressVal = Math.round(computedTotalVal * distressPct);

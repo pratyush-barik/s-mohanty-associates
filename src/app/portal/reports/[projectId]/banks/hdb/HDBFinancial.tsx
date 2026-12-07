@@ -1,10 +1,11 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, UnitInput, SelectWithCustom } from '../BaseBankReportComponents';
-import { Lock, FileText, CheckCircle2, Plus } from 'lucide-react';
+import { BaseDateInput, Field, inputCls, UnitInput, SelectWithCustom, toISODate } from '../BaseBankReportComponents';
+import { Lock, FileText, Plus } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import PDFHDBFinancialRenderer from '@/lib/banks/pdf-hdb-financial-renderer';
 
@@ -588,11 +589,10 @@ export function GeneralDetailsSection({
               </span>
             }
           >
-            <input
-              type="date"
-              className={`${inputCls} font-medium bg-white`}
+            <BaseDateInput
+              className={`font-medium bg-white`}
               value={fields.hdbDateOfValuation || todayStr}
-              onChange={(e) => handleChange('hdbDateOfValuation', e.target.value)}
+              onChange={(val) => handleChange('hdbDateOfValuation', val)}
               disabled={isReadOnly}
             />
           </Field>
@@ -1786,8 +1786,8 @@ export function TechnicalDetailsSection({
     : (fields.hdbRateAdoptedLand || autoRateAdoptedLand);
 
   const autoFmvLand = useMemo(() => {
-    const area = parseFloat(fields.hdbLandAreaConsidered || fields.hdbLandPlotArea || '0') || 0;
-    const rate = parseFloat(effectiveRateAdoptedLand || '0') || 0;
+    const area = parseSafeFloat(fields.hdbLandAreaConsidered || fields.hdbLandPlotArea || '0') || 0;
+    const rate = parseSafeFloat(effectiveRateAdoptedLand || '0') || 0;
     const fmv = area * rate;
     return fmv > 0 ? String(Math.round(fmv)) : '';
   }, [fields.hdbLandAreaConsidered, fields.hdbLandPlotArea, effectiveRateAdoptedLand]);
@@ -1799,7 +1799,8 @@ export function TechnicalDetailsSection({
   // ── Auto-calculations for Construction / Apartments ────────────────────────
   const autoResidualAge = useMemo(() => {
     if (!fields.hdbCompletionDate) return '50 Years';
-    const compYear = new Date(fields.hdbCompletionDate).getFullYear();
+    const isoComp = toISODate(fields.hdbCompletionDate);
+    const compYear = isoComp ? new Date(isoComp).getFullYear() : new Date(fields.hdbCompletionDate).getFullYear();
     if (isNaN(compYear)) return '50 Years';
     const currYear = new Date().getFullYear();
     const age = Math.max(0, currYear - compYear);
@@ -1828,11 +1829,11 @@ export function TechnicalDetailsSection({
     : (fields.hdbRateAdoptedBuilding || autoRateAdoptedBuilding);
 
   const autoFmvBuilding = useMemo(() => {
-    const area = parseFloat(effectiveFinalBuildingArea || '0') || 0;
-    const rate = parseFloat(effectiveRateAdoptedBuilding || '0') || 0;
+    const area = parseSafeFloat(effectiveFinalBuildingArea || '0') || 0;
+    const rate = parseSafeFloat(effectiveRateAdoptedBuilding || '0') || 0;
     const depPct = fields.hdbDepreciationPctNA
       ? 0
-      : parseFloat(fields.hdbDepreciationPct || '0') || 0;
+      : parseSafeFloat(fields.hdbDepreciationPct || '0') || 0;
     const base = area * rate;
     const fmv = base * (1 - depPct / 100);
     return fmv > 0 ? String(Math.round(fmv)) : '';
@@ -1843,7 +1844,7 @@ export function TechnicalDetailsSection({
     : (fields.hdbFairMarketValueBuilding || autoFmvBuilding);
 
   const autoDistressBuilding = useMemo(() => {
-    const fmv = parseFloat(effectiveFmvBuilding || '0') || 0;
+    const fmv = parseSafeFloat(effectiveFmvBuilding || '0') || 0;
     return fmv > 0 ? String(Math.round(fmv * 0.85)) : '';
   }, [effectiveFmvBuilding]);
 
@@ -1852,8 +1853,8 @@ export function TechnicalDetailsSection({
     : (fields.hdbDistressValueBuilding || autoDistressBuilding);
 
   const autoInsurableValue = useMemo(() => {
-    const area = parseFloat(effectiveFinalBuildingArea || '0') || 0;
-    const rate = parseFloat(effectiveRateAdoptedBuilding || '0') || 0;
+    const area = parseSafeFloat(effectiveFinalBuildingArea || '0') || 0;
+    const rate = parseSafeFloat(effectiveRateAdoptedBuilding || '0') || 0;
     const ins = area * rate * 0.9;
     return ins > 0 ? String(Math.round(ins)) : '';
   }, [effectiveFinalBuildingArea, effectiveRateAdoptedBuilding]);
@@ -2607,13 +2608,12 @@ export function TechnicalDetailsSection({
               </div>
             }
           >
-            <input
-              type="date"
-              className={`${inputCls} font-medium ${
+            <BaseDateInput
+              className={`font-medium ${
                 fields.hdbCompletionDateNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
               }`}
               value={fields.hdbCompletionDateNA ? '' : (fields.hdbCompletionDate || '')}
-              onChange={(e) => handleChange('hdbCompletionDate', e.target.value)}
+              onChange={(val) => handleChange('hdbCompletionDate', val)}
               disabled={isReadOnly || !!fields.hdbCompletionDateNA}
             />
           </Field>
@@ -3317,8 +3317,8 @@ export function SummarySection({
   isReadOnly: boolean;
 }) {
   // ── Auto-calculations for Container 1: Final Calculation & Status ──────────
-  const sec5LandArea = parseFloat(fields.hdbLandAreaConsidered || fields.hdbLandPlotArea || '0') || 0;
-  const sec5LandRate = parseFloat(fields.hdbRateAdoptedLand || fields.hdbMarketRateLand || fields.hdbGovtGuidelineRateLand || '0') || 0;
+  const sec5LandArea = parseSafeFloat(fields.hdbLandAreaConsidered || fields.hdbLandPlotArea || '0') || 0;
+  const sec5LandRate = parseSafeFloat(fields.hdbRateAdoptedLand || fields.hdbMarketRateLand || fields.hdbGovtGuidelineRateLand || '0') || 0;
   const autoSec5FmvLand = sec5LandArea > 0 && sec5LandRate > 0 ? String(Math.round(sec5LandArea * sec5LandRate)) : '';
   const autoSummaryLandValue = fields.hdbFairMarketValueLand || autoSec5FmvLand;
 
@@ -3326,21 +3326,21 @@ export function SummarySection({
     ? (fields.hdbSummaryLandValue ?? '')
     : (fields.hdbSummaryLandValue || autoSummaryLandValue);
 
-  const sec5BldgArea = parseFloat(fields.hdbFinalBuildingAreaConsidered || fields.hdbBuiltUpAreaMeasured || fields.hdbCarpetAreaTotal || fields.hdbCarpetAreaG1 || '0') || 0;
-  const sec5BldgRate = parseFloat(fields.hdbRateAdoptedBuilding || fields.hdbMarketRateBuilding || fields.hdbGovtGuidelineRateBuilding || '0') || 0;
-  const sec5DepPct = fields.hdbDepreciationPctNA ? 0 : (parseFloat(fields.hdbDepreciationPct || '0') || 0);
+  const sec5BldgArea = parseSafeFloat(fields.hdbFinalBuildingAreaConsidered || fields.hdbBuiltUpAreaMeasured || fields.hdbCarpetAreaTotal || fields.hdbCarpetAreaG1 || '0') || 0;
+  const sec5BldgRate = parseSafeFloat(fields.hdbRateAdoptedBuilding || fields.hdbMarketRateBuilding || fields.hdbGovtGuidelineRateBuilding || '0') || 0;
+  const sec5DepPct = fields.hdbDepreciationPctNA ? 0 : (parseSafeFloat(fields.hdbDepreciationPct || '0') || 0);
   const autoSec5FmvBldg = sec5BldgArea > 0 && sec5BldgRate > 0 ? String(Math.round(sec5BldgArea * sec5BldgRate * (1 - sec5DepPct / 100))) : '';
   const sec5BldgValue = fields.hdbFairMarketValueBuilding || autoSec5FmvBldg;
 
-  const landNum = parseFloat(effectiveSummaryLandValue || '0') || 0;
-  const bldgNum = parseFloat(sec5BldgValue || '0') || 0;
+  const landNum = parseSafeFloat(effectiveSummaryLandValue || '0') || 0;
+  const bldgNum = parseSafeFloat(sec5BldgValue || '0') || 0;
   const autoFinalRecommendedValue = (landNum + bldgNum > 0) ? String(Math.round(landNum + bldgNum)) : '';
 
   const effectiveFinalRecommendedValue = fields.hdbSummaryFinalRecommendedValueEditOn
     ? (fields.hdbSummaryFinalRecommendedValue ?? '')
     : (fields.hdbSummaryFinalRecommendedValue || autoFinalRecommendedValue);
 
-  const finalValueNumeric = parseFloat(effectiveFinalRecommendedValue || '0') || 0;
+  const finalValueNumeric = parseSafeFloat(effectiveFinalRecommendedValue || '0') || 0;
 
   return (
     <div className="animate-fade-in space-y-8">

@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useMemo, useCallback } from 'react';
@@ -7,7 +8,8 @@ import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
   Section,
@@ -24,7 +26,6 @@ import { SignatureStampControl,
   FloatingNavigator,
   NavItem,
   formatReportDate,
-  EarliestFieldVisitBadge,
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
@@ -241,10 +242,10 @@ export default function UtkarshSmallFinanceBank({
       const next = { ...prev, [key]: value };
 
       // Live valuation calculation
-      const constA = parseFloat(String(next.valConstAreaNum ?? 0)) || 0;
-      const constR = parseFloat(String(next.valConstRateNum ?? 0)) || 0;
-      const landA = parseFloat(String(next.valLandAreaNum ?? 0)) || 0;
-      const landR = parseFloat(String(next.valLandRateNum ?? 0)) || 0;
+      const constA = parseSafeFloat(String(next.valConstAreaNum ?? 0)) || 0;
+      const constR = parseSafeFloat(String(next.valConstRateNum ?? 0)) || 0;
+      const landA = parseSafeFloat(String(next.valLandAreaNum ?? 0)) || 0;
+      const landR = parseSafeFloat(String(next.valLandRateNum ?? 0)) || 0;
 
       const calcConstVal = Math.round(constA * constR);
       const calcLandVal = Math.round(landA * landR);
@@ -299,7 +300,7 @@ export default function UtkarshSmallFinanceBank({
         [fieldKey]: [...(prev[fieldKey] || []), ...urls],
       }));
     } catch (err: any) {
-      alert('Error uploading map: ' + err.message);
+      setMessage({ text: 'Error uploading map: ' + err.message, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -333,7 +334,7 @@ export default function UtkarshSmallFinanceBank({
         documentImageNames: [...(prev.documentImageNames || []), ...names],
       }));
     } catch (err: any) {
-      alert('Error uploading documents: ' + err.message);
+      setMessage({ text: 'Error uploading documents: ' + err.message, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -367,7 +368,7 @@ export default function UtkarshSmallFinanceBank({
         propertyImageNames: [...(prev.propertyImageNames || []), ...names],
       }));
     } catch (err: any) {
-      alert('Error uploading photos: ' + err.message);
+      setMessage({ text: 'Error uploading photos: ' + err.message, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -409,10 +410,10 @@ export default function UtkarshSmallFinanceBank({
         valuation_amount: fields.netMortgageValueNum || 0,
         updated_at: new Date().toISOString(),
       });
-      alert('Report submitted successfully!');
+      setMessage({ text: 'Report submitted successfully!', type: 'success' });
       router.refresh();
     } catch (err: any) {
-      alert('Error submitting report: ' + err.message);
+      setMessage({ text: 'Error submitting report: ' + err.message, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -435,7 +436,7 @@ export default function UtkarshSmallFinanceBank({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (err: any) {
-      alert(`Error previewing PDF: ${err.message}`);
+      setMessage({ text: `Error previewing PDF: ${err.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -455,7 +456,7 @@ export default function UtkarshSmallFinanceBank({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(`Error downloading PDF: ${err.message}`);
+      setMessage({ text: `Error downloading PDF: ${err.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -808,7 +809,7 @@ export default function UtkarshSmallFinanceBank({
                 <UnitInput
                   suffix="Sq.ft."
                   value={fields.valConstAreaNum ?? 0}
-                  onChange={(v) => updateField('valConstAreaNum', v === '' ? '' : parseFloat(v) || 0)}
+                  onChange={(v) => updateField('valConstAreaNum', v === '' ? '' : parseSafeFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -817,7 +818,7 @@ export default function UtkarshSmallFinanceBank({
                   prefix="Rs."
                   suffix="/Sq.ft."
                   value={fields.valConstRateNum ?? 0}
-                  onChange={(v) => updateField('valConstRateNum', v === '' ? '' : parseFloat(v) || 0)}
+                  onChange={(v) => updateField('valConstRateNum', v === '' ? '' : parseSafeFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -833,7 +834,7 @@ export default function UtkarshSmallFinanceBank({
                 <UnitInput
                   suffix="Sq.ft."
                   value={fields.valLandAreaNum ?? 0}
-                  onChange={(v) => updateField('valLandAreaNum', v === '' ? '' : parseFloat(v) || 0)}
+                  onChange={(v) => updateField('valLandAreaNum', v === '' ? '' : parseSafeFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -842,7 +843,7 @@ export default function UtkarshSmallFinanceBank({
                   prefix="Rs."
                   suffix="/Sq.ft."
                   value={fields.valLandRateNum ?? 0}
-                  onChange={(v) => updateField('valLandRateNum', v === '' ? '' : parseFloat(v) || 0)}
+                  onChange={(v) => updateField('valLandRateNum', v === '' ? '' : parseSafeFloat(v) || 0)}
                   disabled={isReadOnly}
                 />
               </Field>

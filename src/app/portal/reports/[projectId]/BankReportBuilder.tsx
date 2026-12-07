@@ -37,6 +37,7 @@ import {
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
   STANDARD_ROOF_OPTIONS,
+  uploadReportMediaFiles,
 } from './banks/BaseBankReportComponents';
 import {
   formatYearsValue,
@@ -560,13 +561,13 @@ export default function BankReportBuilder({
 
       const res = await deleteBucketImage(img.id);
       if (res.error) {
-        alert(res.error);
+        setMessage({ text: res.error, type: 'error' });
       } else {
         setLocalBucketImages(prev => prev.filter(i => i.id !== img.id));
       }
     } catch (e) {
       console.error('Delete error:', e);
-      alert('Failed to delete photo.');
+      setMessage({ text: 'Failed to delete photo.', type: 'error' });
     }
   };
 
@@ -676,7 +677,9 @@ export default function BankReportBuilder({
       // unlike async fetch/server actions which are killed by the browser immediately.
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) {
+        console.warn('Unload beacon draft save failed:', err);
+      }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -1086,33 +1089,16 @@ export default function BankReportBuilder({
         const currentList = Array.isArray((fields as any)[fieldName])
           ? [...(fields as any)[fieldName]]
           : normalizeMapImages((fields as any)[fieldName]);
-        const newUrls = [...currentList];
-        for (let i = 0; i < fileList.length; i++) {
-          const file = fileList[i];
-          if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); continue; }
-          const ext = file.name.split('.').pop();
-          const fileName = `${projectId}-${Math.random().toString(36).substring(2)}.${ext}`;
-          const filePath = `temp-photos/${projectId}/${fileName}`;
-          const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-          if (error) { setUploadError(`Failed: ${error.message}`); continue; }
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-          newUrls.push(data.publicUrl);
-        }
+        const uploaded = await uploadReportMediaFiles(fileList, projectId, fieldName, 10);
+        const newUrls = [...currentList, ...uploaded];
         handleChange(fieldName as any, newUrls);
         if (fieldName === 'locationMapImages') handleChange('locationMapImage', newUrls[0] || '');
         if (fieldName === 'mouzaMapImages') handleChange('mouzaMapImage', newUrls[0] || '');
         if (fieldName === 'cadastralMapImages') handleChange('cadastralMapImage', newUrls[0] || '');
       } else {
-        const file = fileList[0];
-        if (file.size > 10 * 1024 * 1024) { setUploadError(`${file.name}: exceeds 10MB.`); return; }
-        const ext = file.name.split('.').pop();
-        const fileName = `${projectId}-${fieldName}-${Date.now()}.${ext}`;
-        const filePath = `temp-photos/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) { setUploadError(`Failed: ${error.message}`); }
-        else {
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-          handleChange(fieldName as any, data.publicUrl);
+        const uploaded = await uploadReportMediaFiles([fileList[0]] as unknown as FileList, projectId, fieldName, 10);
+        if (uploaded[0]) {
+          handleChange(fieldName as any, uploaded[0]);
         }
       }
     } catch (err: any) {
@@ -1152,25 +1138,14 @@ export default function BankReportBuilder({
     if (!files || files.length === 0) return;
     setUploading('documentImages');
     try {
-      const urls: string[] = [];
-      const names: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        if (file.size > 10 * 1024 * 1024) continue;
-        const ext = file.name.split('.').pop() || 'jpg';
-        const fileName = `${projectId}-doc-${Date.now()}-${i}.${ext}`;
-        const filePath = `temp-photos/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        urls.push(data.publicUrl);
-        names.push('');
-      }
+      const urls = await uploadReportMediaFiles(files, projectId, 'doc', 10);
+      const names = urls.map(() => '');
       handleChange('documentImages' as any, [...(fields.documentImages || []), ...urls]);
       handleChange('documentImageNames' as any, [...(fields.documentImageNames || []), ...names]);
     } catch (err: any) {
-      setUploadError(`Document upload failed: ${err?.message || String(err)}`);
-      alert(`Upload error: ${err?.message || String(err)}`);
+      const msg = `Document upload failed: ${err?.message || String(err)}`;
+      setUploadError(msg);
+      setMessage({ type: 'error', text: msg });
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -1646,7 +1621,7 @@ export default function BankReportBuilder({
       const drawMapHeader = (subTitle: string) => {
         if (config?.id === 'bank-of-baroda') {
           if (!mapMainHeaderPrinted) {
-            r.drawSectionHeader('12. LOCATION & SKECTH MAP OR MAPS');
+            r.drawSectionHeader('12. LOCATION & SKETCH MAP OR MAPS');
             r.advanceCursor(8);
             mapMainHeaderPrinted = true;
           }
@@ -3258,23 +3233,22 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
         sections={
           config?.navSections || [
             ...(config?.extraSectionsStart || []).map((es, idx) => ({ id: es.id || `extra-section-start-${idx}`, title: es.title })),
-            { id: 'section-1', title: 'General Details' },
-            { id: 'section-2', title: 'Locality Details' },
-            { id: 'section-3', title: 'Property Details' },
-            { id: 'section-4', title: 'Subject Property' },
-            { id: 'section-5', title: 'Structural Details' },
-            { id: 'section-6', title: 'Plan Approvals' },
-            { id: 'section-7', title: 'Area Valuation' },
-            ...(isApartmentFlat ? [] : [{ id: 'section-8', title: 'Land Valuation' }]),
-            { id: `section-${isApartmentFlat ? 8 : 9}`, title: 'Valuation Abstract' },
-            { id: `section-${isApartmentFlat ? 9 : 10}`, title: 'Remarks' },
-            { id: `section-${isApartmentFlat ? 10 : 11}`, title: 'Certificate' },
+            ...(!isSectionHidden('section-1') ? [{ id: 'section-1', title: 'General Details' }] : []),
+            ...(!isSectionHidden('section-2') ? [{ id: 'section-2', title: 'Locality Details' }] : []),
+            ...(!isSectionHidden('section-3') ? [{ id: 'section-3', title: 'Property Details' }] : []),
+            ...(!isSectionHidden('section-4') ? [{ id: 'section-4', title: 'Subject Property' }] : []),
+            ...(!isSectionHidden('section-5') ? [{ id: 'section-5', title: 'Structural Details' }] : []),
+            ...(!isSectionHidden('section-6') ? [{ id: 'section-6', title: 'Plan Approvals' }] : []),
+            ...(!isSectionHidden('section-7') ? [{ id: 'section-7', title: 'Area Valuation' }] : []),
+            ...(!isApartmentFlat && !isSectionHidden('section-7b') ? [{ id: 'section-7b', title: 'Land Valuation' }] : []),
+            ...(!isSectionHidden('section-7c') ? [{ id: 'section-7c', title: 'Valuation Abstract' }] : []),
+            ...(!isSectionHidden('section-8') ? [{ id: 'section-8', title: 'Remarks' }] : []),
             ...(config?.extraSections || []).map((es, idx) => ({ id: es.id || `extra-section-${idx}`, title: es.title })),
-            { id: 'section-documents', title: 'Documents' },
-            { id: 'section-maps', title: 'Maps' },
-            { id: 'section-photographs', title: 'Photographs' },
+            ...(!isSectionHidden('section-documents') && !isSectionHidden('documents') ? [{ id: 'section-documents', title: 'Documents' }] : []),
+            ...(!isSectionHidden('section-maps') && !isSectionHidden('maps') ? [{ id: 'section-maps', title: 'Maps' }] : []),
+            ...(!isSectionHidden('section-photographs') && !isSectionHidden('photographs') ? [{ id: 'section-photographs', title: 'Photographs' }] : []),
             ...(config?.extraSectionsEnd || []).map((es, idx) => ({ id: es.id || `extra-section-end-${idx}`, title: es.title })),
-            { id: `section-${isApartmentFlat ? 14 : 15}`, title: 'Annexures' },
+            ...(!isSectionHidden(`section-${isApartmentFlat ? 14 : 15}`) && !isSectionHidden('annexures') ? [{ id: 'annexures', title: 'Annexures' }] : []),
           ]
         }
       />

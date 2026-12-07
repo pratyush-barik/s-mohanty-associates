@@ -343,6 +343,7 @@ export default function BuilderSelector({
   const [activeFields, setActiveFields] = useState(computedInitialFields);
   const [activeBuilder, setActiveBuilder] = useState<BuilderType>(() => resolveBuilderType(computedInitialFields, initialBuilder));
   const [resetKey, setResetKey] = useState(0);
+  const [resetError, setResetError] = useState<string | null>(null);
 
   // Only re-sync if the project itself changes (e.g. user navigated to another project page)
   const lastProjectIdRef = useRef(projectId);
@@ -425,12 +426,14 @@ export default function BuilderSelector({
     window.history.replaceState(null, "", window.location.pathname);
 
     try {
+      setResetError(null);
       const res = await saveReportDraft(projectId, clearedFields);
       if (res && 'error' in res && res.error) {
-        alert(`Failed to reset report: ${res.error}`);
+        setResetError(`Failed to reset report: ${res.error}`);
       }
     } catch (err) {
       console.error("Reset save draft failed:", err);
+      setResetError("Failed to reset report.");
     }
   };
 
@@ -525,13 +528,21 @@ export default function BuilderSelector({
 
   if (activeBuilder === "wizard") {
     return (
-      <ReportSetupWizard
-        key={`wizard-${resetKey}`}
-        projectId={projectId}
-        projectCode={projectCode}
-        prefill={cleanPrefill}
-        onComplete={handleWizardComplete}
-      />
+      <>
+        {resetError && (
+          <div className="mb-4 px-4 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm font-medium flex items-center justify-between gap-2">
+            <span>⚠️ {resetError}</span>
+            <button type="button" onClick={() => setResetError(null)} className="font-bold cursor-pointer">✕</button>
+          </div>
+        )}
+        <ReportSetupWizard
+          key={`wizard-${resetKey}`}
+          projectId={projectId}
+          projectCode={projectCode}
+          prefill={cleanPrefill}
+          onComplete={handleWizardComplete}
+        />
+      </>
     );
   }
 

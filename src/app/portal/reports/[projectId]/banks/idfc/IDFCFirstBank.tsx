@@ -1,16 +1,15 @@
 'use client';
 
 import { sanitizeFilenameCode } from '@/lib/utils';
-import { sanitizePositiveFloatWithNA } from '@/lib/bank-input-constraints';
+import { sanitizePositiveFloatWithNA, parseSafeFloat } from '@/lib/bank-input-constraints';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
-  Section,
   Field,
   UnitInput,
   SelectWithCustom,
@@ -18,7 +17,6 @@ import { SignatureStampControl,
   inputCls,
   selectCls,
   FloatingNavigator,
-  ActiveConfigBanner,
   ReportActionBar,
   NavItem,
   formatReportDate,
@@ -27,13 +25,12 @@ import { SignatureStampControl,
   BasePhotographsSection,
   BaseMapsSection,
   BasePhotoBucketModal,
-  fetchBytes,
   EarliestFieldVisitBadge,
-  DEFAULT_DOCUMENT_LABEL,
-  DEFAULT_PHOTO_LABEL,
   DocumentsProvidedCheckboxGroup,
+  useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { BankConfig } from '@/lib/bank-fields';
 import { decodeHtmlEntitiesDeep } from '@/lib/html-entities';
@@ -242,7 +239,6 @@ export default function IDFCFirstBank({
     };
   });
 
-  const [uploading, setUploading] = useState<string | boolean>(false);
   const [showBucketModal, setShowBucketModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -261,27 +257,27 @@ export default function IDFCFirstBank({
 
   // Real-time valuation calculations
   const valuationMath = useMemo(() => {
-    const landArea = parseFloat(formData.land_area_sqft) || 0;
-    const landRate = parseFloat(formData.land_rate_sft) || 0;
+    const landArea = parseSafeFloat(formData.land_area_sqft) || 0;
+    const landRate = parseSafeFloat(formData.land_rate_sft) || 0;
     const landVal = Math.round(landArea * landRate);
 
-    const bua = parseFloat(formData.builtup_area_sqft) || 0;
-    const constRate100 = parseFloat(formData.construction_rate_100) || 0;
+    const bua = parseSafeFloat(formData.builtup_area_sqft) || 0;
+    const constRate100 = parseSafeFloat(formData.construction_rate_100) || 0;
     const constVal100 = Math.round(bua * constRate100);
 
-    const stagePct = parseFloat(formData.stage_of_construction_pct) || 0;
+    const stagePct = parseSafeFloat(formData.stage_of_construction_pct) || 0;
     const stageRate = constRate100 * (stagePct / 100);
     const stageConstVal = Math.round(constVal100 * (stagePct / 100));
 
-    const amenities = parseFloat(formData.amenities_value) || 0;
+    const amenities = parseSafeFloat(formData.amenities_value) || 0;
 
     const total100 = landVal + constVal100 + amenities;
     const totalCurrent = landVal + stageConstVal + amenities;
 
-    const forcedRatio = (parseFloat(formData.forced_sale_ratio_pct) || 80) / 100;
+    const forcedRatio = (parseSafeFloat(formData.forced_sale_ratio_pct) || 80) / 100;
     const forcedSaleVal = Math.round(totalCurrent * forcedRatio);
 
-    const reconsRate = parseFloat(formData.reconstruction_rate_sqft) || 1500;
+    const reconsRate = parseSafeFloat(formData.reconstruction_rate_sqft) || 1500;
     const reconsCost = Math.round(bua * reconsRate);
 
     return {
@@ -314,98 +310,27 @@ export default function IDFCFirstBank({
   ]);
 
   // Upload handler for documents
-  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('documents');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/docs/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(file.name.replace(/\.[^/.]+$/, ''));
-      }
-
-      setFormData((prev) => ({
-        ...prev,
-        documentImages: [...(prev.documentImages || []), ...newUrls],
-        documentImageNames: [...(prev.documentImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields: formData,
+    setFields: setFormData,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields: formData,
+    setFields: setFormData,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields: formData,
+    setFields: setFormData,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const uploading = docUploading || !!mapUploading || photoUploading;
   // Upload handler for photos
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('photos');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/photos/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(`Photograph ${(formData.propertyImages?.length || 0) + i + 1}`);
-      }
-
-      setFormData((prev) => ({
-        ...prev,
-        propertyImages: [...(prev.propertyImages || []), ...newUrls],
-        propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
   // Upload handler for maps
-  const handleMapUpload = async (mapKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading(mapKey);
-      const newUrls: string[] = [];
-
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/maps/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-      }
-
-      setFormData((prev) => ({
-        ...prev,
-        [mapKey]: [...(prev[mapKey] || []), ...newUrls],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
   // Save handler
   const handleSaveDraft = async () => {
     try {
@@ -439,11 +364,11 @@ export default function IDFCFirstBank({
         updated_at: new Date().toISOString(),
       });
       await submitReportForVerification(projectId);
-      alert('Report submitted for verification!');
+      setMessage({ text: 'Report submitted for verification!', type: 'success' });
       router.refresh();
     } catch (err: any) {
       console.error(err);
-      alert('Error submitting report: ' + err.message);
+      setMessage({ text: 'Error submitting report: ' + err.message, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -464,7 +389,7 @@ export default function IDFCFirstBank({
       window.open(url, '_blank');
     } catch (err: any) {
       console.error(err);
-      alert('Error generating preview: ' + err.message);
+      setMessage({ text: 'Error generating preview: ' + err.message, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -491,7 +416,7 @@ export default function IDFCFirstBank({
       URL.revokeObjectURL(url);
     } catch (err: any) {
       console.error(err);
-      alert('Error generating PDF: ' + err.message);
+      setMessage({ text: 'Error generating PDF: ' + err.message, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -562,11 +487,9 @@ export default function IDFCFirstBank({
             </Field>
             <Field label="Date of Visit / Inspection">
               <div className="space-y-1">
-                <input
-                  type="date"
-                  className={inputCls}
+                <BaseDateInput
                   value={formData.inspection_date}
-                  onChange={(e) => handleChange('inspection_date', e.target.value)}
+                  onChange={(val) => handleChange('inspection_date', val)}
                 />
                 {earliestVisit && <EarliestFieldVisitBadge fieldVisit={earliestVisit} />}
               </div>
@@ -1415,27 +1338,8 @@ export default function IDFCFirstBank({
           <BaseDocumentsSection
             title="Documents" sectionNumber={9}
             sectionId="sec-documents"
-            documentImages={formData.documentImages || []}
-            documentImageNames={formData.documentImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onUploadDocuments={handleDocUpload}
-            onRemoveDocument={(idx) => setFormData((p) => ({
-              ...p,
-              documentImages: (p.documentImages || []).filter((_: any, i: number) => i !== idx),
-              documentImageNames: (p.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-            }))}
-            onDocumentNameChange={(idx, name) => {
-              const arr = [...(formData.documentImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFormData((p) => ({ ...p, documentImageNames: arr }));
-            }}
-            onReorderDocuments={(newImgs, newNames) => setFormData((p) => ({
-              ...p,
-              documentImages: newImgs,
-              documentImageNames: newNames,
-            }))}
+            {...getDocumentSectionProps(formData)}
           />
         </div>
 
@@ -1444,32 +1348,12 @@ export default function IDFCFirstBank({
           <BaseMapsSection
             title="Maps" sectionNumber={10}
             sectionId="sec-maps"
-            locationMapImages={formData.locationMapImages || []}
-            mouzaMapImages={formData.mouzaMapImages || []}
-            sketchMapImages={formData.sketchMapImages || []}
-            cadastralMapImages={formData.cadastralMapImages || []}
-            bdaMapImages={formData.bdaMapImages || []}
             latitude={formData.latitude}
             longitude={formData.longitude}
             fields={formData}
             hasExternalCoordinatesField={true}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
-            onLocationMapRemove={(idx) => setFormData((p) => ({ ...p, locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onMouzaMapUpload={(e) => handleMapUpload('mouzaMapImages', e)}
-            onMouzaMapRemove={(idx) => setFormData((p) => ({ ...p, mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onSketchMapUpload={(e) => handleMapUpload('sketchMapImages', e)}
-            onSketchMapRemove={(idx) => setFormData((p) => ({ ...p, sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== idx) }))}
-            onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
-            onCadastralMapRemove={(idx) => setFormData((p) => ({ ...p, cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
-            onBdaMapRemove={(idx) => setFormData((p) => ({ ...p, bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onReorderLocationMap={(newImgs) => setFormData((p) => ({ ...p, locationMapImages: newImgs }))}
-            onReorderMouzaMap={(newImgs) => setFormData((p) => ({ ...p, mouzaMapImages: newImgs }))}
-            onReorderSketchMap={(newImgs) => setFormData((p) => ({ ...p, sketchMapImages: newImgs }))}
-            onReorderCadastralMap={(newImgs) => setFormData((p) => ({ ...p, cadastralMapImages: newImgs }))}
-            onReorderBdaMap={(newImgs) => setFormData((p) => ({ ...p, bdaMapImages: newImgs }))}
+            {...getMapSectionProps(formData)}
           />
         </div>
 
@@ -1478,29 +1362,10 @@ export default function IDFCFirstBank({
           <BasePhotographsSection
             title="Photographs" sectionNumber={11}
             sectionId="sec-photos"
-            propertyImages={formData.propertyImages || []}
-            propertyImageNames={formData.propertyImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
             bucketCount={bucketImages?.length || 0}
             onOpenBucketPicker={() => setShowBucketModal(true)}
-            onUploadImages={handlePhotoUpload}
-            onRemoveImage={(idx) => setFormData((p) => ({
-              ...p,
-              propertyImages: (p.propertyImages || []).filter((_: any, i: number) => i !== idx),
-              propertyImageNames: (p.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-            }))}
-            onImageNameChange={(idx, name) => {
-              const arr = [...(formData.propertyImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFormData((p) => ({ ...p, propertyImageNames: arr }));
-            }}
-            onReorderImages={(newImgs, newNames) => setFormData((p) => ({
-              ...p,
-              propertyImages: newImgs,
-              propertyImageNames: newNames,
-            }))}
+            {...getPhotoSectionProps(formData)}
           />
         </div>
         {/* Action Bar */}

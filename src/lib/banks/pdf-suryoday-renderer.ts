@@ -122,7 +122,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     this.drawSuryodayRow('1', 'With in the Limitation of', this.getF('withinLimitationOf'));
     this.drawSuryodayRow('2', 'Habitation & Vicinity ( Surrounding Area )', this.getF('habitationVicinity'));
     this.drawSuryodayRow('3', 'Classification of locality.', this.getF('classificationLocality'));
-    this.drawSuryodayRow('4', 'Condition of approach road along with road width', this.getF('approachRoadCondition', '10-Feet wide Road'));
+    this.drawSuryodayRow('4', 'Condition of approach road along with road width', this.getF('approachRoadCondition', ''));
     this.drawSuryodayRow('5', 'Availability of Amenities such as Drinking water, Drainage Line, electricity, etc. and from.', this.getF('amenitiesAvailability'));
 
     // ═══════════════════════════════════════════════
@@ -195,9 +195,9 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     this.drawSuryodayRow('1', 'Sale Deed or Agreement for Sale or any other, Etc.\n( Input the details such as Agreement between, Dated,\nRegd. No., Sro No., Agreement Amount )', this.getF('saleDeedDetails'));
     this.drawSuryodayRow('2', 'Construction Permission\n(with Authority name & Sanction No.)', this.getF('constructionPermission'));
     this.drawSuryodayRow('3', 'Completion Certificate (with Authority name & Sanction No.)', this.getF('completionCertificate', 'NA'));
-    this.drawSuryodayRow('4', 'Approved Building Plan ( with Sanction No & Date )', this.getF('approvedBuildingPlan'));
-    this.drawSuryodayRow('5', 'Land freehold or leasehold', this.getF('landTenure', 'Freehold'));
-    this.drawSuryodayRow('6', 'Other Documents if any', this.getF('otherDocuments', 'NA'));
+    this.drawSuryodayRow('4', 'Approved Building Plan ( with Sanction No & Date )', this.getF('approvedBuildingPlan') || this.getF('approvedPlanStatus'));
+    this.drawSuryodayRow('5', 'Land freehold or leasehold', this.getF('landTenure') || this.getF('natureOfLand', 'Freehold'));
+    this.drawSuryodayRow('6', 'Other Documents if any', this.getF('otherDocuments') || this.getF('documentsProduced', 'NA'));
 
     // RERA row with sub-box
     const reraApp = this.getF('reraApplicable');
@@ -213,8 +213,8 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // F) VALUATION
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('F', 'Valuation');
-    this.drawSuryodayRow('1', 'Ready Reckoner Rate', this.getF('readyReckonerRate'));
-    this.drawSuryodayRow('2', 'Market rates (Range) of properties in the vicinity and surrounding area', this.getF('marketRateVicinity'));
+    this.drawSuryodayRow('1', 'Ready Reckoner Rate', this.getF('readyReckonerRate') || this.getF('guidelineRateLand'));
+    this.drawSuryodayRow('2', 'Market rates (Range) of properties in the vicinity and surrounding area', this.getF('marketRateVicinity') || this.getF('marketRateLand'));
     this.drawSuryodayRow('3', 'Inquiries made from', this.getF('inquiriesFrom'));
 
     this.advanceCursor(4);
@@ -228,10 +228,10 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('G', 'Area details for Land & Building (Min. Area to be consider for Valuation )');
     this.drawSuryodayRow('1', 'Land Area & BUA as per Approved Plan (Sq. Ft.)', this.getF('areaApprovedPlan'));
-    this.drawSuryodayRow('2', 'Land Area & BUA as per Document. (Sq. Ft.)', this.getF('areaDocument'));
-    this.drawSuryodayRow('3', 'Land Area & BUA as per Site Measurement (Sq. Ft.)', this.getF('areaSiteMeasurement'));
-    this.drawSuryodayRow('4', 'Area Considered for Valuation (Sq. Ft.)as per FAR=1.5', this.getF('areaConsideredFar'));
-    this.drawSuryodayRow('5', 'Deviation from sanction plan/building byelaws (if any)', this.getF('deviationSanctionPlan', 'NA'));
+    this.drawSuryodayRow('2', 'Land Area & BUA as per Document. (Sq. Ft.)', this.getF('areaDocument') || this.getF('deedArea'));
+    this.drawSuryodayRow('3', 'Land Area & BUA as per Site Measurement (Sq. Ft.)', this.getF('areaSiteMeasurement') || this.getF('actualArea'));
+    this.drawSuryodayRow('4', 'Area Considered for Valuation (Sq. Ft.)as per FAR=1.5', this.getF('areaConsideredFar') || this.getF('consideredArea'));
+    this.drawSuryodayRow('5', 'Deviation from sanction plan/building byelaws (if any)', this.getF('deviationSanctionPlan') || this.getF('areaDeviation', 'NA'));
     this.drawSuryodayRow('6', 'Risk of demolition (valuers views) (Nil, Low/High/Medium)', this.getF('riskOfDemolition', 'Low'));
 
     // ═══════════════════════════════════════════════
@@ -240,8 +240,8 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     this.drawSuryodaySectionHeader('H', 'Valuation - By Land & Building Method :');
 
     const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
-    const rawLandArea = this.getF('landArea', 3484);
-    const rawLandRate = this.getF('landRate', 3100);
+    const rawLandArea = this.getF('landArea', 0);
+    const rawLandRate = this.getF('landRate', 0);
     const isLandNA = isNAVal(rawLandArea) || isNAVal(rawLandRate);
     const landArea = isLandNA ? 0 : parseSafeFloat(rawLandArea);
     const landRate = isLandNA ? 0 : parseSafeFloat(rawLandRate);
@@ -270,11 +270,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
       { label: 'Building value', value: '', labelWidth: CONTENT_W - 24 - 140 - 120 - 110, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
-    const bRows = this.fields.buildingRows || [
-      { floor: 'G+2', area: 3933, rate: 1500, stage: 100 },
-      { floor: 'SF', area: 0, rate: 0, stage: 100 },
-      { floor: 'TF', area: 0, rate: 0, stage: 100 },
-    ];
+    const bRows = Array.isArray(this.fields.buildingRows) ? this.fields.buildingRows : [];
 
     let totalBuildingValue = 0;
     let totalCompletedBuildingValue = 0;

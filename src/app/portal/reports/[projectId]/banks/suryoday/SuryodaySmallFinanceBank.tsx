@@ -2,16 +2,8 @@
 
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useCallback } from 'react';
 import {
-  Building,
-  MapPin,
-  FileText,
-  DollarSign,
-  Camera,
-  Layers,
-  ShieldCheck,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -36,12 +28,14 @@ import { SignatureStampControl,
   BasePhotographsSection,
   BasePhotoBucketModal,
   formatReportDate,
+  useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 
 import {
   sanitizePositiveFloat,
   sanitizePositiveFloatWithNA,
-  sanitizePositiveInt,
   sanitizePercentage,
   parseSafeFloat,
   multiplyExactDecimals,
@@ -49,7 +43,6 @@ import {
   calculatePercentageValue,
 } from '@/lib/bank-input-constraints';
 
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFSuryodayRenderer } from '@/lib/banks/pdf-suryoday-renderer';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 
@@ -109,7 +102,6 @@ export default function SuryodaySmallFinanceBank({
   prefill = {},
   onResetWizard,
 }: SuryodaySmallFinanceBankProps) {
-  const router = useRouter();
   const isReadOnly = isReadOnlyProp || userRole === 'viewer' || status === 'completed';
 
   const [form, setForm] = useState<any>(() => {
@@ -167,8 +159,17 @@ export default function SuryodaySmallFinanceBank({
       constructionRecommend: f.constructionRecommend || '',
       ageOfProperty: f.ageOfProperty || '',
       residualAge: f.residualAge || '',
+      qualityOfConstruction: f.qualityOfConstruction || 'Good',
 
       // Section E: Document details
+      saleDeedDetails: f.saleDeedDetails || '',
+      constructionPermission: f.constructionPermission || '',
+      completionCertificate: f.completionCertificate || 'NA',
+      approvedBuildingPlan: f.approvedBuildingPlan || '',
+      landTenure: f.landTenure || 'Freehold',
+      otherDocuments: f.otherDocuments || f.documentsProduced || 'NA',
+      reraApplicable: f.reraApplicable || '',
+      reraRegNo: f.reraRegNo || '',
       documentsProduced: f.documentsProduced || '',
       ownershipType: f.ownershipType || '',
       approvedPlanStatus: f.approvedPlanStatus || 'No',
@@ -176,12 +177,15 @@ export default function SuryodaySmallFinanceBank({
       // Section F: Valuation & Market Rates
       marketRateLand: f.marketRateLand || '',
       guidelineRateLand: f.guidelineRateLand || '',
+      inquiriesFrom: f.inquiriesFrom || '',
       natureOfLand: f.natureOfLand || '',
 
       // Section G: Area Details (Land & Building)
+      areaApprovedPlan: f.areaApprovedPlan || '',
       deedArea: f.deedArea || p.plotArea || '',
       actualArea: f.actualArea || p.plotArea || '',
       consideredArea: f.consideredArea || p.plotArea || '',
+      riskOfDemolition: f.riskOfDemolition || 'Low',
       landMeasurementRemark: f.landMeasurementRemark || '',
 
       carpetAreaPlan: f.carpetAreaPlan || 'NA',
@@ -254,9 +258,7 @@ export default function SuryodaySmallFinanceBank({
   });
 
   const [saving, setSaving] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [uploading, setUploading] = useState<string | false>(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [showBucketModal, setShowBucketModal] = useState(false);
@@ -366,93 +368,25 @@ export default function SuryodaySmallFinanceBank({
   };
 
   // Upload handlers
-  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('documents');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/docs/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(file.name.replace(/\.[^/.]+$/, ''));
-      }
-      setForm((prev: any) => ({
-        ...prev,
-        documentImages: [...(prev.documentImages || []), ...newUrls],
-        documentImageNames: [...(prev.documentImageNames || []), ...newNames],
-      }));
-      setMessage({ text: 'Documents uploaded successfully', type: 'success' });
-    } catch (err: any) {
-      setMessage({ text: 'Upload failed: ' + err.message, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapUpload = async (mapKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading(mapKey);
-      const newUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/maps/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-      }
-      setForm((prev: any) => ({
-        ...prev,
-        [mapKey]: [...(prev[mapKey] || []), ...newUrls],
-      }));
-      setMessage({ text: 'Map uploaded successfully', type: 'success' });
-    } catch (err: any) {
-      setMessage({ text: 'Upload failed: ' + err.message, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('photos');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/photos/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(`Photograph ${(form.propertyImages?.length || 0) + i + 1}`);
-      }
-      setForm((prev: any) => ({
-        ...prev,
-        propertyImages: [...(prev.propertyImages || []), ...newUrls],
-        propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
-      }));
-      setMessage({ text: 'Photos uploaded successfully', type: 'success' });
-    } catch (err: any) {
-      setMessage({ text: 'Upload failed: ' + err.message, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields: form,
+    setFields: setForm,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields: form,
+    setFields: setForm,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields: form,
+    setFields: setForm,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const uploading = docUploading || !!mapUploading || photoUploading;
   // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // AUTO-SAVE DRAFT ACTION
   // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
@@ -1000,18 +934,87 @@ export default function SuryodaySmallFinanceBank({
                   />
                 </Field>
               </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Field label="Quality of Construction">
+                  <select
+                    className={selectCls}
+                    value={form.qualityOfConstruction}
+                    onChange={e => updateField('qualityOfConstruction', e.target.value)}
+                    disabled={isReadOnly}
+                  >
+                    <option value="Good">Good</option>
+                    <option value="Average">Average</option>
+                    <option value="Fair">Fair</option>
+                    <option value="Poor">Poor</option>
+                  </select>
+                </Field>
+              </div>
             </Section>
           </div>
 
           {/* 5. Document Details */}
           <div id="sec-documents">
             <Section title="Document Details" number={5} defaultOpen={true}>
-              <Field label="Documents produced for perusal">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field label="Sale Deed / Agreement Details (Regd. No., Dated, SRO, Amount)" span={2}>
+                  <textarea
+                    rows={2}
+                    className={inputCls}
+                    value={form.saleDeedDetails}
+                    onChange={e => updateField('saleDeedDetails', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+                <Field label="Construction Permission (Authority Name & Sanction No.)">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={form.constructionPermission}
+                    onChange={e => updateField('constructionPermission', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+                <Field label="Completion Certificate (Authority Name & Sanction No.)">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={form.completionCertificate}
+                    onChange={e => updateField('completionCertificate', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+                <Field label="Approved Building Plan (Sanction No. & Date)">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={form.approvedBuildingPlan}
+                    onChange={e => updateField('approvedBuildingPlan', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+                <Field label="Land Tenure (Freehold / Leasehold)">
+                  <select
+                    className={selectCls}
+                    value={form.landTenure}
+                    onChange={e => updateField('landTenure', e.target.value)}
+                    disabled={isReadOnly}
+                  >
+                    <option value="Freehold">Freehold</option>
+                    <option value="Leasehold">Leasehold</option>
+                  </select>
+                </Field>
+              </div>
+
+              <Field label="Other Documents if any / Documents produced for perusal">
                 <textarea
                   rows={2}
                   className={inputCls}
-                  value={form.documentsProduced}
-                  onChange={e => updateField('documentsProduced', e.target.value)}
+                  value={form.otherDocuments}
+                  onChange={e => {
+                    updateField('otherDocuments', e.target.value);
+                    updateField('documentsProduced', e.target.value);
+                  }}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1037,6 +1040,25 @@ export default function SuryodaySmallFinanceBank({
                     <option value="No">No</option>
                   </select>
                 </Field>
+                <Field label="RERA Applicability">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    placeholder="Applicable / Not applicable"
+                    value={form.reraApplicable}
+                    onChange={e => updateField('reraApplicable', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+                <Field label="RERA Registration No.">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={form.reraRegNo}
+                    onChange={e => updateField('reraRegNo', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
               </div>
             </Section>
           </div>
@@ -1044,7 +1066,7 @@ export default function SuryodaySmallFinanceBank({
           {/* 6. Valuation & Market Rates */}
           <div id="sec-valuation-market">
             <Section title="Valuation & Market Rates" number={6} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="Market Rate of Land (Rs/Sqft)">
                   <UnitInput
                     className={inputCls}
@@ -1055,7 +1077,7 @@ export default function SuryodaySmallFinanceBank({
                     suffix="/Sq.ft."
                   />
                 </Field>
-                <Field label="Guideline Rate of Land (Rs/Sqft)">
+                <Field label="Ready Reckoner / Guideline Rate of Land (Rs/Sqft)">
                   <UnitInput
                     className={inputCls}
                     value={form.guidelineRateLand}
@@ -1063,6 +1085,15 @@ export default function SuryodaySmallFinanceBank({
                     disabled={isReadOnly}
                     prefix="Rs."
                     suffix="/Sq.ft."
+                  />
+                </Field>
+                <Field label="Inquiries Made From">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={form.inquiriesFrom}
+                    onChange={e => updateField('inquiriesFrom', e.target.value)}
+                    disabled={isReadOnly}
                   />
                 </Field>
                 <Field label="Nature of Land">
@@ -1081,7 +1112,16 @@ export default function SuryodaySmallFinanceBank({
           {/* 7. Area Details (Land & Building) */}
           <div id="sec-area-details">
             <Section title="Area Details (Land & Building)" number={7} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field label="Land Area & BUA as per Approved Plan (Sq. ft.)">
+                  <UnitInput
+                    className={inputCls}
+                    value={form.areaApprovedPlan}
+                    onChange={val => updateField('areaApprovedPlan', val)}
+                    disabled={isReadOnly}
+                    suffix="Sq.ft."
+                  />
+                </Field>
                 <Field label="Land Area as per Deed (Sq. ft.)">
                   <UnitInput
                     className={inputCls}
@@ -1210,15 +1250,30 @@ export default function SuryodaySmallFinanceBank({
                 </div>
               </div>
 
-              <Field label="Deviation / Violations if any">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={form.areaDeviation}
-                  onChange={e => updateField('areaDeviation', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Field label="Deviation / Violations if any">
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={form.areaDeviation}
+                    onChange={e => updateField('areaDeviation', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
+                <Field label="Risk of Demolition (Nil / Low / Medium / High)">
+                  <select
+                    className={selectCls}
+                    value={form.riskOfDemolition}
+                    onChange={e => updateField('riskOfDemolition', e.target.value)}
+                    disabled={isReadOnly}
+                  >
+                    <option value="Nil">Nil</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                  </select>
+                </Field>
+              </div>
             </Section>
           </div>
 
@@ -1753,33 +1808,8 @@ export default function SuryodaySmallFinanceBank({
               title="Documents"
               sectionId="sec-documents-annexure"
               sectionNumber={14}
-              documentImages={form.documentImages || []}
-              documentImageNames={form.documentImageNames || []}
               isReadOnly={isReadOnly}
-              uploading={uploading}
-              onUploadDocuments={handleDocUpload}
-              onRemoveDocument={(idx: number) => {
-                setForm((prev: any) => ({
-                  ...prev,
-                  documentImages: (prev.documentImages || []).filter((_: any, i: number) => i !== idx),
-                  documentImageNames: (prev.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-                }));
-              }}
-              onDocumentNameChange={(idx: number, name: string) => {
-                setForm((prev: any) => {
-                  const arr = [...(prev.documentImageNames || [])];
-                  while (arr.length <= idx) arr.push('');
-                  arr[idx] = name;
-                  return { ...prev, documentImageNames: arr };
-                });
-              }}
-              onReorderDocuments={(newImgs: string[], newNames: string[]) => {
-                setForm((prev: any) => ({
-                  ...prev,
-                  documentImages: newImgs,
-                  documentImageNames: newNames,
-                }));
-              }}
+              {...getDocumentSectionProps(form)}
             />
           </div>
 
@@ -1789,30 +1819,10 @@ export default function SuryodaySmallFinanceBank({
               title="Maps"
               sectionId="sec-maps-annexure"
               sectionNumber={15}
-              locationMapImages={form.locationMapImages || []}
-              mouzaMapImages={form.mouzaMapImages || []}
-              sketchMapImages={form.sketchMapImages || []}
-              cadastralMapImages={form.cadastralMapImages || []}
-              bdaMapImages={form.bdaMapImages || []}
               fields={form}
               hasExternalCoordinatesField={true}
               isReadOnly={isReadOnly}
-              uploading={uploading}
-              onLocationMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('locationMapImages', e)}
-              onLocationMapRemove={(idx?: number) => setForm((p: any) => ({ ...p, locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onMouzaMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('mouzaMapImages', e)}
-              onMouzaMapRemove={(idx?: number) => setForm((p: any) => ({ ...p, mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onSketchMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('sketchMapImages', e)}
-              onSketchMapRemove={(idx?: number) => setForm((p: any) => ({ ...p, sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onCadastralMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('cadastralMapImages', e)}
-              onCadastralMapRemove={(idx?: number) => setForm((p: any) => ({ ...p, cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onBdaMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('bdaMapImages', e)}
-              onBdaMapRemove={(idx?: number) => setForm((p: any) => ({ ...p, bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onReorderLocationMap={(newImgs: string[]) => setForm((p: any) => ({ ...p, locationMapImages: newImgs }))}
-              onReorderMouzaMap={(newImgs: string[]) => setForm((p: any) => ({ ...p, mouzaMapImages: newImgs }))}
-              onReorderSketchMap={(newImgs: string[]) => setForm((p: any) => ({ ...p, sketchMapImages: newImgs }))}
-              onReorderCadastralMap={(newImgs: string[]) => setForm((p: any) => ({ ...p, cadastralMapImages: newImgs }))}
-              onReorderBdaMap={(newImgs: string[]) => setForm((p: any) => ({ ...p, bdaMapImages: newImgs }))}
+              {...getMapSectionProps(form)}
             />
           </div>
 
@@ -1822,35 +1832,10 @@ export default function SuryodaySmallFinanceBank({
               title="Photographs"
               sectionId="sec-photos-annexure"
               sectionNumber={16}
-              propertyImages={form.propertyImages || []}
-              propertyImageNames={form.propertyImageNames || []}
               isReadOnly={isReadOnly}
-              uploading={uploading}
               bucketCount={bucketImages?.length || 0}
               onOpenBucketPicker={() => setShowBucketModal(true)}
-              onUploadImages={handlePhotoUpload}
-              onRemoveImage={(idx: number) => {
-                setForm((prev: any) => ({
-                  ...prev,
-                  propertyImages: (prev.propertyImages || []).filter((_: any, i: number) => i !== idx),
-                  propertyImageNames: (prev.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-                }));
-              }}
-              onImageNameChange={(idx: number, name: string) => {
-                setForm((prev: any) => {
-                  const arr = [...(prev.propertyImageNames || [])];
-                  while (arr.length <= idx) arr.push('');
-                  arr[idx] = name;
-                  return { ...prev, propertyImageNames: arr };
-                });
-              }}
-              onReorderImages={(newImgs: string[], newNames: string[]) => {
-                setForm((prev: any) => ({
-                  ...prev,
-                  propertyImages: newImgs,
-                  propertyImageNames: newNames,
-                }));
-              }}
+              {...getPhotoSectionProps(form)}
             />
           </div>
           {/* Action Bar */}

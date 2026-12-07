@@ -39,6 +39,9 @@ import {
   BG_OPACITY,
   hexToRgb,
   DrawTextOptions,
+  convertToJpgBytes,
+  fetchBytes,
+  formatReportDate,
 } from './pdf-general-renderer';
 
 export const FONT_SIZE_TABLE_BANK = FONT_SIZE_TABLE;
@@ -47,127 +50,10 @@ export const FONT_SIZE_TABLE_BANK_COMPACT = FONT_SIZE_TABLE_COMPACT;
 export const DEFAULT_LETTERHEAD_PATH = PDFGeneralRenderer.DEFAULT_LETTERHEAD_PATH;
 export const fetchDefaultLetterhead = PDFGeneralRenderer.fetchDefaultLetterhead;
 
-/**
- * Converts any image format (WebP, AVIF, PNG, etc.) to JPEG Uint8Array via offscreen canvas in the browser.
- */
-export async function convertToJpgBytes(bytes: Uint8Array): Promise<Uint8Array | null> {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
-  try {
-    const blob = new Blob([bytes as any]);
-    const blobUrl = URL.createObjectURL(blob);
-    return await new Promise<Uint8Array | null>((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        URL.revokeObjectURL(blobUrl);
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = img.naturalWidth || img.width || 800;
-          canvas.height = img.naturalHeight || img.height || 600;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) { resolve(null); return; }
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0);
-          canvas.toBlob(async (jpgBlob) => {
-            if (!jpgBlob) { resolve(null); return; }
-            const arrayBuf = await jpgBlob.arrayBuffer();
-            resolve(new Uint8Array(arrayBuf));
-          }, 'image/jpeg', 0.92);
-        } catch {
-          resolve(null);
-        }
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(blobUrl);
-        resolve(null);
-      };
-      img.src = blobUrl;
-    });
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Safely fetches an image or asset from a URL or data-URI into Uint8Array in the browser.
- */
-export async function fetchBytes(url?: string | null): Promise<Uint8Array | null> {
-  if (!url || !url.trim()) return null;
-  const trimmed = url.trim();
-
-  // Handle data URLs directly
-  if (trimmed.startsWith('data:')) {
-    try {
-      const base64Index = trimmed.indexOf(';base64,');
-      if (base64Index !== -1) {
-        const base64 = trimmed.substring(base64Index + 8);
-        const binaryString = atob(base64);
-        const len = binaryString.length;
-        const bytes = new Uint8Array(len);
-        for (let i = 0; i < len; i++) {
-          bytes[i] = binaryString.charCodeAt(i);
-        }
-        return bytes;
-      }
-    } catch {
-      // fallback to fetch
-    }
-  }
-
-  try {
-    const res = await fetch(trimmed);
-    if (!res.ok) return null;
-    const buf = await res.arrayBuffer();
-    return new Uint8Array(buf);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Standard date formatter for bank reports: ALWAYS outputs DD/MM/YYYY
- */
-export function formatReportDate(d?: string | null | Date, fallback = '________'): string {
-  if (!d) return fallback;
-  if (d instanceof Date) {
-    if (isNaN(d.getTime())) return fallback;
-    const dd = String(d.getDate()).padStart(2, '0');
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const yyyy = d.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
-  }
-  const t = String(d).trim();
-  if (!t) return fallback;
-
-  // Already DD/MM/YYYY
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(t)) return t;
-
-  // DD-MM-YYYY -> DD/MM/YYYY
-  if (/^(\d{1,2})-(\d{1,2})-(\d{4})$/.test(t)) {
-    const match = t.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
-    if (match) return `${match[1].padStart(2, '0')}/${match[2].padStart(2, '0')}/${match[3]}`;
-  }
-
-  // YYYY-MM-DD or YYYY/MM/DD (with optional ISO time like 2026-09-10T12:00:00Z)
-  const isoMatch = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (isoMatch) {
-    const [, yyyy, mm, dd] = isoMatch;
-    return `${dd.padStart(2, '0')}/${mm.padStart(2, '0')}/${yyyy}`;
-  }
-
-  // Fallback to JS Date parsing
-  const parsed = new Date(t);
-  if (!isNaN(parsed.getTime())) {
-    const dd = String(parsed.getDate()).padStart(2, '0');
-    const mm = String(parsed.getMonth() + 1).padStart(2, '0');
-    const yyyy = parsed.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
-  }
-
-  return t;
-}
-
 export {
+  convertToJpgBytes,
+  fetchBytes,
+  formatReportDate,
   PAGE_W,
   PAGE_H,
   MARGIN_T,
@@ -209,6 +95,7 @@ export function resolveField(fields: any, key: string, defaultVal: any = ''): an
 }
 
 export class PDFBankRenderer extends PDFGeneralRenderer {
+  protected override readonly defaultImageTrailingSpace: number = 0;
   public lastRowHadHiddenBottom: boolean = false;
 
   // ── Signature & Stamp images (shared across all bank renderers) ──
@@ -856,111 +743,6 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
   }
 
   /**
-   * Safe image embed helper (tries JPG -> PNG -> Canvas convert to JPG)
-   */
-  async embedImgSafe(bytes?: Uint8Array | null): Promise<any | null> {
-    if (!bytes || bytes.length === 0) return null;
-    try {
-      return await this.doc.embedJpg(bytes);
-    } catch { /* ignore */ }
-
-    try {
-      return await this.doc.embedPng(bytes);
-    } catch { /* ignore */ }
-
-    try {
-      const converted = await convertToJpgBytes(bytes);
-      if (converted && converted.length > 0) {
-        return await this.doc.embedJpg(converted);
-      }
-    } catch { /* ignore */ }
-
-    return null;
-  }
-
-  /**
-   * Draw an Image on the page inside a padded bounding container with an optional caption
-   */
-  async drawImageSection(imageBytes: Uint8Array, caption = '', maxH = 260, drawBorder = true): Promise<void> {
-    if (!imageBytes || imageBytes.length === 0) return;
-
-    const hasCaption = !!(caption && caption.trim().length > 0);
-    try {
-      const img = await this.embedImgSafe(imageBytes);
-      if (!img) return;
-
-      const effectiveMaxH = Math.min(maxH, Math.max(120, PAGE_H - MARGIN_T - MARGIN_B - (hasCaption ? 24 : 4)));
-      const pad = drawBorder ? Math.min(8, Math.floor(effectiveMaxH / 6)) : 0;
-      const boxX = MARGIN_L;
-      const boxW = CONTENT_W;
-      const innerMaxW = Math.max(40, boxW - pad * 2);
-      const innerMaxH = Math.max(40, effectiveMaxH - pad * 2);
-
-      const scale = Math.min(innerMaxW / img.width, innerMaxH / img.height, 1);
-      const w = img.width * scale;
-      const h = img.height * scale;
-      const boxH = h + pad * 2;
-      const captionSpace = hasCaption ? 20 : 0;
-
-      this.checkPageBreak(boxH + captionSpace);
-
-      const boxY = this.pdfY(this.cursorY) - boxH;
-      const imgX = boxX + (boxW - w) / 2;
-      const imgY = boxY + pad;
-
-      this.page.drawImage(img, { x: imgX, y: imgY, width: w, height: h });
-
-      if (drawBorder) {
-        this.page.drawRectangle({
-          x: boxX,
-          y: boxY,
-          width: boxW,
-          height: boxH,
-          borderColor: rgb(0, 0, 0),
-          borderWidth: BORDER_W,
-        });
-      }
-
-      if (hasCaption) {
-        const text = this.sanitizeText(caption.trim());
-        const tw = this.fontItalic.widthOfTextAtSize(text, FONT_SIZE_CAPTION);
-        this.page.drawText(text, {
-          x: Math.max(boxX, boxX + (boxW - tw) / 2),
-          y: boxY - 12,
-          size: FONT_SIZE_CAPTION,
-          font: this.fontItalic,
-          color: rgb(0, 0, 0),
-        });
-        this.cursorY += boxH + captionSpace;
-      } else {
-        this.cursorY += boxH;
-      }
-    } catch (e) {
-      console.error('Failed to embed image:', e);
-    }
-  }
-
-  private async resolveImageBytes(item: any): Promise<Uint8Array | null> {
-    if (!item) return null;
-    if (item instanceof Uint8Array || item?.byteLength !== undefined) {
-      return item as Uint8Array;
-    }
-    if (typeof item === 'string') {
-      return await fetchBytes(item);
-    }
-    if (item.bytes instanceof Uint8Array || item.bytes?.byteLength !== undefined) {
-      return item.bytes as Uint8Array;
-    }
-    if (typeof item.bytes === 'string') {
-      return await fetchBytes(item.bytes);
-    }
-    if (typeof item.url === 'string') {
-      return await fetchBytes(item.url);
-    }
-    return null;
-  }
-
-  /**
    * Draw a 2-column Photograph Grid with dynamic user labels
    */
   async drawPhotoGrid(
@@ -973,7 +755,7 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
 
     const resolvedPhotos = await Promise.all(
       photos.map(async (p) => {
-        const bytes = await this.resolveImageBytes(p);
+        const bytes = await this.resolveGalleryImageBytes(p);
         const label = typeof p === 'object' && p !== null
           ? ((p as any).label ?? (p as any).caption ?? (p as any).name ?? '')
           : '';
@@ -1044,112 +826,6 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
         } catch { /* ignore */ }
       }
       this.cursorY += cellH + 10;
-    }
-  }
-
-  /**
-   * Draw a Map Gallery for a specific map type (Google Satellite Map, Mouza Map, Sketch Map, Cadastral Map).
-   * Supports 1, 2, or N images.
-   * If images exist, adds a new page (or continues), draws the section header, and lays out images cleanly
-   * with bounding borders, captions, and page break checking.
-   */
-  async drawMapGallery(
-    images: (string | Uint8Array | { bytes?: Uint8Array; url?: string; caption?: string; label?: string })[],
-    title: string,
-    maxImageH: number = 230,
-    forceNewPage: boolean = false
-  ): Promise<void> {
-    if (!images || images.length === 0) return;
-
-    const resolved = await Promise.all(
-      images.map(async (item) => {
-        const bytes = await this.resolveImageBytes(item);
-        const caption = typeof item === 'object' && item !== null
-          ? ((item as any).caption ?? (item as any).label ?? '')
-          : '';
-        return { bytes, caption: String(caption || '') };
-      })
-    );
-    const normalized = resolved.filter(
-      (i): i is { bytes: Uint8Array; caption: string } => Boolean(i.bytes && i.bytes.length > 0)
-    );
-
-    if (normalized.length === 0) return;
-
-    // Both title header and first image MUST fit together on the current page.
-    // If not enough space, start on the next page so the title is never orphaned without its content.
-    const neededForTitleAndImage = 60 + maxImageH;
-
-    if (forceNewPage || this.cursorY === 0 || this.availableHeight < neededForTitleAndImage) {
-      if (this.cursorY > 0) {
-        this.addPage();
-      }
-    } else {
-      this.advanceCursor(14);
-    }
-
-    this.drawSectionHeader(title, false);
-    this.advanceCursor(8);
-
-    for (let i = 0; i < normalized.length; i++) {
-      const { bytes } = normalized[i];
-      await this.drawImageSection(bytes, '', maxImageH, true);
-      this.advanceCursor(10);
-    }
-  }
-
-  /**
-   * Draw unified Documents Gallery (for Section "Documents")
-   * Formats user-uploaded document images with individual user-specified headings.
-   * Completely removes static heading and adopts the document name as the individual heading.
-   * Removes captions from below the image.
-   * Fits 2 images per page (maxImageH ~240), with line breaks.
-   * forceNewPage defaults to false (so documents start cleanly).
-   * Does NOT force a trailing page break so maps can continue directly with a line break.
-   */
-  async drawDocumentsGallery(
-    images: (string | Uint8Array | { bytes?: Uint8Array; url?: string; caption?: string; name?: string; title?: string })[],
-    _title?: string,
-    maxImageH: number = 240,
-    forceNewPage: boolean = false
-  ): Promise<void> {
-    if (!images || images.length === 0) return;
-
-    const resolved = await Promise.all(
-      images.map(async (item, idx) => {
-        const bytes = await this.resolveImageBytes(item);
-        const rawTitle = typeof item === 'object' && item !== null
-          ? ((item as any).name ?? (item as any).caption ?? (item as any).title)
-          : undefined;
-        const titleStr = rawTitle !== undefined && rawTitle !== null && String(rawTitle).trim().length > 0
-          ? String(rawTitle).trim()
-          : `DOCUMENT ${idx + 1}`;
-        return { bytes, title: titleStr };
-      })
-    );
-    const normalized = resolved.filter(
-      (i): i is { bytes: Uint8Array; title: string } => Boolean(i.bytes && i.bytes.length > 0)
-    );
-
-    if (normalized.length === 0) return;
-
-    for (let i = 0; i < normalized.length; i++) {
-      const { bytes, title: docTitle } = normalized[i];
-      const neededForTitleAndImage = 60 + maxImageH;
-
-      if ((i === 0 && forceNewPage) || this.cursorY === 0 || this.availableHeight < neededForTitleAndImage) {
-        if (this.cursorY > 0) {
-          this.addPage();
-        }
-      } else {
-        this.advanceCursor(14);
-      }
-
-      this.drawSectionHeader(docTitle, false);
-      this.advanceCursor(8);
-
-      await this.drawImageSection(bytes, '', maxImageH, true);
-      this.advanceCursor(10);
     }
   }
 

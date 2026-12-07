@@ -1,46 +1,17 @@
 'use client';
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useState, ReactNode } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFBankOfIndiaRenderer } from '@/lib/banks/pdf-bank-of-india-renderer';
 import * as XLSX from 'xlsx';
 import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput, SignatureStampControl } from '../BaseBankReportComponents';
-import { Lock, Info } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 
 /* ═══════════════════════════════════════════════════════════════════════
    BOI-SPECIFIC SECTION (Olive Green Accordion Header)
    ═══════════════════════════════════════════════════════════════════════ */
-function BoiSection({ title, number, id, children, defaultOpen = true }: {
-  title: string; number?: number | string; id?: string; children: ReactNode; defaultOpen?: boolean;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  const secId = id || (number ? `boi-section-${number}` : undefined);
-  return (
-    <div id={secId} className="card border border-[#e9ecef] overflow-hidden scroll-mt-24 rounded-2xl bg-white shadow-sm">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between px-6 py-4 text-white hover:brightness-110 transition-all"
-        style={{ backgroundColor: '#4A5D23' }}
-      >
-        <div className="flex items-center gap-3">
-          {number && (
-            <span className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold shadow-sm"
-              style={{ backgroundColor: '#3a4a1b' }}>
-              {number}
-            </span>
-          )}
-          <span className="font-semibold text-sm tracking-wide whitespace-pre-line text-left">{title}</span>
-        </div>
-        <svg className={`w-5 h-5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-      {open && <div className="p-6 space-y-5">{children}</div>}
-    </div>
-  );
-}
 
 /* ═══════════════════════════════════════════════════════════════════════
    MULTI SELECT COMPONENT
@@ -192,83 +163,6 @@ function DropdownWithCustom({ label, fieldKey, options, fields, handleChange, is
 }
 
 /** Dropdown + Variable Size input combo (dropdown sets initial, text area for elaboration) */
-function DropdownWithTextarea({ label, fieldKey, options, fields, handleChange, isReadOnly, naKey, placeholder }: {
-  label: string | ReactNode; fieldKey: string; options: string[]; fields: any; handleChange: any; isReadOnly: boolean;
-  naKey?: string; placeholder?: string;
-}) {
-  const isNA = naKey ? fields[naKey] === true : false;
-  const dropdownKey = `${fieldKey}Dropdown`;
-  const dropdownVal = fields[dropdownKey] || '';
-  const customKey = `${fieldKey}Custom`;
-
-  const complexLabel = (
-    <div className="flex items-center gap-3">
-      <span>{label}</span>
-      {naKey && (
-        <label className="flex items-center gap-1.5 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={isNA}
-            onChange={e => {
-              handleChange(naKey, e.target.checked);
-              if (e.target.checked) {
-                handleChange(fieldKey, 'NA');
-                handleChange(dropdownKey, '');
-              }
-            }}
-            disabled={isReadOnly}
-            className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-          />
-          <span className="text-[10px] font-bold uppercase text-gray-500 tracking-wider">NA</span>
-        </label>
-      )}
-    </div>
-  );
-
-  return (
-    <Field label={complexLabel}>
-      <div className="space-y-2">
-        <div className="flex gap-2 items-center">
-          <select
-            className={`${inputCls} flex-1`}
-            value={dropdownVal}
-            onChange={e => {
-              const v = e.target.value;
-              handleChange(dropdownKey, v);
-              if (v !== 'custom') {
-                handleChange(fieldKey, v);
-              } else {
-                handleChange(fieldKey, fields[customKey] || '');
-              }
-            }}
-            disabled={isReadOnly || isNA}
-          >
-            <option value="">Select</option>
-            {options.map(o => <option key={o} value={o}>{o}</option>)}
-            <option value="custom">Custom</option>
-          </select>
-        </div>
-        {(dropdownVal === 'custom' || (!dropdownVal && !isNA)) && (
-          <textarea
-            className={inputCls}
-            rows={2}
-            value={dropdownVal === 'custom' ? (fields[customKey] || '') : (fields[fieldKey] || '')}
-            onChange={e => {
-              if (dropdownVal === 'custom') {
-                handleChange(customKey, e.target.value);
-                handleChange(fieldKey, e.target.value);
-              } else {
-                handleChange(fieldKey, e.target.value);
-              }
-            }}
-            disabled={isReadOnly || isNA}
-            placeholder={placeholder || 'Enter details...'}
-          />
-        )}
-      </div>
-    </Field>
-  );
-}
 
 /** Dropdown + Input Box combo */
 function DropdownWithInput({ label, fieldKey, options, fields, handleChange, isReadOnly, naKey, placeholder }: {
@@ -430,11 +324,13 @@ function DirectFileUploadToggle({ modeKey, fields, handleChange, isReadOnly }: {
   modeKey: string; fields: any; handleChange: any; isReadOnly: boolean;
 }) {
   const isAnnexure = fields[modeKey] === 'annexure';
+  const [parseError, setParseError] = useState<string | null>(null);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { alert('File exceeds 5MB limit.'); return; }
+    setParseError(null);
+    if (file.size > 5 * 1024 * 1024) { setParseError('File exceeds 5MB limit.'); return; }
     
     e.target.value = '';
     try {
@@ -464,12 +360,18 @@ function DirectFileUploadToggle({ modeKey, fields, handleChange, isReadOnly }: {
       }
     } catch (parseErr) {
       console.warn('Could not parse Excel/CSV file:', parseErr);
-      alert('Error parsing file. Please ensure it is a valid Excel or CSV file.');
+      setParseError('Error parsing file. Please ensure it is a valid Excel or CSV file.');
     }
   };
 
   return (
     <div className="flex flex-col gap-3">
+      {parseError && (
+        <div className="text-xs text-red-700 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg flex items-center justify-between gap-2">
+          <span>⚠️ {parseError}</span>
+          <button type="button" onClick={() => setParseError(null)} className="font-bold cursor-pointer">✕</button>
+        </div>
+      )}
       <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5 w-fit text-xs">
         <button type="button" onClick={() => handleChange(modeKey, 'manual')} disabled={isReadOnly}
           className={`px-3 py-1.5 rounded-md transition-all font-medium ${!isAnnexure ? 'bg-white shadow-sm text-emerald-700' : 'text-gray-500 hover:text-gray-700'}`}>
@@ -694,19 +596,19 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => {
         const dimensions = fields.boiDimensions || {};
-        const deedArea = (parseFloat(dimensions.deedEast || '0') || 0) + (parseFloat(dimensions.deedWest || '0') || 0) + (parseFloat(dimensions.deedNorth || '0') || 0) + (parseFloat(dimensions.deedSouth || '0') || 0);
-        const actualArea = (parseFloat(dimensions.actualEast || '0') || 0) + (parseFloat(dimensions.actualWest || '0') || 0) + (parseFloat(dimensions.actualNorth || '0') || 0) + (parseFloat(dimensions.actualSouth || '0') || 0);
+        const deedArea = (parseSafeFloat(dimensions.deedEast || '0') || 0) + (parseSafeFloat(dimensions.deedWest || '0') || 0) + (parseSafeFloat(dimensions.deedNorth || '0') || 0) + (parseSafeFloat(dimensions.deedSouth || '0') || 0);
+        const actualArea = (parseSafeFloat(dimensions.actualEast || '0') || 0) + (parseSafeFloat(dimensions.actualWest || '0') || 0) + (parseSafeFloat(dimensions.actualNorth || '0') || 0) + (parseSafeFloat(dimensions.actualSouth || '0') || 0);
         const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
         const areaSft = minArea * 43560;
 
-        const acreValue = parseFloat(fields.boiGovtBenchmarkPerAcre || '0') || 0;
+        const acreValue = parseSafeFloat(fields.boiGovtBenchmarkPerAcre || '0') || 0;
         const sftRate = acreValue > 0 ? Math.round(acreValue / 43560) : 0;
         const landGovtValue = areaSft > 0 && sftRate > 0 ? Math.round(areaSft * sftRate) : 0;
 
-        const adoptedRate = parseFloat(fields.boiAdoptedRate || '0') || 0;
+        const adoptedRate = parseSafeFloat(fields.boiAdoptedRate || '0') || 0;
         const calculatedLandMarketValue = areaSft > 0 && adoptedRate > 0 ? Math.round(areaSft * adoptedRate) : 0;
         const landMarketValue = fields.boiEstimatedLandValueEditOn
-          ? (parseFloat(fields.boiEstimatedLandValue || '0') || 0)
+          ? (parseSafeFloat(fields.boiEstimatedLandValue || '0') || 0)
           : calculatedLandMarketValue;
 
         const buildingRows: any[] = fields.boiBuildingValuationRows || [];
@@ -714,19 +616,19 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
         const yearOfConstStr = fields.boiYearOfConstruction || '';
         const yearMatch = yearOfConstStr.match(/\d{4}/);
         const yearOfConst = yearMatch ? parseInt(yearMatch[0], 10) : 0;
-        const bAge = fields.boiBuildingAgeEditOn ? (parseFloat(fields.boiBuildingAge || '0') || 0) : (yearOfConst > 0 ? currentYear - yearOfConst : 0);
+        const bAge = fields.boiBuildingAgeEditOn ? (parseSafeFloat(fields.boiBuildingAge || '0') || 0) : (yearOfConst > 0 ? currentYear - yearOfConst : 0);
         const buildingMarketValue = buildingRows.reduce((sum: number, row: any) => {
-          const p = parseFloat(row.plinthArea || '0') || 0;
-          const r = parseFloat(row.replacementRate || '0') || 0;
-          const est = row.estCostEditOn ? (parseFloat(row.estCost || '0') || 0) : p * r;
-          const dep = row.depreciationEditOn ? (parseFloat(row.depreciation || '0') || 0) : est * 0.01 * bAge;
-          const net = row.netValueEditOn ? (parseFloat(row.netValue || '0') || 0) : est - dep;
+          const p = parseSafeFloat(row.plinthArea || '0') || 0;
+          const r = parseSafeFloat(row.replacementRate || '0') || 0;
+          const est = row.estCostEditOn ? (parseSafeFloat(row.estCost || '0') || 0) : p * r;
+          const dep = row.depreciationEditOn ? (parseSafeFloat(row.depreciation || '0') || 0) : est * 0.01 * bAge;
+          const net = row.netValueEditOn ? (parseSafeFloat(row.netValue || '0') || 0) : est - dep;
           return sum + net;
         }, 0);
 
-        const amenitiesMarketValue = Array.from({ length: 10 }, (_, i) => parseFloat(fields[`boiAmenity_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
-        const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseFloat(fields[`boiMisc_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
-        const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseFloat(fields[`boiService_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
+        const amenitiesMarketValue = Array.from({ length: 10 }, (_, i) => parseSafeFloat(fields[`boiAmenity_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
+        const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseSafeFloat(fields[`boiMisc_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
+        const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseSafeFloat(fields[`boiService_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
 
         const calcTotalGovt = landGovtValue;
         const calcTotalMarket = landMarketValue + buildingMarketValue + amenitiesMarketValue + miscMarketValue + servicesMarketValue;
@@ -750,11 +652,9 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
               <textarea className={inputCls} rows={2} value={fields.boiBankBranchDetails || ''} onChange={e => handleChange('boiBankBranchDetails', e.target.value)} disabled={isReadOnly} placeholder="e.g., BANK OF INDIA, BARAMUNDA BRANCH, BHUBANESWAR, DIST: KHURDA, ODISHA" />
             </Field>
             <Field label="AS ON DATE">
-              <input
-                type="date"
-                className={inputCls}
+              <BaseDateInput
                 value={fields.boiAsOnDate || ''}
-                onChange={e => handleChange('boiAsOnDate', e.target.value)}
+                onChange={(val) => handleChange('boiAsOnDate', val)}
                 disabled={isReadOnly}
               />
             </Field>
@@ -1040,14 +940,14 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
 
         // Auto-calc: Extent for valuation = MIN(deed area, actual area)
         // Area = SUM of all four directional measurements (East + West + North + South)
-        const deedArea = (parseFloat(dimensions.deedEast || '0') || 0)
-          + (parseFloat(dimensions.deedWest || '0') || 0)
-          + (parseFloat(dimensions.deedNorth || '0') || 0)
-          + (parseFloat(dimensions.deedSouth || '0') || 0);
-        const actualArea = (parseFloat(dimensions.actualEast || '0') || 0)
-          + (parseFloat(dimensions.actualWest || '0') || 0)
-          + (parseFloat(dimensions.actualNorth || '0') || 0)
-          + (parseFloat(dimensions.actualSouth || '0') || 0);
+        const deedArea = (parseSafeFloat(dimensions.deedEast || '0') || 0)
+          + (parseSafeFloat(dimensions.deedWest || '0') || 0)
+          + (parseSafeFloat(dimensions.deedNorth || '0') || 0)
+          + (parseSafeFloat(dimensions.deedSouth || '0') || 0);
+        const actualArea = (parseSafeFloat(dimensions.actualEast || '0') || 0)
+          + (parseSafeFloat(dimensions.actualWest || '0') || 0)
+          + (parseSafeFloat(dimensions.actualNorth || '0') || 0)
+          + (parseSafeFloat(dimensions.actualSouth || '0') || 0);
         const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
         const sftValue = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minArea * 43560);
         const calcExtent = minArea > 0 
@@ -1125,9 +1025,8 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
 
               <Field label="REPORT DATE">
                 <div className="relative" title='>>Prefills from Section 1 (Cover Page)<<.'>
-                  <input
-                    type="date"
-                    className={`${inputCls} bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold`}
+                  <BaseDateInput
+                    className={`bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold`}
                     value={fields.boiAsOnDate || ''}
                     readOnly
                   />
@@ -1160,21 +1059,18 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
               </Field>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="2. a) Date of inspection">
-                  <input
-                    type="date"
-                    className={inputCls}
+                  <BaseDateInput
                     value={fields.boiDateOfInspection || ''}
-                    onChange={e => handleChange('boiDateOfInspection', e.target.value)}
+                    onChange={(val) => handleChange('boiDateOfInspection', val)}
                     disabled={isReadOnly}
                   />
                 </Field>
                 <Field label={<div className="flex items-center justify-between w-full"><span>2. b) Date on which the valuation is made</span><EditSwitch checked={fields.boiEnableDateOfValuationEdit} onChange={v => handleChange('boiEnableDateOfValuationEdit', v)} disabled={isReadOnly} /></div>}>
                 <div className="relative" title={!fields.boiEnableDateOfValuationEdit ? '>>Prefill from section 1, field "AS ON DATE"<<.' : undefined}>
-                      <input
-                        type="date"
-                        className={`${inputCls} ${!fields.boiEnableDateOfValuationEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
+                      <BaseDateInput
+                        className={`${!fields.boiEnableDateOfValuationEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
                         value={fields.boiEnableDateOfValuationEdit ? (fields.boiDateOfValuationMade || '') : (fields.boiAsOnDate || '')}
-                        onChange={e => handleChange('boiDateOfValuationMade', e.target.value)}
+                        onChange={(val) => handleChange('boiDateOfValuationMade', val)}
                         readOnly={isReadOnly || !fields.boiEnableDateOfValuationEdit}
                       />
                       {!fields.boiEnableDateOfValuationEdit && (
@@ -1741,24 +1637,23 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
         const displayEW = fields.boiLandSizeEWEditOn ? (fields.boiLandSizeEW || '') : calcEW;
 
         // ── Field 2: Total extent — mirror Field 16 string ──
-        const deedArea = (parseFloat(deedEast || '0') || 0)
-          + (parseFloat(deedWest || '0') || 0)
-          + (parseFloat(deedNorth || '0') || 0)
-          + (parseFloat(deedSouth || '0') || 0);
-        const actualArea = (parseFloat(dimensions.actualEast || '0') || 0)
-          + (parseFloat(dimensions.actualWest || '0') || 0)
-          + (parseFloat(dimensions.actualNorth || '0') || 0)
-          + (parseFloat(dimensions.actualSouth || '0') || 0);
+        const deedArea = (parseSafeFloat(deedEast || '0') || 0)
+          + (parseSafeFloat(deedWest || '0') || 0)
+          + (parseSafeFloat(deedNorth || '0') || 0)
+          + (parseSafeFloat(deedSouth || '0') || 0);
+        const actualArea = (parseSafeFloat(dimensions.actualEast || '0') || 0)
+          + (parseSafeFloat(dimensions.actualWest || '0') || 0)
+          + (parseSafeFloat(dimensions.actualNorth || '0') || 0)
+          + (parseSafeFloat(dimensions.actualSouth || '0') || 0);
         const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
         const areaSft = minArea * 43560;
         const areaSftFormatted = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(areaSft);
         const calcTotalExtent = minArea > 0
           ? `Total Area: Ac. ${minArea} Dec i.e. ${areaSftFormatted} Sft`
           : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sft';
-        const displayTotalExtent = fields.boiLandTotalExtentEditOn ? (fields.boiLandTotalExtent || '') : calcTotalExtent;
 
         // ── Field 4: Guideline rate calculation ──
-        const acreValue = parseFloat(fields.boiGovtBenchmarkPerAcre || '0') || 0;
+        const acreValue = parseSafeFloat(fields.boiGovtBenchmarkPerAcre || '0') || 0;
         const sftRate = acreValue > 0 ? Math.round(acreValue / 43560) : 0;
         const totalGuideline = areaSft > 0 && sftRate > 0 ? Math.round(areaSft * sftRate) : 0;
         const fmtINR = (v: number) => new Intl.NumberFormat('en-IN').format(v);
@@ -1791,7 +1686,7 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
         if (singleRateValue !== null && !fields.boiAdoptedRate && !fields._boiAdoptedRateUserCleared) {
           handleChange('boiAdoptedRate', String(singleRateValue));
         }
-        const adoptedRate = parseFloat(fields.boiAdoptedRate || '0') || 0;
+        const adoptedRate = parseSafeFloat(fields.boiAdoptedRate || '0') || 0;
         const adoptedRateValid = adoptedRate === 0 || (adoptedRate >= rateMin && adoptedRate <= rateMax);
 
         // ── Field 6: Estimated value of land ──
@@ -2323,14 +2218,14 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
         const buildingRows: any[] = fields.boiBuildingValuationRows || [{ particulars: '', particularsDropdown: '', plinthArea: '', roofHeight: '', replacementRate: '' }];
         const currentYear = new Date().getFullYear();
         const yearOfConstruction = extractYearOfConstruction(fields.boiYearOfConstruction || '');
-        const buildingAge = fields.boiBuildingAgeEditOn ? (parseFloat(fields.boiBuildingAge || '0') || 0) : (yearOfConstruction > 0 ? currentYear - yearOfConstruction : 0);
+        const buildingAge = fields.boiBuildingAgeEditOn ? (parseSafeFloat(fields.boiBuildingAge || '0') || 0) : (yearOfConstruction > 0 ? currentYear - yearOfConstruction : 0);
 
         const getRowCalcs = (row: any) => {
-          const plinth = parseFloat(row.plinthArea || '0') || 0;
-          const rate = parseFloat(row.replacementRate || '0') || 0;
-          const estCost = row.estCostEditOn ? (parseFloat(row.estCost || '0') || 0) : plinth * rate;
-          const depreciation = row.depreciationEditOn ? (parseFloat(row.depreciation || '0') || 0) : estCost * 0.01 * buildingAge;
-          const netValue = row.netValueEditOn ? (parseFloat(row.netValue || '0') || 0) : estCost - depreciation;
+          const plinth = parseSafeFloat(row.plinthArea || '0') || 0;
+          const rate = parseSafeFloat(row.replacementRate || '0') || 0;
+          const estCost = row.estCostEditOn ? (parseSafeFloat(row.estCost || '0') || 0) : plinth * rate;
+          const depreciation = row.depreciationEditOn ? (parseSafeFloat(row.depreciation || '0') || 0) : estCost * 0.01 * buildingAge;
+          const netValue = row.netValueEditOn ? (parseSafeFloat(row.netValue || '0') || 0) : estCost - depreciation;
           return { estCost, depreciation, netValue, age: buildingAge };
         };
 
@@ -2341,7 +2236,7 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
         const miscItems = ['Separate toilet room', 'Separate lumber room', 'Separate water tank/ sump', 'Trees , gardening'];
         const serviceItems = ['Bore Well with Motor', 'Head Room, Parapet Wall, Grinding', 'Compound Wall', 'Marble Flooring in staircase & Steel Handrail', 'Add extra cost for 2 nos of Lifts with installation charges in LS'];
 
-        const getTableTotal = (prefix: string, items: string[]) => items.reduce((sum, _, idx) => sum + (parseFloat(fields[`${prefix}${idx}`] || '0') || 0), 0);
+        const getTableTotal = (prefix: string, items: string[]) => items.reduce((sum, _, idx) => sum + (parseSafeFloat(fields[`${prefix}${idx}`] || '0') || 0), 0);
         const amenitiesTotal = getTableTotal('boiAmenity_', amenityItems);
         const miscTotal = getTableTotal('boiMisc_', miscItems);
         const servicesTotal = getTableTotal('boiService_', serviceItems);
@@ -2635,22 +2530,22 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
       number: 7,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => {
-        const acreValue = parseFloat(fields.boiGovtBenchmarkPerAcre || '0') || 0;
+        const acreValue = parseSafeFloat(fields.boiGovtBenchmarkPerAcre || '0') || 0;
         const sftRate = acreValue > 0 ? Math.round(acreValue / 43560) : 0;
         
         // We need areaSft from landMarketValue calculation
         const dimensions = fields.boiDimensions || {};
-        const deedArea = (parseFloat(dimensions.deedEast || '0') || 0) + (parseFloat(dimensions.deedWest || '0') || 0) + (parseFloat(dimensions.deedNorth || '0') || 0) + (parseFloat(dimensions.deedSouth || '0') || 0);
-        const actualArea = (parseFloat(dimensions.actualEast || '0') || 0) + (parseFloat(dimensions.actualWest || '0') || 0) + (parseFloat(dimensions.actualNorth || '0') || 0) + (parseFloat(dimensions.actualSouth || '0') || 0);
+        const deedArea = (parseSafeFloat(dimensions.deedEast || '0') || 0) + (parseSafeFloat(dimensions.deedWest || '0') || 0) + (parseSafeFloat(dimensions.deedNorth || '0') || 0) + (parseSafeFloat(dimensions.deedSouth || '0') || 0);
+        const actualArea = (parseSafeFloat(dimensions.actualEast || '0') || 0) + (parseSafeFloat(dimensions.actualWest || '0') || 0) + (parseSafeFloat(dimensions.actualNorth || '0') || 0) + (parseSafeFloat(dimensions.actualSouth || '0') || 0);
         const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
         const areaSft = minArea * 43560;
         
         const landGovtValue = areaSft > 0 && sftRate > 0 ? Math.round(areaSft * sftRate) : 0;
         
-        const adoptedRate = parseFloat(fields.boiAdoptedRate || '0') || 0;
+        const adoptedRate = parseSafeFloat(fields.boiAdoptedRate || '0') || 0;
         const calculatedLandMarketValue = areaSft > 0 && adoptedRate > 0 ? Math.round(areaSft * adoptedRate) : 0;
         const landMarketValue = fields.boiEstimatedLandValueEditOn
-          ? (parseFloat(fields.boiEstimatedLandValue || '0') || 0)
+          ? (parseSafeFloat(fields.boiEstimatedLandValue || '0') || 0)
           : calculatedLandMarketValue;
 
         const buildingRows: any[] = fields.boiBuildingValuationRows || [];
@@ -2658,20 +2553,20 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
         const yearOfConstStr = fields.boiYearOfConstruction || '';
         const yearMatch = yearOfConstStr.match(/\d{4}/);
         const yearOfConst = yearMatch ? parseInt(yearMatch[0], 10) : 0;
-        const bAge = fields.boiBuildingAgeEditOn ? (parseFloat(fields.boiBuildingAge || '0') || 0) : (yearOfConst > 0 ? currentYear - yearOfConst : 0);
+        const bAge = fields.boiBuildingAgeEditOn ? (parseSafeFloat(fields.boiBuildingAge || '0') || 0) : (yearOfConst > 0 ? currentYear - yearOfConst : 0);
         const buildingMarketValue = buildingRows.reduce((sum: number, row: any) => {
-          const p = parseFloat(row.plinthArea || '0') || 0;
-          const r = parseFloat(row.replacementRate || '0') || 0;
-          const est = row.estCostEditOn ? (parseFloat(row.estCost || '0') || 0) : p * r;
-          const dep = row.depreciationEditOn ? (parseFloat(row.depreciation || '0') || 0) : est * 0.01 * bAge;
-          const net = row.netValueEditOn ? (parseFloat(row.netValue || '0') || 0) : est - dep;
+          const p = parseSafeFloat(row.plinthArea || '0') || 0;
+          const r = parseSafeFloat(row.replacementRate || '0') || 0;
+          const est = row.estCostEditOn ? (parseSafeFloat(row.estCost || '0') || 0) : p * r;
+          const dep = row.depreciationEditOn ? (parseSafeFloat(row.depreciation || '0') || 0) : est * 0.01 * bAge;
+          const net = row.netValueEditOn ? (parseSafeFloat(row.netValue || '0') || 0) : est - dep;
           return sum + net;
         }, 0);
 
         const amenityItems = 10;
-        const amenitiesMarketValue = Array.from({ length: amenityItems }, (_, i) => parseFloat(fields[`boiAmenity_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
-        const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseFloat(fields[`boiMisc_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
-        const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseFloat(fields[`boiService_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
+        const amenitiesMarketValue = Array.from({ length: amenityItems }, (_, i) => parseSafeFloat(fields[`boiAmenity_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
+        const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseSafeFloat(fields[`boiMisc_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
+        const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseSafeFloat(fields[`boiService_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
 
         const abstractRows = [
           { 
@@ -2740,17 +2635,11 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
         const orSayRealizable = Math.round(calcTotalRealizable / 1000) * 1000;
         const orSayDistress = Math.round(calcTotalDistress / 1000) * 1000;
 
-        const marketValNum = fields.boiEnableCoverPageValueEdit ? (parseFloat(fields.boiPresentMarketValue || '0') || 0) : orSayMarket;
-        const realizableValNum = fields.boiEnableCoverPageValueEdit ? (parseFloat(fields.boiRealizableValue || '0') || 0) : orSayRealizable;
-        const distressValNum = fields.boiEnableCoverPageValueEdit ? (parseFloat(fields.boiForcedSaleValue || '0') || 0) : orSayDistress;
-        const govtValNum = fields.boiEnableCoverPageValueEdit ? (parseFloat(fields.boiGovtValue || '0') || 0) : orSayGovt;
+        const marketValNum = fields.boiEnableCoverPageValueEdit ? (parseSafeFloat(fields.boiPresentMarketValue || '0') || 0) : orSayMarket;
+        const realizableValNum = fields.boiEnableCoverPageValueEdit ? (parseSafeFloat(fields.boiRealizableValue || '0') || 0) : orSayRealizable;
+        const distressValNum = fields.boiEnableCoverPageValueEdit ? (parseSafeFloat(fields.boiForcedSaleValue || '0') || 0) : orSayDistress;
+        const govtValNum = fields.boiEnableCoverPageValueEdit ? (parseSafeFloat(fields.boiGovtValue || '0') || 0) : orSayGovt;
 
-        const buildingType = fields.boiBuildingType || '';
-        const areaSftFormatted = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(areaSft);
-        const calcLandExtent = minArea > 0
-          ? `(AC.${minArea} DEC i.e. ${areaSftFormatted} SFT)`
-          : '(AC.0.00 DEC i.e. 0.00 SFT)';
-        const landExtentStr = fields.boiLandTotalExtentEditOn ? (fields.boiLandTotalExtent || '') : calcLandExtent;
 
         const fmtINR = (val: number) => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
 
@@ -3222,7 +3111,6 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
           ]},
         ];
 
-        const cocValues = fields.boiCodeOfConductValues || {};
 
         return (
           <div className="animate-fade-in space-y-6">

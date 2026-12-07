@@ -10,16 +10,15 @@ import * as XLSX from 'xlsx';
 import { formatIndianCurrency } from '@/lib/numberToWords';
 import { MARGIN_L, CONTENT_W } from '@/lib/pdf-bank-renderer';
 import { PDFAdityaBirlaMLAPRenderer, MLAPReportFields } from '@/lib/banks/pdf-aditya-birla-mlap-renderer';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
   Section,
   Field,
   inputCls,
   selectCls,
   FloatingNavigator,
-  ActiveConfigBanner,
   ReportActionBar,
   NavItem,
   getFloorName,
@@ -34,14 +33,15 @@ import { SignatureStampControl,
   BaseAnnexureSection,
   fetchBytes,
   EarliestFieldVisitBadge,
-  DEFAULT_DOCUMENT_LABEL,
-  DEFAULT_PHOTO_LABEL,
   DocumentsProvidedCheckboxGroup,
   UnitInput,
   SelectWithCustom,
+  useDocumentUploadHandlers,
+  useMapUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
-import { formatYearsValue } from '@/lib/bank-input-constraints';
-import { reorderAndLabelAnnexures, AnnexureItem, decodeHtmlEntities, decodeHtmlEntitiesDeep } from '@/lib/bank-fields';
+import { formatYearsValue, parseSafeFloat } from '@/lib/bank-input-constraints';
+import { reorderAndLabelAnnexures, AnnexureItem, decodeHtmlEntitiesDeep } from '@/lib/bank-fields';
 
 export interface AdityaBirlaCapitalMLAPProps {
   projectId: string;
@@ -258,13 +258,13 @@ export default function AdityaBirlaCapitalMLAP({
 
       const res = await deleteBucketImage(img.id);
       if (res.error) {
-        alert(res.error);
+        setMessage({ text: res.error, type: 'error' });
       } else {
         setLocalBucketImages(prev => prev.filter(i => i.id !== img.id));
       }
     } catch (e) {
       console.error('Delete error:', e);
-      alert('Failed to delete photo.');
+      setMessage({ text: 'Failed to delete photo.', type: 'error' });
     }
   };
 
@@ -273,15 +273,6 @@ export default function AdityaBirlaCapitalMLAP({
   const handleChange = (key: keyof MLAPReportFields, val: any) => {
     setFields(prev => ({ ...prev, [key]: val }));
   };
-
-  // â”€â”€ Dynamic Navigation Sections (includes Annexures when enabled or present) â”€â”€
-  const dynamicNavSections: NavItem[] = useMemo(() => {
-    const base = [...NAV_SECTIONS];
-    if (fields.annexureEnabled || fields.legalAnnexureEnabled || (fields.annexures && fields.annexures.length > 0)) {
-      base.push({ id: 'section-12-annexure', title: 'Annexures' });
-    }
-    return base;
-  }, [fields.annexureEnabled, fields.legalAnnexureEnabled, fields.annexures]);
 
   // â”€â”€ Annexure State Handlers (Strictly ordered: 1. Technical, 2. Legal, 3+. Custom) â”€â”€
   const addAnnexure = () => {
@@ -387,7 +378,7 @@ export default function AdityaBirlaCapitalMLAP({
         a.id === annexureId ? { ...a, excelFileUrl: data.publicUrl, excelFileName: file.name, parsedData } : a
       ));
     } catch (err: any) {
-      alert(`Failed to upload/parse annexure: ${err.message}`);
+      setMessage({ text: `Failed to upload/parse annexure: ${err.message}`, type: 'error' });
     } finally {
       setUploadingTarget(null);
     }
@@ -436,18 +427,18 @@ export default function AdityaBirlaCapitalMLAP({
   };
 
   // â”€â”€ Auto-Calculated Valuation Values â”€â”€
-  const plotSqft = parseFloat(fields.plotAreaDocs || '0') || 0;
-  const landRate = parseFloat(fields.landRate || '0') || 0;
+  const plotSqft = parseSafeFloat(fields.plotAreaDocs || '0') || 0;
+  const landRate = parseSafeFloat(fields.landRate || '0') || 0;
   const landTotalVal = plotSqft * landRate;
 
-  const buaSqft = parseFloat(fields.buaActual || '0') || 0;
-  const bua100Rate = parseFloat(fields.buaActualRate || '0') || 0;
+  const buaSqft = parseSafeFloat(fields.buaActual || '0') || 0;
+  const bua100Rate = parseSafeFloat(fields.buaActualRate || '0') || 0;
   const bua100TotalVal = buaSqft * bua100Rate;
 
-  const buaConsRate = parseFloat(fields.buaConsideredRate || '0') || 0;
+  const buaConsRate = parseSafeFloat(fields.buaConsideredRate || '0') || 0;
   const buaConsTotalVal = buaSqft * buaConsRate;
 
-  const amenitiesVal = parseFloat(fields.amenitiesValue || '0') || 0;
+  const amenitiesVal = parseSafeFloat(fields.amenitiesValue || '0') || 0;
   const totalVal = landTotalVal + buaConsTotalVal + amenitiesVal;
   const realizableVal = totalVal * 0.9;
   const distressVal = totalVal * 0.8;
@@ -490,7 +481,7 @@ export default function AdityaBirlaCapitalMLAP({
       if (isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) { console.warn('Unload beacon draft save failed:', err); }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -499,101 +490,24 @@ export default function AdityaBirlaCapitalMLAP({
   // â”€â”€ Image Upload Handlers â”€â”€
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
 
-  const handleMapUpload = async (
-    key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const fileList = e.target.files;
-    if (!fileList || fileList.length === 0) return;
-    setUploadingTarget(key);
-    try {
-      const newUrls: string[] = [...(fields[key] || [])];
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        if (file.size > 10 * 1024 * 1024) continue;
-        const ext = file.name.split('.').pop() || 'jpg';
-        const fileName = `${projectId}-${key}-${Date.now()}-${i}.${ext}`;
-        const filePath = `temp-photos/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (!error) {
-          const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-          newUrls.push(data.publicUrl);
-        }
-      }
-      handleChange(key, newUrls);
-      if (key === 'locationMapImages' && newUrls.length > 0) handleChange('locationMapImage', newUrls[0]);
-      if (key === 'mouzaMapImages' && newUrls.length > 0) handleChange('mouzaMapImage', newUrls[0]);
-      if (key === 'cadastralMapImages' && newUrls.length > 0) handleChange('cadastralMapImage', newUrls[0]);
-    } catch (err: any) {
-      alert(`Map upload failed: ${err.message}`);
-    } finally {
-      e.target.value = '';
-      setUploadingTarget(null);
-    }
-  };
-
-  const handleMapRemove = (
-    key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
-    idx?: number
-  ) => {
-    if (idx === undefined) {
-      handleChange(key, []);
-      if (key === 'locationMapImages') handleChange('locationMapImage', '');
-      if (key === 'mouzaMapImages') handleChange('mouzaMapImage', '');
-      if (key === 'cadastralMapImages') handleChange('cadastralMapImage', '');
-      return;
-    }
-    const current = (fields[key] || []) as string[];
-    const updated = current.filter((_, i) => i !== idx);
-    handleChange(key, updated);
-    if (key === 'locationMapImages') handleChange('locationMapImage', updated[0] || '');
-    if (key === 'mouzaMapImages') handleChange('mouzaMapImage', updated[0] || '');
-    if (key === 'cadastralMapImages') handleChange('cadastralMapImage', updated[0] || '');
-  };
-
-  const handleReorderMap = (
-    key: 'locationMapImages' | 'mouzaMapImages' | 'sketchMapImages' | 'cadastralMapImages' | 'bdaMapImages',
-    newImages: string[]
-  ) => {
-    handleChange(key, newImages);
-    if (key === 'locationMapImages') handleChange('locationMapImage', newImages[0] || '');
-    if (key === 'mouzaMapImages') handleChange('mouzaMapImage', newImages[0] || '');
-    if (key === 'cadastralMapImages') handleChange('cadastralMapImage', newImages[0] || '');
-  };
-
-  const handleUploadMultiplePhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileList = e.target.files;
-    if (!fileList || fileList.length === 0) return;
-    setUploadingTarget('photos');
-    try {
-      const newUrls: string[] = [...(fields.propertyImages || [])];
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        if (file.size > 5 * 1024 * 1024) {
-          alert(`${file.name} exceeds 5MB size limit.`);
-          continue;
-        }
-        const ext = file.name.split('.').pop();
-        const fileName = `${projectId}-photo-${Date.now()}-${i}.${ext}`;
-        const filePath = `temp-photos/${projectId}/${fileName}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) {
-          console.error(`Upload error for ${file.name}:`, error);
-          alert(`Failed to upload ${file.name}: ${error.message}`);
-          continue;
-        }
-        const { data: publicUrlData } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(publicUrlData.publicUrl);
-      }
-      handleChange('propertyImages', newUrls);
-    } catch (err: any) {
-      alert(`Photo upload failed: ${err.message}`);
-    } finally {
-      e.target.value = '';
-      setUploadingTarget(null);
-    }
-  };
-
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields,
+    setFields,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
   // â”€â”€ PDF Generation Hook â”€â”€
   const generatePDFBytes = async (): Promise<Uint8Array> => {
     const propImgs = fields.propertyImages || [];
@@ -880,7 +794,7 @@ export default function AdityaBirlaCapitalMLAP({
 
     // 13. Photographs Grid (Fresh page)
     if (propImgs.length > 0) {
-      const photos = propImgs.map((imgUrl: string, idx: number) => ({
+      const photos = propImgs.map((_imgUrl: string, idx: number) => ({
         bytes: propImageBytesList[idx],
         label: (fields.propertyImageNames?.[idx] !== undefined && fields.propertyImageNames?.[idx] !== null && fields.propertyImageNames?.[idx].trim() !== '')
           ? fields.propertyImageNames[idx]
@@ -953,7 +867,7 @@ export default function AdityaBirlaCapitalMLAP({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(`PDF Download Failed: ${err.message}`);
+      setMessage({ text: `PDF Download Failed: ${err.message}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -984,13 +898,13 @@ export default function AdityaBirlaCapitalMLAP({
       await saveReportDraft(projectId, fields);
       const res = await submitReportForVerification(projectId);
       if (res && 'error' in res && res.error) {
-        alert(res.error);
+        setMessage({ text: res.error, type: 'error' });
       } else {
-        alert('Report submitted for Manager Review!');
+        setMessage({ text: 'Report submitted for Manager Review!', type: 'success' });
         router.refresh();
       }
     } catch (err: any) {
-      alert(`Submit failed: ${err.message}`);
+      setMessage({ text: `Submit failed: ${err.message}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -1952,68 +1866,14 @@ export default function AdityaBirlaCapitalMLAP({
         {/* â•â•â• SECTION 10: DOCUMENTS â•â•â• */}
         <BaseDocumentsSection
           title="Documents" sectionNumber={10}
-          
           sectionId="section-10"
-          documentImages={fields.documentImages || []}
-          documentImageNames={fields.documentImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploadingTarget === 'documents'}
-          onImageNameChange={(idx: number, name: string) => {
-            const next = [...(fields.documentImageNames || [])];
-            while (next.length <= idx) next.push('');
-            next[idx] = name;
-            handleChange('documentImageNames', next);
-          }}
-          onRemoveImage={(idx: number) => {
-            const nextUrls = (fields.documentImages || []).filter((_: string, i: number) => i !== idx);
-            const nextNames = (fields.documentImageNames || []).filter((_: string, i: number) => i !== idx);
-            handleChange('documentImages', nextUrls);
-            handleChange('documentImageNames', nextNames);
-          }}
-          onReorderImages={(newUrls: string[], newNames: string[]) => {
-            handleChange('documentImages', newUrls);
-            handleChange('documentImageNames', newNames);
-          }}
-          onUploadImages={async (e) => {
-            const files = e.target.files;
-            if (!files || files.length === 0) return;
-            setUploadingTarget('documents');
-            try {
-              const uploadPromises = Array.from(files).map(async file => {
-                const ext = file.name.split('.').pop() || 'png';
-                const fileName = `doc_${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-                const filePath = `${projectId}/${fileName}`;
-                const { error: uploadError } = await supabaseBrowser.storage
-                  .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-                  .upload(filePath, file);
-                if (uploadError) throw uploadError;
-                const { data: urlData } = supabaseBrowser.storage
-                  .from(STORAGE_BUCKETS.VALUATION_DOCUMENTS)
-                  .getPublicUrl(filePath);
-                return urlData.publicUrl;
-              });
-              const urls = await Promise.all(uploadPromises);
-              handleChange('documentImages', [...(fields.documentImages || []), ...urls]);
-              handleChange('documentImageNames', [
-                ...(fields.documentImageNames || []),
-                ...urls.map(() => ''),
-              ]);
-            } catch (err: any) {
-              alert(`Error uploading documents: ${err.message}`);
-            } finally {
-              setUploadingTarget(null);
-            }
-          }}
+          {...getDocumentSectionProps(fields)}
         />
 
         {/* â•â•â• SECTION 11: MAPS â•â•â• */}
         <BaseMapsSection
           title="Maps" sectionNumber={11}
-          locationMapImages={fields.locationMapImages || (fields.locationMapImage ? [fields.locationMapImage] : [])}
-          mouzaMapImages={fields.mouzaMapImages || (fields.mouzaMapImage ? [fields.mouzaMapImage] : [])}
-          sketchMapImages={fields.sketchMapImages || []}
-          cadastralMapImages={fields.cadastralMapImages || (fields.cadastralMapImage ? [fields.cadastralMapImage] : [])}
-          bdaMapImages={fields.bdaMapImages || []}
           latitude={fields.latitude}
           longitude={fields.longitude}
           technicalAddress={fields.propertyAddressAsVisit || fields.propertyAddressAsDocs || ''}
@@ -2021,61 +1881,28 @@ export default function AdityaBirlaCapitalMLAP({
           hasExternalCoordinatesField={true}
           coordinatesSectionName="Section 2: Property Details"
           isReadOnly={isReadOnly}
-          uploading={!!uploadingTarget}
-          onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
-          onLocationMapRemove={(idx) => handleMapRemove('locationMapImages', idx)}
-          onMouzaMapUpload={(e) => handleMapUpload('mouzaMapImages', e)}
-          onMouzaMapRemove={(idx) => handleMapRemove('mouzaMapImages', idx)}
-          onSketchMapUpload={(e) => handleMapUpload('sketchMapImages', e)}
-          onSketchMapRemove={(idx) => handleMapRemove('sketchMapImages', idx)}
-          onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
-          onCadastralMapRemove={(idx) => handleMapRemove('cadastralMapImages', idx)}
-          onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
-          onBdaMapRemove={(idx) => handleMapRemove('bdaMapImages', idx)}
-          onReorderLocationMap={(newImgs) => handleReorderMap('locationMapImages', newImgs)}
-          onReorderMouzaMap={(newImgs) => handleReorderMap('mouzaMapImages', newImgs)}
-          onReorderSketchMap={(newImgs) => handleReorderMap('sketchMapImages', newImgs)}
-          onReorderCadastralMap={(newImgs) => handleReorderMap('cadastralMapImages', newImgs)}
-          onReorderBdaMap={(newImgs) => handleReorderMap('bdaMapImages', newImgs)}
           sectionId="section-11"
+          {...getMapSectionProps(fields)}
+          locationMapImages={fields.locationMapImages?.length ? fields.locationMapImages : (fields.locationMapImage ? [fields.locationMapImage] : [])}
+          mouzaMapImages={fields.mouzaMapImages?.length ? fields.mouzaMapImages : (fields.mouzaMapImage ? [fields.mouzaMapImage] : [])}
+          cadastralMapImages={fields.cadastralMapImages?.length ? fields.cadastralMapImages : (fields.cadastralMapImage ? [fields.cadastralMapImage] : [])}
         />
 
         {/* â•â•â• SECTION 12: PHOTOGRAPHS â•â•â• */}
         <BasePhotographsSection
-          propertyImages={fields.propertyImages || []}
-          propertyImageNames={fields.propertyImageNames || []}
           isReadOnly={isReadOnly}
-          uploading={uploadingTarget === 'photos'}
           bucketCount={localBucketImages?.length || 0}
-          onImageNameChange={(idx, name) => {
-            const updatedNames = [...(fields.propertyImageNames || [])];
-            while (updatedNames.length <= idx) {
-              updatedNames.push('');
-            }
-            updatedNames[idx] = name;
-            handleChange('propertyImageNames', updatedNames);
-          }}
-          onRemoveImage={(idx) => {
-            const updatedImgs = (fields.propertyImages || []).filter((_, i) => i !== idx);
-            const updatedNames = (fields.propertyImageNames || []).filter((_, i) => i !== idx);
-            handleChange('propertyImages', updatedImgs);
-            handleChange('propertyImageNames', updatedNames);
-          }}
-          onReorderImages={(newImages, newNames) => {
-            handleChange('propertyImages', newImages);
-            handleChange('propertyImageNames', newNames);
-          }}
-          onUploadImages={handleUploadMultiplePhotos}
           onOpenBucketPicker={() => setBucketPickerOpen(true)}
           sectionNumber={12}
           sectionId="section-12"
+          {...getPhotoSectionProps(fields)}
         />
 
         {/* â•â•â• SECTION 13: ANNEXURES (Always available) â•â•â• */}
         <BaseAnnexureSection
           annexures={fields.annexures || []}
           isReadOnly={isReadOnly}
-          uploading={uploadingTarget !== null}
+          uploading={uploadingTarget !== null || docUploading || !!mapUploading || photoUploading}
           onAddAnnexure={addAnnexure}
           onRemoveAnnexure={removeAnnexure}
           onUpdateTitle={updateAnnexureTitle}

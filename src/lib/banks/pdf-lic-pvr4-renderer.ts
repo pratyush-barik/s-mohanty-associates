@@ -3,7 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency } from '../numberToWords';
-import { formatAreaValue } from '../bank-input-constraints';
+import { formatAreaValue, parseSafeFloat } from '../bank-input-constraints';
 
 export class PDFLICPVR4Renderer extends PDFBankRenderer {
   private fields: any;
@@ -132,10 +132,10 @@ export class PDFLICPVR4Renderer extends PDFBankRenderer {
       { label: 'Guideline Value (Rs.)', value: '', labelWidth: vColW[4], valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
-    const plotArea = parseFloat(this.getF('plotAreaSqft', '0')) || 0;
-    const unitRateMV = parseFloat(this.getF('unitRateMV', '0')) || 0;
+    const plotArea = parseSafeFloat(this.getF('plotAreaSqft', '0')) || 0;
+    const unitRateMV = parseSafeFloat(this.getF('unitRateMV', '0')) || 0;
     const marketVal = Math.round(plotArea * unitRateMV);
-    const unitRateGV = parseFloat(this.getF('unitRateGV', '0')) || 0;
+    const unitRateGV = parseSafeFloat(this.getF('unitRateGV', '0')) || 0;
     const guideVal = Math.round(plotArea * unitRateGV);
 
     this.drawKeyValueRow([

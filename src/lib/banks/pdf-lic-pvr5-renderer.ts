@@ -1,3 +1,4 @@
+import { parseSafeFloat } from '../bank-input-constraints';
 import {
   PDFBankRenderer,
   CONTENT_W,
@@ -126,11 +127,11 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
       { label: 'Market Value (Rs.)', value: '', labelWidth: tvColW[4], valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
-    const landVal = parseFloat(this.getF('landMarketValue', '0')) || 0;
+    const landVal = parseSafeFloat(this.getF('landMarketValue', '0')) || 0;
     const stagePct = this.getF('stageOfConstructionPct', '100');
-    const stageConstVal = parseFloat(this.getF('stageConstMarketValue', '0')) || 0;
+    const stageConstVal = parseSafeFloat(this.getF('stageConstMarketValue', '0')) || 0;
     const totalPresentVal = landVal + stageConstVal;
-    const bldg100Val = parseFloat(this.getF('bldg100CompletionValue', '0')) || 0;
+    const bldg100Val = parseSafeFloat(this.getF('bldg100CompletionValue', '0')) || 0;
 
     this.drawKeyValueRow([
       { label: '', value: '1', labelWidth: 0, valueWidth: tvColW[0], valueBold: true },

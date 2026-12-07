@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useMemo, useCallback } from 'react';
@@ -27,7 +28,7 @@ import { SignatureStampControl,
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
-import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import { formatIndianCurrency } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFPurpleFinanceRenderer } from '@/lib/banks/pdf-purple-finance-renderer';
 
@@ -242,7 +243,7 @@ export default function PurpleFinance({
     try {
       await saveReportDraft(projectId, {
         custom_fields: fields,
-        valuation_amount: parseFloat(fields.currentTotalValue || 0) || 0,
+        valuation_amount: parseSafeFloat(fields.currentTotalValue || 0) || 0,
         updated_at: new Date().toISOString(),
       });
       setAutoSaveStatus('saved');
@@ -264,7 +265,7 @@ export default function PurpleFinance({
       await handleSaveDraft();
       router.push(`/portal/reports/${projectId}?status=submitted`);
     } catch (e: any) {
-      alert(`Error submitting report: ${e.message}`);
+      setMessage({ text: `Error submitting report: ${e.message}`, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -285,7 +286,7 @@ export default function PurpleFinance({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (e: any) {
-      alert(`Error generating PDF preview: ${e.message}`);
+      setMessage({ text: `Error generating PDF preview: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -306,7 +307,7 @@ export default function PurpleFinance({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (e: any) {
-      alert(`Error downloading PDF: ${e.message}`);
+      setMessage({ text: `Error downloading PDF: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -347,7 +348,7 @@ export default function PurpleFinance({
         documentImageNames: [...(prev.documentImageNames || []), ...newNames],
       }));
     } catch (err: any) {
-      alert(`Error uploading documents: ${err.message}`);
+      setMessage({ text: `Error uploading documents: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -378,7 +379,7 @@ export default function PurpleFinance({
         [mapField]: [...(prev[mapField] || []), urlData.publicUrl],
       }));
     } catch (err: any) {
-      alert(`Error uploading map: ${err.message}`);
+      setMessage({ text: `Error uploading map: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -419,7 +420,7 @@ export default function PurpleFinance({
         propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
       }));
     } catch (err: any) {
-      alert(`Error uploading photographs: ${err.message}`);
+      setMessage({ text: `Error uploading photographs: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }

@@ -2,7 +2,9 @@
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, UnitInput, inputCls } from '../BaseBankReportComponents';
+import { Field, UnitInput, inputCls,
+  BaseDateInput,
+} from '../BaseBankReportComponents';
 import { Lock, Plus, Trash2, AlertCircle } from 'lucide-react';
 import { PDFIciciBankNpaRenderer } from '@/lib/banks/pdf-icici-bank-npa-renderer';
 import { rupeesInWords } from '@/lib/numberToWords';
@@ -358,9 +360,6 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
       number: 1,
       defaultOpen: true,
       render: (fields, handleChange, isReadOnly) => {
-        const landAreaPrefill = fields.icicinpaPlotArea || '';
-        const buaPrefill = fields.icicinpaCarpetAreaMeasured || '';
-        const buildingAreaPrefill = buaPrefill || '0';
 
         // Compute values from Section 9 valuation rows if available
         const valRows = Array.isArray(fields.icicinpaValuationRows) ? fields.icicinpaValuationRows : [];
@@ -2778,11 +2777,9 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
 
                 {/* Visited On */}
                 <Field label="Visited On">
-                  <input
-                    type="date"
-                    className={inputCls}
+                  <BaseDateInput
                     value={fields.icicinpaVisitedOn || fields.dateOfInspection || fields.icicinpaDate || ''}
-                    onChange={e => handleChange('icicinpaVisitedOn', e.target.value)}
+                    onChange={(val) => handleChange('icicinpaVisitedOn', val)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -2817,11 +2814,9 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
 
                 {/* Entered On */}
                 <Field label="Entered On">
-                  <input
-                    type="date"
-                    className={inputCls}
+                  <BaseDateInput
                     value={fields.icicinpaEnteredOn || fields.icicinpaDate || todayDate}
-                    onChange={e => handleChange('icicinpaEnteredOn', e.target.value)}
+                    onChange={(val) => handleChange('icicinpaEnteredOn', val)}
                     disabled={isReadOnly}
                   />
                 </Field>

@@ -1,3 +1,4 @@
+import { parseSafeFloat } from '../bank-input-constraints';
 import { PDFBankRenderer } from '../pdf-bank-renderer';
 import { rgb } from 'pdf-lib';
 import {
@@ -203,7 +204,7 @@ export class PDFIciciBankHlLapBbgRenderer extends PDFBankRenderer {
     // SECTION 7
     this.drawSectionHeader('7 VALUATION');
     
-    const getNum = (val: any) => parseFloat(val) || 0;
+    const getNum = (val: any) => parseSafeFloat(val) || 0;
     const landAmount = getNum(this.getF('iciciBbgValLandArea')) * getNum(this.getF('iciciBbgValLandRate'));
     const carpetAmount = getNum(this.getF('iciciBbgValCarpetArea')) * getNum(this.getF('iciciBbgValCarpetRate'));
     const builtUpAmount = getNum(this.getF('iciciBbgValBuiltUpArea')) * getNum(this.getF('iciciBbgValBuiltUpRate'));

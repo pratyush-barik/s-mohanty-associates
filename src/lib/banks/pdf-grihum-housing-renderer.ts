@@ -615,9 +615,9 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
         ? (String(row.floorCustom || '').trim() || 'Custom')
         : floorRaw;
 
-      const carpetVal = parseFloat(row.carpetArea) || 0;
-      const actualVal = parseFloat(row.actualBua) || 0;
-      const permVal = parseFloat(row.permissibleBua) || 0;
+      const carpetVal = parseSafeFloat(row.carpetArea) || 0;
+      const actualVal = parseSafeFloat(row.actualBua) || 0;
+      const permVal = parseSafeFloat(row.permissibleBua) || 0;
 
       let autoAdopted = 0;
       if (actualVal > 0 && permVal > 0) autoAdopted = Math.min(actualVal, permVal);
@@ -629,8 +629,8 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
         : (autoAdopted > 0 ? String(autoAdopted) : String(row.adoptedBua || '').trim());
 
       const adoptedNum = row.adoptedBuaEditOn
-        ? (parseFloat(row.adoptedBua) || 0)
-        : (autoAdopted > 0 ? autoAdopted : (parseFloat(row.adoptedBua) || 0));
+        ? (parseSafeFloat(row.adoptedBua) || 0)
+        : (autoAdopted > 0 ? autoAdopted : (parseSafeFloat(row.adoptedBua) || 0));
 
       totalCarpet += carpetVal;
       totalActualBua += actualVal;
@@ -785,8 +785,8 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
     let totalPresentPct = 0;
 
     const slabTableRows: string[][] = slabRows.map((r, idx) => {
-      const allotted = parseFloat(r.allottedPct) || 0;
-      const present = parseFloat(r.presentCompletionPct) || 0;
+      const allotted = parseSafeFloat(r.allottedPct) || 0;
+      const present = parseSafeFloat(r.presentCompletionPct) || 0;
       totalAllottedPct += allotted;
       totalPresentPct += present;
       return [
@@ -805,7 +805,7 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       : (totalPresentPct > 0 ? String(totalPresentPct) : String(f.grihamTotalPresentCompletionPct || '').trim());
 
     const effectiveTotalCompletionDisplay = effectiveTotalCompletionStr
-      ? `${(parseFloat(effectiveTotalCompletionStr) || 0).toFixed(2)}%`
+      ? `${(parseSafeFloat(effectiveTotalCompletionStr) || 0).toFixed(2)}%`
       : '0.00%';
 
     const slabTotalRowIdx = slabTableRows.length;
@@ -869,13 +869,13 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       f.grihamTotalPresentCompletionEditOn
       && f.grihamTotalPresentCompletionPct !== undefined
       && String(f.grihamTotalPresentCompletionPct).trim() !== ''
-      && !isNaN(parseFloat(f.grihamTotalPresentCompletionPct))
+      && !isNaN(parseSafeFloat(f.grihamTotalPresentCompletionPct, NaN))
     ) {
-      completionPct = parseFloat(f.grihamTotalPresentCompletionPct);
+      completionPct = parseSafeFloat(f.grihamTotalPresentCompletionPct);
     } else if (Array.isArray(f.grihamSlabConstructionRows) && f.grihamSlabConstructionRows.length > 0) {
       completionPct = totalPresentPct;
-    } else if (f.grihamTotalPresentCompletionPct && !isNaN(parseFloat(f.grihamTotalPresentCompletionPct))) {
-      completionPct = parseFloat(f.grihamTotalPresentCompletionPct);
+    } else if (f.grihamTotalPresentCompletionPct && !isNaN(parseSafeFloat(f.grihamTotalPresentCompletionPct, NaN))) {
+      completionPct = parseSafeFloat(f.grihamTotalPresentCompletionPct);
     }
 
     const const100Num = parseSafeFloat(effectiveConst100);

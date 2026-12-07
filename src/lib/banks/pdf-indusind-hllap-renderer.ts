@@ -415,10 +415,25 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
       { label: 'Actual area (as per measured)', value: '', labelWidth: vCol2W, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
-    const valuationAreaRows = this.getF('indusValuationAreaRows', [
-      { desc: 'Land area', app: '', act: '' },
-      { desc: 'Ground Floor', app: '', act: '' },
-    ]);
+    const rawAreaRows = this.getF('indusValuationAreaRows');
+    const derivedAreaRows = Array.isArray(this.fields.indusBldgValueRows)
+      ? [
+          {
+            desc: 'Land area',
+            app: this.getF('indusValuationLandAreaApp', ''),
+            act: this.getF('indusValuationLandAreaAct', ''),
+          },
+          ...this.fields.indusBldgValueRows.map((r: any) => ({
+            desc: r?.desc || '',
+            app: r?.appArea || '',
+            act: r?.actArea || '',
+          })),
+        ]
+      : [
+          { desc: 'Land area', app: this.getF('indusValuationLandAreaApp', ''), act: this.getF('indusValuationLandAreaAct', '') },
+          { desc: 'Ground Floor', app: '', act: '' },
+        ];
+    const valuationAreaRows = Array.isArray(rawAreaRows) && rawAreaRows.length > 0 ? rawAreaRows : derivedAreaRows;
 
     for (const r of valuationAreaRows) {
       this.drawKeyValueRow([

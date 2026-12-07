@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
   INSTITUTE_CATEGORIES,
   BANK_SUB_TEMPLATES,
@@ -41,7 +41,7 @@ export interface ReportSetupWizardProps {
 }
 
 export default function ReportSetupWizard({
-  projectId,
+  projectId: _projectId,
   projectCode,
   prefill,
   onComplete,
@@ -51,7 +51,7 @@ export default function ReportSetupWizard({
   const [showBankList, setShowBankList] = useState(false);
   const [selectedBank, setSelectedBank] = useState<string | null>(null);
   const [showSubList, setShowSubList] = useState(false);
-  const [selectedSubTemplate, setSelectedSubTemplate] = useState<string | null>(null);
+  const [, setSelectedSubTemplate] = useState<string | null>(null);
   const [showHLLAPCategories, setShowHLLAPCategories] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 

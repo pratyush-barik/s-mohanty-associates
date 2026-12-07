@@ -16,8 +16,9 @@
  * 10. Section 9 — Valuation of Property (auto-calculated fields)
  * 11. Section 10 — Property Specific Remarks & Observation
  * 12. Section 11 — Valuer Certification
- * 13. Section 12 — Property Photographs (bucket-based)
+ * 13. Section 12 — Documents (Order: Documents -> Maps -> Photographs)
  * 14. Section 13 — Location cum Route Map (device-upload maps)
+ * 15. Section 14 — Property Photographs (bucket-based)
  *
  * Standard bank palette:
  * - Section header banners: #DDE9F6 at 50% opacity

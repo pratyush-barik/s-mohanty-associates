@@ -1,9 +1,7 @@
 'use client';
 
-import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useCallback } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
@@ -192,7 +190,6 @@ export default function CholaInvestment({
   prefill = {},
   onResetWizard,
 }: CholaInvestmentProps) {
-  const router = useRouter();
   const isReadOnly = isReadOnlyProp || userRole === 'viewer' || status === 'completed';
 
   // â”€â”€ State Initialization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -639,7 +636,8 @@ export default function CholaInvestment({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (err: any) {
-      alert(`PDF Preview failed: ${err.message}`);
+      setSaveSuccess(false);
+      setSaveError(`PDF Preview failed: ${err.message}`);
     } finally {
       setPreviewing(false);
     }
@@ -658,7 +656,8 @@ export default function CholaInvestment({
         `Valuation_Report_Chola_${projectCode || fields.applicationNo || 'Report'}.pdf`
       );
     } catch (err: any) {
-      alert(`PDF Generation failed: ${err.message}`);
+      setSaveSuccess(false);
+      setSaveError(`PDF Generation failed: ${err.message}`);
     } finally {
       setPreviewing(false);
     }

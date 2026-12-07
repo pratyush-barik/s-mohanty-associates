@@ -11,6 +11,7 @@ import {
   formatRupeesValue,
   formatRatePerUnitValue,
   formatAreaValue,
+  parseSafeFloat,
 } from '../bank-input-constraints';
 
 const DEFAULT_PREPARED_BY = `S MOHANTY ASSOCIATES
@@ -103,7 +104,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
   private parseNum(val: any): number {
     if (val === undefined || val === null || val === '') return 0;
     const cleaned = String(val).replace(/[^0-9.]/g, '');
-    const n = parseFloat(cleaned);
+    const n = parseSafeFloat(cleaned, NaN);
     return isNaN(n) || !isFinite(n) ? 0 : n;
   }
 

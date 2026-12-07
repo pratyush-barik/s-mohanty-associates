@@ -2,40 +2,29 @@
 
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import {
-  Building,
-  MapPin,
-  FileText,
-  DollarSign,
-  Camera,
-  Layers,
-  ShieldCheck,
-} from 'lucide-react';
-
+import { useState, useMemo, useCallback } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
-  ActiveConfigBanner,
   FloatingNavigator,
   ReportActionBar,
-  EarliestFieldVisitBadge,
   Field,
   Section,
   UnitInput,
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
   inputCls,
-  selectCls,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
   BasePhotoBucketModal,
+  useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 
 import {
@@ -49,7 +38,6 @@ import {
   calculatePercentageValue,
 } from '@/lib/bank-input-constraints';
 
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFKarurVysyaRenderer } from '@/lib/banks/pdf-karur-vysya-renderer';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 
@@ -105,7 +93,6 @@ export default function KarurVysyaBank({
   prefill = {},
   onResetWizard,
 }: KarurVysyaBankProps) {
-  const router = useRouter();
   const isReadOnly = isReadOnlyProp || userRole === 'viewer' || status === 'completed';
 
   const [form, setForm] = useState<any>(() => {
@@ -246,9 +233,7 @@ export default function KarurVysyaBank({
   });
 
   const [saving, setSaving] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [uploading, setUploading] = useState<string | false>(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [showBucketModal, setShowBucketModal] = useState(false);
@@ -293,93 +278,25 @@ export default function KarurVysyaBank({
   const insurableValue = useMemo(() => sumDecimals([shedValue, rccValue]), [shedValue, rccValue]);
 
   // Upload Handlers
-  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('documents');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/docs/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(file.name.replace(/\.[^/.]+$/, ''));
-      }
-      setForm((prev: any) => ({
-        ...prev,
-        documentImages: [...(prev.documentImages || []), ...newUrls],
-        documentImageNames: [...(prev.documentImageNames || []), ...newNames],
-      }));
-      setMessage({ text: 'Documents uploaded successfully', type: 'success' });
-    } catch (err: any) {
-      setMessage({ text: 'Upload failed: ' + err.message, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapUpload = async (mapKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading(mapKey);
-      const newUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/maps/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-      }
-      setForm((prev: any) => ({
-        ...prev,
-        [mapKey]: [...(prev[mapKey] || []), ...newUrls],
-      }));
-      setMessage({ text: 'Map uploaded successfully', type: 'success' });
-    } catch (err: any) {
-      setMessage({ text: 'Upload failed: ' + err.message, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('photos');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/photos/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(`Photograph ${(form.propertyImages?.length || 0) + i + 1}`);
-      }
-      setForm((prev: any) => ({
-        ...prev,
-        propertyImages: [...(prev.propertyImages || []), ...newUrls],
-        propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
-      }));
-      setMessage({ text: 'Photos uploaded successfully', type: 'success' });
-    } catch (err: any) {
-      setMessage({ text: 'Upload failed: ' + err.message, type: 'error' });
-    } finally {
-      setUploading(false);
-    }
-  };
-
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields: form,
+    setFields: setForm,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields: form,
+    setFields: setForm,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields: form,
+    setFields: setForm,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const uploading = docUploading || !!mapUploading || photoUploading;
   // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // AUTO-SAVE DRAFT ACTION
   // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
@@ -1726,33 +1643,8 @@ export default function KarurVysyaBank({
               title="Documents"
               sectionId="sec-documents-annexure"
               sectionNumber={12}
-              documentImages={form.documentImages || []}
-              documentImageNames={form.documentImageNames || []}
               isReadOnly={isReadOnly}
-              uploading={uploading}
-              onUploadDocuments={handleDocUpload}
-              onRemoveDocument={(idx: number) => {
-                setForm((prev: any) => ({
-                  ...prev,
-                  documentImages: (prev.documentImages || []).filter((_: any, i: number) => i !== idx),
-                  documentImageNames: (prev.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-                }));
-              }}
-              onDocumentNameChange={(idx: number, name: string) => {
-                setForm((prev: any) => {
-                  const arr = [...(prev.documentImageNames || [])];
-                  while (arr.length <= idx) arr.push('');
-                  arr[idx] = name;
-                  return { ...prev, documentImageNames: arr };
-                });
-              }}
-              onReorderDocuments={(newImgs: string[], newNames: string[]) => {
-                setForm((prev: any) => ({
-                  ...prev,
-                  documentImages: newImgs,
-                  documentImageNames: newNames,
-                }));
-              }}
+              {...getDocumentSectionProps(form)}
             />
           </div>
 
@@ -1762,28 +1654,8 @@ export default function KarurVysyaBank({
               title="Maps"
               sectionId="sec-maps-annexure"
               sectionNumber={13}
-              locationMapImages={form.locationMapImages || []}
-              mouzaMapImages={form.mouzaMapImages || []}
-              sketchMapImages={form.sketchMapImages || []}
-              cadastralMapImages={form.cadastralMapImages || []}
-              bdaMapImages={form.bdaMapImages || []}
               isReadOnly={isReadOnly}
-              uploading={uploading}
-              onLocationMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('locationMapImages', e)}
-              onLocationMapRemove={(idx?: number) => setForm((p: any) => ({ ...p, locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onMouzaMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('mouzaMapImages', e)}
-              onMouzaMapRemove={(idx?: number) => setForm((p: any) => ({ ...p, mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onSketchMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('sketchMapImages', e)}
-              onSketchMapRemove={(idx?: number) => setForm((p: any) => ({ ...p, sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onCadastralMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('cadastralMapImages', e)}
-              onCadastralMapRemove={(idx?: number) => setForm((p: any) => ({ ...p, cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onBdaMapUpload={(e: React.ChangeEvent<HTMLInputElement>) => handleMapUpload('bdaMapImages', e)}
-              onBdaMapRemove={(idx?: number) => setForm((p: any) => ({ ...p, bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-              onReorderLocationMap={(newImgs: string[]) => setForm((p: any) => ({ ...p, locationMapImages: newImgs }))}
-              onReorderMouzaMap={(newImgs: string[]) => setForm((p: any) => ({ ...p, mouzaMapImages: newImgs }))}
-              onReorderSketchMap={(newImgs: string[]) => setForm((p: any) => ({ ...p, sketchMapImages: newImgs }))}
-              onReorderCadastralMap={(newImgs: string[]) => setForm((p: any) => ({ ...p, cadastralMapImages: newImgs }))}
-              onReorderBdaMap={(newImgs: string[]) => setForm((p: any) => ({ ...p, bdaMapImages: newImgs }))}
+              {...getMapSectionProps(form)}
             />
           </div>
 
@@ -1793,35 +1665,10 @@ export default function KarurVysyaBank({
               title="Photographs"
               sectionId="sec-photos-annexure"
               sectionNumber={14}
-              propertyImages={form.propertyImages || []}
-              propertyImageNames={form.propertyImageNames || []}
               isReadOnly={isReadOnly}
-              uploading={uploading}
               bucketCount={bucketImages?.length || 0}
               onOpenBucketPicker={() => setShowBucketModal(true)}
-              onUploadImages={handlePhotoUpload}
-              onRemoveImage={(idx: number) => {
-                setForm((prev: any) => ({
-                  ...prev,
-                  propertyImages: (prev.propertyImages || []).filter((_: any, i: number) => i !== idx),
-                  propertyImageNames: (prev.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-                }));
-              }}
-              onImageNameChange={(idx: number, name: string) => {
-                setForm((prev: any) => {
-                  const arr = [...(prev.propertyImageNames || [])];
-                  while (arr.length <= idx) arr.push('');
-                  arr[idx] = name;
-                  return { ...prev, propertyImageNames: arr };
-                });
-              }}
-              onReorderImages={(newImgs: string[], newNames: string[]) => {
-                setForm((prev: any) => ({
-                  ...prev,
-                  propertyImages: newImgs,
-                  propertyImageNames: newNames,
-                }));
-              }}
+              {...getPhotoSectionProps(form)}
             />
           </div>
           {/* Action Bar */}

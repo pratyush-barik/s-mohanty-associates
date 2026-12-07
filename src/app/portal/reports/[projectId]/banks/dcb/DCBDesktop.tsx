@@ -1,13 +1,12 @@
 'use client';
 
-import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useEffect } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
@@ -16,8 +15,6 @@ import { SignatureStampControl,
   inputCls,
   selectCls,
   textareaCls,
-  renderedParagraphCls,
-  renderedBoxedContentCls,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
@@ -60,7 +57,6 @@ export default function DCBDesktop({
   prefill = {},
   onResetWizard,
 }: DCBDesktopProps) {
-  const router = useRouter();
   const isReadOnly = isReadOnlyProp || status === 'COMPLETED' || userRole === 'viewer';
 
   const [saving, setSaving] = useState(false);
@@ -225,7 +221,7 @@ export default function DCBDesktop({
       window.open(url, '_blank');
     } catch (e: any) {
       console.error(e);
-      alert(`Error generating PDF preview: ${e.message}`);
+      setMessage({ text: `Error generating PDF preview: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -240,7 +236,7 @@ export default function DCBDesktop({
       await renderer.generateAndDownload(fileName);
     } catch (e: any) {
       console.error(e);
-      alert(`Error downloading PDF: ${e.message}`);
+      setMessage({ text: `Error downloading PDF: ${e.message}`, type: 'error' });
     } finally {
       setSaving(false);
     }

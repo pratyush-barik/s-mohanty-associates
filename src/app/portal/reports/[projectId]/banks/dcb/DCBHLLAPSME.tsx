@@ -2,8 +2,7 @@
 
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
@@ -114,7 +113,6 @@ export default function DCBHLLAPSME({
   prefill = {},
   onResetWizard,
 }: DCBHLLAPSMEProps) {
-  const router = useRouter();
   const isReadOnly = isReadOnlyProp || status === 'COMPLETED' || userRole === 'viewer';
 
   const [saving, setSaving] = useState(false);
@@ -295,7 +293,7 @@ export default function DCBHLLAPSME({
     } catch (e: any) {
       setAutoSaveStatus('error');
       console.error(e);
-      alert(`Error saving draft: ${e.message}`);
+      setMessage({ text: `Error saving draft: ${e.message}`, type: 'error' });
     } finally {
       setSaving(false);
     }
@@ -311,7 +309,7 @@ export default function DCBHLLAPSME({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (err: any) {
-      alert(`PDF Preview error: ${err.message}`);
+      setMessage({ text: `PDF Preview error: ${err.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -330,7 +328,7 @@ export default function DCBHLLAPSME({
       a.click();
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(`PDF Download error: ${err.message}`);
+      setMessage({ text: `PDF Download error: ${err.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -1257,7 +1255,7 @@ export default function DCBHLLAPSME({
                         naToggle
                       />
                     </Field>
-                    <Field label="Value of BUA @ 100% (2,597 sq.ft)">
+                    <Field label={buaPermissibleAreaNum > 0 ? `Value of BUA @ 100% (${formatIndianCurrency(buaPermissibleAreaNum)} sq.ft)` : 'Value of BUA @ 100%'}>
                       <div className="p-2 bg-white rounded border border-slate-300 font-semibold text-slate-700 text-sm">
                         {isBuaNA ? 'NA' : `₹ ${formatIndianCurrency(computedBua100Value)}/-`}
                       </div>
@@ -1270,6 +1268,16 @@ export default function DCBHLLAPSME({
                         disabled={isReadOnly}
                         suffix="%"
                         naToggle
+                      />
+                    </Field>
+                    <Field label="Details of Stage of Construction" span={2}>
+                      <input
+                        type="text"
+                        className={inputCls}
+                        value={fields.stageOfConstructionDetails ?? ''}
+                        onChange={(e) => handleChange('stageOfConstructionDetails', e.target.value)}
+                        disabled={isReadOnly}
+                        placeholder="e.g. 80% (Plastering & wall putty completed)"
                       />
                     </Field>
 

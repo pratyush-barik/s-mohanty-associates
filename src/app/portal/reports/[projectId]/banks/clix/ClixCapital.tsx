@@ -1,8 +1,11 @@
 'use client';
-import React, { useState } from 'react';
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
+import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig, BaseReportFields } from '@/lib/bank-fields';
-import { Field, inputCls, SelectWithCustom } from '../BaseBankReportComponents';
+import { Field, inputCls, SelectWithCustom,
+  BaseDateInput,
+} from '../BaseBankReportComponents';
 import { Lock, Plus, Trash2 } from 'lucide-react';
 import { PDFClixCapitalRenderer } from '@/lib/banks/pdf-clix-capital-renderer';
 
@@ -1048,7 +1051,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
         const subTypeOptions: string[] = subTypeMap[fields.clixPropertyType] || [];
 
         // ── Residual Age auto-calc ──
-        const ageNum = parseFloat(fields.clixAgeOfProperty || '');
+        const ageNum = parseSafeFloat(fields.clixAgeOfProperty || '', NaN);
         const autoResidualAge = !isNaN(ageNum) ? String(Math.max(0, 60 - ageNum)) : '';
 
         return (
@@ -1791,8 +1794,8 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                       const displaySide = side === 'LeftSide' ? 'Left Side' : side === 'RightSide' ? 'Right Side' : side;
                       const appValStr = fields[`clixS8Setbacks${side}Approved`];
                       const actValStr = fields[`clixS8Setbacks${side}Actual`];
-                      const appVal = parseFloat(appValStr || '0') || 0;
-                      const actVal = parseFloat(actValStr || '0') || 0;
+                      const appVal = parseSafeFloat(appValStr || '0') || 0;
+                      const actVal = parseSafeFloat(actValStr || '0') || 0;
                       const autoDev = (actVal - appVal).toFixed(2);
                       const isDevEdit = fields[`clixS8EnableSetbacks${side}DeviationsEdit`];
                       const devValue = isDevEdit ? (fields[`clixS8Setbacks${side}Deviations`] || '') : autoDev;
@@ -1955,15 +1958,15 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
           const actualStr = rowData.actual || '0';
           const isEdit = rowData.adoptedEdit;
           const adoptedStr = isEdit ? (rowData.adopted || '0') : actualStr;
-          totalAdopted += (parseFloat(adoptedStr) || 0);
+          totalAdopted += (parseSafeFloat(adoptedStr) || 0);
         });
 
         const autoTotalAdopted = totalAdopted.toFixed(2);
         const isTotalEdit = fields.clixEnableS9TotalBuaAdoptedEdit;
         const finalTotalAdopted = isTotalEdit ? (fields.clixS9TotalBuaAdopted || '') : autoTotalAdopted;
 
-        const approvedFloors = parseFloat(fields.clixS9FloorsApproved || '0') || 0;
-        const constructedFloors = parseFloat(fields.clixS9FloorsConstructed || '0') || 0;
+        const approvedFloors = parseSafeFloat(fields.clixS9FloorsApproved || '0') || 0;
+        const constructedFloors = parseSafeFloat(fields.clixS9FloorsConstructed || '0') || 0;
         let autoDev = '0';
         if (approvedFloors > 0) {
           autoDev = (((constructedFloors - approvedFloors) / approvedFloors) * 100).toFixed(2);
@@ -2339,20 +2342,20 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
           const r = getRowData(f.id);
           const s9AreaStr = getS9AdoptedArea(f.id);
           const adoptedAreaStr = r.areaEdit ? (r.area || '0') : s9AreaStr;
-          const areaNum = parseFloat(adoptedAreaStr) || 0;
-          const rateNum = parseFloat(r.rate || '0') || 0;
+          const areaNum = parseSafeFloat(adoptedAreaStr) || 0;
+          const rateNum = parseSafeFloat(r.rate || '0') || 0;
           const autoAmt = areaNum * rateNum;
           
           const amtStr = r.amountEdit ? (r.amount || '0') : autoAmt.toString();
-          autoTotalBua += (parseFloat(amtStr) || 0);
+          autoTotalBua += (parseSafeFloat(amtStr) || 0);
         });
 
         const autoTotalBuaStr = autoTotalBua.toString();
         const isTotalBuaEdit = fields.clixEnableS10TotalBuaEdit;
         const finalTotalBua = isTotalBuaEdit ? (fields.clixS10TotalBua || '') : autoTotalBuaStr;
 
-        const landAmt = parseFloat(fields.clixS10LandAmount || '0') || 0;
-        const autoFmv = (landAmt + parseFloat(finalTotalBua || '0')).toString();
+        const landAmt = parseSafeFloat(fields.clixS10LandAmount || '0') || 0;
+        const autoFmv = (landAmt + parseSafeFloat(finalTotalBua || '0')).toString();
         const isFmvEdit = fields.clixEnableS10FmvEdit;
         const finalFmv = isFmvEdit ? (fields.clixS10Fmv || '') : autoFmv;
 
@@ -2386,8 +2389,8 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                       const isAreaEdit = rowData.areaEdit;
                       const finalArea = isAreaEdit ? (rowData.area || '') : s9AreaStr;
                       
-                      const rateNum = parseFloat(rowData.rate || '0') || 0;
-                      const areaNum = parseFloat(finalArea || '0') || 0;
+                      const rateNum = parseSafeFloat(rowData.rate || '0') || 0;
+                      const areaNum = parseSafeFloat(finalArea || '0') || 0;
                       const autoAmtStr = (areaNum * rateNum).toString();
                       const isAmtEdit = rowData.amountEdit;
                       const finalAmt = isAmtEdit ? (rowData.amount || '') : autoAmtStr;
@@ -2627,30 +2630,30 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
         activeFloors.forEach((f: any) => {
           const r = s10Rows.find((row: any) => row.id === f.id) || {};
           const adoptedAreaStr = r.areaEdit ? (r.area || '0') : getS9AdoptedArea(f.id);
-          const autoAmt = (parseFloat(adoptedAreaStr) || 0) * (parseFloat(r.rate || '0') || 0);
-          autoTotalBua += parseFloat(r.amountEdit ? (r.amount || '0') : autoAmt.toString()) || 0;
+          const autoAmt = (parseSafeFloat(adoptedAreaStr) || 0) * (parseSafeFloat(r.rate || '0') || 0);
+          autoTotalBua += parseSafeFloat(r.amountEdit ? (r.amount || '0') : autoAmt.toString()) || 0;
         });
 
         const finalTotalBua = fields.clixEnableS10TotalBuaEdit 
           ? (fields.clixS10TotalBua || '') 
           : autoTotalBua.toString();
 
-        const landAmt = parseFloat(fields.clixS10LandAmount || '0') || 0;
-        const autoFmv = (landAmt + parseFloat(finalTotalBua || '0')).toString();
+        const landAmt = parseSafeFloat(fields.clixS10LandAmount || '0') || 0;
+        const autoFmv = (landAmt + parseSafeFloat(finalTotalBua || '0')).toString();
         
         const finalFmv = fields.clixEnableS10FmvEdit 
           ? (fields.clixS10Fmv || '') 
           : autoFmv;
 
-        const fmvNum = parseFloat(finalFmv || '0') || 0;
+        const fmvNum = parseSafeFloat(finalFmv || '0') || 0;
 
         // Section 11 calculations
         const realMultStr = fields.clixS11RealizableMultiplier ?? '85';
-        const realMultNum = parseFloat(realMultStr) || 0;
+        const realMultNum = parseSafeFloat(realMultStr) || 0;
         const autoRealizable = (fmvNum * (realMultNum / 100)).toString();
 
         const distMultStr = fields.clixS11DistressMultiplier ?? '75';
-        const distMultNum = parseFloat(distMultStr) || 0;
+        const distMultNum = parseSafeFloat(distMultStr) || 0;
         const autoDistress = (fmvNum * (distMultNum / 100)).toString();
         
         const isRealizableEdit = fields.clixEnableS11RealizableEdit;
@@ -2882,7 +2885,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
           }
         };
 
-        const RichTextEditor = ({ value, onChange, disabled, className, na }: any) => {
+        const RichTextEditor = ({ value, onChange, disabled, className: _className, na }: any) => {
           const editorRef = React.useRef<HTMLDivElement>(null);
           React.useEffect(() => {
             if (editorRef.current && value !== editorRef.current.innerHTML) {
@@ -3067,17 +3070,15 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                 }>
                   <div className="relative w-full">
                     {isDateEdit ? (
-                      <input 
-                        type="date"
+                      <BaseDateInput 
                         className={`\${inputCls} \${fields.clixS12DateOfValuationNA ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
                         value={fields.clixS12DateOfValuationNA ? '' : finalDate}
-                        onChange={(e) => handleChange('clixS12DateOfValuation', e.target.value)}
+                        onChange={(val) => handleChange('clixS12DateOfValuation', val)}
                         disabled={isReadOnly || fields.clixS12DateOfValuationNA}
                       />
                     ) : (
                       <div className="relative w-full">
-                        <input 
-                          type="date"
+                        <BaseDateInput 
                           className={`\${inputCls} pr-10 bg-white text-gray-700`}
                           value={fields.clixS12DateOfValuationNA ? '' : finalDate}
                           readOnly 

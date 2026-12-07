@@ -126,7 +126,7 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: '9. Property Demarcated?', value: this.getF('isDemarcated', 'Yes'), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Place', value: this.getF('place', 'Puri'), labelWidth: 80, valueWidth: halfW - 80 },
+      { label: 'Place', value: this.getF('place', ''), labelWidth: 80, valueWidth: halfW - 80 },
     ]);
     this.drawKeyValueRow([
       { label: '10. Nearest Landmark', value: this.getF('nearestLandmark', ''), labelWidth: 160, valueWidth: CONTENT_W - 160 },
@@ -283,7 +283,7 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '7. Permitted Use', value: this.getF('permittedUse', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: '8. Actual Use', value: this.getF('actualUse', 'Under construction (Residential)'), labelWidth: 130, valueWidth: halfW - 130 },
+      { label: '8. Actual Use', value: this.getF('actualUse', ''), labelWidth: 130, valueWidth: halfW - 130 },
     ]);
     this.drawKeyValueRow([
       { label: '9. Approved No. of Floors', value: this.getF('approvedFloors', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
@@ -305,12 +305,20 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
       { label: 'Actual Gross BUA (Sft)', value: '', labelWidth: flColW, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
+    const computedPermTotal = sumDecimals([
+      parseSafeFloat(this.getF('buaGfPerm'), 0),
+      parseSafeFloat(this.getF('buaFfPerm'), 0),
+      parseSafeFloat(this.getF('buaSfPerm'), 0),
+      parseSafeFloat(this.getF('buaTfPerm'), 0),
+    ]);
+    const buaTotalPermVal = this.getF('buaTotalPerm') || (computedPermTotal > 0 ? String(computedPermTotal) : 'NA');
+
     const floors = [
       { name: 'Ground Floor', perm: this.getF('buaGfPerm', 'NA'), act: this.getF('buaGfAct') },
       { name: 'First Floor', perm: this.getF('buaFfPerm', 'NA'), act: this.getF('buaFfAct') },
       { name: 'Second Floor', perm: this.getF('buaSfPerm', 'NA'), act: this.getF('buaSfAct') },
       { name: 'Third Floor', perm: this.getF('buaTfPerm', 'NA'), act: this.getF('buaTfAct') },
-      { name: 'Total Built-up Area', perm: this.getF('buaTotalPerm', 'NA'), act: this.getF('buaTotalAct') },
+      { name: 'Total Built-up Area', perm: buaTotalPermVal, act: this.getF('buaTotalAct') },
     ];
 
     floors.forEach((f, idx) => {
@@ -362,16 +370,16 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
     this.advanceCursor(4);
     this.drawUjjivanSubHeader('22. VALUE OF THE PROPERTY AS ON DATE (DOCUMENT AREA CONSIDERED)');
 
-    const landArea = parseSafeFloat(this.getF('landAreaSqft', 1176));
-    const landRate = parseSafeFloat(this.getF('adoptedSalesRate', 8000));
+    const landArea = parseSafeFloat(this.getF('landAreaSqft', 0));
+    const landRate = parseSafeFloat(this.getF('adoptedSalesRate', 0));
     const landValue = multiplyExactDecimals(landArea, landRate);
 
-    const bua100 = parseSafeFloat(this.getF('buaFar100', 1764));
-    const rate100 = parseSafeFloat(this.getF('rateFar100', 2000));
+    const bua100 = parseSafeFloat(this.getF('buaFar100', 0));
+    const rate100 = parseSafeFloat(this.getF('rateFar100', 0));
     const val100 = multiplyExactDecimals(bua100, rate100);
 
-    const buaStage = parseSafeFloat(this.getF('buaFarStage', 1764));
-    const rateStage = parseSafeFloat(this.getF('rateFarStage', 1600));
+    const buaStage = parseSafeFloat(this.getF('buaFarStage', 0));
+    const rateStage = parseSafeFloat(this.getF('rateFarStage', 0));
     const valStage = multiplyExactDecimals(buaStage, rateStage);
 
     const presentValue = sumDecimals([landValue, valStage]);

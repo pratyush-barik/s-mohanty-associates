@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -13,7 +14,6 @@ import {
   Section,
   Field,
   inputCls,
-  selectCls,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
@@ -28,8 +28,9 @@ import {
   DocumentsProvidedCheckboxGroup,
   UnitInput,
   SelectWithCustom,
+  BaseDateInput,
 } from '../BaseBankReportComponents';
-import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import { formatIndianCurrency } from '@/lib/numberToWords';
 import { Lock } from 'lucide-react';
 import { PDFSBILandAndBuildingRenderer } from '@/lib/banks/pdf-sbi-land-and-building-renderer';
 
@@ -43,7 +44,7 @@ const PrefillField = ({
   type = 'text',
   fallbackValue,
   options,
-  customInputProps,
+  customInputProps: _customInputProps,
   hideEditToggle = false,
   rows = 3
 }: any) => {
@@ -99,9 +100,16 @@ const PrefillField = ({
           >
             {options?.map((opt: any, i: number) => <option key={i} value={opt.value}>{opt.label}</option>)}
           </select>
+        ) : type === 'date' ? (
+          <BaseDateInput
+            className={!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}
+            value={displayValue}
+            onChange={onChange}
+            disabled={isReadOnly || !isEdit}
+          />
         ) : (
           <input
-            type={type === 'number' ? 'number' : type === 'date' ? 'date' : 'text'}
+            type={type === 'number' ? 'number' : 'text'}
             className={`${inputCls} pr-8 ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
             value={displayValue}
             onChange={e => onChange(e.target.value)}
@@ -143,7 +151,7 @@ export default function StateBankOfIndiaLandAndBuilding({
   isReadOnly: isReadOnlyProp = false,
   bucketImages = [],
   prefill = {},
-  config,
+  config: _config,
   onResetWizard,
 }: SBILandBuildingProps) {
   const router = useRouter();
@@ -151,6 +159,7 @@ export default function StateBankOfIndiaLandAndBuilding({
   const earliestVisit = useMemo(() => getEarliestFieldVisit(bucketImages, prefill), [bucketImages, prefill]);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // â”€â”€ Initial State with Pure Project Prefill & Exact Statutory Points â”€â”€
   const initialFields = useMemo(() => {
@@ -371,7 +380,7 @@ export default function StateBankOfIndiaLandAndBuilding({
     };
   }, [rawInitialFields, initialData, projectCode, projectId, prefill]);
 
-  const [fields, setFields] = useState<any>(() => initialData);
+  const [fields, setFields] = useState<any>(() => initialFields);
 
   const { getMapSectionProps } = useMapUploadHandlers({
     projectId,
@@ -396,7 +405,7 @@ export default function StateBankOfIndiaLandAndBuilding({
   const parseNum = (val: any): number => {
     if (val === undefined || val === null || val === '') return 0;
     const str = String(val).replace(/,/g, '').replace(/[^0-9.-]/g, '');
-    const n = parseFloat(str);
+    const n = parseSafeFloat(str, NaN);
     return isNaN(n) ? 0 : n;
   };
 
@@ -458,6 +467,7 @@ export default function StateBankOfIndiaLandAndBuilding({
   const handleSaveInternal = async () => {
     if (!projectId || isReadOnly) return;
     setSaving(true);
+    setSaveError(null);
     try {
       await saveReportDraft(projectId, {
         ...fields,
@@ -470,8 +480,9 @@ export default function StateBankOfIndiaLandAndBuilding({
       });
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
-    } catch (e) {
+    } catch (e: any) {
       console.error('Failed to save report draft', e);
+      setSaveError(e?.message || 'Failed to save report draft.');
     } finally {
       setSaving(false);
     }
@@ -486,9 +497,9 @@ export default function StateBankOfIndiaLandAndBuilding({
             roofHeight: "10'-6\"",
             age: 'New',
             rate: `Rs. ${it.rate || ''}`,
-            cost: `Rs. ${formatIndianCurrency(parseFloat(it.totalValue) || 0)}`,
+            cost: `Rs. ${formatIndianCurrency(parseSafeFloat(it.totalValue) || 0)}`,
             depreciation: 'Rs. 0.00',
-            netValue: `Rs. ${formatIndianCurrency(parseFloat(it.totalValue) || 0)}`
+            netValue: `Rs. ${formatIndianCurrency(parseSafeFloat(it.totalValue) || 0)}`
           }))
         : undefined;
       const renderFields = { ...fields, valItems: mappedValItems || fields.valItems };
@@ -515,9 +526,9 @@ export default function StateBankOfIndiaLandAndBuilding({
             roofHeight: "10'-6\"",
             age: 'New',
             rate: `Rs. ${it.rate || ''}`,
-            cost: `Rs. ${formatIndianCurrency(parseFloat(it.totalValue) || 0)}`,
+            cost: `Rs. ${formatIndianCurrency(parseSafeFloat(it.totalValue) || 0)}`,
             depreciation: 'Rs. 0.00',
-            netValue: `Rs. ${formatIndianCurrency(parseFloat(it.totalValue) || 0)}`
+            netValue: `Rs. ${formatIndianCurrency(parseSafeFloat(it.totalValue) || 0)}`
           }))
         : undefined;
       const renderFields = { ...fields, valItems: mappedValItems || fields.valItems };
@@ -528,7 +539,7 @@ export default function StateBankOfIndiaLandAndBuilding({
       window.open(url, '_blank');
     } catch (e) {
       console.error('Error generating SBI Land & Building PDF Preview:', e);
-      alert('Error generating PDF preview.');
+      setSaveError('Error generating PDF preview.');
     }
   };
 
@@ -536,6 +547,7 @@ export default function StateBankOfIndiaLandAndBuilding({
     if (!projectId || isReadOnly) return;
     if (!confirm('Are you sure you want to submit this report for manager verification?')) return;
     setSaving(true);
+    setSaveError(null);
     try {
       await saveReportDraft(projectId, {
         ...fields,
@@ -548,14 +560,14 @@ export default function StateBankOfIndiaLandAndBuilding({
       });
       const res = await submitReportForVerification(projectId);
       if (res && 'error' in res && res.error) {
-        alert(`Failed to submit report: ${res.error}`);
+        setSaveError(`Failed to submit report: ${res.error}`);
       } else {
-        alert('Report submitted successfully to Manager!');
+        setSaveSuccess(true);
         router.refresh();
       }
     } catch (e: any) {
       console.error('Failed to submit report', e);
-      alert(`Error submitting report: ${e?.message || e}`);
+      setSaveError(`Error submitting report: ${e?.message || e}`);
     } finally {
       setSaving(false);
     }
@@ -874,6 +886,8 @@ export default function StateBankOfIndiaLandAndBuilding({
             onResetWizard={onResetWizard}
             earliestVisit={earliestVisit}
             projectCode={projectCode}
+            message={saveError ? { text: saveError, type: 'error' } : saveSuccess ? { text: 'Report saved / submitted successfully!', type: 'success' } : null}
+            onDismissMessage={() => setSaveError(null)}
           />
 
 {/* â”€â”€ Section 1: COVER PAGE & BANK DETAILS â”€â”€ */}
@@ -1965,11 +1979,9 @@ export default function StateBankOfIndiaLandAndBuilding({
               {/* Input Box (Date) */}
               <div className="grid md:grid-cols-2 gap-4 items-center pb-3 border-b border-amber-100">
                 <Field label="Inspection Date">
-                  <input
-                    type="date"
-                    className={inputCls}
+                  <BaseDateInput
                     value={fields.inspectionDate || ''}
-                    onChange={e => handleChange('inspectionDate', e.target.value)}
+                    onChange={(val) => handleChange('inspectionDate', val)}
                     disabled={isReadOnly}
                   />
                 </Field>
@@ -2112,7 +2124,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                           <input
                             type="text"
                             className={inputCls + ' text-xs text-right font-bold text-purple-900 bg-purple-50/50'}
-                            value={it.totalValue !== undefined ? `Rs. ${formatIndianCurrency(parseFloat(it.totalValue) || 0)}` : ''}
+                            value={it.totalValue !== undefined ? `Rs. ${formatIndianCurrency(parseSafeFloat(it.totalValue) || 0)}` : ''}
                             readOnly
                             disabled
                           />
@@ -2818,7 +2830,8 @@ export default function StateBankOfIndiaLandAndBuilding({
           <ReportActionBar
             isReadOnly={isReadOnly}
             userRole={userRole}
-            autoSaveStatus={saving ? 'saving' : saveSuccess ? 'saved' : 'idle'}
+            autoSaveStatus={saving ? 'saving' : saveError ? 'error' : saveSuccess ? 'saved' : 'idle'}
+            message={saveError ? { text: saveError, type: 'error' } : saveSuccess ? { text: 'Report saved / submitted successfully!', type: 'success' } : null}
             loading={saving}
             onSaveDraft={handleSaveInternal}
             onSubmit={handleSubmitInternal}

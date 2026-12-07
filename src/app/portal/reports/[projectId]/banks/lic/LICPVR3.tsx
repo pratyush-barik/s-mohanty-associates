@@ -1,16 +1,17 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  Section,
   Field,
   inputCls,
   selectCls,
@@ -21,12 +22,13 @@ import { SignatureStampControl,
   FloatingNavigator,
   NavItem,
   formatReportDate,
-  EarliestFieldVisitBadge,
   BasePhotoBucketModal,
   UnitInput,
+  useMapUploadHandlers,
+  useDocumentUploadHandlers,
+  usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
-import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFLICPVR3Renderer } from '@/lib/banks/pdf-lic-pvr3-renderer';
 
 export const LIC_PVR3_CONFIG: BankConfig = {
@@ -188,7 +190,6 @@ export default function LICPVR3({
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
-  const [uploading, setUploading] = useState<string | boolean>(false);
   const [showBucketModal, setShowBucketModal] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -201,26 +202,26 @@ export default function LICPVR3({
 
   // Dual-Rate Valuation Computations
   const valuationMath = useMemo(() => {
-    const lArea = parseFloat(formData.landAreaSqft) || 0;
-    const lRate = parseFloat(formData.landRateSft) || 0;
-    const lGuideRate = parseFloat(formData.landGuidelineRate) || 0;
+    const lArea = parseSafeFloat(formData.landAreaSqft) || 0;
+    const lRate = parseSafeFloat(formData.landRateSft) || 0;
+    const lGuideRate = parseSafeFloat(formData.landGuidelineRate) || 0;
     const landMV = Math.round(lArea * lRate);
     const landGV = Math.round(lArea * lGuideRate);
 
-    const gfA = parseFloat(formData.bldgGfArea) || 0;
-    const gfR = parseFloat(formData.bldgGfRate) || 0;
-    const gfGR = parseFloat(formData.bldgGfGuideRate) || 0;
+    const gfA = parseSafeFloat(formData.bldgGfArea) || 0;
+    const gfR = parseSafeFloat(formData.bldgGfRate) || 0;
+    const gfGR = parseSafeFloat(formData.bldgGfGuideRate) || 0;
     const gfMV = Math.round(gfA * gfR);
     const gfGV = Math.round(gfA * gfGR);
 
-    const ffA = parseFloat(formData.bldgFfArea) || 0;
-    const ffR = parseFloat(formData.bldgFfRate) || 0;
-    const ffGR = parseFloat(formData.bldgFfGuideRate) || 0;
+    const ffA = parseSafeFloat(formData.bldgFfArea) || 0;
+    const ffR = parseSafeFloat(formData.bldgFfRate) || 0;
+    const ffGR = parseSafeFloat(formData.bldgFfGuideRate) || 0;
     const ffMV = Math.round(ffA * ffR);
     const ffGV = Math.round(ffA * ffGR);
 
-    const amenMV = parseFloat(formData.extraAmenitiesValue) || 0;
-    const amenGV = parseFloat(formData.extraAmenitiesGuideVal) || 0;
+    const amenMV = parseSafeFloat(formData.extraAmenitiesValue) || 0;
+    const amenGV = parseSafeFloat(formData.extraAmenitiesGuideVal) || 0;
 
     const totalMV = landMV + gfMV + ffMV + amenMV;
     const totalGV = landGV + gfGV + ffGV + amenGV;
@@ -252,90 +253,25 @@ export default function LICPVR3({
   ]);
 
   // Upload Handlers
-  const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('documents');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/docs/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(file.name.replace(/\.[^/.]+$/, ''));
-      }
-      setFormData((prev) => ({
-        ...prev,
-        documentImages: [...(prev.documentImages || []), ...newUrls],
-        documentImageNames: [...(prev.documentImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading('photos');
-      const newUrls: string[] = [];
-      const newNames: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/photos/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-        newNames.push(`Photograph ${(formData.propertyImages?.length || 0) + i + 1}`);
-      }
-      setFormData((prev) => ({
-        ...prev,
-        propertyImages: [...(prev.propertyImages || []), ...newUrls],
-        propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleMapUpload = async (mapKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    try {
-      setUploading(mapKey);
-      const newUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const ext = file.name.split('.').pop();
-        const filePath = `reports/${projectId}/maps/${Date.now()}_${i}.${ext}`;
-        const { error } = await supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).upload(filePath, file);
-        if (error) throw error;
-        const { data } = supabaseBrowser.storage.from(STORAGE_BUCKETS.VALUATION_DOCUMENTS).getPublicUrl(filePath);
-        newUrls.push(data.publicUrl);
-      }
-      setFormData((prev) => ({
-        ...prev,
-        [mapKey]: [...(prev[mapKey] || []), ...newUrls],
-      }));
-    } catch (err: any) {
-      alert('Upload failed: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
+  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+    projectId,
+    fields: formData,
+    setFields: setFormData,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
+    projectId,
+    fields: formData,
+    setFields: setFormData,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
+    projectId,
+    fields: formData,
+    setFields: setFormData,
+    onError: (msg) => setMessage({ text: msg, type: 'error' }),
+  });
+  const uploading = docUploading || !!mapUploading || photoUploading;
   const handleSaveDraft = async () => {
     try {
       setSaving(true);
@@ -366,10 +302,10 @@ export default function LICPVR3({
         calculatedValuation: valuationMath,
         updated_at: new Date().toISOString(),
       });
-      alert('Report submitted for verification!');
+      setMessage({ text: 'Report submitted for verification!', type: 'success' });
       router.refresh();
     } catch (err: any) {
-      alert('Error submitting report: ' + err.message);
+      setMessage({ text: 'Error submitting report: ' + err.message, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -388,7 +324,7 @@ export default function LICPVR3({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (err: any) {
-      alert('Error generating preview: ' + err.message);
+      setMessage({ text: 'Error generating preview: ' + err.message, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -413,7 +349,7 @@ export default function LICPVR3({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert('Error generating PDF: ' + err.message);
+      setMessage({ text: 'Error generating PDF: ' + err.message, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -629,20 +565,50 @@ export default function LICPVR3({
           </div>
         </div>
 
-        {/* 6. Improvements & Remarks */}
+        {/* 6. Improvements & Progress */}
+        <div id="pvr3-improvements" className={softCardCls}>
+          <div className="border-b border-slate-800 pb-2">
+            <h2 className="text-base font-semibold text-slate-200">6. Improvements & Progress (Sections 5 & 6)</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Description of Improvements / Addition / Alteration" span={2}>
+              <textarea rows={2} className={inputCls} value={formData.improvementDesc} onChange={(e) => handleChange('improvementDesc', e.target.value)} disabled={isReadOnly} />
+            </Field>
+            <Field label="Amount Claimed / Spent by Applicant">
+              <UnitInput className={inputCls} value={formData.improvementAmountApplicant} onChange={(val) => handleChange('improvementAmountApplicant', val)} disabled={isReadOnly} prefix="Rs." naToggle />
+            </Field>
+            <Field label="Is Improvement Estimate Reasonable?">
+              <input type="text" className={inputCls} value={formData.improvementEstimateReasonable} onChange={(e) => handleChange('improvementEstimateReasonable', e.target.value)} disabled={isReadOnly} placeholder="Yes / No / NA" />
+            </Field>
+            <Field label="Estimated Value After Improvements" span={2}>
+              <input type="text" className={inputCls} value={formData.estimatedValueAfterImprovements} onChange={(e) => handleChange('estimatedValueAfterImprovements', e.target.value)} disabled={isReadOnly} placeholder="Rs. ... or NA" />
+            </Field>
+          </div>
+        </div>
+
+        {/* 7. Technical Remarks & Methodology */}
         <div id="pvr3-remarks" className={softCardCls}>
           <div className="border-b border-slate-800 pb-2">
-            <h2 className="text-base font-semibold text-slate-200">6. Technical Remarks & Mandatory Methodology</h2>
+            <h2 className="text-base font-semibold text-slate-200">7. Technical Remarks & Mandatory Methodology</h2>
           </div>
           <Field label="Valuer's Observations & Remarks">
-            <textarea rows={3} className={inputCls} value={formData.technicalRemarks} onChange={(e) => handleChange('technicalRemarks', e.target.value)} />
+            <textarea rows={3} className={inputCls} value={formData.technicalRemarks} onChange={(e) => handleChange('technicalRemarks', e.target.value)} disabled={isReadOnly} />
           </Field>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             <Field label="Background Info">
-              <input type="text" className={inputCls} value={formData.methodologyBackground} onChange={(e) => handleChange('methodologyBackground', e.target.value)} />
+              <input type="text" className={inputCls} value={formData.methodologyBackground} onChange={(e) => handleChange('methodologyBackground', e.target.value)} disabled={isReadOnly} />
+            </Field>
+            <Field label="Sources of Information">
+              <input type="text" className={inputCls} value={formData.methodologySources} onChange={(e) => handleChange('methodologySources', e.target.value)} disabled={isReadOnly} />
+            </Field>
+            <Field label="Valuation Procedures Adopted">
+              <input type="text" className={inputCls} value={formData.methodologyProcedures} onChange={(e) => handleChange('methodologyProcedures', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Valuation Methodology Adopted">
-              <input type="text" className={inputCls} value={formData.methodologyAdopted} onChange={(e) => handleChange('methodologyAdopted', e.target.value)} />
+              <input type="text" className={inputCls} value={formData.methodologyAdopted} onChange={(e) => handleChange('methodologyAdopted', e.target.value)} disabled={isReadOnly} />
+            </Field>
+            <Field label="Major Factors Influencing Valuation" span={2}>
+              <input type="text" className={inputCls} value={formData.methodologyFactors} onChange={(e) => handleChange('methodologyFactors', e.target.value)} disabled={isReadOnly} />
             </Field>
           </div>
         
@@ -661,23 +627,8 @@ export default function LICPVR3({
           <BaseDocumentsSection
             title="Documents"
             sectionId="pvr3-docs"
-            documentImages={formData.documentImages || []}
-            documentImageNames={formData.documentImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onUploadDocuments={handleDocUpload}
-            onRemoveDocument={(idx) => setFormData((p) => ({
-              ...p,
-              documentImages: (p.documentImages || []).filter((_: any, i: number) => i !== idx),
-              documentImageNames: (p.documentImageNames || []).filter((_: any, i: number) => i !== idx),
-            }))}
-            onDocumentNameChange={(idx, name) => {
-              const arr = [...(formData.documentImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFormData((p) => ({ ...p, documentImageNames: arr }));
-            }}
-            onReorderDocuments={(newImgs, newNames) => setFormData((p) => ({ ...p, documentImages: newImgs, documentImageNames: newNames }))}
+            {...getDocumentSectionProps(formData)}
           />
         </div>
 
@@ -685,28 +636,8 @@ export default function LICPVR3({
           <BaseMapsSection
             title="Maps"
             sectionId="pvr3-maps"
-            locationMapImages={formData.locationMapImages || []}
-            mouzaMapImages={formData.mouzaMapImages || []}
-            sketchMapImages={formData.sketchMapImages || []}
-            cadastralMapImages={formData.cadastralMapImages || []}
-            bdaMapImages={formData.bdaMapImages || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
-            onLocationMapUpload={(e) => handleMapUpload('locationMapImages', e)}
-            onLocationMapRemove={(idx) => setFormData((p) => ({ ...p, locationMapImages: (p.locationMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onMouzaMapUpload={(e) => handleMapUpload('mouzaMapImages', e)}
-            onMouzaMapRemove={(idx) => setFormData((p) => ({ ...p, mouzaMapImages: (p.mouzaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onSketchMapUpload={(e) => handleMapUpload('sketchMapImages', e)}
-            onSketchMapRemove={(idx) => setFormData((p) => ({ ...p, sketchMapImages: (p.sketchMapImages || []).filter((_: any, i: number) => i !== idx) }))}
-            onCadastralMapUpload={(e) => handleMapUpload('cadastralMapImages', e)}
-            onCadastralMapRemove={(idx) => setFormData((p) => ({ ...p, cadastralMapImages: (p.cadastralMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onBdaMapUpload={(e) => handleMapUpload('bdaMapImages', e)}
-            onBdaMapRemove={(idx) => setFormData((p) => ({ ...p, bdaMapImages: (p.bdaMapImages || []).filter((_: any, i: number) => i !== (idx ?? 0)) }))}
-            onReorderLocationMap={(newImgs) => setFormData((p) => ({ ...p, locationMapImages: newImgs }))}
-            onReorderMouzaMap={(newImgs) => setFormData((p) => ({ ...p, mouzaMapImages: newImgs }))}
-            onReorderSketchMap={(newImgs) => setFormData((p) => ({ ...p, sketchMapImages: newImgs }))}
-            onReorderCadastralMap={(newImgs) => setFormData((p) => ({ ...p, cadastralMapImages: newImgs }))}
-            onReorderBdaMap={(newImgs) => setFormData((p) => ({ ...p, bdaMapImages: newImgs }))}
+            {...getMapSectionProps(formData)}
           />
         </div>
 
@@ -714,25 +645,10 @@ export default function LICPVR3({
           <BasePhotographsSection
             title="Photographs"
             sectionId="pvr3-photos"
-            propertyImages={formData.propertyImages || []}
-            propertyImageNames={formData.propertyImageNames || []}
             isReadOnly={isReadOnly}
-            uploading={uploading}
             bucketCount={bucketImages?.length || 0}
             onOpenBucketPicker={() => setShowBucketModal(true)}
-            onUploadImages={handlePhotoUpload}
-            onRemoveImage={(idx) => setFormData((p) => ({
-              ...p,
-              propertyImages: (p.propertyImages || []).filter((_: any, i: number) => i !== idx),
-              propertyImageNames: (p.propertyImageNames || []).filter((_: any, i: number) => i !== idx),
-            }))}
-            onImageNameChange={(idx, name) => {
-              const arr = [...(formData.propertyImageNames || [])];
-              while (arr.length <= idx) arr.push('');
-              arr[idx] = name;
-              setFormData((p) => ({ ...p, propertyImageNames: arr }));
-            }}
-            onReorderImages={(newImgs, newNames) => setFormData((p) => ({ ...p, propertyImages: newImgs, propertyImageNames: newNames }))}
+            {...getPhotoSectionProps(formData)}
           />
         </div>
         <ReportActionBar

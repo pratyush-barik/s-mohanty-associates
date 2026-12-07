@@ -16,7 +16,7 @@
 
 import { rgb } from 'pdf-lib';
 import { rupeesInWords } from '@/lib/numberToWords';
-import { formatYearsValue, formatRatePerUnitValue } from '../bank-input-constraints';
+import { formatYearsValue, formatRatePerUnitValue, parseSafeFloat } from '../bank-input-constraints';
 import { DEFAULT_VALUER_SIGNATURE, DEFAULT_VALUER_STAMP } from '@/lib/valuer-defaults';
 import {
   PDFBankRenderer,
@@ -335,40 +335,40 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
 
     // ── 4b. Value of the Property (2-column grid) ──
     const dimensions = this.fields.bobDimensions || {};
-    const deedArea = (parseFloat(dimensions.deedEast || '0') || 0) + (parseFloat(dimensions.deedWest || '0') || 0) + (parseFloat(dimensions.deedNorth || '0') || 0) + (parseFloat(dimensions.deedSouth || '0') || 0);
-    const actualArea = (parseFloat(dimensions.actualEast || '0') || 0) + (parseFloat(dimensions.actualWest || '0') || 0) + (parseFloat(dimensions.actualNorth || '0') || 0) + (parseFloat(dimensions.actualSouth || '0') || 0);
+    const deedArea = (parseSafeFloat(dimensions.deedEast || '0') || 0) + (parseSafeFloat(dimensions.deedWest || '0') || 0) + (parseSafeFloat(dimensions.deedNorth || '0') || 0) + (parseSafeFloat(dimensions.deedSouth || '0') || 0);
+    const actualArea = (parseSafeFloat(dimensions.actualEast || '0') || 0) + (parseSafeFloat(dimensions.actualWest || '0') || 0) + (parseSafeFloat(dimensions.actualNorth || '0') || 0) + (parseSafeFloat(dimensions.actualSouth || '0') || 0);
     const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
     const areaSft = minArea * 43560;
 
-    const acreValue = parseFloat(this.fv('bobGovtBenchmarkPerAcre', '0')) || 0;
+    const acreValue = parseSafeFloat(this.fv('bobGovtBenchmarkPerAcre', '0')) || 0;
     const sftRate = acreValue > 0 ? Math.round(acreValue / 43560) : 0;
     const landGovtValue = areaSft > 0 && sftRate > 0 ? Math.round(areaSft * sftRate) : 0;
 
-    const adoptedRate = parseFloat(this.fv('bobAdoptedRate', '0')) || 0;
+    const adoptedRate = parseSafeFloat(this.fv('bobAdoptedRate', '0')) || 0;
     const calculatedLandMarketValue = areaSft > 0 && adoptedRate > 0 ? Math.round(areaSft * adoptedRate) : 0;
     const landMarketValue = this.fields.bobEstimatedLandValueEditOn
-      ? (parseFloat(this.fv('bobEstimatedLandValue', '0')) || 0)
+      ? (parseSafeFloat(this.fv('bobEstimatedLandValue', '0')) || 0)
       : calculatedLandMarketValue;
 
     const currentYear = new Date().getFullYear();
     const yearOfConstStr = this.fv('bobYearOfConstruction', '');
     const yearMatch = yearOfConstStr.match(/\d{4}/);
     const yearOfConst = yearMatch ? parseInt(yearMatch[0], 10) : 0;
-    const bAge = this.fields.bobBuildingAgeEditOn ? (parseFloat(this.fv('bobBuildingAge', '0')) || 0) : (yearOfConst > 0 ? currentYear - yearOfConst : 0);
+    const bAge = this.fields.bobBuildingAgeEditOn ? (parseSafeFloat(this.fv('bobBuildingAge', '0')) || 0) : (yearOfConst > 0 ? currentYear - yearOfConst : 0);
     
     const buildingRows: any[] = this.fields.bobBuildingValuationRows || [];
     const buildingMarketValue = buildingRows.reduce((sum: number, row: any) => {
-      const p = parseFloat(row.plinthArea || '0') || 0;
-      const r = parseFloat(row.replacementRate || '0') || 0;
-      const est = row.estCostEditOn ? (parseFloat(row.estCost || '0') || 0) : p * r;
-      const dep = row.depreciationEditOn ? (parseFloat(row.depreciation || '0') || 0) : est * 0.01 * bAge;
-      const net = row.netValueEditOn ? (parseFloat(row.netValue || '0') || 0) : est - dep;
+      const p = parseSafeFloat(row.plinthArea || '0') || 0;
+      const r = parseSafeFloat(row.replacementRate || '0') || 0;
+      const est = row.estCostEditOn ? (parseSafeFloat(row.estCost || '0') || 0) : p * r;
+      const dep = row.depreciationEditOn ? (parseSafeFloat(row.depreciation || '0') || 0) : est * 0.01 * bAge;
+      const net = row.netValueEditOn ? (parseSafeFloat(row.netValue || '0') || 0) : est - dep;
       return sum + net;
     }, 0);
 
-    const amenitiesMarketValue = Array.from({ length: 10 }, (_, i) => parseFloat(this.fv(`bobAmenity_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
-    const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseFloat(this.fv(`bobMisc_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
-    const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseFloat(this.fv(`bobService_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
+    const amenitiesMarketValue = Array.from({ length: 10 }, (_, i) => parseSafeFloat(this.fv(`bobAmenity_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
+    const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseSafeFloat(this.fv(`bobMisc_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
+    const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseSafeFloat(this.fv(`bobService_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
 
     const calcTotalGovt = landGovtValue + amenitiesMarketValue + miscMarketValue + servicesMarketValue;
     const calcTotalMarket = landMarketValue + buildingMarketValue + amenitiesMarketValue + miscMarketValue + servicesMarketValue;
@@ -689,14 +689,14 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
     rIdx++;
 
     // Point 16
-    const deedArea = (parseFloat(dimensions.deedEast || '0') || 0)
-      + (parseFloat(dimensions.deedWest || '0') || 0)
-      + (parseFloat(dimensions.deedNorth || '0') || 0)
-      + (parseFloat(dimensions.deedSouth || '0') || 0);
-    const actualArea = (parseFloat(dimensions.actualEast || '0') || 0)
-      + (parseFloat(dimensions.actualWest || '0') || 0)
-      + (parseFloat(dimensions.actualNorth || '0') || 0)
-      + (parseFloat(dimensions.actualSouth || '0') || 0);
+    const deedArea = (parseSafeFloat(dimensions.deedEast || '0') || 0)
+      + (parseSafeFloat(dimensions.deedWest || '0') || 0)
+      + (parseSafeFloat(dimensions.deedNorth || '0') || 0)
+      + (parseSafeFloat(dimensions.deedSouth || '0') || 0);
+    const actualArea = (parseSafeFloat(dimensions.actualEast || '0') || 0)
+      + (parseSafeFloat(dimensions.actualWest || '0') || 0)
+      + (parseSafeFloat(dimensions.actualNorth || '0') || 0)
+      + (parseSafeFloat(dimensions.actualSouth || '0') || 0);
     const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
     const sftValue = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minArea * 43560);
     const calcExtent = minArea > 0 
@@ -846,8 +846,8 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
     const displayEW = this.fields.bobLandSizeEWEditOn ? this.fv('bobLandSizeEW') : calcEW;
 
     // Field 2: Total extent — mirror Field 16
-    const deedArea = (parseFloat(deedEast || '0') || 0) + (parseFloat(deedWest || '0') || 0) + (parseFloat(deedNorth || '0') || 0) + (parseFloat(deedSouth || '0') || 0);
-    const actualArea = (parseFloat(dimensions.actualEast || '0') || 0) + (parseFloat(dimensions.actualWest || '0') || 0) + (parseFloat(dimensions.actualNorth || '0') || 0) + (parseFloat(dimensions.actualSouth || '0') || 0);
+    const deedArea = (parseSafeFloat(deedEast || '0') || 0) + (parseSafeFloat(deedWest || '0') || 0) + (parseSafeFloat(deedNorth || '0') || 0) + (parseSafeFloat(deedSouth || '0') || 0);
+    const actualArea = (parseSafeFloat(dimensions.actualEast || '0') || 0) + (parseSafeFloat(dimensions.actualWest || '0') || 0) + (parseSafeFloat(dimensions.actualNorth || '0') || 0) + (parseSafeFloat(dimensions.actualSouth || '0') || 0);
     const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
     const areaSft = minArea * 43560;
     const areaSftFormatted = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(areaSft);
@@ -858,14 +858,14 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
 
     // Field 4: Guideline rate
     const fmtINR = (v: number) => new Intl.NumberFormat('en-IN').format(v);
-    const acreValue = parseFloat(this.fv('bobGovtBenchmarkPerAcre', '0')) || 0;
+    const acreValue = parseSafeFloat(this.fv('bobGovtBenchmarkPerAcre', '0')) || 0;
     const sftRate = acreValue > 0 ? Math.round(acreValue / 43560) : 0;
     const totalGuideline = areaSft > 0 && sftRate > 0 ? Math.round(areaSft * sftRate) : 0;
     const guidelineStr1 = acreValue > 0 ? `Govt. Benchmark Value: Rs.${fmtINR(acreValue)}/- Per Acre i.e. Rs.${fmtINR(sftRate)}/- Per Sft` : 'Govt. Benchmark Value: Rs.00.00/- Per Acre i.e. Rs.00.00/- Per Sft';
     const guidelineStr2 = totalGuideline > 0 ? `Guideline Value of Land= ${areaSftFormatted} Sft X Rs.${fmtINR(sftRate)}/- Per Sft = Rs.${fmtINR(totalGuideline)}/-` : 'Guideline Value of Land= 00.00 Sft X Rs.00.00/- Per Sft = Rs.00.00/-';
 
     // Field 6: Estimated value
-    const adoptedRate = parseFloat(this.fv('bobAdoptedRate', '0')) || 0;
+    const adoptedRate = parseSafeFloat(this.fv('bobAdoptedRate', '0')) || 0;
     const estimatedValue = areaSft > 0 && adoptedRate > 0 ? Math.round(areaSft * adoptedRate) : 0;
     const calcEstimatedStr = estimatedValue > 0
       ? `Total Market Value of Land: ${areaSftFormatted} Sft X Rs.${fmtINR(adoptedRate)}/- Per Sft = Rs.${fmtINR(estimatedValue)}/-`
@@ -1096,7 +1096,7 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
 
     const currentYear = new Date().getFullYear();
     const yearOfConstruction = parseInt(this.fv('bobYearOfConstruction', '0')) || 0;
-    const buildingAge = this.fields.bobBuildingAgeEditOn ? (parseFloat(this.fv('bobBuildingAge', '0')) || 0) : (yearOfConstruction > 0 ? currentYear - yearOfConstruction : 0);
+    const buildingAge = this.fields.bobBuildingAgeEditOn ? (parseSafeFloat(this.fv('bobBuildingAge', '0')) || 0) : (yearOfConstruction > 0 ? currentYear - yearOfConstruction : 0);
 
     // Building Valuation Table
     if (this.fields.bobBuildingValuationMode === 'annexure') {
@@ -1116,11 +1116,11 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
       ];
       let totalNet = 0;
       for (const row of buildingRows) {
-        const plinth = parseFloat(row.plinthArea || '0') || 0;
-        const rate = parseFloat(row.replacementRate || '0') || 0;
-        const estCost = row.estCostEditOn ? (parseFloat(row.estCost || '0') || 0) : plinth * rate;
-        const depreciation = row.depreciationEditOn ? (parseFloat(row.depreciation || '0') || 0) : estCost * 0.01 * buildingAge;
-        const netValue = row.netValueEditOn ? (parseFloat(row.netValue || '0') || 0) : estCost - depreciation;
+        const plinth = parseSafeFloat(row.plinthArea || '0') || 0;
+        const rate = parseSafeFloat(row.replacementRate || '0') || 0;
+        const estCost = row.estCostEditOn ? (parseSafeFloat(row.estCost || '0') || 0) : plinth * rate;
+        const depreciation = row.depreciationEditOn ? (parseSafeFloat(row.depreciation || '0') || 0) : estCost * 0.01 * buildingAge;
+        const netValue = row.netValueEditOn ? (parseSafeFloat(row.netValue || '0') || 0) : estCost - depreciation;
         totalNet += netValue;
         mergedData.push([
           row.particulars || row.particularsCustom || '',
@@ -1172,7 +1172,7 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
     const amenityRows: string[][] = [];
     let amenitiesTotal = 0;
     for (let i = 0; i < amenityItems.length; i++) {
-      const val = parseFloat(this.fv(`bobAmenity_${i}`, '0')) || 0;
+      const val = parseSafeFloat(this.fv(`bobAmenity_${i}`, '0')) || 0;
       amenitiesTotal += val;
       amenityRows.push([String(i + 1), amenityItems[i], val > 0 ? val.toFixed(2) : '']);
     }
@@ -1203,7 +1203,7 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
     const miscRows: string[][] = [];
     let miscTotal = 0;
     for (let i = 0; i < miscItems.length; i++) {
-      const val = parseFloat(this.fv(`bobMisc_${i}`, '0')) || 0;
+      const val = parseSafeFloat(this.fv(`bobMisc_${i}`, '0')) || 0;
       miscTotal += val;
       miscRows.push([String(i + 1), miscItems[i], val > 0 ? val.toFixed(2) : '']);
     }
@@ -1234,7 +1234,7 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
     const serviceRows: string[][] = [];
     let servicesTotal = 0;
     for (let i = 0; i < serviceItems.length; i++) {
-      const val = parseFloat(this.fv(`bobService_${i}`, '0')) || 0;
+      const val = parseSafeFloat(this.fv(`bobService_${i}`, '0')) || 0;
       servicesTotal += val;
       serviceRows.push([String(i + 1), serviceItems[i], val > 0 ? val.toFixed(2) : '']);
     }
@@ -1258,40 +1258,40 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
 
     // Compute prefill values
     const dimensions = this.fields.bobDimensions || {};
-    const deedArea = (parseFloat(dimensions.deedEast || '0') || 0) + (parseFloat(dimensions.deedWest || '0') || 0) + (parseFloat(dimensions.deedNorth || '0') || 0) + (parseFloat(dimensions.deedSouth || '0') || 0);
-    const actualArea = (parseFloat(dimensions.actualEast || '0') || 0) + (parseFloat(dimensions.actualWest || '0') || 0) + (parseFloat(dimensions.actualNorth || '0') || 0) + (parseFloat(dimensions.actualSouth || '0') || 0);
+    const deedArea = (parseSafeFloat(dimensions.deedEast || '0') || 0) + (parseSafeFloat(dimensions.deedWest || '0') || 0) + (parseSafeFloat(dimensions.deedNorth || '0') || 0) + (parseSafeFloat(dimensions.deedSouth || '0') || 0);
+    const actualArea = (parseSafeFloat(dimensions.actualEast || '0') || 0) + (parseSafeFloat(dimensions.actualWest || '0') || 0) + (parseSafeFloat(dimensions.actualNorth || '0') || 0) + (parseSafeFloat(dimensions.actualSouth || '0') || 0);
     const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
     const areaSft = minArea * 43560;
 
-    const acreValue = parseFloat(this.fv('bobGovtBenchmarkPerAcre', '0')) || 0;
+    const acreValue = parseSafeFloat(this.fv('bobGovtBenchmarkPerAcre', '0')) || 0;
     const sftRate = acreValue > 0 ? Math.round(acreValue / 43560) : 0;
     const landGovtValue = areaSft > 0 && sftRate > 0 ? Math.round(areaSft * sftRate) : 0;
 
-    const adoptedRate = parseFloat(this.fv('bobAdoptedRate', '0')) || 0;
+    const adoptedRate = parseSafeFloat(this.fv('bobAdoptedRate', '0')) || 0;
     const calculatedLandMarketValue = areaSft > 0 && adoptedRate > 0 ? Math.round(areaSft * adoptedRate) : 0;
     const landMarketValue = this.fields.bobEstimatedLandValueEditOn
-      ? (parseFloat(this.fv('bobEstimatedLandValue', '0')) || 0)
+      ? (parseSafeFloat(this.fv('bobEstimatedLandValue', '0')) || 0)
       : calculatedLandMarketValue;
 
     const currentYear = new Date().getFullYear();
     const yearOfConstStr = this.fv('bobYearOfConstruction', '');
     const yearMatch = yearOfConstStr.match(/\d{4}/);
     const yearOfConst = yearMatch ? parseInt(yearMatch[0], 10) : 0;
-    const bAge = this.fields.bobBuildingAgeEditOn ? (parseFloat(this.fv('bobBuildingAge', '0')) || 0) : (yearOfConst > 0 ? currentYear - yearOfConst : 0);
+    const bAge = this.fields.bobBuildingAgeEditOn ? (parseSafeFloat(this.fv('bobBuildingAge', '0')) || 0) : (yearOfConst > 0 ? currentYear - yearOfConst : 0);
     
     const buildingRows: any[] = this.fields.bobBuildingValuationRows || [];
     const buildingMarketValue = buildingRows.reduce((sum: number, row: any) => {
-      const p = parseFloat(row.plinthArea || '0') || 0;
-      const r = parseFloat(row.replacementRate || '0') || 0;
-      const est = row.estCostEditOn ? (parseFloat(row.estCost || '0') || 0) : p * r;
-      const dep = row.depreciationEditOn ? (parseFloat(row.depreciation || '0') || 0) : est * 0.01 * bAge;
-      const net = row.netValueEditOn ? (parseFloat(row.netValue || '0') || 0) : est - dep;
+      const p = parseSafeFloat(row.plinthArea || '0') || 0;
+      const r = parseSafeFloat(row.replacementRate || '0') || 0;
+      const est = row.estCostEditOn ? (parseSafeFloat(row.estCost || '0') || 0) : p * r;
+      const dep = row.depreciationEditOn ? (parseSafeFloat(row.depreciation || '0') || 0) : est * 0.01 * bAge;
+      const net = row.netValueEditOn ? (parseSafeFloat(row.netValue || '0') || 0) : est - dep;
       return sum + net;
     }, 0);
 
-    const amenitiesMarketValue = Array.from({ length: 10 }, (_, i) => parseFloat(this.fv(`bobAmenity_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
-    const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseFloat(this.fv(`bobMisc_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
-    const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseFloat(this.fv(`bobService_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
+    const amenitiesMarketValue = Array.from({ length: 10 }, (_, i) => parseSafeFloat(this.fv(`bobAmenity_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
+    const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseSafeFloat(this.fv(`bobMisc_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
+    const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseSafeFloat(this.fv(`bobService_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
 
     const abstractRows = [
       { label: 'LAND', govtVal: landGovtValue, marketVal: landMarketValue },
@@ -1389,10 +1389,10 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
       this.cursorY += h + 10;
     }
     
-    const marketValNum = this.fields.bobEnableCoverPageValueEdit ? (parseFloat(this.fv('bobPresentMarketValue', '0')) || 0) : orSayMarket;
-    const realizableValNum = this.fields.bobEnableCoverPageValueEdit ? (parseFloat(this.fv('bobRealizableValue', '0')) || 0) : orSayRealizable;
-    const distressValNum = this.fields.bobEnableCoverPageValueEdit ? (parseFloat(this.fv('bobForcedSaleValue', '0')) || 0) : orSayDistress;
-    const govtValNum = this.fields.bobEnableCoverPageValueEdit ? (parseFloat(this.fv('bobGovtValue', '0')) || 0) : orSayGovt;
+    const marketValNum = this.fields.bobEnableCoverPageValueEdit ? (parseSafeFloat(this.fv('bobPresentMarketValue', '0')) || 0) : orSayMarket;
+    const realizableValNum = this.fields.bobEnableCoverPageValueEdit ? (parseSafeFloat(this.fv('bobRealizableValue', '0')) || 0) : orSayRealizable;
+    const distressValNum = this.fields.bobEnableCoverPageValueEdit ? (parseSafeFloat(this.fv('bobForcedSaleValue', '0')) || 0) : orSayDistress;
+    const govtValNum = this.fields.bobEnableCoverPageValueEdit ? (parseSafeFloat(this.fv('bobGovtValue', '0')) || 0) : orSayGovt;
 
     const defaultValuationConclusion = `As a result of my appraisal and analysis, it is my considered opinion that the present Fair Market Value of the above property in the prevailing condition with aforesaid specifications is Rs.${fmtINR(marketValNum)}/- (${rupeesInWords(marketValNum)}). The Realizable Value of the above Property is Rs.${fmtINR(realizableValNum)}/- (${rupeesInWords(realizableValNum)}). The book value of the above property as of Land is Rs.${fmtINR(govtValNum)}/- (${rupeesInWords(govtValNum)}) and the distress value Rs.${fmtINR(distressValNum)}/- (${rupeesInWords(distressValNum)})`;
     const valConclusion = this.fields.bobValuationConclusionEditOn ? this.fv('bobValuationConclusion', '') : defaultValuationConclusion;

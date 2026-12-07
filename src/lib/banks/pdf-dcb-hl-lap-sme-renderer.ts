@@ -7,7 +7,13 @@ import {
   fetchBytes,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue, formatAreaValue } from '../bank-input-constraints';
+import {
+  formatYearsValue,
+  formatAreaValue,
+  parseSafeFloat,
+  multiplyExactDecimals,
+  sumDecimals,
+} from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 
 export interface DCBHLLAPSMEFields {
@@ -217,8 +223,8 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     this.drawCenteredTitle('Valuation report', 14, true);
     this.advanceCursor(4);
 
-    const refNoStr = `Ref. No.: ${this.dcb.caseNo || this.dcb.refNo || 'APPL01832712'}`;
-    const dateStr = `Dated: ${this.dcb.reportDate || '17/07/2026'}`;
+    const refNoStr = `Ref. No.: ${this.dcb.caseNo || this.dcb.refNo || ''}`;
+    const dateStr = `Dated: ${this.dcb.reportDate || ''}`;
     const halfW = CONTENT_W / 2;
     this.drawKeyValueRow([
       { label: refNoStr, value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
@@ -229,35 +235,35 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     // ── I. General Particulars ───────────────────────────────────────────────
     this.drawSectionHeader('I. GENERAL PARTICULARS (VALUATION REPORT)');
     this.draw2Col('1. Purpose of valuation', this.dcb.purposeOfValuation || 'To assess fair market value for collateral security');
-    this.draw2Col('2. Date of inspection and valuation', this.dcb.inspectionDate || '17/07/2026');
+    this.draw2Col('2. Date of inspection and valuation', this.dcb.inspectionDate || '');
     this.draw2Col('3. Valuation requested by', this.dcb.valuationRequestedBy || 'DCB Bank Limited');
     this.draw2Col('4. Suburb name', this.dcb.suburbName || 'NA');
-    this.draw2Col('5. Case no.', this.dcb.caseNo || 'APPL01832712');
-    this.draw2Col('6. Type of loan', this.dcb.typeOfLoan || 'Home Loan / Business loan');
+    this.draw2Col('5. Case no.', this.dcb.caseNo || '');
+    this.draw2Col('6. Type of loan', this.dcb.typeOfLoan || '');
     this.draw2Col('7. Project name (if any)', this.dcb.projectName || 'NA');
-    this.draw2Col('8. Name of the Borrower / Applicant', this.dcb.borrowerName || 'Aditya Narayan Jana', true);
+    this.draw2Col('8. Name of the Borrower / Applicant', this.dcb.borrowerName || '', true);
     this.draw2Col('9. Name of the Co-Borrowers / Co applicant', this.dcb.coBorrowerName || 'NA');
-    this.draw2Col('10. Property address', this.dcb.propertyAddress || 'Khata No-248/1290, Plot No-125/1795 (AC.0.049.5Decs, Homestead), Mouza-Gotalagram, Tahasil/PS-Balianta, Dist- Khordha, Odisha');
-    this.draw2Col('11. Property Pincode', this.dcb.pincode || '752100');
-    this.draw2Col('12. Property owner (as per doc.)', this.dcb.propertyOwner || 'Snehalata Jana, W/O-Asish Kumar Jana', true);
-    this.draw2Col('13. Documents submitted', this.dcb.documentsSubmitted || 'Copy of Sale deed, ROR');
-    this.draw2Col('14. Brief description of the property', this.dcb.briefDescription || 'Subject property is a G+1 storied under construction building, having land extent area 2156sqft. The total measured BUA 2706sqft, (GF-1353sqft and FF-1353sqft). Plan has been approved by BDA vide letter no- BP/BDA/024951 dated-16/01/2026 for G+1 residential building.');
-    this.draw2Col('15. Type of the property', this.dcb.typeOfProperty || 'Under Construction');
-    this.draw2Col('16. Name of access road', this.dcb.nameOfAccessRoad || '20ft wide Road');
+    this.draw2Col('10. Property address', this.dcb.propertyAddress || '');
+    this.draw2Col('11. Property Pincode', this.dcb.pincode || '');
+    this.draw2Col('12. Property owner (as per doc.)', this.dcb.propertyOwner || '', true);
+    this.draw2Col('13. Documents submitted', this.dcb.documentsSubmitted || '');
+    this.draw2Col('14. Brief description of the property', this.dcb.briefDescription || '');
+    this.draw2Col('15. Type of the property', this.dcb.typeOfProperty || '');
+    this.draw2Col('16. Name of access road', this.dcb.nameOfAccessRoad || '');
     this.advanceCursor(8);
 
     // ── II. Locality & Site Identification ───────────────────────────────────
     this.drawSectionHeader('II. SURROUNDING LOCALITY & SITE IDENTIFICATION');
-    this.draw2Col('17. S. No. , Plot No. and C.T.S. No.', this.dcb.plotNoCtsNo || 'Plot No-125/1795');
-    this.draw2Col('18. Classification of locality', this.dcb.classificationOfLocality || 'Middle class');
+    this.draw2Col('17. S. No. , Plot No. and C.T.S. No.', this.dcb.plotNoCtsNo || '');
+    this.draw2Col('18. Classification of locality', this.dcb.classificationOfLocality || '');
     this.draw2Col(
       '19. Proximity to civic amenities',
-      `Railway station: ${this.dcb.distRailwayStation || '15-Kms'} | Bus stand: ${this.dcb.distBusStand || '5-Kms'} | Hospital: ${this.dcb.distHospital || '10-Kms'}`
+      `Railway station: ${this.dcb.distRailwayStation || 'NA'} | Bus stand: ${this.dcb.distBusStand || 'NA'} | Hospital: ${this.dcb.distHospital || 'NA'}`
     );
-    this.draw2Col('20. Mode of transport to the property', this.dcb.modeOfTransport || 'Road transport');
+    this.draw2Col('20. Mode of transport to the property', this.dcb.modeOfTransport || '');
     this.draw2Col('21. Land freehold or leasehold', this.dcb.landTenure || 'Freehold');
-    this.draw2Col('22. Jurisdiction / Local Municipal Body', this.dcb.jurisdictionAuthority || 'BDA');
-    this.draw2Col('23. Approvals for drawings from authorities', this.dcb.approvalsDrawings || 'Plan has been approved by BDA vide letter no- BP/BDA/024951 dated-16/01/2026 for G+1 residential building');
+    this.draw2Col('22. Jurisdiction / Local Municipal Body', this.dcb.jurisdictionAuthority || '');
+    this.draw2Col('23. Approvals for drawings from authorities', this.dcb.approvalsDrawings || '');
     this.draw2Col('24. Name of Co-op Housing Society', this.dcb.coopSocietyName || 'NA');
 
     // 25. Boundaries Comparison Table
@@ -266,72 +272,77 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     const bHeaders = ['Direction', 'As per Sale Deed', 'Actual at Site'];
     const bColW = [90, (CONTENT_W - 90) / 2, (CONTENT_W - 90) / 2];
     const bRows = [
-      ['North', this.dcb.boundaryNorthDoc || 'Road', this.dcb.boundaryNorthSite || 'Road'],
-      ['East', this.dcb.boundaryEastDoc || 'Plot no-389', this.dcb.boundaryEastSite || 'Canal'],
-      ['West', this.dcb.boundaryWestDoc || 'Plot no-125/1740', this.dcb.boundaryWestSite || 'Vacant plot'],
-      ['South', this.dcb.boundarySouthDoc || 'Plot no-126', this.dcb.boundarySouthSite || 'Vacant plot'],
+      ['North', this.dcb.boundaryNorthDoc || 'NA', this.dcb.boundaryNorthSite || 'NA'],
+      ['East', this.dcb.boundaryEastDoc || 'NA', this.dcb.boundaryEastSite || 'NA'],
+      ['West', this.dcb.boundaryWestDoc || 'NA', this.dcb.boundaryWestSite || 'NA'],
+      ['South', this.dcb.boundarySouthDoc || 'NA', this.dcb.boundarySouthSite || 'NA'],
     ];
     this.drawTable(bHeaders, bRows, bColW);
     this.advanceCursor(6);
 
     this.draw2Col('26. Whether property in unauthorized list', this.dcb.unauthorizedPropertyList || 'NA');
-    this.draw2Col('27. Property is easily identifiable', this.dcb.propertyIdentifiable || 'Yes(Identified by customer&Documents)');
-    this.draw2Col('28. Whether property identified on own', this.dcb.propertyIdentifiedOnOwn || 'Yes(Identified by Documents)');
-    this.draw2Col('29. Representative accompanied with', this.dcb.accompaniedBy || 'Customer');
-    this.draw2Col('30. Property is demarcated', this.dcb.propertyDemarcated || 'Yes');
-    this.draw2Col('31. Geo positioning (Latitude & Longitude)', `Latitude- ${this.dcb.latitude || '20.246750'}, Longitude: ${this.dcb.longitude || '-85.899194'}`);
+    this.draw2Col('27. Property is easily identifiable', this.dcb.propertyIdentifiable || '');
+    this.draw2Col('28. Whether property identified on own', this.dcb.propertyIdentifiedOnOwn || '');
+    this.draw2Col('29. Representative accompanied with', this.dcb.accompaniedBy || '');
+    this.draw2Col('30. Property is demarcated', this.dcb.propertyDemarcated || '');
+    this.draw2Col(
+      '31. Geo positioning (Latitude & Longitude)',
+      this.dcb.latitude || this.dcb.longitude
+        ? `Latitude: ${this.dcb.latitude || 'NA'}, Longitude: ${this.dcb.longitude || 'NA'}`
+        : 'NA'
+    );
     this.advanceCursor(8);
 
     // ── III. Structure and Specifications ────────────────────────────────────
     this.drawSectionHeader('III. DETAILS OF STRUCTURE AND SPECIFICATIONS (PART II)');
-    this.draw2Col('1. Year of construction of building', formatYearsValue(this.dcb.yearOfConstruction || 'Under construction', 'Under construction'));
-    this.draw2Col('2. Age of the property', formatYearsValue(this.dcb.ageOfProperty || '0-Years'));
-    this.draw2Col('3. Estimated future life', formatYearsValue(this.dcb.estimatedFutureLife || '60-years'));
-    this.draw2Col('4. Present condition of building', this.dcb.presentCondition || 'Good');
-    this.draw2Col('5. Any immediate repairs required', this.dcb.immediateRepairsRequired || 'No');
-    this.draw2Col('6. Type of construction', this.dcb.typeOfConstruction || 'RCC framed structure');
-    this.draw2Col('7. Permitted use of the property', this.dcb.permittedUse || 'Residential');
-    this.draw2Col('8. Actual use of the property', this.dcb.actualUse || 'Residential');
-    this.draw2Col('9. No. of floors for building', this.dcb.noOfFloors || 'G+1');
-    this.draw2Col('10. No. of lifts with capacity and type', this.dcb.noOfLifts || 'Nil');
+    this.draw2Col('1. Year of construction of building', formatYearsValue(this.dcb.yearOfConstruction || ''));
+    this.draw2Col('2. Age of the property', formatYearsValue(this.dcb.ageOfProperty || ''));
+    this.draw2Col('3. Estimated future life', formatYearsValue(this.dcb.estimatedFutureLife || ''));
+    this.draw2Col('4. Present condition of building', this.dcb.presentCondition || '');
+    this.draw2Col('5. Any immediate repairs required', this.dcb.immediateRepairsRequired || '');
+    this.draw2Col('6. Type of construction', this.dcb.typeOfConstruction || '');
+    this.draw2Col('7. Permitted use of the property', this.dcb.permittedUse || '');
+    this.draw2Col('8. Actual use of the property', this.dcb.actualUse || '');
+    this.draw2Col('9. No. of floors for building', this.dcb.noOfFloors || '');
+    this.draw2Col('10. No. of lifts with capacity and type', this.dcb.noOfLifts || '');
     this.draw2Col('11. Type of underground/overhead tanks', this.dcb.tanksPumps || 'NA');
     this.draw2Col('12. Flooring in open spaces / stilts', this.dcb.openSpaceFlooring || 'NA');
     this.draw2Col('13. Compound wall and gated', this.dcb.compoundWallGate || 'NA');
-    this.draw2Col('14. Building elevation', this.dcb.buildingElevation || 'G+1');
+    this.draw2Col('14. Building elevation', this.dcb.buildingElevation || '');
     this.draw2Col('15. Other amenities and special features', this.dcb.otherAmenities || 'NA');
     this.draw2Col('16. General comments on specifications', this.dcb.generalComments || 'NA');
-    this.draw2Col('17. No. of floors', this.dcb.noOfFloors || '2');
+    this.draw2Col('17. No. of floors', this.dcb.noOfFloors || '');
     this.draw2Col('18. No. of flats on each floor', this.dcb.noOfFlatsEachFloor || 'NA');
-    this.draw2Col('19. G. Floor Accommodation', this.dcb.accGroundFloor || '3 Rooms, 1 Hall, 1 Kitchen');
-    this.draw2Col('19. F. Floor Accommodation', this.dcb.accFirstFloor || '4 Rooms, 1 Hall, 1 Kitchen');
+    this.draw2Col('19. G. Floor Accommodation', this.dcb.accGroundFloor || '');
+    this.draw2Col('19. F. Floor Accommodation', this.dcb.accFirstFloor || '');
     this.advanceCursor(8);
 
     // ── IV. Property Under Reference ─────────────────────────────────────────
     this.drawSectionHeader('IV. DETAILS FOR THE PROPERTY UNDER REFERENCE (PART III)');
     this.draw2Col('1. Balconies to rooms separate or merged', this.dcb.balconies || 'NA');
-    this.draw2Col('2. Walls, plaster and painting', this.dcb.wallsPlasterPaint || 'completed');
+    this.draw2Col('2. Walls, plaster and painting', this.dcb.wallsPlasterPaint || '');
     this.draw2Col('3. Doors and windows', this.dcb.doorsWindows || 'NA');
-    this.draw2Col('4. Type of flooring', this.dcb.typeOfFlooring || 'Note done');
-    this.draw2Col('5. Flooring in toilets / W.C. / bath, dado', this.dcb.toiletFlooringDado || 'Note done');
-    this.draw2Col('6. Kitchen platform type and sink', this.dcb.kitchenPlatformSink || 'Note done');
-    this.draw2Col('7. Toilets plumbing lines and sanitary fittings', this.dcb.toiletsPlumbingFittings || 'Note done');
-    this.draw2Col('8. Electrical installation & concealed wiring', this.dcb.electricalInstallation || 'Note done');
+    this.draw2Col('4. Type of flooring', this.dcb.typeOfFlooring || '');
+    this.draw2Col('5. Flooring in toilets / W.C. / bath, dado', this.dcb.toiletFlooringDado || '');
+    this.draw2Col('6. Kitchen platform type and sink', this.dcb.kitchenPlatformSink || '');
+    this.draw2Col('7. Toilets plumbing lines and sanitary fittings', this.dcb.toiletsPlumbingFittings || '');
+    this.draw2Col('8. Electrical installation & concealed wiring', this.dcb.electricalInstallation || '');
     this.draw2Col('9. Risk of demolition (Valuers views)', this.dcb.riskOfDemolition || 'Low');
     this.draw2Col('10. Mixed use area details (if any)', this.dcb.mixedUseArea || 'NA');
     this.draw2Col('11. Mixed use permitted or unauthorized', this.dcb.mixedUsePermitted || 'NA');
-    this.draw2Col('12. Property currently occupied by', this.dcb.occupiedBy || 'under construction');
+    this.draw2Col('12. Property currently occupied by', this.dcb.occupiedBy || '');
     this.draw2Col('13. If self-occupied, then since when', this.dcb.selfOccupiedSince || 'NA');
     this.advanceCursor(8);
 
     // ── V. Assumptions & Valuation Basis ─────────────────────────────────────
     this.drawSectionHeader('V. ASSUMPTIONS, DATA AVAILABLE AND BASIS (PART IV)');
-    this.draw2Col('1. Drawings and approvals', this.dcb.drawingsApprovalsBasis || 'Plan has been approved by BDA vide letter no- BP/BDA/024951 dated-16/01/2026');
-    this.draw2Col('2. Plot area', formatAreaValue(this.dcb.plotAreaBasis || this.dcb.landArea || '2156', 'Sq.ft.'));
-    this.draw2Col('3. Age of the property', formatYearsValue(this.dcb.ageOfProperty || '0-Years'));
-    this.draw2Col('4. Estimated future Life', formatYearsValue(this.dcb.estimatedFutureLife || '60-years'));
-    this.draw2Col('5. Present condition of property and structure', this.dcb.presentCondition || 'Good');
-    this.draw2Col('6. Comments on specifications and amenities', 'Good');
-    this.draw2Col('7. Market rates of land in vicinity', this.dcb.marketRateVicinity || 'Rs.1000/- to Rs.1200/- Per Sq. ft');
+    this.draw2Col('1. Drawings and approvals', this.dcb.drawingsApprovalsBasis || this.dcb.approvalsDrawings || '');
+    this.draw2Col('2. Plot area', formatAreaValue(this.dcb.plotAreaBasis || this.dcb.landArea || '', 'Sq.ft.'));
+    this.draw2Col('3. Age of the property', formatYearsValue(this.dcb.ageOfProperty || ''));
+    this.draw2Col('4. Estimated future Life', formatYearsValue(this.dcb.estimatedFutureLife || ''));
+    this.draw2Col('5. Present condition of property and structure', this.dcb.presentCondition || '');
+    this.draw2Col('6. Comments on specifications and amenities', this.dcb.generalComments || 'NA');
+    this.draw2Col('7. Market rates of land in vicinity', this.dcb.marketRateVicinity || '');
     this.advanceCursor(8);
 
     // ── VI. Valuation of Property ───────────────────────────────────────────
@@ -341,17 +352,17 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     const fHeaders = ['Floor', 'Actual Area (approx.)', 'Permissible Area (as per byelaws/plan)'];
     const fColW = [140, (CONTENT_W - 140) / 2, (CONTENT_W - 140) / 2];
     const fRows = [
-      ['Ground Floor', `${this.dcb.areaGroundActual || '1353'} sq. ft.`, `${this.dcb.areaGroundPermissible || '1339'} sq. ft.`],
-      ['First Floor', `${this.dcb.areaFirstActual || '1353'} sq. ft.`, `${this.dcb.areaFirstPermissible || '1258'} sq. ft.`],
-      ['TOTAL', `${this.dcb.totalActualArea || '2706'} sq. ft.`, `${this.dcb.totalPermissibleArea || '2597'} sq. ft.`],
+      ['Ground Floor', formatAreaValue(this.dcb.areaGroundActual, 'sq. ft.', 'NA'), formatAreaValue(this.dcb.areaGroundPermissible, 'sq. ft.', 'NA')],
+      ['First Floor', formatAreaValue(this.dcb.areaFirstActual, 'sq. ft.', 'NA'), formatAreaValue(this.dcb.areaFirstPermissible, 'sq. ft.', 'NA')],
+      ['TOTAL', formatAreaValue(this.dcb.totalActualArea, 'sq. ft.', 'NA'), formatAreaValue(this.dcb.totalPermissibleArea, 'sq. ft.', 'NA')],
     ];
     this.drawTable(fHeaders, fRows, fColW);
     this.advanceCursor(6);
 
-    this.draw2Col('Built up / Saleable area (G+1)RCC', formatAreaValue(this.dcb.builtUpAreaSummary || '2706', 'Sq. ft.'));
-    this.draw2Col('Carpet area (approx.)', formatAreaValue(this.dcb.carpetAreaSummary || '2300', 'Sq. ft.'));
-    this.draw2Col('Adherence to building byelaws / FSI', this.dcb.adherenceByelaws || 'Yes / Approved by BDA');
-    this.draw2Col('Deviation from building byelaws (if any)', this.dcb.deviationByelaws || 'Plot coverage/FSI / byelaws 100 %/2.0');
+    this.draw2Col('Built up / Saleable area', formatAreaValue(this.dcb.builtUpAreaSummary || '', 'Sq. ft.'));
+    this.draw2Col('Carpet area (approx.)', formatAreaValue(this.dcb.carpetAreaSummary || '', 'Sq. ft.'));
+    this.draw2Col('Adherence to building byelaws / FSI', this.dcb.adherenceByelaws || '');
+    this.draw2Col('Deviation from building byelaws (if any)', this.dcb.deviationByelaws || '');
     this.advanceCursor(8);
 
     // Land and Building Valuation Grid
@@ -369,24 +380,25 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     const isBuaNA = isNAVal(rawBuaRate) || isNAVal(rawPctComp);
     const isAllNA = isLandNA && isBuaNA;
 
-    const landAreaNum = isLandNA ? 0 : parseFloat((rawLandArea || '2156').replace(/,/g, '')) || 2156;
-    const landRateNum = isLandNA ? 0 : parseFloat((rawLandRate || '1200').replace(/,/g, '')) || 1200;
-    const landValNum = isLandNA ? 0 : landAreaNum * landRateNum;
+    const landAreaNum = isLandNA ? 0 : parseSafeFloat(rawLandArea, 0);
+    const landRateNum = isLandNA ? 0 : parseSafeFloat(rawLandRate, 0);
+    const landValNum = isLandNA ? 0 : multiplyExactDecimals(landAreaNum, landRateNum);
 
-    const bua100RateNum = isBuaNA ? 0 : parseFloat((rawBuaRate || '1800').replace(/,/g, '')) || 1800;
-    const buaPermNum = 2597;
-    const bua100ValNum = isBuaNA ? 0 : buaPermNum * bua100RateNum;
+    const bua100RateNum = isBuaNA ? 0 : parseSafeFloat(rawBuaRate, 0);
+    const rawBuaPerm = String(this.dcb.totalPermissibleArea ?? this.dcb.builtUpAreaSummary ?? this.dcb.totalActualArea ?? '').trim();
+    const buaPermNum = isBuaNA || isNAVal(rawBuaPerm) ? 0 : parseSafeFloat(rawBuaPerm, 0);
+    const bua100ValNum = isBuaNA ? 0 : multiplyExactDecimals(buaPermNum, bua100RateNum);
 
-    const completionPct = isBuaNA ? 0 : parseFloat((rawPctComp || '80').replace(/%/g, '')) / 100 || 0.8;
+    const completionPct = isBuaNA ? 0 : parseSafeFloat(rawPctComp, 0) / 100;
     const buaActualRateNum = isBuaNA ? 0 : bua100RateNum * completionPct;
-    const buaActualValNum = isBuaNA ? 0 : buaPermNum * buaActualRateNum;
+    const buaActualValNum = isBuaNA ? 0 : Math.round(buaPermNum * buaActualRateNum);
 
-    const totalValNum = landValNum + buaActualValNum;
+    const totalValNum = sumDecimals([landValNum, buaActualValNum]);
     const distressValNum = Math.round(totalValNum * 0.8);
 
     const vRows = [
       ['A', isLandNA ? `Land Area (${isNAVal(rawLandArea) ? 'NA' : `${formatIndianCurrency(landAreaNum)} sq.ft`})` : `Land Area (${formatIndianCurrency(landAreaNum)} sq.ft)`, isNAVal(rawLandRate) ? 'NA' : `Rs. ${formatIndianCurrency(landRateNum)}/-`, isLandNA ? 'NA' : `Rs. ${formatIndianCurrency(landValNum)}/-`],
-      ['B', `BUA @ 100% completion (2,597 sq.ft)`, isNAVal(rawBuaRate) ? 'NA' : `Rs. ${formatIndianCurrency(bua100RateNum)}/-`, isBuaNA ? 'NA' : `Rs. ${formatIndianCurrency(bua100ValNum)}/-`],
+      ['B', `BUA @ 100% completion (${buaPermNum > 0 ? `${formatIndianCurrency(buaPermNum)} sq.ft` : 'NA'})`, isNAVal(rawBuaRate) ? 'NA' : `Rs. ${formatIndianCurrency(bua100RateNum)}/-`, isBuaNA ? 'NA' : `Rs. ${formatIndianCurrency(bua100ValNum)}/-`],
       ['C', isBuaNA ? 'BUA as on date' : `BUA as on date (${(completionPct * 100).toFixed(0)}% completion)`, isBuaNA ? 'NA' : `Rs. ${formatIndianCurrency(buaActualRateNum)}/-`, isBuaNA ? 'NA' : `Rs. ${formatIndianCurrency(buaActualValNum)}/-`],
       ['D', 'Total Value of Building (A + C) As on Date', 'Composite Valuation', isAllNA ? 'NA' : `Rs. ${formatIndianCurrency(totalValNum)}/-`],
       ['-', 'Forced / Distress Sale Value (80%)', 'Distress Benchmark', isAllNA ? 'NA' : `Rs. ${formatIndianCurrency(distressValNum)}/-`],
@@ -396,9 +408,9 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
 
     // Stage of Construction & Summary
     this.drawSubTitle('Stage of Construction & Final Valuation Summary');
-    this.draw2Col('Details of Stage of Construction', this.dcb.stageOfConstructionDetails || '80% (Plastering & wall putty completed)');
-    this.draw2Col('Percentage of completion (%)', isNAVal(rawPctComp) ? 'NA' : `${this.dcb.percentageCompletion || '80'}%`);
-    this.draw2Col('Percentage Recommended', `${this.dcb.percentageRecommended || '85'}%`);
+    this.draw2Col('Details of Stage of Construction', this.dcb.stageOfConstructionDetails || '');
+    this.draw2Col('Percentage of completion (%)', isNAVal(rawPctComp) ? 'NA' : (this.dcb.percentageCompletion ? `${this.dcb.percentageCompletion}%` : 'NA'));
+    this.draw2Col('Percentage Recommended', this.dcb.percentageRecommended ? `${this.dcb.percentageRecommended}%` : 'NA');
     this.draw2Col('Total Fair Market Value', isAllNA ? 'NA' : `Rs. ${formatIndianCurrency(totalValNum)}/- (${rupeesInWords(totalValNum)})`, true, true);
     this.draw2Col('Forced / Distress Sale Value (80%)', isAllNA ? 'NA' : `Rs. ${formatIndianCurrency(distressValNum)}/- (${rupeesInWords(distressValNum)})`, true);
     this.advanceCursor(8);
@@ -422,7 +434,7 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
       '4. Fair market value indicated in the report is an opinion of the value prevailing on the date of the said report and is based on market feedback on values of similar properties. Client is free to obtain other independent opinions on the same. Fair, market value of such properties / localities may increase or decrease, depending on the future market conditions & scenarios. Report does not certify or confirm any ownership or title of the property that has been valued.',
       '5. No structural survey was conducted by us.',
       '6. Validity of this report is for 90 days from date.',
-      `7. I have deputed my representative Mr. ${this.dcb.representativeName || 'Sibato'} inspect the property, who has personally inspected the property on ${this.dcb.inspectionDate || '17/07/2026'}.`,
+      `7. I have deputed my representative ${this.dcb.representativeName ? `Mr. ${this.dcb.representativeName} ` : ''}to inspect the property${this.dcb.inspectionDate ? `, who has personally inspected the property on ${this.dcb.inspectionDate}` : ''}.`,
     ];
 
     for (const stmt of declStatements) {
@@ -435,7 +447,7 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
     this.checkPageBreak(50);
     const startY = this.pdfY(this.cursorY);
     const placeStr = `Place: ${this.dcb.place || 'Bhubaneswar'}`;
-    const dateStr2 = `Date: ${this.dcb.reportDate || this.dcb.inspectionDate || '17/07/2026'}`;
+    const dateStr2 = `Date: ${this.dcb.reportDate || this.dcb.inspectionDate || ''}`;
 
     this.page.drawText(placeStr, {
       x: MARGIN_L,

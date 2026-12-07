@@ -1,8 +1,11 @@
 'use client';
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls } from '../BaseBankReportComponents';
+import { Field, inputCls,
+  BaseDateInput,
+} from '../BaseBankReportComponents';
 import { Lock } from 'lucide-react';
 import { PDFIciciBankHlLapBbgRenderer } from '@/lib/banks/pdf-icici-bank-hllap-bbg-renderer';
 
@@ -161,11 +164,9 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
                 hideEditToggle={true}
               />
               <Field label="Date">
-                <input
-                  type="date"
-                  className={inputCls}
+                <BaseDateInput
                   value={fields.iciciBbgDate || ''}
-                  onChange={e => handleChange('iciciBbgDate', e.target.value)}
+                  onChange={(val) => handleChange('iciciBbgDate', val)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -620,7 +621,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
       number: 7,
       defaultOpen: true,
       render: (fields, handleChange, isReadOnly) => {
-        const getNum = (val: any) => parseFloat(val) || 0;
+        const getNum = (val: any) => parseSafeFloat(val) || 0;
 
         const landAmount = getNum(fields.iciciBbgValLandArea) * getNum(fields.iciciBbgValLandRate);
         const carpetAmount = getNum(fields.iciciBbgValCarpetArea) * getNum(fields.iciciBbgValCarpetRate);

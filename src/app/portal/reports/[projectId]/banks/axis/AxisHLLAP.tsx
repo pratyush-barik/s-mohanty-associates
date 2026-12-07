@@ -5,10 +5,10 @@ import { sanitizeFilenameCode } from '@/lib/utils';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
   Section,
   Field,
   UnitInput,
@@ -17,7 +17,6 @@ import { SignatureStampControl,
   inputCls,
   selectCls,
   FloatingNavigator,
-  ActiveConfigBanner,
   ReportActionBar,
   NavItem,
   formatReportDate,
@@ -28,8 +27,6 @@ import { SignatureStampControl,
   BaseDocumentsSection,
   BasePhotoBucketModal,
   fetchBytes,
-  DEFAULT_PHOTO_LABEL,
-  DEFAULT_DOCUMENT_LABEL,
   EarliestFieldVisitBadge,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
@@ -262,14 +259,6 @@ export default function AxisHLLAP({
   };
 
   // Dynamically derive structure type (e.g. 'Proposed G+2', 'approved G+1') from BUA floors
-  const effectiveStructureType = useMemo(() => {
-    return deriveStructureType(fields);
-  }, [
-    fields.measuredBUAFloors,
-    fields.approvedBUAFloors,
-    fields.isUnderConstruction,
-    fields.proposedStructureType,
-  ]);
 
   const isInitialMount = useRef(true);
   // Autosave setup (1.2s debounce)
@@ -310,7 +299,7 @@ export default function AxisHLLAP({
       if (isReadOnly) return;
       try {
         navigator.sendBeacon('/api/save-draft', JSON.stringify({ projectId, fields }));
-      } catch {}
+      } catch (err) { console.warn('Unload beacon draft save failed:', err); }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -528,7 +517,7 @@ export default function AxisHLLAP({
         [fieldKey]: [...(p[fieldKey] || []), ...urls],
       }));
     } catch (err: any) {
-      alert(`Error uploading map: ${err.message}`);
+      setMessage({ text: `Error uploading map: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -580,7 +569,7 @@ export default function AxisHLLAP({
         ],
       }));
     } catch (err: any) {
-      alert(`Error uploading photos: ${err.message}`);
+      setMessage({ text: `Error uploading photos: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -636,7 +625,7 @@ export default function AxisHLLAP({
         ],
       }));
     } catch (err: any) {
-      alert(`Error uploading documents: ${err.message}`);
+      setMessage({ text: `Error uploading documents: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -684,7 +673,7 @@ export default function AxisHLLAP({
       await submitReportForVerification(projectId);
       router.push(`/portal/projects/${projectId}`);
     } catch (err: any) {
-      alert(`Submission error: ${err.message}`);
+      setMessage({ text: `Submission error: ${err.message}`, type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -772,7 +761,7 @@ export default function AxisHLLAP({
       }
     } catch (err: any) {
       if (previewWindow && !previewWindow.closed) previewWindow.close();
-      alert('Error generating PDF preview: ' + (err?.message || String(err)));
+      setMessage({ text: 'Error generating PDF preview: ' + (err?.message || String(err)), type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -792,7 +781,7 @@ export default function AxisHLLAP({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert('Error downloading PDF: ' + err.message);
+      setMessage({ text: 'Error downloading PDF: ' + err.message, type: 'error' });
     } finally {
       setLoading(false);
     }

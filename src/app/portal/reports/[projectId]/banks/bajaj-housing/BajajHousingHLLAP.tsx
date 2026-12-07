@@ -1,4 +1,5 @@
 'use client';
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
@@ -2311,8 +2312,8 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                   <input type="text" className={inputCls} value={fields.bajajPermissibleFSI || ''} onChange={e => {
                     handleChange('bajajPermissibleFSI', e.target.value);
                     if (!fields.bajajPermissibleConstruction_isManual) {
-                      const land = parseFloat(fields.bajajLandComponent);
-                      const fsi = parseFloat(e.target.value);
+                      const land = parseSafeFloat(fields.bajajLandComponent, NaN);
+                      const fsi = parseSafeFloat(e.target.value, NaN);
                       if (!isNaN(land) && !isNaN(fsi)) {
                         handleChange('bajajPermissibleConstruction', (land * fsi).toFixed(2));
                       } else {
@@ -2327,8 +2328,8 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                   <div className="flex justify-between items-end mb-1">
                     <label className="block text-xs font-medium text-gray-700">Permissible construction as per FSI (In Sq. Ft) <span className="text-red-600 font-semibold text-[0.85em] ml-1" title="Land Component × Permissible FSI = Permissible Construction">[Land Component × Permissible FSI]</span></label>
                     <EditSwitch field="bajajPermissibleConstruction" onToggleOff={() => {
-                      const land = parseFloat(fields.bajajLandComponent);
-                      const fsi = parseFloat(fields.bajajPermissibleFSI);
+                      const land = parseSafeFloat(fields.bajajLandComponent, NaN);
+                      const fsi = parseSafeFloat(fields.bajajPermissibleFSI, NaN);
                       handleChange('bajajPermissibleConstruction', (!isNaN(land) && !isNaN(fsi)) ? (land * fsi).toFixed(2) : '');
                     }} />
                   </div>
@@ -2426,7 +2427,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                     <input type="number" min="0" max="150" step="1" className={`${inputCls} pr-12`} value={fields.bajajCurrentAgeInYear || ''} onChange={e => {
                       handleChange('bajajCurrentAgeInYear', e.target.value);
                       if (!fields.bajajResidualAge_isManual) {
-                        const age = parseFloat(e.target.value);
+                        const age = parseSafeFloat(e.target.value, NaN);
                         handleChange('bajajResidualAge', isNaN(age) ? '' : Math.max(0, 60 - age).toString());
                       }
                     }} disabled={isReadOnly || fields.bajajCurrentAgeInYear_isNA} />
@@ -2439,7 +2440,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                   <div className="flex justify-between items-end mb-1">
                     <label className="block text-xs font-medium text-gray-700">Residual Age <span className="text-red-600 font-semibold text-[0.85em] ml-1" title="max(0, 60 − Current Age of Property) = Residual Age">[max(0, 60 − Current Age)]</span></label>
                     <EditSwitch field="bajajResidualAge" onToggleOff={() => {
-                      const age = parseFloat(fields.bajajCurrentAgeInYear);
+                      const age = parseSafeFloat(fields.bajajCurrentAgeInYear, NaN);
                       handleChange('bajajResidualAge', isNaN(age) ? '' : Math.max(0, 60 - age).toString());
                     }} />
                   </div>
@@ -2525,12 +2526,12 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
         };
 
         // Auto-calculation logic for Section 9
-        const landArea = parseFloat(fields.bajajValuationLandArea) || 0;
-        const landRate = parseFloat(fields.bajajValuationLandRate) || 0;
+        const landArea = parseSafeFloat(fields.bajajValuationLandArea) || 0;
+        const landRate = parseSafeFloat(fields.bajajValuationLandRate) || 0;
         const landValue = landArea * landRate;
 
-        const buaArea = parseFloat(fields.bajajValuationBUAArea) || 0;
-        const buaRate = parseFloat(fields.bajajValuationBUARate) || 0;
+        const buaArea = parseSafeFloat(fields.bajajValuationBUAArea) || 0;
+        const buaRate = parseSafeFloat(fields.bajajValuationBUARate) || 0;
         const buaValue = buaArea * buaRate;
 
         const formatINR = (num: number) => {
@@ -2642,8 +2643,8 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                   <div className="flex justify-between items-end mb-1">
                     <label className="block text-xs font-medium text-gray-700">Realizable value as on date <span className="text-red-600 font-semibold text-[0.85em] ml-1" title="Land Total + BUA Total + Car Parking + Amenities = Realizable Value">[Land Total + BUA Total + Car Parking + Amenities]</span></label>
                     <EditSwitch field="bajajRealizableValue" onToggleOff={() => {
-                      let amenities = parseFloat(fields.bajajAmenitiesOtherCharges) || 0;
-                      let cp = parseFloat(fields.bajajValuationCarParkingTotal) || 0;
+                      let amenities = parseSafeFloat(fields.bajajAmenitiesOtherCharges) || 0;
+                      let cp = parseSafeFloat(fields.bajajValuationCarParkingTotal) || 0;
                       const fmv = landValue + buaValue + cp + amenities;
                       handleChange('bajajRealizableValue', Math.round(fmv).toString());
                     }} />
@@ -2665,7 +2666,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                   <div className="flex justify-between items-end mb-1">
                     <label className="block text-xs font-medium text-gray-700">Distressed/ Force Value <span className="text-red-600 font-semibold text-[0.85em] ml-1" title="Realizable Value × 0.80 = Distressed Value">[Realizable Value × 0.80]</span></label>
                     <EditSwitch field="bajajDistressedValue" onToggleOff={() => {
-                      const realizable = parseFloat(fields.bajajRealizableValue) || 0;
+                      const realizable = parseSafeFloat(fields.bajajRealizableValue) || 0;
                       handleChange('bajajDistressedValue', Math.round(realizable * 0.8).toString());
                     }} />
                   </div>

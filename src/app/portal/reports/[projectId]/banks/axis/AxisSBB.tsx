@@ -1,5 +1,4 @@
 'use client';
-import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFAxisSBBRenderer } from '@/lib/banks/pdf-axis-sbb-renderer';
@@ -690,9 +689,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
           .join(' & ');
         const propertyOwnerValue = isOwnerEditOn ? (fields.axisSbbOwnerName ?? computedOwnersText) : computedOwnersText;
 
-        const isReportRefEditOn = fields.axisSbbEnableReportRefNoEdit || false;
         const defaultReportRefNo = projectCode || '';
-        const reportRefNoValue = isReportRefEditOn ? (fields.axisSbbReportRefNo ?? defaultReportRefNo) : defaultReportRefNo;
 
         return (
         <div className="animate-fade-in space-y-6">
@@ -1646,14 +1643,12 @@ export const AXIS_SBB_CONFIG: BankConfig = {
           </div>
         );
 
-        const remarkComputed = (fields.axisSbbRoadWidthMaterial || '20 FEET WIDE ROAD').toUpperCase();
-        const fireExtComputed = parseInt(fields.axisSbbRoadWidthMaterial || '0') >= 15 ? 'YES' : 'NO';
         
         const sqft = fields.axisSbbPlotAreaSqft || '0';
         const acres = fields.axisSbbPlotAreaAcres || '0.000';
         const areaComputed = `${sqft} SQFT (AC.${acres}DECS)`.toUpperCase();
 
-        const renderBoundaryRow = (dir: string, deedField: string, actualField: string, editField: string) => (
+        const renderBoundaryRow = (dir: string, deedField: string, actualField: string, _editField: string) => (
           <tr className="border-b">
             <td className="p-3 font-bold text-xs text-gray-700 w-1/4 align-top">
               <div className="flex items-center justify-between">
@@ -2291,11 +2286,10 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           disabled
                         />
                       ) : (
-                        <input
-                          type="date"
+                        <BaseDateInput
                           className={`${inputCls}`}
                           value={fields.axisSbbLayoutApprovalDate || ''}
-                          onChange={e => handleChange('axisSbbLayoutApprovalDate', e.target.value)}
+                          onChange={(val) => handleChange('axisSbbLayoutApprovalDate', val)}
                           disabled={isReadOnly}
                         />
                       )}
@@ -2320,11 +2314,10 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           disabled
                         />
                       ) : (
-                        <input
-                          type="date"
+                        <BaseDateInput
                           className={`${inputCls}`}
                           value={fields.axisSbbLayoutExpiryDate || ''}
-                          onChange={e => handleChange('axisSbbLayoutExpiryDate', e.target.value)}
+                          onChange={(val) => handleChange('axisSbbLayoutExpiryDate', val)}
                           disabled={isReadOnly}
                         />
                       )}
@@ -2355,11 +2348,10 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           disabled
                         />
                       ) : (
-                        <input
-                          type="date"
+                        <BaseDateInput
                           className={`${inputCls}`}
                           value={fields.axisSbbBuildingPlanApprovalDate || ''}
-                          onChange={e => handleChange('axisSbbBuildingPlanApprovalDate', e.target.value)}
+                          onChange={(val) => handleChange('axisSbbBuildingPlanApprovalDate', val)}
                           disabled={isReadOnly}
                         />
                       )}
@@ -2384,11 +2376,10 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           disabled
                         />
                       ) : (
-                        <input
-                          type="date"
+                        <BaseDateInput
                           className={`${inputCls}`}
                           value={fields.axisSbbBuildingPlanExpiryDate || ''}
-                          onChange={e => handleChange('axisSbbBuildingPlanExpiryDate', e.target.value)}
+                          onChange={(val) => handleChange('axisSbbBuildingPlanExpiryDate', val)}
                           disabled={isReadOnly}
                         />
                       )}
@@ -2469,7 +2460,9 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                             floors.forEach((f: any) => {
                               if (!f.approvedAreaIsNA && f.approvedArea) sumApproved += Number(f.approvedArea) || 0;
                             });
-                          } catch (e) {}
+                          } catch (e) {
+                            console.warn('Axis SBB floor data parse failed:', e);
+                          }
                           const computedApprovedPrefill = sumApproved > 0 ? `${sumApproved} SQFT` : '0 SQFT';
                           
                           return (
@@ -2609,7 +2602,6 @@ export const AXIS_SBB_CONFIG: BankConfig = {
         if (fields.axisSbbQualityOfConstructionRoofPatti) roofTypes.push('PATTI');
         if (fields.axisSbbQualityOfConstructionRoofTinShed) roofTypes.push('TIN SHED');
         if (fields.axisSbbQualityOfConstructionRoofClayTiles) roofTypes.push('CLAY TILES');
-        const roofStr = roofTypes.length ? roofTypes.join('/') + ' ROOF' : 'ROOF';
 
         const floorTypes = [];
         if (fields.axisSbbQualityOfConstructionFloorTiles) floorTypes.push('TILES');
@@ -2617,9 +2609,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
         if (fields.axisSbbQualityOfConstructionFloorKotaStone) floorTypes.push('KOTA STONE');
         if (fields.axisSbbQualityOfConstructionFloorLocalStone) floorTypes.push('LOCAL STONE');
         if (fields.axisSbbQualityOfConstructionFloorCC) floorTypes.push('C.C');
-        const floorStr = floorTypes.length ? floorTypes.join('/') + ' FLOOR' : 'FLOOR';
 
-        const computedQuality = `${roofStr} WITH MASONRY WALLS WITH ${floorStr}`;
 
         return (
           <div className="animate-fade-in space-y-6">

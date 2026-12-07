@@ -3,7 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue } from '../bank-input-constraints';
+import { formatYearsValue, parseSafeFloat } from '../bank-input-constraints';
 
 export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
   private fields: any;
@@ -208,17 +208,17 @@ export class PDFLTFinancialServicesRenderer extends PDFBankRenderer {
       { label: 'Value INR', value: '', labelWidth: vColW[3], valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
-    const plotArea = parseFloat(this.getF('plotAreaSqft', '0')) || 0;
-    const plotRate = parseFloat(this.getF('plotRateSft', '0')) || 0;
+    const plotArea = parseSafeFloat(this.getF('plotAreaSqft', '0')) || 0;
+    const plotRate = parseSafeFloat(this.getF('plotRateSft', '0')) || 0;
     const plotVal = Math.round(plotArea * plotRate);
 
-    const bldgPlanBua = parseFloat(this.getF('planBuaSqft', '0')) || 0;
-    const bldgRate = parseFloat(this.getF('bldgRateSft', '0')) || 0;
+    const bldgPlanBua = parseSafeFloat(this.getF('planBuaSqft', '0')) || 0;
+    const bldgRate = parseSafeFloat(this.getF('bldgRateSft', '0')) || 0;
     const bldgVal = Math.round(bldgPlanBua * bldgRate);
 
-    const amenitiesVal = parseFloat(this.getF('amenitiesValue', '0')) || 0;
+    const amenitiesVal = parseSafeFloat(this.getF('amenitiesValue', '0')) || 0;
     const grandTotal = plotVal + bldgVal + amenitiesVal;
-    const distressVal = parseFloat(this.getF('distressValue', '0')) || Math.round(grandTotal * 0.8);
+    const distressVal = parseSafeFloat(this.getF('distressValue', '0')) || Math.round(grandTotal * 0.8);
 
     // Plot Area row
     this.drawKeyValueRow([

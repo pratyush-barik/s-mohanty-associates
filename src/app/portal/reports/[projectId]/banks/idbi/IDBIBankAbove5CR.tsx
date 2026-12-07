@@ -1,30 +1,30 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useMemo } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
+  ReportActionBar,
   Section,
   Field,
   inputCls,
-  selectCls,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
-  ActiveConfigBanner,
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
   UnitInput,
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
+  BaseDateInput,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -59,10 +59,9 @@ export default function IDBIBankAbove5CR({
   isReadOnly: isReadOnlyProp = false,
   bucketImages = [],
   prefill = {},
-  config,
+  config: _config,
   onResetWizard,
 }: IDBIAbove5CRProps) {
-  const router = useRouter();
   const isReadOnly = isReadOnlyProp || status === 'COMPLETED';
   const earliestVisit = useMemo(() => getEarliestFieldVisit(bucketImages, prefill), [bucketImages, prefill]);
   const [saving, setSaving] = useState(false);
@@ -354,7 +353,7 @@ export default function IDBIBankAbove5CR({
   const parseNum = (val: any): number => {
     if (val === undefined || val === null || val === '') return 0;
     const str = String(val).replace(/,/g, '').replace(/[^0-9.-]/g, '');
-    const n = parseFloat(str);
+    const n = parseSafeFloat(str, NaN);
     return isNaN(n) ? 0 : n;
   };
 
@@ -530,11 +529,9 @@ export default function IDBIBankAbove5CR({
             />
           </Field>
           <Field label="Valuation Report Date">
-            <input
-              type="date"
-              className={inputCls}
+            <BaseDateInput
               value={fields.reportDate}
-              onChange={(e) => handleChange('reportDate', e.target.value)}
+              onChange={(val) => handleChange('reportDate', val)}
               disabled={isReadOnly}
             />
           </Field>
@@ -905,7 +902,7 @@ export default function IDBIBankAbove5CR({
       )}
 
       {/* ── Section: Method of Valuation Box ── */}
-      <Section title="Method of Valuation Procedure" number={6} defaultOpen={false}>
+      <Section title="Method of Valuation Procedure" number={isFlat ? 6 : 5} defaultOpen={false}>
         <div className="grid md:grid-cols-2 gap-4">
           <Field label="Procedure Adopted Guidance (Left Box)">
             <textarea
@@ -927,7 +924,7 @@ export default function IDBIBankAbove5CR({
       </Section>
 
       {/* ── Section: Total Abstract Matrix ── */}
-      <Section title="Total Abstract for the Entire Property" number={7} defaultOpen={true}>
+      <Section title="Total Abstract for the Entire Property" number={isFlat ? 7 : 6} defaultOpen={true}>
         <div className="grid md:grid-cols-4 gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50">
           <Field label="Govt. Value of Land">
             <UnitInput
@@ -1008,7 +1005,7 @@ export default function IDBIBankAbove5CR({
 
       {/* ── Section: Base Documents ── */}
       <BaseDocumentsSection
-        title="Documents" sectionNumber={10}
+        title="Documents" sectionNumber={isFlat ? 8 : 7}
         {...getDocumentSectionProps(fields)}
         isReadOnly={isReadOnly}
         sectionId="section-documents"
@@ -1016,7 +1013,7 @@ export default function IDBIBankAbove5CR({
 
       {/* ── Section: Base Maps ── */}
       <BaseMapsSection
-        title="Maps" sectionNumber={11}
+        title="Maps" sectionNumber={isFlat ? 9 : 8}
         {...getMapSectionProps(fields)}
         latitude={fields.latitude}
         longitude={fields.longitude}
@@ -1030,10 +1027,20 @@ export default function IDBIBankAbove5CR({
 
       {/* ── Section: Photographs ── */}
       <BasePhotographsSection
-        title="Photographs" sectionNumber={12}
+        title="Photographs" sectionNumber={isFlat ? 10 : 9}
         {...getPhotoSectionProps(fields)}
         isReadOnly={isReadOnly}
         sectionId="section-photographs"
+      />
+
+      <ReportActionBar
+        isReadOnly={isReadOnly}
+        userRole={userRole}
+        autoSaveStatus={saving ? 'saving' : saveSuccess ? 'saved' : 'idle'}
+        loading={saving}
+        onSaveDraft={handleSaveInternal}
+        onPreviewPDF={handleDownloadPdfInternal}
+        onDownloadPDF={handleDownloadPdfInternal}
       />
     </div>
   );

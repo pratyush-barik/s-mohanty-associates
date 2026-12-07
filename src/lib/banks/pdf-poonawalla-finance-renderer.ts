@@ -5,6 +5,7 @@ import {
   fetchBytes,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency } from '../numberToWords';
+import { parseSafeFloat, multiplyExactDecimals, sumDecimals } from '../bank-input-constraints';
 
 export interface PoonawallaFinanceFields {
   // Header / Meta
@@ -175,14 +176,487 @@ export interface PoonawallaFinanceFields {
   [key: string]: any;
 }
 
+function resolveCustomOrNA(
+  raw: Record<string, any>,
+  baseKey: string,
+  opts?: { naKey?: string; customKey?: string; fallbacks?: any[] }
+): string {
+  if (opts?.naKey && raw[opts.naKey]) return 'NA';
+  const primary = raw[baseKey];
+  if (primary !== undefined && primary !== null && String(primary).trim() !== '') {
+    const str = String(primary).trim();
+    if (/^custom$/i.test(str)) {
+      const cKey = opts?.customKey || `${baseKey}Custom`;
+      return raw[cKey] ? String(raw[cKey]).trim() : '';
+    }
+    return str;
+  }
+  for (const fb of opts?.fallbacks || []) {
+    if (fb !== undefined && fb !== null && String(fb).trim() !== '') {
+      return String(fb).trim();
+    }
+  }
+  return '';
+}
+
+function firstNonEmpty(...vals: any[]): string {
+  for (const v of vals) {
+    if (v !== undefined && v !== null && String(v).trim() !== '') {
+      return String(v).trim();
+    }
+  }
+  return '';
+}
+
+function normalizePoonawallaFields(rawInput: any): PoonawallaFinanceFields {
+  const raw = { ...(rawInput || {}) } as Record<string, any>;
+
+  const vertical = firstNonEmpty(
+    raw.vertical,
+    resolveCustomOrNA(raw, 'poonawallaVerticalBranchName'),
+    raw.verticalBranchName,
+    raw.branchName
+  );
+  const branchName = firstNonEmpty(
+    raw.branchName,
+    resolveCustomOrNA(raw, 'poonawallaVerticalBranchName'),
+    raw.verticalBranchName,
+    vertical
+  );
+
+  // Boundaries (Deed & Site)
+  const boundaryDirs = ['East', 'West', 'North', 'South'] as const;
+  for (const d of boundaryDirs) {
+    const dl = d.toLowerCase();
+    const docVal = firstNonEmpty(
+      raw[`boundary${d}Doc`],
+      raw[`poonawallaBoundary${d}SaleDeed`],
+      raw[`boundary${d}SaleDeed`],
+      raw[`boundary${d}Deed`],
+      raw[`${dl}AsPerDeed`]
+    );
+    const siteVal = firstNonEmpty(
+      raw[`boundary${d}Site`],
+      raw[`poonawallaBoundary${d}Site`],
+      raw[`${dl}AtSite`],
+      raw[`${dl}Actual`]
+    );
+    if (docVal && !raw[`boundary${d}Doc`]) raw[`boundary${d}Doc`] = docVal;
+    if (siteVal && !raw[`boundary${d}Site`]) raw[`boundary${d}Site`] = siteVal;
+  }
+
+  // Floorwise BUA Matrix (Point 21)
+  const floorKeys = ['Base', 'Stilt', 'Ground', 'First', 'Second', 'Third'] as const;
+  let computedActualSum = 0;
+  let computedPermSum = 0;
+  for (const fk of floorKeys) {
+    const actVal = firstNonEmpty(raw[`actualBua${fk}`], raw[`poonawallaFloor${fk}Actual`]);
+    const permVal = firstNonEmpty(raw[`permissibleBua${fk}`], raw[`poonawallaFloor${fk}Permissible`]);
+    const extraVal = firstNonEmpty(
+      raw[`extraCoverage${fk}`],
+      raw[`poonawallaFloor${fk}Extra`],
+      raw.poonawallaExtraCoveragePercent,
+      raw.extraCoveragePercent
+    );
+    if (actVal && !raw[`actualBua${fk}`]) raw[`actualBua${fk}`] = actVal;
+    if (permVal && !raw[`permissibleBua${fk}`]) raw[`permissibleBua${fk}`] = permVal;
+    if (extraVal && !raw[`extraCoverage${fk}`]) raw[`extraCoverage${fk}`] = extraVal;
+    computedActualSum = sumDecimals([computedActualSum, parseSafeFloat(actVal, 0)]);
+    computedPermSum = sumDecimals([computedPermSum, parseSafeFloat(permVal, 0)]);
+  }
+
+  const totalActualBua = firstNonEmpty(
+    raw.totalActualBua,
+    raw.poonawallaTotalActualAreaEdit ? raw.poonawallaTotalActualAreaManual : '',
+    raw.totalActualArea,
+    computedActualSum > 0 ? String(computedActualSum) : ''
+  );
+  const totalPermissibleBua = firstNonEmpty(
+    raw.totalPermissibleBua,
+    raw.poonawallaTotalPermissibleAreaEdit ? raw.poonawallaTotalPermissibleAreaManual : '',
+    raw.totalPermissibleArea,
+    computedPermSum > 0 ? String(computedPermSum) : ''
+  );
+
+  // Constructed Rate Rows & Valuation Math (Point 22)
+  const rateRowCount = typeof raw.poonawallaRateRowsCount === 'number' ? raw.poonawallaRateRowsCount : 3;
+  let rateRowsAreaSum = 0;
+  let rateRowsAmtSum = 0;
+  for (let i = 0; i < rateRowCount; i++) {
+    const rArea = parseSafeFloat(raw[`poonawallaRateArea_${i}`], 0);
+    const rPrice = parseSafeFloat(raw[`poonawallaRatePrice_${i}`], 0);
+    const rAmt = raw[`poonawallaRateAmountEdit_${i}`]
+      ? parseSafeFloat(raw[`poonawallaRateAmountManual_${i}`], 0)
+      : multiplyExactDecimals(rArea, rPrice);
+    rateRowsAreaSum = sumDecimals([rateRowsAreaSum, rArea]);
+    rateRowsAmtSum = sumDecimals([rateRowsAmtSum, rAmt]);
+  }
+
+  const landArea = firstNonEmpty(raw.landArea, raw.poonawallaLandSqyds, raw.landSqyds, raw.landAreaSqyds);
+  const landRate = firstNonEmpty(raw.landRate, raw.poonawallaLandRateSqyds);
+  const landValNum =
+    parseSafeFloat(raw.landValue, 0) ||
+    parseSafeFloat(raw.poonawallaLandValue, 0) ||
+    multiplyExactDecimals(landArea, landRate);
+
+  const constArea = firstNonEmpty(
+    raw.constArea,
+    rateRowsAreaSum > 0 ? String(rateRowsAreaSum) : '',
+    raw.poonawallaPlotArea,
+    totalActualBua
+  );
+  const constRate = firstNonEmpty(
+    raw.constRate,
+    raw.poonawallaConstructionCompositeRate,
+    raw.constructionCompositeRate,
+    raw.compositeRate
+  );
+  const constValNum =
+    rateRowsAmtSum > 0
+      ? rateRowsAmtSum
+      : parseSafeFloat(raw.poonawallaConstructionValue, 0) ||
+        multiplyExactDecimals(constRate, constArea || raw.poonawallaPlotArea || totalActualBua);
+
+  const totalBuildingValNum = raw.poonawallaTotalBuildingValueEdit
+    ? parseSafeFloat(raw.poonawallaTotalBuildingValueManual, 0)
+    : parseSafeFloat(raw.buildingValue, 0) ||
+      parseSafeFloat(raw.poonawallaTotalBuildingValue, 0) ||
+      parseSafeFloat(raw.totalBuildingValue, 0) ||
+      sumDecimals([landValNum, constValNum]);
+
+  const amenityFmt = (naKey: string, incKey: string, amtKey: string, directVal?: any) => {
+    if (directVal !== undefined && directVal !== null && String(directVal).trim() !== '') return String(directVal);
+    if (raw[naKey]) return 'NA';
+    const amt = raw[amtKey];
+    const amtNum = parseSafeFloat(amt, 0);
+    const included = raw[incKey] ?? amtNum > 0;
+    if (amt !== undefined && amt !== null && String(amt).trim() !== '' && included) {
+      return `Rs. ${formatIndianCurrency(amtNum)}/-`;
+    }
+    return '';
+  };
+
+  const carParkingAmt =
+    !raw.poonawallaCarParkingNA && (raw.poonawallaCarParkingIncluded ?? parseSafeFloat(raw.poonawallaCarParkingAmount, 0) > 0)
+      ? parseSafeFloat(raw.poonawallaCarParkingAmount, 0)
+      : 0;
+  const powerBackupAmt =
+    !raw.poonawallaPowerBackupNA && (raw.poonawallaPowerBackupIncluded ?? parseSafeFloat(raw.poonawallaPowerBackupAmount, 0) > 0)
+      ? parseSafeFloat(raw.poonawallaPowerBackupAmount, 0)
+      : 0;
+  const clubAmt =
+    !raw.poonawallaClubMembershipNA && (raw.poonawallaClubMembershipIncluded ?? parseSafeFloat(raw.poonawallaClubMembershipAmount, 0) > 0)
+      ? parseSafeFloat(raw.poonawallaClubMembershipAmount, 0)
+      : 0;
+  const otherAmt =
+    !raw.poonawallaOtherAmenitiesNA && (raw.poonawallaOtherAmenitiesIncluded ?? parseSafeFloat(raw.poonawallaOtherAmenitiesAmount, 0) > 0)
+      ? parseSafeFloat(raw.poonawallaOtherAmenitiesAmount, 0)
+      : 0;
+  const autoAmenitiesNum = sumDecimals([carParkingAmt, powerBackupAmt, clubAmt, otherAmt]);
+
+  const totalAmenitiesVal = raw.poonawallaAmenitiesChargesEdit
+    ? firstNonEmpty(raw.poonawallaAmenitiesChargesManual, raw.poonawallaAmenitiesCharges, raw.totalAmenitiesCharges)
+    : firstNonEmpty(
+        raw.totalAmenitiesCharges,
+        raw.poonawallaAmenitiesCharges,
+        raw.amenitiesCharges,
+        raw.amenitiesValue,
+        autoAmenitiesNum > 0 ? `Rs. ${formatIndianCurrency(autoAmenitiesNum)}/-` : ''
+      );
+  const totalAmenitiesNum = parseSafeFloat(totalAmenitiesVal, 0);
+
+  const marketValNum = raw.poonawallaMarketValueEdit
+    ? parseSafeFloat(raw.poonawallaMarketValueManual, 0)
+    : parseSafeFloat(raw.marketValue, 0) ||
+      parseSafeFloat(raw.poonawallaMarketValue, 0) ||
+      parseSafeFloat(raw.presentMarketValue, 0) ||
+      parseSafeFloat(raw.totalPropertyValue, 0) ||
+      sumDecimals([totalBuildingValNum, totalAmenitiesNum]);
+
+  const distressValNum = raw.poonawallaDistressValueEdit
+    ? parseSafeFloat(raw.poonawallaDistressValueManual, 0)
+    : parseSafeFloat(raw.distressValue, 0) ||
+      parseSafeFloat(raw.poonawallaDistressValue, 0) ||
+      parseSafeFloat(raw.forcedSaleValue, 0) ||
+      parseSafeFloat(raw.poonawallaForcedSaleValue, 0) ||
+      Math.round(marketValNum * 0.8);
+
+  // Floorwise usage table reconstruction from poonawallaFloorUsage_* keys
+  let floorwiseUsageRows = raw.floorwiseUsageRows;
+  if (!Array.isArray(floorwiseUsageRows) || floorwiseUsageRows.length === 0) {
+    const usageFloorDefs = [
+      { key: 'Basement', label: 'Basement' },
+      { key: 'Ground', label: 'Ground' },
+      { key: 'First', label: 'First' },
+      { key: 'Second', label: 'Second' },
+      { key: 'Third', label: 'Third' },
+      { key: 'FourthAbove', label: '4th/above' },
+    ];
+    const hasAnyUsageData = usageFloorDefs.some(({ key }) =>
+      Boolean(
+        raw[`poonawallaFloorUsage_${key}`] ||
+          raw[`poonawallaFloorUnits_${key}`] ||
+          raw[`poonawallaFloorTenancyYr_${key}`] ||
+          raw[`poonawallaFloorRentalAssessment_${key}`]
+      )
+    );
+    if (hasAnyUsageData) {
+      const defaultUsage = firstNonEmpty(resolveCustomOrNA(raw, 'poonawallaCurrentUsage'), raw.currentUsage);
+      floorwiseUsageRows = usageFloorDefs.map(({ key, label }) => ({
+        floor: label,
+        usage:
+          resolveCustomOrNA(raw, `poonawallaFloorUsage_${key}`, {
+            customKey: `poonawallaFloorUsageCustom_${key}`,
+          }) || defaultUsage,
+        units: firstNonEmpty(raw[`poonawallaFloorUnits_${key}`]),
+        tenantedYear: firstNonEmpty(
+          raw[`poonawallaFloorTenancyYr_${key}`],
+          raw[`poonawallaFloorTenanted_${key}`]
+        ),
+        rentalAssessment: firstNonEmpty(raw[`poonawallaFloorRentalAssessment_${key}`]),
+      }));
+    }
+  }
+
+  const docsVerifiedVal = firstNonEmpty(
+    raw.documentsVerified,
+    Array.isArray(raw.poonawallaPropertyDocsVerified)
+      ? raw.poonawallaPropertyDocsVerified.join(', ')
+      : raw.poonawallaPropertyDocsVerified
+  );
+
+  const basicAmenitiesVal = firstNonEmpty(
+    raw.basicAmenitiesAvailable,
+    raw.basicAmenities,
+    Array.isArray(raw.poonawallaBasicAmenities)
+      ? raw.poonawallaBasicAmenities.join(', ')
+      : raw.poonawallaBasicAmenities
+  );
+
+  const prevValFlag = raw.poonawallaDoneValuationBefore;
+  const previousValuation = firstNonEmpty(
+    raw.previousValuation,
+    prevValFlag === 'Yes'
+      ? firstNonEmpty(raw.poonawallaDoneValuationBeforeDetails, 'Yes')
+      : prevValFlag,
+    raw.priorValuation,
+    raw.previousValuationDetails
+  );
+
+  const demoFlag = raw.poonawallaPropertyInDemolitionList;
+  const demolitionList = firstNonEmpty(
+    raw.demolitionList,
+    demoFlag === 'Yes' ? firstNonEmpty(raw.poonawallaDemolitionDetails, 'Yes') : demoFlag
+  );
+
+  return {
+    ...raw,
+    refNo: firstNonEmpty(raw.refNo, raw.poonawallaValuationReportNo, raw.valuationReportNo, raw.projectCode),
+    dealNo: firstNonEmpty(raw.dealNo, raw.poonawallaDealNo),
+    valuerName: firstNonEmpty(raw.valuerName, raw.poonawallaValuerName),
+    vertical,
+    branchName,
+    typeOfCase: firstNonEmpty(raw.typeOfCase, resolveCustomOrNA(raw, 'poonawallaTypeOfCase')),
+    dateOfInitiate: firstNonEmpty(raw.dateOfInitiate, raw.poonawallaDateOfInitiate),
+    dateOfVisit: firstNonEmpty(raw.dateOfVisit, raw.poonawallaDateOfVisit, raw.inspectionDate),
+    dateOfReport: firstNonEmpty(raw.dateOfReport, raw.poonawallaDateOfReport, raw.reportDate),
+    contactPerson: firstNonEmpty(raw.contactPerson, raw.poonawallaContactedPersonAtSite, raw.contactedPersonAtSite),
+    applicantName: firstNonEmpty(raw.applicantName, raw.poonawallaApplicantName, raw.customerName),
+    propertyType: firstNonEmpty(raw.propertyType, resolveCustomOrNA(raw, 'poonawallaPropertyType')),
+    currentUsage: firstNonEmpty(raw.currentUsage, resolveCustomOrNA(raw, 'poonawallaCurrentUsage')),
+    addressAsPerFiring: firstNonEmpty(raw.addressAsPerFiring, raw.poonawallaAddressAsPerFiring),
+    addressAtSite: firstNonEmpty(raw.addressAtSite, raw.poonawallaAddressAtSite, raw.propertyAddress),
+    addressAsPerDocument: firstNonEmpty(raw.addressAsPerDocument, raw.poonawallaAddressAsPerDoc, raw.addressAsPerDoc),
+    previousValuation,
+    sanctionPlanDetails: firstNonEmpty(
+      raw.sanctionPlanDetails,
+      raw.poonawallaSanctionPlanVerified ? 'Verified' : '',
+      raw.poonawallaPlanNo,
+      raw.planNo
+    ),
+    sanctionPlanNo: firstNonEmpty(
+      raw.sanctionPlanNo,
+      raw.poonawallaSanctionPlanApprovalNo,
+      raw.sanctionPlanApprovalNo,
+      raw.poonawallaPlanNo,
+      raw.planNo
+    ),
+    sanctionStructure: firstNonEmpty(
+      raw.sanctionStructure,
+      resolveCustomOrNA(raw, 'poonawallaStructure', { naKey: 'poonawallaStructureNA' }),
+      raw.structure
+    ),
+    sanctionAuthority: firstNonEmpty(
+      raw.sanctionAuthority,
+      resolveCustomOrNA(raw, 'poonawallaAuthority', { naKey: 'poonawallaAuthorityNA' }),
+      raw.approvalAuthority
+    ),
+    sanctionArea: firstNonEmpty(
+      raw.sanctionArea,
+      resolveCustomOrNA(raw, 'poonawallaArea', { naKey: 'poonawallaAreaNA' })
+    ),
+    documentsVerified: docsVerifiedVal,
+    ownershipType: firstNonEmpty(raw.ownershipType, resolveCustomOrNA(raw, 'poonawallaOwnershipType')),
+    constructionCompliance: firstNonEmpty(
+      raw.constructionCompliance,
+      resolveCustomOrNA(raw, 'poonawallaConstructionCompliance')
+    ),
+    permissibleUsage: firstNonEmpty(raw.permissibleUsage, raw.poonawallaPermissibleUsage),
+    demolitionList,
+    boundariesMatching: firstNonEmpty(
+      raw.boundariesMatching,
+      resolveCustomOrNA(raw, 'poonawallaBoundariesMatching')
+    ),
+    occupancyStatus: firstNonEmpty(
+      raw.occupancyStatus,
+      resolveCustomOrNA(raw, 'poonawallaOccupancyStatus'),
+      raw.occupantStatus
+    ),
+    occupantName: firstNonEmpty(raw.occupantName, raw.poonawallaOccupantName, raw.nameOfOccupant),
+    occupiedFrom: firstNonEmpty(raw.occupiedFrom, raw.poonawallaOccupiedFrom, raw.occupancyFrom),
+    occupantRelation: firstNonEmpty(
+      raw.occupantRelation,
+      resolveCustomOrNA(raw, 'poonawallaRelationWithApplicant'),
+      raw.relationWithApplicant,
+      raw.relationshipWithApplicant
+    ),
+    propertyDemarcation: firstNonEmpty(
+      raw.propertyDemarcation,
+      resolveCustomOrNA(raw, 'poonawallaPropertyDemarcation'),
+      raw.demarcated
+    ),
+    identifiedThrough: firstNonEmpty(
+      raw.identifiedThrough,
+      raw.poonawallaPropertyIdentifiedThrough,
+      raw.propertyIdentifiedThrough
+    ),
+    structureType: firstNonEmpty(
+      raw.structureType,
+      resolveCustomOrNA(raw, 'poonawallaStructureTypeSpecs'),
+      resolveCustomOrNA(raw, 'poonawallaTypeOfStructure'),
+      raw.typeOfStructure
+    ),
+    plotArea: firstNonEmpty(raw.plotArea, raw.poonawallaPlotArea),
+    noOfFloors: firstNonEmpty(raw.noOfFloors, raw.poonawallaNoOfFloors, raw.numberOfFloors),
+    floorValued: firstNonEmpty(raw.floorValued, raw.poonawallaFloorValued),
+    unitsPerFloor: firstNonEmpty(raw.unitsPerFloor, raw.poonawallaUnitsPerFloor, raw.noOfUnitsPerFloor),
+    liftsCount: firstNonEmpty(
+      raw.liftsCount,
+      resolveCustomOrNA(raw, 'poonawallaNoOfLifts', { naKey: 'poonawallaNoOfLiftsNA' }),
+      raw.noOfLifts
+    ),
+    unitRooms: firstNonEmpty(raw.unitRooms, raw.poonawallaUnitDetailsRooms, raw.unitDetailsRooms, raw.noOfRooms),
+    sbuaPermissible: firstNonEmpty(
+      raw.sbuaPermissible,
+      raw.poonawallaSuperBuiltUpArea,
+      raw.permissibleArea,
+      raw.superBuiltUpArea
+    ),
+    carpetArea: firstNonEmpty(raw.carpetArea, raw.poonawallaCarpetArea, raw.actualArea),
+    viewRemarks: firstNonEmpty(
+      raw.viewRemarks,
+      resolveCustomOrNA(raw, 'poonawallaRemarksOnView', { naKey: 'poonawallaRemarksOnViewNA' }),
+      raw.remarksOnView
+    ),
+    constructionQuality: firstNonEmpty(
+      raw.constructionQuality,
+      resolveCustomOrNA(raw, 'poonawallaQualityOfConstruction')
+    ),
+    interiorsExteriors: firstNonEmpty(
+      raw.interiorsExteriors,
+      resolveCustomOrNA(raw, 'poonawallaInteriorsExteriors')
+    ),
+    propertyAge: firstNonEmpty(raw.propertyAge, raw.poonawallaAgeOfProperty, raw.ageOfProperty),
+    localityType: firstNonEmpty(raw.localityType, resolveCustomOrNA(raw, 'poonawallaLocationType'), raw.locationType),
+    localityClass: firstNonEmpty(raw.localityClass, resolveCustomOrNA(raw, 'poonawallaClassOfLocality'), raw.classOfLocality),
+    siteDevStatus: firstNonEmpty(
+      raw.siteDevStatus,
+      resolveCustomOrNA(raw, 'poonawallaSiteDevelopmentStatus'),
+      raw.siteDevelopmentStatus,
+      raw.developmentStatus
+    ),
+    proximityAmenities: firstNonEmpty(
+      raw.proximityAmenities,
+      raw.poonawallaProximityToAmenities,
+      raw.proximityToAmenities,
+      raw.civicAmenities
+    ),
+    landmark: firstNonEmpty(raw.landmark, raw.poonawallaCloseVicinityLandmark, raw.closeVicinityLandmark),
+    municipalLimits: firstNonEmpty(
+      raw.municipalLimits,
+      raw.poonawallaPropertyWithinMunicipalLimits,
+      raw.propertyWithinMunicipalLimits,
+      raw.withinMunicipalLimits
+    ),
+    municipalCorporationName: firstNonEmpty(
+      raw.municipalCorporationName,
+      raw.poonawallaMunicipalCorporationName,
+      raw.municipalAuthority
+    ),
+    siteAccessRoad: firstNonEmpty(raw.siteAccessRoad, raw.poonawallaSiteAccess, raw.siteAccess, raw.approachRoad),
+    basicAmenitiesAvailable: basicAmenitiesVal,
+    marketability: firstNonEmpty(raw.marketability, resolveCustomOrNA(raw, 'poonawallaMarketability')),
+    electricityMeterNo: firstNonEmpty(
+      raw.electricityMeterNo,
+      resolveCustomOrNA(raw, 'poonawallaElectricityMeterNo', { naKey: 'poonawallaElectricityMeterNoNA' })
+    ),
+    totalActualBua,
+    totalPermissibleBua,
+    saleableArea: firstNonEmpty(raw.saleableArea, raw.poonawallaSaleableArea),
+    compositeExtraCoverage: firstNonEmpty(
+      raw.compositeExtraCoverage,
+      raw.poonawallaCompositeExtraCoverage,
+      raw.poonawallaExtraCoveragePercent,
+      raw.extraCoveragePercent
+    ),
+    landArea,
+    landRate,
+    landValue: landValNum > 0 ? String(landValNum) : '',
+    constArea,
+    constRate,
+    buildingValue: totalBuildingValNum > 0 ? String(totalBuildingValNum) : '',
+    stageOfConstruction: firstNonEmpty(
+      raw.stageOfConstruction,
+      resolveCustomOrNA(raw, 'poonawallaStageOfConstruction')
+    ),
+    stagePercent: firstNonEmpty(raw.stagePercent, raw.poonawallaStagePercent),
+    recommendedPercent: firstNonEmpty(raw.recommendedPercent, raw.poonawallaRecommendedPercent),
+    amenityCarParking: amenityFmt('poonawallaCarParkingNA', 'poonawallaCarParkingIncluded', 'poonawallaCarParkingAmount', raw.amenityCarParking),
+    amenityPowerBackup: amenityFmt('poonawallaPowerBackupNA', 'poonawallaPowerBackupIncluded', 'poonawallaPowerBackupAmount', raw.amenityPowerBackup),
+    amenityClub: amenityFmt('poonawallaClubMembershipNA', 'poonawallaClubMembershipIncluded', 'poonawallaClubMembershipAmount', raw.amenityClub),
+    amenityOther: amenityFmt('poonawallaOtherAmenitiesNA', 'poonawallaOtherAmenitiesIncluded', 'poonawallaOtherAmenitiesAmount', raw.amenityOther),
+    totalAmenitiesCharges: totalAmenitiesVal,
+    marketValue: marketValNum > 0 ? String(marketValNum) : '',
+    distressValue: distressValNum > 0 ? String(distressValNum) : '',
+    circleRate: firstNonEmpty(
+      resolveCustomOrNA(raw, 'poonawallaCircleRate', { naKey: 'poonawallaCircleRateNA' }),
+      raw.circleRate
+    ),
+    approxRentals: firstNonEmpty(
+      resolveCustomOrNA(raw, 'poonawallaApproxRentals', { naKey: 'poonawallaApproxRentalsNA' }),
+      raw.approxRentals
+    ),
+    seismicZone: firstNonEmpty(
+      raw.seismicZone,
+      resolveCustomOrNA(raw, 'poonawallaSeismicZone', { naKey: 'poonawallaSeismicZoneNA' })
+    ),
+    footingType: firstNonEmpty(raw.footingType, resolveCustomOrNA(raw, 'poonawallaFootingType')),
+    roofType: firstNonEmpty(raw.roofType, resolveCustomOrNA(raw, 'poonawallaRoofType')),
+    masonryType: firstNonEmpty(raw.masonryType, resolveCustomOrNA(raw, 'poonawallaMasonryType')),
+    soilType: firstNonEmpty(raw.soilType, resolveCustomOrNA(raw, 'poonawallaSoilType')),
+    floorwiseUsageRows,
+    remarks: firstNonEmpty(raw.remarks, raw.poonawallaRemarks),
+  };
+}
+
 export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
   private fields: PoonawallaFinanceFields;
   private projectCode?: string;
 
   constructor(opts: PoonawallaFinanceFields = {}) {
     super();
-    this.fields = opts || {};
-    this.projectCode = opts.projectCode || opts.refNo;
+    this.fields = normalizePoonawallaFields(opts);
+    this.projectCode = this.fields.projectCode || this.fields.refNo;
   }
 
   private getF(key: keyof PoonawallaFinanceFields, defaultVal: string = ''): string {

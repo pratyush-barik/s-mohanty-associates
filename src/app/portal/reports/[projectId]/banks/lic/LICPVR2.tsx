@@ -1,24 +1,23 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useMemo } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
-  BankReportTitleCard,
+  ReportActionBar,
   Section,
   Field,
   inputCls,
-  selectCls,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
-  ActiveConfigBanner,
   FloatingNavigator,
   useMapUploadHandlers,
   useDocumentUploadHandlers,
@@ -56,10 +55,9 @@ export default function LICPVR2({
   isReadOnly: isReadOnlyProp = false,
   bucketImages = [],
   prefill = {},
-  config,
+  config: _config,
   onResetWizard,
 }: LICPVR2Props) {
-  const router = useRouter();
   const isReadOnly = isReadOnlyProp || status === 'COMPLETED';
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -212,7 +210,7 @@ export default function LICPVR2({
     };
   }, [rawInitialFields, initialData, projectCode, projectId, prefill]);
 
-  const [fields, setFields] = useState<any>(() => initialData);
+  const [fields, setFields] = useState<any>(() => initialFields);
 
   const { getMapSectionProps } = useMapUploadHandlers({
     projectId,
@@ -237,7 +235,7 @@ export default function LICPVR2({
   const parseNum = (val: any): number => {
     if (val === undefined || val === null || val === '') return 0;
     const str = String(val).replace(/,/g, '').replace(/[^0-9.-]/g, '');
-    const n = parseFloat(str);
+    const n = parseSafeFloat(str, NaN);
     return isNaN(n) ? 0 : n;
   };
 
@@ -582,6 +580,16 @@ export default function LICPVR2({
         isReadOnly={isReadOnly}
         sectionNumber={11}
         sectionId="section-photographs"
+      />
+
+      <ReportActionBar
+        isReadOnly={isReadOnly}
+        userRole={userRole}
+        autoSaveStatus={saving ? 'saving' : saveSuccess ? 'saved' : 'idle'}
+        loading={saving}
+        onSaveDraft={handleSaveInternal}
+        onPreviewPDF={handleDownloadPdf}
+        onDownloadPDF={handleDownloadPdf}
       />
         </div>
         <FloatingNavigator sections={navSections} />

@@ -1,14 +1,8 @@
+import { parseSafeFloat } from './bank-input-constraints';
 import { PDFDocument, PDFPage, PDFEmbeddedPage, StandardFonts, rgb } from 'pdf-lib';
 import { formatIndianCurrency, rupeesInWords } from './numberToWords';
 import { formatYearsValue, formatRupeesValue } from './unit-input-formatters';
-
-function hexToRgb(hex: string) {
-  const h = hex.replace('#', '');
-  const r = parseInt(h.substring(0, 2), 16) / 255;
-  const g = parseInt(h.substring(2, 4), 16) / 255;
-  const b = parseInt(h.substring(4, 6), 16) / 255;
-  return rgb(r, g, b);
-}
+import { hexToRgb } from './pdf-general-renderer';
 
 const LBL_BG = '#DBE6F0';
 
@@ -24,7 +18,7 @@ const parseNum = (val: string | number): number => {
   if (typeof val === 'number') return val;
   if (!val) return 0;
   const cleaned = val.toString().replace(/[^0-9.]/g, '');
-  return parseFloat(cleaned) || 0;
+  return parseSafeFloat(cleaned) || 0;
 };
 
 export interface ValuationFloorRow {
@@ -205,7 +199,7 @@ export const calculateLandValue = (
   rateUnit: string
 ): number => {
   const areaNum = parseFloat(areaStr?.replace(/[^0-9.]/g, '') || '');
-  const rateNum = parseFloat(rateStr || '');
+  const rateNum = parseSafeFloat(rateStr || '', NaN);
   if (!areaNum || isNaN(areaNum) || !rateNum || isNaN(rateNum)) return 0;
 
   const areaSqft = areaNum * (UNIT_SQFT_MAP[areaUnit?.toUpperCase()] || 435.6);
@@ -585,7 +579,7 @@ export async function generateIncomeTaxPDF(
     const match = str.match(/^(?:AC\.)?(\d+(?:\.\d+)?)\s*(ACRE|ACRES|DEC|DECIMAL|SQMT|SQ\.MTR\.|SQFT|SQ\.FT\.|SFT)?(.*)$/i);
     if (!match) return str;
 
-    const numVal = parseFloat(match[1]);
+    const numVal = parseSafeFloat(match[1], NaN);
     if (isNaN(numVal) || numVal <= 0) return str;
 
     let unit = (match[2] || 'DEC').toUpperCase();

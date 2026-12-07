@@ -1,10 +1,13 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
+import { useMemo } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput, SelectWithCustom } from '../BaseBankReportComponents';
-import { Lock, Scale, ShieldCheck, FileText, Plus, Trash2, IndianRupee } from 'lucide-react';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput, SelectWithCustom,
+  BaseDateInput,
+} from '../BaseBankReportComponents';
+import { Lock, Scale, ShieldCheck, FileText, Plus, Trash2 } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import PDFGrihumHousingRenderer from '@/lib/banks/pdf-grihum-housing-renderer';
 
@@ -209,13 +212,12 @@ function ObjectiveSection({
             }
           >
             <div className="relative">
-              <input
-                type="date"
-                className={`${inputCls} font-medium ${
+              <BaseDateInput
+                className={`font-medium ${
                   !fields.grihamDateOfValuationEditOn ? 'bg-gray-100/80 text-gray-800' : 'bg-white'
                 }`}
                 value={effectiveDate}
-                onChange={(e) => handleChange('grihamDateOfValuation', e.target.value)}
+                onChange={(val) => handleChange('grihamDateOfValuation', val)}
                 disabled={isReadOnly || !fields.grihamDateOfValuationEditOn}
               />
               {!fields.grihamDateOfValuationEditOn && (
@@ -342,11 +344,9 @@ function ScopeOfEnquiriesSection({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {/* 1. Date of Inspection / Site visit */}
           <Field label={<span className="font-semibold text-gray-700">DATE OF INSPECTION / SITE VISIT</span>}>
-            <input
-              type="date"
-              className={inputCls}
+            <BaseDateInput
               value={fields.grihamDateOfInspection || ''}
-              onChange={(e) => handleChange('grihamDateOfInspection', e.target.value)}
+              onChange={(val) => handleChange('grihamDateOfInspection', val)}
               disabled={isReadOnly}
             />
           </Field>
@@ -412,13 +412,12 @@ function ScopeOfEnquiriesSection({
             }
           >
             <div className="relative">
-              <input
-                type="date"
-                className={`${inputCls} font-medium ${
+              <BaseDateInput
+                className={`font-medium ${
                   !fields.grihamDateOfReportSubmissionEditOn ? 'bg-gray-100/80 text-gray-800' : 'bg-white'
                 }`}
                 value={effectiveSubmissionDate}
-                onChange={(e) => handleChange('grihamDateOfReportSubmission', e.target.value)}
+                onChange={(val) => handleChange('grihamDateOfReportSubmission', val)}
                 disabled={isReadOnly || !fields.grihamDateOfReportSubmissionEditOn}
               />
               {!fields.grihamDateOfReportSubmissionEditOn && (
@@ -2006,9 +2005,9 @@ function ArchitecturalAspectsSection({
     let adopted = 0;
 
     rows.forEach((r) => {
-      const c = parseFloat(r.carpetArea) || 0;
-      const a = parseFloat(r.actualBua) || 0;
-      const p = parseFloat(r.permissibleBua) || 0;
+      const c = parseSafeFloat(r.carpetArea) || 0;
+      const a = parseSafeFloat(r.actualBua) || 0;
+      const p = parseSafeFloat(r.permissibleBua) || 0;
       carpet += c;
       actual += a;
       perm += p;
@@ -2018,7 +2017,7 @@ function ArchitecturalAspectsSection({
       else if (a > 0) autoA = a;
       else if (p > 0) autoA = p;
 
-      const rowAdopted = r.adoptedBuaEditOn ? (parseFloat(r.adoptedBua) || 0) : autoA;
+      const rowAdopted = r.adoptedBuaEditOn ? (parseSafeFloat(r.adoptedBua) || 0) : autoA;
       adopted += rowAdopted;
     });
 
@@ -2081,8 +2080,8 @@ function ArchitecturalAspectsSection({
               </thead>
               <tbody className="divide-y divide-amber-100">
                 {rows.map((row, idx) => {
-                  const actualVal = parseFloat(row.actualBua) || 0;
-                  const permVal = parseFloat(row.permissibleBua) || 0;
+                  const actualVal = parseSafeFloat(row.actualBua) || 0;
+                  const permVal = parseSafeFloat(row.permissibleBua) || 0;
                   let autoVal = 0;
                   if (actualVal > 0 && permVal > 0) autoVal = Math.min(actualVal, permVal);
                   else if (actualVal > 0) autoVal = actualVal;
@@ -2147,8 +2146,8 @@ function ArchitecturalAspectsSection({
                               ...(!row.adoptedBuaEditOn
                                 ? {
                                     adoptedBua:
-                                      parseFloat(newActual) > 0 && parseFloat(row.permissibleBua) > 0
-                                        ? String(Math.min(parseFloat(newActual), parseFloat(row.permissibleBua)))
+                                      parseSafeFloat(newActual) > 0 && parseSafeFloat(row.permissibleBua) > 0
+                                        ? String(Math.min(parseSafeFloat(newActual), parseSafeFloat(row.permissibleBua)))
                                         : newActual || row.permissibleBua || '',
                                   }
                                 : {}),
@@ -2173,8 +2172,8 @@ function ArchitecturalAspectsSection({
                               ...(!row.adoptedBuaEditOn
                                 ? {
                                     adoptedBua:
-                                      parseFloat(row.actualBua) > 0 && parseFloat(newPerm) > 0
-                                        ? String(Math.min(parseFloat(row.actualBua), parseFloat(newPerm)))
+                                      parseSafeFloat(row.actualBua) > 0 && parseSafeFloat(newPerm) > 0
+                                        ? String(Math.min(parseSafeFloat(row.actualBua), parseSafeFloat(newPerm)))
                                         : row.actualBua || newPerm || '',
                                   }
                                 : {}),
@@ -2324,7 +2323,7 @@ export function EngineeringAspectsSection({
     : (autoAge !== '' ? String(autoAge) : (fields.grihamPresentAge || ''));
 
   // Future physical life calculation: Standard Life Span (60) - Present Age
-  const ageNum = parseFloat(effectiveAge);
+  const ageNum = parseSafeFloat(effectiveAge, NaN);
   const autoFutureLife = !isNaN(ageNum) && ageNum >= 0 ? Math.max(0, 60 - ageNum) : '';
 
   const effectiveFutureLife = fields.grihamFuturePhysicalLifeEditOn
@@ -2369,8 +2368,8 @@ export function EngineeringAspectsSection({
     let allotted = 0;
     let present = 0;
     rows.forEach((r) => {
-      allotted += parseFloat(r.allottedPct) || 0;
-      present += parseFloat(r.presentCompletionPct) || 0;
+      allotted += parseSafeFloat(r.allottedPct) || 0;
+      present += parseSafeFloat(r.presentCompletionPct) || 0;
     });
     return {
       allotted: Math.round(allotted * 100) / 100,
@@ -2468,7 +2467,7 @@ export function EngineeringAspectsSection({
                   onChange={(val) => {
                     handleChange('grihamPresentAge', val);
                     if (!fields.grihamFuturePhysicalLifeEditOn) {
-                      const num = parseFloat(val);
+                      const num = parseSafeFloat(val, NaN);
                       if (!isNaN(num) && num >= 0) {
                         handleChange('grihamFuturePhysicalLife', String(Math.max(0, 60 - num)));
                       }
@@ -2986,16 +2985,16 @@ export function ValuationApproachesSection({
     if (!Array.isArray(bRows) || bRows.length === 0) return 0;
     let total = 0;
     bRows.forEach((r: any) => {
-      const a = parseFloat(r.actualBua) || 0;
-      const p = parseFloat(r.permissibleBua) || 0;
+      const a = parseSafeFloat(r.actualBua) || 0;
+      const p = parseSafeFloat(r.permissibleBua) || 0;
       let minVal = 0;
       if (a > 0 && p > 0) minVal = Math.min(a, p);
       else if (a > 0) minVal = a;
       else if (p > 0) minVal = p;
 
       const rowAdopted = r.adoptedBuaEditOn
-        ? (parseFloat(r.adoptedBua) || 0)
-        : (parseFloat(r.adoptedBua) || minVal);
+        ? (parseSafeFloat(r.adoptedBua) || 0)
+        : (parseSafeFloat(r.adoptedBua) || minVal);
       total += rowAdopted;
     });
     return Math.round(total * 100) / 100;
@@ -3006,10 +3005,10 @@ export function ValuationApproachesSection({
     : (autoAdoptableBua > 0 ? String(autoAdoptableBua) : (fields.grihamValuationAdoptableBua || ''));
 
   // Land Area (in Sqft)
-  const landSqftNum = parseFloat(fields.grihamValuationLandAreaSqft) || 0;
+  const landSqftNum = parseSafeFloat(fields.grihamValuationLandAreaSqft) || 0;
 
   // 2. Total Land Value auto-calculated: Land Area (In Sqft) * Recommended Rate of Land
-  const landRateNum = parseFloat(fields.grihamValuationRecommendedLandRate) || 0;
+  const landRateNum = parseSafeFloat(fields.grihamValuationRecommendedLandRate) || 0;
   const autoTotalLandValue = landSqftNum > 0 && landRateNum > 0
     ? Math.round(landSqftNum * landRateNum)
     : 0;
@@ -3019,8 +3018,8 @@ export function ValuationApproachesSection({
     : (autoTotalLandValue > 0 ? String(autoTotalLandValue) : (fields.grihamValuationTotalLandValue || ''));
 
   // 3. Total Construction Value for 100% complete building: Adoptable Built-up Area * Construction Cost
-  const adoptableBuaNum = parseFloat(effectiveAdoptableBua) || 0;
-  const constCostNum = parseFloat(fields.grihamValuationConstructionCostPerSqft) || 0;
+  const adoptableBuaNum = parseSafeFloat(effectiveAdoptableBua) || 0;
+  const constCostNum = parseSafeFloat(fields.grihamValuationConstructionCostPerSqft) || 0;
   const autoConst100 = adoptableBuaNum > 0 && constCostNum > 0
     ? Math.round(adoptableBuaNum * constCostNum)
     : 0;
@@ -3031,12 +3030,12 @@ export function ValuationApproachesSection({
 
   // 4. Total Construction Value for present stage: Total Const 100% * Total Present Completion % (from Sec 12)
   const completionPct = useMemo(() => {
-    if (fields.grihamTotalPresentCompletionPct && !isNaN(parseFloat(fields.grihamTotalPresentCompletionPct))) {
-      return parseFloat(fields.grihamTotalPresentCompletionPct);
+    if (fields.grihamTotalPresentCompletionPct && !isNaN(parseSafeFloat(fields.grihamTotalPresentCompletionPct, NaN))) {
+      return parseSafeFloat(fields.grihamTotalPresentCompletionPct);
     }
     if (Array.isArray(fields.grihamSlabConstructionRows) && fields.grihamSlabConstructionRows.length > 0) {
       const sum = fields.grihamSlabConstructionRows.reduce(
-        (acc: number, r: any) => acc + (parseFloat(r.presentCompletionPct) || 0),
+        (acc: number, r: any) => acc + (parseSafeFloat(r.presentCompletionPct) || 0),
         0
       );
       return Math.round(sum * 100) / 100;
@@ -3044,7 +3043,7 @@ export function ValuationApproachesSection({
     return 100;
   }, [fields.grihamTotalPresentCompletionPct, fields.grihamSlabConstructionRows]);
 
-  const const100Num = parseFloat(effectiveConst100) || 0;
+  const const100Num = parseSafeFloat(effectiveConst100) || 0;
   const autoConstPresent = const100Num > 0
     ? Math.round((const100Num * completionPct) / 100)
     : 0;
@@ -3054,8 +3053,8 @@ export function ValuationApproachesSection({
     : (autoConstPresent > 0 ? String(autoConstPresent) : (fields.grihamValuationTotalConstructionValuePresent || ''));
 
   // 5. Market Value of Land & Building for present completed property: Total Land Value + Total Construction Value for present stage
-  const landValNum = parseFloat(effectiveTotalLandValue) || 0;
-  const constPresentNum = parseFloat(effectiveConstPresent) || 0;
+  const landValNum = parseSafeFloat(effectiveTotalLandValue) || 0;
+  const constPresentNum = parseSafeFloat(effectiveConstPresent) || 0;
   const autoMvPresent = (landValNum > 0 || constPresentNum > 0)
     ? Math.round(landValNum + constPresentNum)
     : 0;
@@ -3065,7 +3064,7 @@ export function ValuationApproachesSection({
     : (autoMvPresent > 0 ? String(autoMvPresent) : (fields.grihamValuationMarketValuePresent || ''));
 
   // 6. Distress Value of present completed property @ 75% of MV: Market Value * 0.75
-  const mvNum = parseFloat(effectiveMvPresent) || 0;
+  const mvNum = parseSafeFloat(effectiveMvPresent) || 0;
   const autoDistress = mvNum > 0 ? Math.round(mvNum * 0.75) : 0;
 
   const effectiveDistress = fields.grihamValuationDistressValueEditOn
@@ -3073,7 +3072,7 @@ export function ValuationApproachesSection({
     : (autoDistress > 0 ? String(autoDistress) : (fields.grihamValuationDistressValue || ''));
 
   // 7. Total Land Value as per Government Rate: Land Area (In Sqft) * Govt Guideline for Land
-  const govtLandRateNum = parseFloat(fields.grihamValuationGovtLandRatePerSqft) || 0;
+  const govtLandRateNum = parseSafeFloat(fields.grihamValuationGovtLandRatePerSqft) || 0;
   const autoGovtLandValue = landSqftNum > 0 && govtLandRateNum > 0
     ? Math.round(landSqftNum * govtLandRateNum)
     : 0;
@@ -3083,7 +3082,7 @@ export function ValuationApproachesSection({
     : (autoGovtLandValue > 0 ? String(autoGovtLandValue) : (fields.grihamValuationTotalLandValueGovt || ''));
 
   // 8. Total Flat / Apartment Value as per Government Rate: Adoptable Built-up Area * Govt Guideline for Flats
-  const govtFlatRateNum = parseFloat(fields.grihamValuationGovtFlatRatePerSqft) || 0;
+  const govtFlatRateNum = parseSafeFloat(fields.grihamValuationGovtFlatRatePerSqft) || 0;
   const autoGovtFlatValue = adoptableBuaNum > 0 && govtFlatRateNum > 0
     ? Math.round(adoptableBuaNum * govtFlatRateNum)
     : 0;
@@ -3458,11 +3457,11 @@ export function ValuationApproachesSection({
                   <div className="flex items-center justify-between font-bold">
                     <span>Formatted:</span>
                     <span className="text-amber-950 font-mono">
-                      Rs. {formatIndianCurrency(parseFloat(effectiveDistress) || autoDistress)}/-
+                      Rs. {formatIndianCurrency(parseSafeFloat(effectiveDistress) || autoDistress)}/-
                     </span>
                   </div>
                   <div className="text-[11px] text-gray-600 italic">
-                    Rupees {rupeesInWords(parseFloat(effectiveDistress) || autoDistress)} Only
+                    Rupees {rupeesInWords(parseSafeFloat(effectiveDistress) || autoDistress)} Only
                   </div>
                 </div>
               )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useMemo, useCallback } from 'react';
@@ -7,7 +8,8 @@ import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   BankReportHeader,
   Section,
   Field,
@@ -20,7 +22,6 @@ import { SignatureStampControl,
   textareaCls,
   renderedParagraphCls,
   renderedBoxedContentCls,
-  renderedDeclarationPointCls,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
@@ -32,7 +33,7 @@ import { SignatureStampControl,
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
-import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import { formatIndianCurrency } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFSMFGIndiaFullertonRenderer } from '@/lib/banks/pdf-smfg-india-fullerton-renderer';
 
@@ -149,6 +150,7 @@ export default function SMFGIndiaFullerton({
     if (!d.boundariesMatching) d.boundariesMatching = 'Yes';
 
     if (!d.occupancyStatus) d.occupancyStatus = '';
+    if (!d.occupiedFrom) d.occupiedFrom = '';
     if (!d.occupantName) d.occupantName = '';
     if (!d.occupantRelation) d.occupantRelation = '';
     if (!d.propertyDemarcation) d.propertyDemarcation = '';
@@ -175,6 +177,7 @@ export default function SMFGIndiaFullerton({
     if (!d.proximityAmenities) d.proximityAmenities = '';
     if (!d.landmark) d.landmark = p.nearestLandmark || '';
     if (!d.municipalLimits) d.municipalLimits = '';
+    if (!d.municipalityName) d.municipalityName = '';
     if (!d.siteAccessRoad) d.siteAccessRoad = '';
     if (!d.basicAmenitiesAvailable) d.basicAmenitiesAvailable = 'Yes';
     if (!d.marketability) d.marketability = 'Good';
@@ -317,7 +320,7 @@ export default function SMFGIndiaFullerton({
     try {
       await saveReportDraft(projectId, {
         custom_fields: fields,
-        valuation_amount: parseFloat(fields.marketValue || 0) || 0,
+        valuation_amount: parseSafeFloat(fields.marketValue || 0) || 0,
         updated_at: new Date().toISOString(),
       });
       setAutoSaveStatus('saved');
@@ -339,7 +342,7 @@ export default function SMFGIndiaFullerton({
       await handleSaveDraft();
       router.push(`/portal/reports/${projectId}?status=submitted`);
     } catch (e: any) {
-      alert(`Error submitting report: ${e.message}`);
+      setMessage({ text: `Error submitting report: ${e.message}`, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -360,7 +363,7 @@ export default function SMFGIndiaFullerton({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (e: any) {
-      alert(`Error generating PDF preview: ${e.message}`);
+      setMessage({ text: `Error generating PDF preview: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -381,7 +384,7 @@ export default function SMFGIndiaFullerton({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (e: any) {
-      alert(`Error downloading PDF: ${e.message}`);
+      setMessage({ text: `Error downloading PDF: ${e.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -422,7 +425,7 @@ export default function SMFGIndiaFullerton({
         documentImageNames: [...(prev.documentImageNames || []), ...newNames],
       }));
     } catch (err: any) {
-      alert(`Error uploading documents: ${err.message}`);
+      setMessage({ text: `Error uploading documents: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -453,7 +456,7 @@ export default function SMFGIndiaFullerton({
         [mapField]: [...(prev[mapField] || []), urlData.publicUrl],
       }));
     } catch (err: any) {
-      alert(`Error uploading map: ${err.message}`);
+      setMessage({ text: `Error uploading map: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -494,7 +497,7 @@ export default function SMFGIndiaFullerton({
         propertyImageNames: [...(prev.propertyImageNames || []), ...newNames],
       }));
     } catch (err: any) {
-      alert(`Error uploading photographs: ${err.message}`);
+      setMessage({ text: `Error uploading photographs: ${err.message}`, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -864,6 +867,17 @@ export default function SMFGIndiaFullerton({
                 </select>
               </Field>
 
+              <Field label="Occupied From:">
+                <input
+                  type="text"
+                  className={inputCls}
+                  value={fields.occupiedFrom || ''}
+                  onChange={e => handleChange('occupiedFrom', e.target.value)}
+                  disabled={isReadOnly}
+                  placeholder="e.g. Since 2020 / NA"
+                />
+              </Field>
+
               <Field label="Name of Occupant:">
                 <input
                   type="text"
@@ -1070,6 +1084,16 @@ export default function SMFGIndiaFullerton({
                   className={inputCls}
                   value={fields.municipalLimits || ''}
                   onChange={e => handleChange('municipalLimits', e.target.value)}
+                  disabled={isReadOnly}
+                />
+              </Field>
+
+              <Field label="Name of Municipality / GP:">
+                <input
+                  type="text"
+                  className={inputCls}
+                  value={fields.municipalityName || ''}
+                  onChange={e => handleChange('municipalityName', e.target.value)}
                   disabled={isReadOnly}
                 />
               </Field>

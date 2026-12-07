@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useCallback } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
 import {
@@ -21,7 +20,6 @@ import {
   KotakHLLAPCategory,
   getKotakInitialFields,
   parseNum,
-  formatNum,
 } from './KotakHLLAPTypes';
 import {
   KotakGeneralSection,
@@ -58,15 +56,14 @@ export default function KotakHLLAPVacantLand({
   projectId,
   projectCode,
   initialFields,
-  status,
+  status: _status,
   userRole = 'REPORT_EMPLOYEE',
   bucketImages = [],
   prefill,
   onResetWizard,
   isReadOnly = false,
-  onCategoryChange,
+  onCategoryChange: _onCategoryChange,
 }: KotakHLLAPCategoryProps) {
-  const router = useRouter();
 
   const [fields, setFields] = useState<KotakHLLAPFields>(() =>
     getKotakInitialFields('VL', initialFields, prefill, bucketImages, projectCode)

@@ -3,9 +3,11 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, SelectWithCustom, STANDARD_ROOF_OPTIONS } from '../BaseBankReportComponents';
-import { sanitizePositiveInt } from '@/lib/bank-input-constraints';
-import { Lock, FileText, CheckCircle2, Building, MapPin, Ruler, Compass, Home, Plus, Trash2, ShieldAlert, Leaf, Calculator, Navigation, Zap, Upload, Image as ImageIcon, Calendar } from 'lucide-react';
+import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, SelectWithCustom, STANDARD_ROOF_OPTIONS,
+  BaseDateInput,
+} from '../BaseBankReportComponents';
+import { sanitizePositiveInt, parseSafeFloat } from '@/lib/bank-input-constraints';
+import { Lock, FileText, CheckCircle2, Building, MapPin, Ruler, Compass, Home, Plus, Trash2, ShieldAlert, Leaf, Calculator, Navigation, Zap, Upload, Image as ImageIcon } from 'lucide-react';
 import { PDFIKFFinanceRenderer } from '@/lib/banks/pdf-ikf-finance-renderer';
 
 // ─── Reusable Helper Components ─────────────────────────────────────────────
@@ -279,15 +281,6 @@ export function ValuationReportSection({
     return [];
   }, [fields.ikfDocsReceivedChecked]);
 
-  const handleDocCheckboxToggle = (docName: string) => {
-    let next: string[];
-    if (checkedDocs.includes(docName)) {
-      next = checkedDocs.filter((d) => d !== docName);
-    } else {
-      next = [...checkedDocs, docName];
-    }
-    handleChange('ikfDocsReceivedChecked', next);
-  };
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -358,22 +351,18 @@ export function ValuationReportSection({
 
           {/* Valuation Initiation Date: Date Picker */}
           <Field label={<span className="font-semibold text-gray-700">Valuation Initiation Date</span>}>
-            <input
-              type="date"
-              className={inputCls}
+            <BaseDateInput
               value={fields.ikfValuationInitiationDate || ''}
-              onChange={(e) => handleChange('ikfValuationInitiationDate', e.target.value)}
+              onChange={(val) => handleChange('ikfValuationInitiationDate', val)}
               disabled={isReadOnly}
             />
           </Field>
 
           {/* Valuation Inspection Date: Date Picker */}
           <Field label={<span className="font-semibold text-gray-700">Valuation Inspection Date</span>}>
-            <input
-              type="date"
-              className={inputCls}
+            <BaseDateInput
               value={fields.ikfValuationInspectionDate ?? (fields.dateOfInspection || '')}
-              onChange={(e) => handleChange('ikfValuationInspectionDate', e.target.value)}
+              onChange={(val) => handleChange('ikfValuationInspectionDate', val)}
               disabled={isReadOnly}
             />
           </Field>
@@ -399,15 +388,14 @@ export function ValuationReportSection({
               tooltipMessage=">>Auto calculating from [Current System Date]<<"
             >
               <div className="relative">
-                <input
-                  type="date"
-                  className={`${inputCls} ${
+                <BaseDateInput
+                  className={`${
                     fields.ikfReportDateEditOn
                       ? 'bg-[#e8f5e9] border-emerald-500 text-emerald-950 font-medium focus:ring-emerald-500'
                       : 'bg-gray-100/80 text-gray-700 cursor-not-allowed font-medium'
                   }`}
                   value={effectiveReportDate}
-                  onChange={(e) => handleChange('ikfReportDate', e.target.value)}
+                  onChange={(val) => handleChange('ikfReportDate', val)}
                   disabled={isReadOnly || !fields.ikfReportDateEditOn}
                 />
                 {!fields.ikfReportDateEditOn && (
@@ -3052,16 +3040,16 @@ export function ConclusionAndValuationSection({
 
   // Helper to compute row amount
   const getRowAutoAmount = (r: ValuationDetailRow): number => {
-    const area = parseFloat(r.area) || 0;
-    const rate = parseFloat(r.rate) || 0;
-    const compVal = r.completion !== undefined && r.completion !== '' ? parseFloat(r.completion) : 100;
+    const area = parseSafeFloat(r.area) || 0;
+    const rate = parseSafeFloat(r.rate) || 0;
+    const compVal = r.completion !== undefined && r.completion !== '' ? parseSafeFloat(r.completion) : 100;
     const compRatio = compVal > 1 ? compVal / 100 : (compVal >= 0 ? compVal : 1);
     return Math.round(area * rate * compRatio);
   };
 
   const getRowEffectiveAmount = (r: ValuationDetailRow): number => {
     if (r.amountEditOn) {
-      return parseFloat(r.amount) || 0;
+      return parseSafeFloat(r.amount) || 0;
     }
     return getRowAutoAmount(r);
   };
@@ -3078,10 +3066,10 @@ export function ConclusionAndValuationSection({
     : (sumValuationAmount > 0 ? String(sumValuationAmount) : (fields.ikfFairMarketValue || defaultFairMarketValue));
 
   // Depreciation of the Building
-  const depNumber = fields.ikfDepreciationOfBuildingNA ? 0 : (parseFloat(fields.ikfDepreciationOfBuilding) || 0);
+  const depNumber = fields.ikfDepreciationOfBuildingNA ? 0 : (parseSafeFloat(fields.ikfDepreciationOfBuilding) || 0);
 
   // Total Market Value of the Property (After Depreciation) (Fair Market Value - Depreciation, Edit button: OFF)
-  const fmvNumber = parseFloat(effectiveFairMarketValue) || 0;
+  const fmvNumber = parseSafeFloat(effectiveFairMarketValue) || 0;
   const autoTotalMarketValue = Math.max(0, fmvNumber - depNumber);
   const defaultTotalMarketValue = autoTotalMarketValue > 0 ? String(autoTotalMarketValue) : (fields.ikfTotalMarketValueAfterDepreciation || String(fmvNumber));
   const effectiveTotalMarketValue = fields.ikfTotalMarketValueAfterDepreciationEditOn
@@ -4284,11 +4272,9 @@ export function NoteAndDeclarationSection({
 
           {/* Date: Date Picker */}
           <Field label={<span className="font-semibold text-gray-700">Date</span>}>
-            <input
-              type="date"
-              className={inputCls}
+            <BaseDateInput
               value={fields.ikfValuationDate || ''}
-              onChange={(e) => handleChange('ikfValuationDate', e.target.value)}
+              onChange={(val) => handleChange('ikfValuationDate', val)}
               disabled={isReadOnly}
             />
           </Field>
@@ -4401,9 +4387,8 @@ export const IKF_FINANCE_CONFIG: BankConfig = {
     { id: 'ikf-section-6', title: 'CONCLUSION AND VALUATION OF THE PROPERTY:' },
     { id: 'ikf-section-7', title: 'Other Critical Check - Points' },
     { id: 'ikf-section-8', title: 'NOTE & Declaration' },
-    { id: 'section-9', title: 'Valuation Abstract' },
-    { id: 'section-10', title: 'Remarks' },
-    { id: 'section-12', title: 'Certificate' },
+    { id: 'section-7b', title: 'Land Valuation' },
+    { id: 'section-7c', title: 'Valuation Abstract' },
     { id: 'section-documents', title: 'Documents' },
     { id: 'section-maps', title: 'Maps' },
     { id: 'section-photographs', title: 'Photographs' },

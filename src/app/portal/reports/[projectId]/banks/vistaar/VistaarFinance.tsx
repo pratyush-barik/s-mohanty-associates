@@ -1,5 +1,6 @@
 'use client';
 
+import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useMemo, useCallback } from 'react';
@@ -7,7 +8,8 @@ import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
   Section,
@@ -25,11 +27,10 @@ import { SignatureStampControl,
   FloatingNavigator,
   NavItem,
   formatReportDate,
-  EarliestFieldVisitBadge,
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
 } from '../BaseBankReportComponents';
-import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import { formatIndianCurrency } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { PDFVistaarFinanceRenderer } from '@/lib/banks/pdf-vistaar-finance-renderer';
 
@@ -257,10 +258,10 @@ export default function VistaarFinance({
       const constNA = isNAVal(next.adoptableBUASqft) || isNAVal(next.constructionRatePerSqft);
       const bothNA = landNA && constNA;
 
-      const landArea = landNA ? 0 : parseFloat(String(next.landAreaSqft || 0)) || 0;
-      const recRateLand = landNA ? 0 : parseFloat(String(next.recRateLandPerSqft || 0)) || 0;
-      const bua = constNA ? 0 : parseFloat(String(next.adoptableBUASqft || 0)) || 0;
-      const constRate = constNA ? 0 : parseFloat(String(next.constructionRatePerSqft || 0)) || 0;
+      const landArea = landNA ? 0 : parseSafeFloat(String(next.landAreaSqft || 0)) || 0;
+      const recRateLand = landNA ? 0 : parseSafeFloat(String(next.recRateLandPerSqft || 0)) || 0;
+      const bua = constNA ? 0 : parseSafeFloat(String(next.adoptableBUASqft || 0)) || 0;
+      const constRate = constNA ? 0 : parseSafeFloat(String(next.constructionRatePerSqft || 0)) || 0;
 
       const calcLandVal = Math.round(landArea * recRateLand);
       const calcConstVal = Math.round(bua * constRate);
@@ -306,7 +307,7 @@ export default function VistaarFinance({
         [fieldKey]: [...(prev[fieldKey] || []), ...urls],
       }));
     } catch (err: any) {
-      alert('Error uploading map image: ' + err.message);
+      setMessage({ text: 'Error uploading map image: ' + err.message, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -340,7 +341,7 @@ export default function VistaarFinance({
         documentImageNames: [...(prev.documentImageNames || []), ...names],
       }));
     } catch (err: any) {
-      alert('Error uploading documents: ' + err.message);
+      setMessage({ text: 'Error uploading documents: ' + err.message, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -374,7 +375,7 @@ export default function VistaarFinance({
         propertyImageNames: [...(prev.propertyImageNames || []), ...names],
       }));
     } catch (err: any) {
-      alert('Error uploading photos: ' + err.message);
+      setMessage({ text: 'Error uploading photos: ' + err.message, type: 'error' });
     } finally {
       setUploading(false);
     }
@@ -416,10 +417,10 @@ export default function VistaarFinance({
         valuation_amount: fields.marketValue100 || 0,
         updated_at: new Date().toISOString(),
       });
-      alert('Report submitted successfully!');
+      setMessage({ text: 'Report submitted successfully!', type: 'success' });
       router.refresh();
     } catch (err: any) {
-      alert('Error submitting report: ' + err.message);
+      setMessage({ text: 'Error submitting report: ' + err.message, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -442,7 +443,7 @@ export default function VistaarFinance({
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
     } catch (err: any) {
-      alert(`Error previewing PDF: ${err.message}`);
+      setMessage({ text: `Error previewing PDF: ${err.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -462,7 +463,7 @@ export default function VistaarFinance({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      alert(`Error downloading PDF: ${err.message}`);
+      setMessage({ text: `Error downloading PDF: ${err.message}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }

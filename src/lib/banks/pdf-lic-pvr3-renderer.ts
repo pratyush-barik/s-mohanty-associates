@@ -3,7 +3,7 @@ import {
   CONTENT_W,
 } from '../pdf-bank-renderer';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue, formatAreaValue } from '../bank-input-constraints';
+import { formatYearsValue, formatAreaValue, parseSafeFloat } from '../bank-input-constraints';
 
 export class PDFLICPVR3Renderer extends PDFBankRenderer {
   private fields: any;
@@ -146,22 +146,22 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
       { label: 'Guide Value', value: '', labelWidth: vColW[5], valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
-    const landArea = parseFloat(this.getF('landAreaSqft', '0')) || 0;
-    const landRate = parseFloat(this.getF('landRateSft', '0')) || 0;
+    const landArea = parseSafeFloat(this.getF('landAreaSqft', '0')) || 0;
+    const landRate = parseSafeFloat(this.getF('landRateSft', '0')) || 0;
     const landVal = Math.round(landArea * landRate);
-    const landGuideRate = parseFloat(this.getF('landGuidelineRate', '0')) || 0;
+    const landGuideRate = parseSafeFloat(this.getF('landGuidelineRate', '0')) || 0;
     const landGuideVal = Math.round(landArea * landGuideRate);
 
-    const gfArea = parseFloat(this.getF('bldgGfArea', '0')) || 0;
-    const gfRate = parseFloat(this.getF('bldgGfRate', '0')) || 0;
+    const gfArea = parseSafeFloat(this.getF('bldgGfArea', '0')) || 0;
+    const gfRate = parseSafeFloat(this.getF('bldgGfRate', '0')) || 0;
     const gfVal = Math.round(gfArea * gfRate);
-    const gfGuideRate = parseFloat(this.getF('bldgGfGuideRate', '0')) || 0;
+    const gfGuideRate = parseSafeFloat(this.getF('bldgGfGuideRate', '0')) || 0;
     const gfGuideVal = Math.round(gfArea * gfGuideRate);
 
-    const ffArea = parseFloat(this.getF('bldgFfArea', '0')) || 0;
-    const ffRate = parseFloat(this.getF('bldgFfRate', '0')) || 0;
+    const ffArea = parseSafeFloat(this.getF('bldgFfArea', '0')) || 0;
+    const ffRate = parseSafeFloat(this.getF('bldgFfRate', '0')) || 0;
     const ffVal = Math.round(ffArea * ffRate);
-    const ffGuideRate = parseFloat(this.getF('bldgFfGuideRate', '0')) || 0;
+    const ffGuideRate = parseSafeFloat(this.getF('bldgFfGuideRate', '0')) || 0;
     const ffGuideVal = Math.round(ffArea * ffGuideRate);
 
     const totalMV = landVal + gfVal + ffVal;
