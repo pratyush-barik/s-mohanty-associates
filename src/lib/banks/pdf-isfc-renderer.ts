@@ -113,9 +113,9 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     const propertyOwner = this.cleanStr(f.isfcPropertyOwner ?? f.propertyOwner ?? f.customerName, '');
     const propertyAddress = this.cleanStr(f.isfcPropertyAddress ?? f.propertyAddress ?? f.legalAddress, '');
     const purposeOfValuation = this.resolveCustom(
-      f.isfcPurposeOfValuation || 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY',
+      f.isfcPurposeOfValuation ?? '',
       f.isfcPurposeOfValuationCustom,
-      this.cleanStr(f.purpose, 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY')
+      this.cleanStr(f.purpose, '')
     );
     const defaultFirm = this.cleanStr(f.valuerFirm, 'S MOHANTY ASSOCIATES');
     const preparedBy = Boolean(f.isfcPreparedByEditOn)

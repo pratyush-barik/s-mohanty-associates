@@ -29,6 +29,9 @@ import { SignatureStampControl,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
   DocumentsProvidedCheckboxGroup,
+  resolveReportService,
+  resolveReportSubject,
+  resolveInitialPurposeValue,
 } from '../BaseBankReportComponents';
 import { sanitizePositiveFloatWithNA, extractDecimalFromLegacy, parseSafeFloat } from '@/lib/bank-input-constraints';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
@@ -48,9 +51,7 @@ export const AYE_FINANCE_CONFIG: BankConfig = {
   bankId: 'AYE FINANCE LTD',
   subTemplateId: '',
   displayName: 'Aye Finance Ltd',
-  defaultValues: {
-    purpose: 'Mortgage / Fair Market Value for collateral security',
-  },
+  defaultValues: {},
   getPDFRenderer: (fields: any, projectCode?: string) =>
     new PDFAyeFinanceRenderer({ ...fields, projectCode }),
 };
@@ -103,7 +104,7 @@ export default function AyeFinance({
 }: AyeFinanceProps) {
   const isReadOnly = isReadOnlyProp || userRole === 'viewer' || status === 'completed';
 
-  // â”€â”€ State Initialization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── State Initialization ──────────────────────────────────────────
   const [fields, setFields] = useState<Record<string, any>>(() => {
     const raw = rawInitialFields || {};
     const earliestVisit = getEarliestFieldVisit(bucketImages, prefill);
@@ -116,7 +117,7 @@ export default function AyeFinance({
       refNo: raw.refNo || projectCode || '',
       dateOfSiteVisit: visitDate,
       dateOfReport: repDate,
-      purposeOfValuation: raw.purposeOfValuation || 'To Assess Fair Market Value for collateral security',
+      purposeOfValuation: resolveInitialPurposeValue(raw.purposeOfValuation, prefill, raw),
       ascCode: raw.ascCode || '',
       valuerName: raw.valuerName || 'S MOHANTY ASSOCIATES',
 
@@ -531,8 +532,9 @@ export default function AyeFinance({
         bankName={fields.organisationTemplate || fields.bankName || 'AYE FINANCE LTD'}
         subclass={fields.organisationSubTemplate || undefined}
         formatName="Technical Valuation Report Format"
-        serviceType={fields.serviceType || prefill?.purpose || undefined}
-        subjectType={fields.subjectType || prefill?.propertyType || undefined}
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         onResetWizard={onResetWizard}
         title="Valuation Report Builder"
         description="Annexure 1.1 Technical Report — Comprehensive 5-Page Standard Layout."
@@ -608,7 +610,7 @@ export default function AyeFinance({
               <input
                 type="text"
                 className={inputCls}
-                value={fields.purposeOfValuation || ''}
+                value={fields.purposeOfValuation ?? ''}
                 onChange={(e) => handleChange('purposeOfValuation', e.target.value)}
                 disabled={isReadOnly}
               />

@@ -28,6 +28,8 @@ import {
   formatReportDate,
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -38,7 +40,6 @@ export const VARTHANA_FINANCE_CONFIG: BankConfig = {
   subTemplateId: '',
   displayName: 'Varthana Finance (School Loans)',
   defaultValues: {
-    purpose: 'School & Educational Institution Infrastructure Valuation',
   },
 };
 
@@ -471,10 +472,13 @@ export default function VarthanaFinance({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* â”€â”€ Bank Report Header â”€â”€ */}
+      {/* ── Bank Report Header ── */}
       <BankReportHeader
         bankName="Varthana Finance"
         subTemplate="School Loans Format"
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         description="School & Educational Institution Infrastructure Valuation Engine."
         projectCode={projectCode}
         earliestVisit={earliestVisit}
@@ -489,9 +493,9 @@ export default function VarthanaFinance({
         }
       />
 
-      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
-        {/* â”€â”€ Left Form Column â”€â”€ */}
+        {/* ── Left Form Column ── */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
         {/* 1. Header & Application Details */}
@@ -1219,7 +1223,7 @@ export default function VarthanaFinance({
         />
       </div>
 
-      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+      {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 

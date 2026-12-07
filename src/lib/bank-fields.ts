@@ -167,7 +167,7 @@ export interface BaseReportFields {
   bankName: string;
   branchName: string;
   to: string;
-  purpose: string;
+  purpose?: string;
 
   // Section 2 – Surrounding Locality Details
   wardNo: string;
@@ -426,6 +426,8 @@ export interface BankConfig {
   fieldLabels?: Record<string, string>;
   /** Default value overrides merged into the base defaults */
   defaultValues?: Partial<BaseReportFields>;
+  /** Derives initial field values dynamically from the project Subject on new/unsaved drafts */
+  getSubjectDefaults?: (subject: string, saved: Record<string, any>) => Record<string, any>;
   /** Extra fields injected into existing sections: sectionId → field configs */
   extraFields?: Record<string, ExtraFieldConfig[]>;
   /** Entirely new sections added to the form */
@@ -458,6 +460,126 @@ export interface BankConfig {
     imageResults: (Uint8Array | null)[],
     fmtDate: (d: string) => string
   ) => Promise<Uint8Array>;
+}
+
+export interface ReportPrefillClassification {
+  purpose?: string;
+  propertyType?: string;
+  serviceType?: string;
+  subjectType?: string;
+}
+
+const LEGACY_SERVICE_IDS = new Set([
+  'mortgage_loan',
+  'banking_services',
+  'sarfaesi_recovery',
+  'land_valuation',
+  'building_valuation',
+  'project_construction',
+  'corporate_assets',
+  'ibc_insolvency',
+  'development_investment',
+  'government_statutory',
+  'specialized_property',
+  'market_research',
+  'customized_valuation',
+]);
+
+const LEGACY_CLASSIFICATION_STUBS = new Set([
+  'valuation report builder',
+  'mortgage_and_loan_security_valuation',
+  'home_loan_valuation',
+  'desktop / post disbursal valuation',
+  'land & building / hl-lap-sme',
+  'bungalow / individual house / resale',
+  'agri-commerce & land',
+  'flat & apartment',
+  'land & building',
+  'standard valuation / npa / retail & commercial housing',
+  'housing loan / loan against property (lap)',
+  'affordable housing / msme finance',
+  'technical valuation with schedule i construction details',
+  'sme / business loan group valuation',
+  'self construction / hel / hil valuation',
+  'immovable property valuation',
+]);
+
+const isStubOrEmpty = (val?: string | null): boolean => {
+  const s = (val || '').trim();
+  if (!s) return true;
+  const low = s.toLowerCase();
+  return LEGACY_SERVICE_IDS.has(low) || LEGACY_CLASSIFICATION_STUBS.has(low);
+};
+
+/**
+ * Resolves the report header "Service" badge uniformly to match ManualCaseForm's
+ * "Services Offered" (prefill.purpose, e.g. "Home Loan Valuation").
+ */
+export function resolveReportService(
+  prefill?: ReportPrefillClassification | null,
+  initialFields?: Record<string, any> | null
+): string {
+  const preService = (prefill?.purpose || '').trim();
+  const preCategory = (prefill?.propertyType || '').trim();
+  const savedService = typeof initialFields?.serviceType === 'string' ? initialFields.serviceType.trim() : '';
+
+  const isLegacySwapped =
+    Boolean(preService) &&
+    Boolean(savedService) &&
+    savedService.toLowerCase() !== preService.toLowerCase() &&
+    (LEGACY_SERVICE_IDS.has(savedService.toLowerCase()) ||
+      (Boolean(preCategory) && savedService.toLowerCase() === preCategory.toLowerCase()));
+
+  if (savedService && !isStubOrEmpty(savedService) && !isLegacySwapped) {
+    return savedService;
+  }
+  if (preService) return preService;
+  const preLegacy = (prefill?.serviceType || '').trim();
+  if (preLegacy && !isStubOrEmpty(preLegacy)) return preLegacy;
+  return savedService && !isStubOrEmpty(savedService) ? savedService : '';
+}
+
+/**
+ * Resolves the report header "Subject" badge uniformly to match ManualCaseForm's
+ * "Service Category" (prefill.propertyType, e.g. "Mortgage & Loan Security Valuation").
+ */
+export function resolveReportSubject(
+  prefill?: ReportPrefillClassification | null,
+  initialFields?: Record<string, any> | null
+): string {
+  const preService = (prefill?.purpose || '').trim();
+  const preCategory = (prefill?.propertyType || '').trim();
+  const savedSubject = typeof initialFields?.subjectType === 'string' ? initialFields.subjectType.trim() : '';
+
+  const isLegacySwapped =
+    Boolean(preCategory) &&
+    Boolean(savedSubject) &&
+    savedSubject.toLowerCase() !== preCategory.toLowerCase() &&
+    Boolean(preService) &&
+    savedSubject.toLowerCase() === preService.toLowerCase();
+
+  if (savedSubject && !isStubOrEmpty(savedSubject) && !isLegacySwapped) {
+    return savedSubject;
+  }
+  if (preCategory) return preCategory;
+  const preLegacy = (prefill?.subjectType || '').trim();
+  if (preLegacy && !isStubOrEmpty(preLegacy)) return preLegacy;
+  return savedSubject && !isStubOrEmpty(savedSubject) ? savedSubject : '';
+}
+
+/**
+ * Derives an initial Purpose field value verbatim from the project's Subject,
+ * preserving saved values (including intentional empty strings) on existing drafts.
+ */
+export function resolveInitialPurposeValue(
+  savedValue: unknown,
+  prefill?: ReportPrefillClassification | null,
+  initialFields?: Record<string, any> | null
+): string {
+  if (savedValue !== undefined && savedValue !== null) {
+    return String(savedValue);
+  }
+  return resolveReportSubject(prefill, initialFields);
 }
 
 /**

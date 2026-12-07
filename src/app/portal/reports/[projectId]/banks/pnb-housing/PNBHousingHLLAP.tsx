@@ -29,6 +29,8 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFPNBHousingRenderer } from '@/lib/banks/pdf-pnb-housing-renderer';
@@ -36,9 +38,8 @@ import { PDFPNBHousingRenderer } from '@/lib/banks/pdf-pnb-housing-renderer';
 export const PNB_HOUSING_HL_LAP_CONFIG: BankConfig = {
   bankId: 'PNB HOUSING FINANCE LTD',
   subTemplateId: 'HL-LAP',
-  displayName: 'PNB Housing Finance Ltd â€” HL-LAP',
+  displayName: 'PNB Housing Finance Ltd — HL-LAP',
   defaultValues: {
-    purpose: 'Housing Loan / Loan Against Property',
   },
 };
 
@@ -393,6 +394,9 @@ export default function PNBHousingHLLAP({
         <BankReportHeader
           bankName={fields.organisationTemplate || 'PNB HOUSING FINANCE LTD'}
           subclass={fields.organisationSubTemplate || 'HL-LAP'}
+          serviceType={resolveReportService(prefill, fields)}
+          subjectType={resolveReportSubject(prefill, fields)}
+          prefill={prefill}
           clientType="organisation"
           category="Bank & FIS"
           onResetWizard={onResetWizard}
@@ -406,9 +410,9 @@ export default function PNBHousingHLLAP({
         />
       </div>
 
-      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
-        {/* â”€â”€ Left Form Column â”€â”€ */}
+        {/* ── Left Form Column ── */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
         {/* 1. Header & Branch */}
@@ -1317,7 +1321,7 @@ export default function PNBHousingHLLAP({
         />
       </div>
 
-      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+      {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 

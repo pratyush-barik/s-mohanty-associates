@@ -16,6 +16,7 @@ import { UnitInput } from '@/components/UnitInput';
 import { SelectWithCustom, STANDARD_ROOF_OPTIONS } from '@/components/SelectWithCustom';
 import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue } from '@/lib/unit-input-formatters';
 import { BaseDateInput, getEarliestFieldVisit, uploadReportMediaFiles, type FieldVisitInfo } from './banks/BaseBankReportComponents';
+import { resolveReportService, resolveReportSubject } from '@/lib/bank-fields';
 // @ts-ignore
 import * as XLSX from 'xlsx';
 
@@ -260,7 +261,7 @@ interface ReportFields {
   bankName: string;
   branchName: string;
   to: string;
-  purpose: string;
+  purpose?: string;
 
   // Section 2 – Surrounding Locality Details
   wardNo: string;
@@ -450,7 +451,6 @@ const DEFAULT_FIELDS: ReportFields = {
   bankName: '',
   branchName: '',
   to: '',
-  purpose: 'Home Loan',
 
   wardNo: '',
   vicinity: 'Residential',
@@ -1925,20 +1925,10 @@ interface GeneralReportBuilderProps {
 }
 
 export default function GeneralReportBuilder({ projectId, projectCode, initialFields, status, userRole = 'REPORT_EMPLOYEE', bucketImages = [], prefill, onWizardComplete: _onWizardComplete, onNavigateToBuilder: _onNavigateToBuilder, onResetWizard }: GeneralReportBuilderProps) {
-  const mappedServiceId = prefill?.propertyType
-    ? SERVICES_LIST.find(s => s.title.toLowerCase() === prefill.propertyType?.toLowerCase())?.id
-    : undefined;
-
-  const initialServiceType = initialFields?.serviceType;
-  const isValidServiceType = initialServiceType && SERVICES_LIST.some(s => s.id === initialServiceType);
-
-  const finalServiceType = isValidServiceType
-    ? initialServiceType
-    : (mappedServiceId || DEFAULT_FIELDS.serviceType);
-
-  const finalSubjectType = initialFields?.subjectType || prefill?.purpose || DEFAULT_FIELDS.subjectType;
+  const finalServiceType = resolveReportService(prefill, initialFields);
+  const finalSubjectType = resolveReportSubject(prefill, initialFields);
   const finalValuationLayout = initialFields?.valuationLayout ||
-    (/apartment|flat/i.test(finalSubjectType || '') ? 'apartment' : 'land_building');
+    (/apartment|flat/i.test([prefill?.purpose, prefill?.propertyType, finalServiceType, finalSubjectType].filter(Boolean).join(' ')) ? 'apartment' : 'land_building');
 
   const firstFieldAgentVisit = useMemo(() => {
     return getEarliestFieldVisit(bucketImages, prefill);
@@ -3397,12 +3387,16 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
               <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
                 Individual
               </span>
-              <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-                Service: {(SERVICES_LIST.find(s => s.id === fields.serviceType)?.title || fields.serviceType || '').replace(/_/g, ' ')}
-              </span>
-              <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
-                Subject: {(fields.subjectType || '').replace(/_/g, ' ')}
-              </span>
+              {fields.serviceType && (
+                <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
+                  Service: {(SERVICES_LIST.find(s => s.id === fields.serviceType)?.title || fields.serviceType || '').replace(/_/g, ' ')}
+                </span>
+              )}
+              {fields.subjectType && (
+                <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
+                  Subject: {(fields.subjectType || '').replace(/_/g, ' ')}
+                </span>
+              )}
               {fields.valuationLayout && (
                 <span className="text-xs font-bold text-[#0f2038] bg-white px-3 py-1.5 rounded-full border border-[#dee2e6] shadow-sm flex items-center gap-1.5 uppercase">
                   <span className={`w-1.5 h-1.5 rounded-full ${fields.valuationLayout === 'apartment' ? 'bg-purple-500' : 'bg-green-500'}`}></span>

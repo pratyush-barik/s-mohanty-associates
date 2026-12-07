@@ -25,6 +25,9 @@ import {
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
   BaseDateInput,
+  resolveReportService,
+  resolveReportSubject,
+  resolveInitialPurposeValue,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -89,7 +92,7 @@ export default function IDBIBankAbove5CR({
       borrowerName: saved.borrowerName || pf.customerName || pf.applicantName || '',
 
       // I. GENERAL
-      purposeOfValuation: saved.purposeOfValuation !== undefined ? saved.purposeOfValuation : 'To assess the present Market Value of the Property for Loan purpose',
+      purposeOfValuation: resolveInitialPurposeValue(saved.purposeOfValuation, pf, saved),
       inspectionDate: saved.inspectionDate || pf.inspectionDate || '',
       valuationDate: saved.valuationDate || pf.reportDate || formatReportDate(new Date().toISOString()),
       documentsProduced: saved.documentsProduced || ['Sale Deed', '', ''],
@@ -475,6 +478,9 @@ export default function IDBIBankAbove5CR({
       <BankReportHeader
         bankName="IDBI Bank"
         subclass={isFlat ? 'Above 5CR (Flat / Apartment)' : 'Above 5CR (Land & Building)'}
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         clientType="organisation"
         category="Bank & FIS"
         onResetWizard={onResetWizard}
@@ -541,6 +547,19 @@ export default function IDBIBankAbove5CR({
               value={fields.borrowerName}
               onChange={(e) => handleChange('borrowerName', e.target.value)}
               disabled={isReadOnly}
+            />
+          </Field>
+        </div>
+
+        <div className="mt-4">
+          <Field label="1. Purpose for which the valuation is made">
+            <textarea
+              className={inputCls}
+              rows={2}
+              value={fields.purposeOfValuation ?? ''}
+              onChange={(e) => handleChange('purposeOfValuation', e.target.value)}
+              disabled={isReadOnly}
+              placeholder="Enter purpose of valuation..."
             />
           </Field>
         </div>

@@ -365,7 +365,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     // Purpose of Valuation
     this.draw2Col(
       'Purpose of Valuation',
-      this.getF('purposeOfValuation', 'To Assess Fair Market Value for collateral security'),
+      this.getF('purposeOfValuation', ''),
       true,
       spineW
     );

@@ -3647,7 +3647,6 @@ export const GRIHUM_HOUSING_CONFIG: BankConfig = {
     'section-photographs-title': 'PROPERTY PHOTOGRAPHS',
   },
   defaultValues: {
-    purpose: 'Housing Loan / Mortgage',
     // Section 1
     grihamValuationAgency: DEFAULT_VALUATION_AGENCY,
     grihamValuationAgencyEditOn: false,

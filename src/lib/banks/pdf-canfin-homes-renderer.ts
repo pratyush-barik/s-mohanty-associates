@@ -97,7 +97,7 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     });
 
     const drawCenteredBold = (text: string, size: number, ySpaceAfter: number, underline: boolean = false) => {
-      const cleanText = text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+      const cleanText = this.sanitizeText(text);
       const maxWidth = PAGE_W - 2 * bmx - 140;
       const lines = this.wrapText(cleanText, maxWidth, size, true);
 
@@ -171,7 +171,7 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     drawCenteredBold(`REALIZABLE VALUE: ${realizableValue || '0.00'}`, FONT_SIZE, 40);
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(this.fv('canfinHomesPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY'), FONT_SIZE, 40);
+    drawCenteredBold(this.fv('canfinHomesPurposeOfValuation', '') || 'NA', FONT_SIZE, 40);
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
     drawCenteredBold(this.fv('canfinHomesPreparedByCompany', 'S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
@@ -204,7 +204,12 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
 
   private drawSection2() {
     this.drawSectionHeader('2. GENERAL');
-    this.drawSimpleRow('Purpose Of Loan', this.fvChoice('canfinHomesPurposeOfLoanDropdown', 'canfinHomesPurposeOfLoan'));
+    const loanPurposeVal =
+      this.fv('canfinHomesPurposeOfLoan', '') ||
+      (this.fv('canfinHomesPurposeOfLoanDropdown', '') !== 'Custom'
+        ? this.fv('canfinHomesPurposeOfLoanDropdown', '')
+        : '');
+    this.drawSimpleRow('Purpose Of Loan', loanPurposeVal || 'NA');
     this.drawSimpleRow('Name of the Customer', this.fv('canfinHomesCustomerName'));
     
     const isDocHolderEditOn = this.fields.canfinHomesEnableDocHolderEdit || false;

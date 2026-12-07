@@ -165,7 +165,7 @@ export function HDFCGeneralSection({ fields, handleChange, isReadOnly = false }:
           <input
             type="text"
             className={inputCls}
-            value={fields.purpose || 'Home Loan / LAP / Business Loan Group'}
+            value={fields.purpose ?? ''}
             onChange={(e) => handleChange('purpose', e.target.value)}
             disabled={isReadOnly}
           />

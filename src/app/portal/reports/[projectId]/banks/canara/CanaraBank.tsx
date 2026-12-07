@@ -2,7 +2,7 @@
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useState, ReactNode } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { PDFCanaraBankRenderer } from '@/lib/banks/pdf-canara-bank-renderer';
 import * as XLSX from 'xlsx';
 import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
@@ -446,6 +446,9 @@ export const CANARA_BANK_CONFIG: BankConfig = {
     'section-maps-title': 'MAPS',
     'section-photographs-title': 'PROPERTY PHOTOGRAPHS',
   },
+  getSubjectDefaults: (subject, saved) => ({
+    canaraPurposeOfValuation: resolveInitialPurposeValue(saved.canaraPurposeOfValuation, { propertyType: subject }, saved),
+  }),
   defaultValues: {
     // ── Section 1: Cover Page ──
     canaraPropertyOwners: [{ name: '', relationship: 'S/O', relativeName: '' }],
@@ -463,9 +466,6 @@ export const CANARA_BANK_CONFIG: BankConfig = {
     canaraEnableDateOfValuationEdit: false,
     canaraFullLegalPropertyDescription: '',
     canaraEnableLegalDescEdit: false,
-    canaraEnablePurposeEdit: false,
-    canaraPurposeOfValuationDropdown: 'default',
-    canaraPurposeOfValuation: 'To assess the present market value of the property for loan purpose',
     canaraPreparedByValuerName: 'Er. Satyajit Mohanty, (B.E, Civil) FIV',
     canaraPreparedByValuerNameNA: false,
     canaraPreparedByGovtReg: 'Registered Valuer, Govt. of India (Regd. No.-107/2016-17, Cat -I)',
@@ -495,7 +495,6 @@ export const CANARA_BANK_CONFIG: BankConfig = {
     canaraPreparedByMobile: '9937023855/9437074855',
     canaraPreparedByMobileNA: false,
     // ── Section 2: Part I — GENERAL ──
-    canaraPurposeForValuation: '',
     canaraDateOfInspection: '',
     canaraDateOfValuationMade: '',
     canaraDocumentI: '', canaraDocumentINA: false,
@@ -796,34 +795,14 @@ export const CANARA_BANK_CONFIG: BankConfig = {
           <div className="rounded-xl p-5 space-y-4 border border-teal-200" style={{ backgroundColor: '#e6fffa' }}>
             <h3 className="font-bold text-gray-700 border-b border-teal-200 pb-2">PURPOSE OF VALUATION</h3>
             <Field label="PURPOSE OF VALUATION">
-              <div className="space-y-3">
-                <select
-                  className={inputCls}
-                  value={fields.canaraPurposeOfValuationDropdown || 'default'}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    handleChange('canaraPurposeOfValuationDropdown', val);
-                    if (val === 'default') {
-                      handleChange('canaraPurposeOfValuation', 'To assess the present market value of the property for loan purpose');
-                    } else if (val === 'presentmarket') {
-                      handleChange('canaraPurposeOfValuation', 'To assess the present market value of the property');
-                    } else if (val === 'incometax') {
-                      handleChange('canaraPurposeOfValuation', 'To assess capital gain for income tax');
-                    } else {
-                      handleChange('canaraPurposeOfValuation', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                >
-                  <option value="default">To assess the present market value of the property for loan purpose</option>
-                  <option value="presentmarket">To assess the present market value of the property</option>
-                  <option value="incometax">To assess capital gain for income tax</option>
-                  <option value="custom">Custom</option>
-                </select>
-                {fields.canaraPurposeOfValuationDropdown === 'custom' && (
-                  <textarea className={inputCls} rows={2} placeholder="Enter custom purpose of valuation..." value={fields.canaraPurposeOfValuation || ''} onChange={(e) => handleChange('canaraPurposeOfValuation', e.target.value)} disabled={isReadOnly} />
-                )}
-              </div>
+              <textarea
+                className={inputCls}
+                rows={2}
+                placeholder="Enter purpose of valuation..."
+                value={fields.canaraPurposeOfValuation ?? ''}
+                onChange={(e) => handleChange('canaraPurposeOfValuation', e.target.value)}
+                disabled={isReadOnly}
+              />
             </Field>
           </div>
 
@@ -974,22 +953,18 @@ export const CANARA_BANK_CONFIG: BankConfig = {
             {/* ── Container 1: Inspection Details ── */}
             <div className="rounded-xl p-5 space-y-4" style={{ backgroundColor: '#e6f2ff' }}>
               <h3 className="font-bold text-gray-700 border-b border-blue-200 pb-2">Inspection Details</h3>
-              <Field label={<div className="flex items-center justify-between w-full"><span>1. Purpose for which the valuation is made</span><EditSwitch checked={fields.canaraEnablePurposeEdit} onChange={v => handleChange('canaraEnablePurposeEdit', v)} disabled={isReadOnly} /></div>}>
-                <div className="relative" title={!fields.canaraEnablePurposeEdit ? '>>Prefill from section 1, field "PURPOSE OF VALUATION"<<.' : undefined}>
-                    <textarea
-                      className={`${inputCls} ${!fields.canaraEnablePurposeEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
-                      rows={3}
-                      value={fields.canaraEnablePurposeEdit ? (fields.canaraPurposeForValuation || '') : (fields.canaraPurposeOfValuation || '')}
-                      onChange={e => handleChange('canaraPurposeForValuation', e.target.value)}
-                      readOnly={isReadOnly || !fields.canaraEnablePurposeEdit}
-                      placeholder="Enter purpose of valuation..."
-                    />
-                    {!fields.canaraEnablePurposeEdit && (
-                      <div className="absolute top-2 right-2 flex items-center pr-1 group cursor-help">
-                        <Lock className="w-5 h-5 text-gray-400 group-hover:text-gray-600" />
-                      </div>
-                    )}
-                  </div>
+              <Field label="1. Purpose for which the valuation is made">
+                <textarea
+                  className={inputCls}
+                  rows={3}
+                  value={fields.canaraPurposeForValuation !== undefined && (fields.canaraEnablePurposeEdit !== false || fields.canaraPurposeForValuation !== '') ? fields.canaraPurposeForValuation : (fields.canaraPurposeOfValuation ?? '')}
+                  onChange={e => {
+                    handleChange('canaraPurposeForValuation', e.target.value);
+                    if (fields.canaraEnablePurposeEdit === false) handleChange('canaraEnablePurposeEdit', true);
+                  }}
+                  disabled={isReadOnly}
+                  placeholder="Enter purpose of valuation..."
+                />
               </Field>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="2. a) Date of inspection">

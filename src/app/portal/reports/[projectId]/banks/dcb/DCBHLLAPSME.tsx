@@ -4,7 +4,7 @@ import { sanitizeFilenameCode } from '@/lib/utils';
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { saveReportDraft } from '@/app/actions/project';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
 import { SignatureStampControl,
   BankReportHeader,
@@ -28,6 +28,8 @@ import { SignatureStampControl,
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFDcbHlLapSmeRenderer } from '@/lib/banks/pdf-dcb-hl-lap-sme-renderer';
@@ -36,9 +38,11 @@ import { sanitizePositiveFloatWithNA } from '@/lib/bank-input-constraints';
 export const DCB_HL_LAP_SME_CONFIG: BankConfig = {
   bankId: 'DCB BANK',
   subTemplateId: 'HL-LAP-SME',
-  displayName: 'DCB Bank â€” HL-LAP-SME',
+  displayName: 'DCB Bank — HL-LAP-SME',
+  getSubjectDefaults: (subject, saved) => ({
+    purposeOfValuation: resolveInitialPurposeValue(saved.purposeOfValuation, { propertyType: subject }, saved),
+  }),
   defaultValues: {
-    purposeOfValuation: 'To assess fair market value for collateral security',
     valuationRequestedBy: '',
     typeOfLoan: '',
     suburbName: 'NA',
@@ -201,7 +205,7 @@ export default function DCBHLLAPSME({
     setFields((prev: any) => ({ ...prev, [key]: value }));
   }, []);
 
-  // â”€â”€ Real-time Auto-Calculations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Real-time Auto-Calculations ───────────────────────────────────────────
   const parseNum = (val: any) => {
     if (!val) return 0;
     const n = parseFloat(String(val).replace(/,/g, '').replace(/[^0-9.-]/g, ''));
@@ -350,15 +354,16 @@ export default function DCBHLLAPSME({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* â”€â”€ Universal Bank Report Header â”€â”€ */}
+      {/* ── Universal Bank Report Header ── */}
       <BankReportHeader
         bankName="DCB BANK"
         subclass="HL-LAP-SME"
         formatName="DCB Bank Valuation Format (HL-LAP-SME)"
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         clientType="organisation"
         category={fields.institutionCategory || 'Bank & FIS'}
-        serviceType={fields.serviceType || 'Mortgage & Loan Security Valuation'}
-        subjectType={fields.subjectType || 'Land & Building / HL-LAP-SME'}
         onResetWizard={onResetWizard}
         earliestVisit={earliestVisit}
         projectCode={projectCode}
@@ -372,7 +377,7 @@ export default function DCBHLLAPSME({
         }
       />
 
-      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
@@ -414,7 +419,7 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.purposeOfValuation || ''}
+                    value={fields.purposeOfValuation ?? ''}
                     onChange={(e) => handleChange('purposeOfValuation', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1401,7 +1406,7 @@ export default function DCBHLLAPSME({
                       disabled={isReadOnly}
                       placeholder="Representative Name"
                     />
-                    <span>who personally inspected the property on {fields.inspectionDate || 'â€”'}.</span>
+                    <span>who personally inspected the property on {fields.inspectionDate || '—'}.</span>
                   </div>
                 </div>
 
@@ -1477,7 +1482,7 @@ export default function DCBHLLAPSME({
             />
           </div>
 
-          {/* â”€â”€ Report Action Bar (Bottom) â”€â”€ */}
+          {/* ── Report Action Bar (Bottom) ── */}
           <ReportActionBar
             isReadOnly={isReadOnly}
             userRole={userRole}
@@ -1490,11 +1495,11 @@ export default function DCBHLLAPSME({
           />
         </div>
 
-        {/* â”€â”€ Floating Navigator (Right Sidebar) â”€â”€ */}
+        {/* ── Floating Navigator (Right Sidebar) ── */}
         <FloatingNavigator sections={navSections} />
       </div>
 
-      {/* â”€â”€ Photo Bucket Picker Modal â”€â”€ */}
+      {/* ── Photo Bucket Picker Modal ── */}
       {showBucketModal && (
         <BasePhotoBucketModal
           isOpen={showBucketModal}

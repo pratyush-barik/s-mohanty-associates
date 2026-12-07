@@ -2,7 +2,7 @@
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, YearInput, SelectWithCustom,
   BaseDateInput,
 } from '../BaseBankReportComponents';
@@ -148,8 +148,10 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
     { id: 'section-maps', title: 'Maps' },
     { id: 'section-photographs', title: 'Photographs' },
   ],
+  getSubjectDefaults: (subject, saved) => ({
+    kotakBbgPurpose: resolveInitialPurposeValue(saved.kotakBbgPurpose, { propertyType: subject }, saved),
+  }),
   defaultValues: {
-    kotakBbgPurpose: 'To ascertain Market value, Realizable value & Distress value of the property for assisting Kotak Mahindra Bank Limited in making prudent banking decision',
   },
   extraSectionsStart: [
     {
@@ -166,10 +168,6 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
         const oldBankName = 'Kotak Mahindra Bank';
         const newBankName = 'Kotak Mahindra Bank Limited (KMBL)';
         const bankNameVal = (!fields.kotakBbgBankName || fields.kotakBbgBankName === oldBankName) ? newBankName : fields.kotakBbgBankName;
-
-        const oldPurpose = 'To ascertain Market value, Realizable value & Distress value for bank decision-making';
-        const newPurpose = 'To ascertain Market value, Realizable value & Distress value of the property for assisting Kotak Mahindra Bank Limited in making prudent banking decision';
-        const purposeVal = (fields.kotakBbgPurpose == null || fields.kotakBbgPurpose === undefined || fields.kotakBbgPurpose === oldPurpose || fields.kotakBbgPurpose === 'Market Value Assessment') ? newPurpose : fields.kotakBbgPurpose;
 
         // Bank Reference is permanently locked to the project case ID
         const bankRefVal = projectCode || '';
@@ -205,14 +203,16 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               </div>
             </Field>
 
-            <PrefillField
-              label="a. Purpose of Valuation"
-              value={purposeVal}
-              onChange={(val: string) => handleChange('kotakBbgPurpose', val)}
-              isReadOnly={isReadOnly}
-              tooltip="Prefill from System Standard Template"
-              fallbackValue={newPurpose}
-            />
+            <Field label="a. Purpose of Valuation">
+              <textarea
+                className={inputCls}
+                rows={3}
+                value={fields.kotakBbgPurpose ?? ''}
+                onChange={(e) => handleChange('kotakBbgPurpose', e.target.value)}
+                disabled={isReadOnly}
+                placeholder="Enter purpose of valuation..."
+              />
+            </Field>
             
             <Field label="b. Date of valuation">
               <BaseDateInput

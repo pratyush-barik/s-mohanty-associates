@@ -27,6 +27,8 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFLICPVR3Renderer } from '@/lib/banks/pdf-lic-pvr3-renderer';
@@ -34,9 +36,8 @@ import { PDFLICPVR3Renderer } from '@/lib/banks/pdf-lic-pvr3-renderer';
 export const LIC_PVR3_CONFIG: BankConfig = {
   bankId: 'LIC HOUSING FINANCE LTD',
   subTemplateId: 'PVR-3(LAP-RENNOVATION-BOTH L&B-FLAT)',
-  displayName: 'LIC Housing Finance Ltd â€” PVR-3 (Completed Building / LAP)',
+  displayName: 'LIC Housing Finance Ltd — PVR-3 (Completed Building / LAP)',
   defaultValues: {
-    purpose: 'Valuation Report by Panel Valuer for Home Loan / LAP (PVR-3)',
   },
 };
 
@@ -362,6 +363,9 @@ export default function LICPVR3({
         <BankReportHeader
           bankName="LIC HOUSING FINANCE LTD"
           subclass="PVR-3 (Completed Building / LAP)"
+          serviceType={resolveReportService(prefill, formData)}
+          subjectType={resolveReportSubject(prefill, formData)}
+          prefill={prefill}
           clientType="organisation"
           category="Bank & FIS"
           onResetWizard={onResetWizard}
@@ -523,10 +527,10 @@ export default function LICPVR3({
                 <tr>
                   <th className="p-2.5">Description</th>
                   <th className="p-2.5">Area (sqft)</th>
-                  <th className="p-2.5">Market Rate (â‚¹)</th>
-                  <th className="p-2.5">Market Value (â‚¹)</th>
-                  <th className="p-2.5">Guideline Rate (â‚¹)</th>
-                  <th className="p-2.5">Guideline Value (â‚¹)</th>
+                  <th className="p-2.5">Market Rate (₹)</th>
+                  <th className="p-2.5">Market Value (₹)</th>
+                  <th className="p-2.5">Guideline Rate (₹)</th>
+                  <th className="p-2.5">Guideline Value (₹)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800 bg-slate-900/40">
@@ -534,31 +538,31 @@ export default function LICPVR3({
                   <td className="p-2.5 font-medium">Land</td>
                   <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.landAreaSqft} onChange={(e) => handleChange('landAreaSqft', e.target.value)} /></td>
                   <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.landRateSft} onChange={(e) => handleChange('landRateSft', e.target.value)} /></td>
-                  <td className="p-2.5 font-bold text-white">â‚¹{formatIndianCurrency(valuationMath.landMV)}</td>
+                  <td className="p-2.5 font-bold text-white">₹{formatIndianCurrency(valuationMath.landMV)}</td>
                   <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.landGuidelineRate} onChange={(e) => handleChange('landGuidelineRate', e.target.value)} /></td>
-                  <td className="p-2.5 font-bold text-slate-300">â‚¹{formatIndianCurrency(valuationMath.landGV)}</td>
+                  <td className="p-2.5 font-bold text-slate-300">₹{formatIndianCurrency(valuationMath.landGV)}</td>
                 </tr>
                 <tr>
                   <td className="p-2.5 font-medium">Building GF</td>
                   <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgGfArea} onChange={(e) => handleChange('bldgGfArea', e.target.value)} /></td>
                   <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgGfRate} onChange={(e) => handleChange('bldgGfRate', e.target.value)} /></td>
-                  <td className="p-2.5 font-bold text-white">â‚¹{formatIndianCurrency(valuationMath.gfMV)}</td>
+                  <td className="p-2.5 font-bold text-white">₹{formatIndianCurrency(valuationMath.gfMV)}</td>
                   <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgGfGuideRate} onChange={(e) => handleChange('bldgGfGuideRate', e.target.value)} /></td>
-                  <td className="p-2.5 font-bold text-slate-300">â‚¹{formatIndianCurrency(valuationMath.gfGV)}</td>
+                  <td className="p-2.5 font-bold text-slate-300">₹{formatIndianCurrency(valuationMath.gfGV)}</td>
                 </tr>
                 <tr>
                   <td className="p-2.5 font-medium">Building FF</td>
                   <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgFfArea} onChange={(e) => handleChange('bldgFfArea', e.target.value)} /></td>
                   <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgFfRate} onChange={(e) => handleChange('bldgFfRate', e.target.value)} /></td>
-                  <td className="p-2.5 font-bold text-white">â‚¹{formatIndianCurrency(valuationMath.ffMV)}</td>
+                  <td className="p-2.5 font-bold text-white">₹{formatIndianCurrency(valuationMath.ffMV)}</td>
                   <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgFfGuideRate} onChange={(e) => handleChange('bldgFfGuideRate', e.target.value)} /></td>
-                  <td className="p-2.5 font-bold text-slate-300">â‚¹{formatIndianCurrency(valuationMath.ffGV)}</td>
+                  <td className="p-2.5 font-bold text-slate-300">₹{formatIndianCurrency(valuationMath.ffGV)}</td>
                 </tr>
                 <tr className="bg-slate-800/60 font-bold">
                   <td className="p-2.5 uppercase" colSpan={3}>Total Property Value:</td>
-                  <td className="p-2.5 text-base text-emerald-400">â‚¹{formatIndianCurrency(valuationMath.totalMV)}/-</td>
+                  <td className="p-2.5 text-base text-emerald-400">₹{formatIndianCurrency(valuationMath.totalMV)}/-</td>
                   <td className="p-2.5"></td>
-                  <td className="p-2.5 text-base text-slate-200">â‚¹{formatIndianCurrency(valuationMath.totalGV)}/-</td>
+                  <td className="p-2.5 text-base text-slate-200">₹{formatIndianCurrency(valuationMath.totalGV)}/-</td>
                 </tr>
               </tbody>
             </table>
@@ -664,7 +668,7 @@ export default function LICPVR3({
         />
       </div>
 
-      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+      {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 

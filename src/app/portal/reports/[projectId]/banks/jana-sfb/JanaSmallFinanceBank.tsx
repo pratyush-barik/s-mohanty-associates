@@ -5790,7 +5790,6 @@ export const JANA_SMALL_FINANCE_BANK_CONFIG: BankConfig = {
     },
   ],
   defaultValues: {
-    purpose: 'Affordable Housing / MSME Loan',
     janaCaseType: 'Home Loan',
     janaRelationWithCustomer: 'Self',
     janaVisitDoneBy: 'Er. Satyajit Mohanty',

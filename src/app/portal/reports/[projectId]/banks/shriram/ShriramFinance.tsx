@@ -27,6 +27,9 @@ import {
   DocumentsProvidedCheckboxGroup,
   UnitInput,
   SelectWithCustom,
+  resolveReportService,
+  resolveReportSubject,
+  resolveInitialPurposeValue,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { Lock } from 'lucide-react';
@@ -349,7 +352,7 @@ const AMENITY_ITEMS = [
 
 const parsePositiveFloatOrNull = (val: any): number | null => {
   if (val === null || val === undefined) return null;
-  const s = String(val).replace(/,/g, '').replace(/Rs.?|â‚¹/gi, '').trim();
+  const s = String(val).replace(/,/g, '').replace(/Rs.?|₹/gi, '').trim();
   if (!s || isNaLike(s) || /^including$/i.test(s)) return null;
   const n = parseSafeFloat(s, NaN);
   return Number.isFinite(n) ? n : null;
@@ -491,8 +494,6 @@ const recalculateSection7Valuation = (target: Record<string, any>): Record<strin
 
   return target;
 };
-
-const DEFAULT_COVER_PURPOSE = 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY';
 
 const formatCoverRs = (val: any): string => {
   const s = String(val ?? '').trim();
@@ -851,7 +852,7 @@ function ApplicantTagInput({
               className="text-emerald-700 hover:text-red-600 font-bold leading-none cursor-pointer"
               title="Remove applicant"
             >
-              Ã—
+              ×
             </button>
           )}
         </span>
@@ -1412,7 +1413,7 @@ function LockedToggleInput({
       <div className="relative flex items-center" title={isLocked ? hoverTooltip : undefined}>
         {showCurrencySymbol && (
           <span className="absolute left-3 text-xs font-semibold text-slate-500 pointer-events-none">
-            â‚¹
+            ₹
           </span>
         )}
         <input
@@ -1452,7 +1453,6 @@ export const SHRIRAM_FINANCE_CONFIG: BankConfig = {
   subTemplateId: '',
   displayName: 'Shriram Finance Ltd',
   defaultValues: {
-    purpose: 'Standard Valuation / NPA / Retail & Commercial Housing',
   },
 };
 
@@ -1509,7 +1509,7 @@ export default function ShriramFinance({
     const d = { ...(rawInitialFields || {}), refNo: rawInitialFields?.refNo || projectCode || '' };
     const p = (prefill || {}) as any;
 
-    // Section 1: Cover Page Details (isolated cover* keys â€” independent from Arka & Sections 2-10)
+    // Section 1: Cover Page Details (isolated cover* keys — independent from Arka & Sections 2-10)
     if (!Array.isArray(d.coverPropertyOwners) || d.coverPropertyOwners.length === 0) {
       d.coverPropertyOwners = [{ name: '', relationship: 'S/O', relativeName: '' }];
     }
@@ -1519,8 +1519,7 @@ export default function ShriramFinance({
     if (d.coverRealizableValue === undefined) d.coverRealizableValue = '';
     if (d.coverDistressSaleValue === undefined) d.coverDistressSaleValue = '';
     if (d.coverEnableValueEdit === undefined) d.coverEnableValueEdit = false;
-    if (d.coverPurposeOfValuationDropdown === undefined) d.coverPurposeOfValuationDropdown = 'default';
-    if (d.coverPurposeOfValuation === undefined) d.coverPurposeOfValuation = DEFAULT_COVER_PURPOSE;
+    d.coverPurposeOfValuation = resolveInitialPurposeValue(d.coverPurposeOfValuation, prefill, d);
     if (d.coverPreparedByCompany === undefined) d.coverPreparedByCompany = 'S MOHANTY ASSOCIATES';
     if (d.coverPreparedByDesignation === undefined) {
       d.coverPreparedByDesignation = 'EMPANELLED VALUER & CHARTERED ENGINEER';
@@ -3073,7 +3072,7 @@ export default function ShriramFinance({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900">
-      {/* â”€â”€ Main Form Column â”€â”€ */}
+      {/* ── Main Form Column ── */}
       <div className="flex-1 min-w-0 space-y-6 w-full">
         {/* Wizard Selection Banner */}
         {/* Universal Bank Report Header */}
@@ -3081,19 +3080,20 @@ export default function ShriramFinance({
           bankName="Shriram Finance Ltd"
           subclass="Standard Format"
           formatName="Retail & Commercial Assets, Housing Loans & NPA Valuation Format"
+          serviceType={resolveReportService(prefill, fields)}
+          subjectType={resolveReportSubject(prefill, fields)}
+          prefill={prefill}
           clientType="organisation"
           category="Retail & Commercial Assets"
-          serviceType="Valuation Report Builder"
-          subjectType="Standard Valuation / NPA / Retail & Commercial Housing"
           onResetWizard={onResetWizard}
           earliestVisit={earliestVisit}
           projectCode={projectCode}
           message={message}
         />
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 1: COVER PAGE DETAILS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section id="sec-cover" title="Cover Page Details" number={1} defaultOpen>
           <div className="border border-blue-200 bg-blue-50/50 rounded-xl p-4 mb-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -3312,36 +3312,15 @@ export default function ShriramFinance({
 
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
-              <select
+              <textarea
                 className={inputCls}
-                value={fields.coverPurposeOfValuationDropdown || 'default'}
-                onChange={e => {
-                  const val = e.target.value;
-                  handleChange('coverPurposeOfValuationDropdown', val);
-                  if (val === 'default') {
-                    handleChange('coverPurposeOfValuation', DEFAULT_COVER_PURPOSE);
-                  } else {
-                    handleChange('coverPurposeOfValuation', '');
-                  }
-                }}
+                rows={3}
+                placeholder="Enter purpose of valuation..."
+                value={fields.coverPurposeOfValuation ?? ''}
+                onChange={e => handleChange('coverPurposeOfValuation', e.target.value)}
                 disabled={isReadOnly}
-              >
-                <option value="default">{DEFAULT_COVER_PURPOSE}</option>
-                <option value="other">Other</option>
-              </select>
+              />
             </Field>
-            {fields.coverPurposeOfValuationDropdown === 'other' && (
-              <div className="mt-3">
-                <textarea
-                  className={inputCls}
-                  rows={3}
-                  placeholder="Enter custom purpose of valuation..."
-                  value={fields.coverPurposeOfValuation || ''}
-                  onChange={e => handleChange('coverPurposeOfValuation', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </div>
-            )}
           </div>
 
           <div className="border border-green-200 bg-green-50 rounded-xl p-4 mb-4">
@@ -3430,9 +3409,9 @@ export default function ShriramFinance({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 2: VALUATION REPORT
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="VALUATION REPORT" number={2} id="sec-valuation-report">
           {/* Container 2.1: Case & Visit Metadata (Without visible heading in UI) */}
           <div
@@ -3579,9 +3558,9 @@ export default function ShriramFinance({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 3: BASIC DETAILS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="BASIC DETAILS" number={3} id="sec-basic-details">
           <div className="space-y-5">
             {/* Container 3.1: Applicant & Property Classification (Without visible heading in UI) */}
@@ -3807,9 +3786,9 @@ export default function ShriramFinance({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 4: SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="Sanction Plan Approval & Document Details" number={4} id="sec-sanction">
           <div className="space-y-6">
             <div className="grid md:grid-cols-2 gap-4">
@@ -3943,9 +3922,9 @@ export default function ShriramFinance({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 5: PROPERTY DETAILS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="PROPERTY DETAILS" number={5} id="sec-property-details">
           <div className="space-y-5">
             {/* Container 5.1: 9. Occupant (With visible heading in UI) */}
@@ -4563,9 +4542,9 @@ export default function ShriramFinance({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 6: SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS" number={6} id="sec-sanction-approval">
           <div className="space-y-5">
             {/* Container 6.1: Approvals & Legal Verification (Without visible heading in UI) */}
@@ -5070,7 +5049,7 @@ export default function ShriramFinance({
                                     title={`Remove ${col.label} column`}
                                     aria-label={`Remove ${col.label} column`}
                                   >
-                                    Ã—
+                                    ×
                                   </button>
                                 )}
                               </div>
@@ -5108,9 +5087,9 @@ export default function ShriramFinance({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 7: VALUATION
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="VALUATION" number={7} id="sec-valuation">
           <div className="space-y-5">
             {/* Table 7.1: 21. (A)Description of Constructed Area and Rates (With visible heading in UI) */}
@@ -5160,7 +5139,7 @@ export default function ShriramFinance({
                         <div className="pt-6 relative flex items-center">
                           {!fields.landRowNA && (
                             <span className="absolute left-3 text-xs font-semibold text-slate-500 pointer-events-none">
-                              â‚¹
+                              ₹
                             </span>
                           )}
                           <input
@@ -5179,7 +5158,7 @@ export default function ShriramFinance({
                           editOn={!!fields.landAmountEditOn}
                           onToggleEdit={next => handleChange('landAmountEditOn', next)}
                           onChangeValue={val => handleChange('landAmount', val)}
-                          hoverTooltip=">>Auto calculating from [Land Area(Sft.) Ã— Land Rate/(Sft.)]<<"
+                          hoverTooltip=">>Auto calculating from [Land Area(Sft.) × Land Rate/(Sft.)]<<"
                           rowDisabled={!!fields.landRowNA}
                           isReadOnly={isReadOnly}
                           isCurrency={true}
@@ -5208,7 +5187,7 @@ export default function ShriramFinance({
                       <td className="p-2.5 align-top">
                         <div className="pt-6 relative flex items-center">
                           <span className="absolute left-3 text-xs font-semibold text-slate-500 pointer-events-none">
-                            â‚¹
+                            ₹
                           </span>
                           <input
                             type="text"
@@ -5226,7 +5205,7 @@ export default function ShriramFinance({
                           editOn={!!fields.amount100EditOn}
                           onToggleEdit={next => handleChange('amount100EditOn', next)}
                           onChangeValue={val => handleChange('amount100', val)}
-                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on 100% completion Area(Sft.) Ã— Construction (SBUA)on 100% completion Rate/(Sft.)]<<"
+                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on 100% completion Area(Sft.) × Construction (SBUA)on 100% completion Rate/(Sft.)]<<"
                           isReadOnly={isReadOnly}
                           isCurrency={true}
                           formatLockedAsIndian={true}
@@ -5280,7 +5259,7 @@ export default function ShriramFinance({
                           editOn={!!fields.rateAsOnDateEditOn}
                           onToggleEdit={next => handleChange('rateAsOnDateEditOn', next)}
                           onChangeValue={val => handleChange('rateAsOnDate', val)}
-                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on 100% completion Rate/(Sft.) Ã— (Completion % / 100)]<<"
+                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on 100% completion Rate/(Sft.) × (Completion % / 100)]<<"
                           rowDisabled={!!fields.constructionAsOnDateNA}
                           isReadOnly={isReadOnly}
                           isCurrency={true}
@@ -5294,7 +5273,7 @@ export default function ShriramFinance({
                           editOn={!!fields.amountAsOnDateEditOn}
                           onToggleEdit={next => handleChange('amountAsOnDateEditOn', next)}
                           onChangeValue={val => handleChange('amountAsOnDate', val)}
-                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on As on date Area(Sft.) Ã— Construction (SBUA)on As on date Rate/(Sft.)]<<"
+                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on As on date Area(Sft.) × Construction (SBUA)on As on date Rate/(Sft.)]<<"
                           rowDisabled={!!fields.constructionAsOnDateNA}
                           isReadOnly={isReadOnly}
                           isCurrency={true}
@@ -5397,7 +5376,7 @@ export default function ShriramFinance({
                         {!isNA && mode === 'Amount (Rs.)' && (
                           <div className="relative flex items-center">
                             <span className="absolute left-3 text-xs font-semibold text-slate-500 pointer-events-none">
-                              â‚¹
+                              ₹
                             </span>
                             <input
                               type="text"
@@ -5510,7 +5489,7 @@ export default function ShriramFinance({
                     editOn={!!fields.realizableValueEditOn}
                     onToggleEdit={next => handleChange('realizableValueEditOn', next)}
                     onChangeValue={val => handleChange('realizableValue', val)}
-                    hoverTooltip=">>Auto calculating from [Total Market Value of Property As on date Ã— (Realizable % / 100)]<<"
+                    hoverTooltip=">>Auto calculating from [Total Market Value of Property As on date × (Realizable % / 100)]<<"
                     isReadOnly={isReadOnly}
                     isCurrency={true}
                     formatLockedAsIndian={true}
@@ -5545,7 +5524,7 @@ export default function ShriramFinance({
                     editOn={!!fields.distressValueEditOn}
                     onToggleEdit={next => handleChange('distressValueEditOn', next)}
                     onChangeValue={val => handleChange('distressValue', val)}
-                    hoverTooltip=">>Auto calculating from [Total Market Value of Property As on date Ã— (Distress % / 100)]<<"
+                    hoverTooltip=">>Auto calculating from [Total Market Value of Property As on date × (Distress % / 100)]<<"
                     isReadOnly={isReadOnly}
                     isCurrency={true}
                     formatLockedAsIndian={true}
@@ -5569,7 +5548,7 @@ export default function ShriramFinance({
                   <div className="pt-6 relative flex items-center">
                     {!fields.rentalValueNA && (
                       <span className="absolute left-3 text-xs font-semibold text-slate-500 pointer-events-none">
-                        â‚¹
+                        ₹
                       </span>
                     )}
                     <input
@@ -5592,9 +5571,9 @@ export default function ShriramFinance({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 8: BOUNDARIES
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="BOUNDARIES" number={8} id="sec-boundaries">
           <div
             className="rounded-xl border p-5 shadow-xs space-y-4"
@@ -5840,9 +5819,9 @@ export default function ShriramFinance({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 9: Remarks:-
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="Remarks:-" number={9} id="sec-remarks">
           {(() => {
             const isNA = !!fields.remarksNA;
@@ -5923,9 +5902,9 @@ export default function ShriramFinance({
           })()}
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 10: Declaration:-
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="Declaration:-" number={10} id="sec-declaration">
           <div className="space-y-5">
             {/* Container 10.1: Declaration Clauses (Without visible sub-heading in UI) */}
@@ -5940,7 +5919,7 @@ export default function ShriramFinance({
                   const isStaticLocked = isIncluded && !editOn;
                   const isGreenEditable = isIncluded && editOn;
                   const clauseTooltip =
-                    'Static declaration template (locked â€” toggle Edit On to customize clause text)';
+                    'Static declaration template (locked — toggle Edit On to customize clause text)';
                   const clauseVal = String(fields[clause.key] ?? clause.defaultText);
                   const clauseRows = Math.max(
                     2,
@@ -6139,7 +6118,7 @@ export default function ShriramFinance({
                           {isLockedPreset && (
                             <div
                               className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-help"
-                              title="Firm preset signatory (locked â€” toggle Edit On to customize)"
+                              title="Firm preset signatory (locked — toggle Edit On to customize)"
                             >
                               <Lock className="w-4 h-4 text-emerald-700" />
                             </div>
@@ -6314,9 +6293,9 @@ export default function ShriramFinance({
           }))}
         />
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             REPORT ACTION BAR
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <ReportActionBar
           isReadOnly={isReadOnly}
           userRole={userRole}
@@ -6330,10 +6309,10 @@ export default function ShriramFinance({
         />
       </div>
 
-      {/* â”€â”€ Floating Navigator Column â”€â”€ */}
+      {/* ── Floating Navigator Column ── */}
       <FloatingNavigator sections={navSections} />
 
-      {/* â”€â”€ Photo Bucket Picker Modal â”€â”€ */}
+      {/* ── Photo Bucket Picker Modal ── */}
       {showBucketModal && (
         <BasePhotoBucketModal
           isOpen={showBucketModal}

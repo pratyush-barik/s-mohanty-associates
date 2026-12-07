@@ -468,8 +468,15 @@ export class PDFBankOfBarodaRenderer extends PDFBankRenderer {
     this.drawTextAt(dateStr, PAGE_W - MARGIN_R - dateW, this.cursorY, { fontSize: FONT_SIZE, bold: true });
     this.cursorY += 20;
 
+    const rawPurposeFor = (this.fields as any).bobPurposeForValuation;
+    const rawEnablePurposeEdit = (this.fields as any).bobEnablePurposeEdit;
+    const sec2Purpose =
+      rawPurposeFor !== undefined && (rawEnablePurposeEdit !== false || String(rawPurposeFor).trim() !== '')
+        ? (this.fv('bobPurposeForValuation') || 'NA')
+        : (this.fv('bobPurposeOfValuation') || 'NA');
+
     let allRows: string[][] = [
-      ['1.', 'Purpose for which the valuation is made', '', this.fv('bobPurposeForValuation') || 'NA'],
+      ['1.', 'Purpose for which the valuation is made', '', sec2Purpose],
       ['2.', 'a)', 'Date of inspection', formatReportDate(this.fv('bobDateOfInspection')) || 'NA'],
       ['',   'b)', 'Date on which the valuation is made', formatReportDate(this.fv('bobDateOfValuationMade')) || 'NA'],
       ['3.', 'List of documents produced for perusal', '', '']

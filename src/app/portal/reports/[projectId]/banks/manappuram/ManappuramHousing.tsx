@@ -29,6 +29,9 @@ import { SignatureStampControl,
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
+  resolveInitialPurposeValue,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import {
@@ -43,9 +46,7 @@ export const MANAPPURAM_HOUSING_CONFIG: BankConfig = {
   bankId: 'MANAPPURAM HOUSING FINANCE',
   subTemplateId: '',
   displayName: 'Manappuram Home Finance Ltd',
-  defaultValues: {
-    purpose: 'Affordable Housing Loan / LAP',
-  },
+  defaultValues: {},
   getPDFRenderer: (fields: any, projectCode?: string) =>
     new PDFManappuramFinanceRenderer({ ...fields, projectCode }),
 };
@@ -122,10 +123,8 @@ export default function ManappuramHousing({
       applicationNo: raw.applicationNo ?? '',
       dateOfTechnicalRequest: raw.dateOfTechnicalRequest || repDate,
       dateOfReport: raw.dateOfReport || repDate,
-      purposeOfLoan: raw.purposeOfLoan ?? '',
-      purposeOfValuation:
-        raw.purposeOfValuation ??
-        'HL/Home construction/ Home improvement/Home extension/ Business/ commercial purchase/Mortgage Loan/NPA',
+      purposeOfLoan: resolveInitialPurposeValue(raw.purposeOfLoan, prefill, raw),
+      purposeOfValuation: resolveInitialPurposeValue(raw.purposeOfValuation, prefill, raw),
       nameOfCustomer: raw.nameOfCustomer || p.applicantName || p.contactName || '',
       contactNumberOfCustomer: raw.contactNumberOfCustomer || p.contactPhone || '',
 
@@ -300,11 +299,11 @@ export default function ManappuramHousing({
       // Plumbing installation
       specWaterClosetsGF: raw.specWaterClosetsGF ?? '',
       specWaterClosetsOther: raw.specWaterClosetsOther ?? '',
-      specWashBasinsGF: raw.specWashBasinsGF ?? 'â€”',
+      specWashBasinsGF: raw.specWashBasinsGF ?? '—',
       specWashBasinsOther: raw.specWashBasinsOther ?? '',
-      specUrinalsGF: raw.specUrinalsGF ?? 'â€”',
+      specUrinalsGF: raw.specUrinalsGF ?? '—',
       specUrinalsOther: raw.specUrinalsOther ?? '',
-      specBathTubsGF: raw.specBathTubsGF ?? 'â€”',
+      specBathTubsGF: raw.specBathTubsGF ?? '—',
       specBathTubsOther: raw.specBathTubsOther ?? '',
       specWaterMeterTapsGF: raw.specWaterMeterTapsGF ?? '',
       specWaterMeterTapsOther: raw.specWaterMeterTapsOther ?? '',
@@ -443,7 +442,7 @@ export default function ManappuramHousing({
     setFields((prev) => ({ ...prev, [name]: value }));
   }, []);
 
-  // â”€â”€ Auto Calculations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Auto Calculations ─────────────────────────────────────────────
   const autoCalculations = useMemo(() => {
     const parseSafe = (v: any) => {
       if (!v) return 0;
@@ -667,10 +666,13 @@ export default function ManappuramHousing({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* â”€â”€ Main Top Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Main Top Header ─────────────────────────────────────────── */}
       <BankReportHeader
         bankName="MANAPPURAM HOME FINANCE LTD."
         formatName="Property Valuation Report Format"
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         projectCode={projectCode}
         earliestVisit={getEarliestFieldVisit(bucketImages, prefill)}
         onSyncInspectionDate={handleSyncInspectionDate}
@@ -726,16 +728,16 @@ export default function ManappuramHousing({
               <Field label="Purpose of Loan">
                 <input
                   type="text"
-                  value={fields.purposeOfLoan || ''}
+                  value={fields.purposeOfLoan ?? ''}
                   onChange={(e) => handleChange('purposeOfLoan', e.target.value)}
-                  placeholder="e.g. LAP / Housing Loan"
+                  placeholder="Enter purpose of loan..."
                   className={inputCls}
                 />
               </Field>
               <Field label="Purpose of Valuation" span={2}>
                 <input
                   type="text"
-                  value={fields.purposeOfValuation || ''}
+                  value={fields.purposeOfValuation ?? ''}
                   onChange={(e) => handleChange('purposeOfValuation', e.target.value)}
                   className={inputCls}
                 />
@@ -1882,7 +1884,7 @@ export default function ManappuramHousing({
             />
           </Section>
 
-          {/* â”€â”€ Universal Enclosure Sections â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── Universal Enclosure Sections ────────────────────────── */}
           {/* Section 12: Documents */}
           <BaseDocumentsSection
             title="Property Documents"

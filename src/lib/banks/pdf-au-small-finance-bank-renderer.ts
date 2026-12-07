@@ -101,7 +101,7 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
     this.drawAURow('1.1', 'Name of Customer / Co-Applicant', this.getF('customerName', ''), true);
     this.drawAURow('1.2', 'Contact No. of Customer', this.getF('contactNo', ''));
     this.drawAURow('1.3', 'Ownership as per Documents', this.getF('ownershipAsPerDocs', ''));
-    this.drawAURow('1.4', 'Purpose of Valuation', this.getF('purposeOfValuation', 'Fair Market Value for SME Mortgage Credit'));
+    this.drawAURow('1.4', 'Purpose of Valuation', this.getF('purposeOfValuation', ''));
     this.drawAURow('1.5', 'Leasehold / Freehold Status', this.getF('leaseOrFreehold', 'Freehold'), true);
     this.drawAURow('1.6', 'Occupation Status', this.getF('occupationStatus', 'Occupied'));
     this.drawAURow('1.7', 'Documents Provided for Valuation', this.getF('documentsProvided', ''));

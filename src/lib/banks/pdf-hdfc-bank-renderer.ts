@@ -81,7 +81,7 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
     this.drawSimpleRow('Date of Inspection', fmtDate(f.dateOfInspection));
     this.drawSimpleRow('Date of Valuation Report', fmtDate(f.dateOfValuation));
     this.drawSimpleRow('Name of Bank / Institution', 'HDFC BANK (HL-LAP-BLG)');
-    this.drawSimpleRow('Valuation Purpose', f.purpose || 'Home Loan / LAP / Business Loan Group');
+    this.drawSimpleRow('Valuation Purpose', f.purpose ?? '');
     this.advanceCursor(8);
 
     // ── 2. Surrounding Locality Details ──────────────────────────────────────

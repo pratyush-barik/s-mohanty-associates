@@ -1,7 +1,7 @@
 'use client';
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput } from '../BaseBankReportComponents';
 import { Lock } from 'lucide-react';
 
@@ -34,9 +34,19 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
     'section-maps-title': 'Maps',
     'section-photographs-title': 'Property Photographs',
   },
+  getSubjectDefaults: (subject, saved) => {
+    const legacyLoan =
+      saved.canfinHomesPurposeOfLoan !== undefined && saved.canfinHomesPurposeOfLoan !== ''
+        ? saved.canfinHomesPurposeOfLoan
+        : (saved.canfinHomesPurposeOfLoanDropdown && saved.canfinHomesPurposeOfLoanDropdown !== 'Custom'
+            ? saved.canfinHomesPurposeOfLoanDropdown
+            : saved.canfinHomesPurposeOfLoan);
+    return {
+      canfinHomesPurposeOfValuation: resolveInitialPurposeValue(saved.canfinHomesPurposeOfValuation, { propertyType: subject }, saved),
+      canfinHomesPurposeOfLoan: resolveInitialPurposeValue(legacyLoan, { propertyType: subject }, saved),
+    };
+  },
   defaultValues: {
-    purpose: 'Housing Loan / Composite Loan',
-    
     // Section 1 Variables
     canfinHomesEnableCoverMarketValueEdit: false,
     canfinHomesCoverMarketValueManual: '',
@@ -193,8 +203,6 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
     
     // Section 2 Variables
     canfinHomesEnableDocHolderEdit: false,
-    canfinHomesPurposeOfLoanDropdown: 'Home Loan',
-    canfinHomesPurposeOfLoan: '',
     canfinHomesCustomerName: '',
     canfinHomesDocHolderName: '',
     canfinHomesDateOfTechnicalVisit: '',
@@ -211,8 +219,6 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
     canfinHomesDistressSaleValue: '',
     canfinHomesRealizableValue: '',
     canfinHomesEnableCoverPageValueEdit: false,
-    canfinHomesPurposeOfValuationDropdown: 'default',
-    canfinHomesPurposeOfValuation: 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY',
     canfinHomesPreparedByCompany: 'S MOHANTY ASSOCIATES',
     canfinHomesPreparedByDesignation: 'EMPANELLED VALUER & CHARTERED ENGINEER',
     canfinHomesPreparedByPlotNo: 'Plot no-859/2494/3232 & 858/2493/3295',
@@ -406,32 +412,15 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
 
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
-              <select
+              <textarea
                 className={inputCls}
-                value={fields.canfinHomesPurposeOfValuationDropdown || 'default'}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  handleChange('canfinHomesPurposeOfValuationDropdown', val);
-                  if (val === 'default') {
-                    handleChange('canfinHomesPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY');
-                  } else if (val === 'present_market_value') {
-                    handleChange('canfinHomesPurposeOfValuation', 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY');
-                  } else {
-                    handleChange('canfinHomesPurposeOfValuation', '');
-                  }
-                }}
+                rows={3}
+                placeholder="Enter purpose of valuation..."
+                value={fields.canfinHomesPurposeOfValuation ?? ''}
+                onChange={(e) => handleChange('canfinHomesPurposeOfValuation', e.target.value)}
                 disabled={isReadOnly}
-              >
-                <option value="default">TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY</option>
-                <option value="present_market_value">TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY</option>
-                <option value="other">Other</option>
-              </select>
+              />
             </Field>
-            {fields.canfinHomesPurposeOfValuationDropdown === 'other' && (
-              <div className="mt-3">
-                <textarea className={inputCls} rows={3} placeholder="Enter custom purpose of valuation..." value={fields.canfinHomesPurposeOfValuation || ''} onChange={(e) => handleChange('canfinHomesPurposeOfValuation', e.target.value)} disabled={isReadOnly} />
-              </div>
-            )}
           </div>
           <div className="border border-green-200 bg-green-50 rounded-xl p-4 mb-4">
             <h3 className="font-bold text-gray-700 mb-4">PREPARED BY</h3>
@@ -479,43 +468,15 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
               <h3 className="font-bold text-gray-700 mb-4">Loan & Customer Details</h3>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-2">
-                  <Field label="Purpose Of Loan">
-                    <select 
-                      className={inputCls} 
-                      value={fields.canfinHomesPurposeOfLoanDropdown || ''} 
-                      onChange={e => {
-                        handleChange('canfinHomesPurposeOfLoanDropdown', e.target.value);
-                        if (e.target.value !== 'Custom') {
-                          handleChange('canfinHomesPurposeOfLoan', e.target.value);
-                        } else {
-                          handleChange('canfinHomesPurposeOfLoan', '');
-                        }
-                      }} 
-                      disabled={isReadOnly}
-                    >
-                      <option value="Home Loan">Home Loan</option>
-                      <option value="Loan Against Property">Loan Against Property</option>
-                      <option value="Working Capital">Working Capital</option>
-                      <option value="Priority Banking">Priority Banking</option>
-                      <option value="Agri">Agri</option>
-                      <option value="CC">CC</option>
-                      <option value="BT">BT</option>
-                      <option value="TL">TL</option>
-                      <option value="LAP DOD">LAP DOD</option>
-                      <option value="Custom">Custom</option>
-                    </select>
-                  </Field>
-                  {fields.canfinHomesPurposeOfLoanDropdown === 'Custom' && (
-                    <input 
-                      className={inputCls} 
-                      placeholder="Enter custom purpose..."
-                      value={fields.canfinHomesPurposeOfLoan || ''} 
-                      onChange={e => handleChange('canfinHomesPurposeOfLoan', e.target.value)} 
-                      disabled={isReadOnly} 
-                    />
-                  )}
-                </div>
+                <Field label="Purpose Of Loan">
+                  <input
+                    className={inputCls}
+                    placeholder="Enter purpose of loan..."
+                    value={fields.canfinHomesPurposeOfLoan ?? ''}
+                    onChange={e => handleChange('canfinHomesPurposeOfLoan', e.target.value)}
+                    disabled={isReadOnly}
+                  />
+                </Field>
                 <Field label="Name of the Customer">
                   <input className={inputCls} value={fields.canfinHomesCustomerName || ''} onChange={e => handleChange('canfinHomesCustomerName', e.target.value)} disabled={isReadOnly} />
                 </Field>

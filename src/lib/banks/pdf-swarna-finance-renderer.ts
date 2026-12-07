@@ -121,10 +121,7 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
       { label: 'B', value: 'PURPOSE OF VALUATION', labelWidth: 32, valueWidth: 198, labelBold: true, valueBold: true },
       {
         label: '',
-        value: this.getF(
-          'purposeOfValuation',
-          `To determine Fair Market Value & Distress Value of the property for SwarnaPragati Housing Microfinance Pvt Ltd${this.getF('branchName', '') ? `, Branch ${this.getF('branchName', '')}` : ''}`
-        ),
+        value: this.getF('purposeOfValuation', ''),
         labelWidth: 0,
         valueWidth: CONTENT_W - 230,
       },

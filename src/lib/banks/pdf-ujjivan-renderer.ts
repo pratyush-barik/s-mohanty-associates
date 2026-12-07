@@ -87,7 +87,7 @@ export class PDFUjjivanRenderer extends PDFBankRenderer {
       { label: 'Name Of The Applicant', value: this.getF('applicantName', ''), labelWidth: 160, valueWidth: CONTENT_W - 160, labelBold: true, valueBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Purpose of Valuation', value: this.getF('purposeOfValuation', 'To Ascertain fair market value of the property as on date'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
+      { label: 'Purpose of Valuation', value: this.getF('purposeOfValuation', ''), labelWidth: 160, valueWidth: CONTENT_W - 160 },
     ]);
 
     this.drawKeyValueRow([

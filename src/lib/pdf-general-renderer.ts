@@ -338,6 +338,8 @@ export class PDFGeneralRenderer {
       .replace(/\u2014/g, '--')            // em-dash
       .replace(/\u2026/g, '...')           // ellipsis
       .replace(/\u20B9/g, 'Rs.')           // rupee sign
+      .replace(/\u00D7/g, 'x')             // multiplication sign
+      .replace(/\u00B0/g, ' deg')          // degree sign
       .replace(/[^\x20-\x7E\u2022]/g, '');       // allow ASCII + bullet •
   }
 

@@ -27,6 +27,8 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFLICPVR5Renderer } from '@/lib/banks/pdf-lic-pvr5-renderer';
@@ -34,9 +36,8 @@ import { PDFLICPVR5Renderer } from '@/lib/banks/pdf-lic-pvr5-renderer';
 export const LIC_PVR5_CONFIG: BankConfig = {
   bankId: 'LIC HOUSING FINANCE LTD',
   subTemplateId: 'PVR-5 (SUBSEQUENT VALUATION REPORT)',
-  displayName: 'LIC Housing Finance Ltd â€” PVR-5 (Subsequent Valuation Report)',
+  displayName: 'LIC Housing Finance Ltd — PVR-5 (Subsequent Valuation Report)',
   defaultValues: {
-    purpose: 'Subsequent Valuation Report by Panel Valuer for Home Loan (House Construction)',
   },
 };
 
@@ -271,6 +272,9 @@ export default function LICPVR5({
         <BankReportHeader
           bankName="LIC HOUSING FINANCE LTD"
           subclass="PVR-5 (Subsequent Valuation Report)"
+          serviceType={resolveReportService(prefill, formData)}
+          subjectType={resolveReportSubject(prefill, formData)}
+          prefill={prefill}
           clientType="organisation"
           category="Bank & FIS"
           onResetWizard={onResetWizard}
@@ -424,12 +428,12 @@ export default function LICPVR5({
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">3. Total Present Value of Existing Building (1+2):</span>
-              <p className="text-xl font-bold text-emerald-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.totalPresent)}/-</p>
+              <p className="text-xl font-bold text-emerald-400 mt-1">₹{formatIndianCurrency(valuationMath.totalPresent)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.wordsPresent}</p>
             </div>
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">4. Value of Building on 100% Completion:</span>
-              <p className="text-xl font-bold text-amber-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.bldg100)}/-</p>
+              <p className="text-xl font-bold text-amber-400 mt-1">₹{formatIndianCurrency(valuationMath.bldg100)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.words100}</p>
             </div>
           </div>
@@ -486,7 +490,7 @@ export default function LICPVR5({
         />
       </div>
 
-      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+      {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 

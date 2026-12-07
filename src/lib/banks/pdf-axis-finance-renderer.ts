@@ -398,7 +398,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
     drawCenteredBold(`DISTRESS SALE VALUE: ${dsv}`, FONT_SIZE, 40);
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(fv('axisPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY'), FONT_SIZE, 40);
+    drawCenteredBold(fv('axisPurposeOfValuation', '') || 'NA', FONT_SIZE, 40);
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
 

@@ -30,6 +30,9 @@ import {
   BasePhotoBucketModal,
   EarliestFieldVisitBadge,
   DocumentsProvidedCheckboxGroup,
+  resolveReportService,
+  resolveReportSubject,
+  resolveInitialPurposeValue,
 } from '../BaseBankReportComponents';
 
 export default function ArkaFinance({
@@ -56,8 +59,6 @@ export default function ArkaFinance({
     presentMarketValue: '',
     distressSaleValue: '',
     enableCoverPageValueEdit: false,
-    purposeOfValuationDropdown: 'default',
-    purposeOfValuation: 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY',
     preparedByCompany: 'S MOHANTY ASSOCIATES',
     preparedByDesignation: 'EMPANELLED VALUER & CHARTERED ENGINEER',
     preparedByPlotNo: 'Plot no-859/2494/3232 & 858/2493/3295',
@@ -188,6 +189,7 @@ export default function ArkaFinance({
     mouzaMapImages: [],
     cadastralMapImages: [],
     ...initialFields,
+    purposeOfValuation: resolveInitialPurposeValue(initialFields?.purposeOfValuation, prefill, initialFields),
     clientType: initialFields?.clientType || 'organisation',
     organisationTemplate: initialFields?.organisationTemplate || 'ARKA FINANCE',
     organisationSubTemplate: initialFields?.organisationSubTemplate || '',
@@ -696,8 +698,9 @@ export default function ArkaFinance({
           category={fields.institutionCategory || 'Bank & FIS'}
           bankName={fields.organisationTemplate || fields.bankName || 'ARKA FINANCE LTD'}
           subclass={fields.organisationSubTemplate || undefined}
-          serviceType={fields.serviceType || prefill?.purpose || undefined}
-          subjectType={fields.subjectType || prefill?.propertyType || undefined}
+          serviceType={resolveReportService(prefill, fields)}
+          subjectType={resolveReportSubject(prefill, fields)}
+          prefill={prefill}
           onResetWizard={onResetWizard}
           title="Valuation Report Builder"
           description="Secured Business Loan & LAP Valuation Format."
@@ -856,29 +859,15 @@ export default function ArkaFinance({
           </div>
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
-              <select
+              <textarea
                 className={inputCls}
-                value={fields.purposeOfValuationDropdown || 'default'}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  handleChange('purposeOfValuationDropdown', val);
-                  if (val === 'default') {
-                    handleChange('purposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY');
-                  } else {
-                    handleChange('purposeOfValuation', '');
-                  }
-                }}
+                rows={3}
+                placeholder="Enter purpose of valuation..."
+                value={fields.purposeOfValuation ?? ''}
+                onChange={(e) => handleChange('purposeOfValuation', e.target.value)}
                 disabled={isReadOnly}
-              >
-                <option value="default">TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY</option>
-                <option value="other">Other</option>
-              </select>
+              />
             </Field>
-            {fields.purposeOfValuationDropdown === 'other' && (
-              <div className="mt-3">
-                <textarea className={inputCls} rows={3} placeholder="Enter custom purpose of valuation..." value={fields.purposeOfValuation || ''} onChange={(e) => handleChange('purposeOfValuation', e.target.value)} disabled={isReadOnly} />
-              </div>
-            )}
           </div>
           <div className="border border-green-200 bg-green-50 rounded-xl p-4 mb-4">
             <h3 className="font-bold text-gray-700 mb-4">PREPARED BY</h3>
@@ -966,7 +955,7 @@ export default function ArkaFinance({
                   <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 shadow ${plotKhasraEditMode ? 'translate-x-6' : 'translate-x-1'}`} />
                 </button>
                 <span className={`text-xs font-medium ${plotKhasraEditMode ? 'text-emerald-700' : 'text-gray-500'}`}>
-                  {plotKhasraEditMode ? 'Edit On' : 'Edit Off'} â€” Plot No & Khasra/Khata No {plotKhasraEditMode ? '(Manual Override)' : '(Auto-extracted from Address)'}
+                  {plotKhasraEditMode ? 'Edit On' : 'Edit Off'} — Plot No & Khasra/Khata No {plotKhasraEditMode ? '(Manual Override)' : '(Auto-extracted from Address)'}
                 </span>
               </div>
               <Field label="Plot No">

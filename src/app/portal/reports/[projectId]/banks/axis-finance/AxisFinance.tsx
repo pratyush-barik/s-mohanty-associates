@@ -1,6 +1,6 @@
 'use client';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { PDFAxisFinanceRenderer } from '@/lib/banks/pdf-axis-finance-renderer';
 import { Field, UnitInput, SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, inputCls, BaseDateInput } from '../BaseBankReportComponents';
 import { sanitizePositiveFloatWithNA, parseSafeFloat } from '@/lib/bank-input-constraints';
@@ -33,14 +33,15 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
     'section-maps-title': 'Maps',
     'section-photographs-title': 'Property Photographs',
   },
+  getSubjectDefaults: (subject, saved) => ({
+    axisPurposeOfValuation: resolveInitialPurposeValue(saved.axisPurposeOfValuation, { propertyType: subject }, saved),
+  }),
   defaultValues: {
     axisPropertyOwners: [{ name: '', relationship: 'S/O', relativeName: '' }],
     axisAddressOfTheProperty: '',
     axisPresentMarketValue: '',
     axisDistressSaleValue: '',
     axisEnableCoverPageValueEdit: false,
-    axisPurposeOfValuationDropdown: 'default',
-    axisPurposeOfValuation: 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY',
     axisPreparedByCompany: 'S MOHANTY ASSOCIATES',
     axisPreparedByDesignation: 'EMPANELLED VALUER & CHARTERED ENGINEER',
     axisPreparedByPlotNo: 'Plot no-859/2494/3232 & 858/2493/3295',
@@ -304,29 +305,15 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
           </div>
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
-              <select
+              <textarea
                 className={inputCls}
-                value={fields.axisPurposeOfValuationDropdown || 'default'}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  handleChange('axisPurposeOfValuationDropdown', val);
-                  if (val === 'default') {
-                    handleChange('axisPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY');
-                  } else {
-                    handleChange('axisPurposeOfValuation', '');
-                  }
-                }}
+                rows={3}
+                placeholder="Enter purpose of valuation..."
+                value={fields.axisPurposeOfValuation ?? ''}
+                onChange={(e) => handleChange('axisPurposeOfValuation', e.target.value)}
                 disabled={isReadOnly}
-              >
-                <option value="default">TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY</option>
-                <option value="other">Other</option>
-              </select>
+              />
             </Field>
-            {fields.axisPurposeOfValuationDropdown === 'other' && (
-              <div className="mt-3">
-                <textarea className={inputCls} rows={3} placeholder="Enter custom purpose of valuation..." value={fields.axisPurposeOfValuation || ''} onChange={(e) => handleChange('axisPurposeOfValuation', e.target.value)} disabled={isReadOnly} />
-              </div>
-            )}
           </div>
           <div className="border border-green-200 bg-green-50 rounded-xl p-4 mb-4">
             <h3 className="font-bold text-gray-700 mb-4">PREPARED BY</h3>

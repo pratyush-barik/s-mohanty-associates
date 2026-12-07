@@ -32,6 +32,8 @@ import {
   getEarliestFieldVisit,
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -41,9 +43,7 @@ export const SMFG_FULLERTON_CONFIG: BankConfig = {
   bankId: 'SMFG INDIA-FULLERTON',
   subTemplateId: '',
   displayName: 'SMFG India Credit (Fullerton India)',
-  defaultValues: {
-    purpose: 'Housing Loan / Loan Against Property (LAP)',
-  },
+  defaultValues: {},
 };
 
 export interface SMFGIndiaFullertonProps extends BankReportBuilderProps {
@@ -97,7 +97,6 @@ export default function SMFGIndiaFullerton({
 
     // Cover & Meta Header
     if (!d.propertyOwner) d.propertyOwner = p.contactName ? `${p.contactName}` : '';
-    if (!d.purposeOfValuation) d.purposeOfValuation = 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY';
     if (!d.dealNo) d.dealNo = '';
     if (!d.vertical) d.vertical = 'NA';
     if (!d.branchName) d.branchName = '';
@@ -505,47 +504,36 @@ export default function SMFGIndiaFullerton({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start animate-fade-in relative w-full text-slate-900">
-      {/* â”€â”€ Main Form Column â”€â”€ */}
+      {/* ── Main Form Column ── */}
       <div className="flex-1 min-w-0 space-y-6 w-full">
         {/* Universal Bank Report Header */}
         <BankReportHeader
           bankName="SMFG India Credit (Fullerton India)"
           subclass="Mass LAP / Standard Format"
           formatName="Retail & MSME Mortgages, Loan Against Property (LAP) Valuation Format"
+          serviceType={resolveReportService(prefill, fields)}
+          subjectType={resolveReportSubject(prefill, fields)}
+          prefill={prefill}
           clientType="organisation"
           category="Retail & MSME Mortgages"
-          serviceType="Valuation Report Builder"
-          subjectType="Housing Loan / Loan Against Property (LAP)"
           onResetWizard={onResetWizard}
           earliestVisit={earliestVisit}
           projectCode={projectCode}
           message={message}
         />
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 1: APPLICATION & PROPERTY META
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="Application & Property Meta" number={1} id="sec-meta">
           <div className="grid md:grid-cols-4 gap-4">
-            <div className="md:col-span-2">
+            <div className="md:col-span-4">
               <Field label="Property Owner:">
                 <input
                   type="text"
                   className={`${inputCls} font-bold text-slate-900`}
                   value={fields.propertyOwner || ''}
                   onChange={e => handleChange('propertyOwner', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-            </div>
-
-            <div className="md:col-span-2">
-              <Field label="Purpose of Valuation:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.purposeOfValuation || ''}
-                  onChange={e => handleChange('purposeOfValuation', e.target.value)}
                   disabled={isReadOnly}
                 />
               </Field>
@@ -647,9 +635,9 @@ export default function SMFGIndiaFullerton({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 2: PROPERTY IDENTIFICATION & LOCALITY
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="Property Identification & Locality" number={2} id="sec-property">
           <div className="space-y-6">
             <div className="grid md:grid-cols-2 gap-4">
@@ -723,9 +711,9 @@ export default function SMFGIndiaFullerton({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 3: SANCTION PLAN & DOCUMENTS DETAILS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="Sanction Plan & Documents Details" number={3} id="sec-sanction">
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="5. Sanctioned plans verified with approval no">
@@ -793,9 +781,9 @@ export default function SMFGIndiaFullerton({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 4: BOUNDARIES & OCCUPANCY DETAILS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="Boundaries & Occupancy Details" number={4} id="sec-boundaries">
           <div className="space-y-6">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -924,9 +912,9 @@ export default function SMFGIndiaFullerton({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 5: BUILDING & UNIT SPECIFICATIONS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="Building & Unit Specifications" number={5} id="sec-building">
           <div className="space-y-6">
             <div className="grid md:grid-cols-3 gap-4">
@@ -1141,9 +1129,9 @@ export default function SMFGIndiaFullerton({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 6: VALUATION & CALCULATIONS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <Section title="Valuation & Calculations" number={6} id="sec-valuation">
           <div className="space-y-6">
             {/* 21. Floor Wise Area (In Sqft.) Table */}
@@ -1409,7 +1397,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={`${inputCls} font-bold bg-indigo-50 text-indigo-900`}
-                    value={fields.landValue ? `â‚¹ ${formatIndianCurrency(fields.landValue)}` : ''}
+                    value={fields.landValue ? `₹ ${formatIndianCurrency(fields.landValue)}` : ''}
                     readOnly
                     disabled
                   />
@@ -1440,7 +1428,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={`${inputCls} font-bold bg-indigo-50 text-indigo-900`}
-                    value={fields.buildingValue ? `â‚¹ ${formatIndianCurrency(fields.buildingValue)}` : ''}
+                    value={fields.buildingValue ? `₹ ${formatIndianCurrency(fields.buildingValue)}` : ''}
                     readOnly
                     disabled
                   />
@@ -1542,14 +1530,14 @@ export default function SMFGIndiaFullerton({
             {/* Valuation Summary Box */}
             <div className="bg-indigo-500/10 border border-indigo-500/30 p-5 rounded-2xl space-y-4">
               <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-wider">
-                ðŸ“Š Valuation Summary
+                📊 Valuation Summary
               </h4>
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Market Value of Property as on date:">
                   <input
                     type="text"
                     className={`${inputCls} font-bold text-base bg-white text-emerald-700`}
-                    value={fields.marketValue ? `â‚¹ ${formatIndianCurrency(fields.marketValue)}` : ''}
+                    value={fields.marketValue ? `₹ ${formatIndianCurrency(fields.marketValue)}` : ''}
                     readOnly
                     disabled
                   />
@@ -1559,7 +1547,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={`${inputCls} font-bold text-base bg-white text-rose-700`}
-                    value={fields.distressValue ? `â‚¹ ${formatIndianCurrency(fields.distressValue)}` : ''}
+                    value={fields.distressValue ? `₹ ${formatIndianCurrency(fields.distressValue)}` : ''}
                     readOnly
                     disabled
                   />
@@ -1739,9 +1727,9 @@ export default function SMFGIndiaFullerton({
             />
           </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 7: DOCUMENTS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <BaseDocumentsSection
           title="Documents"
           sectionNumber={7}
@@ -1773,9 +1761,9 @@ export default function SMFGIndiaFullerton({
           }}
         />
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 8: MAPS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <BaseMapsSection
           title="Maps"
           sectionNumber={8}
@@ -1837,9 +1825,9 @@ export default function SMFGIndiaFullerton({
           onReorderBdaMap={newImgs => handleChange('bdaMapImages', newImgs)}
         />
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             SECTION 9: PHOTOGRAPHS
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <BasePhotographsSection
           title="Photographs"
           sectionNumber={9}
@@ -1873,9 +1861,9 @@ export default function SMFGIndiaFullerton({
           onOpenBucketPicker={() => setShowBucketModal(true)}
         />
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ═══════════════════════════════════════════════════════════════
             REPORT ACTION BAR
-        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+        ═══════════════════════════════════════════════════════════════ */}
         <ReportActionBar
           isReadOnly={isReadOnly}
           userRole={userRole}
@@ -1889,10 +1877,10 @@ export default function SMFGIndiaFullerton({
         />
       </div>
 
-      {/* â”€â”€ Floating Navigator Column â”€â”€ */}
+      {/* ── Floating Navigator Column ── */}
       <FloatingNavigator sections={navSections} />
 
-      {/* â”€â”€ Photo Bucket Picker Modal â”€â”€ */}
+      {/* ── Photo Bucket Picker Modal ── */}
       {showBucketModal && (
         <BasePhotoBucketModal
           isOpen={showBucketModal}

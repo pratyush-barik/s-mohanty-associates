@@ -3,7 +3,7 @@
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { BaseDateInput, Field, inputCls, UnitInput, SelectWithCustom, toISODate } from '../BaseBankReportComponents';
 import { Lock, FileText, Plus } from 'lucide-react';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
@@ -564,20 +564,22 @@ export function GeneralDetailsSection({
               </span>
             }
           >
-            <CustomSelect
-              value={fields.hdbPurposeOfValuation || 'Mortgage / Loan Against Property'}
-              customValue={fields.hdbPurposeOfValuationCustom || ''}
-              onChange={(val) => handleChange('hdbPurposeOfValuation', val)}
-              onCustomChange={(val) => handleChange('hdbPurposeOfValuationCustom', val)}
-              options={[
-                { value: 'Mortgage / Loan Against Property', label: 'Mortgage / Loan Against Property' },
-                { value: 'Housing Loan', label: 'Housing Loan' },
-                { value: 'Personal Loan / Business Loan', label: 'Personal Loan / Business Loan' },
-                { value: 'Fair Market Value Assessment', label: 'Fair Market Value Assessment' },
-                { value: 'Top-up / Balance Transfer', label: 'Top-up / Balance Transfer' },
-              ]}
+            <textarea
+              className={inputCls}
+              rows={2}
+              value={
+                fields.hdbPurposeOfValuation === 'Custom'
+                  ? (fields.hdbPurposeOfValuationCustom ?? '')
+                  : (fields.hdbPurposeOfValuation ?? '')
+              }
+              onChange={(e) => {
+                handleChange('hdbPurposeOfValuation', e.target.value);
+                if (fields.hdbPurposeOfValuationCustom) {
+                  handleChange('hdbPurposeOfValuationCustom', '');
+                }
+              }}
               disabled={isReadOnly}
-              placeholder="Select purpose of valuation..."
+              placeholder="Enter purpose of valuation..."
             />
           </Field>
 
@@ -3865,8 +3867,16 @@ export const HDB_FINANCIAL_CONFIG: BankConfig = {
     'section-maps-title': 'MAPS',
     'section-photographs-title': 'PROPERTY PHOTOGRAPHS',
   },
+  getSubjectDefaults: (subject, saved) => {
+    const legacyHdbPurpose =
+      saved.hdbPurposeOfValuation === 'Custom' && saved.hdbPurposeOfValuationCustom
+        ? saved.hdbPurposeOfValuationCustom
+        : saved.hdbPurposeOfValuation;
+    return {
+      hdbPurposeOfValuation: resolveInitialPurposeValue(legacyHdbPurpose, { propertyType: subject }, saved),
+    };
+  },
   defaultValues: {
-    purpose: 'Mortgage / Loan Against Property',
     // Section 1: Header Details
     hdbLosNo: '',
     hdbValuerProfileDetails: DEFAULT_VALUER_PROFILE,
@@ -3875,8 +3885,6 @@ export const HDB_FINANCIAL_CONFIG: BankConfig = {
     hdbBranchOrDsaNameCustom: '',
 
     // Section 2: Container 1 - 1-4 Basic Info
-    hdbPurposeOfValuation: 'Mortgage / Loan Against Property',
-    hdbPurposeOfValuationCustom: '',
     hdbDateOfValuation: '',
     hdbApplicantOwnerName: '',
     hdbPersonMetDuringVisit: '',

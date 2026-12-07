@@ -234,7 +234,7 @@ export class PDFDcbHlLapSmeRenderer extends PDFBankRenderer {
 
     // ── I. General Particulars ───────────────────────────────────────────────
     this.drawSectionHeader('I. GENERAL PARTICULARS (VALUATION REPORT)');
-    this.draw2Col('1. Purpose of valuation', this.dcb.purposeOfValuation || 'To assess fair market value for collateral security');
+    this.draw2Col('1. Purpose of valuation', this.dcb.purposeOfValuation ?? '');
     this.draw2Col('2. Date of inspection and valuation', this.dcb.inspectionDate || '');
     this.draw2Col('3. Valuation requested by', this.dcb.valuationRequestedBy || 'DCB Bank Limited');
     this.draw2Col('4. Suburb name', this.dcb.suburbName || 'NA');

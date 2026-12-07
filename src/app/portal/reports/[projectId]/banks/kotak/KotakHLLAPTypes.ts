@@ -1,5 +1,5 @@
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
-import { formatReportDate, getEarliestFieldVisit } from '../BaseBankReportComponents';
+import { formatReportDate, getEarliestFieldVisit, resolveInitialPurposeValue } from '../BaseBankReportComponents';
 
 export type KotakHLLAPCategory = 'FLAT' | 'IND' | 'L&B' | 'RES-COM' | 'VL';
 
@@ -307,7 +307,7 @@ export function getKotakInitialFields(
     reportFormatTitle: 'REPORT FORMAT (KOTAK MAHINDRA BANK)',
     subHeaderMethod: defaultMethodNames[category] || 'Flat / Apartment Method',
     dateOfValuation: initialFields.dateOfValuation || visitDate,
-    purposeOfLoan: initialFields.purposeOfLoan || 'Housing Loan / LAP',
+    purposeOfLoan: resolveInitialPurposeValue(initialFields.purposeOfLoan, prefill, initialFields),
     customerNameAndContact: initialFields.customerNameAndContact || customerFull,
     nameOfDocumentHolder: initialFields.nameOfDocumentHolder || docHolder,
     dateOfTechnicalVisit: initialFields.dateOfTechnicalVisit || visitDate,

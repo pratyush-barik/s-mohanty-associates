@@ -30,6 +30,8 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { BankConfig } from '@/lib/bank-fields';
@@ -39,9 +41,8 @@ import { PDFIDFCFirstBankRenderer } from '@/lib/banks/pdf-idfc-first-bank-render
 export const IDFC_FIRST_BANK_CONFIG: BankConfig = {
   bankId: 'IDFC FIRST BANK',
   subTemplateId: 'TECHNICAL APPRAISAL REPORT',
-  displayName: 'IDFC FIRST Bank â€” Technical Appraisal Report',
+  displayName: 'IDFC FIRST Bank — Technical Appraisal Report',
   defaultValues: {
-    purpose: 'Home Loan / LAP / Construction Valuation',
   },
 };
 
@@ -430,6 +431,9 @@ export default function IDFCFirstBank({
           <BankReportHeader
             bankName="IDFC FIRST BANK"
             subclass={initialFields?.organisationSubTemplate || 'Technical Appraisal Report'}
+            serviceType={resolveReportService(prefill, formData)}
+            subjectType={resolveReportSubject(prefill, formData)}
+            prefill={prefill}
             category="Bank & FIS"
             clientType="organisation"
             onResetWizard={onResetWizard}
@@ -1149,38 +1153,38 @@ export default function IDFCFirstBank({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                 <span className="text-slate-400">Land Valuation:</span>
-                <p className="text-base font-bold text-white mt-1">â‚¹{formatIndianCurrency(valuationMath.landVal)}</p>
-                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.landArea} sqft @ â‚¹{valuationMath.landRate}/sqft</p>
+                <p className="text-base font-bold text-white mt-1">₹{formatIndianCurrency(valuationMath.landVal)}</p>
+                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.landArea} sqft @ ₹{valuationMath.landRate}/sqft</p>
               </div>
 
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                 <span className="text-slate-400">100% Const. Value:</span>
-                <p className="text-base font-bold text-white mt-1">â‚¹{formatIndianCurrency(valuationMath.constVal100)}</p>
-                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} sqft @ â‚¹{valuationMath.constRate100}/sqft</p>
+                <p className="text-base font-bold text-white mt-1">₹{formatIndianCurrency(valuationMath.constVal100)}</p>
+                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} sqft @ ₹{valuationMath.constRate100}/sqft</p>
               </div>
 
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                 <span className="text-slate-400">As on date {valuationMath.stagePct}% Const. Value:</span>
-                <p className="text-base font-bold text-emerald-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.stageConstVal)}</p>
-                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} sqft @ â‚¹{valuationMath.stageRate.toFixed(2)}/sqft</p>
+                <p className="text-base font-bold text-emerald-400 mt-1">₹{formatIndianCurrency(valuationMath.stageConstVal)}</p>
+                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} sqft @ ₹{valuationMath.stageRate.toFixed(2)}/sqft</p>
               </div>
 
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                 <span className="text-slate-400">100% Completion Property Value:</span>
-                <p className="text-base font-bold text-slate-200 mt-1">â‚¹{formatIndianCurrency(valuationMath.total100)}</p>
+                <p className="text-base font-bold text-slate-200 mt-1">₹{formatIndianCurrency(valuationMath.total100)}</p>
                 <p className="text-[11px] text-slate-500 font-mono mt-0.5">Land + 100% Const</p>
               </div>
 
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                 <span className="text-slate-400">Forced Sale Value ({formData.forced_sale_ratio_pct}%):</span>
-                <p className="text-base font-bold text-amber-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.forcedSaleVal)}</p>
+                <p className="text-base font-bold text-amber-400 mt-1">₹{formatIndianCurrency(valuationMath.forcedSaleVal)}</p>
                 <p className="text-[11px] text-slate-500 font-mono mt-0.5">{formData.forced_sale_ratio_pct}% of As-on-date Market Value</p>
               </div>
 
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                 <span className="text-slate-400">Reconstruction Cost (Insurance):</span>
-                <p className="text-base font-bold text-blue-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.reconsCost)}</p>
-                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} sqft @ â‚¹{formData.reconstruction_rate_sqft}/sqft</p>
+                <p className="text-base font-bold text-blue-400 mt-1">₹{formatIndianCurrency(valuationMath.reconsCost)}</p>
+                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} sqft @ ₹{formData.reconstruction_rate_sqft}/sqft</p>
               </div>
             </div>
 
@@ -1195,7 +1199,7 @@ export default function IDFCFirstBank({
                 </p>
               </div>
               <div className="text-2xl font-black text-amber-300">
-                â‚¹ {formatIndianCurrency(valuationMath.totalCurrent)}/-
+                ₹ {formatIndianCurrency(valuationMath.totalCurrent)}/-
               </div>
             </div>
           </div>
@@ -1382,7 +1386,7 @@ export default function IDFCFirstBank({
         />
       </div>
 
-      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+      {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 

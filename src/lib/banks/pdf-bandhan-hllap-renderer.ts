@@ -1638,7 +1638,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const extraAmenities = fields.annexureExtraAmenitiesRate || '';
 
     const relPoints = [
-      { prefix: 'i) PURPOSE OF VALUATION: ', text: fields.annexurePurpose || fields.purpose || 'Mortgage and Bank finance.' },
+      { prefix: 'i) PURPOSE OF VALUATION: ', text: fields.annexurePurpose ?? fields.purpose ?? '' },
       { prefix: 'ii) Govt. guideline value of land: ', text: fields.annexureGovtGuideline || `Rs.${gRate}/- per sqft (As per IGR, Odisha Govt. Website)` },
       { prefix: 'iii) ', text: fields.annexureMarketEnquiry || `From local enquiry and market investigation it reveals that the rate for vacant, developed BASTU land in-and-around the site varies between @Rs. ${minMkt} per sqft to @ Rs. ${maxMkt} per sqft, depending upon, location, sites, width of the abutting road, shape, size, neighbourhood area and other factors. Thus @Rs. ${fields.plotRate || ''} per sqft decimal reasonably be taken as land value for the above stated case for the purpose of valuation.` },
       { prefix: 'iv) ', text: fields.annexureCpwdBaseRate || `The base rate of construction has been considered at ₹${cpwdBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional ₹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || ''} per sq. ft. of Super built-up area (SBUA).` },

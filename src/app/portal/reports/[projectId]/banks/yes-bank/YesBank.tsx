@@ -29,6 +29,8 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFYesBankRenderer } from '@/lib/banks/pdf-yes-bank-renderer';
@@ -38,7 +40,6 @@ export const YES_BANK_CONFIG: BankConfig = {
   subTemplateId: '',
   displayName: 'YES Bank Limited',
   defaultValues: {
-    purpose: 'Housing Loan / Commercial / Project Loan',
   },
 };
 
@@ -400,10 +401,13 @@ export default function YesBank({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* â”€â”€ Bank Report Header â”€â”€ */}
+      {/* ── Bank Report Header ── */}
       <BankReportHeader
         bankName="YES Bank"
         subTemplate={fields.organisationSubTemplate || 'Standard Format'}
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         description="Technical Valuation Report with Schedule Approvals, Property Details & Floor Rates."
         projectCode={fields.refNo || projectCode}
         earliestVisit={earliestVisit}
@@ -418,9 +422,9 @@ export default function YesBank({
         }
       />
 
-      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
-        {/* â”€â”€ Left Form Column â”€â”€ */}
+        {/* ── Left Form Column ── */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
         {/* 1. Header & Branch */}
@@ -1290,7 +1294,7 @@ export default function YesBank({
         />
       </div>
 
-      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+      {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 

@@ -27,6 +27,9 @@ import {
   BasePhotoBucketModal,
   fetchBytes,
   EarliestFieldVisitBadge,
+  resolveReportService,
+  resolveReportSubject,
+  resolveInitialPurposeValue,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
@@ -36,10 +39,8 @@ import { PDFIndusIndHLLAPRenderer } from '@/lib/banks/pdf-indusind-hllap-rendere
 export const INDUSIND_HLLAP_CONFIG: BankConfig = {
   bankId: 'INDUSIND BANK',
   subTemplateId: 'HL-LAP',
-  displayName: 'IndusInd Bank â€” HL-LAP',
-  defaultValues: {
-    purpose: 'To assess fair market value for collateral security',
-  },
+  displayName: 'IndusInd Bank — HL-LAP',
+  defaultValues: {},
 };
 
 export interface IndusIndHLLAPProps {
@@ -89,7 +90,7 @@ export default function IndusIndHLLAP({
       // 1 General
       indusValuationRequestedBy: raw.indusValuationRequestedBy || '',
       indusPropertyOccupiedBy: raw.indusPropertyOccupiedBy || 'Vacant',
-      indusPurposeOfValuation: raw.indusPurposeOfValuation || raw.purpose || 'To assess fair market value for collateral security',
+      indusPurposeOfValuation: resolveInitialPurposeValue(raw.indusPurposeOfValuation ?? raw.purpose, prefill, raw),
       indusDateOfReport: raw.indusDateOfReport || raw.valuationDate || '',
       indusFieldEngineerName: raw.indusFieldEngineerName || p.firstFieldAgentName || '',
       indusDateOfVisit: raw.indusDateOfVisit || raw.inspectionDate || '',
@@ -237,9 +238,9 @@ export default function IndusIndHLLAP({
     setFields((prev: any) => ({ ...prev, [key]: val }));
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─────────────────────────────────────────────────────────────
   // Auto Calculations for Land & Building Valuation
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─────────────────────────────────────────────────────────────
   const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
   const isLandNA = isNAVal(fields.indusValuationLandAreaAct) || isNAVal(fields.indusLandRateAdopted);
 
@@ -317,9 +318,9 @@ export default function IndusIndHLLAP({
     });
   }, [calculatedLandValue, totalAppBUA, totalActBUA, totalConstCost, netConstValue, totalFMV, isLandNA, isBldgNA, isBothLBNA]);
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─────────────────────────────────────────────────────────────
   // Action Handlers
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─────────────────────────────────────────────────────────────
   const handleSaveDraft = async () => {
     setSaving(true);
     setAutoSaveStatus('saving');
@@ -594,6 +595,9 @@ export default function IndusIndHLLAP({
           <BankReportHeader
             bankName={fields.organisationTemplate || 'INDUSIND BANK'}
             subclass={fields.organisationSubTemplate || 'HL-LAP Format'}
+            serviceType={resolveReportService(prefill, fields)}
+            subjectType={resolveReportSubject(prefill, fields)}
+            prefill={prefill}
             clientType="organisation"
             category="Bank & FIS"
             onResetWizard={onResetWizard}
@@ -637,7 +641,7 @@ export default function IndusIndHLLAP({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.indusPurposeOfValuation}
+                    value={fields.indusPurposeOfValuation ?? ''}
                     onChange={(e) => updateField('indusPurposeOfValuation', e.target.value)}
                   />
                 </Field>

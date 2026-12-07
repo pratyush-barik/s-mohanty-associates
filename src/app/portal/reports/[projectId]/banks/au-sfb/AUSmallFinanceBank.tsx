@@ -28,6 +28,9 @@ import {
   getEarliestFieldVisit,
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
+  resolveReportService,
+  resolveReportSubject,
+  resolveInitialPurposeValue,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { sanitizePositiveFloat, parseSafeFloat } from '@/lib/bank-input-constraints';
@@ -38,9 +41,7 @@ export const AU_SMALL_FINANCE_BANK_CONFIG: BankConfig = {
   bankId: 'AU SMALL FINANCE BANK',
   subTemplateId: '',
   displayName: 'AU Small Finance Bank',
-  defaultValues: {
-    purpose: 'Mortgage / Home Loan / SME Lending',
-  },
+  defaultValues: {},
 };
 
 export interface AUSmallFinanceBankProps extends BankReportBuilderProps {
@@ -100,7 +101,7 @@ export default function AUSmallFinanceBank({
       customerName: p.ownerName || p.applicantName || '',
       contactNo: p.contactPhone || '',
       productCategory: 'SME / Commercial Mortgage',
-      purposeOfValuation: 'Fair Market Value for SME Mortgage Credit',
+      purposeOfValuation: resolveInitialPurposeValue(rawInitialFields?.purposeOfValuation, prefill, rawInitialFields),
       ownershipAsPerDocs: p.ownerName || p.applicantName || '',
       leaseOrFreehold: 'Freehold',
       occupationStatus: 'Occupied',
@@ -450,6 +451,9 @@ export default function AUSmallFinanceBank({
           clientType="organisation"
           bankName="AU SMALL FINANCE BANK"
           subclass="Standard / Retail & SME Mortgages"
+          serviceType={resolveReportService(prefill, fields)}
+          subjectType={resolveReportSubject(prefill, fields)}
+          prefill={prefill}
           onResetWizard={onResetWizard}
           title="Valuation Report Builder"
           description="Comprehensive retail mortgages, SME lending, and commercial valuation format for AU Small Finance Bank."
@@ -459,9 +463,9 @@ export default function AUSmallFinanceBank({
           message={message}
         />
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════
             SECTION 1: ASSIGNMENT & CUSTOMER DETAILS
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════ */}
         <Section id="sec-assignment" number={1} title="Information Shared During Assignment of Valuation">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Application Number *">
@@ -524,7 +528,7 @@ export default function AUSmallFinanceBank({
             <Field label="Purpose of Valuation *">
               <input
                 type="text"
-                value={fields.purposeOfValuation || ''}
+                value={fields.purposeOfValuation ?? ''}
                 onChange={(e) => updateField('purposeOfValuation', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
@@ -639,9 +643,9 @@ export default function AUSmallFinanceBank({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════
             SECTION 2: LOCALITY DETAILS
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════ */}
         <Section id="sec-locality" number={2} title="Locality Details">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Type of Locality *">
@@ -814,9 +818,9 @@ export default function AUSmallFinanceBank({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════
             SECTION 3: PROPERTY DETAILS, DIMENSIONS & BOUNDARIES
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════ */}
         <Section id="sec-property" number={3} title="Property Details, Dimensions & Boundaries">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Area of Land (Sq. ft) *">
@@ -1131,9 +1135,9 @@ export default function AUSmallFinanceBank({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════
             SECTION 4: SPECIFICATION & MAINTENANCE
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════ */}
         <Section id="sec-specifications" number={4} title="Specification & Maintenance">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Structure Type *">
@@ -1255,9 +1259,9 @@ export default function AUSmallFinanceBank({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════
             SECTION 5: POLICY CHECKS & NEGATIVE TRIGGERS
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════ */}
         <Section id="sec-policy" number={5} title="Policy Checks & Negative Triggers">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Field label="Age > 45 Years Check">
@@ -1322,9 +1326,9 @@ export default function AUSmallFinanceBank({
           </div>
         </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════
             SECTION 6: VALUATION COMPUTATION & COSTING
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════ */}
         <Section id="sec-valuation" number={6} title="Valuation Computation & Costing">
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="w-full text-left text-sm">
@@ -1360,7 +1364,7 @@ export default function AUSmallFinanceBank({
                     />
                   </td>
                   <td className="py-2.5 px-4 font-semibold text-slate-600">
-                    â‚¹ {formatIndianCurrency((parseSafeFloat(fields.landAreaSqft) || 0) * (parseSafeFloat(fields.dlcRate) || 0))}
+                    ₹ {formatIndianCurrency((parseSafeFloat(fields.landAreaSqft) || 0) * (parseSafeFloat(fields.dlcRate) || 0))}
                   </td>
                 </tr>
                 <tr>
@@ -1379,7 +1383,7 @@ export default function AUSmallFinanceBank({
                     />
                   </td>
                   <td className="py-2.5 px-4 font-semibold text-emerald-600">
-                    â‚¹ {formatIndianCurrency((parseSafeFloat(fields.landAreaSqft) || 0) * (parseSafeFloat(fields.marketLandRate) || 0))}
+                    ₹ {formatIndianCurrency((parseSafeFloat(fields.landAreaSqft) || 0) * (parseSafeFloat(fields.marketLandRate) || 0))}
                   </td>
                 </tr>
                 <tr>
@@ -1405,7 +1409,7 @@ export default function AUSmallFinanceBank({
                     />
                   </td>
                   <td className="py-2.5 px-4 font-semibold text-emerald-600">
-                    â‚¹ {formatIndianCurrency((parseSafeFloat(fields.totalBUA) || 0) * (parseSafeFloat(fields.constructionRate) || 0))}
+                    ₹ {formatIndianCurrency((parseSafeFloat(fields.totalBUA) || 0) * (parseSafeFloat(fields.constructionRate) || 0))}
                   </td>
                 </tr>
                 <tr className="bg-amber-50 font-bold border-t-2 border-amber-300">
@@ -1413,7 +1417,7 @@ export default function AUSmallFinanceBank({
                     TOTAL FAIR MARKET VALUE OF PROPERTY
                   </td>
                   <td className="py-3 px-4 text-amber-900 text-base">
-                    â‚¹ {formatIndianCurrency(totalMarketValueNum)}
+                    ₹ {formatIndianCurrency(totalMarketValueNum)}
                   </td>
                 </tr>
               </tbody>
@@ -1427,7 +1431,7 @@ export default function AUSmallFinanceBank({
             <Field label="Fair Market Value (Rs.) *">
               <input
                 type="text"
-                value={`â‚¹ ${formatIndianCurrency(totalMarketValueNum)}`}
+                value={`₹ ${formatIndianCurrency(totalMarketValueNum)}`}
                 readOnly
                 className={`${inputCls} bg-slate-100 font-bold text-emerald-700`}
               />
@@ -1436,7 +1440,7 @@ export default function AUSmallFinanceBank({
             <Field label="QSV / Distress Value (80%) *">
               <input
                 type="text"
-                value={`â‚¹ ${formatIndianCurrency(distressSaleValueNum)}`}
+                value={`₹ ${formatIndianCurrency(distressSaleValueNum)}`}
                 readOnly
                 className={`${inputCls} bg-slate-100 font-bold text-amber-700`}
               />
@@ -1445,7 +1449,7 @@ export default function AUSmallFinanceBank({
             <Field label="Conservative Value (90%)">
               <input
                 type="text"
-                value={`â‚¹ ${formatIndianCurrency(conservativeValueNum)}`}
+                value={`₹ ${formatIndianCurrency(conservativeValueNum)}`}
                 readOnly
                 className={`${inputCls} bg-slate-100 font-bold text-blue-700`}
               />
@@ -1454,7 +1458,7 @@ export default function AUSmallFinanceBank({
             <Field label="Insurable Value (Rs.)">
               <input
                 type="text"
-                value={`â‚¹ ${formatIndianCurrency(insurableValueNum)}`}
+                value={`₹ ${formatIndianCurrency(insurableValueNum)}`}
                 readOnly
                 className={`${inputCls} bg-slate-100 font-bold text-cyan-700`}
               />
@@ -1505,9 +1509,9 @@ export default function AUSmallFinanceBank({
             />
           </Section>
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════
             SECTION 7: DOCUMENTS
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════ */}
         <BaseDocumentsSection
           title="Documents"
           sectionNumber={7}
@@ -1539,9 +1543,9 @@ export default function AUSmallFinanceBank({
           }}
         />
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════
             SECTION 8: MAPS
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════ */}
         <BaseMapsSection
           title="Maps"
           sectionNumber={8}
@@ -1601,9 +1605,9 @@ export default function AUSmallFinanceBank({
           onReorderBdaMap={(newImgs) => updateField('bdaMapImages', newImgs)}
         />
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════
             SECTION 9: PHOTOGRAPHS
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════ */}
         <BasePhotographsSection
           title="Photographs"
           sectionNumber={9}
@@ -1637,9 +1641,9 @@ export default function AUSmallFinanceBank({
           onOpenBucketPicker={() => setShowBucketModal(true)}
         />
 
-        {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        {/* ══════════════════════════════════════════
             REPORT ACTION BAR
-            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+            ══════════════════════════════════════════ */}
         <ReportActionBar
           isReadOnly={isReadOnly}
           userRole={userRole}
@@ -1653,10 +1657,10 @@ export default function AUSmallFinanceBank({
         />
       </div>
 
-      {/* â”€â”€ Floating Navigator Column â”€â”€ */}
+      {/* ── Floating Navigator Column ── */}
       <FloatingNavigator sections={navSections} />
 
-      {/* â”€â”€ Photo Bucket Picker Modal â”€â”€ */}
+      {/* ── Photo Bucket Picker Modal ── */}
       {showBucketModal && (
         <BasePhotoBucketModal
           isOpen={showBucketModal}

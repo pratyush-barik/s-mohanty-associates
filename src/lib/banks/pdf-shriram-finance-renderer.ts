@@ -188,7 +188,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
     drawCenteredBold(
-      fvMultiline('coverPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY'),
+      fvMultiline('coverPurposeOfValuation', '') || 'NA',
       FONT_SIZE,
       40
     );

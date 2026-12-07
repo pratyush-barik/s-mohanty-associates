@@ -19,6 +19,8 @@ import {
   useDocumentUploadHandlers,
   useMapUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import {
   HDFCReportFields,
@@ -200,7 +202,7 @@ export default function HDFCBankHLLAPBLG({
     }
   };
 
-  // â”€â”€ Save / Export Handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Save / Export Handlers ─────────────────────────────────────────────────
   const handleSaveDraft = async () => {
     try {
       setIsSaving(true);
@@ -257,7 +259,10 @@ export default function HDFCBankHLLAPBLG({
         bankName="HDFC BANK"
         subclass="HL-LAP-BLG"
         formatName="Home Loan / LAP / Business Loan Group"
-        title="HDFC Bank â€” HL-LAP-BLG Valuation Report"
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
+        title="HDFC Bank — HL-LAP-BLG Valuation Report"
         description="Standardized institutional technical and financial valuation format for HDFC Bank Home Loans and Loan Against Property."
         projectCode={projectCode}
         earliestVisit={earliestVisit}

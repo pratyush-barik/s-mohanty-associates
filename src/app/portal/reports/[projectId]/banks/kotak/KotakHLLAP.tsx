@@ -65,9 +65,7 @@ export const KOTAK_HLLAP_CONFIG: BankConfig = {
   bankId: 'KOTAK MAHINDRA BANK',
   subTemplateId: 'HL-LAP',
   displayName: 'Kotak Mahindra Bank — HL-LAP',
-  defaultValues: {
-    purpose: 'Housing Loan / LAP',
-  },
+  defaultValues: {},
   getPDFRenderer: (fields: any, projectCode?: string) => {
     const cat: KotakHLLAPCategory = fields?.kotakHllapCategory || 'FLAT';
     switch (cat) {

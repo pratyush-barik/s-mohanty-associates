@@ -2,7 +2,7 @@
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useState, ReactNode } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { PDFUCOBankRenderer } from '@/lib/banks/pdf-uco-bank-renderer';
 import * as XLSX from 'xlsx';
 import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
@@ -446,6 +446,9 @@ export const UCO_BANK_CONFIG: BankConfig = {
     'section-maps-title': 'MAPS',
     'section-photographs-title': 'PROPERTY PHOTOGRAPHS',
   },
+  getSubjectDefaults: (subject, saved) => ({
+    ucoPurposeOfValuation: resolveInitialPurposeValue(saved.ucoPurposeOfValuation, { propertyType: subject }, saved),
+  }),
   defaultValues: {
     // ── Section 1: Cover Page ──
     ucoPropertyOwners: [{ name: '', relationship: 'S/O', relativeName: '' }],
@@ -463,9 +466,6 @@ export const UCO_BANK_CONFIG: BankConfig = {
     ucoEnableDateOfValuationEdit: false,
     ucoFullLegalPropertyDescription: '',
     ucoEnableLegalDescEdit: false,
-    ucoEnablePurposeEdit: false,
-    ucoPurposeOfValuationDropdown: 'default',
-    ucoPurposeOfValuation: 'To assess the present market value of the property for loan purpose',
     ucoPreparedByValuerName: 'Er. Satyajit Mohanty, (B.E, Civil) FIV',
     ucoPreparedByValuerNameNA: false,
     ucoPreparedByGovtReg: 'Registered Valuer, Govt. of India (Regd. No.-107/2016-17, Cat -I)',
@@ -495,7 +495,6 @@ export const UCO_BANK_CONFIG: BankConfig = {
     ucoPreparedByMobile: '9937023855/9437074855',
     ucoPreparedByMobileNA: false,
     // ── Section 2: Part I — GENERAL ──
-    ucoPurposeForValuation: '',
     ucoDateOfInspection: '',
     ucoDateOfValuationMade: '',
     ucoDocumentI: '', ucoDocumentINA: false,
@@ -796,34 +795,14 @@ export const UCO_BANK_CONFIG: BankConfig = {
           <div className="rounded-xl p-5 space-y-4 border border-teal-200" style={{ backgroundColor: '#e6fffa' }}>
             <h3 className="font-bold text-gray-700 border-b border-teal-200 pb-2">PURPOSE OF VALUATION</h3>
             <Field label="PURPOSE OF VALUATION">
-              <div className="space-y-3">
-                <select
-                  className={inputCls}
-                  value={fields.ucoPurposeOfValuationDropdown || 'default'}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    handleChange('ucoPurposeOfValuationDropdown', val);
-                    if (val === 'default') {
-                      handleChange('ucoPurposeOfValuation', 'To assess the present market value of the property for loan purpose');
-                    } else if (val === 'presentmarket') {
-                      handleChange('ucoPurposeOfValuation', 'To assess the present market value of the property');
-                    } else if (val === 'incometax') {
-                      handleChange('ucoPurposeOfValuation', 'To assess capital gain for income tax');
-                    } else {
-                      handleChange('ucoPurposeOfValuation', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                >
-                  <option value="default">To assess the present market value of the property for loan purpose</option>
-                  <option value="presentmarket">To assess the present market value of the property</option>
-                  <option value="incometax">To assess capital gain for income tax</option>
-                  <option value="custom">Custom</option>
-                </select>
-                {fields.ucoPurposeOfValuationDropdown === 'custom' && (
-                  <textarea className={inputCls} rows={2} placeholder="Enter custom purpose of valuation..." value={fields.ucoPurposeOfValuation || ''} onChange={(e) => handleChange('ucoPurposeOfValuation', e.target.value)} disabled={isReadOnly} />
-                )}
-              </div>
+              <textarea
+                className={inputCls}
+                rows={2}
+                placeholder="Enter purpose of valuation..."
+                value={fields.ucoPurposeOfValuation ?? ''}
+                onChange={(e) => handleChange('ucoPurposeOfValuation', e.target.value)}
+                disabled={isReadOnly}
+              />
             </Field>
           </div>
 
@@ -974,22 +953,18 @@ export const UCO_BANK_CONFIG: BankConfig = {
             {/* ── Container 1: Inspection Details ── */}
             <div className="rounded-xl p-5 space-y-4" style={{ backgroundColor: '#e6f2ff' }}>
               <h3 className="font-bold text-gray-700 border-b border-blue-200 pb-2">Inspection Details</h3>
-              <Field label={<div className="flex items-center justify-between w-full"><span>1. Purpose for which the valuation is made</span><EditSwitch checked={fields.ucoEnablePurposeEdit} onChange={v => handleChange('ucoEnablePurposeEdit', v)} disabled={isReadOnly} /></div>}>
-                <div className="relative" title={!fields.ucoEnablePurposeEdit ? '>>Prefill from section 1, field "PURPOSE OF VALUATION"<<.' : undefined}>
-                    <textarea
-                      className={`${inputCls} ${!fields.ucoEnablePurposeEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
-                      rows={3}
-                      value={fields.ucoEnablePurposeEdit ? (fields.ucoPurposeForValuation || '') : (fields.ucoPurposeOfValuation || '')}
-                      onChange={e => handleChange('ucoPurposeForValuation', e.target.value)}
-                      readOnly={isReadOnly || !fields.ucoEnablePurposeEdit}
-                      placeholder="Enter purpose of valuation..."
-                    />
-                    {!fields.ucoEnablePurposeEdit && (
-                      <div className="absolute top-2 right-2 flex items-center pr-1 group cursor-help">
-                        <Lock className="w-5 h-5 text-gray-400 group-hover:text-gray-600" />
-                      </div>
-                    )}
-                  </div>
+              <Field label="1. Purpose for which the valuation is made">
+                <textarea
+                  className={inputCls}
+                  rows={3}
+                  value={fields.ucoPurposeForValuation !== undefined && (fields.ucoEnablePurposeEdit !== false || fields.ucoPurposeForValuation !== '') ? fields.ucoPurposeForValuation : (fields.ucoPurposeOfValuation ?? '')}
+                  onChange={e => {
+                    handleChange('ucoPurposeForValuation', e.target.value);
+                    if (fields.ucoEnablePurposeEdit === false) handleChange('ucoEnablePurposeEdit', true);
+                  }}
+                  disabled={isReadOnly}
+                  placeholder="Enter purpose of valuation..."
+                />
               </Field>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="2. a) Date of inspection">

@@ -1,7 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { normalizeMapImages } from '@/lib/bank-fields';
+import {
+  normalizeMapImages,
+  resolveReportService,
+  resolveReportSubject,
+  resolveInitialPurposeValue,
+} from '@/lib/bank-fields';
 import { DEFAULT_LETTERHEAD_PATH, fetchDefaultLetterhead, fetchBytes, formatReportDate } from '@/lib/pdf-bank-renderer';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { SERVICES_LIST } from '../constants';
@@ -19,6 +24,9 @@ export {
   fetchBytes,
   formatReportDate,
   SERVICES_LIST,
+  resolveReportService,
+  resolveReportSubject,
+  resolveInitialPurposeValue,
   UnitInput,
   type UnitInputProps,
   SelectWithCustom,
@@ -771,6 +779,7 @@ export interface BankReportHeaderProps {
   formatName?: string;
   serviceType?: string;
   subjectType?: string;
+  prefill?: { purpose?: string; propertyType?: string } | null;
   onResetWizard?: () => void;
   stickyBanner?: boolean;
 
@@ -800,6 +809,7 @@ export function BankReportHeader({
   formatName,
   serviceType,
   subjectType,
+  prefill,
   onResetWizard,
   stickyBanner = false,
   title = 'Valuation Report Builder',
@@ -814,6 +824,8 @@ export function BankReportHeader({
   className = '',
 }: BankReportHeaderProps) {
   const activeSubclass = (subclass || subTemplate || formatName || '').trim();
+  const effectiveService = serviceType || resolveReportService(prefill, { serviceType }) || undefined;
+  const effectiveSubject = subjectType || resolveReportSubject(prefill, { subjectType }) || undefined;
 
   return (
     <div className={`space-y-4 ${className}`.trim()}>
@@ -823,8 +835,8 @@ export function BankReportHeader({
         category={category}
         bankName={bankName}
         subclass={activeSubclass || undefined}
-        serviceType={serviceType}
-        subjectType={subjectType}
+        serviceType={effectiveService}
+        subjectType={effectiveSubject}
         onResetWizard={onResetWizard}
         sticky={stickyBanner}
       />

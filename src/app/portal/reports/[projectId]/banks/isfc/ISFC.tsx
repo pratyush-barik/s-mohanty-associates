@@ -3,7 +3,7 @@
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { Field, inputCls, UnitInput, SelectWithCustom,
   BaseDateInput,
 } from '../BaseBankReportComponents';
@@ -300,10 +300,6 @@ export function ValuationImmovablePropertySection({
     ? (fields.isfcDistressSaleValue ?? '')
     : (autoDistressStr || fields.isfcDistressSaleValue || fields.distressSaleValue || '');
 
-  // 5. PURPOSE OF VALUATION: Dropdown with Custom option
-  const purposeVal = fields.isfcPurposeOfValuation || 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY';
-  const isCustomPurpose = purposeVal === 'Custom';
-
   // 6. PREPARED BY: Prefill logged-in Valuer Firm (System prefill, no lock)
   const isPreparedByEdit = Boolean(fields.isfcPreparedByEditOn);
   const defaultFirm = fields.valuerFirm || 'S MOHANTY ASSOCIATES';
@@ -490,7 +486,7 @@ export function ValuationImmovablePropertySection({
             </LockedFieldWrapper>
           </Field>
 
-          {/* PURPOSE OF VALUATION: Dropdown with Custom option (Fixed Size adjacent Input Box) */}
+          {/* PURPOSE OF VALUATION */}
           <Field
             label={
               <span className="font-semibold text-gray-700 text-xs md:text-sm">
@@ -499,42 +495,24 @@ export function ValuationImmovablePropertySection({
             }
             span={2}
           >
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <select
-                className={`${inputCls} ${isCustomPurpose ? 'sm:w-1/2' : 'w-full'}`}
-                value={purposeVal}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  handleChange('isfcPurposeOfValuation', val);
-                  if (val !== 'Custom') {
-                    handleChange('purpose', val);
-                  } else if (fields.isfcPurposeOfValuationCustom) {
-                    handleChange('purpose', fields.isfcPurposeOfValuationCustom);
-                  }
-                }}
-                disabled={isReadOnly}
-              >
-                <option value="TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY">
-                  TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY
-                </option>
-                <option value="Mortgage">Mortgage</option>
-                <option value="Sale">Sale</option>
-                <option value="Custom">Custom</option>
-              </select>
-              {isCustomPurpose && (
-                <input
-                  type="text"
-                  className={`${inputCls} sm:w-1/2 bg-amber-50/50 border-amber-300 text-gray-900 placeholder:text-gray-400`}
-                  placeholder="Enter custom purpose of valuation..."
-                  value={fields.isfcPurposeOfValuationCustom || ''}
-                  onChange={(e) => {
-                    handleChange('isfcPurposeOfValuationCustom', e.target.value);
-                    handleChange('purpose', e.target.value);
-                  }}
-                  disabled={isReadOnly}
-                />
-              )}
-            </div>
+            <input
+              type="text"
+              className={inputCls}
+              placeholder="Enter purpose of valuation..."
+              value={
+                fields.isfcPurposeOfValuation === 'Custom'
+                  ? (fields.isfcPurposeOfValuationCustom ?? '')
+                  : (fields.isfcPurposeOfValuation ?? '')
+              }
+              onChange={(e) => {
+                handleChange('isfcPurposeOfValuation', e.target.value);
+                handleChange('purpose', e.target.value);
+                if (fields.isfcPurposeOfValuationCustom) {
+                  handleChange('isfcPurposeOfValuationCustom', '');
+                }
+              }}
+              disabled={isReadOnly}
+            />
           </Field>
 
           {/* PREPARED BY: Prefill Input Box (System prefill, no lock) */}
@@ -4301,9 +4279,18 @@ export const ISFC_CONFIG: BankConfig = {
       ),
     },
   ],
+  getSubjectDefaults: (subject, saved) => {
+    const legacyIsfc =
+      saved.isfcPurposeOfValuation === 'Custom' && saved.isfcPurposeOfValuationCustom
+        ? saved.isfcPurposeOfValuationCustom
+        : saved.isfcPurposeOfValuation;
+    const derived = resolveInitialPurposeValue(legacyIsfc ?? saved.purpose, { propertyType: subject }, saved);
+    return {
+      isfcPurposeOfValuation: derived,
+      purpose: resolveInitialPurposeValue(saved.purpose ?? legacyIsfc, { propertyType: subject }, saved),
+    };
+  },
   defaultValues: {
-    purpose: 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY',
-    isfcPurposeOfValuation: 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY',
     isfcPreparedBy: 'S MOHANTY ASSOCIATES',
     isfcValuerName: 'Er. Satyajit Mohanty',
     isfcDate: new Date().toISOString().split('T')[0],

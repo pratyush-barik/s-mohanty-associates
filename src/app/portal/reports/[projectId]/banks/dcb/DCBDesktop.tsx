@@ -27,6 +27,8 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFDcbDesktopRenderer, DCBDesktopFields } from '@/lib/banks/pdf-dcb-desktop-renderer';
@@ -34,9 +36,8 @@ import { PDFDcbDesktopRenderer, DCBDesktopFields } from '@/lib/banks/pdf-dcb-des
 export const DCB_DESKTOP_CONFIG: BankConfig = {
   bankId: 'DCB BANK',
   subTemplateId: 'Desktop valuation format',
-  displayName: 'DCB Bank â€” Desktop Valuation Format',
+  displayName: 'DCB Bank — Desktop Valuation Format',
   defaultValues: {
-    purpose: 'Desktop Valuation / Post Disbursal Valuation',
   },
 };
 
@@ -97,7 +98,7 @@ export default function DCBDesktop({
       distressPercentage: saved.distressPercentage || '75',
       remarks:
         saved.remarks ||
-        'We are releasing desk top valuation on request of â€œDCB Bankâ€ for the said property Without visiting the property. Property value is arrived on the basis of our experience, expertise & local market feedback. This is existing collateral with DCB Bank.',
+        'We are releasing desk top valuation on request of “DCB Bank” for the said property Without visiting the property. Property value is arrived on the basis of our experience, expertise & local market feedback. This is existing collateral with DCB Bank.',
       declarationPoint1: saved.declarationPoint1 || 'Property Has been Valued on the basis of Market Information.',
       declarationPoint2: saved.declarationPoint2 || 'We have no Direct or Indirect Interest in the Property Valued.',
       declarationPoint3: saved.declarationPoint3 || (earliestVisit ? `We Have Conducted Inspection of the Property on ${formatReportDate(earliestVisit.date)}` : 'We Have Conducted Inspection of the Property.'),
@@ -255,15 +256,16 @@ export default function DCBDesktop({
 
   return (
     <div className="space-y-6 w-full text-slate-900 pb-28">
-      {/* â”€â”€ Universal Bank Report Header â”€â”€ */}
+      {/* ── Universal Bank Report Header ── */}
       <BankReportHeader
         bankName="DCB BANK"
         subclass="Desktop valuation format"
-        formatName="DCB Bank â€” Post Disbursal Valuation Report (Desktop Format)"
+        formatName="DCB Bank — Post Disbursal Valuation Report (Desktop Format)"
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         clientType="organisation"
         category="Bank & FIS"
-        serviceType="Mortgage & Loan Security Valuation"
-        subjectType="Desktop / Post Disbursal Valuation"
         onResetWizard={onResetWizard}
         earliestVisit={earliestVisit}
         projectCode={projectCode}
@@ -452,7 +454,7 @@ export default function DCBDesktop({
                   </Field>
                   <Field label="Calculated Land Value (INR)">
                     <div className="p-2.5 bg-white border border-slate-300 rounded-lg font-bold text-slate-800">
-                      â‚¹ {formatIndianCurrency(computedLandVal)}
+                      ₹ {formatIndianCurrency(computedLandVal)}
                     </div>
                   </Field>
                 </div>
@@ -484,7 +486,7 @@ export default function DCBDesktop({
                   </Field>
                   <Field label="Calculated Building Value (INR)">
                     <div className="p-2.5 bg-white border border-slate-300 rounded-lg font-bold text-slate-800">
-                      â‚¹ {formatIndianCurrency(computedBuaVal)}
+                      ₹ {formatIndianCurrency(computedBuaVal)}
                     </div>
                   </Field>
                 </div>
@@ -494,7 +496,7 @@ export default function DCBDesktop({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/70">
                   <div className="text-xs font-semibold text-blue-900 mb-1">FAIR MARKET VALUE (A + B)</div>
-                  <div className="text-xl font-black text-blue-950">â‚¹ {formatIndianCurrency(computedTotalVal)}</div>
+                  <div className="text-xl font-black text-blue-950">₹ {formatIndianCurrency(computedTotalVal)}</div>
                   <div className="text-[11px] text-blue-700 mt-1">{rupeesInWords(computedTotalVal)}</div>
                 </div>
 
@@ -509,7 +511,7 @@ export default function DCBDesktop({
                       disabled={isReadOnly}
                     />
                   </div>
-                  <div className="text-xl font-black text-emerald-950">â‚¹ {formatIndianCurrency(computedRealisableVal)}</div>
+                  <div className="text-xl font-black text-emerald-950">₹ {formatIndianCurrency(computedRealisableVal)}</div>
                   <div className="text-[11px] text-emerald-700 mt-1">{rupeesInWords(computedRealisableVal)}</div>
                 </div>
 
@@ -524,7 +526,7 @@ export default function DCBDesktop({
                       disabled={isReadOnly}
                     />
                   </div>
-                  <div className="text-xl font-black text-amber-950">â‚¹ {formatIndianCurrency(computedDistressVal)}</div>
+                  <div className="text-xl font-black text-amber-950">₹ {formatIndianCurrency(computedDistressVal)}</div>
                   <div className="text-[11px] text-amber-700 mt-1">{rupeesInWords(computedDistressVal)}</div>
                 </div>
               </div>
@@ -541,7 +543,7 @@ export default function DCBDesktop({
                   value={fields.remarks || ''}
                   onChange={(e) => handleChange('remarks', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="We are releasing desk top valuation on request of â€œDCB Bankâ€ for the said property Without visiting the property..."
+                  placeholder="We are releasing desk top valuation on request of “DCB Bank” for the said property Without visiting the property..."
                 />
               </Field>
 

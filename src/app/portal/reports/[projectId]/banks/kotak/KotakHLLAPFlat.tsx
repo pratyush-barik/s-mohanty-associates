@@ -14,6 +14,8 @@ import {
   getEarliestFieldVisit,
   ReportActionBar,
   BasePhotoBucketModal,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import {
   KotakHLLAPFields,
@@ -159,7 +161,10 @@ export default function KotakHLLAPFlat({
         bankName="KOTAK MAHINDRA BANK"
         subclass="HL-LAP"
         formatName="Flat / Apartment Method"
-        title="Kotak Mahindra Bank â€” Flat / Apartment Valuation"
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
+        title="Kotak Mahindra Bank — Flat / Apartment Valuation"
         description="Comprehensive technical and financial valuation format for multi-storey residential flats and apartments."
         projectCode={projectCode}
         earliestVisit={earliestVisit}

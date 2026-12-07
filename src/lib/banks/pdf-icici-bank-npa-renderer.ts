@@ -126,16 +126,14 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
 
     // Purpose of Valuation
     const coverPurposeDropdown = this.getF('icicinpaCoverPurposeOfValuationDropdown');
-    const fallbackCoverPurpose =
+    const legacyCoverPurpose =
       coverPurposeDropdown === 'present_market_value'
         ? 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY'
-        : (!coverPurposeDropdown || coverPurposeDropdown === 'default'
-            ? 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY'
-            : '');
+        : '';
     const purposeVal =
       this.getF('icicinpaPurposeOfValuation') ||
       this.getF('icicinpaCoverPurposeOfValuation') ||
-      fallbackCoverPurpose ||
+      legacyCoverPurpose ||
       'NA';
     this.drawKeyValueRow([{ label: 'PURPOSE OF VALUATION', value: purposeVal, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 

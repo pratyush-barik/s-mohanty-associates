@@ -753,28 +753,28 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
       color: hexToRgb(LBL_BG),
     });
 
-    this.page.drawText(`Date of Report: ${repDate}`, {
+    this.page.drawText(this.sanitizeText(`Date of Report: ${repDate}`), {
       x: MARGIN_L + 6,
       y: y - 16,
       size: 9,
       font: this.fontBold,
       color: rgb(0, 0, 0),
     });
-    this.page.drawText(`Place: ${repPlace}`, {
+    this.page.drawText(this.sanitizeText(`Place: ${repPlace}`), {
       x: MARGIN_L + 6,
       y: y - 32,
       size: 9,
       font: this.fontRegular,
       color: rgb(0, 0, 0),
     });
-    this.page.drawText(`Inspecting Engineer: ${engineerName}`, {
+    this.page.drawText(this.sanitizeText(`Inspecting Engineer: ${engineerName}`), {
       x: MARGIN_L + 6,
       y: y - 48,
       size: 9,
       font: this.fontBold,
       color: rgb(0, 0, 0),
     });
-    this.page.drawText(`Ref: ${this.projectCode || 'SMA-YYYY/MM-NNNN'}`, {
+    this.page.drawText(this.sanitizeText(`Ref: ${this.projectCode || 'SMA-YYYY/MM-NNNN'}`), {
       x: MARGIN_L + 6,
       y: y - 64,
       size: 8,

@@ -25,6 +25,8 @@ import {
   BasePhotoBucketModal,
   fetchBytes,
   EarliestFieldVisitBadge,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
@@ -34,9 +36,8 @@ import { PDFIndusIndBBGRenderer } from '@/lib/banks/pdf-indusind-bbg-renderer';
 export const INDUSIND_BBG_CONFIG: BankConfig = {
   bankId: 'INDUSIND BANK',
   subTemplateId: 'BBG',
-  displayName: 'IndusInd Bank â€” BBG (Business Banking Group)',
+  displayName: 'IndusInd Bank — BBG (Business Banking Group)',
   defaultValues: {
-    purpose: 'Valuation of property for ABG/BBG/CBG - IndusInd Bank',
   },
 };
 
@@ -313,9 +314,9 @@ export default function IndusIndBBG({
     });
   }, [calculatedLandValue, calculatedBldgValue, totalLBValue, calculatedFlatValue, isLandNA, isBldgNA, isBothLBNA, isFlatNA]);
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─────────────────────────────────────────────────────────────
   // Action Handlers
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─────────────────────────────────────────────────────────────
   const handleSaveDraft = async () => {
     setSaving(true);
     setAutoSaveStatus('saving');
@@ -527,6 +528,9 @@ export default function IndusIndBBG({
           <BankReportHeader
             bankName={fields.organisationTemplate || 'INDUSIND BANK'}
             subclass={fields.organisationSubTemplate || 'BBG Format'}
+            serviceType={resolveReportService(prefill, fields)}
+            subjectType={resolveReportSubject(prefill, fields)}
+            prefill={prefill}
             clientType="organisation"
             category="Bank & FIS"
             onResetWizard={onResetWizard}

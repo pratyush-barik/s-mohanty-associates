@@ -169,7 +169,7 @@ export class PDFHDBFinancialRenderer extends PDFBankRenderer {
     const purpose = this.getCustomSelect(
       'hdbPurposeOfValuation',
       'hdbPurposeOfValuationCustom',
-      'Mortgage / Loan Against Property'
+      '-'
     );
     const valDateRaw = f.hdbDateOfValuation || f.dateOfValuation || '';
     const valDateFormatted = formatReportDate(valDateRaw, '-');

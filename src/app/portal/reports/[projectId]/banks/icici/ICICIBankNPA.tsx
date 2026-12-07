@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { Field, UnitInput, inputCls,
   BaseDateInput,
 } from '../BaseBankReportComponents';
@@ -351,6 +351,21 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
     { id: 'section-maps', title: 'Maps' },
     { id: 'section-photographs', title: 'Photographs' },
   ],
+  getSubjectDefaults: (subject, saved) => {
+    const legacyCoverPurpose =
+      saved.icicinpaCoverPurposeOfValuation !== undefined && saved.icicinpaCoverPurposeOfValuation !== ''
+        ? saved.icicinpaCoverPurposeOfValuation
+        : (saved.icicinpaCoverPurposeOfValuationDropdown === 'present_market_value'
+            ? 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY'
+            : saved.icicinpaCoverPurposeOfValuation);
+    return {
+      icicinpaCoverPurposeOfValuation: resolveInitialPurposeValue(
+        saved.icicinpaPurposeOfValuation ?? legacyCoverPurpose,
+        { propertyType: subject },
+        saved
+      ),
+    };
+  },
   getPDFRenderer: (fields: any, projectCode?: string) => new PDFIciciBankNpaRenderer({ ...fields, projectCode }),
   extraSectionsStart: [
     // ── SECTION 1: VALUATION OF IMMOVABLE PROPERTY ──────────────────
@@ -541,32 +556,15 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
           </div>
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
-              <select
+              <textarea
                 className={inputCls}
-                value={fields.icicinpaCoverPurposeOfValuationDropdown || 'default'}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  handleChange('icicinpaCoverPurposeOfValuationDropdown', val);
-                  if (val === 'default') {
-                    handleChange('icicinpaCoverPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY');
-                  } else if (val === 'present_market_value') {
-                    handleChange('icicinpaCoverPurposeOfValuation', 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY');
-                  } else {
-                    handleChange('icicinpaCoverPurposeOfValuation', '');
-                  }
-                }}
+                rows={3}
+                placeholder="Enter purpose of valuation..."
+                value={fields.icicinpaCoverPurposeOfValuation ?? ''}
+                onChange={(e) => handleChange('icicinpaCoverPurposeOfValuation', e.target.value)}
                 disabled={isReadOnly}
-              >
-                <option value="default">TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY</option>
-                <option value="present_market_value">TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY</option>
-                <option value="other">Other</option>
-              </select>
+              />
             </Field>
-            {fields.icicinpaCoverPurposeOfValuationDropdown === 'other' && (
-              <div className="mt-3">
-                <textarea className={inputCls} rows={3} placeholder="Enter custom purpose of valuation..." value={fields.icicinpaCoverPurposeOfValuation || ''} onChange={(e) => handleChange('icicinpaCoverPurposeOfValuation', e.target.value)} disabled={isReadOnly} />
-              </div>
-            )}
           </div>
           <div className="border border-green-200 bg-green-50 rounded-xl p-4 mb-4">
             <h3 className="font-bold text-gray-700 mb-4">PREPARED BY</h3>

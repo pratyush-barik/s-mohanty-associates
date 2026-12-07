@@ -78,7 +78,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     this.drawTataPartHeader('A', 'Valuation Report of Immovable Properties');
 
     const pA = [
-      { n: '1', l: 'Purpose of valuation', v: this.getF('purposeOfValuation', 'TO ASSESS THE FMV OF THE PROPERTY') },
+      { n: '1', l: 'Purpose of valuation', v: this.getF('purposeOfValuation', '') },
       { n: '2', l: 'Date of inspection and valuation', v: this.getF('inspectionDate', '') },
       { n: '3', l: 'Valuer code', v: this.getF('valuerCode') },
       { n: '4', l: 'Suburb name', v: this.getF('suburbName', 'NA') },

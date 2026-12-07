@@ -128,7 +128,7 @@ export function KotakGeneralSection({
           <input
             type="text"
             className={inputCls}
-            value={fields.purposeOfLoan || ''}
+            value={fields.purposeOfLoan ?? ''}
             onChange={(e) => handleChange('purposeOfLoan', e.target.value)}
             disabled={isReadOnly}
           />

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef, useEffect } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { Field, inputCls, DocumentsProvidedCheckboxGroup, UnitInput, SelectWithCustom, STANDARD_ROOF_OPTIONS,
   BaseDateInput,
 } from '../BaseBankReportComponents';
@@ -412,8 +412,8 @@ export function ValuationReportSection({
             <Field label={<span className="font-semibold text-gray-700">Purpose of valuation</span>}>
               <AutoResizeTextarea
                 rows={2}
-                placeholder="e.g. Mortgage / MSME Loan / Construction Loan"
-                value={fields.ikfPurposeOfValuation ?? (fields.purpose || 'Mortgage / MSME Loan')}
+                placeholder="Enter purpose of valuation..."
+                value={fields.ikfPurposeOfValuation ?? ''}
                 onChange={(e) => handleChange('ikfPurposeOfValuation', e.target.value)}
                 disabled={isReadOnly}
               />
@@ -4501,8 +4501,10 @@ export const IKF_FINANCE_CONFIG: BankConfig = {
       ),
     },
   ],
+  getSubjectDefaults: (subject, saved) => ({
+    ikfPurposeOfValuation: resolveInitialPurposeValue(saved.ikfPurposeOfValuation ?? saved.purpose, { propertyType: subject }, saved),
+  }),
   defaultValues: {
-    purpose: 'Mortgage / MSME Loan',
     ikfCustomerPresent: 'YES',
     ikfPropertyProhibitedOrUnauthorized: 'No',
     ikfPropertyDemarcated: 'YES',

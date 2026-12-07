@@ -27,6 +27,8 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFLICPVR4Renderer } from '@/lib/banks/pdf-lic-pvr4-renderer';
@@ -34,9 +36,8 @@ import { PDFLICPVR4Renderer } from '@/lib/banks/pdf-lic-pvr4-renderer';
 export const LIC_PVR4_CONFIG: BankConfig = {
   bankId: 'LIC HOUSING FINANCE LTD',
   subTemplateId: 'PVR-4(LAND PURCHASE ONLY)',
-  displayName: 'LIC Housing Finance Ltd â€” PVR-4 (Residential Plot Purchase)',
+  displayName: 'LIC Housing Finance Ltd — PVR-4 (Residential Plot Purchase)',
   defaultValues: {
-    purpose: 'Valuation Report by Panel Valuer for Home Loan (Purchase of Residential Plot)',
   },
 };
 
@@ -293,6 +294,9 @@ export default function LICPVR4({
         <BankReportHeader
           bankName="LIC HOUSING FINANCE LTD"
           subclass="PVR-4 (Residential Plot Purchase)"
+          serviceType={resolveReportService(prefill, formData)}
+          subjectType={resolveReportSubject(prefill, formData)}
+          prefill={prefill}
           clientType="organisation"
           category="Bank & FIS"
           onResetWizard={onResetWizard}
@@ -440,12 +444,12 @@ export default function LICPVR4({
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">Total Market Value:</span>
-              <p className="text-xl font-bold text-emerald-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.marketVal)}/-</p>
+              <p className="text-xl font-bold text-emerald-400 mt-1">₹{formatIndianCurrency(valuationMath.marketVal)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.wordsMV}</p>
             </div>
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">Total Guideline Value:</span>
-              <p className="text-xl font-bold text-slate-200 mt-1">â‚¹{formatIndianCurrency(valuationMath.guideVal)}/-</p>
+              <p className="text-xl font-bold text-slate-200 mt-1">₹{formatIndianCurrency(valuationMath.guideVal)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.wordsGV}</p>
             </div>
           </div>
@@ -520,7 +524,7 @@ export default function LICPVR4({
         />
       </div>
 
-      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+      {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 

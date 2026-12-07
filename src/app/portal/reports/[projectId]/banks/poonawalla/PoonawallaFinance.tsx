@@ -9,7 +9,6 @@ import {
   Building,
   Lock,
   Calculator,
-  Target,
   UserCheck,
   Users,
   FileCheck,
@@ -496,92 +495,6 @@ function ValueOfThePropertySection({
                 />
               </LockedFieldWrapper>
             )}
-          </Field>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Section 3: PURPOSE OF VALUATION ────────────────────────────────────────
-
-function PurposeOfValuationSection({
-  fields,
-  handleChange,
-  isReadOnly,
-}: {
-  fields: any;
-  handleChange: (name: string, value: any) => void;
-  isReadOnly: boolean;
-}) {
-  const isCustomVal =
-    fields.poonawallaPurposeOfValuation === 'Custom' ||
-    (fields.poonawallaPurposeOfValuation &&
-      fields.poonawallaPurposeOfValuation !==
-        'To assess the fair market value of the collateral security');
-
-  const selectedValue =
-    fields.poonawallaPurposeOfValuation ||
-    (fields.purpose &&
-    fields.purpose !== 'To assess the fair market value of the collateral security'
-      ? 'Custom'
-      : 'To assess the fair market value of the collateral security');
-
-  const customVal =
-    fields.poonawallaPurposeOfValuationCustom ??
-    (isCustomVal ? fields.poonawallaPurposeOfValuation ?? fields.purpose ?? '' : '');
-
-  return (
-    <div className="space-y-6">
-      {/* ─── Container: Valuation Objective (Use Light Yellow '#fffde7') ─── */}
-      <div
-        className="rounded-xl p-5 md:p-6 space-y-5 border border-yellow-200 shadow-sm"
-        style={{ backgroundColor: '#fffde7' }}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-yellow-200 pb-3">
-          <div className="flex items-center gap-2">
-            <Target className="w-5 h-5 text-amber-600" />
-            <h3 className="font-bold text-gray-800 text-sm md:text-base uppercase tracking-wide">
-              Valuation Objective
-            </h3>
-          </div>
-          <span className="text-xs text-amber-800 font-medium bg-amber-100 px-2.5 py-1 rounded-md border border-amber-300">
-            Section 3: Container 1
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5">
-          {/* PURPOSE OF VALUATION: Dropdown (Options: To assess the fair market value of the collateral security, Custom) + Conditional Standard Input Box */}
-          <Field
-            label={
-              <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                PURPOSE OF VALUATION
-              </span>
-            }
-          >
-            <CustomSelect
-              value={selectedValue}
-              customValue={customVal}
-              onChange={(val) => {
-                handleChange('poonawallaPurposeOfValuation', val);
-                const finalVal = val === 'Custom' ? customVal : val;
-                handleChange('purposeOfValuation', finalVal);
-                handleChange('purpose', finalVal);
-              }}
-              onCustomChange={(val) => {
-                handleChange('poonawallaPurposeOfValuationCustom', val);
-                handleChange('purposeOfValuation', val);
-                handleChange('purpose', val);
-              }}
-              options={[
-                {
-                  value: 'To assess the fair market value of the collateral security',
-                  label: 'To assess the fair market value of the collateral security',
-                },
-              ]}
-              disabled={isReadOnly}
-              placeholder="Select Purpose of Valuation..."
-            />
           </Field>
         </div>
       </div>
@@ -5252,23 +5165,22 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
   hiddenSections: [
     'section-1', // Replaced by Section 1: VALUATION OF IMMOVABLE PROPERTY
     'section-2', // Replaced by Section 2: VALUE OF THE PROPERTY
-    'section-3', // Replaced by Section 3: PURPOSE OF VALUATION
-    'section-4', // Replaced by Section 4: PREPARED BY
-    'section-5', // Replaced by Section 5: SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS:
-    'section-6', // Replaced by Section 6: Boundaries as Per Documents & Site:
-    'section-7', // Replaced by Section 7: Building details
-    'section-8', // Replaced by Section 8: Floor Wise Area (In Sqft.)
-    'section-9', // Replaced by Section 9: (A)Description of Constructed Area and Rates
-    'section-10', // Replaced by Section 10: (B)Value of Extra Amenities
-    'section-11', // Replaced by Section 11: FLOORWISE DETAILS OF USAGE OF PROPERTY:
-    'section-12', // Replaced by Section 12: REMARKS:
-    'section-13', // Replaced by Section 13: Declaration:
+    'section-3', // Replaced by Section 3: PREPARED BY
+    'section-4', // Replaced by Section 4: SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS:
+    'section-5', // Replaced by Section 5: Boundaries as Per Documents & Site:
+    'section-6', // Replaced by Section 6: Building details
+    'section-7', // Replaced by Section 7: Floor Wise Area (In Sqft.)
+    'section-8', // Replaced by Section 8: (A)Description of Constructed Area and Rates
+    'section-9', // Replaced by Section 9: (B)Value of Extra Amenities
+    'section-10', // Replaced by Section 10: FLOORWISE DETAILS OF USAGE OF PROPERTY:
+    'section-11', // Replaced by Section 11: REMARKS:
+    'section-12', // Replaced by Section 12: Declaration:
+    'section-13',
   ],
   hiddenFields: ['to', 'dateOfValuation', 'refNo', 'bankName', 'branchName'],
   navSections: [
     { id: 'poonawalla-section-1', title: 'VALUATION OF IMMOVABLE PROPERTY' },
     { id: 'poonawalla-section-2', title: 'VALUE OF THE PROPERTY' },
-    { id: 'poonawalla-section-3', title: 'PURPOSE OF VALUATION' },
     { id: 'poonawalla-section-4', title: 'PREPARED BY' },
     { id: 'poonawalla-section-5', title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS' },
     { id: 'poonawalla-section-6', title: 'Boundaries as Per Documents & Site' },
@@ -5312,22 +5224,9 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
       ),
     },
     {
-      id: 'poonawalla-section-3',
-      title: 'PURPOSE OF VALUATION',
-      number: 3,
-      defaultOpen: true,
-      render: (fields: any, handleChange: any, isReadOnly: boolean) => (
-        <PurposeOfValuationSection
-          fields={fields}
-          handleChange={handleChange}
-          isReadOnly={isReadOnly}
-        />
-      ),
-    },
-    {
       id: 'poonawalla-section-4',
       title: 'PREPARED BY',
-      number: 4,
+      number: 3,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (
         <PreparedBySection
@@ -5340,7 +5239,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     {
       id: 'poonawalla-section-5',
       title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS:',
-      number: 5,
+      number: 4,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (
         <SanctionPlanAndDocumentsSection
@@ -5353,7 +5252,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     {
       id: 'poonawalla-section-6',
       title: 'Boundaries as Per Documents & Site:',
-      number: 6,
+      number: 5,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (
         <BoundariesAndOccupancySection
@@ -5366,7 +5265,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     {
       id: 'poonawalla-section-7',
       title: 'Building details',
-      number: 7,
+      number: 6,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (
         <BuildingDetailsSection
@@ -5379,7 +5278,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     {
       id: 'poonawalla-section-8',
       title: 'Floor Wise Area (In Sqft.)',
-      number: 8,
+      number: 7,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (
         <FloorWiseAreaSection
@@ -5392,7 +5291,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     {
       id: 'poonawalla-section-9',
       title: '(A)Description of Constructed Area and Rates',
-      number: 9,
+      number: 8,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (
         <ConstructedAreaRatesSection
@@ -5405,7 +5304,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     {
       id: 'poonawalla-section-10',
       title: '(B)Value of Extra Amenities',
-      number: 10,
+      number: 9,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (
         <ValueExtraAmenitiesSection
@@ -5418,7 +5317,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     {
       id: 'poonawalla-section-11',
       title: 'FLOORWISE DETAILS OF USAGE OF PROPERTY:',
-      number: 11,
+      number: 10,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (
         <FloorwiseUsageDetailsSection
@@ -5431,7 +5330,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     {
       id: 'poonawalla-section-12',
       title: 'REMARKS:',
-      number: 12,
+      number: 11,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (
         <ValuerRemarksSection
@@ -5444,7 +5343,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     {
       id: 'poonawalla-section-13',
       title: 'Declaration:',
-      number: 13,
+      number: 12,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (
         <DeclarationAndSignatorySection
@@ -5462,9 +5361,6 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     poonawallaDeclaration4: true,
     poonawallaDeclaration5: true,
     poonawallaAuthorizedSignatory: DEFAULT_AUTHORIZED_SIGNATORY,
-    poonawallaPurposeOfValuation: 'To assess the fair market value of the collateral security',
-    purpose: 'To assess the fair market value of the collateral security',
-    purposeOfValuation: 'To assess the fair market value of the collateral security',
     poonawallaPreparedByNameAndAddress: DEFAULT_AGENCY_PREPARED_BY,
     poonawallaPhone: DEFAULT_AGENCY_PHONE,
     poonawallaMobile: DEFAULT_AGENCY_MOBILE,

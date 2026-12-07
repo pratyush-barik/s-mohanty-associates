@@ -3532,7 +3532,6 @@ export const GIC_HOUSING_CONFIG: BankConfig = {
     'section-photographs-title': 'PROPERTY PHOTOGRAPHS',
   },
   defaultValues: {
-    purpose: 'Housing Loan Valuation',
     gicOwnerOfTheProperty: '',
     gicValueOfProperty: '',
     gicValueOfPropertyEditOn: false,

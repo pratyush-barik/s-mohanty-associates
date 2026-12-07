@@ -274,7 +274,7 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
       : (f.ikfReportDate || todayIso);
     const reportDate = formatReportDate(effectiveReportDateRaw, 'NA');
 
-    const purpose = (f.ikfPurposeOfValuation ?? (f.purpose || 'Mortgage / MSME Loan')) || 'NA';
+    const purpose = (f.ikfPurposeOfValuation ?? f.purpose ?? '') || 'NA';
     const applicantName = (f.ikfApplicantName ?? (f.customerName || f.applicantName || '')) || 'NA';
     const ownerName = (f.ikfOwnerName ?? (f.ownerName || f.customerName || '')) || 'NA';
     const personMet = this.getWithNA('ikfPersonMetAndContact', 'ikfPersonMetAndContactNA', 'NA');

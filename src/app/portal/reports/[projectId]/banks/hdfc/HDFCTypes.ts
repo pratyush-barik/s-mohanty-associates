@@ -2,7 +2,7 @@
 
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
-import { getEarliestFieldVisit } from '../BaseBankReportComponents';
+import { getEarliestFieldVisit, resolveInitialPurposeValue } from '../BaseBankReportComponents';
 import { decodeHtmlEntitiesDeep, decodeHtmlEntities } from '@/lib/html-entities';
 
 export interface HDFCFloorRow {
@@ -353,7 +353,7 @@ export const DEFAULT_HDFC_FIELDS: HDFCReportFields = {
   bankName: 'HDFC BANK',
   branchName: '',
   to: 'HDFC BANK LTD - HL-LAP-BLG',
-  purpose: 'Home Loan / LAP / Business Loan Group',
+  purpose: '',
 
   wardNo: '',
   vicinity: 'Residential',
@@ -522,7 +522,7 @@ export function getHDFCInitialFields(
     organisationTemplate: 'HDFC BANK',
     organisationSubTemplate: 'HL-LAP-BLG',
     to: initialFields?.to || 'HDFC BANK LTD - HL-LAP-BLG',
-    purpose: initialFields?.purpose || prefill?.purpose || 'Home Loan / LAP / Business Loan Group',
+    purpose: resolveInitialPurposeValue(initialFields?.purpose, prefill, initialFields),
     refNo: initialFields?.refNo || projectCode || '',
     dateOfInspection: initialFields?.dateOfInspection
       ? formatReportDate(initialFields.dateOfInspection)

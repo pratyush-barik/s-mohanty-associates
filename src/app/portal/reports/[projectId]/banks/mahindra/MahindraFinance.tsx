@@ -29,6 +29,8 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFMahindraFinanceRenderer } from '@/lib/banks/pdf-mahindra-finance-renderer';
@@ -38,7 +40,6 @@ export const MAHINDRA_FINANCE_CONFIG: BankConfig = {
   subTemplateId: '',
   displayName: 'Mahindra & Mahindra Financial Services Ltd',
   defaultValues: {
-    purpose: 'Housing / SME / Commercial Asset Valuation',
   },
 };
 
@@ -398,6 +399,9 @@ export default function MahindraFinance({
         <BankReportHeader
           bankName={fields.organisationTemplate || 'MAHINDRA RURAL HOUSING FINANCE LTD'}
           subclass={fields.organisationSubTemplate || 'Standard Format'}
+          serviceType={resolveReportService(prefill, fields)}
+          subjectType={resolveReportSubject(prefill, fields)}
+          prefill={prefill}
           clientType="organisation"
           category="Bank & FIS"
           onResetWizard={onResetWizard}
@@ -411,9 +415,9 @@ export default function MahindraFinance({
         />
       </div>
 
-      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
-        {/* â”€â”€ Left Form Column â”€â”€ */}
+        {/* ── Left Form Column ── */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
         {/* 1. Header & Branch */}
@@ -1389,7 +1393,7 @@ export default function MahindraFinance({
         />
       </div>
 
-      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+      {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 

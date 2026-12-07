@@ -2,7 +2,7 @@
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useState, ReactNode } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { PDFBankOfIndiaRenderer } from '@/lib/banks/pdf-bank-of-india-renderer';
 import * as XLSX from 'xlsx';
 import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput, SignatureStampControl } from '../BaseBankReportComponents';
@@ -512,6 +512,9 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
     'section-maps-title': 'MAPS',
     'section-photographs-title': 'PROPERTY PHOTOGRAPHS',
   },
+  getSubjectDefaults: (subject, saved) => ({
+    boiPurposeOfValuation: resolveInitialPurposeValue(saved.boiPurposeOfValuation, { propertyType: subject }, saved),
+  }),
   defaultValues: {
     // ── Section 1: Cover Page ──
     boiPropertyOwners: [{ name: '', relationship: 'S/O', relativeName: '' }],
@@ -529,9 +532,6 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
     boiEnableDateOfValuationEdit: false,
     boiFullLegalPropertyDescription: '',
     boiEnableLegalDescEdit: false,
-    boiEnablePurposeEdit: false,
-    boiPurposeOfValuationDropdown: 'default',
-    boiPurposeOfValuation: 'To assess the present market value of the property for loan purpose',
     boiPreparedByValuerName: 'Er. Satyajit Mohanty, (B.E, Civil) FIV',
     boiPreparedByValuerNameNA: false,
     boiPreparedByGovtReg: 'Registered Valuer, Govt. of India (Regd. No.-107/2016-17, Cat -I)',
@@ -561,7 +561,6 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
     boiPreparedByMobile: '9937023855/9437074855',
     boiPreparedByMobileNA: false,
     // ── Section 2: Part I — GENERAL ──
-    boiPurposeForValuation: '',
     boiDateOfInspection: '',
     boiDateOfValuationMade: '',
     boiDocumentI: '', boiDocumentINA: false,
@@ -862,34 +861,14 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
           <div className="rounded-xl p-5 space-y-4 border border-teal-200" style={{ backgroundColor: '#e6fffa' }}>
             <h3 className="font-bold text-gray-700 border-b border-teal-200 pb-2">PURPOSE OF VALUATION</h3>
             <Field label="PURPOSE OF VALUATION">
-              <div className="space-y-3">
-                <select
-                  className={inputCls}
-                  value={fields.boiPurposeOfValuationDropdown || 'default'}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    handleChange('boiPurposeOfValuationDropdown', val);
-                    if (val === 'default') {
-                      handleChange('boiPurposeOfValuation', 'To assess the present market value of the property for loan purpose');
-                    } else if (val === 'presentmarket') {
-                      handleChange('boiPurposeOfValuation', 'To assess the present market value of the property');
-                    } else if (val === 'incometax') {
-                      handleChange('boiPurposeOfValuation', 'To assess capital gain for income tax');
-                    } else {
-                      handleChange('boiPurposeOfValuation', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                >
-                  <option value="default">To assess the present market value of the property for loan purpose</option>
-                  <option value="presentmarket">To assess the present market value of the property</option>
-                  <option value="incometax">To assess capital gain for income tax</option>
-                  <option value="custom">Custom</option>
-                </select>
-                {fields.boiPurposeOfValuationDropdown === 'custom' && (
-                  <textarea className={inputCls} rows={2} placeholder="Enter custom purpose of valuation..." value={fields.boiPurposeOfValuation || ''} onChange={(e) => handleChange('boiPurposeOfValuation', e.target.value)} disabled={isReadOnly} />
-                )}
-              </div>
+              <textarea
+                className={inputCls}
+                rows={2}
+                placeholder="Enter purpose of valuation..."
+                value={fields.boiPurposeOfValuation ?? ''}
+                onChange={(e) => handleChange('boiPurposeOfValuation', e.target.value)}
+                disabled={isReadOnly}
+              />
             </Field>
           </div>
 
@@ -1040,22 +1019,18 @@ export const BANK_OF_INDIA_CONFIG: BankConfig = {
             {/* ── Container 1: Inspection Details ── */}
             <div className="rounded-xl p-5 space-y-4" style={{ backgroundColor: '#e6f2ff' }}>
               <h3 className="font-bold text-gray-700 border-b border-blue-200 pb-2">Inspection Details</h3>
-              <Field label={<div className="flex items-center justify-between w-full"><span>1. Purpose for which the valuation is made</span><EditSwitch checked={fields.boiEnablePurposeEdit} onChange={v => handleChange('boiEnablePurposeEdit', v)} disabled={isReadOnly} /></div>}>
-                <div className="relative" title={!fields.boiEnablePurposeEdit ? '>>Prefill from section 1, field "PURPOSE OF VALUATION"<<.' : undefined}>
-                    <textarea
-                      className={`${inputCls} ${!fields.boiEnablePurposeEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
-                      rows={3}
-                      value={fields.boiEnablePurposeEdit ? (fields.boiPurposeForValuation || '') : (fields.boiPurposeOfValuation || '')}
-                      onChange={e => handleChange('boiPurposeForValuation', e.target.value)}
-                      readOnly={isReadOnly || !fields.boiEnablePurposeEdit}
-                      placeholder="Enter purpose of valuation..."
-                    />
-                    {!fields.boiEnablePurposeEdit && (
-                      <div className="absolute top-2 right-2 flex items-center pr-1 group cursor-help">
-                        <Lock className="w-5 h-5 text-gray-400 group-hover:text-gray-600" />
-                      </div>
-                    )}
-                  </div>
+              <Field label="1. Purpose for which the valuation is made">
+                <textarea
+                  className={inputCls}
+                  rows={3}
+                  value={fields.boiPurposeForValuation !== undefined && (fields.boiEnablePurposeEdit !== false || fields.boiPurposeForValuation !== '') ? fields.boiPurposeForValuation : (fields.boiPurposeOfValuation ?? '')}
+                  onChange={e => {
+                    handleChange('boiPurposeForValuation', e.target.value);
+                    if (fields.boiEnablePurposeEdit === false) handleChange('boiEnablePurposeEdit', true);
+                  }}
+                  disabled={isReadOnly}
+                  placeholder="Enter purpose of valuation..."
+                />
               </Field>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="2. a) Date of inspection">

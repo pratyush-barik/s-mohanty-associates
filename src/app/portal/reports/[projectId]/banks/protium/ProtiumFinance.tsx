@@ -32,6 +32,8 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFProtiumFinanceRenderer } from '@/lib/banks/pdf-protium-finance-renderer';
@@ -41,7 +43,6 @@ export const PROTIUM_FINANCE_CONFIG: BankConfig = {
   subTemplateId: '',
   displayName: 'Protium Finance Limited',
   defaultValues: {
-    purpose: 'Mortgage / Financial Valuation / LAP',
   },
   getPDFRenderer: (fields: any, projectCode?: string) =>
     new PDFProtiumFinanceRenderer({ ...fields, projectCode }),
@@ -390,6 +391,9 @@ export default function ProtiumFinance({
       <BankReportHeader
         bankName="PROTIUM FINANCE LIMITED"
         subclass="Standard"
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         description="Valuation Report for Protium Finance Limited (Financial Services / LAP / Mortgage)"
         projectCode={projectCode}
         onResetWizard={onResetWizard}
@@ -1182,7 +1186,7 @@ export default function ProtiumFinance({
                               }}
                               className="text-red-500 hover:text-red-700 font-bold"
                             >
-                              âœ•
+                              ✕
                             </button>
                           </td>
                         )}
@@ -1733,7 +1737,7 @@ export default function ProtiumFinance({
                               }}
                               className="text-red-500 hover:text-red-700 font-bold"
                             >
-                              âœ•
+                              ✕
                             </button>
                           </td>
                         )}

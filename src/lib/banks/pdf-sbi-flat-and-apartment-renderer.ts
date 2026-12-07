@@ -531,7 +531,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     // ── SECTION I. GENERAL ──
     this.drawSectionHeaderRow('I.', 'GENERAL');
-    this.draw2ColRow('1.', 'Purpose for which the valuation is made', d.sbiFlatPurposeOfValuation || d.purposeOfValuation || d.purpose || 'To assess the present Market Value of the Property for Loan purpose');
+    this.draw2ColRow('1.', 'Purpose for which the valuation is made', d.sbiFlatPurposeOfValuation ?? d.purposeOfValuation ?? d.purpose ?? '');
 
     this.drawSubTableRow('2.', [
       { label: 'a) Date of inspection', value: d.sbiFlatInspectionDate || d.inspectionDate || '' },
@@ -742,7 +742,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     // ── SECTION I. GENERAL ──
     this.drawSectionHeaderRow('I.', 'GENERAL');
-    this.draw2ColRow('1.', 'Purpose for which the valuation is made', d.purposeOfValuation || 'To assess the present Market Value of the Property');
+    this.draw2ColRow('1.', 'Purpose for which the valuation is made', d.purposeOfValuation ?? d.sbiFlatPurposeOfValuation ?? '');
 
     this.drawSubTableRow('2.', [
       { label: 'a) Date of inspection', value: d.inspectionDate || '' },
@@ -1389,9 +1389,10 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const headers = ['Sl No', 'Particulars', 'Valuers comment'];
     const colW = [30, 225, CONTENT_W - 30 - 225];
 
+    const dynPurpose = (d.sbiFlatPurposeOfValuation ?? d.purposeOfValuation ?? '').trim();
     const defaultComments = [
       d.propertyDescription || '-',
-      `To assess the present market value of the property for loan purpose. The Manager of above said bank is the Appointing authority.`,
+      dynPurpose ? `${dynPurpose}. The Manager of above said bank is the Appointing authority.` : '-',
       `As it is a land & building valuation (We are authorized Valuers for L& B). So, there is no need to appoint an expert for this valuation.`,
       `No such interest is involved`,
       `Date of Appointment: ${d.inspectionDate || '-'}\nValuation Date: ${d.inspectionDate || '-'}\nDate of Report: ${d.reportDate || '-'}`,

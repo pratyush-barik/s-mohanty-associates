@@ -400,8 +400,15 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     this.drawTextAt(dateStr, PAGE_W - MARGIN_R - dateW, this.cursorY, { fontSize: FONT_SIZE, bold: true });
     this.cursorY += 20;
 
+    const rawPurposeFor = (this.fields as any).canaraPurposeForValuation;
+    const rawEnablePurposeEdit = (this.fields as any).canaraEnablePurposeEdit;
+    const sec2Purpose =
+      rawPurposeFor !== undefined && (rawEnablePurposeEdit !== false || String(rawPurposeFor).trim() !== '')
+        ? (this.fv('canaraPurposeForValuation') || 'NA')
+        : (this.fv('canaraPurposeOfValuation') || 'NA');
+
     let allRows: string[][] = [
-      ['1.', 'Purpose for which the valuation is made', '', this.fv('canaraPurposeForValuation') || 'NA'],
+      ['1.', 'Purpose for which the valuation is made', '', sec2Purpose],
       ['2.', 'a)', 'Date of inspection', formatReportDate(this.fv('canaraDateOfInspection')) || 'NA'],
       ['',   'b)', 'Date on which the valuation is made', formatReportDate(this.fv('canaraDateOfValuationMade')) || 'NA'],
       ['3.', 'List of documents produced for perusal', '', '']

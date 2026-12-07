@@ -31,6 +31,8 @@ import { SignatureStampControl,
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 
 import {
@@ -51,7 +53,6 @@ export const SURYODAY_CONFIG: BankConfig = {
   subTemplateId: '',
   displayName: 'Suryoday Small Finance Bank Limited',
   defaultValues: {
-    purpose: 'Affordable Housing / MSME Finance',
   },
 };
 
@@ -271,9 +272,9 @@ export default function SuryodaySmallFinanceBank({
     return getEarliestFieldVisit(form.propertyImages, prefill);
   }, [form.propertyImages, prefill]);
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════
   // LIVE VALUATION MATHEMATICS (Section H)
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════
   const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
   const isLandNA = isNAVal(form.landArea) || isNAVal(form.landRate);
   const landAreaNum = isLandNA ? 0 : parseSafeFloat(form.landArea);
@@ -305,9 +306,9 @@ export default function SuryodaySmallFinanceBank({
   const distressValue = useMemo(() => calculatePercentageValue(presentFMV, 80), [presentFMV]); // 80%
   const replacementInsuranceValue = totalCompletedBuildingValue;
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════
   // SCHEDULE I PROGRESS SYNCHRONIZATION
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════
   const totalScheduleProgress = useMemo(() => {
     let sum = 0;
     (form.scheduleIRows || []).forEach((r: ScheduleRow) => {
@@ -387,9 +388,9 @@ export default function SuryodaySmallFinanceBank({
     onError: (msg) => setMessage({ text: msg, type: 'error' }),
   });
   const uploading = docUploading || !!mapUploading || photoUploading;
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════
   // AUTO-SAVE DRAFT ACTION
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════
   const handleSaveDraft = async () => {
     setSaving(true);
     setAutoSaveStatus('saving');
@@ -462,19 +463,20 @@ export default function SuryodaySmallFinanceBank({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
-        {/* â”€â”€ Left Form Column â”€â”€ */}
+        {/* ── Left Form Column ── */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
           {/* Universal Bank Report Header */}
           <BankReportHeader
             bankName="Suryoday Small Finance Bank Limited"
             subclass="Standard Format"
             formatName="Affordable Housing / MSME Finance Valuation Format"
+            serviceType={resolveReportService(prefill, form)}
+            subjectType={resolveReportSubject(prefill, form)}
+            prefill={prefill}
             clientType="organisation"
             category="Affordable Housing & MSME"
-            serviceType="Valuation Report Builder"
-            subjectType="Affordable Housing / MSME Finance"
             onResetWizard={onResetWizard}
             earliestVisit={earliestVisit}
             projectCode={projectCode}
@@ -1775,7 +1777,7 @@ export default function SuryodaySmallFinanceBank({
                     <tr>
                       <td className="px-4 py-2.5">Total Schedule</td>
                       <td className="px-4 py-2.5">100%</td>
-                      <td className="px-4 py-2.5">â€”</td>
+                      <td className="px-4 py-2.5">—</td>
                       <td className="px-4 py-2.5">{totalScheduleProgress}%</td>
                       <td className="px-4 py-2.5">{totalScheduleRecommend}%</td>
                     </tr>
@@ -1851,7 +1853,7 @@ export default function SuryodaySmallFinanceBank({
           />
         </div>
 
-        {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+        {/* ── Right Sections Nav Panel ── */}
         <FloatingNavigator sections={navSections} />
       </div>
 

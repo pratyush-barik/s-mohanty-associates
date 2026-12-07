@@ -28,6 +28,8 @@ import { SignatureStampControl,
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import {
@@ -50,7 +52,6 @@ export const CHOLA_INVESTMENT_CONFIG: BankConfig = {
   subTemplateId: '',
   displayName: 'Cholamandalam Investment and Finance Company Ltd',
   defaultValues: {
-    purpose: 'Home Equity / LAP / Mortgage Valuation',
   },
   getPDFRenderer: (fields: any, projectCode?: string) =>
     new PDFCholaInvestmentRenderer({ ...fields, projectCode }),
@@ -192,7 +193,7 @@ export default function CholaInvestment({
 }: CholaInvestmentProps) {
   const isReadOnly = isReadOnlyProp || userRole === 'viewer' || status === 'completed';
 
-  // â”€â”€ State Initialization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── State Initialization ──────────────────────────────────────────
   const [fields, setFields] = useState<Record<string, any>>(() => {
     const raw = rawInitialFields || {};
     const earliestVisit = getEarliestFieldVisit(bucketImages, prefill);
@@ -346,7 +347,7 @@ export default function CholaInvestment({
     setFields((prev) => ({ ...prev, [name]: value }));
   }, []);
 
-  // â”€â”€ Auto Calculations for Land & Construction â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Auto Calculations for Land & Construction ─────────────────────
   const autoCalculations = useMemo(() => {
     const parseSafe = (v: any) => {
       if (!v) return 0;
@@ -672,11 +673,12 @@ export default function CholaInvestment({
         bankName={fields.organisationTemplate || fields.bankName || 'CHOLAMANDALAM INVESTMENT COMPANY LTD'}
         subclass={fields.organisationSubTemplate || undefined}
         formatName="Home Equity & LAP Valuation Format"
-        serviceType={fields.serviceType || prefill?.purpose || undefined}
-        subjectType={fields.subjectType || prefill?.propertyType || undefined}
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         onResetWizard={onResetWizard}
         title="Valuation Report Builder"
-        description="Home Equity & LAP Valuation Format â€” Dedicated 3-Page Letterhead PDF Engine."
+        description="Home Equity & LAP Valuation Format — Dedicated 3-Page Letterhead PDF Engine."
         earliestVisit={getEarliestFieldVisit(bucketImages, prefill)}
         onSyncInspectionDate={handleSyncInspectionDate}
         projectCode={projectCode}
@@ -1209,7 +1211,7 @@ export default function CholaInvestment({
                   value={fields.gfFlooring || ''}
                   onChange={(e) => handleChange('gfFlooring', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="FLOORING:- GROUND FLOORâ€“ NOT DONE"
+                  placeholder="FLOORING:- GROUND FLOOR– NOT DONE"
                 />
               </Field>
               <Field label="F.F. - R.C.C (First Floor)">

@@ -400,8 +400,15 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     this.drawTextAt(dateStr, PAGE_W - MARGIN_R - dateW, this.cursorY, { fontSize: FONT_SIZE, bold: true });
     this.cursorY += 20;
 
+    const rawPurposeFor = (this.fields as any).ubiPurposeForValuation;
+    const rawEnablePurposeEdit = (this.fields as any).ubiEnablePurposeEdit;
+    const sec2Purpose =
+      rawPurposeFor !== undefined && (rawEnablePurposeEdit !== false || String(rawPurposeFor).trim() !== '')
+        ? (this.fv('ubiPurposeForValuation') || 'NA')
+        : (this.fv('ubiPurposeOfValuation') || 'NA');
+
     let allRows: string[][] = [
-      ['1.', 'Purpose for which the valuation is made', '', this.fv('ubiPurposeForValuation') || 'NA'],
+      ['1.', 'Purpose for which the valuation is made', '', sec2Purpose],
       ['2.', 'a)', 'Date of inspection', formatReportDate(this.fv('ubiDateOfInspection')) || 'NA'],
       ['',   'b)', 'Date on which the valuation is made', formatReportDate(this.fv('ubiDateOfValuationMade')) || 'NA'],
       ['3.', 'List of documents produced for perusal', '', '']

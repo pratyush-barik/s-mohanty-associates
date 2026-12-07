@@ -29,6 +29,8 @@ import {
   formatReportDate,
   BasePhotoBucketModal,
   DocumentsProvidedCheckboxGroup,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency } from '@/lib/numberToWords';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
@@ -39,7 +41,6 @@ export const VISTAAR_FINANCE_CONFIG: BankConfig = {
   subTemplateId: '',
   displayName: 'Vistaar Financial Services Pvt Ltd',
   defaultValues: {
-    purpose: 'LAP / MSME Loan Against Property',
   },
 };
 
@@ -93,7 +94,7 @@ export default function VistaarFinance({
     const d = { ...(rawInitialFields || {}), refNo: rawInitialFields?.refNo || projectCode || '' };
     const p = (prefill || {}) as any;
 
-    // Header & Meta â€” only structural/agency defaults; property data comes from prefill or user input
+    // Header & Meta — only structural/agency defaults; property data comes from prefill or user input
     if (!d.valuationAgency) d.valuationAgency = 'S MOHANTY ASSOCIATES';
     if (!d.valuationDate) d.valuationDate = earliestVisit ? formatReportDate(earliestVisit.date) : '';
     if (!d.caseType) d.caseType = 'LAP';
@@ -135,7 +136,7 @@ export default function VistaarFinance({
     if (!d.ageOfProperty) d.ageOfProperty = '';
     if (!d.futurePhysicalLife) d.futurePhysicalLife = '';
 
-    // Boundaries â€” blank by default, user fills in from site visit
+    // Boundaries — blank by default, user fills in from site visit
     if (!d.bndDocNorth) d.bndDocNorth = '';
     if (!d.bndDocSouth) d.bndDocSouth = '';
     if (!d.bndDocEast) d.bndDocEast = '';
@@ -201,7 +202,7 @@ export default function VistaarFinance({
     if (!d.justifiedCostRate) d.justifiedCostRate = 'NA';
     if (!d.adoptableJustifiedCost) d.adoptableJustifiedCost = 'NA';
 
-    // Valuation â€” blank so user enters actual figures
+    // Valuation — blank so user enters actual figures
     if (!d.landAreaSqft) d.landAreaSqft = '';
     if (!d.adoptableBUASqft) d.adoptableBUASqft = '';
     if (!d.marketRateLandRange) d.marketRateLandRange = '';
@@ -471,10 +472,13 @@ export default function VistaarFinance({
 
   return (
     <div className="space-y-6 pb-28 w-full">
-      {/* â”€â”€ Bank Report Header â”€â”€ */}
+      {/* ── Bank Report Header ── */}
       <BankReportHeader
         bankName="VISTAAR FINANCIAL SERVICES"
         subTemplate="Micro / SME Loan Format"
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         description="Technical Valuation Report with Boundaries, Setbacks, BUA & Cost Analysis."
         projectCode={fields.refNo || projectCode}
         earliestVisit={earliestVisit}
@@ -491,9 +495,9 @@ export default function VistaarFinance({
         }
       />
 
-      {/* â”€â”€ Main Layout: Form (Left) & Floating Navigator (Right) â”€â”€ */}
+      {/* ── Main Layout: Form (Left) & Floating Navigator (Right) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(180px,15vw,220px)] gap-[clamp(0.75rem,1.5vw,1.25rem)] items-start w-full">
-        {/* â”€â”€ Left Form Column â”€â”€ */}
+        {/* ── Left Form Column ── */}
         <div className="flex-1 min-w-0 space-y-6 w-full">
 
         {/* 1. Header & Technical Initiation */}
@@ -1284,7 +1288,7 @@ export default function VistaarFinance({
         />
       </div>
 
-      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+      {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 

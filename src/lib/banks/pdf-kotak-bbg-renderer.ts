@@ -279,10 +279,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
 
     this.drawSectionHeader('1. GENERAL DETAILS');
     
-    const oldPurpose = 'To ascertain Market value, Realizable value & Distress value for bank decision-making';
-    const newPurpose = 'To ascertain Market value, Realizable value & Distress value of the property for assisting Kotak Mahindra Bank Limited in making prudent banking decision';
-    const purposeField = this.getF('kotakBbgPurpose');
-    const purposeVal = (!purposeField || purposeField === oldPurpose || purposeField === 'Market Value Assessment') ? newPurpose : purposeField;
+    const purposeVal = this.getF('kotakBbgPurpose') || '';
 
     this.drawKeyValueRow([
       { label: 'a. Purpose of Valuation', value: purposeVal, labelWidth: 200, valueWidth: CONTENT_W - 200 },

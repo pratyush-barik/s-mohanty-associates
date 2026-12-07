@@ -986,7 +986,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     drawCenteredBold(`REALIZABLE VALUE: ${rv}`, FONT_SIZE, 40);
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(fv('axisSbbPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY'), FONT_SIZE, 40);
+    drawCenteredBold(fv('axisSbbPurposeOfValuation', '') || 'NA', FONT_SIZE, 40);
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
 

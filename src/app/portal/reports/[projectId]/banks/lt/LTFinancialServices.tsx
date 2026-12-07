@@ -27,6 +27,8 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
 import { PDFLTFinancialServicesRenderer } from '@/lib/banks/pdf-lt-financial-services-renderer';
@@ -37,7 +39,6 @@ export const LT_FINANCIAL_CONFIG: BankConfig = {
   subTemplateId: 'LAP - TOPUP',
   displayName: 'L&T Financial Services (LAP - TOPUP)',
   defaultValues: {
-    purpose: 'Valuation Report for LAP - TOPUP (L&T Finance Services)',
   },
 };
 
@@ -373,6 +374,9 @@ export default function LTFinancialServices({
         <BankReportHeader
           bankName="L&T FINANCIAL SERVICES"
           subclass="LAP - TOPUP"
+          serviceType={resolveReportService(prefill, formData)}
+          subjectType={resolveReportSubject(prefill, formData)}
+          prefill={prefill}
           clientType="organisation"
           category="Bank & FIS"
           onResetWizard={onResetWizard}
@@ -648,16 +652,16 @@ export default function LTFinancialServices({
             <Field label="Plot Area (sqft)">
               <UnitInput className={inputCls} value={formData.plotAreaSqft} onChange={(val) => handleChange('plotAreaSqft', val)} suffix="Sq.ft." />
             </Field>
-            <Field label="Plot Rate (â‚¹ / sqft)">
+            <Field label="Plot Rate (₹ / sqft)">
               <UnitInput className={inputCls} value={formData.plotRateSft} onChange={(val) => handleChange('plotRateSft', val)} prefix="Rs." suffix="/Sq.ft." />
             </Field>
             <Field label="Plan BUA (sqft)">
               <UnitInput className={inputCls} value={formData.planBuaSqft} onChange={(val) => handleChange('planBuaSqft', val)} suffix="Sq.ft." />
             </Field>
-            <Field label="Building Rate (â‚¹ / sqft)">
+            <Field label="Building Rate (₹ / sqft)">
               <UnitInput className={inputCls} value={formData.bldgRateSft} onChange={(val) => handleChange('bldgRateSft', val)} prefix="Rs." suffix="/Sq.ft." />
             </Field>
-            <Field label="Amenities Value (â‚¹)">
+            <Field label="Amenities Value (₹)">
               <UnitInput className={inputCls} value={formData.amenitiesValue} onChange={(val) => handleChange('amenitiesValue', val)} prefix="Rs." />
             </Field>
             <Field label="Distress Value Ratio (%)">
@@ -673,12 +677,12 @@ export default function LTFinancialServices({
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">Grand Total Market Value:</span>
-              <p className="text-xl font-bold text-emerald-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.grandTotal)}/-</p>
+              <p className="text-xl font-bold text-emerald-400 mt-1">₹{formatIndianCurrency(valuationMath.grandTotal)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.wordsGrand}</p>
             </div>
             <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
               <span className="text-xs text-slate-400">Distress Value ({formData.distressRatioPct}%):</span>
-              <p className="text-xl font-bold text-amber-400 mt-1">â‚¹{formatIndianCurrency(valuationMath.distressVal)}/-</p>
+              <p className="text-xl font-bold text-amber-400 mt-1">₹{formatIndianCurrency(valuationMath.distressVal)}/-</p>
               <p className="text-[11px] text-slate-400 mt-0.5">{valuationMath.wordsDistress}</p>
             </div>
           </div>
@@ -796,7 +800,7 @@ export default function LTFinancialServices({
         />
       </div>
 
-      {/* â”€â”€ Right Sections Nav Panel â”€â”€ */}
+      {/* ── Right Sections Nav Panel ── */}
       <FloatingNavigator sections={navSections} />
     </div>
 

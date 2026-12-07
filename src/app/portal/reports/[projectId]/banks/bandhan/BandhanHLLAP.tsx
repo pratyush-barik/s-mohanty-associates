@@ -27,6 +27,9 @@ import {
   DEFAULT_DOCUMENT_LABEL,
   UnitInput,
   SelectWithCustom,
+  resolveReportService,
+  resolveReportSubject,
+  resolveInitialPurposeValue,
 } from '../BaseBankReportComponents';
 import { supabaseBrowser, STORAGE_BUCKETS } from '@/lib/supabase-client';
 import { formatIndianCurrency } from '@/lib/numberToWords';
@@ -98,10 +101,8 @@ import {
 export const BANDHAN_HLLAP_CONFIG: BankConfig = {
   bankId: 'BANDHAN BANK',
   subTemplateId: 'HL-LAP',
-  displayName: 'Bandhan Bank â€” HL-LAP',
-  defaultValues: {
-    purpose: 'Home Loan / LAP Valuation',
-  },
+  displayName: 'Bandhan Bank — HL-LAP',
+  defaultValues: {},
 };
 
 export interface BandhanHLLAPProps {
@@ -121,7 +122,7 @@ const parseNum = (v: any): number => {
   if (!v) return 0;
   const s = String(v)
     .replace(/Rs\.?/gi, '')
-    .replace(/â‚¹/g, '')
+    .replace(/₹/g, '')
     .replace(/,/g, '')
     .trim();
   const n = parseFloat(s.replace(/[^0-9.-]/g, ''));
@@ -254,15 +255,15 @@ export const computeBandhanValuation = (
 };
 
 const NAV_SECTIONS: NavItem[] = [
-  { id: 'sec-basic', title: 'Basic & Loan Details (Points 1â€“5)' },
-  { id: 'sec-address', title: 'Location & Address Details (Points 6â€“14)' },
-  { id: 'sec-boundaries', title: 'Boundaries & Physical Verification (Points 15â€“16)' },
-  { id: 'sec-class', title: 'Property Classification & Structural Usage (Points 17â€“23)' },
-  { id: 'sec-approvals', title: 'Approval & Plan Details (Points 24â€“25)' },
-  { id: 'sec-floors', title: 'Area, Floor Breakdown & Setbacks (Points 26â€“29)' },
-  { id: 'sec-valuation', title: 'Valuation Computations (Points 30â€“33)' },
+  { id: 'sec-basic', title: 'Basic & Loan Details (Points 1–5)' },
+  { id: 'sec-address', title: 'Location & Address Details (Points 6–14)' },
+  { id: 'sec-boundaries', title: 'Boundaries & Physical Verification (Points 15–16)' },
+  { id: 'sec-class', title: 'Property Classification & Structural Usage (Points 17–23)' },
+  { id: 'sec-approvals', title: 'Approval & Plan Details (Points 24–25)' },
+  { id: 'sec-floors', title: 'Area, Floor Breakdown & Setbacks (Points 26–29)' },
+  { id: 'sec-valuation', title: 'Valuation Computations (Points 30–33)' },
   { id: 'sec-progress', title: 'Progress of Work (Point 34)' },
-  { id: 'sec-final-valuation', title: 'Final Valuation Summary & Project Details (Points 35â€“40)' },
+  { id: 'sec-final-valuation', title: 'Final Valuation Summary & Project Details (Points 35–40)' },
   { id: 'sec-ndma', title: 'NDMA Disaster Management Parameters (Point 41)' },
   { id: 'sec-annexure-a', title: 'Annexure-A' },
   { id: 'sec-documents', title: 'Documents' },
@@ -291,7 +292,7 @@ export default function BandhanHLLAP({
     return id ? (id.toLowerCase().startsWith('bandhan/') ? id : `Bandhan/${id}`) : '';
   }, [projectCode, projectId]);
 
-  // â”€â”€ Find First Field Engineer Visit Date (Earliest Visit Date) â”€â”€
+  // ── Find First Field Engineer Visit Date (Earliest Visit Date) ──
   const firstFieldAgentVisit = useMemo(() => {
     if (bucketImages && bucketImages.length > 0) {
       const validImages = [...bucketImages]
@@ -383,8 +384,8 @@ export default function BandhanHLLAP({
       organisationTemplate: raw.organisationTemplate || 'BANDHAN BANK',
       organisationSubTemplate: raw.organisationSubTemplate || 'HL-LAP',
       bankName: raw.bankName || 'BANDHAN BANK',
-      serviceType: raw.serviceType || prefill?.purpose || undefined,
-      subjectType: raw.subjectType || prefill?.propertyType || undefined,
+      serviceType: resolveReportService(prefill, raw) || undefined,
+      subjectType: resolveReportSubject(prefill, raw) || undefined,
       reworkNotes: raw.reworkNotes || '',
 
       // Header
@@ -589,7 +590,7 @@ export default function BandhanHLLAP({
       annexureIntro: raw.annexureIntro || '',
       annexurePropertyDesc: raw.annexurePropertyDesc || '',
       annexureDocsVerified: raw.annexureDocsVerified || '',
-      annexurePurpose: raw.annexurePurpose || '',
+      annexurePurpose: resolveInitialPurposeValue(raw.annexurePurpose, prefill, raw),
       annexureGovtGuideline: raw.annexureGovtGuideline || '',
       annexureGovtGuidelineRate: raw.annexureGovtGuidelineRate !== undefined ? raw.annexureGovtGuidelineRate : (raw.govtRateLand || ''),
       annexureMarketEnquiry: raw.annexureMarketEnquiry || '',
@@ -1448,8 +1449,9 @@ export default function BandhanHLLAP({
           category={fields.institutionCategory || 'Bank & FIS'}
           bankName={fields.bankName || fields.organisationTemplate || 'BANDHAN BANK'}
           subclass={fields.organisationSubTemplate || 'HL-LAP'}
-          serviceType={fields.serviceType}
-          subjectType={fields.subjectType}
+          serviceType={resolveReportService(prefill, fields)}
+          subjectType={resolveReportSubject(prefill, fields)}
+          prefill={prefill}
           onResetWizard={onResetWizard}
           title="Valuation Report Builder"
           description="Bandhan Bank Home Loan & Loan Against Property Format."
@@ -1461,7 +1463,7 @@ export default function BandhanHLLAP({
         />
 
         {/* 1. Basic & Loan Details */}
-        <Section number={1} id="sec-basic" title="Basic & Loan Details (Points 1â€“5)">
+        <Section number={1} id="sec-basic" title="Basic & Loan Details (Points 1–5)">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Ref. No:">
               <input
@@ -1592,7 +1594,7 @@ export default function BandhanHLLAP({
             </Section>
 
             {/* 2. Location & Address */}
-            <Section number={2} id="sec-address" title="Location & Address Details (Points 6â€“14)">
+            <Section number={2} id="sec-address" title="Location & Address Details (Points 6–14)">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
                   <Field label="6. Complete Property Address:">
@@ -1712,7 +1714,7 @@ export default function BandhanHLLAP({
             </Section>
 
             {/* 3. Boundaries */}
-            <Section number={3} id="sec-boundaries" title="Boundaries & Physical Verification (Points 15â€“16)">
+            <Section number={3} id="sec-boundaries" title="Boundaries & Physical Verification (Points 15–16)">
               <div className="space-y-4">
                 <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
                   15. Boundaries of the Property (Actual vs Sale Deed)
@@ -1831,7 +1833,7 @@ export default function BandhanHLLAP({
             </Section>
 
             {/* 4. Classification & Structure */}
-            <Section number={4} id="sec-class" title="Property Classification & Structural Usage (Points 17â€“23)">
+            <Section number={4} id="sec-class" title="Property Classification & Structural Usage (Points 17–23)">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="17. Status of Land/Flat:">
                   <select
@@ -1907,7 +1909,7 @@ export default function BandhanHLLAP({
                     />
                   </Field>
                   <p className="text-[11px] text-indigo-700/80 mt-1 flex items-center gap-1 font-medium">
-                    <span>âš¡ Automatically sets default structure values in Pt 25, Pt 34, &amp; Pt 41</span>
+                    <span>⚡ Automatically sets default structure values in Pt 25, Pt 34, &amp; Pt 41</span>
                   </p>
                 </div>
                 <Field label="22. Occupancy Details:">
@@ -1938,7 +1940,7 @@ export default function BandhanHLLAP({
             </Section>
 
             {/* 5. Approval & Plan Details */}
-            <Section number={5} id="sec-approvals" title="Approval & Plan Details (Points 24â€“25)">
+            <Section number={5} id="sec-approvals" title="Approval & Plan Details (Points 24–25)">
               <div className="space-y-4">
                 <Field label="24. Approval Authority Name:">
                   <input
@@ -2062,7 +2064,7 @@ export default function BandhanHLLAP({
                           Construction details:
                         </label>
                         <div className="flex items-center gap-1.5 text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-md">
-                          <span>âš¡ Auto-derived from <strong>Pt 21: Type of Structure ({fields.typeOfStructure || 'RCC'})</strong></span>
+                          <span>⚡ Auto-derived from <strong>Pt 21: Type of Structure ({fields.typeOfStructure || 'RCC'})</strong></span>
                           {!isReadOnly && fields.constructionDetails && fields.constructionDetails !== getConstructionDetailsForStructure(fields.typeOfStructure) && (
                             <button
                               type="button"
@@ -2070,7 +2072,7 @@ export default function BandhanHLLAP({
                               className="ml-1 text-indigo-600 hover:text-indigo-900 underline font-medium cursor-pointer"
                               title="Sync with Point 21"
                             >
-                              â†º Sync (Referenced from Pt 21)
+                              ↺ Sync (Referenced from Pt 21)
                             </button>
                           )}
                         </div>
@@ -2089,7 +2091,7 @@ export default function BandhanHLLAP({
             </Section>
 
             {/* 6. Floor Areas & Setbacks */}
-            <Section number={6} id="sec-floors" title="Area, Floor Breakdown & Setbacks (Points 26â€“29)">
+            <Section number={6} id="sec-floors" title="Area, Floor Breakdown & Setbacks (Points 26–29)">
               <div className="space-y-4">
                 {/* 26. Total Land / Property Area */}
                 <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/40 p-4 sm:p-5 shadow-xs space-y-3.5">
@@ -2105,7 +2107,7 @@ export default function BandhanHLLAP({
                       const conv = convertAreaToSqft(fields.propertyAreaUnit || 'ACRE_DEC', val);
                       return conv.sqftStr ? (
                         <span className="text-[11px] font-semibold text-indigo-900 bg-white/90 px-2.5 py-0.5 rounded border border-indigo-200 shadow-2xs">
-                          âš¡ Master Area: {conv.sqftStr}
+                          ⚡ Master Area: {conv.sqftStr}
                         </span>
                       ) : null;
                     })()}
@@ -2286,7 +2288,7 @@ export default function BandhanHLLAP({
                                 onClick={() => removeFloorRow(idx)}
                                 className="text-red-500 hover:text-red-700 font-bold px-2 py-1"
                               >
-                                Ã—
+                                ×
                               </button>
                             </td>
                           )}
@@ -2586,7 +2588,7 @@ export default function BandhanHLLAP({
             </Section>
 
             {/* 7. Valuation & Computations */}
-            <Section number={7} id="sec-valuation" title="Valuation Computations (Points 30â€“33)">
+            <Section number={7} id="sec-valuation" title="Valuation Computations (Points 30–33)">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* 30. Recommended Valuation of the Property */}
                 <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/40 p-4 sm:p-5 shadow-xs space-y-3 sm:col-span-2">
@@ -2595,7 +2597,7 @@ export default function BandhanHLLAP({
                       30. Recommended Valuation of the Property
                     </span>
                     <span className="text-[10.5px] font-medium bg-white/90 text-indigo-800 px-2.5 py-0.5 rounded border border-indigo-200">
-                      âš¡ Rate Ã— Land Area (sqft) = Final Value
+                      ⚡ Rate × Land Area (sqft) = Final Value
                     </span>
                   </div>
 
@@ -2609,10 +2611,10 @@ export default function BandhanHLLAP({
                         {/* 1. Input Rate */}
                         <div className="space-y-1">
                           <label className="block text-xs font-semibold text-slate-700">
-                            Rate of Plot (â‚¹ / sqft):
+                            Rate of Plot (₹ / sqft):
                           </label>
                           <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-medium">â‚¹</span>
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-medium">₹</span>
                             <input
                               type="text"
                               className={`${inputCls} pl-7 font-mono font-medium`}
@@ -2638,7 +2640,7 @@ export default function BandhanHLLAP({
                         </div>
 
                         {/* Multiplier symbol */}
-                        <div className="text-slate-400 font-bold text-xl text-center hidden md:block pt-5">Ã—</div>
+                        <div className="text-slate-400 font-bold text-xl text-center hidden md:block pt-5">×</div>
 
                         {/* 2. Area Referenced (sqft only) */}
                         <div className="space-y-1">
@@ -2702,7 +2704,7 @@ export default function BandhanHLLAP({
                           className="text-xs text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded border border-blue-200 hover:bg-blue-100 transition-colors"
                           title="Auto-calculate plot value"
                         >
-                          â†» Auto-calc Plot Value
+                          ↻ Auto-calc Plot Value
                         </button>
                       ) : null;
                     })()}
@@ -2748,13 +2750,13 @@ export default function BandhanHLLAP({
                       if (minNum > 0 && maxNum > 0 && minNum !== maxNum) {
                         return (
                           <span className="text-[11px] font-semibold text-amber-900 bg-white/90 px-2.5 py-0.5 rounded border border-amber-200 shadow-2xs">
-                            â‚¹{formatCurrencyINR(minNum)} â€“ â‚¹{formatCurrencyINR(maxNum)} / sq.ft.
+                            ₹{formatCurrencyINR(minNum)} – ₹{formatCurrencyINR(maxNum)} / sq.ft.
                           </span>
                         );
                       } else if (minNum > 0 || maxNum > 0) {
                         return (
                           <span className="text-[11px] font-semibold text-amber-900 bg-white/90 px-2.5 py-0.5 rounded border border-amber-200 shadow-2xs">
-                            â‚¹{formatCurrencyINR(minNum || maxNum)} / sq.ft.
+                            ₹{formatCurrencyINR(minNum || maxNum)} / sq.ft.
                           </span>
                         );
                       }
@@ -2834,7 +2836,7 @@ export default function BandhanHLLAP({
                         </label>
                         {parseNum(fields.depreciationOfConstruction) > 0 && (
                           <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                            â‚¹{formatCurrencyINR(parseNum(fields.depreciationOfConstruction))}
+                            ₹{formatCurrencyINR(parseNum(fields.depreciationOfConstruction))}
                           </span>
                         )}
                       </div>
@@ -2969,7 +2971,7 @@ export default function BandhanHLLAP({
                               <div className="flex items-center gap-2">
                                 {recNum > 0 && (
                                   <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                    â‚¹{formatCurrencyINR(recNum)}
+                                    ₹{formatCurrencyINR(recNum)}
                                   </span>
                                 )}
                                 {valCalc.recommendedValue > 0 && (
@@ -2981,7 +2983,7 @@ export default function BandhanHLLAP({
                                     className="text-[11px] text-emerald-700 hover:text-emerald-900 font-medium flex items-center gap-1 bg-emerald-100/70 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition-colors cursor-pointer"
                                     title="Auto-calculate Recommended Value"
                                   >
-                                    â†º Sync (Referenced from Valuation Formula): â‚¹{formatCurrencyINR(valCalc.recommendedValue)}
+                                    ↺ Sync (Referenced from Valuation Formula): ₹{formatCurrencyINR(valCalc.recommendedValue)}
                                   </button>
                                 )}
                               </div>
@@ -2998,25 +3000,25 @@ export default function BandhanHLLAP({
                             <div className="rounded-lg bg-emerald-50/90 border border-emerald-200/90 p-3 text-xs space-y-2 shadow-2xs">
                               <div className="flex flex-wrap items-center justify-between gap-1 text-emerald-900 font-semibold border-b border-emerald-200/70 pb-1.5">
                                 <span className="flex items-center gap-1.5">
-                                  <span>ðŸ“</span> Valuation Formula Applied:
+                                  <span>📐</span> Valuation Formula Applied:
                                 </span>
                                 <span className="font-mono text-[10.5px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded border border-emerald-300">
-                                  Recommended Value = Net Value (Land + Building) + (Flat Rate Ã— Area) - Depreciation
+                                  Recommended Value = Net Value (Land + Building) + (Flat Rate × Area) - Depreciation
                                 </span>
                               </div>
                               <div className="text-slate-700 text-[11px] leading-relaxed">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 font-sans">
                                   <div>
-                                    â€¢ <strong>Net Property (Land + Bldg):</strong> Rs.{formatCurrencyINR(valCalc.land)} + Rs.{formatCurrencyINR(valCalc.bldg)} = <span className="font-semibold text-emerald-950">Rs.{formatCurrencyINR(valCalc.netLandBldg)}/-</span>
+                                    • <strong>Net Property (Land + Bldg):</strong> Rs.{formatCurrencyINR(valCalc.land)} + Rs.{formatCurrencyINR(valCalc.bldg)} = <span className="font-semibold text-emerald-950">Rs.{formatCurrencyINR(valCalc.netLandBldg)}/-</span>
                                   </div>
                                   <div>
-                                    â€¢ <strong>Flat Component:</strong> {valCalc.flatVal > 0 ? `Rs.${fields.rateOfFlat}/sqft Ã— ${fields.areaOfFlat} sqft = ` : ''}<span className={valCalc.flatVal > 0 ? 'font-semibold text-emerald-950' : 'text-slate-500'}>{valCalc.flatVal > 0 ? `Rs.${formatCurrencyINR(valCalc.flatVal)}/-` : 'Nil (Rs. 0)'}</span>
+                                    • <strong>Flat Component:</strong> {valCalc.flatVal > 0 ? `Rs.${fields.rateOfFlat}/sqft × ${fields.areaOfFlat} sqft = ` : ''}<span className={valCalc.flatVal > 0 ? 'font-semibold text-emerald-950' : 'text-slate-500'}>{valCalc.flatVal > 0 ? `Rs.${formatCurrencyINR(valCalc.flatVal)}/-` : 'Nil (Rs. 0)'}</span>
                                   </div>
                                   <div>
-                                    â€¢ <strong>Depreciation:</strong> {valCalc.depAmount > 0 ? <span className="text-rose-700 font-semibold">- Rs.{formatCurrencyINR(valCalc.depAmount)}/-</span> : <span className="text-slate-500">Nil (Rs. 0)</span>}
+                                    • <strong>Depreciation:</strong> {valCalc.depAmount > 0 ? <span className="text-rose-700 font-semibold">- Rs.{formatCurrencyINR(valCalc.depAmount)}/-</span> : <span className="text-slate-500">Nil (Rs. 0)</span>}
                                   </div>
                                   <div>
-                                    â€¢ <strong>Calculated Result:</strong> <span className="font-bold text-emerald-800 font-mono text-xs">Rs.{formatCurrencyINR(valCalc.recommendedValue)}/-</span>
+                                    • <strong>Calculated Result:</strong> <span className="font-bold text-emerald-800 font-mono text-xs">Rs.{formatCurrencyINR(valCalc.recommendedValue)}/-</span>
                                   </div>
                                 </div>
                               </div>
@@ -3041,7 +3043,7 @@ export default function BandhanHLLAP({
                               <div className="flex items-center gap-2">
                                 {mktNum > 0 && (
                                   <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                    â‚¹{formatCurrencyINR(mktNum)}
+                                    ₹{formatCurrencyINR(mktNum)}
                                   </span>
                                 )}
                                 {refNum > 0 && (
@@ -3051,7 +3053,7 @@ export default function BandhanHLLAP({
                                     className="text-[11px] text-emerald-700 hover:text-emerald-900 font-medium flex items-center gap-1 bg-emerald-100/70 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition-colors cursor-pointer"
                                     title="Sync with Recommended Value"
                                   >
-                                    â†º Sync (Referenced from Recommended Value): â‚¹{formatCurrencyINR(refNum)}
+                                    ↺ Sync (Referenced from Recommended Value): ₹{formatCurrencyINR(refNum)}
                                   </button>
                                 )}
                               </div>
@@ -3106,7 +3108,7 @@ export default function BandhanHLLAP({
                       className="text-xs text-indigo-700 hover:text-indigo-900 font-medium flex items-center gap-1 bg-indigo-100/70 hover:bg-indigo-100 px-2.5 py-1 rounded border border-indigo-200 transition-colors"
                       title="Set all progress stages to Completed"
                     >
-                      âš¡ Set All Completed
+                      ⚡ Set All Completed
                     </button>
                     <button
                       type="button"
@@ -3126,7 +3128,7 @@ export default function BandhanHLLAP({
                       className="text-xs text-slate-500 hover:text-slate-700 font-medium flex items-center gap-1 bg-white hover:bg-slate-100 px-2.5 py-1 rounded border border-slate-200 transition-colors"
                       title="Clear all progress stages"
                     >
-                      âœ• Clear
+                      ✕ Clear
                     </button>
                   </div>
                 </div>
@@ -3159,7 +3161,7 @@ export default function BandhanHLLAP({
                       disabled={isReadOnly}
                     />
                   </Field>
-                  <Field label={`${getWorkProgressStructureLabel(fields.typeOfStructure)}: (âš¡ Auto-labeled from Pt 21)`}>
+                  <Field label={`${getWorkProgressStructureLabel(fields.typeOfStructure)}: (⚡ Auto-labeled from Pt 21)`}>
                     <input
                       type="text"
                       className={inputCls}
@@ -3252,7 +3254,7 @@ export default function BandhanHLLAP({
             </Section>
 
             {/* 9. Final Valuation Summary & Project Details */}
-            <Section number={9} id="sec-final-valuation" title="Final Valuation Summary & Project Details (Points 35â€“40)">
+            <Section number={9} id="sec-final-valuation" title="Final Valuation Summary & Project Details (Points 35–40)">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-1 pb-1">
@@ -3262,7 +3264,7 @@ export default function BandhanHLLAP({
                     <div className="flex items-center gap-2">
                       {parseNum(fields.valuationAsOnDate) > 0 && (
                         <span className="text-[11px] font-semibold text-sky-900 bg-white/90 px-2 py-0.5 rounded border border-sky-200 shadow-2xs">
-                          â‚¹{formatCurrencyINR(parseNum(fields.valuationAsOnDate))}
+                          ₹{formatCurrencyINR(parseNum(fields.valuationAsOnDate))}
                         </span>
                       )}
                       {(() => {
@@ -3275,7 +3277,7 @@ export default function BandhanHLLAP({
                             className="text-[11px] text-sky-700 hover:text-sky-900 font-medium flex items-center gap-1 bg-sky-100/70 hover:bg-sky-100 px-2 py-0.5 rounded border border-sky-200 transition-colors cursor-pointer"
                             title="Sync with Market Value"
                           >
-                            â†º Sync (Referenced from Market Value): {numRef}
+                            ↺ Sync (Referenced from Market Value): {numRef}
                           </button>
                         ) : null;
                       })()}
@@ -3307,7 +3309,7 @@ export default function BandhanHLLAP({
                       return calcVal > 0 ? (
                         <div className="flex items-center gap-2">
                           <span className="text-[11px] font-semibold text-sky-900 bg-white/90 px-2.5 py-0.5 rounded border border-sky-200 shadow-2xs">
-                            â‚¹{formatCurrencyINR(calcVal)} ({formatIndianCurrency(calcVal)})
+                            ₹{formatCurrencyINR(calcVal)} ({formatIndianCurrency(calcVal)})
                           </span>
                         </div>
                       ) : null;
@@ -3358,7 +3360,7 @@ export default function BandhanHLLAP({
                             Referenced Land Area (sqft):
                           </label>
                           <span className="text-[9.5px] font-semibold bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded border border-sky-200">
-                            âš¡ Referenced from Pt 26
+                            ⚡ Referenced from Pt 26
                           </span>
                         </div>
                         <input
@@ -3637,7 +3639,7 @@ export default function BandhanHLLAP({
                         className="text-xs text-slate-500 hover:text-rose-600 font-medium flex items-center gap-1 bg-white hover:bg-rose-50 px-2 py-0.5 rounded border border-emerald-200/80 transition-colors cursor-pointer"
                         title="Reset dates to NA"
                       >
-                        âœ• Clear Dates
+                        ✕ Clear Dates
                       </button>
                     )}
                   </div>
@@ -3749,7 +3751,7 @@ export default function BandhanHLLAP({
                       className="text-xs text-indigo-700 hover:text-indigo-900 font-medium flex items-center gap-1 bg-white hover:bg-indigo-100/70 px-2.5 py-1 rounded-lg border border-indigo-200 shadow-2xs transition-colors cursor-pointer"
                       title="Set non-referenced fields to NA and sync Pt 20 & Pt 21"
                     >
-                      âš¡ Set All to NA
+                      ⚡ Set All to NA
                     </button>
                     <button
                       type="button"
@@ -3777,7 +3779,7 @@ export default function BandhanHLLAP({
                       className="text-xs text-slate-500 hover:text-slate-700 font-medium flex items-center gap-1 bg-white hover:bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs transition-colors cursor-pointer"
                       title="Clear all NDMA fields"
                     >
-                      âœ• Clear All
+                      ✕ Clear All
                     </button>
                   </div>
                 </div>
@@ -4206,7 +4208,7 @@ export default function BandhanHLLAP({
                         Function of use
                       </label>
                       <div className="flex items-center gap-1.5 text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-md">
-                        <span>âš¡ Ref: <strong>Pt 20 Actual Usage ({fields.actualUsage || fields.approvedUsage || 'Residential'})</strong></span>
+                        <span>⚡ Ref: <strong>Pt 20 Actual Usage ({fields.actualUsage || fields.approvedUsage || 'Residential'})</strong></span>
                         {!isReadOnly && (
                           <button
                             type="button"
@@ -4214,7 +4216,7 @@ export default function BandhanHLLAP({
                             className="ml-1 text-indigo-600 hover:text-indigo-900 underline font-medium cursor-pointer"
                             title="Sync with Pt 20 Actual Usage"
                           >
-                            â†º Sync (From Pt 20)
+                            ↺ Sync (From Pt 20)
                           </button>
                         )}
                       </div>
@@ -4285,7 +4287,7 @@ export default function BandhanHLLAP({
                         Type of Structure
                       </label>
                       <div className="flex items-center gap-1.5 text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-md">
-                        <span>âš¡ Ref: <strong>Pt 21 ({fields.typeOfStructure || 'RCC'})</strong></span>
+                        <span>⚡ Ref: <strong>Pt 21 ({fields.typeOfStructure || 'RCC'})</strong></span>
                         {!isReadOnly && (
                           <button
                             type="button"
@@ -4293,7 +4295,7 @@ export default function BandhanHLLAP({
                             className="ml-1 text-indigo-600 hover:text-indigo-900 underline font-medium cursor-pointer"
                             title="Sync with Pt 21 Type of Structure"
                           >
-                            â†º Sync (From Pt 21)
+                            ↺ Sync (From Pt 21)
                           </button>
                         )}
                       </div>
@@ -4353,7 +4355,7 @@ export default function BandhanHLLAP({
                       Introduction:
                     </label>
                     <span className="text-[10.5px] font-medium bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
-                      âš¡ Referenced from: Pt 1 (Bank Branch), Pt 3 (Customer Name), Pt 13 (Date of Visit)
+                      ⚡ Referenced from: Pt 1 (Bank Branch), Pt 3 (Customer Name), Pt 13 (Date of Visit)
                     </span>
                   </div>
                   <textarea
@@ -4373,7 +4375,7 @@ export default function BandhanHLLAP({
                       Description of the Property:
                     </label>
                     <span className="text-[10.5px] font-medium bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
-                      âš¡ Referenced from: Pt 6 (Postal Address) / Pt 8 (Legal Address)
+                      ⚡ Referenced from: Pt 6 (Postal Address) / Pt 8 (Legal Address)
                     </span>
                   </div>
                   <textarea
@@ -4393,7 +4395,7 @@ export default function BandhanHLLAP({
                       List of Documents for Verification:
                     </label>
                     <span className="text-[10.5px] font-medium bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
-                      âš¡ Referenced from: Pt 25 (Deed &amp; Sanctioned Plan Particulars)
+                      ⚡ Referenced from: Pt 25 (Deed &amp; Sanctioned Plan Particulars)
                     </span>
                   </div>
                   <input
@@ -4406,7 +4408,7 @@ export default function BandhanHLLAP({
                   />
                 </div>
 
-                {/* 4. Relevant Data / Information (Clauses iâ€“v) */}
+                {/* 4. Relevant Data / Information (Clauses i–v) */}
                 <div className="rounded-xl border border-indigo-200/80 bg-white p-4 shadow-2xs space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-2">
                     <span className="text-xs font-bold text-indigo-950 uppercase tracking-wide">
@@ -4442,15 +4444,12 @@ export default function BandhanHLLAP({
                             <span className="font-sans font-bold text-slate-900 text-xs sm:text-sm">
                               i) Purpose of Valuation
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold bg-blue-50 text-blue-800 px-2 py-0.5 rounded border border-blue-200 shadow-2xs">
-                              âš¡ Referenced from: Project Subject / Purpose
-                            </span>
                           </div>
                           <div>
                             <input
                               type="text"
                               className={inputCls}
-                              value={fields.annexurePurpose !== undefined && fields.annexurePurpose !== '' ? fields.annexurePurpose : (fields.purpose || 'Mortgage and Bank finance.')}
+                              value={fields.annexurePurpose ?? ''}
                               onChange={(e) => handleChange('annexurePurpose', e.target.value)}
                               disabled={isReadOnly}
                             />
@@ -4464,7 +4463,7 @@ export default function BandhanHLLAP({
                               ii) Govt. Guideline Value of Land
                             </span>
                             <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold bg-blue-50 text-blue-800 px-2 py-0.5 rounded border border-blue-200 shadow-2xs">
-                              âš¡ Referenced from: Pt 36 (Govt. Rate: Rs.{gRate}/- per sqft)
+                              ⚡ Referenced from: Pt 36 (Govt. Rate: Rs.{gRate}/- per sqft)
                             </span>
                           </div>
                           <div className="flex items-center gap-1.5 text-xs text-slate-800 font-medium">
@@ -4492,10 +4491,10 @@ export default function BandhanHLLAP({
                             </span>
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 shadow-2xs">
-                                âš¡ Pt 32 (Min/Max Range: Rs.{minMkt} â€“ Rs.{maxMkt})
+                                ⚡ Pt 32 (Min/Max Range: Rs.{minMkt} – Rs.{maxMkt})
                               </span>
                               <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold bg-blue-50 text-blue-800 px-2 py-0.5 rounded border border-blue-200 shadow-2xs">
-                                âš¡ Pt 30 / Pt 31 (Plot Rate: Rs.{fields.plotRate || '1800'}/-)
+                                ⚡ Pt 30 / Pt 31 (Plot Rate: Rs.{fields.plotRate || '1800'}/-)
                               </span>
                             </div>
                           </div>
@@ -4548,15 +4547,15 @@ export default function BandhanHLLAP({
                             </span>
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200 shadow-2xs">
-                                âš¡ Pt 21: {fields.typeOfStructure || 'RCC'}
+                                ⚡ Pt 21: {fields.typeOfStructure || 'RCC'}
                               </span>
                               <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 shadow-2xs">
-                                âš¡ Pt 32: {fields.rateOfCostOfConstruction || 'Rs.1,800/- per sqft'}
+                                ⚡ Pt 32: {fields.rateOfCostOfConstruction || 'Rs.1,800/- per sqft'}
                               </span>
                             </div>
                           </div>
                           <div className="text-xs text-slate-800 leading-relaxed font-normal">
-                            The base rate of construction has been considered at â‚¹{' '}
+                            The base rate of construction has been considered at ₹{' '}
                             <input
                               type="text"
                               className="w-20 px-2 py-0.5 text-center bg-slate-50 border border-slate-300 rounded text-xs font-bold text-slate-900 shadow-2xs focus:bg-white focus:ring-1 focus:ring-blue-500 focus:border-blue-500 inline-block align-middle mx-0.5"
@@ -4564,7 +4563,7 @@ export default function BandhanHLLAP({
                               onChange={(e) => {
                                 const newBase = e.target.value;
                                 handleChange('annexureCpwdBaseRateNum', newBase);
-                                const newText = `The base rate of construction has been considered at â‚¹${newBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional â‚¹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at â‚¹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
+                                const newText = `The base rate of construction has been considered at ₹${newBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional ₹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
                                 handleChange('annexureCpwdBaseRate', newText);
                               }}
                               disabled={isReadOnly}
@@ -4577,13 +4576,13 @@ export default function BandhanHLLAP({
                               onChange={(e) => {
                                 const newCity = e.target.value;
                                 handleChange('annexureLocationCity', newCity);
-                                const newText = `The base rate of construction has been considered at â‚¹${cpwdBase} per sq. ft. for ${structPhrase} for the ${newCity} location. An additional â‚¹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at â‚¹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
+                                const newText = `The base rate of construction has been considered at ₹${cpwdBase} per sq. ft. for ${structPhrase} for the ${newCity} location. An additional ₹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
                                 handleChange('annexureCpwdBaseRate', newText);
                               }}
                               placeholder="Bhubaneswar"
                               disabled={isReadOnly}
                             />{' '}
-                            location. An additional â‚¹{' '}
+                            location. An additional ₹{' '}
                             <input
                               type="text"
                               className="w-16 px-2 py-0.5 text-center bg-slate-50 border border-slate-300 rounded text-xs font-bold text-slate-900 shadow-2xs focus:bg-white focus:ring-1 focus:ring-blue-500 focus:border-blue-500 inline-block align-middle mx-0.5"
@@ -4591,7 +4590,7 @@ export default function BandhanHLLAP({
                               onChange={(e) => {
                                 const newExt = sanitizePositiveFloat(e.target.value);
                                 handleChange('annexureExtraAmenitiesRate', newExt);
-                                const newText = `The base rate of construction has been considered at â‚¹${cpwdBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional â‚¹${newExt} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at â‚¹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
+                                const newText = `The base rate of construction has been considered at ₹${cpwdBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional ₹${newExt} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
                                 handleChange('annexureCpwdBaseRate', newText);
                               }}
                               disabled={isReadOnly}
@@ -4601,7 +4600,7 @@ export default function BandhanHLLAP({
                               {(() => {
                                 const raw = (fields.rateOfCostOfConstruction || '1,800').trim();
                                 if (raw.includes('sqft') || raw.includes('sq. ft') || raw.includes('per')) return raw;
-                                return `â‚¹${raw} per sq. ft.`;
+                                return `₹${raw} per sq. ft.`;
                               })()}
                             </span>{' '}
                             of Super built-up area (SBUA).
@@ -4848,7 +4847,7 @@ export default function BandhanHLLAP({
                         Valuation Computation: -
                       </span>
                       <span className="text-[10.5px] font-semibold bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded border border-emerald-200">
-                        âš¡ Synchronized with Pt 30/31 (Land Rate &amp; Area), Pt 32 (DRC Rate) &amp; Pt 33 (Depreciation)
+                        ⚡ Synchronized with Pt 30/31 (Land Rate &amp; Area), Pt 32 (DRC Rate) &amp; Pt 33 (Depreciation)
                       </span>
                     </div>
 
@@ -4859,7 +4858,7 @@ export default function BandhanHLLAP({
                           (A) Valuation of Land Component:
                         </span>
                         <span className="text-[10.5px] font-semibold bg-sky-50 text-sky-800 px-2 py-0.5 rounded border border-sky-200">
-                          âš¡ Formula: Area (Pt 26) Ã— Land Rate (Pt 30/31) = Land Value (Pt 30/31)
+                          ⚡ Formula: Area (Pt 26) × Land Rate (Pt 30/31) = Land Value (Pt 30/31)
                         </span>
                       </div>
                       {(() => {
@@ -4891,7 +4890,7 @@ export default function BandhanHLLAP({
                           (B) Depreciated Replacement Cost (D.R.C.) of Existing Building:
                         </span>
                         <span className="text-[10.5px] font-semibold bg-sky-50 text-sky-800 px-2 py-0.5 rounded border border-sky-200">
-                          âš¡ Area referenced from: Pt 26 (Sanctioned BUA) &amp; Cost referenced from: Pt 32
+                          ⚡ Area referenced from: Pt 26 (Sanctioned BUA) &amp; Cost referenced from: Pt 32
                         </span>
                       </div>
 
@@ -5015,7 +5014,7 @@ export default function BandhanHLLAP({
                                         onClick={() => removeDRCRow(idx)}
                                         className="text-red-500 hover:text-red-700 font-bold px-2 py-1 cursor-pointer"
                                       >
-                                        Ã—
+                                        ×
                                       </button>
                                     </td>
                                   )}
@@ -5083,7 +5082,7 @@ export default function BandhanHLLAP({
                           Market Value Summary (Land + Building):
                         </span>
                         <span className="text-[10.5px] font-semibold bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded border border-emerald-200">
-                          âš¡ Synchronized with Pt 30/31 (Land), Pt 33 (Building), Pt 35 (Market Value) &amp; Pt 37 (Distress/Realizable)
+                          ⚡ Synchronized with Pt 30/31 (Land), Pt 33 (Building), Pt 35 (Market Value) &amp; Pt 37 (Distress/Realizable)
                         </span>
                       </div>
 
@@ -5157,7 +5156,7 @@ export default function BandhanHLLAP({
                       Declaration (Clauses A to P):
                     </label>
                     <span className="text-[10.5px] font-medium bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
-                      âš¡ Referenced from: Pt 13 (Date of Visit), Pt 35 (Market Value) &amp; Pt 37 (Distress/Realizable Values)
+                      ⚡ Referenced from: Pt 13 (Date of Visit), Pt 35 (Market Value) &amp; Pt 37 (Distress/Realizable Values)
                     </span>
                   </div>
                   <div className="space-y-2 text-xs text-slate-700 max-h-80 overflow-y-auto pr-1">
@@ -5223,7 +5222,7 @@ export default function BandhanHLLAP({
                               </button>
                             ) : (
                               <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded shrink-0 flex items-center gap-1">
-                                âš¡ Auto: {displayAutoPages} Pages
+                                ⚡ Auto: {displayAutoPages} Pages
                               </span>
                             )}
                           </div>

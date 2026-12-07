@@ -1,6 +1,6 @@
 'use client';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
-import { BankConfig } from '@/lib/bank-fields';
+import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { PDFAxisSBBRenderer } from '@/lib/banks/pdf-axis-sbb-renderer';
 import { Field, UnitInput, inputCls, BaseDateInput } from '../BaseBankReportComponents';
 import { Lock } from 'lucide-react';
@@ -38,6 +38,9 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     'section-photographs-title': '13. PROPERTY PHOTOGRAPHS',
     'annexures-title': '14. ANNEXURES'
   },
+  getSubjectDefaults: (subject, saved) => ({
+    axisSbbPurposeOfValuation: resolveInitialPurposeValue(saved.axisSbbPurposeOfValuation, { propertyType: subject }, saved),
+  }),
   defaultValues: {
     axisSbbDeedNumberDate: '',
     axisSbbDeedNumberDateIsNA: false,
@@ -335,8 +338,6 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbPresentMarketValue: '',
     axisSbbDistressSaleValue: '',
     axisSbbEnableCoverPageValueEdit: false,
-    axisSbbPurposeOfValuationDropdown: 'default',
-    axisSbbPurposeOfValuation: 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY',
     axisSbbPreparedByCompany: 'S MOHANTY ASSOCIATES',
     axisSbbPreparedByDesignation: 'EMPANELLED VALUER & CHARTERED ENGINEER',
     axisSbbPreparedByPlotNo: 'Plot no-859/2494/3232 & 858/2493/3295',
@@ -620,32 +621,15 @@ export const AXIS_SBB_CONFIG: BankConfig = {
           </div>
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
-              <select
+              <textarea
                 className={inputCls}
-                value={fields.axisSbbPurposeOfValuationDropdown || 'default'}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  handleChange('axisSbbPurposeOfValuationDropdown', val);
-                  if (val === 'default') {
-                    handleChange('axisSbbPurposeOfValuation', 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY');
-                  } else if (val === 'present_market_value') {
-                    handleChange('axisSbbPurposeOfValuation', 'TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY');
-                  } else {
-                    handleChange('axisSbbPurposeOfValuation', '');
-                  }
-                }}
+                rows={3}
+                placeholder="Enter purpose of valuation..."
+                value={fields.axisSbbPurposeOfValuation ?? ''}
+                onChange={(e) => handleChange('axisSbbPurposeOfValuation', e.target.value)}
                 disabled={isReadOnly}
-              >
-                <option value="default">TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY</option>
-                <option value="present_market_value">TO ASSESS THE PRESENT MARKET VALUE OF THE PROPERTY</option>
-                <option value="other">Other</option>
-              </select>
+              />
             </Field>
-            {fields.axisSbbPurposeOfValuationDropdown === 'other' && (
-              <div className="mt-3">
-                <textarea className={inputCls} rows={3} placeholder="Enter custom purpose of valuation..." value={fields.axisSbbPurposeOfValuation || ''} onChange={(e) => handleChange('axisSbbPurposeOfValuation', e.target.value)} disabled={isReadOnly} />
-              </div>
-            )}
           </div>
           <div className="border border-green-200 bg-green-50 rounded-xl p-4 mb-4">
             <h3 className="font-bold text-gray-700 mb-4">PREPARED BY</h3>

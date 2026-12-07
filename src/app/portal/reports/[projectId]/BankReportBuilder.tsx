@@ -11,7 +11,12 @@ import { sanitizeFilenameCode } from '@/lib/utils';
 import AiAssistPanel from '@/components/AiAssistPanel';
 import type { Suggestion } from '@/lib/ai/predictor';
 import type { BaseReportFields, BankConfig, FloorRow, AnnexureItem, ExtraFieldConfig } from '@/lib/bank-fields';
-import { reorderAndLabelAnnexures, normalizeMapImages } from '@/lib/bank-fields';
+import {
+  reorderAndLabelAnnexures,
+  normalizeMapImages,
+  resolveReportService,
+  resolveReportSubject,
+} from '@/lib/bank-fields';
 import {
   getFloorName,
   BaseDocumentsSection,
@@ -162,7 +167,6 @@ const DEFAULT_BASE_FIELDS: BaseReportFields = {
   bankName: '',
   branchName: '',
   to: '',
-  purpose: 'Home Loan',
 
   wardNo: '',
   vicinity: 'Residential',
@@ -485,20 +489,10 @@ export default function BankReportBuilder({
   config,
   onResetWizard,
 }: BankReportBuilderProps) {
-  const mappedServiceId = prefill?.propertyType
-    ? SERVICES_LIST.find(s => s.title.toLowerCase() === prefill.propertyType?.toLowerCase())?.id
-    : undefined;
-
-  const initialServiceType = initialFields?.serviceType;
-  const isValidServiceType = initialServiceType && SERVICES_LIST.some(s => s.id === initialServiceType);
-
-  const finalServiceType = isValidServiceType
-    ? initialServiceType
-    : (mappedServiceId || DEFAULT_BASE_FIELDS.serviceType);
-
-  const finalSubjectType = initialFields?.subjectType || prefill?.purpose || DEFAULT_BASE_FIELDS.subjectType;
+  const finalServiceType = resolveReportService(prefill, initialFields);
+  const finalSubjectType = resolveReportSubject(prefill, initialFields);
   const finalValuationLayout = initialFields?.valuationLayout ||
-    (/apartment|flat/i.test(finalSubjectType || '') ? 'apartment' : 'land_building');
+    (/apartment|flat/i.test([prefill?.purpose, prefill?.propertyType, finalServiceType, finalSubjectType].filter(Boolean).join(' ')) ? 'apartment' : 'land_building');
 
   const firstFieldAgentVisit = useMemo(() => {
     return getEarliestFieldVisit(bucketImages, prefill);
@@ -511,6 +505,9 @@ export default function BankReportBuilder({
     ...DEFAULT_BASE_FIELDS,
     ...(config?.defaultValues || {}),
     ...(typeof initialFields === 'object' && initialFields !== null ? initialFields : {}),
+    ...(config?.getSubjectDefaults
+      ? config.getSubjectDefaults(finalSubjectType, typeof initialFields === 'object' && initialFields !== null ? initialFields : {})
+      : {}),
     refNo: initialFields?.refNo || projectCode || DEFAULT_BASE_FIELDS.refNo,
     to: initialFields?.to || (defaultBank ? (defaultSub ? `${defaultBank} - ${defaultSub}` : defaultBank) : DEFAULT_BASE_FIELDS.to),
     city: initialFields?.city || DEFAULT_BASE_FIELDS.city,
@@ -2274,6 +2271,7 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
           subclass={fields.organisationSubTemplate || config?.subTemplateId || undefined}
           serviceType={fields.serviceType}
           subjectType={fields.subjectType}
+          prefill={prefill}
           onResetWizard={onResetWizard}
           title="Valuation Report Builder"
           description={config?.displayName ? `${config.displayName} Standard Valuation Format` : 'Standard institutional bank valuation template.'}

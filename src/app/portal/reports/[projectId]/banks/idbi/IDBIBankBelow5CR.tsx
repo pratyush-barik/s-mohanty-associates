@@ -25,6 +25,8 @@ import {
   UnitInput,
   SelectWithCustom,
   STANDARD_STRUCTURE_OPTIONS,
+  resolveReportService,
+  resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { rupeesInWords } from '@/lib/numberToWords';
 import { formatReportDate } from '@/lib/pdf-bank-renderer';
@@ -387,6 +389,9 @@ export default function IDBIBankBelow5CR({
       <BankReportHeader
         bankName="IDBI Bank"
         subclass="Below 5CR (Land & Building)"
+        serviceType={resolveReportService(prefill, fields)}
+        subjectType={resolveReportSubject(prefill, fields)}
+        prefill={prefill}
         clientType="organisation"
         category="Bank & FIS"
         onResetWizard={onResetWizard}
