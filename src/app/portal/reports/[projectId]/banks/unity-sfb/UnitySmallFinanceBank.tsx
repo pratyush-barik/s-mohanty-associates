@@ -134,16 +134,16 @@ export default function UnitySmallFinanceBank({
     if (!d.propertyIdentifiedThrough) d.propertyIdentifiedThrough = 'Documents & Site Inspection';
     if (!d.structureType) d.structureType = 'RCC';
     if (!d.landPlotArea) d.landPlotArea = '';
-    if (!d.noOfBlocks) d.noOfBlocks = 'NA';
-    if (!d.noOfUnits) d.noOfUnits = 'NA';
+    if (!d.noOfBlocks) d.noOfBlocks = '';
+    if (!d.noOfUnits) d.noOfUnits = '';
     if (!d.noOfFloors) d.noOfFloors = '';
-    if (!d.noOfLifts) d.noOfLifts = 'NA';
+    if (!d.noOfLifts) d.noOfLifts = '';
 
-    if (!d.unitFloorNo) d.unitFloorNo = 'NA';
-    if (!d.noOfRooms) d.noOfRooms = 'NA';
+    if (!d.unitFloorNo) d.unitFloorNo = '';
+    if (!d.noOfRooms) d.noOfRooms = '';
     if (!d.measuredBUA) d.measuredBUA = '';
     if (!d.carpetArea) d.carpetArea = '';
-    if (!d.viewRemarks) d.viewRemarks = 'NA';
+    if (!d.viewRemarks) d.viewRemarks = '';
 
     if (!d.qualityExteriors) d.qualityExteriors = 'Good';
     if (!d.qualityInteriors) d.qualityInteriors = 'Good';
@@ -157,34 +157,34 @@ export default function UnitySmallFinanceBank({
     if (!d.withinMunicipalLimits) d.withinMunicipalLimits = '';
     if (!d.permissibleUsageMasterPlan) d.permissibleUsageMasterPlan = '';
 
-    if (!d.sbPlanFront) d.sbPlanFront = 'NA';
-    if (!d.sbSiteFront) d.sbSiteFront = 'NA';
-    if (!d.sbDevFront) d.sbDevFront = 'NA';
+    if (!d.sbPlanFront) d.sbPlanFront = '';
+    if (!d.sbSiteFront) d.sbSiteFront = '';
+    if (!d.sbDevFront) d.sbDevFront = '';
     if (!d.sbRemarks) d.sbRemarks = '';
 
-    if (!d.sbPlanLeft) d.sbPlanLeft = 'NA';
-    if (!d.sbSiteLeft) d.sbSiteLeft = 'NA';
-    if (!d.sbDevLeft) d.sbDevLeft = 'NA';
-    if (!d.sbPlanRight) d.sbPlanRight = 'NA';
-    if (!d.sbSiteRight) d.sbSiteRight = 'NA';
-    if (!d.sbDevRight) d.sbDevRight = 'NA';
-    if (!d.sbPlanRear) d.sbPlanRear = 'NA';
-    if (!d.sbSiteRear) d.sbSiteRear = 'NA';
-    if (!d.sbDevRear) d.sbDevRear = 'NA';
+    if (!d.sbPlanLeft) d.sbPlanLeft = '';
+    if (!d.sbSiteLeft) d.sbSiteLeft = '';
+    if (!d.sbDevLeft) d.sbDevLeft = '';
+    if (!d.sbPlanRight) d.sbPlanRight = '';
+    if (!d.sbSiteRight) d.sbSiteRight = '';
+    if (!d.sbDevRight) d.sbDevRight = '';
+    if (!d.sbPlanRear) d.sbPlanRear = '';
+    if (!d.sbSiteRear) d.sbSiteRear = '';
+    if (!d.sbDevRear) d.sbDevRear = '';
 
-    if (!d.floorPermBasement) d.floorPermBasement = 'NA';
+    if (!d.floorPermBasement) d.floorPermBasement = '';
     if (!d.floorPermStilt) d.floorPermStilt = '';
-    if (!d.floorPermGF) d.floorPermGF = 'NA';
-    if (!d.floorPermFF) d.floorPermFF = 'NA';
-    if (!d.floorPermSF) d.floorPermSF = 'NA';
-    if (!d.floorPermTF) d.floorPermTF = 'NA';
+    if (!d.floorPermGF) d.floorPermGF = '';
+    if (!d.floorPermFF) d.floorPermFF = '';
+    if (!d.floorPermSF) d.floorPermSF = '';
+    if (!d.floorPermTF) d.floorPermTF = '';
 
-    if (!d.floorConstBasement) d.floorConstBasement = 'NA';
-    if (!d.floorConstStilt) d.floorConstStilt = 'NA';
+    if (!d.floorConstBasement) d.floorConstBasement = '';
+    if (!d.floorConstStilt) d.floorConstStilt = '';
     if (!d.floorConstGF) d.floorConstGF = '';
     if (!d.floorConstFF) d.floorConstFF = '';
-    if (!d.floorConstSF) d.floorConstSF = 'NA';
-    if (!d.floorConstTF) d.floorConstTF = 'NA';
+    if (!d.floorConstSF) d.floorConstSF = '';
+    if (!d.floorConstTF) d.floorConstTF = '';
 
     // 21. Valuation & Rates (Live calculations)
     if (!d.valLandAreaNum) d.valLandAreaNum = 0;
@@ -206,13 +206,13 @@ export default function UnitySmallFinanceBank({
     if (!d.stageOfConstruction) d.stageOfConstruction = '100%';
     if (!d.recConstValue) d.recConstValue = '100%';
 
-    if (!d.amenityCarParking) d.amenityCarParking = 'NA';
-    if (!d.amenityPlc) d.amenityPlc = 'NA';
-    if (!d.amenityIdc) d.amenityIdc = 'NA';
-    if (!d.amenityEdc) d.amenityEdc = 'NA';
-    if (!d.amenityPowerBackup) d.amenityPowerBackup = 'NA';
-    if (!d.amenityOther) d.amenityOther = 'NA';
-    if (!d.totalAmenitiesCharges) d.totalAmenitiesCharges = 'NA';
+    if (!d.amenityCarParking) d.amenityCarParking = '';
+    if (!d.amenityPlc) d.amenityPlc = '';
+    if (!d.amenityIdc) d.amenityIdc = '';
+    if (!d.amenityEdc) d.amenityEdc = '';
+    if (!d.amenityPowerBackup) d.amenityPowerBackup = '';
+    if (!d.amenityOther) d.amenityOther = '';
+    if (!d.totalAmenitiesCharges) d.totalAmenitiesCharges = '';
 
     if (!d.totalMarketValueNum) d.totalMarketValueNum = 0;
     if (!d.totalMarketValue) d.totalMarketValue = '';
@@ -269,20 +269,22 @@ export default function UnitySmallFinanceBank({
       const constA = parseSafeFloat(String(next.valConstAreaNum ?? 0)) || 0;
       const constR = parseSafeFloat(String(next.valConstRateNum ?? 0)) || 0;
 
+      const fPctNum = parseFloat(String(next.forcedSalePct ?? '80').trim());
+      const effectiveForcedPct = !isNaN(fPctNum) ? fPctNum : 80;
       const calcLandTotal = Math.round(landA * landR);
       const calcConstTotal = Math.round(constA * constR);
       const calcTotalMV = calcLandTotal + calcConstTotal;
-      const calcForced = Math.round(calcTotalMV * 0.8);
+      const calcForced = Math.round(calcTotalMV * (effectiveForcedPct / 100));
 
-      if (['valLandAreaNum', 'valLandRateNum', 'valConstAreaNum', 'valConstRateNum'].includes(key)) {
+      if (['valLandAreaNum', 'valLandRateNum', 'valConstAreaNum', 'valConstRateNum', 'forcedSalePct'].includes(key)) {
         next.valLandAmountNum = calcLandTotal;
         next.valLandAmount = `Rs.${calcLandTotal.toLocaleString('en-IN')}/-`;
-        next.valLandArea = `${landA}Sqft`;
+        next.valLandArea = `${landA}Sq.ft.`;
         next.valLandRate = `Rs.${landR}/-`;
 
         next.valConstAmountNum = calcConstTotal;
         next.valConstAmount = `Rs.${calcConstTotal.toLocaleString('en-IN')}/-`;
-        next.valConstArea = `${constA}sqft`;
+        next.valConstArea = `${constA}Sq.ft.`;
         next.valConstRate = `Rs.${constR}/-`;
 
         next.totalMarketValueNum = calcTotalMV;
@@ -585,13 +587,13 @@ export default function UnitySmallFinanceBank({
                 <input type="text" className={inputCls} value={fields.noOfLifts || ''} onChange={(e) => updateField('noOfLifts', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="11. Carpet Area">
-                <UnitInput suffix="Sq.ft." value={fields.carpetArea} onChange={(v) => updateField('carpetArea', v)} disabled={isReadOnly} />
+                <UnitInput suffix="Sq.ft." value={fields.carpetArea} onChange={(v) => updateField('carpetArea', v)} naToggle disabled={isReadOnly} />
               </Field>
             </div>
 
             <div className="mb-4">
               <Field label="Measured Built-up Area">
-                <textarea rows={2} className={inputCls} value={fields.measuredBUA || ''} onChange={(e) => updateField('measuredBUA', e.target.value)} disabled={isReadOnly} />
+                <textarea rows={2} className={`${inputCls} text-justify`} value={fields.measuredBUA || ''} onChange={(e) => updateField('measuredBUA', e.target.value)} disabled={isReadOnly} />
               </Field>
             </div>
 
@@ -649,30 +651,30 @@ export default function UnitySmallFinanceBank({
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                   <tr>
                     <td className="px-3 py-2 font-medium bg-slate-50 dark:bg-slate-800/40">Front</td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbPlanFront || 'NA'} onChange={(e) => updateField('sbPlanFront', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbSiteFront || 'NA'} onChange={(e) => updateField('sbSiteFront', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbDevFront || 'NA'} onChange={(e) => updateField('sbDevFront', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbPlanFront || ''} onChange={(e) => updateField('sbPlanFront', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbSiteFront || ''} onChange={(e) => updateField('sbSiteFront', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbDevFront || ''} onChange={(e) => updateField('sbDevFront', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbRemarks || ''} onChange={(e) => updateField('sbRemarks', e.target.value)} disabled={isReadOnly} /></td>
                   </tr>
                   <tr>
                     <td className="px-3 py-2 font-medium bg-slate-50 dark:bg-slate-800/40">Side 1 (Left)</td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbPlanLeft || 'NA'} onChange={(e) => updateField('sbPlanLeft', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbSiteLeft || 'NA'} onChange={(e) => updateField('sbSiteLeft', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbDevLeft || 'NA'} onChange={(e) => updateField('sbDevLeft', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbPlanLeft || ''} onChange={(e) => updateField('sbPlanLeft', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbSiteLeft || ''} onChange={(e) => updateField('sbSiteLeft', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbDevLeft || ''} onChange={(e) => updateField('sbDevLeft', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5">-</td>
                   </tr>
                   <tr>
                     <td className="px-3 py-2 font-medium bg-slate-50 dark:bg-slate-800/40">Side 2 (Right)</td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbPlanRight || 'NA'} onChange={(e) => updateField('sbPlanRight', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbSiteRight || 'NA'} onChange={(e) => updateField('sbSiteRight', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbDevRight || 'NA'} onChange={(e) => updateField('sbDevRight', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbPlanRight || ''} onChange={(e) => updateField('sbPlanRight', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbSiteRight || ''} onChange={(e) => updateField('sbSiteRight', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbDevRight || ''} onChange={(e) => updateField('sbDevRight', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5">-</td>
                   </tr>
                   <tr>
                     <td className="px-3 py-2 font-medium bg-slate-50 dark:bg-slate-800/40">Rear</td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbPlanRear || 'NA'} onChange={(e) => updateField('sbPlanRear', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbSiteRear || 'NA'} onChange={(e) => updateField('sbSiteRear', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbDevRear || 'NA'} onChange={(e) => updateField('sbDevRear', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbPlanRear || ''} onChange={(e) => updateField('sbPlanRear', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbSiteRear || ''} onChange={(e) => updateField('sbSiteRear', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.sbDevRear || ''} onChange={(e) => updateField('sbDevRear', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5">-</td>
                   </tr>
                 </tbody>
@@ -701,20 +703,22 @@ export default function UnitySmallFinanceBank({
         <div id="unity-sec-valuation">
           <Section title="Valuation & Rates (Point 21)" number={6}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-              <Field label="Land Area (Sqft)">
+              <Field label="Land Area (Sq.ft.)">
                 <UnitInput
                   suffix="Sq.ft."
                   value={fields.valLandAreaNum ?? ''}
                   onChange={(v) => updateField('valLandAreaNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="Land Rate (Rs per Sqft)">
+              <Field label="Land Rate (Rs./Sq.ft.)">
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
                   value={fields.valLandRateNum ?? ''}
                   onChange={(v) => updateField('valLandRateNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -726,20 +730,22 @@ export default function UnitySmallFinanceBank({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-              <Field label="Construction Area (Sqft)">
+              <Field label="Construction Area (Sq.ft.)">
                 <UnitInput
                   suffix="Sq.ft."
                   value={fields.valConstAreaNum ?? ''}
                   onChange={(v) => updateField('valConstAreaNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="Construction Rate (Rs per Sqft)">
+              <Field label="Construction Rate (Rs./Sq.ft.)">
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
                   value={fields.valConstRateNum ?? 0}
                   onChange={(v) => updateField('valConstRateNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -761,12 +767,26 @@ export default function UnitySmallFinanceBank({
                 </div>
               </div>
               <div>
-                <span className="text-xs uppercase font-semibold text-blue-700 tracking-wider">FORCED SALE VALUE (80%)</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs uppercase font-semibold text-blue-700 tracking-wider">FORCED SALE VALUE ({String(fields.forcedSalePct ?? '80').trim() || '0'}%)</span>
+                  <div className="flex items-center gap-1 bg-white border border-blue-300 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.forcedSalePct ?? '80'}
+                      onChange={(e) => updateField('forcedSalePct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-blue-900 outline-none bg-transparent"
+                      title="Forced Sale Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-blue-700">%</span>
+                  </div>
+                </div>
                 <div className="text-2xl font-black text-blue-900 mt-1">
                   {fields.forcedSaleValue}
                 </div>
                 <div className="text-xs text-slate-600 mt-0.5">
-                  80% of Fair Market Value
+                  {String(fields.forcedSalePct ?? '80').trim() || '0'}% of Fair Market Value
                 </div>
               </div>
             </div>
@@ -833,7 +853,7 @@ export default function UnitySmallFinanceBank({
           <Section title="Remarks & Sign-off" number={8}>
             <div className="space-y-4">
               <Field label="Remarks & Observations">
-                <textarea rows={6} className={inputCls} value={fields.remarks || ''} onChange={(e) => updateField('remarks', e.target.value)} disabled={isReadOnly} />
+                <textarea rows={6} className={`${inputCls} text-justify`} value={fields.remarks || ''} onChange={(e) => updateField('remarks', e.target.value)} disabled={isReadOnly} />
               </Field>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">

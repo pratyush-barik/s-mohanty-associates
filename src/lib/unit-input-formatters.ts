@@ -68,11 +68,19 @@ const STANDALONE_RUPEES_RX = /^\s*(?:(?:rs\.?|inr|₹)\s*)?[0-9,]+(?:\.[0-9]+)?(
 const STANDALONE_RATE_RX = /^\s*(?:(?:rs\.?|inr|₹)\s*)?[0-9,]+(?:\.[0-9]+)?(?:\s*\/-)?(?:\s*(?:per|\/)\s*(?:sq\.?\s*ft\.?|sqft|sft|sq\.?\s*m\.?|sqm|sq\.?\s*yd\.?|sqyd|acre|rft|unit))?\s*$/i;
 const STANDALONE_AREA_RX = /^\s*[0-9,]+(?:\.[0-9]+)?(?:\s*(?:sq\.?\s*ft\.?|sqft|sft|sq\.?\s*m\.?|sqm|sq\.?\s*yd\.?|sqyd|rft|acres?|ac\.?|dec\.?|decimals?|guntha))?\s*$/i;
 
+export const formatEmptyAsDash = (val: any, allowNA: boolean = false): string => {
+  if (val === undefined || val === null) return '-';
+  const str = String(val).trim();
+  if (!str || /^-{2,}$/.test(str) || /^-\s*-$/.test(str)) return '-';
+  if (/^n\/?a$/i.test(str)) return allowNA ? 'NA' : '-';
+  return str;
+};
+
 /**
  * Formats an age/life numeric field into "<N> Year" / "<N> Years".
  * Prevents "4 Years Years" on legacy saved records and passes descriptive text through untouched.
  */
-export const formatYearsValue = (val: any, fallback: string = 'NA'): string => {
+export const formatYearsValue = (val: any, fallback: string = '-'): string => {
   if (val === undefined || val === null) return fallback;
   const str = String(val).trim();
   if (!str || str === '-' || str === '--') return fallback;
@@ -124,7 +132,8 @@ export const formatRatePerUnitValue = (
   if (!numStr) return fallback;
   const num = parseFloat(numStr);
   if (isNaN(num)) return fallback;
-  return unit ? `Rs. ${formatIndianCurrency(num)}/- per ${unit}` : `Rs. ${formatIndianCurrency(num)}/-`;
+  const cleanUnit = /^sqft$|^sft$/i.test(unit.trim()) ? 'Sq.ft.' : unit;
+  return cleanUnit ? `Rs. ${formatIndianCurrency(num)}/- per ${cleanUnit}` : `Rs. ${formatIndianCurrency(num)}/-`;
 };
 
 /**
@@ -144,5 +153,6 @@ export const formatAreaValue = (
   const numStr = extractDecimalFromLegacy(str);
   if (!numStr) return fallback;
   const cleanNumStr = numStr.endsWith('.') ? numStr.slice(0, -1) : numStr;
-  return unit ? `${cleanNumStr} ${unit}` : cleanNumStr;
+  const cleanUnit = /^sqft$|^sft$/i.test(unit.trim()) ? 'Sq.ft.' : unit;
+  return cleanUnit ? `${cleanNumStr} ${cleanUnit}` : cleanNumStr;
 };

@@ -355,7 +355,7 @@ function CoverPageDetailsContainer({
           <div className="relative">
             <textarea
               rows={3}
-              className={`${inputCls} resize-y pr-8 ${
+              className={`${inputCls} resize-y pr-8 text-justify ${
                 !fields.gicPreparedByEditOn ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'
               }`}
               value={effectivePreparedBy}
@@ -448,7 +448,7 @@ function CoverPageDetailsContainer({
         <Field label={<span className="font-semibold text-gray-700">TO,</span>}>
           <textarea
             rows={3}
-            className={`${inputCls} resize-y bg-white`}
+            className={`${inputCls} resize-y bg-white text-justify`}
             value={effectiveTo}
             onChange={(e) => handleChange('gicTo', e.target.value)}
             disabled={isReadOnly}
@@ -477,7 +477,7 @@ function CoverPageDetailsContainer({
           <div className="relative">
             <textarea
               rows={3}
-              className={`${inputCls} resize-y pr-8 ${
+              className={`${inputCls} resize-y pr-8 text-justify ${
                 !fields.gicSubjectEditOn ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'
               }`}
               value={effectiveSubject}
@@ -834,26 +834,16 @@ function PropertyDetailsSection({
               label={
                 <div className="flex justify-between items-center w-full">
                   <span className="font-semibold text-gray-700">NORTH (Sale Deed)</span>
-                  <NaCheckbox
-                    checked={!!fields.gicBoundarySaleDeedNorthNA}
-                    onChange={(checked) => {
-                      handleChange('gicBoundarySaleDeedNorthNA', checked);
-                      if (checked) handleChange('gicBoundarySaleDeedNorth', 'NA');
-                      else handleChange('gicBoundarySaleDeedNorth', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
               <input
                 type="text"
-                className={`${inputCls} ${
-                  fields.gicBoundarySaleDeedNorthNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-                }`}
-                value={fields.gicBoundarySaleDeedNorthNA ? 'NA' : (fields.gicBoundarySaleDeedNorth || '')}
+                className={`${inputCls} ${'bg-white'}`}
+                value={(fields.gicBoundarySaleDeedNorth || '')}
                 onChange={(e) => handleChange('gicBoundarySaleDeedNorth', e.target.value)}
-                disabled={isReadOnly || !!fields.gicBoundarySaleDeedNorthNA}
+                disabled={isReadOnly}
                 placeholder="North boundary..."
               />
             </Field>
@@ -863,26 +853,16 @@ function PropertyDetailsSection({
               label={
                 <div className="flex justify-between items-center w-full">
                   <span className="font-semibold text-gray-700">SOUTH (Sale Deed)</span>
-                  <NaCheckbox
-                    checked={!!fields.gicBoundarySaleDeedSouthNA}
-                    onChange={(checked) => {
-                      handleChange('gicBoundarySaleDeedSouthNA', checked);
-                      if (checked) handleChange('gicBoundarySaleDeedSouth', 'NA');
-                      else handleChange('gicBoundarySaleDeedSouth', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
               <input
                 type="text"
-                className={`${inputCls} ${
-                  fields.gicBoundarySaleDeedSouthNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-                }`}
-                value={fields.gicBoundarySaleDeedSouthNA ? 'NA' : (fields.gicBoundarySaleDeedSouth || '')}
+                className={`${inputCls} ${'bg-white'}`}
+                value={(fields.gicBoundarySaleDeedSouth || '')}
                 onChange={(e) => handleChange('gicBoundarySaleDeedSouth', e.target.value)}
-                disabled={isReadOnly || !!fields.gicBoundarySaleDeedSouthNA}
+                disabled={isReadOnly}
                 placeholder="South boundary..."
               />
             </Field>
@@ -892,26 +872,16 @@ function PropertyDetailsSection({
               label={
                 <div className="flex justify-between items-center w-full">
                   <span className="font-semibold text-gray-700">EAST (Sale Deed)</span>
-                  <NaCheckbox
-                    checked={!!fields.gicBoundarySaleDeedEastNA}
-                    onChange={(checked) => {
-                      handleChange('gicBoundarySaleDeedEastNA', checked);
-                      if (checked) handleChange('gicBoundarySaleDeedEast', 'NA');
-                      else handleChange('gicBoundarySaleDeedEast', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
               <input
                 type="text"
-                className={`${inputCls} ${
-                  fields.gicBoundarySaleDeedEastNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-                }`}
-                value={fields.gicBoundarySaleDeedEastNA ? 'NA' : (fields.gicBoundarySaleDeedEast || '')}
+                className={`${inputCls} ${'bg-white'}`}
+                value={(fields.gicBoundarySaleDeedEast || '')}
                 onChange={(e) => handleChange('gicBoundarySaleDeedEast', e.target.value)}
-                disabled={isReadOnly || !!fields.gicBoundarySaleDeedEastNA}
+                disabled={isReadOnly}
                 placeholder="East boundary..."
               />
             </Field>
@@ -921,26 +891,16 @@ function PropertyDetailsSection({
               label={
                 <div className="flex justify-between items-center w-full">
                   <span className="font-semibold text-gray-700">WEST (Sale Deed)</span>
-                  <NaCheckbox
-                    checked={!!fields.gicBoundarySaleDeedWestNA}
-                    onChange={(checked) => {
-                      handleChange('gicBoundarySaleDeedWestNA', checked);
-                      if (checked) handleChange('gicBoundarySaleDeedWest', 'NA');
-                      else handleChange('gicBoundarySaleDeedWest', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
               <input
                 type="text"
-                className={`${inputCls} ${
-                  fields.gicBoundarySaleDeedWestNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-                }`}
-                value={fields.gicBoundarySaleDeedWestNA ? 'NA' : (fields.gicBoundarySaleDeedWest || '')}
+                className={`${inputCls} ${'bg-white'}`}
+                value={(fields.gicBoundarySaleDeedWest || '')}
                 onChange={(e) => handleChange('gicBoundarySaleDeedWest', e.target.value)}
-                disabled={isReadOnly || !!fields.gicBoundarySaleDeedWestNA}
+                disabled={isReadOnly}
                 placeholder="West boundary..."
               />
             </Field>
@@ -1070,26 +1030,16 @@ function PropertyDetailsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">IF OCCUPIED NAME OF THE OCCUPANT</span>
-                <NaCheckbox
-                  checked={!!fields.gicOccupantNameNA}
-                  onChange={(checked) => {
-                    handleChange('gicOccupantNameNA', checked);
-                    if (checked) handleChange('gicOccupantName', 'NA');
-                    else handleChange('gicOccupantName', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.gicOccupantNameNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-              }`}
-              value={fields.gicOccupantNameNA ? 'NA' : (fields.gicOccupantName || '')}
+              className={`${inputCls} ${'bg-white'}`}
+              value={(fields.gicOccupantName || '')}
               onChange={(e) => handleChange('gicOccupantName', e.target.value)}
-              disabled={isReadOnly || !!fields.gicOccupantNameNA}
+              disabled={isReadOnly}
               placeholder="Enter name of occupant..."
             />
           </Field>
@@ -1113,7 +1063,7 @@ function PropertyDetailsSection({
           >
             <textarea
               rows={2}
-              className={`${inputCls} resize-y ${
+              className={`${inputCls} resize-y text-justify ${
                 fields.gicRentedListOfOccupantsNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
               }`}
               value={fields.gicRentedListOfOccupantsNA ? 'NA' : (fields.gicRentedListOfOccupants || '')}
@@ -1145,26 +1095,16 @@ function PropertyDetailsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">I. DETAILS OF NEARBY PROMINENT LANDMARK</span>
-                <NaCheckbox
-                  checked={!!fields.gicNearbyLandmarkNA}
-                  onChange={(checked) => {
-                    handleChange('gicNearbyLandmarkNA', checked);
-                    if (checked) handleChange('gicNearbyLandmark', 'NA');
-                    else handleChange('gicNearbyLandmark', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.gicNearbyLandmarkNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-              }`}
-              value={fields.gicNearbyLandmarkNA ? 'NA' : (fields.gicNearbyLandmark || '')}
+              className={`${inputCls} ${'bg-white'}`}
+              value={(fields.gicNearbyLandmark || '')}
               onChange={(e) => handleChange('gicNearbyLandmark', e.target.value)}
-              disabled={isReadOnly || !!fields.gicNearbyLandmarkNA}
+              disabled={isReadOnly}
               placeholder="Enter nearby landmark..."
             />
           </Field>
@@ -1288,26 +1228,16 @@ function PropertyDetailsSection({
                 <span className="font-semibold text-gray-700">
                   L. ANY FAVORABLE CONSIDERATION...
                 </span>
-                <NaCheckbox
-                  checked={!!fields.gicFavorableConsiderationNA}
-                  onChange={(checked) => {
-                    handleChange('gicFavorableConsiderationNA', checked);
-                    if (checked) handleChange('gicFavorableConsideration', 'NA');
-                    else handleChange('gicFavorableConsideration', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <textarea
               rows={2}
-              className={`${inputCls} resize-y ${
-                fields.gicFavorableConsiderationNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-              }`}
-              value={fields.gicFavorableConsiderationNA ? 'NA' : (fields.gicFavorableConsideration || '')}
+              className={`${inputCls} resize-y text-justify ${'bg-white'}`}
+              value={(fields.gicFavorableConsideration || '')}
               onChange={(e) => handleChange('gicFavorableConsideration', e.target.value)}
-              disabled={isReadOnly || !!fields.gicFavorableConsiderationNA}
+              disabled={isReadOnly}
               placeholder="Enter any favorable consideration..."
             />
           </Field>
@@ -1317,26 +1247,16 @@ function PropertyDetailsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">M. ANY NEGATIVE TO THE LOCALITY</span>
-                <NaCheckbox
-                  checked={!!fields.gicNegativeToLocalityNA}
-                  onChange={(checked) => {
-                    handleChange('gicNegativeToLocalityNA', checked);
-                    if (checked) handleChange('gicNegativeToLocality', 'NA');
-                    else handleChange('gicNegativeToLocality', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <textarea
               rows={2}
-              className={`${inputCls} resize-y ${
-                fields.gicNegativeToLocalityNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-              }`}
-              value={fields.gicNegativeToLocalityNA ? 'NA' : (fields.gicNegativeToLocality || '')}
+              className={`${inputCls} resize-y text-justify ${'bg-white'}`}
+              value={(fields.gicNegativeToLocality || '')}
               onChange={(e) => handleChange('gicNegativeToLocality', e.target.value)}
-              disabled={isReadOnly || !!fields.gicNegativeToLocalityNA}
+              disabled={isReadOnly}
               placeholder="Enter any negative factors to the locality..."
             />
           </Field>
@@ -1360,7 +1280,7 @@ function PropertyDetailsSection({
           >
             <textarea
               rows={2}
-              className={`${inputCls} resize-y ${
+              className={`${inputCls} resize-y text-justify ${
                 fields.gicAnyOtherFeatureNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
               }`}
               value={fields.gicAnyOtherFeatureNA ? 'NA' : (fields.gicAnyOtherFeature || '')}
@@ -1418,7 +1338,7 @@ function PlanningApprovalsSection({
           >
             <textarea
               rows={3}
-              className={`${inputCls} resize-y ${
+              className={`${inputCls} resize-y text-justify ${
                 fields.gicApprovalAuthorityDetailsNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
               }`}
               value={fields.gicApprovalAuthorityDetailsNA ? 'NA' : (fields.gicApprovalAuthorityDetails || '')}
@@ -1465,26 +1385,16 @@ function PlanningApprovalsSection({
               <span className="font-semibold text-gray-700">
                 C. WHAT ARE THE DEVIATION BETWEEN APPROVAL DRAWING & ACTUAL
               </span>
-              <NaCheckbox
-                checked={!!fields.gicDeviationDrawingActualNA}
-                onChange={(checked) => {
-                  handleChange('gicDeviationDrawingActualNA', checked);
-                  if (checked) handleChange('gicDeviationDrawingActual', 'NA');
-                  else handleChange('gicDeviationDrawingActual', '');
-                }}
-                disabled={isReadOnly}
-              />
+              
             </div>
           }
         >
           <textarea
             rows={3}
-            className={`${inputCls} resize-y ${
-              fields.gicDeviationDrawingActualNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-            }`}
-            value={fields.gicDeviationDrawingActualNA ? 'NA' : (fields.gicDeviationDrawingActual || '')}
+            className={`${inputCls} resize-y text-justify ${'bg-white'}`}
+            value={(fields.gicDeviationDrawingActual || '')}
             onChange={(e) => handleChange('gicDeviationDrawingActual', e.target.value)}
-            disabled={isReadOnly || !!fields.gicDeviationDrawingActualNA}
+            disabled={isReadOnly}
             placeholder="Describe any deviation between approved drawing and actual construction..."
           />
         </Field>
@@ -1496,15 +1406,7 @@ function PlanningApprovalsSection({
               <span className="font-semibold text-gray-700">
                 WHETHER DEVIATIONS ARE MINOR/MAJOR IN NATURE
               </span>
-              <NaCheckbox
-                checked={!!fields.gicDeviationsNatureNA}
-                onChange={(checked) => {
-                  handleChange('gicDeviationsNatureNA', checked);
-                  if (checked) handleChange('gicDeviationsNature', 'NA');
-                  else handleChange('gicDeviationsNature', 'None');
-                }}
-                disabled={isReadOnly}
-              />
+              
             </div>
           }
         >
@@ -1512,11 +1414,7 @@ function PlanningApprovalsSection({
             {['Minor', 'Major', 'None'].map((opt) => (
               <label
                 key={opt}
-                className={`flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-lg border shadow-sm transition-colors ${
-                  fields.gicDeviationsNatureNA
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200'
-                    : 'bg-white text-gray-700 cursor-pointer border-gray-200 hover:bg-gray-50'
-                }`}
+                className={`flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-lg border shadow-sm transition-colors ${'bg-white text-gray-700 cursor-pointer border-gray-200 hover:bg-gray-50'}`}
               >
                 <input
                   type="radio"
@@ -1524,7 +1422,7 @@ function PlanningApprovalsSection({
                   value={opt}
                   checked={fields.gicDeviationsNature === opt && !fields.gicDeviationsNatureNA}
                   onChange={() => handleChange('gicDeviationsNature', opt)}
-                  disabled={isReadOnly || !!fields.gicDeviationsNatureNA}
+                  disabled={isReadOnly}
                   className="text-emerald-600 focus:ring-emerald-500"
                 />
                 <span>{opt}</span>
@@ -1653,26 +1551,16 @@ function BuildingDetailsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">WHETHER OCCUPATION CERTIFICATE IS OBTAINED</span>
-                <NaCheckbox
-                  checked={!!fields.gicOccupationCertificateNA}
-                  onChange={(checked) => {
-                    handleChange('gicOccupationCertificateNA', checked);
-                    if (checked) handleChange('gicOccupationCertificate', 'NA');
-                    else handleChange('gicOccupationCertificate', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.gicOccupationCertificateNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-              }`}
-              value={fields.gicOccupationCertificateNA ? 'NA' : (fields.gicOccupationCertificate || '')}
+              className={`${inputCls} ${'bg-white'}`}
+              value={(fields.gicOccupationCertificate || '')}
               onChange={(e) => handleChange('gicOccupationCertificate', e.target.value)}
-              disabled={isReadOnly || !!fields.gicOccupationCertificateNA}
+              disabled={isReadOnly}
               placeholder="e.g. Obtained / Under Process / Not Obtained"
             />
           </Field>
@@ -1762,7 +1650,7 @@ function BuildingDetailsSection({
           >
             <textarea
               rows={3}
-              className={`${inputCls} resize-y ${
+              className={`${inputCls} resize-y text-justify ${
                 fields.gicSpecificationDetailsNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
               }`}
               value={fields.gicSpecificationDetailsNA ? 'NA' : (fields.gicSpecificationDetails || '')}
@@ -1793,7 +1681,7 @@ function BuildingDetailsSection({
           >
             <textarea
               rows={3}
-              className={`${inputCls} resize-y ${
+              className={`${inputCls} resize-y text-justify ${
                 fields.gicRoomDimensionsDetailsNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
               }`}
               value={fields.gicRoomDimensionsDetailsNA ? 'NA' : (fields.gicRoomDimensionsDetails || '')}
@@ -1949,7 +1837,7 @@ function ValuationDetailsSection({
                   <tr className="bg-cyan-100/70 border-b border-cyan-200 text-gray-800 font-semibold uppercase tracking-wider">
                     <th className="py-2.5 px-3 w-10 text-center">#</th>
                     <th className="py-2.5 px-3 min-w-32.5">DESCRIPTION</th>
-                    <th className="py-2.5 px-3 min-w-25 text-right">AREA (SQFT)</th>
+                    <th className="py-2.5 px-3 min-w-25 text-right">AREA (SQ.FT.)</th>
                     <th className="py-2.5 px-3 min-w-27.5 text-right">UNIT RATE (RS.)</th>
                     <th className="py-2.5 px-3 min-w-46.25 text-right">ESTIMATED MARKET VALUE (RS.)</th>
                     <th className="py-2.5 px-3 min-w-27.5 text-right">UNIT RATE (RS.) [Guideline]</th>
@@ -2439,7 +2327,7 @@ function ValuationDetailsSection({
         >
           <textarea
             rows={4}
-            className={`${inputCls} resize-y ${
+            className={`${inputCls} resize-y text-justify ${
               fields.gicDetailsExtraAmenitiesNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
             }`}
             value={fields.gicDetailsExtraAmenitiesNA ? 'NA' : (fields.gicDetailsExtraAmenities || '')}
@@ -2498,7 +2386,7 @@ function RepairAndRenovationSection({
           >
             <textarea
               rows={3}
-              className={`${inputCls} resize-y ${
+              className={`${inputCls} resize-y text-justify ${
                 fields.gicRepairWorksDescriptionNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
               }`}
               value={fields.gicRepairWorksDescriptionNA ? 'NA' : (fields.gicRepairWorksDescription || '')}
@@ -2534,7 +2422,8 @@ function RepairAndRenovationSection({
                 }`}
                 value={fields.gicRepairEstimateApplicantNA ? 'NA' : (fields.gicRepairEstimateApplicant || '')}
                 onChange={(val) => handleChange('gicRepairEstimateApplicant', val)}
-                disabled={isReadOnly || !!fields.gicRepairEstimateApplicantNA}
+                naToggle
+                  disabled={isReadOnly || !!fields.gicRepairEstimateApplicantNA}
                 prefix="Rs."
               />
             </Field>
@@ -2611,7 +2500,8 @@ function RepairAndRenovationSection({
                 }`}
                 value={fields.gicReasonableEstimateAmountNA ? 'NA' : (fields.gicReasonableEstimateAmount || '')}
                 onChange={(val) => handleChange('gicReasonableEstimateAmount', val)}
-                disabled={isReadOnly || !!fields.gicReasonableEstimateAmountNA}
+                naToggle
+                  disabled={isReadOnly || !!fields.gicReasonableEstimateAmountNA}
                 prefix="Rs."
               />
             </Field>
@@ -2752,7 +2642,8 @@ function ProgressOfWorkSection({
             }`}
             value={fields.gicValueOfRepairWorkCompletedNA ? 'NA' : (fields.gicValueOfRepairWorkCompleted || '')}
             onChange={(val) => handleChange('gicValueOfRepairWorkCompleted', val)}
-            disabled={isReadOnly || !!fields.gicValueOfRepairWorkCompletedNA}
+            naToggle
+                  disabled={isReadOnly || !!fields.gicValueOfRepairWorkCompletedNA}
             prefix="Rs."
           />
         </Field>
@@ -3019,12 +2910,16 @@ function EstimatedValueAfterRenovationSection({
       ? totalAfterRenov
       : (parseFloat(String(fields.gicTotalValueLandBuilding).replace(/[^0-9.]/g, '')) || 0);
 
-  const autoRealisableVal = numericTotalForFactors > 0 ? Math.round(numericTotalForFactors * 0.90) : 0;
+  const realisablePctNum = Math.min(100, parseFloat(String(fields.gicRealisablePct ?? '90')) || 90);
+  const realisablePctLabel = String(fields.gicRealisablePct ?? '').trim() || '90';
+  const autoRealisableVal = numericTotalForFactors > 0 ? Math.round(numericTotalForFactors * (realisablePctNum / 100)) : 0;
   const effectiveRealisableVal = fields.gicRealisableValue90EditOn
     ? (fields.gicRealisableValue90 ?? '')
     : (autoRealisableVal > 0 ? String(autoRealisableVal) : (fields.gicRealisableValue90 || ''));
 
-  const autoDistressVal = numericTotalForFactors > 0 ? Math.round(numericTotalForFactors * 0.80) : 0;
+  const distressPctNum = Math.min(100, parseFloat(String(fields.gicDistressPct ?? '80')) || 80);
+  const distressPctLabel = String(fields.gicDistressPct ?? '').trim() || '80';
+  const autoDistressVal = numericTotalForFactors > 0 ? Math.round(numericTotalForFactors * (distressPctNum / 100)) : 0;
   const effectiveDistressVal = fields.gicDistressValue80EditOn
     ? (fields.gicDistressValue80 ?? '')
     : (autoDistressVal > 0 ? String(autoDistressVal) : (fields.gicDistressValue80 || ''));
@@ -3084,25 +2979,39 @@ function EstimatedValueAfterRenovationSection({
           </div>
         </Field>
 
-        {/* Grid for REALISABLE VALUER(90%) and DISTRESS VALUE (80%) */}
+        {/* Grid for REALISABLE VALUE and DISTRESS VALUE */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-          {/* REALISABLE VALUER(90%) */}
+          {/* REALISABLE VALUE */}
           <Field
             label={
-              <div className="flex justify-between items-center w-full">
+              <div className="flex justify-between items-center w-full gap-2 flex-wrap">
                 <span className="font-semibold text-gray-700">
-                  REALISABLE VALUER(90%) (RS.)
+                  REALISABLE VALUE ({realisablePctLabel}%) (RS.)
                 </span>
-                <EditSwitch
-                  checked={!!fields.gicRealisableValue90EditOn}
-                  onChange={(checked) => {
-                    handleChange('gicRealisableValue90EditOn', checked);
-                    if (!checked && autoRealisableVal > 0) {
-                      handleChange('gicRealisableValue90', String(autoRealisableVal));
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                <div className="flex items-center gap-2">
+                  {!isReadOnly && (
+                    <div className="flex items-center gap-0.5 text-xs">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className="w-12 px-1 py-0.5 border border-teal-300 rounded text-center font-bold bg-white text-gray-800"
+                        value={fields.gicRealisablePct ?? '90'}
+                        onChange={(e) => handleChange('gicRealisablePct', e.target.value.replace(/[^0-9.]/g, ''))}
+                      />
+                      <span>%</span>
+                    </div>
+                  )}
+                  <EditSwitch
+                    checked={!!fields.gicRealisableValue90EditOn}
+                    onChange={(checked) => {
+                      handleChange('gicRealisableValue90EditOn', checked);
+                      if (!checked && autoRealisableVal > 0) {
+                        handleChange('gicRealisableValue90', String(autoRealisableVal));
+                      }
+                    }}
+                    disabled={isReadOnly}
+                  />
+                </div>
               </div>
             }
           >
@@ -3115,33 +3024,47 @@ function EstimatedValueAfterRenovationSection({
                 value={effectiveRealisableVal}
                 onChange={(e) => handleChange('gicRealisableValue90', e.target.value)}
                 disabled={isReadOnly || !fields.gicRealisableValue90EditOn}
-                placeholder="Auto-calculated (90% of Total Value)"
+                placeholder={`Auto-calculated (${realisablePctLabel}% of Total Value)`}
               />
               {!fields.gicRealisableValue90EditOn && effectiveRealisableVal && (
                 <div className="absolute right-3 top-2.5 text-xs text-emerald-700 font-semibold pointer-events-none flex items-center gap-1">
-                  <Lock className="w-3 h-3" /> Auto (90%)
+                  <Lock className="w-3 h-3" /> Auto ({realisablePctLabel}%)
                 </div>
               )}
             </div>
           </Field>
 
-          {/* DISTRESS VALUE (80%) */}
+          {/* DISTRESS VALUE */}
           <Field
             label={
-              <div className="flex justify-between items-center w-full">
+              <div className="flex justify-between items-center w-full gap-2 flex-wrap">
                 <span className="font-semibold text-gray-700">
-                  DISTRESS VALUE (80%) (RS.)
+                  DISTRESS VALUE ({distressPctLabel}%) (RS.)
                 </span>
-                <EditSwitch
-                  checked={!!fields.gicDistressValue80EditOn}
-                  onChange={(checked) => {
-                    handleChange('gicDistressValue80EditOn', checked);
-                    if (!checked && autoDistressVal > 0) {
-                      handleChange('gicDistressValue80', String(autoDistressVal));
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                <div className="flex items-center gap-2">
+                  {!isReadOnly && (
+                    <div className="flex items-center gap-0.5 text-xs">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className="w-12 px-1 py-0.5 border border-teal-300 rounded text-center font-bold bg-white text-gray-800"
+                        value={fields.gicDistressPct ?? '80'}
+                        onChange={(e) => handleChange('gicDistressPct', e.target.value.replace(/[^0-9.]/g, ''))}
+                      />
+                      <span>%</span>
+                    </div>
+                  )}
+                  <EditSwitch
+                    checked={!!fields.gicDistressValue80EditOn}
+                    onChange={(checked) => {
+                      handleChange('gicDistressValue80EditOn', checked);
+                      if (!checked && autoDistressVal > 0) {
+                        handleChange('gicDistressValue80', String(autoDistressVal));
+                      }
+                    }}
+                    disabled={isReadOnly}
+                  />
+                </div>
               </div>
             }
           >
@@ -3154,11 +3077,11 @@ function EstimatedValueAfterRenovationSection({
                 value={effectiveDistressVal}
                 onChange={(e) => handleChange('gicDistressValue80', e.target.value)}
                 disabled={isReadOnly || !fields.gicDistressValue80EditOn}
-                placeholder="Auto-calculated (80% of Total Value)"
+                placeholder={`Auto-calculated (${distressPctLabel}% of Total Value)`}
               />
               {!fields.gicDistressValue80EditOn && effectiveDistressVal && (
                 <div className="absolute right-3 top-2.5 text-xs text-emerald-700 font-semibold pointer-events-none flex items-center gap-1">
-                  <Lock className="w-3 h-3" /> Auto (80%)
+                  <Lock className="w-3 h-3" /> Auto ({distressPctLabel}%)
                 </div>
               )}
             </div>
@@ -3344,8 +3267,7 @@ function RemarksAndCertificateSection({
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
 
   const effectiveRemarks = fields.gicRemarks ?? DEFAULT_GIC_REMARKS;
-  const isNoteNA = !!fields.gicNoteNA;
-  const effectiveNote = isNoteNA ? 'NA' : (fields.gicNote ?? DEFAULT_GIC_NOTE);
+  const effectiveNote = fields.gicNote ?? DEFAULT_GIC_NOTE;
 
   const effectiveCertificateDate = fields.gicCertificateDateEditOn
     ? (fields.gicCertificateDate ?? '')
@@ -3371,7 +3293,7 @@ function RemarksAndCertificateSection({
         <Field label={<span className="font-semibold text-gray-700">8. REMARKS</span>}>
           <textarea
             rows={4}
-            className={`${inputCls} resize-y bg-white`}
+            className={`${inputCls} resize-y bg-white text-justify`}
             value={effectiveRemarks}
             onChange={(e) => handleChange('gicRemarks', e.target.value)}
             disabled={isReadOnly}
@@ -3384,26 +3306,15 @@ function RemarksAndCertificateSection({
           label={
             <div className="flex justify-between items-center w-full">
               <span className="font-semibold text-gray-700">NOTE-</span>
-              <NaCheckbox
-                checked={isNoteNA}
-                onChange={(checked) => {
-                  handleChange('gicNoteNA', checked);
-                  if (checked) handleChange('gicNote', 'NA');
-                  else handleChange('gicNote', DEFAULT_GIC_NOTE);
-                }}
-                disabled={isReadOnly}
-              />
             </div>
           }
         >
           <textarea
             rows={3}
-            className={`${inputCls} resize-y ${
-              isNoteNA ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'
-            }`}
+            className={`${inputCls} resize-y text-justify bg-white`}
             value={effectiveNote}
             onChange={(e) => handleChange('gicNote', e.target.value)}
-            disabled={isReadOnly || isNoteNA}
+            disabled={isReadOnly}
             placeholder="Enter valuation notes or terms of assessment..."
           />
         </Field>

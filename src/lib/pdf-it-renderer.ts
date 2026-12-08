@@ -376,52 +376,67 @@ export async function generateIncomeTaxPDF(
     return lines;
   };
 
+  const drawJustifiedLineText = (line: string, x: number, textY: number, maxW: number, font: any, fs: number) => {
+    const words = line.trim().split(/\s+/);
+    if (words.length > 1) {
+      let wordsW = 0;
+      for (const w of words) wordsW += font.widthOfTextAtSize(w, fs);
+      const spaceW = (maxW - wordsW) / (words.length - 1);
+      if (spaceW >= 0 && spaceW <= 16) {
+        let wx = x;
+        for (const w of words) {
+          page.drawText(w, { x: wx, y: textY, size: fs, font, color: rgb(0, 0, 0) });
+          wx += font.widthOfTextAtSize(w, fs) + spaceW;
+        }
+        return;
+      }
+    }
+    page.drawText(line, { x, y: textY, size: fs, font, color: rgb(0, 0, 0) });
+  };
+
   const drawText = (text: string, opts?: { bold?: boolean; italic?: boolean; underline?: boolean; fontSize?: number; align?: 'left' | 'center' | 'right' | 'justify'; x?: number; maxW?: number }) => {
     const fs = opts?.fontSize || 12;
     const lh = fs * LINE_H;
     const font = opts?.bold && opts?.italic ? fontBI : opts?.bold ? fontB : fontR;
     const x = opts?.x ?? ML;
     const maxW = opts?.maxW ?? CW;
-    const lines = wrapText(text, maxW, font, fs);
-    const totalH = lines.length * lh;
-    ensureSpace(totalH);
-    const shouldJustify = opts?.align === 'justify' || (!opts?.align && lines.length > 1);
+    const paragraphs = String(text ?? '').split(/\r?\n/);
+    const lineItems: { line: string; isParaEnd: boolean }[] = [];
+    for (const para of paragraphs) {
+      const pLines = wrapText(para, maxW, font, fs);
+      for (let pi = 0; pi < pLines.length; pi++) {
+        lineItems.push({ line: pLines[pi], isParaEnd: pi === pLines.length - 1 });
+      }
+    }
+    if (lineItems.length === 0) lineItems.push({ line: '', isParaEnd: true });
 
-    for (let i = 0; i < lines.length; i++) {
-      const isLastLine = i === lines.length - 1;
+    const totalH = lineItems.length * lh;
+    ensureSpace(totalH);
+    const shouldJustify = opts?.align === 'justify' || (!opts?.align && lineItems.length > 1);
+
+    for (let i = 0; i < lineItems.length; i++) {
+      const { line, isParaEnd } = lineItems[i];
       let dx = x;
-      const tw = font.widthOfTextAtSize(lines[i], fs);
+      const tw = font.widthOfTextAtSize(line, fs);
       const textY = pdfY(cy + i * lh) - fs * 0.8;
 
       if (opts?.align === 'center') {
         dx = x + (maxW - tw) / 2;
       } else if (opts?.align === 'right') {
         dx = x + maxW - tw;
-      } else if (shouldJustify && !isLastLine) {
-        const words = lines[i].trim().split(/\s+/);
-        if (words.length > 1) {
-          let wordsW = 0;
-          for (const w of words) wordsW += font.widthOfTextAtSize(w, fs);
-          const spaceW = (maxW - wordsW) / (words.length - 1);
-          if (spaceW >= 0 && spaceW <= 16) {
-            let wx = x;
-            for (const w of words) {
-              page.drawText(w, { x: wx, y: textY, size: fs, font, color: rgb(0, 0, 0) });
-              wx += font.widthOfTextAtSize(w, fs) + spaceW;
-            }
-            continue;
-          }
-        }
+      } else if (shouldJustify && !isParaEnd) {
+        drawJustifiedLineText(line, x, textY, maxW, font, fs);
+        continue;
       }
 
-      page.drawText(lines[i], {
+      page.drawText(line, {
         x: dx,
         y: textY,
         size: fs,
         font,
         color: rgb(0, 0, 0),
       });
-      if (opts?.underline && lines[i].trim()) {
+      if (opts?.underline && line.trim()) {
         const lineY = textY - 2;
         page.drawLine({
           start: { x: dx, y: lineY },
@@ -689,7 +704,7 @@ export async function generateIncomeTaxPDF(
   };
 
   // Table cell primitive
-  const drawCell = (x: number, topY: number, w: number, h: number, text: string, opts?: { bold?: boolean; fontSize?: number; align?: 'left' | 'center' | 'right'; vAlign?: 'top' | 'center' | 'middle'; fillColor?: string; bgOpacity?: number }) => {
+  const drawCell = (x: number, topY: number, w: number, h: number, text: string, opts?: { bold?: boolean; fontSize?: number; align?: 'left' | 'center' | 'right' | 'justify'; vAlign?: 'top' | 'center' | 'middle'; fillColor?: string; bgOpacity?: number }) => {
     const fs = opts?.fontSize || 12;
     const font = opts?.bold ? fontB : fontR;
     if (opts?.fillColor) {
@@ -715,26 +730,40 @@ export async function generateIncomeTaxPDF(
     const padX = 4;
     const padY = 4;
     const textW = w - padX * 2;
-    const lines = wrapText(text, textW, font, fs);
-    const totalTextH = lines.length * fs * LINE_H;
+    const paragraphs = String(text ?? '').split(/\r?\n/);
+    const lineItems: { line: string; isParaEnd: boolean }[] = [];
+    for (const para of paragraphs) {
+      const pLines = wrapText(para, textW, font, fs);
+      for (let pi = 0; pi < pLines.length; pi++) {
+        lineItems.push({ line: pLines[pi], isParaEnd: pi === pLines.length - 1 });
+      }
+    }
+    if (lineItems.length === 0) lineItems.push({ line: '', isParaEnd: true });
+    const totalTextH = lineItems.length * fs * LINE_H;
     // Vertical start offset
     let startPadY = padY;
     if (opts?.vAlign === 'center' || opts?.vAlign === 'middle') {
       startPadY = (h - totalTextH) / 2;
       if (startPadY < padY) startPadY = padY;
     }
-    for (let i = 0; i < lines.length; i++) {
+    for (let i = 0; i < lineItems.length; i++) {
+      const { line, isParaEnd } = lineItems[i];
+      const textY = pdfY(topY + startPadY + i * fs * LINE_H) - fs * 0.8;
+      if (opts?.align === 'justify' && !isParaEnd) {
+        drawJustifiedLineText(line, x + padX, textY, textW, font, fs);
+        continue;
+      }
       let dx = x + padX;
       if (opts?.align === 'center') {
-        const tw = font.widthOfTextAtSize(lines[i], fs);
+        const tw = font.widthOfTextAtSize(line, fs);
         dx = x + (w - tw) / 2;
       } else if (opts?.align === 'right') {
-        const tw = font.widthOfTextAtSize(lines[i], fs);
+        const tw = font.widthOfTextAtSize(line, fs);
         dx = x + w - padX - tw;
       }
-      page.drawText(lines[i], {
+      page.drawText(line, {
         x: dx,
-        y: pdfY(topY + startPadY + i * fs * LINE_H) - fs * 0.8,
+        y: textY,
         size: fs,
         font,
         color: rgb(0, 0, 0),
@@ -752,6 +781,49 @@ export async function generateIncomeTaxPDF(
   // Questionnaire table row (3 cols: QNo | Question | Answer)
   const qColW = [CW * 0.06, CW * 0.46, CW * 0.48];
   const PARA_GAP = 6;
+
+  const drawWrappedLineInfos = (
+    cellX: number,
+    startTopY: number,
+    cellW: number,
+    padX: number,
+    lineInfos: TextLineInfo[],
+    fs: number,
+    lh: number
+  ) => {
+    let lineY = startTopY;
+    for (let i = 0; i < lineInfos.length; i++) {
+      const info = lineInfos[i];
+      if (info.isNewParagraph) {
+        lineY += PARA_GAP;
+      }
+      if (info.isBulletStart && info.bulletSymbol) {
+        page.drawText(info.bulletSymbol, {
+          x: cellX + padX,
+          y: pdfY(lineY) - fs * 0.8,
+          size: fs,
+          font: fontR,
+          color: rgb(0, 0, 0),
+        });
+      }
+      const targetFont = info.isBold ? fontB : fontR;
+      const textY = pdfY(lineY) - fs * 0.8;
+      const isLastInParagraph = i === lineInfos.length - 1 || lineInfos[i + 1].isNewParagraph;
+      const availW = cellW - padX * 2 - info.indentX;
+      if (!isLastInParagraph && availW > 40) {
+        drawJustifiedLineText(info.text, cellX + padX + info.indentX, textY, availW, targetFont, fs);
+      } else {
+        page.drawText(info.text, {
+          x: cellX + padX + info.indentX,
+          y: textY,
+          size: fs,
+          font: targetFont,
+          color: rgb(0, 0, 0),
+        });
+      }
+      lineY += lh;
+    }
+  };
 
   const drawQRow = (qNo: string, question: string, answer: string, opts?: { qBold?: boolean; headerRow?: boolean }) => {
     const fs = FONT_SIZE;
@@ -774,7 +846,7 @@ export async function generateIncomeTaxPDF(
     let x = ML;
     drawCell(x, cy, qColW[0], rowH, qNo, { bold: true, fontSize: fs, align: 'center', fillColor: LBL_BG, bgOpacity: 0.5 });
     x += qColW[0];
-    drawCell(x, cy, qColW[1], rowH, question, { fontSize: fs, bold: opts?.headerRow, fillColor: LBL_BG, bgOpacity: 0.5 });
+    drawCell(x, cy, qColW[1], rowH, question, { fontSize: fs, bold: opts?.headerRow, align: 'justify', fillColor: LBL_BG, bgOpacity: 0.5 });
     x += qColW[1];
 
     page.drawRectangle({
@@ -787,36 +859,7 @@ export async function generateIncomeTaxPDF(
       borderColor: rgb(0, 0, 0),
       borderWidth: 0.5,
     });
-    const padX = 5;
-    const padY = 4;
-    let lineY = cy + padY;
-
-    for (let i = 0; i < answerLineInfos.length; i++) {
-      const info = answerLineInfos[i];
-      if (info.isNewParagraph) {
-        lineY += PARA_GAP;
-      }
-
-      if (info.isBulletStart && info.bulletSymbol) {
-        page.drawText(info.bulletSymbol, {
-          x: x + padX,
-          y: pdfY(lineY) - fs * 0.8,
-          size: fs,
-          font: fontR,
-          color: rgb(0, 0, 0),
-        });
-      }
-
-      const targetFont = info.isBold ? fontB : fontR;
-      page.drawText(info.text, {
-        x: x + padX + info.indentX,
-        y: pdfY(lineY) - fs * 0.8,
-        size: fs,
-        font: targetFont,
-        color: rgb(0, 0, 0),
-      });
-      lineY += lh;
-    }
+    drawWrappedLineInfos(x, cy + 4, qColW[2], 5, answerLineInfos, fs, lh);
     cy += rowH;
   };
 
@@ -866,28 +909,8 @@ export async function generateIncomeTaxPDF(
       if (idx > 0 && drawSubBorders) {
         page.drawLine({ start: { x: ML + qColW[0], y: pdfY(currY) }, end: { x: ML + CW, y: pdfY(currY) }, thickness: 0.5, color: rgb(0,0,0) });
       }
-      let qLineY = currY + padY;
-      for (let i = 0; i < qLineInfos.length; i++) {
-        const info = qLineInfos[i];
-        if (info.isNewParagraph) qLineY += PARA_GAP;
-        if (info.isBulletStart && info.bulletSymbol) {
-          page.drawText(info.bulletSymbol, { x: ML + qColW[0] + padX, y: pdfY(qLineY) - fs * 0.8, size: fs, font: fontR, color: rgb(0,0,0) });
-        }
-        const targetFont = info.isBold ? fontB : fontR;
-        page.drawText(info.text, { x: ML + qColW[0] + padX + info.indentX, y: pdfY(qLineY) - fs * 0.8, size: fs, font: targetFont, color: rgb(0,0,0) });
-        qLineY += lh;
-      }
-      let aLineY = currY + padY;
-      for (let i = 0; i < aLineInfos.length; i++) {
-        const info = aLineInfos[i];
-        if (info.isNewParagraph) aLineY += PARA_GAP;
-        if (info.isBulletStart && info.bulletSymbol) {
-          page.drawText(info.bulletSymbol, { x: ML + qColW[0] + qColW[1] + padX, y: pdfY(aLineY) - fs * 0.8, size: fs, font: fontR, color: rgb(0,0,0) });
-        }
-        const targetFont = info.isBold ? fontB : fontR;
-        page.drawText(info.text, { x: ML + qColW[0] + qColW[1] + padX + info.indentX, y: pdfY(aLineY) - fs * 0.8, size: fs, font: targetFont, color: rgb(0,0,0) });
-        aLineY += lh;
-      }
+      drawWrappedLineInfos(ML + qColW[0], currY + padY, qColW[1], padX, qLineInfos, fs, lh);
+      drawWrappedLineInfos(ML + qColW[0] + qColW[1], currY + padY, qColW[2], padX, aLineInfos, fs, lh);
       currY += rowH;
     });
     cy += totalH;
@@ -1488,13 +1511,13 @@ export async function generateIncomeTaxPDF(
     }
     cy += headerH;
 
-    // Data rows (show default "--" row if no floors entered)
+    // Data rows (show default "-" row if no floors entered)
     if (computedFloorRows.length === 0) {
       const rowH = 20;
       ensureSpace(rowH);
       cx = ML;
       for (let i = 0; i < calcCols.length; i++) {
-        drawCell(cx, cy, calcCols[i], rowH, '--', { fontSize: FONT_SIZE_TABLE_IT_COMPACT, align: 'center', fillColor: LBL_BG, bgOpacity: 0.5 });
+        drawCell(cx, cy, calcCols[i], rowH, '-', { fontSize: FONT_SIZE_TABLE_IT_COMPACT, align: 'center', fillColor: LBL_BG, bgOpacity: 0.5 });
         cx += calcCols[i];
       }
       cy += rowH;
@@ -1505,7 +1528,7 @@ export async function generateIncomeTaxPDF(
         cx = ML;
         const vals = [
           fr.name,
-          `${fr.plinthArea} SQFT`,
+          `${fr.plinthArea} SQ.FT.`,
           fr.roofHeight,
           fr.age,
           `RS.${formatIndianCurrency(parseNum(fr.ratePerSqft))}/-`,

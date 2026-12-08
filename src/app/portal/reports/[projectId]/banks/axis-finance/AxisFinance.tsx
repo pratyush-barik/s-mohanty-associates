@@ -2,7 +2,7 @@
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { PDFAxisFinanceRenderer } from '@/lib/banks/pdf-axis-finance-renderer';
-import { Field, UnitInput, SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { Field, UnitInput, SelectWithCustom, STANDARD_STRUCTURE_OPTIONS, inputCls, textareaCls, BaseDateInput } from '../BaseBankReportComponents';
 import { sanitizePositiveFloatWithNA, parseSafeFloat } from '@/lib/bank-input-constraints';
 
 export const AXIS_FINANCE_CONFIG: BankConfig = {
@@ -244,7 +244,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
           </div>
           <div className="mt-4 mb-4">
             <Field label="ADDRESS OF THE PROPERTY">
-              <textarea className={inputCls} rows={3} value={fields.axisAddressOfTheProperty || ''} onChange={e => handleChange('axisAddressOfTheProperty', e.target.value)} disabled={isReadOnly} />
+              <textarea className={textareaCls} rows={3} value={fields.axisAddressOfTheProperty || ''} onChange={e => handleChange('axisAddressOfTheProperty', e.target.value)} disabled={isReadOnly} />
             </Field>
           </div>
           <div className="border border-red-200 bg-[#fff5f5] rounded-xl p-4 mb-4 relative">
@@ -306,7 +306,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
               <textarea
-                className={inputCls}
+                className={textareaCls}
                 rows={3}
                 placeholder="Enter purpose of valuation..."
                 value={fields.axisPurposeOfValuation ?? ''}
@@ -387,7 +387,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                   </div>
                 </div>
                 <textarea
-                  className={inputCls}
+                  className={textareaCls}
                   rows={isOwnerEditOn ? 3 : Math.max(1, (fields.axisPropertyOwners || []).length)}
                   value={propertyOwnerValue}
                   onChange={e => handleChange('propertyOwnerNames', e.target.value)}
@@ -399,7 +399,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
               <Field label="Collateral Ownership"><input className={inputCls} value={fields.collateralOwnership || ''} onChange={e => handleChange('collateralOwnership', e.target.value)} disabled={isReadOnly} /></Field>
               <Field label="Collateral Category"><input className={inputCls} value={fields.collateralCategory || ''} onChange={e => handleChange('collateralCategory', e.target.value)} disabled={isReadOnly} /></Field>
               <Field label="Property Documents Received" span={2}>
-                <textarea className={inputCls} rows={3} value={fields.propertyDocumentsReceived || ''} onChange={e => handleChange('propertyDocumentsReceived', e.target.value)} disabled={isReadOnly} />
+                <textarea className={textareaCls} rows={3} value={fields.propertyDocumentsReceived || ''} onChange={e => handleChange('propertyDocumentsReceived', e.target.value)} disabled={isReadOnly} />
               </Field>
             </div>
           </div>
@@ -509,10 +509,10 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
             <h3 className="font-bold text-gray-700 mb-4">PROPERTY ADDRESS & IDENTIFICATION</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label={renderToggleLabel('Property details', 'enablePropertyDetailsEditAxis', 'propertyDetailsAxis')} span={2}>
-                <textarea className={inputCls} rows={3} value={fields.enablePropertyDetailsEditAxis ? (fields.propertyDetailsAxis ?? fields.axisAddressOfTheProperty ?? '') : (fields.axisAddressOfTheProperty ?? '')} onChange={e => handleChange('propertyDetailsAxis', e.target.value)} disabled={isReadOnly || !fields.enablePropertyDetailsEditAxis} />
+                <textarea className={textareaCls} rows={3} value={fields.enablePropertyDetailsEditAxis ? (fields.propertyDetailsAxis ?? fields.axisAddressOfTheProperty ?? '') : (fields.axisAddressOfTheProperty ?? '')} onChange={e => handleChange('propertyDetailsAxis', e.target.value)} disabled={isReadOnly || !fields.enablePropertyDetailsEditAxis} />
               </Field>
               <Field label={renderToggleLabel('Property Address', 'enablePropertyAddressEditAxis', 'propertyAddressAxis')} span={2}>
-                <textarea className={inputCls} rows={3} value={fields.enablePropertyAddressEditAxis ? (fields.propertyAddressAxis ?? fields.axisAddressOfTheProperty ?? '') : (fields.axisAddressOfTheProperty ?? '')} onChange={e => handleChange('propertyAddressAxis', e.target.value)} disabled={isReadOnly || !fields.enablePropertyAddressEditAxis} />
+                <textarea className={textareaCls} rows={3} value={fields.enablePropertyAddressEditAxis ? (fields.propertyAddressAxis ?? fields.axisAddressOfTheProperty ?? '') : (fields.axisAddressOfTheProperty ?? '')} onChange={e => handleChange('propertyAddressAxis', e.target.value)} disabled={isReadOnly || !fields.enablePropertyAddressEditAxis} />
               </Field>
               <Field label={renderToggleLabel('City', 'enableCityEditAxis', 'city')}><input className={inputCls} value={fields.enableCityEditAxis ? (fields.city ?? computedCity) : computedCity} onChange={e => handleChange('city', e.target.value)} disabled={isReadOnly || !fields.enableCityEditAxis} /></Field>
               <Field label={renderToggleLabel('District', 'enableDistrictEditAxis', 'district')}><input className={inputCls} value={fields.enableDistrictEditAxis ? (fields.district ?? computedDistrict) : computedDistrict} onChange={e => handleChange('district', e.target.value)} disabled={isReadOnly || !fields.enableDistrictEditAxis} /></Field>
@@ -692,7 +692,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="Age of Building (Years)"><UnitInput className={inputCls} value={fields.axisAgeOfBuilding || ''} onChange={val => handleChange('axisAgeOfBuilding', val)} disabled={isReadOnly} suffix="Years" naToggle /></Field>
                 <Field label="Estimated Life of Building (Years)"><UnitInput className={inputCls} value={fields.axisEstimatedLifeOfBuilding || ''} onChange={val => handleChange('axisEstimatedLifeOfBuilding', val)} disabled={isReadOnly} suffix="Years" naToggle /></Field>
-                <Field label="Construction Year"><UnitInput className={inputCls} value={fields.axisConstructionYear || ''} onChange={val => handleChange('axisConstructionYear', val)} disabled={isReadOnly} suffix="Years" /></Field>
+                <Field label="Construction Year"><UnitInput className={inputCls} value={fields.axisConstructionYear || ''} onChange={val => handleChange('axisConstructionYear', val)} naToggle disabled={isReadOnly} suffix="Years" /></Field>
                 <Field label="Construction Type"><SelectWithCustom multiple options={STANDARD_STRUCTURE_OPTIONS} includeNA naToggle value={fields.axisConstructionType || ''} onChange={val => handleChange('axisConstructionType', val)} disabled={isReadOnly} /></Field>
                 {renderDropdownWithCustom('Comments on Feasibility', 'axisCommentsOnFeasibility', ['Good', 'Satisfactory', 'Feasible', 'Poor', 'Not Feasible', 'NA', 'Custom'])}
                 <Field label="Depreciation%"><UnitInput className={inputCls} value={fields.axisDepreciationPercentage || ''} onChange={val => handleChange('axisDepreciationPercentage', val)} disabled={isReadOnly} suffix="%" naToggle /></Field>
@@ -785,13 +785,13 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
             <div className="border rounded-xl p-4 mb-4" style={{ backgroundColor: '#ECFEFF', borderColor: '#A5F3FC' }}>
               <h3 className="font-bold text-gray-700 mb-4">Valuation of the Property Flat/Shop/Office/</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {renderField('Measured Carpet Area (Sq. Ft.)', 'axisMeasuredCarpetArea')}
-                {renderField('Approved Carpet Area (Sq. Ft.)', 'axisApprovedCarpetArea')}
-                {renderField('UDS Land (Sq. Ft.)', 'axisUDSLand')}
-                {renderField('Agreement Carpet Area (Sq. Ft.)', 'axisAgreementCarpetArea')}
+                {renderField('Measured Carpet Area (Sq.ft.)', 'axisMeasuredCarpetArea')}
+                {renderField('Approved Carpet Area (Sq.ft.)', 'axisApprovedCarpetArea')}
+                {renderField('UDS Land (Sq.ft.)', 'axisUDSLand')}
+                {renderField('Agreement Carpet Area (Sq.ft.)', 'axisAgreementCarpetArea')}
                 {renderField('Loading Adopted for Valuation (%)', 'axisLoadingAdoptedForValuation')}
-                {renderField('Saleable Area of Unit (Sq. Ft.)', 'axisSaleableAreaOfUnit')}
-                {renderField('Built Up Area (Sq. Ft.)', 'axisBuiltUpArea')}
+                {renderField('Saleable Area of Unit (Sq.ft.)', 'axisSaleableAreaOfUnit')}
+                {renderField('Built Up Area (Sq.ft.)', 'axisBuiltUpArea')}
                 {renderField('Prevailing Rate for Building (Rs.)', 'axisPrevailingRateForBuilding')}
                 {renderField('Floor Rise Rate (Rs.)', 'axisFloorRiseRate')}
                 {renderField('Adopted Rate Building', 'axisAdoptedRateBuilding')}
@@ -810,7 +810,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                 {renderField('Floor wise Break-up (As per actual BUA)', 'axisFloorWiseBreakUp')}
                 {renderField('As per Approval (Approved BUA)', 'axisAsPerApproval')}
                 {renderField('As per max. Permissible FAR norms', 'axisAsPerMaxPermissibleFARNorms')}
-                {renderField('Deviation (Sq. Ft.)', 'axisDeviationSqFt')}
+                {renderField('Deviation (Sq.ft.)', 'axisDeviationSqFt')}
                 {renderField('Deviation (%)', 'axisDeviationPercentage')}
               </div>
             </div>
@@ -989,8 +989,8 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
             <div className="border rounded-xl p-4 mb-4" style={{ backgroundColor: '#F4F6F0', borderColor: '#D5DDC5' }}>
               <h3 className="font-bold text-gray-700 mb-4">Market Value of Independent Property (Land)</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {renderFieldWithUnit('Area of Land (As per Documents)', 'axisAreaOfLand', 'Sq. Ft.')}
-                {renderFieldWithUnit('Market rate of the Land', 'axisMarketRateOfLand', 'Rs./Sq. Ft.')}
+                {renderFieldWithUnit('Area of Land (As per Documents)', 'axisAreaOfLand', 'Sq.ft.')}
+                {renderFieldWithUnit('Market rate of the Land', 'axisMarketRateOfLand', 'Rs./Sq.ft.')}
                 <div className="md:col-span-2">
                   {renderFieldWithFormulaAndUnit('Value of the Land', 'axisValueOfTheLand', '[Formula: Area × Rate]', landValueCalc, 'Rs.')}
                 </div>
@@ -1016,7 +1016,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                   </thead>
                   <tbody>
                     <tr className="border-b">
-                      <td className="px-4 py-2 font-medium">Approved BUA (Sq. Ft.)</td>
+                      <td className="px-4 py-2 font-medium">Approved BUA (Sq.ft.)</td>
                       <td className="px-1 py-1 align-top">{renderTableCell('axisCostBreakupApprovedBUAGF')}</td>
                       <td className="px-1 py-1 align-top">{renderTableCell('axisCostBreakupApprovedBUAFF')}</td>
                       <td className="px-1 py-1 align-top">{renderTableCell('axisCostBreakupApprovedBUASF')}</td>
@@ -1025,7 +1025,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                       <td className="px-1 py-1 align-top">{renderTableCellWithFormula('axisCostBreakupApprovedBUATotal', approvedBuaTotal.toFixed(2), '[Formula: Sum of all floors]')}</td>
                     </tr>
                     <tr className="border-b">
-                      <td className="px-4 py-2 font-medium">Actual BUA Sq ft</td>
+                      <td className="px-4 py-2 font-medium">Actual BUA Sq.ft.</td>
                       <td className="px-1 py-1 align-top">{renderTableCell('axisCostBreakupActualBUAGF')}</td>
                       <td className="px-1 py-1 align-top">{renderTableCell('axisCostBreakupActualBUAFF')}</td>
                       <td className="px-1 py-1 align-top">{renderTableCell('axisCostBreakupActualBUASF')}</td>
@@ -1034,7 +1034,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                       <td className="px-1 py-1 align-top">{renderTableCellWithFormula('axisCostBreakupActualBUATotal', actualBuaTotal.toFixed(2), '[Formula: Sum of all floors]')}</td>
                     </tr>
                     <tr className="border-b">
-                      <td className="px-4 py-2 font-medium">Construction Cost Rs. Per Sq ft</td>
+                      <td className="px-4 py-2 font-medium">Construction Cost Rs. Per Sq.ft.</td>
                       <td className="px-1 py-1 align-top">{renderTableCell('axisCostBreakupConstructionCostGF')}</td>
                       <td className="px-1 py-1 align-top">{renderTableCell('axisCostBreakupConstructionCostFF')}</td>
                       <td className="px-1 py-1 align-top">{renderTableCell('axisCostBreakupConstructionCostSF')}</td>
@@ -1152,24 +1152,20 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                 {renderFieldWithUnit('Estimated Cost Of Construction', 'axisEstimatedCostOfConstruction', 'Rs.')}
                 {renderFieldWithUnit('Standard Cost Of Construction', 'axisStandardCostOfConstruction', 'Rs.')}
                 
-                {renderFieldWithUnit('Estimated Rate Per Sq ft', 'axisEstimatedRatePerSqft', 'Rs. / Sq. Ft.')}
-                {renderFieldWithUnit('Standard Rate Per Sq ft', 'axisStandardRatePerSqft', 'Rs. / Sq. Ft.')}
+                {renderFieldWithUnit('Estimated Rate Per Sq.ft.', 'axisEstimatedRatePerSqft', 'Rs. / Sq.ft.')}
+                {renderFieldWithUnit('Standard Rate Per Sq.ft.', 'axisStandardRatePerSqft', 'Rs. / Sq.ft.')}
                 
                 <div className="md:col-span-2">
                   <div className="space-y-1">
                     <div className="flex justify-between items-center mb-1">
                       <label className="text-xs font-semibold text-gray-700">Material & Finishing Details as proposed in Estimate: Describe the Flooring, Doors, Windows, Wall Finish,Lighting, and Plumbing etc.</label>
-                      <label className="flex items-center space-x-1 cursor-pointer">
-                        <input type="checkbox" className="w-3 h-3 text-blue-600 rounded border-gray-300 focus:ring-blue-500" checked={fields.axisMaterialAndFinishingDetails === 'NA'} onChange={e => handleChange('axisMaterialAndFinishingDetails', e.target.checked ? 'NA' : '')} disabled={isReadOnly} />
-                        <span className="text-[10px] text-gray-500 font-medium leading-none">NA</span>
-                      </label>
                     </div>
                     <textarea 
-                      className={`${inputCls} min-h-20 resize-none placeholder:text-gray-400`} 
+                      className={`${textareaCls} min-h-20 resize-none placeholder:text-gray-400`} 
                       placeholder="Describe the Flooring, Doors, Windows, Wall Finish, Lighting, and Plumbing etc."
                       value={fields.axisMaterialAndFinishingDetails || ''} 
                       onChange={e => handleChange('axisMaterialAndFinishingDetails', e.target.value)} 
-                      disabled={isReadOnly || fields.axisMaterialAndFinishingDetails === 'NA'} 
+                      disabled={isReadOnly} 
                     />
                   </div>
                 </div>
@@ -1177,7 +1173,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                 {renderFieldWithUnit('Stage of Construction', 'axisStageOfConstruction', '%')}
                 {renderFieldWithUnit('Recommended For Disbursement', 'axisRecommendedForDisbursement', '%')}
                 
-                {renderFieldWithUnit('Recommended construction rate based on the proposed specifications', 'axisRecommendedConstructionRate', 'Rs. / Sq. Ft.')}
+                {renderFieldWithUnit('Recommended construction rate based on the proposed specifications', 'axisRecommendedConstructionRate', 'Rs. / Sq.ft.')}
                 {renderFieldWithFormulaAndUnit('Recommended Cost of Construction', 'axisRecommendedCostOfConstruction', '[Formula: Approved BUA × Recommended Construction Rate]', recommendedConstCostCalc, 'Rs.', true)}
 
                 <div className="md:col-span-2">
@@ -1267,18 +1263,36 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
         const marketValueUnitCalc = (totalLandVal + totalConstructionVal).toFixed(2);
         const finalMarketVal = fields.axisMarketValueOfTheUnitLandAndConstruction_isManual ? safeNum(fields.axisMarketValueOfTheUnitLandAndConstruction) : safeNum(marketValueUnitCalc);
         
-        const distressValueCalc = (finalMarketVal * 0.85).toFixed(2);
+        const dPctRaw = String(fields.axisDistressPct ?? '85').trim() || '85';
+        const dPctNum = parseFloat(dPctRaw);
+        const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 85;
+        const distressValueCalc = (finalMarketVal * (effectiveDPct / 100)).toFixed(2);
 
         return (
           <div className="animate-fade-in space-y-6">
             <div className="border rounded-xl p-4 mb-4" style={{ backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }}>
               <h3 className="font-bold text-gray-700 mb-4">Government Valuation of Independent Property</h3>
               <div className="grid grid-cols-1 gap-4">
-                {renderFieldWithUnit('Area of Land', 'axisAreaOfLandGovt', 'Sq. Ft.')}
-                {renderFieldWithUnit('Government Rate', 'axisGovernmentRate', 'Rs. / Sq. Ft.')}
+                {renderFieldWithUnit('Area of Land', 'axisAreaOfLandGovt', 'Sq.ft.')}
+                {renderFieldWithUnit('Government Rate', 'axisGovernmentRate', 'Rs. / Sq.ft.')}
                 {renderFieldWithFormulaAndUnit('Value of the Land', 'axisValueOfTheLandGovt', '[Formula: Area of Land × Government Rate]', govtLandValueCalc, 'Rs.', true)}
                 {renderFieldWithFormulaAndUnit('Govt Value of the Unit : Rs. (Government Land cost + Construction cost calculated above)', 'axisGovtValueOfTheUnit', '[Formula: Value of the Land + Construction Cost calculated above]', govtValueOfUnitCalc, 'Rs.', true)}
-                {renderFieldWithFormulaAndUnit('Distress Value of the Property : Rs.', 'axisDistressValueOfTheProperty', '[Formula: 80% to 85% of Market Value]', distressValueCalc, 'Rs.', true)}
+                <div className="flex items-center justify-end gap-2">
+                  <span className="text-xs font-semibold text-gray-600">Distress Percentage:</span>
+                  <div className="flex items-center gap-1 bg-white border border-gray-300 rounded px-2 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.axisDistressPct ?? '85'}
+                      onChange={(e) => handleChange('axisDistressPct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-12 text-right text-xs font-semibold text-gray-800 outline-none bg-transparent"
+                      title="Distress Percentage"
+                    />
+                    <span className="text-xs font-semibold text-gray-600">%</span>
+                  </div>
+                </div>
+                {renderFieldWithFormulaAndUnit(`Distress Value of the Property (${dPctRaw}%) : Rs.`, 'axisDistressValueOfTheProperty', `[Formula: ${dPctRaw}% of Market Value]`, distressValueCalc, 'Rs.', true)}
               </div>
             </div>
           </div>
@@ -1295,26 +1309,22 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
           <div className="space-y-1">
             <div className="flex justify-between items-center mb-1">
               <label className="text-xs font-semibold text-gray-700">{label}</label>
-              <label className="flex items-center space-x-1 cursor-pointer">
-                <input type="checkbox" className="w-3 h-3 text-blue-600 rounded border-gray-300 focus:ring-blue-500" checked={fields[fieldKey] === 'NA'} onChange={e => handleChange(fieldKey, e.target.checked ? 'NA' : '')} disabled={isReadOnly} />
-                <span className="text-[10px] text-gray-500 font-medium leading-none">NA</span>
-              </label>
             </div>
             {type === 'select' ? (
-              <select className={inputCls} value={fields[fieldKey] || ''} onChange={e => handleChange(fieldKey, e.target.value)} disabled={isReadOnly || fields[fieldKey] === 'NA'}>
+              <select className={inputCls} value={fields[fieldKey] || ''} onChange={e => handleChange(fieldKey, e.target.value)} disabled={isReadOnly}>
                 <option value="">Select...</option>
                 {options.map((opt: string) => <option key={opt} value={opt}>{opt}</option>)}
               </select>
             ) : type === 'date' ? (
-              <BaseDateInput value={fields[fieldKey] === 'NA' ? '' : (fields[fieldKey] || '')} onChange={val => handleChange(fieldKey, val)} disabled={isReadOnly || fields[fieldKey] === 'NA'} />
+              <BaseDateInput value={fields[fieldKey] === 'NA' ? '' : (fields[fieldKey] || '')} onChange={val => handleChange(fieldKey, val)} disabled={isReadOnly} />
             ) : type === 'file' ? (
               <input type="file" accept="image/png, image/jpeg" className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50" onChange={e => {
                 if (e.target.files && e.target.files[0]) {
                   handleChange(fieldKey, e.target.files[0]);
                 }
-              }} disabled={isReadOnly || fields[fieldKey] === 'NA'} />
+              }} disabled={isReadOnly} />
             ) : (
-              <input className={inputCls} value={fields[fieldKey] || ''} onChange={e => handleChange(fieldKey, e.target.value)} disabled={isReadOnly || fields[fieldKey] === 'NA'} />
+              <input className={inputCls} value={fields[fieldKey] || ''} onChange={e => handleChange(fieldKey, e.target.value)} disabled={isReadOnly} />
             )}
           </div>
         );
@@ -1327,33 +1337,25 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                 <div className="space-y-1">
                   <div className="flex justify-between items-center mb-1">
                     <label className="text-xs font-semibold text-gray-700">Remarks</label>
-                    <label className="flex items-center space-x-1 cursor-pointer">
-                      <input type="checkbox" className="w-3 h-3 text-blue-600 rounded border-gray-300 focus:ring-blue-500" checked={fields.axisRedFlagComments === 'NA'} onChange={e => handleChange('axisRedFlagComments', e.target.checked ? 'NA' : '')} disabled={isReadOnly} />
-                      <span className="text-[10px] text-gray-500 font-medium leading-none">NA</span>
-                    </label>
                   </div>
                   <textarea 
-                    className={`${inputCls} min-h-25 placeholder:text-gray-400`} 
+                    className={`${textareaCls} min-h-25 placeholder:text-gray-400`} 
                     placeholder="Enter negative remarks, violations, high tension wires, or clearance issues..."
                     value={fields.axisRedFlagComments || ''} 
                     onChange={e => handleChange('axisRedFlagComments', e.target.value)} 
-                    disabled={isReadOnly || fields.axisRedFlagComments === 'NA'} 
+                    disabled={isReadOnly} 
                   />
                 </div>
                 <div className="space-y-1">
                   <div className="flex justify-between items-center mb-1">
                     <label className="text-xs font-semibold text-gray-700">Note</label>
-                    <label className="flex items-center space-x-1 cursor-pointer">
-                      <input type="checkbox" className="w-3 h-3 text-blue-600 rounded border-gray-300 focus:ring-blue-500" checked={fields.axisNote === 'NA'} onChange={e => handleChange('axisNote', e.target.checked ? 'NA' : '')} disabled={isReadOnly} />
-                      <span className="text-[10px] text-gray-500 font-medium leading-none">NA</span>
-                    </label>
                   </div>
                   <textarea 
-                    className={`${inputCls} min-h-25 placeholder:text-gray-400`} 
+                    className={`${textareaCls} min-h-25 placeholder:text-gray-400`} 
                     placeholder="Enter notes..."
                     value={fields.axisNote || ''} 
                     onChange={e => handleChange('axisNote', e.target.value)} 
-                    disabled={isReadOnly || fields.axisNote === 'NA'} 
+                    disabled={isReadOnly} 
                   />
                 </div>
               </div>
@@ -1390,7 +1392,7 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
                       <div key={clause.key} className={`flex items-start space-x-3 p-2 rounded transition-colors ${isNA ? 'opacity-50 grayscale bg-gray-50' : 'hover:bg-white/50'}`}>
                         <input type="checkbox" className="mt-2 w-4 h-4 text-green-500 rounded border-gray-300 focus:ring-green-500 cursor-pointer" checked={fields[clause.key] !== false} onChange={e => handleChange(clause.key, e.target.checked)} disabled={isReadOnly || isNA} title="Active Confirmation Toggle" />
                         <textarea
-                          className={`${inputCls} min-h-10 resize-y flex-1 ${isNA ? 'bg-gray-100' : ''}`}
+                          className={`${textareaCls} min-h-10 resize-y flex-1 ${isNA ? 'bg-gray-100' : ''}`}
                           value={fields[`${clause.key}Text`] !== undefined ? fields[`${clause.key}Text`] : clause.defaultText}
                           onChange={e => handleChange(`${clause.key}Text`, e.target.value)}
                           disabled={isReadOnly || isNA}
@@ -1576,7 +1578,9 @@ export const AXIS_FINANCE_CONFIG: BankConfig = {
     }
     if (!fields.axisDistressValueOfTheProperty_isManual && fields.axisDistressValueOfTheProperty !== 'NA') {
       const marketVal = safeNum(fields.axisMarketValueOfTheUnitLandAndConstruction);
-      fields.axisDistressValueOfTheProperty = (marketVal * 0.85).toFixed(2);
+      const dPctNum = parseFloat(String(fields.axisDistressPct ?? '85').trim());
+      const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 85;
+      fields.axisDistressValueOfTheProperty = (marketVal * (effectiveDPct / 100)).toFixed(2);
     }
         }
         if (!computedDistrict) {

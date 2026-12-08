@@ -54,7 +54,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
     const valueW = CONTENT_W - labelW;
     super.drawKeyValueRow([{ 
       label, 
-      value: value || 'NA', 
+      value: value || '-', 
       labelWidth: labelW, 
       valueWidth: valueW, 
       highlight, 
@@ -106,14 +106,14 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
   }
 
   private drawAxisSection2() {
-    const fv = (key: string, def = 'NA') => {
+    const fv = (key: string, def = '-') => {
       const val = this.fields[key];
       return val ? String(val) : def;
     };
     const owners = this.fields.propertyOwnerNames || ((this.fields.axisPropertyOwners || [])
       .filter((o: any) => o.name)
       .map((o: any) => `${o.name}, ${o.relationship || 'S/O'}- ${o.relativeName || o.fatherName || ''}`)
-      .join('\n')) || 'NA';
+      .join('\n')) || '-';
     
     this.drawSimpleRow('Product / Loan Category (LOAN AGAINST PROPERTY (LAP))', fv('productLoanCategory'));
     this.drawKeyValueRow([
@@ -130,7 +130,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
   }
 
   private drawAxisSection3() {
-    const fv = (key: string, def = 'NA') => {
+    const fv = (key: string, def = '-') => {
       const val = this.fields[key];
       if (val === 'Custom') return String(this.fields[`${key}_isCustom`] ? this.fields[key] : (this.fields[`${key}Custom`] || def));
       // For _isCustom fallback if they just use the same key
@@ -185,7 +185,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
   }
 
   private drawAxisSection5() {
-    const fv = (key: string, def = 'NA') => {
+    const fv = (key: string, def = '-') => {
       const val = this.fields[key];
       if (this.fields[`${key}_isCustom`]) {
         return String(val || def);
@@ -225,7 +225,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
 
   private drawAxisBoundariesTable() {
     const fields = this.fields;
-    const fv = (key: string) => String(fields[key] || 'NA').replace(/[\t\n\r]+/g, ' ');
+    const fv = (key: string) => String(fields[key] || '-').replace(/[\t\n\r]+/g, ' ');
 
     const rowHeight = FONT_SIZE * 1.5 + 4;
     const tableWidth = CONTENT_W;
@@ -398,7 +398,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
     drawCenteredBold(`DISTRESS SALE VALUE: ${dsv}`, FONT_SIZE, 40);
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(fv('axisPurposeOfValuation', '') || 'NA', FONT_SIZE, 40);
+    drawCenteredBold(fv('axisPurposeOfValuation', '') || '-', FONT_SIZE, 40);
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
 
@@ -425,7 +425,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
     drawCenteredBold(`MOBILE-${processedMobile}`, FONT_SIZE, 0);
   }
     private drawAxisSection6() {
-    const fv = (key: string, def = 'NA') => {
+    const fv = (key: string, def = '-') => {
       const val = this.fields[key];
       return val ? String(val) : def;
     };
@@ -433,19 +433,19 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
     // Container: Valuation of the Property Flat/Shop/Office/
     this.drawSectionSubtitle('Valuation of the Property Flat/Shop/Office/');
     this.drawKeyValueRow([
-      { label: 'Measured Carpet Area (Sq. Ft.)', value: fv('axisMeasuredCarpetArea') },
-      { label: 'Approved Carpet Area (Sq. Ft.)', value: fv('axisApprovedCarpetArea') }
+      { label: 'Measured Carpet Area (Sq.ft.)', value: fv('axisMeasuredCarpetArea') },
+      { label: 'Approved Carpet Area (Sq.ft.)', value: fv('axisApprovedCarpetArea') }
     ]);
     this.drawKeyValueRow([
-      { label: 'UDS Land (Sq. Ft.)', value: fv('axisUDSLand') },
-      { label: 'Agreement Carpet Area (Sq. Ft.)', value: fv('axisAgreementCarpetArea') }
+      { label: 'UDS Land (Sq.ft.)', value: fv('axisUDSLand') },
+      { label: 'Agreement Carpet Area (Sq.ft.)', value: fv('axisAgreementCarpetArea') }
     ]);
     this.drawKeyValueRow([
       { label: 'Loading Adopted for Valuation (%)', value: fv('axisLoadingAdoptedForValuation') },
-      { label: 'Saleable Area of Unit (Sq. Ft.)', value: fv('axisSaleableAreaOfUnit') }
+      { label: 'Saleable Area of Unit (Sq.ft.)', value: fv('axisSaleableAreaOfUnit') }
     ]);
     this.drawKeyValueRow([
-      { label: 'Built Up Area (Sq. Ft.)', value: fv('axisBuiltUpArea') },
+      { label: 'Built Up Area (Sq.ft.)', value: fv('axisBuiltUpArea') },
       { label: 'Prevailing Rate for Building (Rs.)', value: fv('axisPrevailingRateForBuilding') }
     ]);
     this.drawKeyValueRow([
@@ -480,7 +480,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
       { label: 'As per max. Permissible FAR norms', value: fv('axisAsPerMaxPermissibleFARNorms') }
     ]);
     this.drawKeyValueRow([
-      { label: 'Deviation (Sq. Ft.)', value: fv('axisDeviationSqFt') },
+      { label: 'Deviation (Sq.ft.)', value: fv('axisDeviationSqFt') },
       { label: 'Deviation (%)', value: fv('axisDeviationPercentage') }
     ]);
     this.advanceCursor(2);
@@ -507,7 +507,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
       ['Deviation %', fv('axisSideMarginDeviationFront'), fv('axisSideMarginDeviationLeft'), fv('axisSideMarginDeviationRight'), fv('axisSideMarginDeviationRear'), fv('axisSideMarginDeviationRemarks')]
     ];
     
-    this.drawTable(tableHeaders, rows, colWidths);
+    this.drawTable(tableHeaders, rows, colWidths, [], [], [], [], [], ['left', 'left', 'left', 'left', 'left', 'justify']);
     this.advanceCursor(4);
 
     // Container: Quality of Construction & Upkeep
@@ -527,7 +527,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
   }
 
   private drawAxisSection7() {
-    const fv = (key: string, def = 'NA') => {
+    const fv = (key: string, def = '-') => {
       const val = this.fields[key];
       return val ? String(val) : def;
     };
@@ -535,8 +535,8 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
     // Container: Market Value of Independent Property (Land)
     this.drawSectionSubtitle('Market Value of Independent Property (Land)');
     this.drawKeyValueRow([
-      { label: 'Area of Land (As per Documents) (Sq. Ft.)', value: fv('axisAreaOfLand') },
-      { label: 'Market rate of the Land (Rs./Sq. Ft.)', value: fv('axisMarketRateOfLand') }
+      { label: 'Area of Land (As per Documents) (Sq.ft.)', value: fv('axisAreaOfLand') },
+      { label: 'Market rate of the Land (Rs./Sq.ft.)', value: fv('axisMarketRateOfLand') }
     ]);
     this.drawSimpleRow('Value of the Land', fv('axisValueOfTheLand'));
     this.advanceCursor(4);
@@ -548,9 +548,9 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
     
     const headers = ['Parameter', 'GF', 'FF', 'SF', 'TF', 'NA / Other', 'Total'];
     const rows = [
-      ['Approved BUA (Sq. Ft.)', fv('axisCostBreakupApprovedBUAGF'), fv('axisCostBreakupApprovedBUAFF'), fv('axisCostBreakupApprovedBUASF'), fv('axisCostBreakupApprovedBUATF'), fv('axisCostBreakupApprovedBUANA'), fv('axisCostBreakupApprovedBUATotal')],
-      ['Actual BUA Sq ft', fv('axisCostBreakupActualBUAGF'), fv('axisCostBreakupActualBUAFF'), fv('axisCostBreakupActualBUASF'), fv('axisCostBreakupActualBUATF'), fv('axisCostBreakupActualBUANA'), fv('axisCostBreakupActualBUATotal')],
-      ['Construction Cost Rs. Per Sq ft', fv('axisCostBreakupConstructionCostGF'), fv('axisCostBreakupConstructionCostFF'), fv('axisCostBreakupConstructionCostSF'), fv('axisCostBreakupConstructionCostTF'), fv('axisCostBreakupConstructionCostNA'), fv('axisCostBreakupConstructionCostTotal')],
+      ['Approved BUA (Sq.ft.)', fv('axisCostBreakupApprovedBUAGF'), fv('axisCostBreakupApprovedBUAFF'), fv('axisCostBreakupApprovedBUASF'), fv('axisCostBreakupApprovedBUATF'), fv('axisCostBreakupApprovedBUANA'), fv('axisCostBreakupApprovedBUATotal')],
+      ['Actual BUA Sq.ft.', fv('axisCostBreakupActualBUAGF'), fv('axisCostBreakupActualBUAFF'), fv('axisCostBreakupActualBUASF'), fv('axisCostBreakupActualBUATF'), fv('axisCostBreakupActualBUANA'), fv('axisCostBreakupActualBUATotal')],
+      ['Construction Cost Rs. Per Sq.ft.', fv('axisCostBreakupConstructionCostGF'), fv('axisCostBreakupConstructionCostFF'), fv('axisCostBreakupConstructionCostSF'), fv('axisCostBreakupConstructionCostTF'), fv('axisCostBreakupConstructionCostNA'), fv('axisCostBreakupConstructionCostTotal')],
       ['Total BUA Value', fv('axisCostBreakupTotalBUAValueGF'), fv('axisCostBreakupTotalBUAValueFF'), fv('axisCostBreakupTotalBUAValueSF'), fv('axisCostBreakupTotalBUAValueTF'), fv('axisCostBreakupTotalBUAValueNA'), fv('axisCostBreakupTotalBUAValueTotal')]
     ];
     
@@ -564,7 +564,7 @@ export class PDFAxisFinanceRenderer extends PDFBankRenderer {
   }
 
 private drawAxisSection8() {
-    const fv = (key: string, def = 'NA') => {
+    const fv = (key: string, def = '-') => {
       const val = this.fields[key];
       return val ? String(val) : def;
     };
@@ -577,8 +577,8 @@ private drawAxisSection8() {
       { label: 'Standard Cost Of Construction', value: fv('axisStandardCostOfConstruction') }
     ]);
     this.drawKeyValueRow([
-      { label: 'Estimated Rate Per Sq ft', value: fv('axisEstimatedRatePerSqft') },
-      { label: 'Standard Rate Per Sq ft', value: fv('axisStandardRatePerSqft') }
+      { label: 'Estimated Rate Per Sq.ft.', value: fv('axisEstimatedRatePerSqft') },
+      { label: 'Standard Rate Per Sq.ft.', value: fv('axisStandardRatePerSqft') }
     ]);
     
     this.drawSimpleRow('Material & Finishing Details as proposed in Estimate: Describe the Flooring, Doors, Windows, Wall Finish,Lighting, and Plumbing etc.', fv('axisMaterialAndFinishingDetails'));
@@ -598,7 +598,7 @@ private drawAxisSection8() {
   }
 
   private drawAxisSection9() {
-    const fv = (key: string, def = 'NA') => {
+    const fv = (key: string, def = '-') => {
       const val = this.fields[key];
       return val ? String(val) : def;
     };
@@ -610,23 +610,24 @@ private drawAxisSection8() {
     ]);
     this.drawSimpleRow('Value of the Land', fv('axisValueOfTheLandGovt'));
     this.drawSimpleRow('Govt Value of the Unit : Rs. (Government Land cost + Construction cost calculated above)', fv('axisGovtValueOfTheUnit'));
-    this.drawSimpleRow('Distress Value of the Property : Rs.', fv('axisDistressValueOfTheProperty'));
+    const dPctRaw = String(this.fields.axisDistressPct ?? '85').trim() || '85';
+    this.drawSimpleRow(`Distress Value of the Property (${dPctRaw}%) : Rs.`, fv('axisDistressValueOfTheProperty'));
     this.advanceCursor(4);
   }
 
   private drawAxisSection10() {
-    const fv = (key: string, def = 'NA') => {
+    const fv = (key: string, def = '-') => {
       const val = this.fields[key];
       return val ? String(val) : def;
     };
 
     this.drawSectionSubtitle('Red Flag comments :');
     
-    const remarkText = fv('axisRedFlagComments', 'NA');
-    const noteText = fv('axisNote', 'NA');
+    const remarkText = fv('axisRedFlagComments', '-');
+    const noteText = fv('axisNote', '-');
     const combinedText = `Remarks:- ${remarkText}\nNote- ${noteText}`;
     
-    this.drawTable([], [[combinedText]], [487.28]);
+    this.drawTable([], [[combinedText]], [487.28], [], [], [], [], [], ['justify']);
     
     const techStatus = fv('axisTechnicalStatus');
     const displayStatus = techStatus === 'Custom' ? fv('axisCustomTechnicalStatus') : techStatus;
@@ -657,7 +658,7 @@ private drawAxisSection8() {
     }
     
     if (undertakingRows.length > 0) {
-      this.drawTable([], undertakingRows, [487.28]);
+      this.drawTable([], undertakingRows, [487.28], [], [], [], [], [], ['justify']);
     } else {
       this.drawSimpleRow('Undertaking', 'NA');
     }

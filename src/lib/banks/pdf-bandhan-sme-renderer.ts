@@ -196,7 +196,7 @@ export function convertAreaToSqft(
     : rounded.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return {
     sqft: rounded,
-    sqftStr: `${formatted} sqft.`,
+    sqftStr: `${formatted} Sq.ft.`,
   };
 }
 
@@ -278,11 +278,11 @@ export function formatAssessmentHoldingStatement(residential?: string, commercia
   const commNum = parseSafeFloat(commercial || '0') || 0;
   if (resNum <= 0 && commNum <= 0) return '';
   const lines: string[] = [];
-  if (resNum > 0) lines.push(`Residential Plinth Area: ${resNum.toFixed(2)} Sft`);
-  if (commNum > 0) lines.push(`Commercial Plinth Area: ${commNum.toFixed(2)} Sft`);
+  if (resNum > 0) lines.push(`Residential Plinth Area: ${resNum.toFixed(2)} Sq.ft.`);
+  if (commNum > 0) lines.push(`Commercial Plinth Area: ${commNum.toFixed(2)} Sq.ft.`);
   const total = resNum + commNum;
   if (lines.length > 0) {
-    lines.push(`Total: ${total.toFixed(2)} Sft`);
+    lines.push(`Total: ${total.toFixed(2)} Sq.ft.`);
   }
   return lines.join('\n');
 }
@@ -298,14 +298,14 @@ export function formatActualBuiltUpStatement(
   floors.forEach((fl) => {
     const areaNum = parseFloat(String(fl.plinthArea || '0').replace(/[^0-9.]/g, '')) || 0;
     if (areaNum > 0) {
-      lines.push(`${prefix} ${fl.floorName} Area: ${areaNum.toFixed(2)} Sft`);
+      lines.push(`${prefix} ${fl.floorName} Area: ${areaNum.toFixed(2)} Sq.ft.`);
       total += areaNum;
     } else if (fl.floorName) {
-      lines.push(`${prefix} ${fl.floorName} Area: 0.00 Sft`);
+      lines.push(`${prefix} ${fl.floorName} Area: 0.00 Sq.ft.`);
     }
   });
   if (lines.length > 0) {
-    lines.push(`Total: ${total.toFixed(2)} Sft`);
+    lines.push(`Total: ${total.toFixed(2)} Sq.ft.`);
   }
   return lines.join('\n');
 }
@@ -315,7 +315,7 @@ export function formatCarpetAreaStatement(val?: string): string {
   const clean = val.replace(/[^0-9.]/g, '');
   const num = parseSafeFloat(clean, NaN);
   if (isNaN(num) || num <= 0) return val;
-  return `${num.toFixed(2)} Sft (Approx.)`;
+  return `${num.toFixed(2)} Sq.ft. (Approx.)`;
 }
 
 export function formatSaleableAreaStatement(val?: string): string {
@@ -323,7 +323,7 @@ export function formatSaleableAreaStatement(val?: string): string {
   const clean = val.replace(/[^0-9.]/g, '');
   const num = parseSafeFloat(clean, NaN);
   if (isNaN(num) || num <= 0) return val;
-  return `${num.toFixed(2)} Sft`;
+  return `${num.toFixed(2)} Sq.ft.`;
 }
 
 export function parseSqftFromArea(
@@ -440,9 +440,9 @@ export function formatAreaOfLandStatement(
     if (pNum > 0) {
       const rounded = Math.round((pNum + Number.EPSILON) * 100) / 100;
       const f = rounded % 1 === 0 ? formatCurrencyINR(rounded) + '.00' : rounded.toFixed(2);
-      return { statement: `Total Area: ${f} Sft`, sqft: rounded, sqftStr: `${f} Sft` };
+      return { statement: `Total Area: ${f} Sq.ft.`, sqft: rounded, sqftStr: `${f} Sq.ft.` };
     }
-    return { statement: primaryVal ? `Total Area: ${primaryVal} Sft` : (rawResult || ''), sqft: 0, sqftStr: '' };
+    return { statement: primaryVal ? `Total Area: ${primaryVal} Sq.ft.` : (rawResult || ''), sqft: 0, sqftStr: '' };
   }
 
   if (unit === 'ACRE_DEC') {
@@ -460,9 +460,9 @@ export function formatAreaOfLandStatement(
       const f = cleanSqft % 1 === 0 ? formatCurrencyINR(cleanSqft) + '.00' : cleanSqft.toFixed(2);
       const decsStr = primaryVal ? primaryVal : totalAcres.toString();
       return {
-        statement: `Total Area: Ac.${decsStr} Dec i.e. ${f} Sft`,
+        statement: `Total Area: Ac.${decsStr} Dec i.e. ${f} Sq.ft.`,
         sqft: cleanSqft,
-        sqftStr: `${f} Sft`,
+        sqftStr: `${f} Sq.ft.`,
       };
     }
     return { statement: rawResult || '', sqft: 0, sqftStr: '' };
@@ -475,9 +475,9 @@ export function formatAreaOfLandStatement(
       const cleanSqft = Math.abs(sqft - Math.round(sqft)) < 0.5 ? Math.round(sqft) : sqft;
       const f = cleanSqft % 1 === 0 ? formatCurrencyINR(cleanSqft) + '.00' : cleanSqft.toFixed(2);
       return {
-        statement: `Total Area: ${primaryVal || pNum} Dec i.e. ${f} Sft`,
+        statement: `Total Area: ${primaryVal || pNum} Dec i.e. ${f} Sq.ft.`,
         sqft: cleanSqft,
-        sqftStr: `${f} Sft`,
+        sqftStr: `${f} Sq.ft.`,
       };
     }
     return { statement: rawResult || '', sqft: 0, sqftStr: '' };
@@ -488,9 +488,9 @@ export function formatAreaOfLandStatement(
       const sqft = Math.round(((pNum * 9) + Number.EPSILON) * 100) / 100;
       const f = sqft % 1 === 0 ? formatCurrencyINR(sqft) + '.00' : sqft.toFixed(2);
       return {
-        statement: `Total Area: ${primaryVal || pNum} Sq.Yds i.e. ${f} Sft`,
+        statement: `Total Area: ${primaryVal || pNum} Sq.yd. i.e. ${f} Sq.ft.`,
         sqft,
-        sqftStr: `${f} Sft`,
+        sqftStr: `${f} Sq.ft.`,
       };
     }
     return { statement: rawResult || '', sqft: 0, sqftStr: '' };
@@ -501,9 +501,9 @@ export function formatAreaOfLandStatement(
       const sqft = Math.round(((pNum * 10.7639) + Number.EPSILON) * 100) / 100;
       const f = sqft % 1 === 0 ? formatCurrencyINR(sqft) + '.00' : sqft.toFixed(2);
       return {
-        statement: `Total Area: ${primaryVal || pNum} Sq.Mtr i.e. ${f} Sft`,
+        statement: `Total Area: ${primaryVal || pNum} Sq.m. i.e. ${f} Sq.ft.`,
         sqft,
-        sqftStr: `${f} Sft`,
+        sqftStr: `${f} Sq.ft.`,
       };
     }
     return { statement: rawResult || '', sqft: 0, sqftStr: '' };
@@ -514,15 +514,15 @@ export function formatAreaOfLandStatement(
       const sqft = Math.round(((pNum * 1089) + Number.EPSILON) * 100) / 100;
       const f = sqft % 1 === 0 ? formatCurrencyINR(sqft) + '.00' : sqft.toFixed(2);
       return {
-        statement: `Total Area: ${primaryVal || pNum} Guntha i.e. ${f} Sft`,
+        statement: `Total Area: ${primaryVal || pNum} Guntha i.e. ${f} Sq.ft.`,
         sqft,
-        sqftStr: `${f} Sft`,
+        sqftStr: `${f} Sq.ft.`,
       };
     }
     return { statement: rawResult || '', sqft: 0, sqftStr: '' };
   }
 
-  return { statement: rawResult || primaryVal || '', sqft: pNum, sqftStr: `${pNum} Sft` };
+  return { statement: rawResult || primaryVal || '', sqft: pNum, sqftStr: `${pNum} Sq.ft.` };
 }
 
 export interface BandhanSMEFloorDetail {
@@ -1074,7 +1074,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L + this.colSl, this.cursorY, this.colPts, rowH, points, {
       bold: isBoldPts,
       fontSize,
-      align: 'left',
+      align: 'justify',
       vAlign: 'top',
       fillColor: bgHex,
     });
@@ -1083,7 +1083,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L + this.colSl + this.colPts, this.cursorY, this.colRem, rowH, remText, {
       bold: isBoldRem,
       fontSize,
-      align: 'left',
+      align: 'justify',
       vAlign: 'top',
       fillColor: bgHex,
     });
@@ -1584,8 +1584,8 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
 
     this.drawBandhanSpannedRow('H.', 'BUILT UP AREA DETAILS:');
     this.drawBandhanRow('1)', 'BUILT UP AREA:', combinedBuiltUp || 'Not Verified');
-    this.drawBandhanRow('2)', 'CARPET AREA:', fields.carpetAreaTotal ? (fields.carpetAreaTotal.includes('Sft') ? fields.carpetAreaTotal : `${parseSafeFloat(fields.carpetAreaTotal).toFixed(2)} Sft (Approx.)`) : (fields.carpetAreaValue ? formatCarpetAreaStatement(fields.carpetAreaValue) : ''));
-    this.drawBandhanRow('3)', 'SALEABLE AREA:', fields.saleableAreaTotal ? (fields.saleableAreaTotal.includes('Sft') ? fields.saleableAreaTotal : `${parseSafeFloat(fields.saleableAreaTotal).toFixed(2)} Sft`) : (fields.saleableAreaValue ? formatSaleableAreaStatement(fields.saleableAreaValue) : ''));
+    this.drawBandhanRow('2)', 'CARPET AREA:', fields.carpetAreaTotal ? (fields.carpetAreaTotal.includes('Sft') ? fields.carpetAreaTotal : `${parseSafeFloat(fields.carpetAreaTotal).toFixed(2)} Sq.ft. (Approx.)`) : (fields.carpetAreaValue ? formatCarpetAreaStatement(fields.carpetAreaValue) : ''));
+    this.drawBandhanRow('3)', 'SALEABLE AREA:', fields.saleableAreaTotal ? (fields.saleableAreaTotal.includes('Sft') ? fields.saleableAreaTotal : `${parseSafeFloat(fields.saleableAreaTotal).toFixed(2)} Sq.ft.`) : (fields.saleableAreaValue ? formatSaleableAreaStatement(fields.saleableAreaValue) : ''));
 
     // Points I to AB (Occupancy & Statutory details)
     this.drawBandhanRow('I.', 'IS THE BUILDING OWNER-OCCUPIED / TENANTED / BOTH?:', fields.buildingOwnerOccupiedTenanted || 'Owner Occupied');
@@ -1628,7 +1628,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     if (floors.length > 0) {
       floors.forEach((fl, idx) => {
         const rom = romans[idx] || `(${idx + 1})`;
-        this.drawBandhanRow(rom, `${fl.floorName.toUpperCase()}:`, fl.plinthArea ? `${fl.plinthArea} Sft.` : '');
+        this.drawBandhanRow(rom, `${fl.floorName.toUpperCase()}:`, fl.plinthArea ? `${fl.plinthArea} Sq.ft.` : '');
       });
     } else {
       this.drawBandhanRow('', 'PLINTH AREA:', 'Not Applicable', true, false);
@@ -1759,7 +1759,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     const colW = [72, 44, 40, 55, 70, 72, 71, 68.28];
     const headers = [
       'PARTICULARS OF ITEMS',
-      'PLINTH AREA IN SQFT',
+      'PLINTH AREA IN SQ.FT.',
       'ROOF HEIGHT',
       'AGE OF THE BUILDING IN YEARS',
       'REPLACEMENT RATE OF CONSTRUCTION',
@@ -2138,7 +2138,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
     const subH = this.cellHeight(subText, CONTENT_W, { fontSize: TABLE_FONT_SIZE });
     this.drawCell(MARGIN_L, this.cursorY, CONTENT_W, subH, subText, {
       fontSize: TABLE_FONT_SIZE,
-      align: 'left',
+      align: 'justify',
       vAlign: 'middle',
       hideBorder: { top: true, bottom: true, left: true, right: true },
     });
@@ -2170,7 +2170,7 @@ export class PDFBandhanSMERenderer extends PDFBankRenderer {
 
       this.drawCell(MARGIN_L, this.cursorY, qW, rowH, qText, {
         fontSize: TABLE_FONT_SIZE,
-        align: 'left',
+        align: 'justify',
         vAlign: 'middle',
       });
 

@@ -83,7 +83,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Name of the Customer', value: this.getF('customerName', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
-      { label: 'Name of Co-Owners', value: this.getF('coOwners', 'NA'), labelWidth: 120, valueWidth: halfW - 120 },
+      { label: 'Name of Co-Owners', value: this.getF('coOwners', '-'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
 
     this.drawKeyValueRow([
@@ -109,7 +109,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Monthly Rentals', value: formatRatePerUnitValue(this.getF('monthlyRentals'), 'Month') || this.getF('monthlyRentals'), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Name of Lease', value: this.getF('nameOfLease', 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Name of Lease', value: this.getF('nameOfLease', '-'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
     this.drawKeyValueRow([
@@ -153,14 +153,14 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     bounds.forEach(b => {
       this.drawKeyValueRow([
         { label: b.dir, value: '', labelWidth: bDirW, valueWidth: 0, labelBold: true },
-        { label: '', value: b.doc || 'NA', labelWidth: 0, valueWidth: bDocW },
-        { label: '', value: b.act || 'NA', labelWidth: 0, valueWidth: bActW },
+        { label: '', value: b.doc || '-', labelWidth: 0, valueWidth: bDocW },
+        { label: '', value: b.act || '-', labelWidth: 0, valueWidth: bActW },
       ]);
     });
 
     this.drawKeyValueRow([
       { label: 'Abutting Road Width 1', value: this.getF('roadWidth1'), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Abutting Road Width 2', value: this.getF('roadWidth2', 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Abutting Road Width 2', value: this.getF('roadWidth2', '-'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
     this.drawKeyValueRow([
@@ -189,13 +189,13 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Commencement Cert. Date', value: this.getF('commencementCertDate', 'NA'), labelWidth: 150, valueWidth: halfW - 150 },
-      { label: 'Commencement Cert. No.', value: this.getF('commencementCertNo', 'NA'), labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Commencement Cert. Date', value: this.getF('commencementCertDate', '-'), labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Commencement Cert. No.', value: this.getF('commencementCertNo', '-'), labelWidth: 150, valueWidth: halfW - 150 },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Occupancy Cert. Date', value: this.getF('occupancyCertDate', 'NA'), labelWidth: 150, valueWidth: halfW - 150 },
-      { label: 'Occupancy Cert. No.', value: this.getF('occupancyCertNo', 'NA'), labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Occupancy Cert. Date', value: this.getF('occupancyCertDate', '-'), labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Occupancy Cert. No.', value: this.getF('occupancyCertNo', '-'), labelWidth: 150, valueWidth: halfW - 150 },
     ]);
 
     this.drawKeyValueRow([
@@ -209,7 +209,7 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Plot Area as per Deed/ROR', value: formatAreaValue(this.getF('plotAreaSqft', ''), 'Sqft'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Plot Area as per Deed/ROR', value: formatAreaValue(this.getF('plotAreaSqft', ''), 'Sq.ft.'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
       { label: 'Quality of Construction', value: this.getF('qualityOfConstruction', 'Good'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
 
@@ -220,14 +220,14 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     const buaColW = CONTENT_W / 4;
     this.drawKeyValueRow([
       { label: 'Floor Level', value: '', labelWidth: buaColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Approved BUA (Sqft)', value: '', labelWidth: buaColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Actual BUA (Sqft)', value: '', labelWidth: buaColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Deviation (Sqft)', value: '', labelWidth: buaColW, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Approved BUA (Sq.ft.)', value: '', labelWidth: buaColW, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Actual BUA (Sq.ft.)', value: '', labelWidth: buaColW, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Deviation (Sq.ft.)', value: '', labelWidth: buaColW, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
     const floors = [
       { name: 'Ground Floor', app: this.getF('buaGfApp', ''), act: this.getF('buaGfAct', '') },
-      { name: 'First Floor', app: this.getF('buaFfApp', 'NA'), act: this.getF('buaFfAct', 'NA') },
+      { name: 'First Floor', app: this.getF('buaFfApp', '-'), act: this.getF('buaFfAct', '-') },
       { name: 'Total BUA', app: this.getF('buaTotalApp', ''), act: this.getF('buaTotalAct', ''), isTotal: true },
     ];
 
@@ -295,8 +295,8 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
 
     this.drawTataSubHeader('A. LAND MARKET VALUATION');
     this.drawKeyValueRow([
-      { label: 'Land Area (Sqft)', value: `${landArea.toLocaleString('en-IN')} Sqft`, labelWidth: 150, valueWidth: halfW - 150 },
-      { label: 'Adopted Land Rate', value: `Rs. ${landRate.toLocaleString('en-IN')}/- per Sqft`, labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Land Area (Sq.ft.)', value: `${landArea.toLocaleString('en-IN')} Sq.ft.`, labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Adopted Land Rate', value: `Rs. ${landRate.toLocaleString('en-IN')}/- per Sq.ft.`, labelWidth: 150, valueWidth: halfW - 150 },
     ]);
     this.drawKeyValueRow([
       { label: 'Total Land Value (A)', value: `Rs. ${formatIndianCurrency(landVal)}/-`, labelWidth: 180, valueWidth: CONTENT_W - 180, labelBold: true, valueBold: true },
@@ -305,8 +305,8 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     this.advanceCursor(4);
     this.drawTataSubHeader('B. CONSTRUCTION VALUATION & STAGE COMPLETION');
     this.drawKeyValueRow([
-      { label: 'Least BUA Considered (Sqft)', value: `${constrArea.toLocaleString('en-IN')} Sqft`, labelWidth: 170, valueWidth: halfW - 170 },
-      { label: 'Recommended Cost/Sqft', value: `Rs. ${constrRate.toLocaleString('en-IN')}/-`, labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Least BUA Considered (Sq.ft.)', value: `${constrArea.toLocaleString('en-IN')} Sq.ft.`, labelWidth: 170, valueWidth: halfW - 170 },
+      { label: 'Recommended Cost/Sq.ft.', value: `Rs. ${constrRate.toLocaleString('en-IN')}/-`, labelWidth: 150, valueWidth: halfW - 150 },
     ]);
     this.drawKeyValueRow([
       { label: 'Recommended Construction Cost (B)', value: `Rs. ${formatIndianCurrency(constrVal)}/-`, labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true },
@@ -331,8 +331,8 @@ export class PDFTataHousingFinanceRenderer extends PDFBankRenderer {
     this.advanceCursor(4);
     this.drawTataSubHeader('C. GOVERNMENT VALUATION');
     this.drawKeyValueRow([
-      { label: 'Govt. Land Value', value: `Rs. ${formatIndianCurrency(govtLandVal)}/-  (@ Rs. ${govtLandRate}/Sqft)`, labelWidth: 150, valueWidth: halfW - 150 },
-      { label: 'Govt. Construction Cost', value: `Rs. ${formatIndianCurrency(govtConstrVal)}/-  (@ Rs. ${govtConstrRate}/Sqft)`, labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Govt. Land Value', value: `Rs. ${formatIndianCurrency(govtLandVal)}/-  (@ Rs. ${govtLandRate}/Sq.ft.)`, labelWidth: 150, valueWidth: halfW - 150 },
+      { label: 'Govt. Construction Cost', value: `Rs. ${formatIndianCurrency(govtConstrVal)}/-  (@ Rs. ${govtConstrRate}/Sq.ft.)`, labelWidth: 150, valueWidth: halfW - 150 },
     ]);
     this.drawKeyValueRow([
       { label: 'Total Government Value', value: `Rs. ${formatIndianCurrency(govtTotalVal)}/-`, labelWidth: 180, valueWidth: CONTENT_W - 180, labelBold: true, valueBold: true },

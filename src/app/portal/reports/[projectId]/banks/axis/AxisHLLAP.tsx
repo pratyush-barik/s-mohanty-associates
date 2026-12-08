@@ -16,6 +16,7 @@ import {
   STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
+  textareaCls,
   FloatingNavigator,
   ReportActionBar,
   NavItem,
@@ -407,15 +408,15 @@ export default function AxisHLLAP({
     const distressedVal = Math.round(total100 * (distressedPct / 100));
 
     const valPlotFlatStr = pArea > 0 && pRate > 0
-      ? `Value of ${selectedUnit}-${pArea} sqft X Rs.${pRate}/- = Rs.${formatIndianCurrency(pVal)}/-`
+      ? `Value of ${selectedUnit}-${pArea} Sq.ft. X Rs.${pRate}/- = Rs.${formatIndianCurrency(pVal)}/-`
       : '';
 
     const totalConstStr = buaTotal > 0 && cRate > 0
-      ? `${buaTotal}sqft@ Rs.${cRate}/-=Rs.${formatIndianCurrency(cVal)}/-`
+      ? `${buaTotal}Sq.ft.@ Rs.${cRate}/-=Rs.${formatIndianCurrency(cVal)}/-`
       : '';
 
     const constAsOnDateStr = buaTotal > 0 && isUnderConst && (cValAsOnDate > 0 || pct === 0)
-      ? `${buaTotal}sqft@ Rs.${cRateAsOnDate}/-= Rs.${formatIndianCurrency(cValAsOnDate)}/-`
+      ? `${buaTotal}Sq.ft.@ Rs.${cRateAsOnDate}/-= Rs.${formatIndianCurrency(cValAsOnDate)}/-`
       : '';
 
     const currentValStr = pVal > 0 && cVal > 0
@@ -781,7 +782,7 @@ export default function AxisHLLAP({
                 rows={3}
                 value={fields.propertyDetailsHeader}
                 onChange={e => handleChange('propertyDetailsHeader', e.target.value)}
-                className={inputCls}
+                className={textareaCls}
                 disabled={isReadOnly}
               />
             </Field>
@@ -1304,7 +1305,7 @@ export default function AxisHLLAP({
                 rows={2}
                 value={fields.approvedPlanDetails}
                 onChange={e => handleChange('approvedPlanDetails', e.target.value)}
-                className={inputCls}
+                className={textareaCls}
                 disabled={isReadOnly}
               />
             </Field>
@@ -1468,7 +1469,7 @@ export default function AxisHLLAP({
                   c. Approved Built Up Area (BUA) Floor Breakup
                 </div>
                 <div className="text-xs text-slate-500">
-                  Approved Total: <strong className="font-mono text-slate-900">{fields.approvedBUATotal ? `${fields.approvedBUATotal} sqft` : '0 sqft'}</strong>
+                  Approved Total: <strong className="font-mono text-slate-900">{fields.approvedBUATotal ? `${fields.approvedBUATotal} Sq.ft.` : '0 Sq.ft.'}</strong>
                 </div>
               </div>
 
@@ -1478,7 +1479,7 @@ export default function AxisHLLAP({
                     <tr className="bg-[#0a1628] text-white">
                       <th className="px-3 py-2.5 text-center font-normal text-xs uppercase tracking-wider w-12">#</th>
                       <th className="px-3 py-2.5 text-left font-normal text-xs uppercase tracking-wider">Floor Name / Description</th>
-                      <th className="px-3 py-2.5 text-right font-normal text-xs uppercase tracking-wider w-48">Area (Sq.Ft.)</th>
+                      <th className="px-3 py-2.5 text-right font-normal text-xs uppercase tracking-wider w-48">Area (Sq.ft.)</th>
                       {!isReadOnly && <th className="px-2 py-2.5 w-10 text-center"></th>}
                     </tr>
                   </thead>
@@ -1536,7 +1537,7 @@ export default function AxisHLLAP({
                         Approved BUA Total:
                       </td>
                       <td className="px-3 py-2.5 text-right text-slate-900 font-bold font-mono">
-                        {fields.approvedBUATotal ? `${fields.approvedBUATotal} sqft` : '0 sqft'}
+                        {fields.approvedBUATotal ? `${fields.approvedBUATotal} Sq.ft.` : '0 Sq.ft.'}
                       </td>
                       {!isReadOnly && <td></td>}
                     </tr>
@@ -1564,7 +1565,7 @@ export default function AxisHLLAP({
                   d. Measured Built Up Area (BUA) Floor Breakup
                 </div>
                 <div className="text-xs text-slate-500">
-                  Measured Total: <strong className="font-mono text-slate-900">{fields.measuredBUATotal ? `${fields.measuredBUATotal} sqft` : '0 sqft'}</strong>
+                  Measured Total: <strong className="font-mono text-slate-900">{fields.measuredBUATotal ? `${fields.measuredBUATotal} Sq.ft.` : '0 Sq.ft.'}</strong>
                 </div>
               </div>
 
@@ -1574,7 +1575,7 @@ export default function AxisHLLAP({
                     <tr className="bg-[#0a1628] text-white">
                       <th className="px-3 py-2.5 text-center font-normal text-xs uppercase tracking-wider w-12">#</th>
                       <th className="px-3 py-2.5 text-left font-normal text-xs uppercase tracking-wider">Floor Name / Description</th>
-                      <th className="px-3 py-2.5 text-right font-normal text-xs uppercase tracking-wider w-48">Area (Sq.Ft.)</th>
+                      <th className="px-3 py-2.5 text-right font-normal text-xs uppercase tracking-wider w-48">Area (Sq.ft.)</th>
                       {!isReadOnly && <th className="px-2 py-2.5 w-10 text-center"></th>}
                     </tr>
                   </thead>
@@ -1632,7 +1633,7 @@ export default function AxisHLLAP({
                         Measured BUA Total:
                       </td>
                       <td className="px-3 py-2.5 text-right text-slate-900 font-bold font-mono">
-                        {fields.measuredBUATotal ? `${fields.measuredBUATotal} sqft` : '0 sqft'}
+                        {fields.measuredBUATotal ? `${fields.measuredBUATotal} Sq.ft.` : '0 Sq.ft.'}
                       </td>
                       {!isReadOnly && <td></td>}
                     </tr>
@@ -1778,7 +1779,8 @@ export default function AxisHLLAP({
                     value={fields.currentLifeOfStructure}
                     onChange={val => handleChange('currentLifeOfStructure', val)}
                     className={inputCls}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Years"
                   />
                 </Field>
@@ -1788,7 +1790,8 @@ export default function AxisHLLAP({
                     value={fields.projectedLifeOfStructure}
                     onChange={val => handleChange('projectedLifeOfStructure', val)}
                     className={inputCls}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Years"
                   />
                 </Field>
@@ -1838,7 +1841,7 @@ export default function AxisHLLAP({
                       </span>
                       {pVal > 0 && (
                         <span className="text-[11px] font-semibold bg-white text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
-                          {pArea} sqft × Rs. {pRate}/sqft = <strong className="text-blue-950">Rs. {formatIndianCurrency(pVal)}/-</strong>
+                          {pArea} Sq.ft. × Rs. {pRate}/Sq.ft. = <strong className="text-blue-950">Rs. {formatIndianCurrency(pVal)}/-</strong>
                         </span>
                       )}
                     </div>
@@ -1847,19 +1850,20 @@ export default function AxisHLLAP({
                       <Field label={`${selectedUnit} Area for Valuation`}>
                         <input
                           type="text"
-                          value={fields.plotAreaDocs ? `${parseNum(fields.plotAreaDocs)} sqft` : (fields.plotAreaDocs || '0 sqft')}
+                          value={fields.plotAreaDocs ? `${parseNum(fields.plotAreaDocs)} Sq.ft.` : (fields.plotAreaDocs || '0 Sq.ft.')}
                           className={inputCls + ' bg-slate-100 text-slate-700 font-medium cursor-not-allowed border-slate-300'}
                           readOnly
                           disabled
                         />
                       </Field>
 
-                      <Field label={`${selectedUnit} Rate (Rs. / sqft)`}>
+                      <Field label={`${selectedUnit} Rate (Rs. / Sq.ft.)`}>
                         <UnitInput
                           value={fields.plotRateForValuation}
                           onChange={val => handleChange('plotRateForValuation', val)}
                           className={inputCls}
-                          disabled={isReadOnly}
+                          naToggle
+                  disabled={isReadOnly}
                           prefix="Rs."
                           suffix="/Sq.ft."
                         />
@@ -1875,7 +1879,7 @@ export default function AxisHLLAP({
                       </span>
                       {cVal > 0 && (
                         <span className="text-[11px] font-semibold bg-white text-teal-800 px-2.5 py-0.5 rounded-full border border-teal-200">
-                          {buaTotal} sqft × Rs. {cRate}/sqft = <strong className="text-teal-950">Rs. {formatIndianCurrency(cVal)}/-</strong>
+                          {buaTotal} Sq.ft. × Rs. {cRate}/Sq.ft. = <strong className="text-teal-950">Rs. {formatIndianCurrency(cVal)}/-</strong>
                         </span>
                       )}
                     </div>
@@ -1884,19 +1888,20 @@ export default function AxisHLLAP({
                       <Field label="BUA for Valuation">
                         <input
                           type="text"
-                          value={buaTotal > 0 ? `${buaTotal} sqft` : '0 sqft'}
+                          value={buaTotal > 0 ? `${buaTotal} Sq.ft.` : '0 Sq.ft.'}
                           className={inputCls + ' bg-slate-100 text-slate-700 font-medium cursor-not-allowed border-slate-300'}
                           readOnly
                           disabled
                         />
                       </Field>
 
-                      <Field label="Construction Rate (Rs./sqft)">
+                      <Field label="Construction Rate (Rs./Sq.ft.)">
                         <UnitInput
                           value={fields.constructionRatePerSqft || ''}
                           onChange={val => handleChange('constructionRatePerSqft', val)}
                           className={inputCls}
-                          disabled={isReadOnly}
+                          naToggle
+                  disabled={isReadOnly}
                           prefix="Rs."
                           suffix="/Sq.ft."
                         />
@@ -1917,8 +1922,8 @@ export default function AxisHLLAP({
                         disabled={isReadOnly}
                         placeholder={
                           selectedUnit === 'Flat'
-                            ? 'e.g. Flat- Rs. 2200/-per sqft'
-                            : 'e.g. Plot- Rs. 2200/-per sqft & Building Rs. 2000/-per sqft'
+                            ? 'e.g. Flat- Rs. 2200/-per Sq.ft.'
+                            : 'e.g. Plot- Rs. 2200/-per Sq.ft. & Building Rs. 2000/-per Sq.ft.'
                         }
                       />
                     </Field>
@@ -2141,7 +2146,8 @@ export default function AxisHLLAP({
                       value={fields.rentalValuePerMonth}
                       onChange={val => handleChange('rentalValuePerMonth', val)}
                       className={inputCls}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                       prefix="Rs."
                       suffix="/Month"
                     />
@@ -2191,7 +2197,7 @@ export default function AxisHLLAP({
                 rows={5}
                 value={fields.remarks}
                 onChange={e => handleChange('remarks', e.target.value)}
-                className={inputCls}
+                className={textareaCls}
                 disabled={isReadOnly}
                 placeholder="Comment on resistance for valuation if any, access road width, flood proneness, landlocked status, etc."
               />

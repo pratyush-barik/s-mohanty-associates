@@ -36,7 +36,7 @@ export class PDFVarthanaFinanceRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: num, value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-      { label: label, value: value || 'NA', labelWidth: labelW, valueWidth: valW, labelBold: false, bold: boldVal },
+      { label: label, value: value || '-', labelWidth: labelW, valueWidth: valW, labelBold: false, bold: boldVal },
     ]);
   }
 

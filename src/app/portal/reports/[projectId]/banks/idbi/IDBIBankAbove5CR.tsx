@@ -255,7 +255,7 @@ export default function IDBIBankAbove5CR({
 
       landSizeNorthSouth: saved.landSizeNorthSouth || '',
       landSizeEastWest: saved.landSizeEastWest || '',
-      landTotalExtent: saved.landTotalExtent || ((pf.plotArea) ? `${pf.plotArea} Sft` : ''),
+      landTotalExtent: saved.landTotalExtent || ((pf.plotArea) ? `${pf.plotArea} Sq.ft.` : ''),
       landPrevailingMarketRate: saved.landPrevailingMarketRate || '',
       landGuidelineRate: saved.landGuidelineRate || '',
       landAdoptedRate: saved.landAdoptedRate || '',
@@ -555,7 +555,7 @@ export default function IDBIBankAbove5CR({
         <div className="mt-4">
           <Field label="1. Purpose for which the valuation is made">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={2}
               value={fields.purposeOfValuation ?? ''}
               onChange={(e) => handleChange('purposeOfValuation', e.target.value)}
@@ -568,7 +568,7 @@ export default function IDBIBankAbove5CR({
         <div className="grid md:grid-cols-2 gap-4 mt-4">
           <Field label="Owner Details & Address (Point 4)">
             <textarea
-              className={inputCls + ' min-h-[70px]'}
+              className={inputCls + ' min-h-[70px] text-justify'}
               value={fields.ownerNameAndAddress}
               onChange={(e) => handleChange('ownerNameAndAddress', e.target.value)}
               disabled={isReadOnly}
@@ -576,7 +576,7 @@ export default function IDBIBankAbove5CR({
           </Field>
           <Field label="Brief Description of Property (Point 5)">
             <textarea
-              className={inputCls + ' min-h-[70px]'}
+              className={inputCls + ' min-h-[70px] text-justify'}
               value={fields.propertyDescription}
               onChange={(e) => handleChange('propertyDescription', e.target.value)}
               disabled={isReadOnly}
@@ -726,6 +726,7 @@ export default function IDBIBankAbove5CR({
                   value={fields.yearOfConstruction || ''}
                   onChange={(val) => handleChange('yearOfConstruction', val)}
                   suffix="Years"
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -773,6 +774,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls + ' font-bold text-blue-700'}
                   value={fields.superBuiltUpArea}
                   onChange={(val) => handleChange('superBuiltUpArea', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -782,6 +784,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls}
                   value={fields.carpetArea}
                   onChange={(val) => handleChange('carpetArea', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -796,6 +799,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls}
                   value={fields.finalDepreciatedBuildingRate}
                   onChange={(val) => handleChange('finalDepreciatedBuildingRate', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                   suffix="/Sq.ft."
@@ -806,6 +810,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls}
                   value={fields.finalRateLandOther}
                   onChange={(val) => handleChange('finalRateLandOther', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                   suffix="/Sq.ft."
@@ -816,6 +821,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls + ' font-bold text-emerald-700'}
                   value={fields.finalTotalCompositeRate}
                   onChange={(val) => handleChange('finalTotalCompositeRate', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                   suffix="/Sq.ft."
@@ -830,6 +836,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls + ' font-bold'}
                   value={fields.valFlatPresentValue}
                   onChange={(val) => handleChange('valFlatPresentValue', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                 />
@@ -839,6 +846,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls}
                   value={fields.valCarParking}
                   onChange={(val) => handleChange('valCarParking', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                 />
@@ -848,6 +856,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls + ' font-bold bg-slate-50 text-blue-700'}
                   value={fields.valTotalEstimated}
                   onChange={(val) => handleChange('valTotalEstimated', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                 />
@@ -894,6 +903,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls + ' font-bold text-slate-900'}
                   value={fields.abstractMarketLand}
                   onChange={(val) => handleChange('abstractMarketLand', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                 />
@@ -903,6 +913,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls + ' font-bold text-slate-900'}
                   value={fields.abstractMarketBldg}
                   onChange={(val) => handleChange('abstractMarketBldg', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                 />
@@ -912,6 +923,7 @@ export default function IDBIBankAbove5CR({
                   className={inputCls + ' font-bold text-emerald-700 bg-emerald-50'}
                   value={fields.abstractMarketTotal}
                   onChange={(val) => handleChange('abstractMarketTotal', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                 />
@@ -926,7 +938,7 @@ export default function IDBIBankAbove5CR({
         <div className="grid md:grid-cols-2 gap-4">
           <Field label="Procedure Adopted Guidance (Left Box)">
             <textarea
-              className={inputCls + ' min-h-[90px] text-xs bg-slate-50'}
+              className={inputCls + ' min-h-[90px] text-xs bg-slate-50 text-justify'}
               value={fields.methodOfValuationProcedure}
               onChange={(e) => handleChange('methodOfValuationProcedure', e.target.value)}
               disabled={isReadOnly}
@@ -934,7 +946,7 @@ export default function IDBIBankAbove5CR({
           </Field>
           <Field label="Adopted Valuation Methodology (Right Box)">
             <textarea
-              className={inputCls + ' min-h-[90px] text-xs'}
+              className={inputCls + ' min-h-[90px] text-xs text-justify'}
               value={fields.methodOfValuationText}
               onChange={(e) => handleChange('methodOfValuationText', e.target.value)}
               disabled={isReadOnly}
@@ -951,7 +963,8 @@ export default function IDBIBankAbove5CR({
               className={inputCls}
               value={fields.abstractGovtValueLand}
               onChange={(val) => handleChange('abstractGovtValueLand', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               prefix="Rs."
             />
           </Field>
@@ -960,7 +973,8 @@ export default function IDBIBankAbove5CR({
               className={inputCls + ' font-bold text-slate-900'}
               value={fields.abstractMarketValue}
               onChange={(val) => handleChange('abstractMarketValue', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               prefix="Rs."
             />
           </Field>
@@ -978,7 +992,8 @@ export default function IDBIBankAbove5CR({
                 className={inputCls}
                 value={fields.abstractRealizableValue}
                 onChange={(val) => handleChange('abstractRealizableValue', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 prefix="Rs."
               />
             </div>
@@ -997,7 +1012,8 @@ export default function IDBIBankAbove5CR({
                 className={inputCls}
                 value={fields.abstractDistressValue}
                 onChange={(val) => handleChange('abstractDistressValue', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 prefix="Rs."
               />
             </div>
@@ -1007,7 +1023,7 @@ export default function IDBIBankAbove5CR({
         <div className="mt-4">
           <Field label="Remarks & Observations">
             <textarea
-              className={inputCls + ' min-h-[80px]'}
+              className={inputCls + ' min-h-[80px] text-justify'}
               value={fields.remarksText}
               onChange={(e) => handleChange('remarksText', e.target.value)}
               disabled={isReadOnly}

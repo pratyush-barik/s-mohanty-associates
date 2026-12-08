@@ -58,7 +58,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: fullLabel,
-        value: val || 'NA',
+        value: val || '-',
         labelWidth: labelW,
         valueWidth: CONTENT_W - labelW,
       },
@@ -81,13 +81,13 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
       { n: '1', l: 'Purpose of valuation', v: this.getF('purposeOfValuation', '') },
       { n: '2', l: 'Date of inspection and valuation', v: this.getF('inspectionDate', '') },
       { n: '3', l: 'Valuer code', v: this.getF('valuerCode') },
-      { n: '4', l: 'Suburb name', v: this.getF('suburbName', 'NA') },
+      { n: '4', l: 'Suburb name', v: this.getF('suburbName', '-') },
       { n: '5', l: 'Cluster id', v: this.getF('clusterId') },
       { n: '6', l: 'Customer name', v: this.getF('customerName', '') },
-      { n: '7', l: 'Project name (if any)', v: this.getF('projectName', 'NA') },
+      { n: '7', l: 'Project name (if any)', v: this.getF('projectName', '-') },
       { n: '8', l: 'Name of the owners of the property', v: this.getF('ownerName', '') },
-      { n: '9', l: 'Flat & Floor No', v: this.getF('flatFloorNo', 'NA') },
-      { n: '10', l: 'Name of the building', v: this.getF('buildingName', 'NA') },
+      { n: '9', l: 'Flat & Floor No', v: this.getF('flatFloorNo', '-') },
+      { n: '10', l: 'Name of the building', v: this.getF('buildingName', '-') },
       { n: '11', l: 'Brief description of the property (Khata, Plot, Mouza, PS, Tahasil, Dist, State, Pin)', v: this.getF('propertyDescription', '') },
       { n: '12', l: 'Location, street, ward no', v: this.getF('locationStreetWard', '') },
       { n: '13', l: 'S. No., plot no. and C.T.S. No.', v: this.getF('sNoPlotNoCtsNo', '') },
@@ -99,7 +99,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
       { n: '19', l: 'Area of the land and other details', v: this.getF('landAreaOtherDetails', '') },
       { n: '20', l: 'Land tenure', v: this.getF('landTenure', 'Freehold') },
       { n: '21', l: 'Approvals for drawings from municipal authorities', v: this.getF('approvalDrawings', '') },
-      { n: '22', l: 'Name of co-operative Housing society', v: this.getF('cooperativeSocietyDetails', 'NA') },
+      { n: '22', l: 'Name of co-operative Housing society', v: this.getF('cooperativeSocietyDetails', '-') },
       { n: '23', l: 'Identified by', v: this.getF('identifiedBy', '') },
       { n: '24', l: 'Visited by', v: this.getF('visitedBy', '') },
     ];
@@ -115,7 +115,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     // ==========================================
     this.drawTataPartHeader('B', 'Details of Structure and Specification');
 
-    this.drawTataRow('1', 'Year of construction', formatYearsValue(this.getF('yearOfConstruction'), 'NA'));
+    this.drawTataRow('1', 'Year of construction', formatYearsValue(this.getF('yearOfConstruction'), '-'));
     this.drawTataRow('2', 'Age of the building and anticipated future life', this.getF('ageAndLife'));
     this.drawTataRow('3', 'Present condition of flat & building and maintenance & repair required, if any', this.getF('presentCondition'));
     this.drawTataRow('4', 'Type of construction', this.getF('typeOfConstruction', 'RCC Roofing'));
@@ -141,8 +141,8 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     directions.forEach(d => {
       this.drawKeyValueRow([
         { label: d.dir, value: '', labelWidth: boundaryHeaderW, valueWidth: 0, labelBold: true },
-        { label: '', value: d.sketch || 'NA', labelWidth: 0, valueWidth: boundaryColW },
-        { label: '', value: d.site || 'NA', labelWidth: 0, valueWidth: boundaryColW },
+        { label: '', value: d.sketch || '-', labelWidth: 0, valueWidth: boundaryColW },
+        { label: '', value: d.site || '-', labelWidth: 0, valueWidth: boundaryColW },
       ]);
     });
 
@@ -154,17 +154,17 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     this.drawTataPartHeader('C', 'Details for the Property Under Reference');
 
     const pC = [
-      { n: '1', l: 'Estimated date of completion', v: this.getF('estimatedDateCompletion', 'NA') },
-      { n: '2', l: 'Permitted use', v: this.getF('permittedUse', 'NA') },
+      { n: '1', l: 'Estimated date of completion', v: this.getF('estimatedDateCompletion', '-') },
+      { n: '2', l: 'Permitted use', v: this.getF('permittedUse', '-') },
       { n: '3', l: 'Actual use', v: this.getF('actualUse', 'Commercial') },
       { n: '4', l: 'No. of floors', v: this.getF('noOfFloors') },
       { n: '5', l: 'No. of lifts', v: this.getF('noOfLifts', 'Nil') },
-      { n: '6', l: 'Tanks & pumps', v: this.getF('tanksAndPumps', 'NA') },
-      { n: '7', l: 'Flooring open spaces & common staircase', v: this.getF('flooringOpenSpaces', 'NA') },
+      { n: '6', l: 'Tanks & pumps', v: this.getF('tanksAndPumps', '-') },
+      { n: '7', l: 'Flooring open spaces & common staircase', v: this.getF('flooringOpenSpaces', '-') },
       { n: '8', l: 'Compound wall & gates', v: this.getF('compoundWallGates') },
       { n: '9', l: 'Elevation', v: this.getF('elevation') },
-      { n: '10', l: 'Amenities', v: this.getF('amenities', 'NA') },
-      { n: '11', l: 'Comments on specification', v: this.getF('commentsOnSpecification', 'NA') },
+      { n: '10', l: 'Amenities', v: this.getF('amenities', '-') },
+      { n: '11', l: 'Comments on specification', v: this.getF('commentsOnSpecification', '-') },
     ];
 
     pC.forEach(item => {
@@ -177,18 +177,18 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
 
     const pCUnit = [
       { n: '1', l: 'No. of floors and flats', v: this.getF('unitFloorsFlats') },
-      { n: '2', l: 'Rooms', v: this.getF('unitRooms', 'NA') },
-      { n: '3', l: 'Balconies', v: this.getF('unitBalconies', 'NA') },
-      { n: '4', l: 'Walls and plaster finish', v: this.getF('unitWallsPlaster', 'NA') },
-      { n: '5', l: 'Doors and windows', v: this.getF('unitDoorsWindows', 'NA') },
-      { n: '6', l: 'Flooring', v: this.getF('unitFlooring', 'NA') },
-      { n: '7', l: 'Sanitary and toilets', v: this.getF('unitSanitaryToilets', 'NA') },
-      { n: '8', l: 'Kitchen sink & fittings', v: this.getF('unitKitchenSink', 'NA') },
-      { n: '9', l: 'Plumbing', v: this.getF('unitPlumbing', 'NA') },
-      { n: '10', l: 'Electrical', v: this.getF('unitElectrical', 'NA') },
+      { n: '2', l: 'Rooms', v: this.getF('unitRooms', '-') },
+      { n: '3', l: 'Balconies', v: this.getF('unitBalconies', '-') },
+      { n: '4', l: 'Walls and plaster finish', v: this.getF('unitWallsPlaster', '-') },
+      { n: '5', l: 'Doors and windows', v: this.getF('unitDoorsWindows', '-') },
+      { n: '6', l: 'Flooring', v: this.getF('unitFlooring', '-') },
+      { n: '7', l: 'Sanitary and toilets', v: this.getF('unitSanitaryToilets', '-') },
+      { n: '8', l: 'Kitchen sink & fittings', v: this.getF('unitKitchenSink', '-') },
+      { n: '9', l: 'Plumbing', v: this.getF('unitPlumbing', '-') },
+      { n: '10', l: 'Electrical', v: this.getF('unitElectrical', '-') },
       { n: '11', l: 'Actual area (carpet/SBU/saleable)', v: this.getF('unitActualArea') },
       { n: '12', l: 'Permitted area (carpet/SBU/saleable)', v: this.getF('unitPermittedArea') },
-      { n: '13', l: 'Sale agreement area', v: this.getF('unitSaleAgreementArea', 'NA') },
+      { n: '13', l: 'Sale agreement area', v: this.getF('unitSaleAgreementArea', '-') },
       { n: '14', l: 'Adherence to sanction plan', v: this.getF('unitAdherencePlan') },
       { n: '15', l: 'Deviation observed', v: this.getF('unitDeviationObserved', 'Nil') },
       { n: '16', l: 'Risk of demolition', v: this.getF('unitDemolitionRisk', 'Low') },
@@ -232,15 +232,15 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     if (hasFlatValuation) {
       this.drawSubSectionHeader('1. DETAILS FOR FLAT VALUATION');
       const pEFlat = [
-        { n: '1', l: 'FMV per sqft', v: this.getF('flatFmvPerSqft', 'NA') },
-        { n: '2', l: 'Present replacement cost of flat', v: this.getF('flatReplacementCost', 'NA') },
-        { n: '3', l: 'Depreciated value of flat', v: this.getF('flatDepreciatedValue', 'NA') },
-        { n: '4', l: 'Life of building & validity of estimate', v: this.getF('flatLifeAndValidity', 'NA') },
-        { n: '5', l: 'Deductions for repairs/maintenance', v: this.getF('flatRepairDeductions', 'NA') },
-        { n: '6', l: 'Valuation of flat', v: this.getF('flatValuationTotal', 'NA') },
-        { n: '7', l: 'Forced sale value', v: this.getF('flatForcedSaleValue', 'NA') },
-        { n: '8', l: 'Insurance value', v: this.getF('flatInsuranceValue', 'NA') },
-        { n: '9', l: 'Additional comments', v: this.getF('flatAdditionalComments', 'NA') },
+        { n: '1', l: 'FMV per Sq.ft.', v: this.getF('flatFmvPerSqft', '-') },
+        { n: '2', l: 'Present replacement cost of flat', v: this.getF('flatReplacementCost', '-') },
+        { n: '3', l: 'Depreciated value of flat', v: this.getF('flatDepreciatedValue', '-') },
+        { n: '4', l: 'Life of building & validity of estimate', v: this.getF('flatLifeAndValidity', '-') },
+        { n: '5', l: 'Deductions for repairs/maintenance', v: this.getF('flatRepairDeductions', '-') },
+        { n: '6', l: 'Valuation of flat', v: this.getF('flatValuationTotal', '-') },
+        { n: '7', l: 'Forced sale value', v: this.getF('flatForcedSaleValue', '-') },
+        { n: '8', l: 'Insurance value', v: this.getF('flatInsuranceValue', '-') },
+        { n: '9', l: 'Additional comments', v: this.getF('flatAdditionalComments', '-') },
       ];
       pEFlat.forEach(item => this.drawTataRow(item.n, item.l, item.v));
       this.advanceCursor(4);
@@ -269,17 +269,24 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     const actualBuaSqft = isNAVal(rawActualBua) ? 0 : parseFloat(String(rawActualBua).replace(/,/g, '')) || 0;
     const totalMarketValue = isBothNA ? 0 : parseFloat(String(this.getF('totalMarketValue', landValueA + totalConstructionValueB)).replace(/,/g, '')) || (landValueA + totalConstructionValueB);
 
-    const forcedSaleValue = isBothNA ? 0 : parseFloat(String(this.getF('forcedSaleValue', Math.round(totalMarketValue * 0.8))).replace(/,/g, '')) || Math.round(totalMarketValue * 0.8);
-    const insuranceValue = isBldgNA ? 0 : parseFloat(String(this.getF('insuranceValue', Math.round(totalConstructionValueB * 0.85))).replace(/,/g, '')) || Math.round(totalConstructionValueB * 0.85);
+    const fPctRaw = String(this.getF('forcedSalePct', '80') || '80').trim();
+    const fPctNum = parseFloat(fPctRaw);
+    const effectiveFPct = !isNaN(fPctNum) ? fPctNum : 80;
+    const iPctRaw = String(this.getF('insurancePct', '85') || '85').trim();
+    const iPctNum = parseFloat(iPctRaw);
+    const effectiveIPct = !isNaN(iPctNum) ? iPctNum : 85;
 
-    this.drawTataRow('1', 'Land Area', isNAVal(rawLandArea) ? 'NA' : `${landArea.toLocaleString('en-IN')} sqft`);
-    this.drawTataRow('2', 'Current Government Approved Rates', this.getF('govtApprovedLandRateText', `Rs.${this.getF('govtApprovedLandRate')}/- per sqft of land`));
-    this.drawTataRow('3', 'Recommended Rate and Basis of Recommendation', isNAVal(rawRecLandRate) ? `NA\nBasis: ${this.getF('basisRecommendation', '')}` : `Rs.${recommendedLandRate.toLocaleString('en-IN')}/- per sqft\nBasis: ${this.getF('basisRecommendation', '')}`);
+    const forcedSaleValue = isBothNA ? 0 : parseFloat(String(this.getF('forcedSaleValue', Math.round(totalMarketValue * (effectiveFPct / 100)))).replace(/,/g, '')) || Math.round(totalMarketValue * (effectiveFPct / 100));
+    const insuranceValue = isBldgNA ? 0 : parseFloat(String(this.getF('insuranceValue', Math.round(totalConstructionValueB * (effectiveIPct / 100)))).replace(/,/g, '')) || Math.round(totalConstructionValueB * (effectiveIPct / 100));
+
+    this.drawTataRow('1', 'Land Area', isNAVal(rawLandArea) ? 'NA' : `${landArea.toLocaleString('en-IN')} Sq.ft.`);
+    this.drawTataRow('2', 'Current Government Approved Rates', this.getF('govtApprovedLandRateText', `Rs.${this.getF('govtApprovedLandRate')}/- per Sq.ft. of land`));
+    this.drawTataRow('3', 'Recommended Rate and Basis of Recommendation', isNAVal(rawRecLandRate) ? `NA\nBasis: ${this.getF('basisRecommendation', '')}` : `Rs.${recommendedLandRate.toLocaleString('en-IN')}/- per Sq.ft.\nBasis: ${this.getF('basisRecommendation', '')}`);
     this.drawTataRow('4', 'Land value (A)', isLandNA ? 'NA' : `Rs. ${formatIndianCurrency(landValueA)}/-`);
-    this.drawTataRow('5', 'Approved BUA of Building (GF)', isNAVal(rawApprovedBua) ? 'NA' : `${approvedBuaSqft.toLocaleString('en-IN')} sqft`);
-    this.drawTataRow('6', 'Construction cost per sqft', isNAVal(rawConstrRate) ? 'NA' : `Rs. ${constructionCostPerSqft.toLocaleString('en-IN')}/- per sqft`);
+    this.drawTataRow('5', 'Approved BUA of Building (GF)', isNAVal(rawApprovedBua) ? 'NA' : `${approvedBuaSqft.toLocaleString('en-IN')} Sq.ft.`);
+    this.drawTataRow('6', 'Construction cost per Sq.ft.', isNAVal(rawConstrRate) ? 'NA' : `Rs. ${constructionCostPerSqft.toLocaleString('en-IN')}/- per Sq.ft.`);
     this.drawTataRow('7', 'Total value of construction RCC (B)', isBldgNA ? 'NA' : `Rs. ${formatIndianCurrency(totalConstructionValueB)}/-`);
-    this.drawTataRow('8', 'Actual BUA of Building', isNAVal(rawActualBua) ? 'NA' : `${actualBuaSqft.toLocaleString('en-IN')} sqft`);
+    this.drawTataRow('8', 'Actual BUA of Building', isNAVal(rawActualBua) ? 'NA' : `${actualBuaSqft.toLocaleString('en-IN')} Sq.ft.`);
     this.drawTataRow('9', 'Deviation if any', this.getF('deviationDetails', 'Nil'));
     this.drawTataRow('10', 'Construction value considered', this.getF('constructionValueConsideredText', isBldgNA ? 'NA' : `Approved BUA only (Rs. ${formatIndianCurrency(totalConstructionValueB)}/-)`));
 
@@ -298,7 +305,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       {
-        label: '12. Forced sale value (80% of Market Value)',
+        label: `12. Forced sale value (${fPctRaw}% of Market Value)`,
         value: isBothNA ? 'NA' : `Rs. ${formatIndianCurrency(forcedSaleValue)}/-`,
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,
@@ -309,7 +316,7 @@ export class PDFTataCapitalSMEBLGRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       {
-        label: '13. Insurance Value (85% of Construction Value)',
+        label: `13. Insurance Value (${iPctRaw}% of Construction Value)`,
         value: isBldgNA ? 'NA' : `Rs. ${formatIndianCurrency(insuranceValue)}/-`,
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,

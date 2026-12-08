@@ -58,7 +58,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
       },
       {
         label: label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: false,
@@ -148,7 +148,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         { label: idx === 0 ? '5' : '', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
         { label: idx === 0 ? 'Location' : '', value: '', labelWidth: 130, valueWidth: 0, labelBold: idx === 0 },
-        { label: r.label, value: r.val || 'NA', labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
+        { label: r.label, value: r.val || '-', labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
       ]);
     });
 
@@ -190,8 +190,8 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
       { label: 'Property Identified through', val: this.getF('propertyIdentifiedThrough', '') },
       { label: 'Type of structure', val: this.getF('structureType', '') },
       { label: 'Land', val: this.getF('landPlotAreaDesc', '') },
-      { label: 'No of Blocks', val: this.getF('noOfBlocks', 'NA') },
-      { label: 'No of Units', val: this.getF('noOfUnits', 'NA') },
+      { label: 'No of Blocks', val: this.getF('noOfBlocks', '-') },
+      { label: 'No of Units', val: this.getF('noOfUnits', '-') },
       { label: 'No. of Floors', val: this.getF('noOfFloors', '') },
       { label: 'No. of Lifts', val: this.getF('noOfLifts', 'Nil') },
     ];
@@ -199,16 +199,16 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         { label: idx === 0 ? '10' : '', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
         { label: idx === 0 ? 'Building details' : '', value: '', labelWidth: 130, valueWidth: 0, labelBold: idx === 0 },
-        { label: r.label, value: r.val || 'NA', labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
+        { label: r.label, value: r.val || '-', labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
       ]);
     });
 
     // 11. Unit details
     const unitRows = [
-      { label: 'Located on Floor No.', val: this.getF('unitFloorNo', 'NA') },
+      { label: 'Located on Floor No.', val: this.getF('unitFloorNo', '-') },
       { label: 'No. of rooms', val: this.getF('unitRooms') },
-      { label: 'Built up area', val: formatAreaValue(this.getF('unitBuaMeasured', ''), 'Sq.ft.', 'NA') },
-      { label: 'Carpet area(approx.)', val: formatAreaValue(this.getF('unitCarpetArea', ''), 'Sq.ft.', 'NA') },
+      { label: 'Built up area', val: formatAreaValue(this.getF('unitBuaMeasured', ''), 'Sq.ft.', '-') },
+      { label: 'Carpet area(approx.)', val: formatAreaValue(this.getF('unitCarpetArea', ''), 'Sq.ft.', '-') },
       { label: 'Land freehold or leasehold', val: this.getF('landFreeholdLeasehold') },
     ];
     unitRows.forEach((r, idx) => {
@@ -216,7 +216,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
         { label: idx === 0 ? '11' : '', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
         { label: idx === 0 ? 'Unit details' : '', value: '', labelWidth: 130, valueWidth: 0, labelBold: idx === 0 },
         { label: r.label, value: '', labelWidth: 170, valueWidth: 0 },
-        { label: r.val || 'NA', value: '', labelWidth: CONTENT_W - 24 - 130 - 170, valueWidth: 0 },
+        { label: r.val || '-', value: '', labelWidth: CONTENT_W - 24 - 130 - 170, valueWidth: 0 },
       ]);
     });
 
@@ -260,10 +260,10 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     ]);
 
     const setbackSides = [
-      { name: 'Front', plan: this.getF('setbackFrontPlan', 'NA'), site: this.getF('setbackFrontSite', 'NA'), dev: this.getF('setbackFrontDev', 'Nil'), rem: this.getF('setbackFrontRem', 'NA') },
-      { name: 'Side1(Left)', plan: this.getF('setbackSide1Plan', 'NA'), site: this.getF('setbackSide1Site', 'NA'), dev: this.getF('setbackSide1Dev', ''), rem: this.getF('setbackSide1Rem', '') },
-      { name: 'Side2(Right)', plan: this.getF('setbackSide2Plan', 'NA'), site: this.getF('setbackSide2Site', 'NA'), dev: this.getF('setbackSide2Dev', ''), rem: this.getF('setbackSide2Rem', '') },
-      { name: 'Rear', plan: this.getF('setbackRearPlan', 'NA'), site: this.getF('setbackRearSite', 'NA'), dev: this.getF('setbackRearDev', ''), rem: this.getF('setbackRearRem', '') },
+      { name: 'Front', plan: this.getF('setbackFrontPlan', '-'), site: this.getF('setbackFrontSite', '-'), dev: this.getF('setbackFrontDev', 'Nil'), rem: this.getF('setbackFrontRem', '-') },
+      { name: 'Side1(Left)', plan: this.getF('setbackSide1Plan', '-'), site: this.getF('setbackSide1Site', '-'), dev: this.getF('setbackSide1Dev', ''), rem: this.getF('setbackSide1Rem', '') },
+      { name: 'Side2(Right)', plan: this.getF('setbackSide2Plan', '-'), site: this.getF('setbackSide2Site', '-'), dev: this.getF('setbackSide2Dev', ''), rem: this.getF('setbackSide2Rem', '') },
+      { name: 'Rear', plan: this.getF('setbackRearPlan', '-'), site: this.getF('setbackRearSite', '-'), dev: this.getF('setbackRearDev', ''), rem: this.getF('setbackRearRem', '') },
     ];
     setbackSides.forEach(s => {
       this.drawKeyValueRow([
@@ -279,7 +279,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     // 20. Floor Wise Area (In Sft.)
     this.drawKeyValueRow([
       { label: '20', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
-      { label: 'Floor Wise Area (In Sft.)', value: '', labelWidth: 130, valueWidth: 0, labelBold: true },
+      { label: 'Floor Wise Area (In Sq.ft.)', value: '', labelWidth: 130, valueWidth: 0, labelBold: true },
       { label: 'Basement', value: '', labelWidth: 50, valueWidth: 0, highlight: true },
       { label: 'Stilt', value: '', labelWidth: 50, valueWidth: 0, highlight: true },
       { label: 'Ground', value: '', labelWidth: 60, valueWidth: 0, highlight: true },
@@ -290,8 +290,8 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Permissible area', value: '', labelWidth: 130, valueWidth: 0 },
-      { label: '', value: this.getF('permBasement', 'NA'), labelWidth: 0, valueWidth: 50 },
-      { label: '', value: this.getF('permStilt', 'NA'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('permBasement', '-'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('permStilt', '-'), labelWidth: 0, valueWidth: 50 },
       { label: '', value: this.getF('permGround', ''), labelWidth: 0, valueWidth: 60 },
       { label: '', value: this.getF('permFirst', ''), labelWidth: 0, valueWidth: 60 },
       { label: '', value: this.getF('permSecond', 'Nil'), labelWidth: 0, valueWidth: 55 },
@@ -300,11 +300,11 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Total Constructed', value: '', labelWidth: 130, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('constBasement', 'NA'), labelWidth: 0, valueWidth: 50 },
-      { label: '', value: this.getF('constStilt', 'NA'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('constBasement', '-'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('constStilt', '-'), labelWidth: 0, valueWidth: 50 },
       { label: '', value: this.getF('constGround', ''), labelWidth: 0, valueWidth: 60 },
-      { label: '', value: this.getF('constFirst', 'NA'), labelWidth: 0, valueWidth: 60 },
-      { label: '', value: this.getF('constSecond', 'NA'), labelWidth: 0, valueWidth: 55 },
+      { label: '', value: this.getF('constFirst', '-'), labelWidth: 0, valueWidth: 60 },
+      { label: '', value: this.getF('constSecond', '-'), labelWidth: 0, valueWidth: 55 },
       { label: '', value: this.getF('constThird', 'Nil'), labelWidth: 0, valueWidth: CONTENT_W - 379 },
     ]);
 
@@ -318,8 +318,8 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '21', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
       { label: '(A)Description of Constructed Area and Rates', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
-      { label: 'Area(Sft.)', value: '', labelWidth: 70, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Rate/(Sft.)', value: '', labelWidth: 75, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Area(Sq.ft.)', value: '', labelWidth: 70, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Rate/(Sq.ft.)', value: '', labelWidth: 75, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Amount (Rs.)', value: '', labelWidth: CONTENT_W - 389, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
@@ -332,7 +332,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Land', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
-      { label: landArea ? `${landArea}sqft` : 'NA', value: '', labelWidth: 70, valueWidth: 0 },
+      { label: landArea ? `${landArea}Sq.ft.` : 'NA', value: '', labelWidth: 70, valueWidth: 0 },
       { label: `Rs. ${formatIndianCurrency(landRateNum)}/-`, value: '', labelWidth: 75, valueWidth: 0 },
       { label: `Rs. ${formatIndianCurrency(landVal)}/-`, value: '', labelWidth: CONTENT_W - 389, valueWidth: 0, labelBold: true },
     ]);
@@ -347,7 +347,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: constrDesc, value: '', labelWidth: 220, valueWidth: 0 },
-      { label: constrArea ? `${constrArea}sqft` : 'NA', value: '', labelWidth: 70, valueWidth: 0 },
+      { label: constrArea ? `${constrArea}Sq.ft.` : 'NA', value: '', labelWidth: 70, valueWidth: 0 },
       { label: `Rs. ${formatIndianCurrency(constrRateNum)}/-`, value: '', labelWidth: 75, valueWidth: 0 },
       { label: `Rs. ${formatIndianCurrency(constrVal)}/-`, value: '', labelWidth: CONTENT_W - 389, valueWidth: 0 },
     ]);
@@ -386,12 +386,12 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: '', value: this.getF('amenityCarParking', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityPlc', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityIdc', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityEdc', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityPowerBackup', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityOther', 'NA'), labelWidth: 0, valueWidth: CONTENT_W - 24 - 5 * amColW },
+      { label: '', value: this.getF('amenityCarParking', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityPlc', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityIdc', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityEdc', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityPowerBackup', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityOther', '-'), labelWidth: 0, valueWidth: CONTENT_W - 24 - 5 * amColW },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
@@ -404,7 +404,7 @@ export class PDFNeoGrowthRenderer extends PDFBankRenderer {
     const forcedSalePct = parseSafeFloat(this.getF('forcedSalePercent', 80), 80);
     const forcedSaleValRaw = this.getF('forcedSaleValue', '');
     const forcedSaleVal = forcedSaleValRaw !== '' ? parseSafeFloat(forcedSaleValRaw, 0) : calculatePercentageValue(totalMarketVal, forcedSalePct);
-    const approxRentals = formatRupeesValue(this.getF('approxRentals', ''), 'NA');
+    const approxRentals = formatRupeesValue(this.getF('approxRentals', ''), '-');
 
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },

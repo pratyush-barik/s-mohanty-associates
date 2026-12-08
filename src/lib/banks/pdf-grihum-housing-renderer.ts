@@ -99,7 +99,7 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
     if (str.toLowerCase() === 'custom') {
       const customRaw = this.fields[`${key}Custom`];
       const customStr = customRaw !== undefined && customRaw !== null ? String(customRaw).trim() : '';
-      return customStr || defaultVal || 'NA';
+      return customStr || defaultVal || '-';
     }
     return str;
   }
@@ -130,7 +130,7 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: labelW,
         valueWidth: CONTENT_W - labelW,
         highlight,
@@ -153,7 +153,7 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: l1,
-        value: v1 || 'NA',
+        value: v1 || '-',
         labelWidth: lw,
         valueWidth: halfW - lw,
         highlight: opts?.h1,
@@ -163,7 +163,7 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       },
       {
         label: l2,
-        value: v2 || 'NA',
+        value: v2 || '-',
         labelWidth: lw,
         valueWidth: halfW - lw,
         highlight: opts?.h2,
@@ -281,16 +281,16 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       ? (f.grihamDateOfValuation ?? '')
       : (f.grihamDateOfValuation || todayIso);
 
-    const proposalNo = String(f.refNo || f.grihamProposalNo || this.projectCode || '').trim() || 'NA';
+    const proposalNo = String(f.refNo || f.grihamProposalNo || this.projectCode || '').trim() || '-';
     const sourcingBranch = this.getCustomSelectVal('grihamSourcingBranch', 'Bhubaneswar');
     const distFromBranch = this.formatDistanceKm(f.grihamDistanceSourcingBranch, 'NA');
     const caseType = this.getCustomSelectVal('grihamCaseType', 'LAP');
 
     this.drawTwoColRow(
       'Name of Valuation Agency',
-      effectiveAgency || 'NA',
+      effectiveAgency || '-',
       'Date of Valuation',
-      formatReportDate(effectiveValuationDateRaw, 'NA'),
+      formatReportDate(effectiveValuationDateRaw, '-'),
       { b1: true }
     );
     this.drawTwoColRow(
@@ -310,7 +310,7 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
     // ─── Section 2: Scope of Enquiries and Investigation ──────────────────────
     this.drawSectionHeader('2. SCOPE OF ENQUIRIES AND INVESTIGATION');
 
-    const dateOfInspection = formatReportDate(f.grihamDateOfInspection, 'NA');
+    const dateOfInspection = formatReportDate(f.grihamDateOfInspection, '-');
     const personMetAtSite = this.getVal('grihamPersonMetAtSite', 'NA');
     const identifiedThrough = this.getCustomSelectVal('grihamIdentifiedThrough', 'Legal docs');
 
@@ -334,11 +334,11 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       'Identified Through',
       identifiedThrough,
       'Date of Report Submission',
-      formatReportDate(effectiveSubmissionDateRaw, 'NA')
+      formatReportDate(effectiveSubmissionDateRaw, '-')
     );
     this.drawTwoColRow(
       'Authorized Signatory Name',
-      effectiveSignatory || 'NA',
+      effectiveSignatory || '-',
       'Name of Visiting Engineer',
       engineerVisited
     );
@@ -384,8 +384,8 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       coApplicantDisplay,
       { b1: true }
     );
-    this.drawFullRow('Address as per TRF', effectiveTrfAddress || 'NA');
-    this.drawFullRow('Address as per Actual at Site', effectiveActualAddress || 'NA');
+    this.drawFullRow('Address as per TRF', effectiveTrfAddress || '-');
+    this.drawFullRow('Address as per Actual at Site', effectiveActualAddress || '-');
     this.drawTwoColRow(
       'Type of Property',
       propertyType,
@@ -420,7 +420,7 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       const actualVal = f.grihamBoundariesActualEditOn
         ? String(f[`grihamBoundary${d.key}Actual`] ?? '').trim()
         : (String(f[`grihamBoundary${d.key}Actual`] || '').trim() || docsVal);
-      return [d.label, docsVal || 'NA', actualVal || 'NA'];
+      return [d.label, docsVal || '-', actualVal || '-'];
     });
     this.drawTable(
       ['Direction', 'As per Documents', 'As per Actual at Site'],
@@ -507,7 +507,7 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
     const propertyIdentifiable = this.getVal('grihamPropertyIdentifiable', 'Yes');
 
     this.drawFullRow('Name of Current Owner / Seller', currentOwnerSeller, false, true);
-    this.drawFullRow('Address as per Document', effectiveDocAddress || 'NA');
+    this.drawFullRow('Address as per Document', effectiveDocAddress || '-');
     this.drawFullRow('Documents Provided by GHFL', docsProvided);
     this.drawTwoColRow(
       'Status of Land Holding',
@@ -709,9 +709,9 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
     );
     this.drawTwoColRow(
       'Present Age of Property',
-      formatYearsValue(effectiveAge, 'NA'),
+      formatYearsValue(effectiveAge, '-'),
       'Future Physical Life',
-      formatYearsValue(effectiveFutureLife, 'NA')
+      formatYearsValue(effectiveFutureLife, '-')
     );
     this.drawTwoColRow(
       'Condition of the Property',
@@ -752,7 +752,7 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       const raw = f[key];
       if (raw === undefined) return defaultVal;
       const str = String(raw).trim();
-      return str || 'NA';
+      return str || '-';
     };
 
     this.drawTwoColRow(
@@ -898,7 +898,10 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       : (autoMvPresent > 0 ? String(autoMvPresent) : String(f.grihamValuationMarketValuePresent || '').trim());
 
     const mvNum = parseSafeFloat(effectiveMvPresent);
-    const autoDistress = mvNum > 0 ? Math.round(mvNum * 0.75) : 0;
+    const dPctRaw = String(f.grihamValuationDistressPct ?? '75').trim() || '75';
+    const dPctNum = parseFloat(dPctRaw);
+    const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 75;
+    const autoDistress = mvNum > 0 ? Math.round(mvNum * (effectiveDPct / 100)) : 0;
 
     const effectiveDistress = f.grihamValuationDistressValueEditOn
       ? String(f.grihamValuationDistressValue ?? '').trim()
@@ -929,32 +932,32 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       'Land Area (As per Legal Docs)',
       landAreaDocs,
       'Land Area (In Sq.ft.)',
-      formatAreaValue(landAreaSqftRaw, 'Sq.ft.', 'NA')
+      formatAreaValue(landAreaSqftRaw, 'Sq.ft.', '-')
     );
     this.drawTwoColRow(
       'Adoptable Built-up Area',
-      formatAreaValue(effectiveAdoptableBua, 'Sq.ft.', 'NA'),
+      formatAreaValue(effectiveAdoptableBua, 'Sq.ft.', '-'),
       'Current Market Rate in Locality',
       this.getVal('grihamValuationMarketRateRange', 'NA')
     );
     this.drawTwoColRow(
       'Recommended Rate of Land',
-      formatRatePerUnitValue(f.grihamValuationRecommendedLandRate, 'Sq.ft.', 'NA'),
+      formatRatePerUnitValue(f.grihamValuationRecommendedLandRate, 'Sq.ft.', '-'),
       'Construction Cost',
-      formatRatePerUnitValue(f.grihamValuationConstructionCostPerSqft, 'Sq.ft.', 'NA')
+      formatRatePerUnitValue(f.grihamValuationConstructionCostPerSqft, 'Sq.ft.', '-')
     );
 
     this.advanceCursor(4);
     this.drawSubBanner('Valuation & Costing Breakdown (Market & Cost Approach)');
-    this.drawFullRow('Total Land Value', formatRupeesValue(effectiveTotalLandValue, 'NA'), false, true);
-    this.drawFullRow('Total Construction Value (100% Complete)', formatRupeesValue(effectiveConst100, 'NA'));
+    this.drawFullRow('Total Land Value', formatRupeesValue(effectiveTotalLandValue, '-'), false, true);
+    this.drawFullRow('Total Construction Value (100% Complete)', formatRupeesValue(effectiveConst100, '-'));
     this.drawFullRow(
       `Total Construction Value (Present Stage @ ${completionPct}%)`,
-      formatRupeesValue(effectiveConstPresent, 'NA')
+      formatRupeesValue(effectiveConstPresent, '-')
     );
     this.drawFullRow(
       'Market Value (Present Completed Property)',
-      formatRupeesValue(effectiveMvPresent, 'NA'),
+      formatRupeesValue(effectiveMvPresent, '-'),
       true,
       true
     );
@@ -962,8 +965,8 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
       this.drawFullRow('Market Value in Words', rupeesInWords(mvNum), false, true);
     }
     this.drawFullRow(
-      'Distress Value (@ 75% of Market Value)',
-      formatRupeesValue(effectiveDistress, 'NA'),
+      `Distress Value (@ ${dPctRaw}% of Market Value)`,
+      formatRupeesValue(effectiveDistress, '-'),
       true,
       true
     );
@@ -975,15 +978,15 @@ export class PDFGrihumHousingRenderer extends PDFBankRenderer {
     this.drawSubBanner('Government Guideline Rates & Benchmark Valuation');
     this.drawTwoColRow(
       'Govt. Guideline for Land',
-      formatRatePerUnitValue(f.grihamValuationGovtLandRatePerSqft, 'Sq.ft.', 'NA'),
+      formatRatePerUnitValue(f.grihamValuationGovtLandRatePerSqft, 'Sq.ft.', '-'),
       'Total Land Value (Govt. Rate)',
-      formatRupeesValue(effectiveGovtLandValue, 'NA')
+      formatRupeesValue(effectiveGovtLandValue, '-')
     );
     this.drawTwoColRow(
       'Govt. Guideline for Flats',
-      formatRatePerUnitValue(f.grihamValuationGovtFlatRatePerSqft, 'Sq.ft.', 'NA'),
+      formatRatePerUnitValue(f.grihamValuationGovtFlatRatePerSqft, 'Sq.ft.', '-'),
       'Total Flat Value (Govt. Rate)',
-      formatRupeesValue(effectiveGovtFlatValue, 'NA')
+      formatRupeesValue(effectiveGovtFlatValue, '-')
     );
 
     // ─── Signatory / Signature & Stamp Block ──────────────────────────────────

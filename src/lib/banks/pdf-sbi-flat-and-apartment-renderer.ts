@@ -55,6 +55,7 @@ import {
   OPT_BG,
   LINE_HEIGHT,
   fetchBytes,
+  formatEmptyAsDash,
 } from '../pdf-bank-renderer';
 
 export interface SBIFlatReportFields {
@@ -214,6 +215,8 @@ export interface SBIFlatReportFields {
   sbiFlatReplacementCostOfFlat?: string;
   sbiFlatBuildingAge?: string;
   sbiFlatBuildingLife?: string;
+  sbiFlatSalvagePct?: string;
+  salvagePct?: string;
   sbiFlatDepreciationSalvagePercentage?: string;
   sbiFlatDepreciationRatio?: string;
   sbiFlatTotalCompositeRateArrived?: string;
@@ -547,18 +550,18 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       { label: 'iii)', value: docs[2] || '' },
     ], 'List of documents produced for perusal');
 
-    this.draw2ColRow('4.', 'Name of the Owner and his / their address (es) with Phone no. (details of share of each owner incase of joint ownership)', d.sbiFlatOwnerNameAndAddress || d.ownerNameAndAddress || 'NA');
-    this.draw2ColRow('5.', 'Brief description of the property (Including leasehold / freehold etc)', d.sbiFlatPropertyDescription || d.propertyDescription || 'NA');
+    this.draw2ColRow('4.', 'Name of the Owner and his / their address (es) with Phone no. (details of share of each owner incase of joint ownership)', formatEmptyAsDash(d.sbiFlatOwnerNameAndAddress || d.ownerNameAndAddress));
+    this.draw2ColRow('5.', 'Brief description of the property (Including leasehold / freehold etc)', formatEmptyAsDash(d.sbiFlatPropertyDescription || d.propertyDescription));
 
     this.drawSubTableRow('6.', [
-      { label: 'a) Plot No. / Survey No.', value: d.sbiFlatPlotNo || d.plotNo || 'NA' },
-      { label: 'b) Door No.', value: d.sbiFlatDoorNo || d.doorNo || 'NA' },
-      { label: 'c) T. S. No. / Village', value: d.sbiFlatTsNo || d.tsNoVillage || 'NA' },
-      { label: 'd) Ward / Taluka', value: d.sbiFlatWard || d.wardTaluka || 'NA' },
-      { label: 'e) Mandal / District', value: d.sbiFlatDistrict || d.mandalDistrict || 'NA' },
+      { label: 'a) Plot No. / Survey No.', value: formatEmptyAsDash(d.sbiFlatPlotNo || d.plotNo) },
+      { label: 'b) Door No.', value: formatEmptyAsDash(d.sbiFlatDoorNo || d.doorNo) },
+      { label: 'c) T. S. No. / Village', value: formatEmptyAsDash(d.sbiFlatTsNo || d.tsNoVillage) },
+      { label: 'd) Ward / Taluka', value: formatEmptyAsDash(d.sbiFlatWard || d.wardTaluka) },
+      { label: 'e) Mandal / District', value: formatEmptyAsDash(d.sbiFlatDistrict || d.mandalDistrict) },
     ], 'Location of property');
 
-    this.draw2ColRow('7.', 'Postal address of the property', d.sbiFlatPostalAddress || d.postalAddress || 'NA');
+    this.draw2ColRow('7.', 'Postal address of the property', formatEmptyAsDash(d.sbiFlatPostalAddress || d.postalAddress));
 
     this.drawSubTableRow('8.', [
       { label: 'City', value: d.cityTown || '' },
@@ -582,10 +585,10 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.drawBoundariesTable(d);
     this.drawDimensionsTable(d, true);
 
-    const coordsStr = d.sbiFlatCoordinates || d.coordinatesText || ((d.sbiFlatLatitude || d.latitude) && (d.sbiFlatLongitude || d.longitude) ? `Latitude: ${d.sbiFlatLatitude || d.latitude}, Longitude: ${d.sbiFlatLongitude || d.longitude}` : 'NA');
-    this.draw2ColRow('14.2', 'Latitude, Longitude and Coordinates of the site', coordsStr);
+    const coordsStr = d.sbiFlatCoordinates || d.coordinatesText || ((d.sbiFlatLatitude || d.latitude) && (d.sbiFlatLongitude || d.longitude) ? `Latitude: ${d.sbiFlatLatitude || d.latitude}, Longitude: ${d.sbiFlatLongitude || d.longitude}` : '-');
+    this.draw2ColRow('14.2', 'Latitude, Longitude and Coordinates of the site', formatEmptyAsDash(coordsStr));
 
-    this.draw2ColRow('15', 'Extent of the site of the Project', d.sbiFlatExtentOfSiteProject || d.extentOfProjectSite || 'NA');
+    this.draw2ColRow('15', 'Extent of the site of the Project', formatEmptyAsDash(d.sbiFlatExtentOfSiteProject || d.extentOfProjectSite));
     this.draw2ColRow('16', 'Extent of the site considered for valuation (least of 14 A & 14 B)', d.sbiFlatExtentOfSiteValuation || d.extentConsideredValuation || '');
     this.draw2ColRow('17', 'Whether occupied by the owner / tenant? If occupied by tenant, since how long? Rent Received per month.', d.sbiFlatOccupancyStatus || d.occupancyStatusOwnerTenant || 'The Flat is occupied by Owner');
     this.draw2ColRow('18', 'Date of issue and validity of layout of approved map / plan', d.sbiFlatApprovedPlanDateValidity || d.approvedPlanValidity || '');
@@ -594,18 +597,18 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       ? (d.sbiFlatPlanAuthenticityVerified ? 'Yes, Verified from the authenticated authority' : 'No')
       : (d.approvedPlanAuthenticity || 'Yes, Verified from the authenticated authority');
     this.draw2ColRow('20', 'Whether genuineness or authenticity of approved map / plan is verified', planAuthVerified);
-    this.draw2ColRow('21', 'Any other comments by our empanelled valuers on authentic of approved plan', d.sbiFlatValuerCommentsOnPlan || d.valuerCommentsOnPlan || 'Yes, The approval plan is authenticated');
+    this.draw2ColRow('21', 'Any other comments by our empanelled valuers on authentic of approved plan', d.sbiFlatValuerCommentsOnPlan || d.valuerCommentsOnPlan || 'Yes, The approval plan is authenticated', { valueAlign: 'justify' });
 
     // ── SECTION II. APARTMENT BUILDING ──
     this.drawSectionHeaderRow('II.', 'APARTMENT BUILDING');
     this.draw2ColRow('1.', 'Nature of the Apartment', d.sbiFlatNatureOfApartment || d.natureOfApartment || '');
 
     this.drawSubTableRow('2.', [
-      { label: 'T.S. No', value: d.sbiFlatAptLocationTsNo || d.aptLocationTsNo || 'NA' },
-      { label: 'Block No', value: d.sbiFlatAptLocationBlockNo || d.aptLocationBlockNo || '' },
-      { label: 'Ward No', value: d.sbiFlatAptLocationWardNo || d.aptLocationWardNo || '' },
-      { label: 'Village/Municipality/Corporation', value: d.sbiFlatAptLocationVillageCorp || d.aptLocationVillageCorp || '' },
-      { label: 'Door No., Street or Road (Pin Code)', value: d.sbiFlatAptLocationDoorRoadPin || d.aptLocationDoorRoadPin || 'NA' },
+      { label: 'T.S. No', value: formatEmptyAsDash(d.sbiFlatAptLocationTsNo || d.aptLocationTsNo) },
+      { label: 'Block No', value: formatEmptyAsDash(d.sbiFlatAptLocationBlockNo || d.aptLocationBlockNo) },
+      { label: 'Ward No', value: formatEmptyAsDash(d.sbiFlatAptLocationWardNo || d.aptLocationWardNo) },
+      { label: 'Village/Municipality/Corporation', value: formatEmptyAsDash(d.sbiFlatAptLocationVillageCorp || d.aptLocationVillageCorp) },
+      { label: 'Door No., Street or Road (Pin Code)', value: formatEmptyAsDash(d.sbiFlatAptLocationDoorRoadPin || d.aptLocationDoorRoadPin) },
     ], 'Location');
 
     this.draw2ColRow('3.', 'Description of the locality Residential / Commercial / Mixed', d.sbiFlatLocalityDescription || d.localityDescription || 'Residential');
@@ -654,11 +657,11 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     ]);
 
     this.draw2ColRow('6', 'How is the maintenance of the flat?', d.sbiFlatMaintenanceCondition || d.flatMaintenanceCondition || 'Good');
-    this.draw2ColRow('7', 'Sale Deed executed in the name of', d.sbiFlatSaleDeedExecutedName || d.saleDeedExecutedName || 'NA');
-    this.draw2ColRow('8', 'What is the undivided area of land as per Sale Deed?', (d.sbiFlatUndividedLandArea || d.undividedLandArea) ? formatAreaValue(d.sbiFlatUndividedLandArea || d.undividedLandArea, 'Sq.ft.', '') : '');
-    this.draw2ColRow('9', 'What is the Super Built up Area of the flat?', (d.sbiFlatSuperBuiltUpArea || d.superBuiltUpArea) ? formatAreaValue(d.sbiFlatSuperBuiltUpArea || d.superBuiltUpArea, 'Sq.ft.', '') : '');
-    this.draw2ColRow('10', 'What is the floor space index (app.)', d.sbiFlatFloorSpaceIndex || d.floorSpaceIndex || '');
-    this.draw2ColRow('11', 'What is the Carpet Area of the flat?', (d.sbiFlatCarpetArea || d.carpetArea) ? formatAreaValue(d.sbiFlatCarpetArea || d.carpetArea, 'Sq.ft.', '') : '');
+    this.draw2ColRow('7', 'Sale Deed executed in the name of', formatEmptyAsDash(d.sbiFlatSaleDeedExecutedName || d.saleDeedExecutedName));
+    this.draw2ColRow('8', 'What is the undivided area of land as per Sale Deed?', (d.sbiFlatUndividedLandArea || d.undividedLandArea) ? formatAreaValue(d.sbiFlatUndividedLandArea || d.undividedLandArea, 'Sq.ft.', '-') : '-');
+    this.draw2ColRow('9', 'What is the Super Built up Area of the flat?', (d.sbiFlatSuperBuiltUpArea || d.superBuiltUpArea) ? formatAreaValue(d.sbiFlatSuperBuiltUpArea || d.superBuiltUpArea, 'Sq.ft.', '-') : '-');
+    this.draw2ColRow('10', 'What is the floor space index (app.)', formatEmptyAsDash(d.sbiFlatFloorSpaceIndex || d.floorSpaceIndex));
+    this.draw2ColRow('11', 'What is the Carpet Area of the flat?', (d.sbiFlatCarpetArea || d.carpetArea) ? formatAreaValue(d.sbiFlatCarpetArea || d.carpetArea, 'Sq.ft.', '-') : '-');
     this.draw2ColRow('12', 'Is it Posh/ I class / Medium / Ordinary?', d.sbiFlatPoshClassMediumOrdinary || d.poshClassMediumOrdinary || 'I Class');
     this.draw2ColRow('13', 'Is it being used for Residential or Commercial purpose?', d.sbiFlatUsageResidentialCommercial || d.usageResidentialCommercial || 'Residential Purpose');
     this.draw2ColRow('14', 'Is it Owner-occupied or let out?', d.sbiFlatOccupancyOwnerTenant || d.flatOccupancyOwnerTenant || 'The Flat is occupied by Owner');
@@ -668,7 +671,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.drawSectionHeaderRow('IV.', 'MARKETABILITY');
     this.draw2ColRow('1', 'How is the marketability?', d.sbiFlatMarketabilityRating || d.marketabilityRating || 'Good');
     this.draw2ColRow('2', 'What are the factors favoring for an extra Potential Value?', d.sbiFlatFactorsFavoringPotentialValue || d.factorsFavoringPotentialValue || '');
-    this.draw2ColRow('3', 'Any negative factors are observed which affect the market value in general?', d.sbiFlatNegativeFactorsObserved || d.negativeFactorsObserved || '');
+    this.draw2ColRow('3', 'Any negative factors are observed which affect the market value in general?', d.sbiFlatNegativeFactorsObserved || d.negativeFactorsObserved || '', { valueAlign: 'justify' });
 
     // ── SECTION V. RATE ──
     this.drawSectionHeaderRow('V.', 'RATE');
@@ -676,28 +679,30 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.draw2ColRow('2', 'Assuming it is a new construction, what is the adopted basic composite rate of the flat under valuation after comparing with specifications and other factors', d.sbiFlatAdoptedBasicCompositeRate || d.adoptedBasicCompositeRate || '');
 
     this.drawSubTableRow('3.', [
-      { label: 'i Building + Services', value: (d.sbiFlatRateBreakupBuildingServices || d.rateBreakupBuildingServices) ? formatRatePerUnitValue(d.sbiFlatRateBreakupBuildingServices || d.rateBreakupBuildingServices, 'Sft', '') : '' },
-      { label: 'ii Land + Others', value: (d.sbiFlatRateBreakupLandOthers || d.rateBreakupLandOthers) ? formatRatePerUnitValue(d.sbiFlatRateBreakupLandOthers || d.rateBreakupLandOthers, 'Sft', '') : '' },
+      { label: 'i Building + Services', value: (d.sbiFlatRateBreakupBuildingServices || d.rateBreakupBuildingServices) ? formatRatePerUnitValue(d.sbiFlatRateBreakupBuildingServices || d.rateBreakupBuildingServices, 'Sq.ft.', '-') : '-' },
+      { label: 'ii Land + Others', value: (d.sbiFlatRateBreakupLandOthers || d.rateBreakupLandOthers) ? formatRatePerUnitValue(d.sbiFlatRateBreakupLandOthers || d.rateBreakupLandOthers, 'Sq.ft.', '-') : '-' },
     ], 'Break - up for the rate');
 
-    this.draw2ColRow('4.', "Guideline rate obtained from the Registrar's office (an evidence thereof to be enclosed)", d.sbiFlatGuidelineRateLandText || d.guidelineRateLandText || '');
+    this.draw2ColRow('4.', "Guideline rate obtained from the Registrar's office (an evidence thereof to be enclosed)", formatEmptyAsDash(d.sbiFlatGuidelineRateLandText || d.guidelineRateLandText));
 
     // ── SECTION VI. COMPOSITE RATE ADOPTED AFTER DEPRECIATION ──
     this.drawSectionHeaderRow('VI', 'COMPOSITE RATE ADOPTED AFTER DEPRECIATION');
+    const salvagePctRaw = d.sbiFlatSalvagePct !== undefined ? String(d.sbiFlatSalvagePct).trim() : (d.salvagePct !== undefined ? String(d.salvagePct).trim() : '10');
+    const salvagePctLabel = salvagePctRaw === '' ? '0' : salvagePctRaw;
     this.drawSubTableRow('1', [
-      { label: 'a) Depreciated building rate', value: d.sbiFlatDepreciatedBuildingRate ? formatRatePerUnitValue(d.sbiFlatDepreciatedBuildingRate, 'Sft', '') : (d.depreciatedBuildingRateAnnualFormula || '') },
-      { label: 'b) Replacement cost of flat with Services', value: d.sbiFlatReplacementCostOfFlat ? formatRatePerUnitValue(d.sbiFlatReplacementCostOfFlat, 'Sft', '') : (d.replacementCostOfFlat || '') },
+      { label: 'a) Depreciated building rate', value: d.sbiFlatDepreciatedBuildingRate ? formatRatePerUnitValue(d.sbiFlatDepreciatedBuildingRate, 'Sq.ft.', '-') : formatEmptyAsDash(d.depreciatedBuildingRateAnnualFormula) },
+      { label: 'b) Replacement cost of flat with Services', value: d.sbiFlatReplacementCostOfFlat ? formatRatePerUnitValue(d.sbiFlatReplacementCostOfFlat, 'Sq.ft.', '-') : formatEmptyAsDash(d.replacementCostOfFlat) },
       { label: 'c) Age of the building', value: formatYearsValue(d.sbiFlatBuildingAge || d.buildingAge || '10', '10 Years') },
       { label: 'd) Life of the building estimated', value: formatYearsValue(d.sbiFlatBuildingLife || d.buildingLife || '60', '60 Years') },
-      { label: 'e) Depreciation percentage assuming salvage value as 10%', value: d.sbiFlatDepreciationSalvagePercentage || d.depreciationSalvagePercentage || 'Age: 10 Yrs, Useful Life: 60 Yrs. Salvage Value: 10%. Considering straight-line method of depreciation.' },
-      { label: 'f) Depreciated Ratio of the building', value: d.sbiFlatDepreciationRatio || d.depreciationRatio || '' },
+      { label: `e) Depreciation percentage assuming salvage value as ${salvagePctLabel}%`, value: d.sbiFlatDepreciationSalvagePercentage || d.depreciationSalvagePercentage || `Age: 10 Yrs, Useful Life: 60 Yrs. Salvage Value: ${salvagePctLabel}%. Considering straight-line method of depreciation.` },
+      { label: 'f) Depreciated Ratio of the building', value: formatEmptyAsDash(d.sbiFlatDepreciationRatio || d.depreciationRatio) },
     ]);
 
     this.drawSubTableRow('2', [
-      { label: 'a) Total composite rate arrived for valuation', value: d.sbiFlatTotalCompositeRateArrived ? formatRatePerUnitValue(d.sbiFlatTotalCompositeRateArrived, 'Sft', '') : (d.totalCompositeRateArrived ? formatRatePerUnitValue(d.totalCompositeRateArrived, 'Sft', '') : (d.finalTotalCompositeRate ? formatRatePerUnitValue(d.finalTotalCompositeRate, 'Sft', '') : 'Rs.9625/- Per Sft')) },
-      { label: 'b) Depreciated building rate', value: d.sbiFlatFinalDepreciatedBuildingRate ? formatRatePerUnitValue(d.sbiFlatFinalDepreciatedBuildingRate, 'Sft', '') : (d.finalDepreciatedBuildingRate ? formatRatePerUnitValue(d.finalDepreciatedBuildingRate, 'Sft', '') : 'Rs.2125/- Per Sft') },
-      { label: 'c) Rate for Land & other', value: d.sbiFlatFinalRateLandOther ? formatRatePerUnitValue(d.sbiFlatFinalRateLandOther, 'Sft', '') : (d.finalRateLandOther ? formatRatePerUnitValue(d.finalRateLandOther, 'Sft', '') : 'Rs.7500/- Per Sft') },
-      { label: 'd) Total Composite Rate', value: d.sbiFlatFinalTotalCompositeRate ? formatRatePerUnitValue(d.sbiFlatFinalTotalCompositeRate, 'Sft', '') : (d.finalTotalCompositeRate ? formatRatePerUnitValue(d.finalTotalCompositeRate, 'Sft', '') : 'Rs.9625/- Per Sft') },
+      { label: 'a) Total composite rate arrived for valuation', value: d.sbiFlatTotalCompositeRateArrived ? formatRatePerUnitValue(d.sbiFlatTotalCompositeRateArrived, 'Sq.ft.', '-') : (d.totalCompositeRateArrived ? formatRatePerUnitValue(d.totalCompositeRateArrived, 'Sq.ft.', '-') : (d.finalTotalCompositeRate ? formatRatePerUnitValue(d.finalTotalCompositeRate, 'Sq.ft.', '-') : 'Rs.9625/- Per Sq.ft.')) },
+      { label: 'b) Depreciated building rate', value: d.sbiFlatFinalDepreciatedBuildingRate ? formatRatePerUnitValue(d.sbiFlatFinalDepreciatedBuildingRate, 'Sq.ft.', '-') : (d.finalDepreciatedBuildingRate ? formatRatePerUnitValue(d.finalDepreciatedBuildingRate, 'Sq.ft.', '-') : 'Rs.2125/- Per Sq.ft.') },
+      { label: 'c) Rate for Land & other', value: d.sbiFlatFinalRateLandOther ? formatRatePerUnitValue(d.sbiFlatFinalRateLandOther, 'Sq.ft.', '-') : (d.finalRateLandOther ? formatRatePerUnitValue(d.finalRateLandOther, 'Sq.ft.', '-') : 'Rs.7500/- Per Sq.ft.') },
+      { label: 'd) Total Composite Rate', value: d.sbiFlatFinalTotalCompositeRate ? formatRatePerUnitValue(d.sbiFlatFinalTotalCompositeRate, 'Sq.ft.', '-') : (d.finalTotalCompositeRate ? formatRatePerUnitValue(d.finalTotalCompositeRate, 'Sq.ft.', '-') : 'Rs.9625/- Per Sq.ft.') },
     ]);
 
     // Details of Valuation Table (Flat)
@@ -756,18 +761,18 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       { label: 'iii)', value: docs[2] || 'Sketch Map, Conversion Fees Deposit Receipt' },
     ], 'List of documents produced for perusal');
 
-    this.draw2ColRow('4.', 'Name of the owner(s) and his / their address (es) with Phone no.', d.ownerNameAndAddress || 'NA');
-    this.draw2ColRow('5.', 'Brief description of the property (Including leasehold / freehold etc)', d.propertyDescription || 'NA');
+    this.draw2ColRow('4.', 'Name of the owner(s) and his / their address (es) with Phone no.', formatEmptyAsDash(d.ownerNameAndAddress));
+    this.draw2ColRow('5.', 'Brief description of the property (Including leasehold / freehold etc)', formatEmptyAsDash(d.propertyDescription));
 
     this.drawSubTableRow('6.', [
-      { label: 'a) Plot No. / Survey No.', value: d.plotNo || 'NA' },
-      { label: 'b) Door No.', value: d.doorNo || '' },
-      { label: 'c) T. S. No. / Village', value: d.tsNoVillage || 'NA' },
-      { label: 'd) Ward / Taluka', value: d.wardTaluka || 'NA' },
-      { label: 'e) Mandal / District', value: d.mandalDistrict || 'NA' },
+      { label: 'a) Plot No. / Survey No.', value: formatEmptyAsDash(d.plotNo) },
+      { label: 'b) Door No.', value: formatEmptyAsDash(d.doorNo) },
+      { label: 'c) T. S. No. / Village', value: formatEmptyAsDash(d.tsNoVillage) },
+      { label: 'd) Ward / Taluka', value: formatEmptyAsDash(d.wardTaluka) },
+      { label: 'e) Mandal / District', value: formatEmptyAsDash(d.mandalDistrict) },
     ], 'Location of property');
 
-    this.draw2ColRow('7.', 'Postal address of the property', d.postalAddress || 'NA');
+    this.draw2ColRow('7.', 'Postal address of the property', formatEmptyAsDash(d.postalAddress));
 
     this.drawSubTableRow('8.', [
       { label: 'Town', value: d.cityTown || '' },
@@ -788,8 +793,8 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.drawBoundariesTable(d);
     this.drawDimensionsTable(d, false);
 
-    const coordsStr = d.coordinatesText || (d.latitude && d.longitude ? `Latitude: ${d.latitude}, Longitude: ${d.longitude}` : 'NA');
-    this.draw2ColRow('14.2', 'Latitude, Longitude and Coordinates of the site', coordsStr);
+    const coordsStr = d.coordinatesText || (d.latitude && d.longitude ? `Latitude: ${d.latitude}, Longitude: ${d.longitude}` : '-');
+    this.draw2ColRow('14.2', 'Latitude, Longitude and Coordinates of the site', formatEmptyAsDash(coordsStr));
 
     this.draw2ColRow('15', 'Extent of the site', d.extentOfProjectSite || '');
     this.draw2ColRow('16', 'Extent of the site considered for valuation (least of 14 A & 14 B)', d.extentConsideredValuation || '');
@@ -815,7 +820,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.draw2ColRow('16.', 'Underground sewerage system', d.siteUndergroundSewerage || '');
     this.draw2ColRow('17.', 'Is power supply available at the site?', d.sitePowerSupply || '');
     this.draw2ColRow('18.', 'Advantage of the site', d.siteAdvantage || '');
-    this.draw2ColRow('19.', 'Special remarks, if any, like threat of acquisition of land for public service purposes, road widening etc.', d.siteSpecialRemarksCRZ || '');
+    this.draw2ColRow('19.', 'Special remarks, if any, like threat of acquisition of land for public service purposes, road widening etc.', d.siteSpecialRemarksCRZ || '', { titleAlign: 'justify', valueAlign: 'justify' });
 
     // ── Part – A (Valuation of land) ──
     this.drawSectionHeaderRow('Part – A', 'Valuation of land');
@@ -1075,7 +1080,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     const headers = [
       'PARTICULARS OF ITEMS',
-      'PLINTH AREA IN SQFT',
+      'PLINTH AREA IN Sq.ft.',
       'ROOF HEIGHT',
       'AGE OF THE BUILDING IN YEARS',
       'REPLACEMENT RATE OF CONSTRUCTION',
@@ -1106,8 +1111,8 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.drawCenteredTitle('TOTAL ABSTRACT FOR THE ENTIRE PROPERTY', FONT_SIZE_HEADER);
     this.cursorY += 8;
 
-    const rPct = d.abstractRealizablePct || '95';
-    const dPct = d.abstractDistressPct || '85';
+    const rPct = d.abstractRealizablePct === '' ? '0' : (d.abstractRealizablePct || '95');
+    const dPct = d.abstractDistressPct === '' ? '0' : (d.abstractDistressPct || '85');
 
     const headers = [
       'PARTICULARS',
@@ -1147,8 +1152,8 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.drawCenteredTitle('TOTAL ABSTRACT FOR THE ENTIRE PROPERTY', FONT_SIZE_HEADER);
     this.cursorY += 8;
 
-    const rPct = d.abstractRealizablePct || '95';
-    const dPct = d.abstractDistressPct || '85';
+    const rPct = d.abstractRealizablePct === '' ? '0' : (d.abstractRealizablePct || '95');
+    const dPct = d.abstractDistressPct === '' ? '0' : (d.abstractDistressPct || '85');
 
     const headers = [
       'PARTICULARS',
@@ -1194,8 +1199,8 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const boxH = Math.max(90, maxL * FONT_SIZE_CAPTION * LINE_HEIGHT + 14);
 
     this.checkPageBreak(boxH + 10);
-    this.drawCell(MARGIN_L, this.cursorY, colW, boxH, procText, { fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + colW, this.cursorY, colW, boxH, valText, { fontSize: FONT_SIZE_CAPTION, fillColor: OPT_BG });
+    this.drawCell(MARGIN_L, this.cursorY, colW, boxH, procText, { fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG, align: 'justify' });
+    this.drawCell(MARGIN_L + colW, this.cursorY, colW, boxH, valText, { fontSize: FONT_SIZE_CAPTION, fillColor: OPT_BG, align: 'justify' });
     this.cursorY += boxH + 16;
   }
 
@@ -1209,11 +1214,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.cursorY += 12;
 
     const remarks = d.sbiFlatBmRemarks || d.sbiFlatRemarks || d.remarksText || '-';
-    const rLines = this.wrapText(remarks, CONTENT_W, FONT_SIZE_SMALL);
-    for (const l of rLines) {
-      this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_SMALL });
-      this.cursorY += 11;
-    }
+    this.cursorY += this.drawJustifiedLines(remarks, MARGIN_L, this.cursorY, CONTENT_W, FONT_SIZE_SMALL, 11);
     this.cursorY += 8;
 
     // Bullets summary
@@ -1235,11 +1236,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     ];
 
     for (const b of bullets) {
-      const bLines = this.wrapText(b, CONTENT_W, FONT_SIZE_SMALL);
-      for (const bl of bLines) {
-        this.drawTextAt(bl, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_SMALL });
-        this.cursorY += 11;
-      }
+      this.cursorY += this.drawJustifiedLines(b, MARGIN_L, this.cursorY, CONTENT_W, FONT_SIZE_SMALL, 11);
       this.cursorY += 3;
     }
     this.cursorY += 20;
@@ -1262,11 +1259,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     // Branch Manager Counter-Inspection Box
     const defaultBmP = `The undersigned has inspected the property detailed in the Valuation Report on dated ${d.bmInspectionDate || d.inspectionDate || ''}. We are satisfied that the fair and reasonable market value of the property is Rs.${d.bmSatisfiedValue || d.abstractOrSayMarket || ''}${d.bmSatisfiedWords ? ` (Rupees ${d.bmSatisfiedWords})` : ''}.`;
     const bmP = d.sbiFlatBmVerificationStatement || d.bmVerificationStatement || defaultBmP;
-    const bmL = this.wrapText(bmP, CONTENT_W, FONT_SIZE_SMALL);
-    for (const l of bmL) {
-      this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_SMALL });
-      this.cursorY += 11;
-    }
+    this.cursorY += this.drawJustifiedLines(bmP, MARGIN_L, this.cursorY, CONTENT_W, FONT_SIZE_SMALL, 11);
     this.cursorY += 16;
 
     const bmSig = '(Name of the Branch Manager with Official seal)';
@@ -1338,11 +1331,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     let y1 = startY;
     for (const c of col1Sections) {
       this.drawTextAt(c.id, MARGIN_L, y1, { bold: true, fontSize: FONT_SIZE_CAPTION });
-      const lines = this.wrapText(c.text, colW - 14, FONT_SIZE_CAPTION);
-      for (const l of lines) {
-        this.drawTextAt(l, MARGIN_L + 14, y1, { fontSize: FONT_SIZE_CAPTION });
-        y1 += 9.5;
-      }
+      y1 += this.drawJustifiedLines(c.text, MARGIN_L + 14, y1, colW - 14, FONT_SIZE_CAPTION, 9.5);
       y1 += 4;
     }
 
@@ -1350,11 +1339,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     const col2X = MARGIN_L + colW + 20;
     for (const c of col2Sections) {
       this.drawTextAt(c.id, col2X, y2, { bold: true, fontSize: FONT_SIZE_CAPTION });
-      const lines = this.wrapText(c.text, colW - 14, FONT_SIZE_CAPTION);
-      for (const l of lines) {
-        this.drawTextAt(l, col2X + 14, y2, { fontSize: FONT_SIZE_CAPTION });
-        y2 += 9.5;
-      }
+      y2 += this.drawJustifiedLines(c.text, col2X + 14, y2, colW - 14, FONT_SIZE_CAPTION, 9.5);
       y2 += 4;
     }
 
@@ -1424,7 +1409,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
       d.particularsItems && d.particularsItems[i] ? d.particularsItems[i] : defaultComments[i],
     ]);
 
-    this.drawTable(headers, rows, colW, [0], [0, 1], [], [], [], ['center', 'left', 'left'], ['center', 'center', 'center']);
+    this.drawTable(headers, rows, colW, [0], [0, 1], [], [], [], ['center', 'justify', 'justify'], ['center', 'center', 'center']);
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -1529,11 +1514,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
         y1 += 12;
       }
       for (const it of sec.items) {
-        const lines = this.wrapText(it, colW, FONT_SIZE_CAPTION);
-        for (const l of lines) {
-          this.drawTextAt(l, MARGIN_L, y1, { fontSize: FONT_SIZE_CAPTION });
-          y1 += 9.5;
-        }
+        y1 += this.drawJustifiedLines(it, MARGIN_L, y1, colW, FONT_SIZE_CAPTION, 9.5);
         y1 += 4;
       }
       y1 += 4;
@@ -1547,11 +1528,7 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
         y2 += 12;
       }
       for (const it of sec.items) {
-        const lines = this.wrapText(it, colW, FONT_SIZE_CAPTION);
-        for (const l of lines) {
-          this.drawTextAt(l, col2X, y2, { fontSize: FONT_SIZE_CAPTION });
-          y2 += 9.5;
-        }
+        y2 += this.drawJustifiedLines(it, col2X, y2, colW, FONT_SIZE_CAPTION, 9.5);
         y2 += 4;
       }
       y2 += 4;
@@ -1616,12 +1593,8 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     const bodyParagraphs = defaultBody.split('\n\n');
     for (const para of bodyParagraphs) {
-      const pLines = this.wrapText(para, CONTENT_W, FONT_SIZE_SMALL);
-      for (const l of pLines) {
-        this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_SMALL });
-        this.cursorY += 13;
-      }
-      this.cursorY += 10;
+      const h = this.drawWrappedTextAt(para, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE_SMALL, align: 'justify' });
+      this.cursorY += h + 10;
     }
 
     this.cursorY += 30;
@@ -1719,20 +1692,47 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
     this.cursorY += rowH;
   }
 
-  private draw2ColRow(slNo: string, title: string, value: string): void {
+  private drawJustifiedLines(
+    text: string,
+    x: number,
+    topY: number,
+    maxWidth: number,
+    fontSize: number,
+    lineStep: number
+  ): number {
+    const items = this.wrapTextWithParagraphs(String(text || ''), maxWidth, fontSize);
+    for (let i = 0; i < items.length; i++) {
+      const { line, isParaEnd } = items[i];
+      const lineY = topY + i * lineStep;
+      if (!isParaEnd) {
+        this.drawJustifiedTextLine(line, x, lineY, maxWidth, { fontSize });
+      } else {
+        this.drawTextAt(line, x, lineY, { fontSize, align: 'left', maxWidth });
+      }
+    }
+    return items.length * lineStep;
+  }
+
+  private draw2ColRow(
+    slNo: string,
+    title: string,
+    value: string,
+    opts?: { titleAlign?: 'left' | 'justify'; valueAlign?: 'left' | 'justify' }
+  ): void {
     const wSl = 24;
     const wTitle = 171;
     const wVal = CONTENT_W - wSl - wTitle;
 
+    const safeVal = formatEmptyAsDash(value, true);
     const titleLines = this.wrapText(title, wTitle - 8, FONT_SIZE_CAPTION);
-    const valLines = this.wrapText(value || 'NA', wVal - 8, FONT_SIZE_CAPTION);
+    const valLines = this.wrapText(safeVal, wVal - 8, FONT_SIZE_CAPTION);
     const maxL = Math.max(titleLines.length, valLines.length);
     const rowH = Math.max(18, maxL * FONT_SIZE_CAPTION * LINE_HEIGHT + 6);
 
     this.checkPageBreak(rowH);
     this.drawCell(MARGIN_L, this.cursorY, wSl, rowH, slNo, { align: 'center', fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + wSl, this.cursorY, wTitle, rowH, title);
-    this.drawCell(MARGIN_L + wSl + wTitle, this.cursorY, wVal, rowH, value || 'NA');
+    this.drawCell(MARGIN_L + wSl, this.cursorY, wTitle, rowH, title, opts?.titleAlign ? { align: opts.titleAlign } : undefined);
+    this.drawCell(MARGIN_L + wSl + wTitle, this.cursorY, wVal, rowH, safeVal, opts?.valueAlign ? { align: opts.valueAlign } : undefined);
     this.cursorY += rowH;
   }
 
@@ -1753,15 +1753,16 @@ export class PDFSBIFlatAndApartmentRenderer extends PDFBankRenderer {
 
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
+      const safeItVal = formatEmptyAsDash(it.value, true);
       const lblLines = this.wrapText(it.label, wTitle - 8, FONT_SIZE_CAPTION);
-      const valLines = this.wrapText(it.value || 'NA', wVal - 8, FONT_SIZE_CAPTION);
+      const valLines = this.wrapText(safeItVal, wVal - 8, FONT_SIZE_CAPTION);
       const maxL = Math.max(lblLines.length, valLines.length);
       const rowH = Math.max(18, maxL * FONT_SIZE_CAPTION * LINE_HEIGHT + 6);
 
       this.checkPageBreak(rowH);
       this.drawCell(MARGIN_L, this.cursorY, wSl, rowH, i === 0 && !groupTitle ? slNo : '', { align: 'center', fillColor: LBL_BG });
       this.drawCell(MARGIN_L + wSl, this.cursorY, wTitle, rowH, it.label);
-      this.drawCell(MARGIN_L + wSl + wTitle, this.cursorY, wVal, rowH, it.value || 'NA');
+      this.drawCell(MARGIN_L + wSl + wTitle, this.cursorY, wVal, rowH, safeItVal);
       this.cursorY += rowH;
     }
   }

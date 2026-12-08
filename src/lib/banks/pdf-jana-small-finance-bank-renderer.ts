@@ -10,6 +10,7 @@ import {
   hexToRgb,
   formatReportDate,
   fetchBytes,
+  formatEmptyAsDash,
 } from '../pdf-bank-renderer';
 import { rupeesInWords } from '../numberToWords';
 import {
@@ -64,7 +65,8 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
     for (const k of keys) {
       const v = this.fields?.[k];
       if (v !== undefined && v !== null && String(v).trim() !== '') {
-        return String(v).trim();
+        const cleaned = formatEmptyAsDash(v, true);
+        if (cleaned !== '-') return cleaned;
       }
     }
     return defaultVal;
@@ -106,7 +108,7 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
       { label: num, value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
       {
         label,
-        value: value || '-',
+        value: formatEmptyAsDash(value, true),
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: false,
@@ -329,7 +331,8 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
     this.drawSubBanner('Plot & Locality Attributes');
 
     const plotAreaRaw = this.firstVal(['janaPlotArea', 'plotArea', 'landArea'], '');
-    const plotAreaUnit = this.firstVal(['janaPlotAreaUnit'], 'Sq. Ft.');
+    const rawPlotUnit = this.firstVal(['janaPlotAreaUnit'], 'Sq.ft.');
+    const plotAreaUnit = rawPlotUnit === 'Sq. Ft.' ? 'Sq.ft.' : rawPlotUnit;
     const plotAreaDisplay = plotAreaRaw ? formatAreaValue(plotAreaRaw, plotAreaUnit, '-') : '-';
 
     const plotDemarcated = this.getCustomSelectVal('janaPlotDemarcated', 'janaPlotDemarcatedCustom', 'Permanent');
@@ -534,12 +537,7 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
     const noticeByFiDetails = this.getNaText('janaNoticeByFiDetails', 'janaNoticeByFiDetailsNA', [], '-');
     const graveyardNear = this.firstVal(['janaGraveyardNear'], 'No');
     const habitationPct = this.getNaText('janaHabitationPercent', 'janaHabitationPercentNA', [], '-');
-    const violationsRemarks = this.getNaText(
-      'janaViolationsOtherRemarks',
-      'janaViolationsOtherRemarksNA',
-      [],
-      '-'
-    );
+    const violationsRemarks = this.firstVal(['janaViolationsOtherRemarks'], '-');
 
     this.drawNumRow('6.1', 'Is there Encroachment of Land (Y/N)', landEncroachment);
     this.drawNumRow('6.2', 'Area of Encroachment', encroachmentArea);
@@ -562,9 +560,10 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
 
     // 7A. Land Value
     this.drawSubBanner('Land Value (A)');
-    const effectiveLandUnit = f.janaLandUnitEdit
-      ? f.janaLandUnitManual || f.janaPlotAreaUnit || 'Sq. Ft.'
-      : f.janaPlotAreaUnit || 'Sq. Ft.';
+    const rawLandUnit = f.janaLandUnitEdit
+      ? f.janaLandUnitManual || f.janaPlotAreaUnit || 'Sq.ft.'
+      : f.janaPlotAreaUnit || 'Sq.ft.';
+    const effectiveLandUnit = rawLandUnit === 'Sq. Ft.' ? 'Sq.ft.' : rawLandUnit;
     const prefillLandArea =
       f.janaPlotArea !== undefined && f.janaPlotArea !== ''
         ? f.janaPlotArea
@@ -584,7 +583,9 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
       ? formatAreaValue(f.janaLandAreaManual, effectiveLandUnit, '0')
       : formatAreaValue(prefillLandArea, effectiveLandUnit, '0');
     const landRateDisplay =
-      effectiveLandRate > 0
+      String(f.janaLandRate || '').trim().toUpperCase() === 'NA'
+        ? 'NA'
+        : effectiveLandRate > 0
         ? formatRatePerUnitValue(effectiveLandRate, effectiveLandUnit, 'Rs. 0/-')
         : `Rs. 0/- per ${effectiveLandUnit}`;
     const permissibleFsi = this.getNaText('janaPermissibleFsi', 'janaPermissibleFsiNA', [], '-');
@@ -663,7 +664,7 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
     const exPropTotalIdx = existingTableRows.length - 1;
 
     this.drawTable(
-      ['Floor', 'Area (Sqft)', 'Rate (per Sqft)', 'Amount (Rs)'],
+      ['Floor', 'Area (Sq.ft.)', 'Rate (per Sq.ft.)', 'Amount (Rs.)'],
       existingTableRows,
       valTblColW,
       [],
@@ -753,9 +754,7 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
     this.advanceCursor(4);
     this.drawSubBanner('7.18 Description of Proposed Construction / Improvement');
 
-    const materialAtSite = f.janaMaterialAtSiteNA
-      ? 'NA'
-      : this.firstVal(['janaMaterialAtSite'], 'Yes');
+    const materialAtSite = this.firstVal(['janaMaterialAtSite'], 'Yes');
     this.drawNumRow('7.18', 'Material at Site (Yes / No)', materialAtSite);
 
     const improvementRowCount = Math.max(1, parseSafeInt(f.janaImprovementRowsCount, 3));
@@ -778,7 +777,7 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
 
     const impColW = [200, 95, 70, CONTENT_W - 365];
     this.drawTable(
-      ['7.19 Description', 'Rs./ sqft', 'Qty.', 'Total Value (Rs.)'],
+      ['7.19 Description', 'Rs./Sq.ft.', 'Qty.', 'Total Value (Rs.)'],
       improvementTableRows,
       impColW,
       [],
@@ -813,7 +812,11 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
       ? parseSafeFloat(f.janaGovtLandValueManual)
       : autoGovtLandValue;
 
-    const autoDistressedValue = Math.round(effectiveFuturePropertyValue * 0.75);
+    const distressedPct =
+      f.janaDistressedPercent !== undefined && String(f.janaDistressedPercent).trim() !== ''
+        ? parseSafeFloat(f.janaDistressedPercent, 75)
+        : 75;
+    const autoDistressedValue = Math.round(effectiveFuturePropertyValue * (distressedPct / 100));
     const effectiveDistressedValue = f.janaDistressedValueEdit
       ? parseSafeFloat(f.janaDistressedValueManual)
       : autoDistressedValue;
@@ -825,11 +828,13 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
       boldVal: true,
       highlight: true,
     });
-    this.drawNumRow(
-      '7.22',
-      'Govt. Guideline Rate',
-      govtRate > 0 ? formatRatePerUnitValue(govtRate, 'Sq.ft.', '-') : '-'
-    );
+    const govtRateDisplay =
+      String(f.janaGovtGuidelineRate || '').trim().toUpperCase() === 'NA'
+        ? 'NA'
+        : govtRate > 0
+        ? formatRatePerUnitValue(govtRate, 'Sq.ft.', '-')
+        : '-';
+    this.drawNumRow('7.22', 'Govt. Guideline Rate', govtRateDisplay);
     this.drawNumRow(
       '7.25',
       'Land Value as per Govt. Guideline Rate (Rs.)',
@@ -838,7 +843,7 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
     );
     this.drawNumRow(
       '7.22',
-      'Distressed Value of Property (75% of Market Value) (Rs.)',
+      `Distressed Value of Property (${distressedPct}% of Market Value) (Rs.)`,
       distressedValStr,
       { boldVal: true, highlight: true }
     );
@@ -907,7 +912,7 @@ export class PDFJanaSmallFinanceBankRenderer extends PDFBankRenderer {
     const refType = this.getCustomSelectVal('janaRefType', 'janaRefTypeCustom', 'Neighbor');
     const refContact = this.getNaText('janaRefContactNumber', 'janaRefContactNumberNA', [], '-');
     const refName = this.getNaText('janaRefName', 'janaRefNameNA', [], '-');
-    const refRemarks = this.getNaText('janaRefRemarks', 'janaRefRemarksNA', [], '-');
+    const refRemarks = this.firstVal(['janaRefRemarks'], '-');
 
     this.drawNumRow('9.1', 'Reference Type', refType);
     this.drawNumRow('9.2', 'Reference Contact Number', refContact);

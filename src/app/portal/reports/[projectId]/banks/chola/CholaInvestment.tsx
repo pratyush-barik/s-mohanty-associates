@@ -283,12 +283,12 @@ export default function CholaInvestment({
       visitPersonName: raw.visitPersonName ?? '',
       visitContactDetails: raw.visitContactDetails ?? '',
       visitDateTime: raw.visitDateTime ?? '',
-      visitDiscrepancies: raw.visitDiscrepancies ?? 'NA',
+      visitDiscrepancies: raw.visitDiscrepancies ?? '',
 
       // 9. Electricity Connection
       electricityConnectionName: raw.electricityConnectionName ?? '',
-      electricityReferenceNo: raw.electricityReferenceNo ?? 'NA',
-      electricityLatestBillDate: raw.electricityLatestBillDate ?? 'NA',
+      electricityReferenceNo: raw.electricityReferenceNo ?? '',
+      electricityLatestBillDate: raw.electricityLatestBillDate ?? '',
 
       // 10. Risk & Benchmark
       demolitionRisk: raw.demolitionRisk ?? 'LOW',
@@ -411,40 +411,40 @@ export default function CholaInvestment({
     const updatedCosting: CholaCostingRow[] = [
       {
         description: 'LAND EXTENT',
-        areaPlan: `${calc.landArea} SQFT`,
-        areaActual: `${calc.landArea} SQFT`,
+        areaPlan: `${calc.landArea} SQ.FT.`,
+        areaActual: `${calc.landArea} SQ.FT.`,
         rate: `${calc.landRate}/-`,
-        amountPlan: '---',
+        amountPlan: '-',
         amountActual: `Rs. ${formatIndianCurrency(calc.landAmount)}/-`,
       },
       {
         description: 'CARPET AREA',
-        areaPlan: '--',
-        areaActual: '--',
-        rate: '--',
-        amountPlan: '--',
-        amountActual: '--',
+        areaPlan: '-',
+        areaActual: '-',
+        rate: '-',
+        amountPlan: '-',
+        amountActual: '-',
       },
       {
         description: 'BUILT UP AREA',
         areaPlan: 'MENTIONED BELOW',
-        areaActual: '--',
-        rate: '--',
-        amountPlan: '--',
-        amountActual: '--',
+        areaActual: '-',
+        rate: '-',
+        amountPlan: '-',
+        amountActual: '-',
       },
       {
         description: 'GROUND FLOOR (BUA) ON 100% COMPLETION',
-        areaPlan: `${calc.buaArea} SQFT`,
-        areaActual: `${calc.buaArea} SQFT`,
+        areaPlan: `${calc.buaArea} SQ.FT.`,
+        areaActual: `${calc.buaArea} SQ.FT.`,
         rate: `${calc.buaRate100}/-`,
         amountPlan: '------',
         amountActual: `Rs. ${formatIndianCurrency(calc.buaAmount100)}/-`,
       },
       {
         description: `GROUND FLOOR (BUA) AS ON DATE ${calc.stagePct}%`,
-        areaPlan: `${calc.buaArea} SQFT`,
-        areaActual: `${calc.buaArea} SQFT`,
+        areaPlan: `${calc.buaArea} SQ.FT.`,
+        areaActual: `${calc.buaArea} SQ.FT.`,
         rate: `${calc.buaRateCurrent}/-`,
         amountPlan: '------',
         amountActual: `Rs. ${formatIndianCurrency(calc.buaAmountCurrent)}/-`,
@@ -1024,7 +1024,7 @@ export default function CholaInvestment({
                         value={fields.boundNorthSketch || ''}
                         onChange={(e) => handleChange('boundNorthSketch', e.target.value)}
                         disabled={isReadOnly}
-                        placeholder="NA"
+                        placeholder="-"
                       />
                     </td>
                     <td className="p-2">
@@ -1034,7 +1034,7 @@ export default function CholaInvestment({
                         value={fields.boundSouthSketch || ''}
                         onChange={(e) => handleChange('boundSouthSketch', e.target.value)}
                         disabled={isReadOnly}
-                        placeholder="NA"
+                        placeholder="-"
                       />
                     </td>
                     <td className="p-2">
@@ -1044,7 +1044,7 @@ export default function CholaInvestment({
                         value={fields.boundEastSketch || ''}
                         onChange={(e) => handleChange('boundEastSketch', e.target.value)}
                         disabled={isReadOnly}
-                        placeholder="NA"
+                        placeholder="-"
                       />
                     </td>
                     <td className="p-2">
@@ -1054,7 +1054,7 @@ export default function CholaInvestment({
                         value={fields.boundWestSketch || ''}
                         onChange={(e) => handleChange('boundWestSketch', e.target.value)}
                         disabled={isReadOnly}
-                        placeholder="NA"
+                        placeholder="-"
                       />
                     </td>
                   </tr>
@@ -1135,7 +1135,7 @@ export default function CholaInvestment({
                           value={row.rooms || ''}
                           onChange={(e) => handleUpdateUnitLevel(idx, 'rooms', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="NA"
+                          placeholder="-"
                         />
                       </td>
                       <td className="p-2">
@@ -1155,7 +1155,7 @@ export default function CholaInvestment({
                           value={row.others || ''}
                           onChange={(e) => handleUpdateUnitLevel(idx, 'others', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="NA"
+                          placeholder="-"
                         />
                       </td>
                       {!isReadOnly && (
@@ -1286,47 +1286,49 @@ export default function CholaInvestment({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3 text-xs">
                 <div>
-                  <label className="text-slate-600 font-medium block mb-1">Land Area (Sqft)</label>
-                  <input
-                    type="number"
-                    step="any"
+                  <label className="text-slate-600 font-medium block mb-1">Land Area (Sq.ft.)</label>
+                  <UnitInput
                     className={inputCls}
                     value={fields.landAreaSqft || ''}
-                    onChange={(e) => handleChange('landAreaSqft', e.target.value)}
+                    onChange={(v) => handleChange('landAreaSqft', v)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
+                    naToggle
                   />
                 </div>
                 <div>
-                  <label className="text-slate-600 font-medium block mb-1">Land Rate (Rs/Sqft)</label>
-                  <input
-                    type="number"
-                    step="any"
+                  <label className="text-slate-600 font-medium block mb-1">Land Rate (Rs./Sq.ft.)</label>
+                  <UnitInput
                     className={inputCls}
                     value={fields.landRateSqft || ''}
-                    onChange={(e) => handleChange('landRateSqft', e.target.value)}
+                    onChange={(v) => handleChange('landRateSqft', v)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                    naToggle
                   />
                 </div>
                 <div>
-                  <label className="text-slate-600 font-medium block mb-1">BUA Area (Sqft)</label>
-                  <input
-                    type="number"
-                    step="any"
+                  <label className="text-slate-600 font-medium block mb-1">BUA Area (Sq.ft.)</label>
+                  <UnitInput
                     className={inputCls}
                     value={fields.buaFullCompletionSqft || ''}
-                    onChange={(e) => handleChange('buaFullCompletionSqft', e.target.value)}
+                    onChange={(v) => handleChange('buaFullCompletionSqft', v)}
                     disabled={isReadOnly}
+                    suffix="Sq.ft."
+                    naToggle
                   />
                 </div>
                 <div>
-                  <label className="text-slate-600 font-medium block mb-1">100% Rate (Rs/Sqft)</label>
-                  <input
-                    type="number"
-                    step="any"
+                  <label className="text-slate-600 font-medium block mb-1">100% Rate (Rs./Sq.ft.)</label>
+                  <UnitInput
                     className={inputCls}
                     value={fields.buaFullCompletionRate || ''}
-                    onChange={(e) => handleChange('buaFullCompletionRate', e.target.value)}
+                    onChange={(v) => handleChange('buaFullCompletionRate', v)}
                     disabled={isReadOnly}
+                    prefix="Rs."
+                    suffix="/Sq.ft."
+                    naToggle
                   />
                 </div>
                 <div>
@@ -1380,9 +1382,9 @@ export default function CholaInvestment({
                 <thead>
                   <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-semibold">
                     <th className="p-3 w-72">DESCRIPTION</th>
-                    <th className="p-3">AREA PER PLAN (SQFT)</th>
-                    <th className="p-3">AREA ACTUAL (SQFT)</th>
-                    <th className="p-3">RATE PER SQFT</th>
+                    <th className="p-3">AREA PER PLAN (SQ.FT.)</th>
+                    <th className="p-3">AREA ACTUAL (SQ.FT.)</th>
+                    <th className="p-3">RATE PER SQ.FT.</th>
                     <th className="p-3">AMOUNT PER PLAN</th>
                     <th className="p-3">AMOUNT PER ACTUAL</th>
                     {!isReadOnly && <th className="p-3 w-14 text-center">ACTION</th>}
@@ -1675,7 +1677,7 @@ export default function CholaInvestment({
                 value={fields.electricityReferenceNo || ''}
                 onChange={(e) => handleChange('electricityReferenceNo', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
             <Field label="Latest Bill Date Available">
@@ -1685,7 +1687,7 @@ export default function CholaInvestment({
                 value={fields.electricityLatestBillDate || ''}
                 onChange={(e) => handleChange('electricityLatestBillDate', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
           </div>
@@ -1717,7 +1719,7 @@ export default function CholaInvestment({
               />
             </Field>
             <div className="md:col-span-2">
-              <Field label="Govt. Benchmark / Guideline Value of Land per Sqft">
+              <Field label="Govt. Benchmark / Guideline Value of Land per Sq.ft.">
                 <UnitInput
                   className={inputCls}
                   value={fields.govtBenchmarkValue || ''}
@@ -1815,7 +1817,7 @@ export default function CholaInvestment({
           <div className="space-y-4">
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 space-y-2">
               <p className="font-semibold text-slate-700">Standard Valuation Undertaking:</p>
-              <ol className="list-decimal pl-5 space-y-1">
+              <ol className="list-decimal pl-5 space-y-1 text-justify">
                 <li>I have no direct or indirect interest in the property valued.</li>
                 <li>Information furnished in the report is true and correct to the best of my knowledge and belief.</li>
                 <li>

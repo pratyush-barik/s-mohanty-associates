@@ -33,9 +33,11 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
     return this.fields[key] ?? defaultVal;
   }
 
-  protected cleanStr(val: any, fallback = 'NA'): string {
-    if (val === undefined || val === null || val === '') return fallback;
-    return String(val).trim();
+  protected cleanStr(val: any, fallback = '-'): string {
+    if (val === undefined || val === null) return fallback;
+    const s = String(val).trim();
+    if (!s || /^-{2,}$/.test(s) || /^-\s+-$/.test(s)) return '-';
+    return s;
   }
 
   override drawSectionHeader(title: string, addSpaceBefore = true, preserveCase = false): void {
@@ -128,6 +130,8 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
       bold?: boolean;
       labelBold?: boolean;
       valueBold?: boolean;
+      labelAlign?: 'left' | 'justify';
+      valueAlign?: 'left' | 'justify';
       hideTop?: boolean;
       hideBottom?: boolean;
     }[]
@@ -148,9 +152,10 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
 
         const w1 = index ? 28 : 0;
         const w2 = CONTENT_W - w1;
+        const textMaxW = w2 - pad * 2 - 4;
 
         const iLines = index ? this.wrapText(index, w1 - pad * 2, fontSize, true) : [];
-        const tLines = this.wrapText(text, w2 - pad * 2, fontSize, c.labelBold !== false);
+        const tLines = this.wrapText(text, textMaxW, fontSize, c.labelBold !== false);
         const maxLines = Math.max(iLines.length, tLines.length, 1);
         const rowH = Math.max(16, maxLines * fontSize * LINE_HEIGHT + pad * 2);
 
@@ -189,16 +194,24 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
           borderWidth: BORDER_W,
           color: hexToRgb(LBL_BG),
         });
-        let lineY2 = y - pad - fontSize * 0.85;
-        for (const line of tLines) {
-          this.page.drawText(line, {
-            x: MARGIN_L + w1 + pad + 4,
-            y: lineY2,
-            size: fontSize,
-            font: c.labelBold !== false ? this.fontBold : this.fontRegular,
-            color: rgb(0, 0, 0),
+        if (c.labelAlign === 'justify') {
+          this.drawWrappedTextAt(text, MARGIN_L + w1 + pad + 4, this.cursorY + pad, textMaxW, {
+            fontSize,
+            bold: c.labelBold !== false,
+            align: 'justify',
           });
-          lineY2 -= fontSize * LINE_HEIGHT;
+        } else {
+          let lineY2 = y - pad - fontSize * 0.85;
+          for (const line of tLines) {
+            this.page.drawText(line, {
+              x: MARGIN_L + w1 + pad + 4,
+              y: lineY2,
+              size: fontSize,
+              font: c.labelBold !== false ? this.fontBold : this.fontRegular,
+              color: rgb(0, 0, 0),
+            });
+            lineY2 -= fontSize * LINE_HEIGHT;
+          }
         }
 
         this.cursorY += rowH;
@@ -258,16 +271,24 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
         color: hexToRgb(LBL_BG),
       });
 
-      let lineY = y - pad - fontSize * 0.85;
-      for (const line of c.lLines) {
-        this.page.drawText(line, {
-          x: curX + pad,
-          y: lineY,
-          size: fontSize,
-          font: c.labelBold !== false ? this.fontBold : this.fontRegular,
-          color: rgb(0, 0, 0),
+      if (c.labelAlign === 'justify') {
+        this.drawWrappedTextAt(c.label || '', curX + pad, this.cursorY + pad, c.lw - pad * 2, {
+          fontSize,
+          bold: c.labelBold !== false,
+          align: 'justify',
         });
-        lineY -= fontSize * LINE_HEIGHT;
+      } else {
+        let lineY = y - pad - fontSize * 0.85;
+        for (const line of c.lLines) {
+          this.page.drawText(line, {
+            x: curX + pad,
+            y: lineY,
+            size: fontSize,
+            font: c.labelBold !== false ? this.fontBold : this.fontRegular,
+            color: rgb(0, 0, 0),
+          });
+          lineY -= fontSize * LINE_HEIGHT;
+        }
       }
 
       // Draw Value Cell
@@ -281,16 +302,24 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
         color: c.highlight ? rgb(1, 0.98, 0.9) : undefined,
       });
 
-      let lineY2 = y - pad - fontSize * 0.85;
-      for (const line of c.vLines) {
-        this.page.drawText(line, {
-          x: curX + c.lw + pad,
-          y: lineY2,
-          size: fontSize,
-          font: c.valueBold ? this.fontBold : this.fontRegular,
-          color: rgb(0, 0, 0),
+      if (c.valueAlign === 'justify') {
+        this.drawWrappedTextAt(c.value || '', curX + c.lw + pad, this.cursorY + pad, c.vw - pad * 2, {
+          fontSize,
+          bold: c.valueBold,
+          align: 'justify',
         });
-        lineY2 -= fontSize * LINE_HEIGHT;
+      } else {
+        let lineY2 = y - pad - fontSize * 0.85;
+        for (const line of c.vLines) {
+          this.page.drawText(line, {
+            x: curX + c.lw + pad,
+            y: lineY2,
+            size: fontSize,
+            font: c.valueBold ? this.fontBold : this.fontRegular,
+            color: rgb(0, 0, 0),
+          });
+          lineY2 -= fontSize * LINE_HEIGHT;
+        }
       }
 
       curX += c.lw + c.vw;
@@ -677,7 +706,7 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
 
     // Rationale for Valuation (shaded narrative box)
     this.drawKeyValueRow([
-      { label: 'Rationale for Valuation:', value: this.cleanStr(this.getF('rationaleForValuation')), labelWidth: 180, valueWidth: CONTENT_W - 180, highlight: true },
+      { label: 'Rationale for Valuation:', value: this.cleanStr(this.getF('rationaleForValuation')), labelWidth: 180, valueWidth: CONTENT_W - 180, highlight: true, valueAlign: 'justify' },
     ]);
 
     // Final Market Value & Guideline Value (Guideline Value directly below FMV!)
@@ -688,10 +717,17 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
       { label: 'Guideline Value (in Rs.)', value: this.cleanStr(formatRupeesValue(this.getF('guidelineValue'), '')), labelWidth: 180, valueWidth: CONTENT_W - 180 },
     ]);
 
-    // Distressed (80%) and Realizable (90%) Values
+    // Distressed and Realizable Values
+    const dPctRaw = String(this.getF('distressedPct', '80') || '80').trim();
+    const rPctRaw = String(this.getF('realizablePct', '90') || '90').trim();
+    const fmvVal = parseFloat(String(this.getF('finalMarketValue') || '0').replace(/,/g, '')) || 0;
+    const dPctNum = parseFloat(dPctRaw);
+    const rPctNum = parseFloat(rPctRaw);
+    const rawDist = this.getF('distressedValue') || (fmvVal > 0 && !isNaN(dPctNum) ? String(Math.round(fmvVal * (dPctNum / 100))) : '');
+    const rawReal = this.getF('realizableValue') || (fmvVal > 0 && !isNaN(rPctNum) ? String(Math.round(fmvVal * (rPctNum / 100))) : '');
     this.drawKeyValueRow([
-      { label: 'Distressed Value (in Rs.) (80%)', value: this.cleanStr(formatRupeesValue(this.getF('distressedValue'), '')), labelWidth: 180, valueWidth: 110, valueBold: true },
-      { label: 'Realizable Value (in Rs.) (90%)', value: this.cleanStr(formatRupeesValue(this.getF('realizableValue'), '')), labelWidth: 150, valueWidth: CONTENT_W - 440, valueBold: true },
+      { label: `Distressed Value (in Rs.) (${dPctRaw}%)`, value: this.cleanStr(formatRupeesValue(rawDist, '-')), labelWidth: 180, valueWidth: 110, valueBold: true },
+      { label: `Realizable Value (in Rs.) (${rPctRaw}%)`, value: this.cleanStr(formatRupeesValue(rawReal, '-')), labelWidth: 150, valueWidth: CONTENT_W - 440, valueBold: true },
     ]);
 
     // Insurable Value (Omitted 100% in Vacant Land)
@@ -703,7 +739,7 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
 
     // Remarks & Discrepancies
     this.drawKeyValueRow([
-      { label: 'Remarks / Observations (including boundary/title notes):', value: this.cleanStr(this.getF('remarks')), labelWidth: 180, valueWidth: CONTENT_W - 180 },
+      { label: 'Remarks / Observations (including boundary/title notes):', value: this.cleanStr(this.getF('remarks')), labelWidth: 180, valueWidth: CONTENT_W - 180, valueAlign: 'justify' },
     ]);
 
     // Declaration Clauses
@@ -732,7 +768,7 @@ export abstract class PDFKotakHLLAPBaseRenderer extends PDFBankRenderer {
     }).join('\n\n');
 
     this.drawKeyValueRow([
-      { label: formattedClauses, value: '', labelWidth: CONTENT_W, valueWidth: 0, labelBold: false },
+      { label: formattedClauses, value: '', labelWidth: CONTENT_W, valueWidth: 0, labelBold: false, labelAlign: 'justify' },
     ]);
 
     // Stamp & Signature Slot

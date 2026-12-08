@@ -165,17 +165,17 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Sanction plan provided – Yes/No', value: this.getF('sanctionPlanProvided', 'No'), labelWidth: 180, valueWidth: halfW - 180 },
-      { label: 'Sanction/ Permit No.', value: this.getF('sanctionPermitNo', 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Sanction/ Permit No.', value: this.getF('sanctionPermitNo', '-'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Date of Sanction', value: this.getF('sanctionDate', 'NA'), labelWidth: 180, valueWidth: halfW - 180 },
-      { label: 'Valid Till', value: this.getF('validTill', 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Date of Sanction', value: this.getF('sanctionDate', '-'), labelWidth: 180, valueWidth: halfW - 180 },
+      { label: 'Valid Till', value: this.getF('validTill', '-'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
     this.drawKeyValueRow([
-      { label: 'No. of Floors sanctioned', value: this.getF('floorsSanctioned', 'NA'), labelWidth: 180, valueWidth: valW },
+      { label: 'No. of Floors sanctioned', value: this.getF('floorsSanctioned', '-'), labelWidth: 180, valueWidth: valW },
     ]);
     this.drawKeyValueRow([
-      { label: 'Sanctioned Areas', value: this.getF('sanctionedAreas', 'NA'), labelWidth: 180, valueWidth: valW },
+      { label: 'Sanctioned Areas', value: this.getF('sanctionedAreas', '-'), labelWidth: 180, valueWidth: valW },
     ]);
     this.drawKeyValueRow([
       { label: 'Sanctioning Authority', value: this.getF('sanctioningAuthority', ''), labelWidth: 180, valueWidth: valW },
@@ -187,7 +187,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
       { label: 'Whether construction is as per the Local By-Laws, In case of Sanction Plan is not available', value: this.getF('localByLawsCompliance', ''), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Commencement Certificate Details', value: this.getF('commencementCertDetails', 'NA'), labelWidth: 180, valueWidth: valW },
+      { label: 'Commencement Certificate Details', value: this.getF('commencementCertDetails', '-'), labelWidth: 180, valueWidth: valW },
     ]);
     this.drawKeyValueRow([
       { label: 'Legal Docs Provided: - Yes/No', value: this.getF('legalDocsProvided'), labelWidth: 180, valueWidth: halfW - 180 },
@@ -226,17 +226,17 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: accoLblW, valueWidth: 0 },
       { label: 'F.F. RCC', value: this.getF('accoFF', ''), labelWidth: 60, valueWidth: accoSubW - 60 },
-      { label: 'TF', value: this.getF('accoTF', 'NA'), labelWidth: 50, valueWidth: accoSubW - 50 },
+      { label: 'TF', value: this.getF('accoTF', '-'), labelWidth: 50, valueWidth: accoSubW - 50 },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: accoLblW, valueWidth: 0 },
       { label: '', value: '', labelWidth: accoSubW, valueWidth: 0 },
-      { label: '4th F', value: this.getF('acco4thF', 'NA'), labelWidth: 50, valueWidth: accoSubW - 50 },
+      { label: '4th F', value: this.getF('acco4thF', '-'), labelWidth: 50, valueWidth: accoSubW - 50 },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Floor No in case of Flat', value: this.getF('flatFloorNo', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Accommodation of Flat', value: this.getF('flatAccommodation', 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Floor No in case of Flat', value: this.getF('flatFloorNo', '-'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Accommodation of Flat', value: this.getF('flatAccommodation', '-'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
     this.drawKeyValueRow([
       { label: 'Is property has independent unit & independent access', value: this.getF('independentAccessUnit', 'Yes'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
@@ -248,7 +248,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
       { label: 'Building Finishes', value: `Exterior: ${this.getF('finishExterior', '')}, Interior: ${this.getF('finishInterior', '')}\nFlooring: ${this.getF('finishFlooring', '')}, Woodwork: ${this.getF('finishWood', '')}`, labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Details of commercial usage if any', value: this.getF('commercialUsageDetails', 'NA'), labelWidth: 160, valueWidth: valW },
+      { label: 'Details of commercial usage if any', value: this.getF('commercialUsageDetails', '-'), labelWidth: 160, valueWidth: valW },
     ]);
     this.drawKeyValueRow([
       { label: 'Completion Status', value: this.getF('completionStatus'), labelWidth: 140, valueWidth: 130 },
@@ -262,7 +262,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
     this.checkPageBreak(180);
     this.drawUtkarshSectionHeader('Market Value of Plot / Ready House / Resale Flat / Completed Property');
 
-    const mvHeaders = ['Items', 'Measured Area (In sq. Ft.)', 'Rate (Per Sq. Ft.)', 'Total Value (₹)'];
+    const mvHeaders = ['Items', 'Measured Area (In Sq.ft.)', 'Rate (/Sq.ft.)', 'Total Value (₹)'];
     const mvRows = [
       [
         'Construction Component measured BUA of RCC on 100% completion',
@@ -300,11 +300,11 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
     // Net Mortgage Table & Risk Factors
     this.advanceCursor(4);
     this.drawKeyValueRow([
-      { label: 'Covered Car Parking', value: `Nos: ${this.getF('carParkingNos', 'NA')}   @ ${formatRupeesValue(this.getF('carParkingRate', ''), 'NA')}`, labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Total Parking Value', value: formatRupeesValue(this.getF('carParkingTotal', ''), 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Covered Car Parking', value: `Nos: ${this.getF('carParkingNos', '-')}   @ ${formatRupeesValue(this.getF('carParkingRate', ''), '-')}`, labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Total Parking Value', value: formatRupeesValue(this.getF('carParkingTotal', ''), '-'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Other One Time Cost (society charge, taxes etc.)', value: formatRupeesValue(this.getF('otherOneTimeCost', ''), 'NA'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
+      { label: 'Other One Time Cost (society charge, taxes etc.)', value: formatRupeesValue(this.getF('otherOneTimeCost', ''), '-'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
     this.drawKeyValueRow([
       {
@@ -315,9 +315,10 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
         labelBold: true,
       },
     ]);
+    const fPctRaw = String(this.getF('forcedValuePct', '80') || '80').trim();
     this.drawKeyValueRow([
-      { label: 'Govt. value (Rs per sqft)', value: formatRatePerUnitValue(this.getF('govtRate', ''), 'Sq.ft.', '-'), labelWidth: 180, valueWidth: halfW - 180 },
-      { label: 'DISTRESSED / FORCED VALUE', value: this.getF('forcedValue', ''), labelWidth: 180, valueWidth: halfW - 180, labelBold: true },
+      { label: 'Govt. value (Rs per Sq.ft.)', value: formatRatePerUnitValue(this.getF('govtRate', ''), 'Sq.ft.', '-'), labelWidth: 180, valueWidth: halfW - 180 },
+      { label: `DISTRESSED / FORCED VALUE (${fPctRaw}%)`, value: this.getF('forcedValue', ''), labelWidth: 180, valueWidth: halfW - 180, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'Valuation Done Earlier with date of Valuation', value: this.getF('valuationDoneEarlier'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
@@ -332,7 +333,7 @@ export class PDFUtkarshSFBRenderer extends PDFBankRenderer {
       { label: 'Any litigation observed on the property', value: this.getF('litigationObserved'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Property related Deviations accepted under LAP Advantage / BL Advantage Program', value: this.getF('deviationsAccepted', 'NA'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
+      { label: 'Property related Deviations accepted under LAP Advantage / BL Advantage Program', value: this.getF('deviationsAccepted', '-'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
 
     // ==========================================

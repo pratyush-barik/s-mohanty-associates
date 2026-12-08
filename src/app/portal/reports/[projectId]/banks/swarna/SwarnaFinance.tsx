@@ -112,7 +112,7 @@ export default function SwarnaFinance({
     if (!d.dateOfInspection) d.dateOfInspection = earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date());
 
     // SECTION 2: Surrounding Locality Details (D)
-    if (!d.wardNoMunicipalNo) d.wardNoMunicipalNo = 'NA';
+    if (!d.wardNoMunicipalNo) d.wardNoMunicipalNo = '';
     if (!d.vicinity) d.vicinity = 'Mix / Residential/Commercial';
     if (!d.localityType) d.localityType = 'Middle Class/ Upper class';
     if (!d.proximityAmenitiesText) {
@@ -124,14 +124,14 @@ export default function SwarnaFinance({
     if (!d.occupantName) d.occupantName = 'Self';
     if (!d.relationshipWithApplicant) d.relationshipWithApplicant = 'Owner';
     if (!d.isPropertyRented) d.isPropertyRented = 'No';
-    if (!d.rentedListOccupants) d.rentedListOccupants = 'NA';
+    if (!d.rentedListOccupants) d.rentedListOccupants = '';
 
     // SECTION 4: Building Details (F)
     if (!d.typesOfStructure) d.typesOfStructure = 'RCC Framed Structure';
     if (!d.noOfFloors) d.noOfFloors = 'GF Only';
-    if (!d.noOfWings) d.noOfWings = 'NA';
-    if (!d.noOfFlatsPerFloor) d.noOfFlatsPerFloor = 'NA';
-    if (!d.noOfLifts) d.noOfLifts = 'NA';
+    if (!d.noOfWings) d.noOfWings = '';
+    if (!d.noOfFlatsPerFloor) d.noOfFlatsPerFloor = '';
+    if (!d.noOfLifts) d.noOfLifts = '';
     if (!d.completenessProperty) d.completenessProperty = '';
     if (!d.ageOfProperty) d.ageOfProperty = '';
     if (!d.estimatedFurtherLife) d.estimatedFurtherLife = '';
@@ -142,7 +142,7 @@ export default function SwarnaFinance({
     if (!d.beamAndColumn) d.beamAndColumn = 'RCC';
     if (!d.appearanceOfHouse) d.appearanceOfHouse = 'Average';
     if (!d.maintenanceOfHouse) d.maintenanceOfHouse = 'Average';
-    if (!d.commonAreasRemark) d.commonAreasRemark = 'NA';
+    if (!d.commonAreasRemark) d.commonAreasRemark = '';
     if (!d.interiorQuality) d.interiorQuality = 'Average';
     if (!d.qualityOfFittings) d.qualityOfFittings = 'Average';
     if (!d.flooringInterior) d.flooringInterior = 'AS Flooring';
@@ -155,15 +155,15 @@ export default function SwarnaFinance({
     if (!d.internalComposition) d.internalComposition = 'Average';
     if (!d.unitFlooring) d.unitFlooring = 'AS Flooring';
     if (!d.electricalInstallations) d.electricalInstallations = 'Yes';
-    if (!d.plumbingLines) d.plumbingLines = 'NA';
-    if (!d.kitchenPlatformType) d.kitchenPlatformType = 'NA';
+    if (!d.plumbingLines) d.plumbingLines = '';
+    if (!d.kitchenPlatformType) d.kitchenPlatformType = '';
     if (!d.doorsAndWindows) d.doorsAndWindows = 'Hard wood';
-    if (!d.additionalAmenities) d.additionalAmenities = 'NA';
+    if (!d.additionalAmenities) d.additionalAmenities = '';
 
     // SECTION 7: Valuation Engine & Boundaries (J)
     if (!d.landAreaSqft) d.landAreaSqft = '';
     if (!d.carpetAreaSqft) d.carpetAreaSqft = '';
-    if (!d.loadingForBua) d.loadingForBua = 'NA';
+    if (!d.loadingForBua) d.loadingForBua = '';
     if (!d.builtUpAreaSqft) d.builtUpAreaSqft = '';
     if (!d.landRatePerSqft) d.landRatePerSqft = '0';
     if (!d.buildingRatePerSqft) d.buildingRatePerSqft = '0';
@@ -225,7 +225,9 @@ export default function SwarnaFinance({
     const bldVal = multiplyExactDecimals(bua, buildingRate);
 
     const fmv = sumDecimals([landVal, bldVal]);
-    const distressVal = Math.round(fmv * 0.75);
+    const dPctNum = parseFloat(String(fields.distressPct ?? '75').trim());
+    const effectiveDistressPct = !isNaN(dPctNum) ? dPctNum : 75;
+    const distressVal = Math.round(fmv * (effectiveDistressPct / 100));
 
     return {
       landArea,
@@ -242,6 +244,7 @@ export default function SwarnaFinance({
     fields.landRatePerSqft,
     fields.builtUpAreaSqft,
     fields.buildingRatePerSqft,
+    fields.distressPct,
   ]);
 
   // Document, Map, and Photograph upload handlers
@@ -481,7 +484,7 @@ export default function SwarnaFinance({
                 <textarea
                   rows={2}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.subjectText || ''}
                   onChange={e => handleFieldChange('subjectText', e.target.value)}
                 />
@@ -491,7 +494,7 @@ export default function SwarnaFinance({
                 <textarea
                   rows={2}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.purposeOfValuation ?? ''}
                   onChange={e => handleFieldChange('purposeOfValuation', e.target.value)}
                 />
@@ -502,7 +505,7 @@ export default function SwarnaFinance({
                   <textarea
                     rows={3}
                     disabled={isReadOnly}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={fields.propertyAddressFile || ''}
                     onChange={e => handleFieldChange('propertyAddressFile', e.target.value)}
                   />
@@ -512,7 +515,7 @@ export default function SwarnaFinance({
                   <textarea
                     rows={3}
                     disabled={isReadOnly}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={fields.legalAddress || ''}
                     onChange={e => handleFieldChange('legalAddress', e.target.value)}
                   />
@@ -570,7 +573,7 @@ export default function SwarnaFinance({
                 <textarea
                   rows={3}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.proximityAmenitiesText || ''}
                   onChange={e => handleFieldChange('proximityAmenitiesText', e.target.value)}
                   placeholder="e.g. 1. 6Kms From Railway Station..."
@@ -972,9 +975,23 @@ export default function SwarnaFinance({
               </div>
 
               <div className="p-4 rounded-xl bg-gradient-to-br from-amber-950/60 to-slate-900 border border-amber-500/40 shadow-lg">
-                <span className="text-xs font-semibold text-amber-400 uppercase tracking-wider block">
-                  Distress Value (75%)
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-amber-400 uppercase tracking-wider block">
+                    Distress Value ({String(fields.distressPct ?? '75').trim() || '0'}%)
+                  </span>
+                  <div className="flex items-center gap-1 bg-slate-950/80 border border-amber-500/40 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.distressPct ?? '75'}
+                      onChange={e => handleFieldChange('distressPct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-amber-300 outline-none bg-transparent"
+                      title="Distress Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-amber-400">%</span>
+                  </div>
+                </div>
                 <span className="text-2xl font-bold text-white mt-1 block">
                   ₹ {formatIndianCurrency(calculations.distressVal)}
                 </span>
@@ -1009,19 +1026,21 @@ export default function SwarnaFinance({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="1. Land Area (Sqft)">
+                <Field label="1. Land Area (Sq.ft.)">
                   <UnitInput
                     suffix="Sq.ft."
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     value={fields.landAreaSqft}
                     onChange={v => handleFieldChange('landAreaSqft', v)}
                   />
                 </Field>
 
-                <Field label="2. Carpet Area (Sqft)">
+                <Field label="2. Carpet Area (Sq.ft.)">
                   <UnitInput
                     suffix="Sq.ft."
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     value={fields.carpetAreaSqft}
                     onChange={v => handleFieldChange('carpetAreaSqft', v)}
                   />
@@ -1039,30 +1058,33 @@ export default function SwarnaFinance({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="4. Built Up Area (BUA) (Sqft)">
+                <Field label="4. Built Up Area (BUA) (Sq.ft.)">
                   <UnitInput
                     suffix="Sq.ft."
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     value={fields.builtUpAreaSqft}
                     onChange={v => handleFieldChange('builtUpAreaSqft', v)}
                   />
                 </Field>
 
-                <Field label="5. Land Rate (Rs./Sqft)">
+                <Field label="5. Land Rate (Rs./Sq.ft.)">
                   <UnitInput
                     prefix="Rs."
                     suffix="/Sq.ft."
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     value={fields.landRatePerSqft}
                     onChange={v => handleFieldChange('landRatePerSqft', v)}
                   />
                 </Field>
 
-                <Field label="Building / Construction Rate (Rs./Sqft)">
+                <Field label="Building / Construction Rate (Rs./Sq.ft.)">
                   <UnitInput
                     prefix="Rs."
                     suffix="/Sq.ft."
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     value={fields.buildingRatePerSqft}
                     onChange={v => handleFieldChange('buildingRatePerSqft', v)}
                   />
@@ -1203,7 +1225,7 @@ export default function SwarnaFinance({
               <textarea
                 rows={5}
                 disabled={isReadOnly}
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 value={fields.synthesisRemarks || ''}
                 onChange={e => handleFieldChange('synthesisRemarks', e.target.value)}
               />

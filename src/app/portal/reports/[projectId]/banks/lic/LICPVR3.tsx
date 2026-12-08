@@ -88,7 +88,7 @@ export default function LICPVR3({
       codeNo: raw.codeNo || 'BH-AOV0078',
       appointingAuthority: raw.appointingAuthority || '',
       dateOfValuation: raw.dateOfValuation || formatReportDate(new Date().toISOString()),
-      reraNo: raw.reraNo || 'NA',
+      reraNo: raw.reraNo || '',
       areaOffice: raw.areaOffice || 'Bhubaneswar',
 
       // 1. Property Details
@@ -124,8 +124,8 @@ export default function LICPVR3({
       approvedDrawingAvailable: raw.approvedDrawingAvailable || '',
       approvalNoDate: raw.approvalNoDate || '',
       constructionAsPerPlan: raw.constructionAsPerPlan || 'Yes',
-      deviationsDrawingActual: raw.deviationsDrawingActual || 'NA',
-      deviationsNature: raw.deviationsNature || 'NA',
+      deviationsDrawingActual: raw.deviationsDrawingActual || '',
+      deviationsNature: raw.deviationsNature || '',
 
       // 3. Building Details
       marketability: raw.marketability || '',
@@ -158,10 +158,10 @@ export default function LICPVR3({
       marketValueSource: raw.marketValueSource || '',
 
       // 5 & 6 Improvements
-      improvementDesc: raw.improvementDesc || 'NA',
+      improvementDesc: raw.improvementDesc || '',
       improvementAmountApplicant: raw.improvementAmountApplicant || '0',
-      improvementEstimateReasonable: raw.improvementEstimateReasonable || 'NA',
-      estimatedValueAfterImprovements: raw.estimatedValueAfterImprovements || 'NA',
+      improvementEstimateReasonable: raw.improvementEstimateReasonable || '',
+      estimatedValueAfterImprovements: raw.estimatedValueAfterImprovements || '',
 
       // 8. Remarks & Methodology
       technicalRemarks: raw.technicalRemarks || '',
@@ -451,13 +451,13 @@ export default function LICPVR3({
             </div>
 
             <Field label="Plot Area">
-              <UnitInput className={inputCls} value={formData.plotAreaSqft} onChange={(val) => handleChange('plotAreaSqft', val)} disabled={isReadOnly} suffix="Sq.ft." />
+              <UnitInput className={inputCls} value={formData.plotAreaSqft} onChange={(val) => handleChange('plotAreaSqft', val)} naToggle disabled={isReadOnly} suffix="Sq.ft." />
             </Field>
             <Field label="Approved BUA">
-              <UnitInput className={inputCls} value={formData.approvedBua} onChange={(val) => handleChange('approvedBua', val)} disabled={isReadOnly} suffix="Sq.ft." />
+              <UnitInput className={inputCls} value={formData.approvedBua} onChange={(val) => handleChange('approvedBua', val)} naToggle disabled={isReadOnly} suffix="Sq.ft." />
             </Field>
             <Field label="Measured BUA">
-              <UnitInput className={inputCls} value={formData.measuredBua} onChange={(val) => handleChange('measuredBua', val)} disabled={isReadOnly} suffix="Sq.ft." />
+              <UnitInput className={inputCls} value={formData.measuredBua} onChange={(val) => handleChange('measuredBua', val)} naToggle disabled={isReadOnly} suffix="Sq.ft." />
             </Field>
             <Field label="Type of Property">
               <input type="text" className={inputCls} value={formData.propertyType} onChange={(e) => handleChange('propertyType', e.target.value)} />
@@ -496,10 +496,10 @@ export default function LICPVR3({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Field label="Age of Building">
-              <UnitInput className={inputCls} value={formData.ageOfBuilding} onChange={(val) => handleChange('ageOfBuilding', val)} disabled={isReadOnly} suffix="Years" allowDecimal={false} />
+              <UnitInput className={inputCls} value={formData.ageOfBuilding} onChange={(val) => handleChange('ageOfBuilding', val)} naToggle disabled={isReadOnly} suffix="Years" allowDecimal={false} />
             </Field>
             <Field label="Residual Life Expected">
-              <UnitInput className={inputCls} value={formData.residualLife} onChange={(val) => handleChange('residualLife', val)} disabled={isReadOnly} suffix="Years" allowDecimal={false} />
+              <UnitInput className={inputCls} value={formData.residualLife} onChange={(val) => handleChange('residualLife', val)} naToggle disabled={isReadOnly} suffix="Years" allowDecimal={false} />
             </Field>
             <Field label="FSI (Plan / Actual)">
               <div className="flex gap-2">
@@ -524,7 +524,7 @@ export default function LICPVR3({
               <thead className="bg-slate-800 text-slate-200 uppercase font-semibold">
                 <tr>
                   <th className="p-2.5">Description</th>
-                  <th className="p-2.5">Area (sqft)</th>
+                  <th className="p-2.5">Area (Sq.ft.)</th>
                   <th className="p-2.5">Market Rate (₹)</th>
                   <th className="p-2.5">Market Value (₹)</th>
                   <th className="p-2.5">Guideline Rate (₹)</th>
@@ -534,26 +534,26 @@ export default function LICPVR3({
               <tbody className="divide-y divide-slate-800 bg-slate-900/40">
                 <tr>
                   <td className="p-2.5 font-medium">Land</td>
-                  <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.landAreaSqft} onChange={(e) => handleChange('landAreaSqft', e.target.value)} /></td>
-                  <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.landRateSft} onChange={(e) => handleChange('landRateSft', e.target.value)} /></td>
+                  <td className="p-2"><UnitInput naToggle className={inputCls} value={formData.landAreaSqft} onChange={(v) => handleChange('landAreaSqft', v)} suffix="Sq.ft." /></td>
+                  <td className="p-2"><UnitInput naToggle className={inputCls} value={formData.landRateSft} onChange={(v) => handleChange('landRateSft', v)} prefix="Rs." suffix="/Sq.ft." /></td>
                   <td className="p-2.5 font-bold text-white">₹{formatIndianCurrency(valuationMath.landMV)}</td>
-                  <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.landGuidelineRate} onChange={(e) => handleChange('landGuidelineRate', e.target.value)} /></td>
+                  <td className="p-2"><UnitInput naToggle className={inputCls} value={formData.landGuidelineRate} onChange={(v) => handleChange('landGuidelineRate', v)} prefix="Rs." suffix="/Sq.ft." /></td>
                   <td className="p-2.5 font-bold text-slate-300">₹{formatIndianCurrency(valuationMath.landGV)}</td>
                 </tr>
                 <tr>
                   <td className="p-2.5 font-medium">Building GF</td>
-                  <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgGfArea} onChange={(e) => handleChange('bldgGfArea', e.target.value)} /></td>
-                  <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgGfRate} onChange={(e) => handleChange('bldgGfRate', e.target.value)} /></td>
+                  <td className="p-2"><UnitInput naToggle className={inputCls} value={formData.bldgGfArea} onChange={(v) => handleChange('bldgGfArea', v)} suffix="Sq.ft." /></td>
+                  <td className="p-2"><UnitInput naToggle className={inputCls} value={formData.bldgGfRate} onChange={(v) => handleChange('bldgGfRate', v)} prefix="Rs." suffix="/Sq.ft." /></td>
                   <td className="p-2.5 font-bold text-white">₹{formatIndianCurrency(valuationMath.gfMV)}</td>
-                  <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgGfGuideRate} onChange={(e) => handleChange('bldgGfGuideRate', e.target.value)} /></td>
+                  <td className="p-2"><UnitInput naToggle className={inputCls} value={formData.bldgGfGuideRate} onChange={(v) => handleChange('bldgGfGuideRate', v)} prefix="Rs." suffix="/Sq.ft." /></td>
                   <td className="p-2.5 font-bold text-slate-300">₹{formatIndianCurrency(valuationMath.gfGV)}</td>
                 </tr>
                 <tr>
                   <td className="p-2.5 font-medium">Building FF</td>
-                  <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgFfArea} onChange={(e) => handleChange('bldgFfArea', e.target.value)} /></td>
-                  <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgFfRate} onChange={(e) => handleChange('bldgFfRate', e.target.value)} /></td>
+                  <td className="p-2"><UnitInput naToggle className={inputCls} value={formData.bldgFfArea} onChange={(v) => handleChange('bldgFfArea', v)} suffix="Sq.ft." /></td>
+                  <td className="p-2"><UnitInput naToggle className={inputCls} value={formData.bldgFfRate} onChange={(v) => handleChange('bldgFfRate', v)} prefix="Rs." suffix="/Sq.ft." /></td>
                   <td className="p-2.5 font-bold text-white">₹{formatIndianCurrency(valuationMath.ffMV)}</td>
-                  <td className="p-2"><input type="number" step="0.01" min="0" className={inputCls} value={formData.bldgFfGuideRate} onChange={(e) => handleChange('bldgFfGuideRate', e.target.value)} /></td>
+                  <td className="p-2"><UnitInput naToggle className={inputCls} value={formData.bldgFfGuideRate} onChange={(v) => handleChange('bldgFfGuideRate', v)} prefix="Rs." suffix="/Sq.ft." /></td>
                   <td className="p-2.5 font-bold text-slate-300">₹{formatIndianCurrency(valuationMath.ffGV)}</td>
                 </tr>
                 <tr className="bg-slate-800/60 font-bold">
@@ -574,7 +574,7 @@ export default function LICPVR3({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="Description of Improvements / Addition / Alteration" span={2}>
-              <textarea rows={2} className={inputCls} value={formData.improvementDesc} onChange={(e) => handleChange('improvementDesc', e.target.value)} disabled={isReadOnly} />
+              <textarea rows={2} className={`${inputCls} text-justify`} value={formData.improvementDesc} onChange={(e) => handleChange('improvementDesc', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Amount Claimed / Spent by Applicant">
               <UnitInput className={inputCls} value={formData.improvementAmountApplicant} onChange={(val) => handleChange('improvementAmountApplicant', val)} disabled={isReadOnly} prefix="Rs." naToggle />
@@ -594,7 +594,7 @@ export default function LICPVR3({
             <h2 className="text-base font-semibold text-slate-200">7. Technical Remarks & Mandatory Methodology</h2>
           </div>
           <Field label="Valuer's Observations & Remarks">
-            <textarea rows={3} className={inputCls} value={formData.technicalRemarks} onChange={(e) => handleChange('technicalRemarks', e.target.value)} disabled={isReadOnly} />
+            <textarea rows={3} className={`${inputCls} text-justify`} value={formData.technicalRemarks} onChange={(e) => handleChange('technicalRemarks', e.target.value)} disabled={isReadOnly} />
           </Field>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             <Field label="Background Info">

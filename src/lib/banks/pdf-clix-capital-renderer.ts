@@ -222,8 +222,8 @@ export class PDFClixCapitalRenderer extends PDFBankRenderer {
     const buaRows = this.getF('clixS9BuaRows') || [];
     if (buaRows.length > 0) {
       this.drawKeyValueRow([
-        { label: 'Floor', value: 'As Per Deed (Sqft)', labelWidth: 80, valueWidth: (CONTENT_W - 80) / 4, bold: true, labelBold: true },
-        { label: 'As Per Site (Sqft)', value: 'Adopted (Sqft)', labelWidth: (CONTENT_W - 80) / 4, valueWidth: (CONTENT_W - 80) / 4, bold: true, labelBold: true },
+        { label: 'Floor', value: 'As Per Deed (Sq.ft.)', labelWidth: 80, valueWidth: (CONTENT_W - 80) / 4, bold: true, labelBold: true },
+        { label: 'As Per Site (Sq.ft.)', value: 'Adopted (Sq.ft.)', labelWidth: (CONTENT_W - 80) / 4, valueWidth: (CONTENT_W - 80) / 4, bold: true, labelBold: true },
         { label: 'Usage', value: '', labelWidth: (CONTENT_W - 80) / 4, valueWidth: 0, bold: true, labelBold: true },
       ]);
       for (const row of buaRows) {
@@ -250,8 +250,8 @@ export class PDFClixCapitalRenderer extends PDFBankRenderer {
     const valRows = this.getF('clixS10ValuationRows') || [];
     if (valRows.length > 0) {
       this.drawKeyValueRow([
-        { label: 'Floor', value: 'Area (Sqft)', labelWidth: 80, valueWidth: (CONTENT_W - 80) / 3, bold: true, labelBold: true },
-        { label: 'Rate (Per Sqft)', value: 'Amount (Rs)', labelWidth: (CONTENT_W - 80) / 3, valueWidth: (CONTENT_W - 80) / 3, bold: true, labelBold: true },
+        { label: 'Floor', value: 'Area (Sq.ft.)', labelWidth: 80, valueWidth: (CONTENT_W - 80) / 3, bold: true, labelBold: true },
+        { label: 'Rate (Per Sq.ft.)', value: 'Amount (Rs)', labelWidth: (CONTENT_W - 80) / 3, valueWidth: (CONTENT_W - 80) / 3, bold: true, labelBold: true },
       ]);
       for (const row of valRows) {
         this.drawKeyValueRow([

@@ -2,7 +2,7 @@
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
-import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { Field, UnitInput, SelectWithCustom, inputCls, textareaCls, BaseDateInput } from '../BaseBankReportComponents';
 import { Lock } from 'lucide-react';
 
 export const CANFIN_HOMES_CONFIG: BankConfig = {
@@ -319,7 +319,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
           </div>
           <div className="mt-4 mb-4">
             <Field label={<span>ADDRESS OF THE PROPERTY <span className="text-red-500">*</span></span>}>
-              <textarea className={inputCls} rows={3} value={fields.canfinHomesAddressOfTheProperty || ''} onChange={e => handleChange('canfinHomesAddressOfTheProperty', e.target.value)} disabled={isReadOnly} required />
+              <textarea className={textareaCls} rows={3} value={fields.canfinHomesAddressOfTheProperty || ''} onChange={e => handleChange('canfinHomesAddressOfTheProperty', e.target.value)} disabled={isReadOnly} required />
             </Field>
           </div>
 
@@ -378,7 +378,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                       placeholder="0.00"
                     />
                     {!fields.canfinHomesEnableCoverPageValueEdit && (
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='>>Prefill from section 8, field "Distress Value (80%)"<<'>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title={`>>Prefill from section 8, field "Distress Value (${fields.canfinHomesDistressPct ?? '80'}%)"<<`}>
                         <Lock className="w-5 h-5 text-emerald-800 group-hover:text-emerald-900" />
                       </div>
                     )}
@@ -400,7 +400,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                       placeholder="0.00"
                     />
                     {!fields.canfinHomesEnableCoverPageValueEdit && (
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='>>Prefill from section 8, field "Realizable Value (90%)"<<'>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title={`>>Prefill from section 8, field "Realizable Value (${fields.canfinHomesRealizablePct ?? '90'}%)"<<`}>
                         <Lock className="w-5 h-5 text-emerald-800 group-hover:text-emerald-900" />
                       </div>
                     )}
@@ -413,7 +413,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
               <textarea
-                className={inputCls}
+                className={textareaCls}
                 rows={3}
                 placeholder="Enter purpose of valuation..."
                 value={fields.canfinHomesPurposeOfValuation ?? ''}
@@ -521,53 +521,25 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 <Field label={
                   <div className="flex items-center justify-between">
                     <span>Name of The Building/Society</span>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesBuildingSocietyNameNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesBuildingSocietyNameNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesBuildingSocietyName', 'NA');
-                          else handleChange('canfinHomesBuildingSocietyName', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                 }>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesBuildingSocietyNameNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
-                    value={fields.canfinHomesBuildingSocietyNameNA ? 'NA' : (fields.canfinHomesBuildingSocietyName || '')} 
+                    className={`${inputCls}`} 
+                    value={fields.canfinHomesBuildingSocietyName || ''} 
                     onChange={e => handleChange('canfinHomesBuildingSocietyName', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesBuildingSocietyNameNA} 
+                    disabled={isReadOnly} 
                   />
                 </Field>
                 <Field label={
                   <div className="flex items-center justify-between">
                     <span>Name of the Builder/Seller</span>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesBuilderSellerNameNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesBuilderSellerNameNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesBuilderSellerName', 'NA');
-                          else handleChange('canfinHomesBuilderSellerName', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                 }>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesBuilderSellerNameNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
-                    value={fields.canfinHomesBuilderSellerNameNA ? 'NA' : (fields.canfinHomesBuilderSellerName || '')} 
+                    className={`${inputCls}`} 
+                    value={fields.canfinHomesBuilderSellerName || ''} 
                     onChange={e => handleChange('canfinHomesBuilderSellerName', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesBuilderSellerNameNA} 
+                    disabled={isReadOnly} 
                   />
                 </Field>
                 <Field label="Person(s) Met [Name & Designation]">
@@ -728,27 +700,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 <Field label={
                   <div className="flex items-center justify-between">
                     <span>Details of unit</span>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesDetailsOfUnitNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesDetailsOfUnitNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesDetailsOfUnit', 'NA');
-                          else handleChange('canfinHomesDetailsOfUnit', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                 } className="md:col-span-2">
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesDetailsOfUnitNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
-                    value={fields.canfinHomesDetailsOfUnitNA ? 'NA' : (fields.canfinHomesDetailsOfUnit || '')} 
+                    className={`${inputCls}`} 
+                    value={fields.canfinHomesDetailsOfUnit || ''} 
                     onChange={e => handleChange('canfinHomesDetailsOfUnit', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesDetailsOfUnitNA} 
+                    disabled={isReadOnly} 
                   />
                 </Field>
               </div>
@@ -758,7 +716,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
               <h3 className="font-bold text-gray-700 mb-4">Age & Occupancy Status</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="Age Of The property">
-                  <UnitInput className={inputCls} value={fields.canfinHomesAgeOfTheProperty || ''} onChange={val => handleChange('canfinHomesAgeOfTheProperty', val)} disabled={isReadOnly} suffix="Years" />
+                  <UnitInput className={inputCls} value={fields.canfinHomesAgeOfTheProperty || ''} onChange={val => handleChange('canfinHomesAgeOfTheProperty', val)} naToggle disabled={isReadOnly} suffix="Years" />
                 </Field>
                 <Field label={
                   <div className="w-full flex items-center justify-between">
@@ -813,27 +771,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                   <Field label={
                     <div className="flex items-center justify-between">
                       <span>IF Vacant then from how long/ If tenanted then Name/List of Tenants</span>
-                      <label className="flex items-center gap-1 cursor-pointer ml-3">
-                        <input 
-                          type="checkbox" 
-                          checked={fields.canfinHomesVacantOrTenantedDetailsNA} 
-                          onChange={e => {
-                            handleChange('canfinHomesVacantOrTenantedDetailsNA', e.target.checked);
-                            if (e.target.checked) handleChange('canfinHomesVacantOrTenantedDetails', 'NA');
-                            else handleChange('canfinHomesVacantOrTenantedDetails', '');
-                          }} 
-                          className="rounded text-emerald-600 focus:ring-emerald-500" 
-                          disabled={isReadOnly} 
-                        />
-                        <span className="text-xs font-medium text-gray-500">NA</span>
-                      </label>
                     </div>
                   } className="md:col-span-2">
                     <input 
-                      className={`${inputCls} ${fields.canfinHomesVacantOrTenantedDetailsNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
-                      value={fields.canfinHomesVacantOrTenantedDetailsNA ? 'NA' : (fields.canfinHomesVacantOrTenantedDetails || '')} 
+                      className={`${inputCls}`} 
+                      value={fields.canfinHomesVacantOrTenantedDetails || ''} 
                       onChange={e => handleChange('canfinHomesVacantOrTenantedDetails', e.target.value)} 
-                      disabled={isReadOnly || fields.canfinHomesVacantOrTenantedDetailsNA} 
+                      disabled={isReadOnly} 
                     />
                   </Field>
                 )}
@@ -861,7 +805,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 }>
                   <div className="relative">
                     <textarea 
-                      className={`${inputCls} pr-10 ${fields.canfinHomesEnableTechnicalAddressEdit ? 'bg-[#A7F3D0] border-emerald-500 font-bold text-emerald-800' : 'bg-white text-gray-700'}`} 
+                      className={`${textareaCls} pr-10 ${fields.canfinHomesEnableTechnicalAddressEdit ? 'bg-[#A7F3D0] border-emerald-500 font-bold text-emerald-800' : 'bg-white text-gray-700'}`} 
                       rows={3}
                       value={fields.canfinHomesEnableTechnicalAddressEdit ? (fields.canfinHomesTechnicalAddress || '') : prefilledTechnicalAddress} 
                       onChange={e => handleChange('canfinHomesTechnicalAddress', e.target.value)} 
@@ -896,7 +840,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                   }>
                     <div className="relative">
                       <textarea 
-                        className={`${inputCls} pr-10 ${fields.canfinHomesSameAsTechnicalAddress && !fields.canfinHomesEnableLegalAddressEdit ? 'bg-white text-gray-700' : (fields.canfinHomesSameAsTechnicalAddress && fields.canfinHomesEnableLegalAddressEdit ? 'bg-[#A7F3D0] border-emerald-500 font-bold text-emerald-800' : '')}`} 
+                        className={`${textareaCls} pr-10 ${fields.canfinHomesSameAsTechnicalAddress && !fields.canfinHomesEnableLegalAddressEdit ? 'bg-white text-gray-700' : (fields.canfinHomesSameAsTechnicalAddress && fields.canfinHomesEnableLegalAddressEdit ? 'bg-[#A7F3D0] border-emerald-500 font-bold text-emerald-800' : '')}`} 
                         rows={3}
                         value={fields.canfinHomesSameAsTechnicalAddress ? (fields.canfinHomesEnableLegalAddressEdit ? (fields.canfinHomesLegalAddress || '') : (fields.canfinHomesEnableTechnicalAddressEdit ? (fields.canfinHomesTechnicalAddress || '') : prefilledTechnicalAddress)) : (fields.canfinHomesLegalAddress || '')} 
                         onChange={e => handleChange('canfinHomesLegalAddress', e.target.value)} 
@@ -1058,27 +1002,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 <Field label={
                   <div className="flex items-center justify-between">
                     <span>Nearby Land Mark</span>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesNearbyLandMarkNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesNearbyLandMarkNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesNearbyLandMark', 'NA');
-                          else handleChange('canfinHomesNearbyLandMark', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                 }>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesNearbyLandMarkNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
-                    value={fields.canfinHomesNearbyLandMarkNA ? 'NA' : (fields.canfinHomesNearbyLandMark || '')} 
+                    className={`${inputCls}`} 
+                    value={fields.canfinHomesNearbyLandMark || ''} 
                     onChange={e => handleChange('canfinHomesNearbyLandMark', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesNearbyLandMarkNA} 
+                    disabled={isReadOnly} 
                   />
                 </Field>
                 <div className="flex flex-col gap-2">
@@ -1246,28 +1176,14 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                   <Field label={
                     <div className="flex items-center justify-between">
                       <span>Discrepancy found in Boundaries, If any plz specify</span>
-                      <label className="flex items-center gap-1 cursor-pointer ml-3">
-                        <input 
-                          type="checkbox" 
-                          checked={fields.canfinHomesDiscrepancyFoundInBoundariesNA} 
-                          onChange={e => {
-                            handleChange('canfinHomesDiscrepancyFoundInBoundariesNA', e.target.checked);
-                            if (e.target.checked) handleChange('canfinHomesDiscrepancyFoundInBoundaries', 'NA');
-                            else handleChange('canfinHomesDiscrepancyFoundInBoundaries', '');
-                          }} 
-                          className="rounded text-emerald-600 focus:ring-emerald-500" 
-                          disabled={isReadOnly} 
-                        />
-                        <span className="text-xs font-medium text-gray-500">NA</span>
-                      </label>
                     </div>
                   } className="md:col-span-2">
                     <textarea 
-                      className={`${inputCls} ${fields.canfinHomesDiscrepancyFoundInBoundariesNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
+                      className={`${textareaCls}`} 
                       rows={3}
-                      value={fields.canfinHomesDiscrepancyFoundInBoundariesNA ? 'NA' : (fields.canfinHomesDiscrepancyFoundInBoundaries || '')} 
+                      value={fields.canfinHomesDiscrepancyFoundInBoundaries || ''} 
                       onChange={e => handleChange('canfinHomesDiscrepancyFoundInBoundaries', e.target.value)} 
-                      disabled={isReadOnly || fields.canfinHomesDiscrepancyFoundInBoundariesNA} 
+                      disabled={isReadOnly} 
                     />
                   </Field>
                 )}
@@ -1294,27 +1210,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 <Field label={
                   <div className="flex items-center justify-between">
                     <span>Nature of Soil</span>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesNatureOfSoilNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesNatureOfSoilNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesNatureOfSoil', 'NA');
-                          else handleChange('canfinHomesNatureOfSoil', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                 }>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesNatureOfSoilNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
-                    value={fields.canfinHomesNatureOfSoilNA ? 'NA' : (fields.canfinHomesNatureOfSoil || '')} 
+                    className={`${inputCls}`} 
+                    value={fields.canfinHomesNatureOfSoil || ''} 
                     onChange={e => handleChange('canfinHomesNatureOfSoil', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesNatureOfSoilNA} 
+                    disabled={isReadOnly} 
                   />
                 </Field>
                 <div className="flex flex-col gap-2">
@@ -1433,80 +1335,38 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 <Field label={
                   <div className="flex items-center justify-between">
                     <span>Type of finishing (Paint)</span>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesTypeOfFinishingNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesTypeOfFinishingNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesTypeOfFinishing', 'NA');
-                          else handleChange('canfinHomesTypeOfFinishing', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                 }>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesTypeOfFinishingNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
-                    value={fields.canfinHomesTypeOfFinishingNA ? 'NA' : (fields.canfinHomesTypeOfFinishing || '')} 
+                    className={`${inputCls}`} 
+                    value={fields.canfinHomesTypeOfFinishing || ''} 
                     onChange={e => handleChange('canfinHomesTypeOfFinishing', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesTypeOfFinishingNA} 
+                    disabled={isReadOnly} 
                   />
                 </Field>
                 <Field label={
                   <div className="flex items-center justify-between">
                     <span>Type of specification used</span>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesTypeOfSpecificationUsedNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesTypeOfSpecificationUsedNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesTypeOfSpecificationUsed', 'NA');
-                          else handleChange('canfinHomesTypeOfSpecificationUsed', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                 } className="md:col-span-2">
                   <textarea 
-                    className={`${inputCls} ${fields.canfinHomesTypeOfSpecificationUsedNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
+                    className={`${textareaCls}`} 
                     rows={3}
-                    value={fields.canfinHomesTypeOfSpecificationUsedNA ? 'NA' : (fields.canfinHomesTypeOfSpecificationUsed || '')} 
+                    value={fields.canfinHomesTypeOfSpecificationUsed || ''} 
                     onChange={e => handleChange('canfinHomesTypeOfSpecificationUsed', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesTypeOfSpecificationUsedNA} 
+                    disabled={isReadOnly} 
                   />
                 </Field>
                 <Field label={
                   <div className="flex items-center justify-between">
                     <span>Amenities provided in building/society</span>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesAmenitiesProvidedNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesAmenitiesProvidedNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesAmenitiesProvided', 'NA');
-                          else handleChange('canfinHomesAmenitiesProvided', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                 } className="md:col-span-2">
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesAmenitiesProvidedNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
-                    value={fields.canfinHomesAmenitiesProvidedNA ? 'NA' : (fields.canfinHomesAmenitiesProvided || '')} 
+                    className={`${inputCls}`} 
+                    value={fields.canfinHomesAmenitiesProvided || ''} 
                     onChange={e => handleChange('canfinHomesAmenitiesProvided', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesAmenitiesProvidedNA} 
+                    disabled={isReadOnly} 
                   />
                 </Field>
               </div>
@@ -1518,27 +1378,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 <Field label={
                   <div className="flex items-center justify-between">
                     <span>Construction progress up to</span>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesConstructionProgressUpToNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesConstructionProgressUpToNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesConstructionProgressUpTo', 'NA');
-                          else handleChange('canfinHomesConstructionProgressUpTo', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                 }>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesConstructionProgressUpToNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
-                    value={fields.canfinHomesConstructionProgressUpToNA ? 'NA' : (fields.canfinHomesConstructionProgressUpTo || '')} 
+                    className={`${inputCls}`} 
+                    value={fields.canfinHomesConstructionProgressUpTo || ''} 
                     onChange={e => handleChange('canfinHomesConstructionProgressUpTo', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesConstructionProgressUpToNA} 
+                    disabled={isReadOnly} 
                   />
                 </Field>
                 <Field label="Stage of construction in %">
@@ -1613,27 +1459,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                       />
                       <span className="font-semibold text-gray-700">a) Approved plans Details (Provided / Not Provided)</span>
                     </label>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesApprovedPlansDetailsNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesApprovedPlansDetailsNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesApprovedPlansDetails', 'NA');
-                          else handleChange('canfinHomesApprovedPlansDetails', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesApprovedPlansDetailsNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
+                    className={`${inputCls}`} 
                     placeholder="Enter details..."
-                    value={fields.canfinHomesApprovedPlansDetailsNA ? 'NA' : (fields.canfinHomesApprovedPlansDetails || '')} 
+                    value={fields.canfinHomesApprovedPlansDetails || ''} 
                     onChange={e => handleChange('canfinHomesApprovedPlansDetails', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesApprovedPlansDetailsNA} 
+                    disabled={isReadOnly} 
                   />
                 </div>
 
@@ -1650,27 +1482,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                       />
                       <span className="font-semibold text-gray-700">b) Commencement Certificate / Building Permit Details (Provided / Not Provided)</span>
                     </label>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesCommencementCertificateDetailsNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesCommencementCertificateDetailsNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesCommencementCertificateDetails', 'NA');
-                          else handleChange('canfinHomesCommencementCertificateDetails', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesCommencementCertificateDetailsNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
+                    className={`${inputCls}`} 
                     placeholder="Enter details..."
-                    value={fields.canfinHomesCommencementCertificateDetailsNA ? 'NA' : (fields.canfinHomesCommencementCertificateDetails || '')} 
+                    value={fields.canfinHomesCommencementCertificateDetails || ''} 
                     onChange={e => handleChange('canfinHomesCommencementCertificateDetails', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesCommencementCertificateDetailsNA} 
+                    disabled={isReadOnly} 
                   />
                 </div>
 
@@ -1687,27 +1505,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                       />
                       <span className="font-semibold text-gray-700">c) Occupation/Completion certificate details (Provided / Not Provided)</span>
                     </label>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesOccupationCertificateDetailsNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesOccupationCertificateDetailsNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesOccupationCertificateDetails', 'NA');
-                          else handleChange('canfinHomesOccupationCertificateDetails', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesOccupationCertificateDetailsNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
+                    className={`${inputCls}`} 
                     placeholder="Enter details..."
-                    value={fields.canfinHomesOccupationCertificateDetailsNA ? 'NA' : (fields.canfinHomesOccupationCertificateDetails || '')} 
+                    value={fields.canfinHomesOccupationCertificateDetails || ''} 
                     onChange={e => handleChange('canfinHomesOccupationCertificateDetails', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesOccupationCertificateDetailsNA} 
+                    disabled={isReadOnly} 
                   />
                 </div>
 
@@ -1724,27 +1528,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                       />
                       <span className="font-semibold text-gray-700">d) Ownership Documents (Provided / Not Provided)</span>
                     </label>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesOwnershipDocumentsDetailsNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesOwnershipDocumentsDetailsNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesOwnershipDocumentsDetails', 'NA');
-                          else handleChange('canfinHomesOwnershipDocumentsDetails', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesOwnershipDocumentsDetailsNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
+                    className={`${inputCls}`} 
                     placeholder="Enter details (e.g., Sale deed, ROR, Amin Sketch map)..."
-                    value={fields.canfinHomesOwnershipDocumentsDetailsNA ? 'NA' : (fields.canfinHomesOwnershipDocumentsDetails || '')} 
+                    value={fields.canfinHomesOwnershipDocumentsDetails || ''} 
                     onChange={e => handleChange('canfinHomesOwnershipDocumentsDetails', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesOwnershipDocumentsDetailsNA} 
+                    disabled={isReadOnly} 
                   />
                   <div className="mt-2 border border-dashed border-gray-300 bg-white rounded p-4 text-center">
                     <span className="block text-sm text-gray-500 mb-2">Upload document copies</span>
@@ -1859,7 +1649,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
 
                 <Field label={
                   <div className="flex items-center justify-between">
-                    <span>Land Area (if applicable)(sqyd/sqmt)</span>
+                    <span>Land Area (if applicable)(Sq.yd./sqmt)</span>
                     <label className="flex items-center gap-1 cursor-pointer ml-3">
                       <input 
                         type="checkbox" 
@@ -1942,7 +1732,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
 
                 <Field label={
                   <div className="flex items-center justify-between">
-                    <span>Super BUA (sq. ft.)</span>
+                    <span>Super BUA (Sq.ft.)</span>
                     <label className="flex items-center gap-1 cursor-pointer ml-3">
                       <input 
                         type="checkbox" 
@@ -1970,7 +1760,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
 
                 <Field label={
                   <div className="flex items-center justify-between">
-                    <span>BUA (sq. ft.) (For Row house BUA on each floor to be mentioned)</span>
+                    <span>BUA (Sq.ft.) (For Row house BUA on each floor to be mentioned)</span>
                     <label className="flex items-center gap-1 cursor-pointer ml-3">
                       <input 
                         type="checkbox" 
@@ -1988,7 +1778,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                   </div>
                 } className="md:col-span-2">
                   <textarea 
-                    className={`${inputCls} ${fields.canfinHomesBUANA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
+                    className={`${textareaCls} ${fields.canfinHomesBUANA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
                     rows={3}
                     value={fields.canfinHomesBUANA ? 'NA' : (fields.canfinHomesBUA || '')} 
                     onChange={e => handleChange('canfinHomesBUA', e.target.value)} 
@@ -2038,8 +1828,12 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
 
         const totalFairMarketValue = parseSafeFloat(fields.canfinHomesEnableTotalFairMarketValueEdit ? (fields.canfinHomesTotalFairMarketValueManual || '0') : autoTotalFairMarketValue) || 0;
 
-        const autoDistressValue = (totalFairMarketValue * 0.8).toFixed(2);
-        const autoRealizableValue = (totalFairMarketValue * 0.9).toFixed(2);
+        const distPctRaw = String(fields.canfinHomesDistressPct ?? '80').replace(/[^0-9.]/g, '').trim();
+        const realPctRaw = String(fields.canfinHomesRealizablePct ?? '90').replace(/[^0-9.]/g, '').trim();
+        const distPct = distPctRaw === '' ? 80 : Math.min(100, parseSafeFloat(distPctRaw) || 0);
+        const realPct = realPctRaw === '' ? 90 : Math.min(100, parseSafeFloat(realPctRaw) || 0);
+        const autoDistressValue = (totalFairMarketValue * (distPct / 100)).toFixed(2);
+        const autoRealizableValue = (totalFairMarketValue * (realPct / 100)).toFixed(2);
 
         return (
           <div className="animate-fade-in space-y-6">
@@ -2144,27 +1938,13 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 <Field label={
                   <div className="flex items-center justify-between">
                     <span>Nature of water Supply</span>
-                    <label className="flex items-center gap-1 cursor-pointer ml-3">
-                      <input 
-                        type="checkbox" 
-                        checked={fields.canfinHomesNatureOfWaterSupplyNA} 
-                        onChange={e => {
-                          handleChange('canfinHomesNatureOfWaterSupplyNA', e.target.checked);
-                          if (e.target.checked) handleChange('canfinHomesNatureOfWaterSupply', 'NA');
-                          else handleChange('canfinHomesNatureOfWaterSupply', '');
-                        }} 
-                        className="rounded text-emerald-600 focus:ring-emerald-500" 
-                        disabled={isReadOnly} 
-                      />
-                      <span className="text-xs font-medium text-gray-500">NA</span>
-                    </label>
                   </div>
                 }>
                   <input 
-                    className={`${inputCls} ${fields.canfinHomesNatureOfWaterSupplyNA ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
-                    value={fields.canfinHomesNatureOfWaterSupplyNA ? 'NA' : (fields.canfinHomesNatureOfWaterSupply || '')} 
+                    className={`${inputCls}`} 
+                    value={fields.canfinHomesNatureOfWaterSupply || ''} 
                     onChange={e => handleChange('canfinHomesNatureOfWaterSupply', e.target.value)} 
-                    disabled={isReadOnly || fields.canfinHomesNatureOfWaterSupplyNA} 
+                    disabled={isReadOnly} 
                   />
                 </Field>
 
@@ -2173,28 +1953,31 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                     className={inputCls} 
                     value={fields.canfinHomesGovtAssessedValue || ''} 
                     onChange={val => handleChange('canfinHomesGovtAssessedValue', val)} 
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     prefix="Rs."
                   />
                 </Field>
 
-                <Field label="Current market land rate / per sqmt / sq. ft.">
+                <Field label="Current market land rate (Sq.m. / Sq.ft.)">
                   <UnitInput 
                     className={inputCls} 
                     value={fields.canfinHomesCurrentMarketLandRate || ''} 
                     onChange={val => handleChange('canfinHomesCurrentMarketLandRate', val)} 
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     prefix="Rs."
                     suffix="/Sq.ft."
                   />
                 </Field>
 
-                <Field label="Construction Market Rate / SqFt. Measured (G+1)">
+                <Field label="Construction Market Rate / Sq.ft. Measured (G+1)">
                   <UnitInput 
                     className={inputCls} 
                     value={fields.canfinHomesConstructionMarketRate || ''} 
                     onChange={val => handleChange('canfinHomesConstructionMarketRate', val)} 
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     prefix="Rs."
                     suffix="/Sq.ft."
                   />
@@ -2287,9 +2070,21 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 </Field>
 
                 <Field label={
-                  <div className="w-full flex items-center justify-between">
-                    <span>Distress Value (80%)</span>
+                  <div className="w-full flex items-center justify-between gap-2 flex-wrap">
+                    <span>Distress Value ({distPct}%)</span>
                     <div className="flex items-center gap-2">
+                      {!isReadOnly && (
+                        <div className="flex items-center gap-0.5 text-xs">
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className="w-12 px-1 py-0.5 border border-gray-300 rounded text-center font-bold bg-white text-gray-800"
+                            value={fields.canfinHomesDistressPct ?? '80'}
+                            onChange={e => handleChange('canfinHomesDistressPct', e.target.value.replace(/[^0-9.]/g, ''))}
+                          />
+                          <span>%</span>
+                        </div>
+                      )}
                       <span className="text-[10px] uppercase font-bold text-gray-400">Edit {fields.canfinHomesEnableDistressValueEdit ? 'On' : 'Off'}</span>
                       <button
                         type="button"
@@ -2310,10 +2105,10 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                       value={fields.canfinHomesEnableDistressValueEdit ? (fields.canfinHomesDistressValueManual || '') : autoDistressValue} 
                       onChange={e => handleChange('canfinHomesDistressValueManual', e.target.value)} 
                       disabled={isReadOnly || !fields.canfinHomesEnableDistressValueEdit} 
-                      title='>>Auto calculates values from [Total Fair Market Value * 0.8]<<'
+                      title={`>>Auto calculates values from [Total Fair Market Value * ${(distPct / 100).toFixed(2)}]<<`}
                     />
                     {!fields.canfinHomesEnableDistressValueEdit && (
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='>>Auto calculates values from [Total Fair Market Value * 0.8]<<'>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title={`>>Auto calculates values from [Total Fair Market Value * ${(distPct / 100).toFixed(2)}]<<`}>
                         <Lock className="w-5 h-5 text-emerald-800 group-hover:text-emerald-900" />
                       </div>
                     )}
@@ -2321,9 +2116,21 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 </Field>
 
                 <Field label={
-                  <div className="w-full flex items-center justify-between">
-                    <span>Realizable Value (90%)</span>
+                  <div className="w-full flex items-center justify-between gap-2 flex-wrap">
+                    <span>Realizable Value ({realPct}%)</span>
                     <div className="flex items-center gap-2">
+                      {!isReadOnly && (
+                        <div className="flex items-center gap-0.5 text-xs">
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className="w-12 px-1 py-0.5 border border-gray-300 rounded text-center font-bold bg-white text-gray-800"
+                            value={fields.canfinHomesRealizablePct ?? '90'}
+                            onChange={e => handleChange('canfinHomesRealizablePct', e.target.value.replace(/[^0-9.]/g, ''))}
+                          />
+                          <span>%</span>
+                        </div>
+                      )}
                       <span className="text-[10px] uppercase font-bold text-gray-400">Edit {fields.canfinHomesEnableRealizableValueEdit ? 'On' : 'Off'}</span>
                       <button
                         type="button"
@@ -2344,10 +2151,10 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                       value={fields.canfinHomesEnableRealizableValueEdit ? (fields.canfinHomesRealizableValueManual || '') : autoRealizableValue} 
                       onChange={e => handleChange('canfinHomesRealizableValueManual', e.target.value)} 
                       disabled={isReadOnly || !fields.canfinHomesEnableRealizableValueEdit} 
-                      title='>>Auto calculates values from [Total Fair Market Value * 0.9]<<'
+                      title={`>>Auto calculates values from [Total Fair Market Value * ${(realPct / 100).toFixed(2)}]<<`}
                     />
                     {!fields.canfinHomesEnableRealizableValueEdit && (
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='>>Auto calculates values from [Total Fair Market Value * 0.9]<<'>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title={`>>Auto calculates values from [Total Fair Market Value * ${(realPct / 100).toFixed(2)}]<<`}>
                         <Lock className="w-5 h-5 text-emerald-800 group-hover:text-emerald-900" />
                       </div>
                     )}
@@ -2382,7 +2189,7 @@ export const CANFIN_HOMES_CONFIG: BankConfig = {
                 {/* Remarks / Note */}
                 <Field label="Remarks / Note">
                   <textarea 
-                    className={inputCls} 
+                    className={textareaCls} 
                     rows={4}
                     placeholder="Enter final remarks or notes here..."
                     value={fields.canfinHomesRemarks || ''} 

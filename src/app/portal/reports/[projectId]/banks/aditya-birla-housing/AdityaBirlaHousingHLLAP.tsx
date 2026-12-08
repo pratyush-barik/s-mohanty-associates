@@ -4,7 +4,7 @@ import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuild
 import { BankConfig, normalizeMapImages } from '@/lib/bank-fields';
 import { PDFAdityaBirlaHousingRenderer } from '@/lib/banks/pdf-aditya-birla-housing-renderer';
 import { rgb } from 'pdf-lib';
-import { CONTENT_W, MARGIN_L, fetchBytes } from '@/lib/pdf-bank-renderer';import { BaseDateInput, inputCls } from '../BaseBankReportComponents';
+import { CONTENT_W, MARGIN_L, fetchBytes } from '@/lib/pdf-bank-renderer';import { BaseDateInput, inputCls, textareaCls } from '../BaseBankReportComponents';
 import { formatYearsValue } from '@/lib/bank-input-constraints';
 
 
@@ -331,21 +331,21 @@ async function generateHLLAPPDF(
 
   r.drawKeyValueRow([
     { label: '', value: '', labelWidth: NUM_W, valueWidth: 0, hideBottom: true },
-    { label: 'BUA Area (In Sqft.)', value: '', labelWidth: CONTENT_W - NUM_W, valueWidth: 0, bold: true }
+    { label: 'BUA Area (In Sq.ft.)', value: '', labelWidth: CONTENT_W - NUM_W, valueWidth: 0, bold: true }
   ]);
 
   r.drawKeyValueRow([
     { label: '', value: '', labelWidth: NUM_W, valueWidth: 0, hideTop: true, hideBottom: true },
     { label: 'Floor', value: '', labelWidth: buaCol1, valueWidth: 0, bold: true },
-    { label: 'As per plan/ Byelaws (sqft)', value: '', labelWidth: buaCol2, valueWidth: 0, bold: true },
-    { label: 'As per site (Sqft)', value: '', labelWidth: buaCol3, valueWidth: 0, bold: true }
+    { label: 'As per plan/ Byelaws (Sq.ft.)', value: '', labelWidth: buaCol2, valueWidth: 0, bold: true },
+    { label: 'As per site (Sq.ft.)', value: '', labelWidth: buaCol3, valueWidth: 0, bold: true }
   ]);
 
   const buaRowsData = [
     ['Ground Floor', fv(fields, 'buaGroundPlan', ''), fv(fields, 'buaGroundSite', '')],
     ['First', fv(fields, 'buaFirstPlan', ''), fv(fields, 'buaFirstSite', '')],
     ['Second', fv(fields, 'buaSecondPlan', ''), fv(fields, 'buaSecondSite', '')],
-    ['Total BUA (In sqft.)', fv(fields, 'buaTotalPlan', ''), fv(fields, 'buaTotalSite', '')]
+    ['Total BUA (In Sq.ft.)', fv(fields, 'buaTotalPlan', ''), fv(fields, 'buaTotalSite', '')]
   ];
 
   for (let i = 0; i < buaRowsData.length; i++) {
@@ -395,9 +395,9 @@ async function generateHLLAPPDF(
 
   // Data rows for land/parking/BUA
   const valTableData = [
-    ['Land Area', fv(fields, 'valLandUnit', 'Sqft'), fv(fields, 'valLandArea', '0'), fv(fields, 'valLandRate', '0'), fv(fields, 'valLandAmount', '0')],
-    ['Parking/Stilt BUA', fv(fields, 'valParkingUnit', 'Sqft'), fv(fields, 'valParkingArea', '0'), fv(fields, 'valParkingRate', '0'), fv(fields, 'valParkingAmount', '0')],
-    ['BUA/SBUA', fv(fields, 'valBuaUnit', 'Sqft'), fv(fields, 'valBuaArea', ''), fv(fields, 'valBuaRate', ''), fv(fields, 'valBuaAmount', '')]
+    ['Land Area', fv(fields, 'valLandUnit', 'Sq.ft.'), fv(fields, 'valLandArea', '0'), fv(fields, 'valLandRate', '0'), fv(fields, 'valLandAmount', '0')],
+    ['Parking/Stilt BUA', fv(fields, 'valParkingUnit', 'Sq.ft.'), fv(fields, 'valParkingArea', '0'), fv(fields, 'valParkingRate', '0'), fv(fields, 'valParkingAmount', '0')],
+    ['BUA/SBUA', fv(fields, 'valBuaUnit', 'Sq.ft.'), fv(fields, 'valBuaArea', ''), fv(fields, 'valBuaRate', ''), fv(fields, 'valBuaAmount', '')]
   ];
   for (const row of valTableData) {
     r.drawKeyValueRow([
@@ -861,7 +861,7 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
                     <tr>
                       <td className={tdLabelCls}>Property Address</td>
                       <td colSpan={3} className={tdInputCls}>
-                        <textarea className={`${inputCls} !rounded-xl min-h-[60px] resize-y`} disabled value={fields.addressAsPerDocument || ''} />
+                        <textarea className={`${textareaCls} !rounded-xl min-h-[60px] resize-y`} disabled value={fields.addressAsPerDocument || ''} />
                       </td>
                     </tr>
                     <tr>
@@ -869,7 +869,7 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
                         <div className="flex flex-col gap-2 p-1">
                           <label className="text-slate-800 text-sm font-bold ml-1">Deviations/Observations:</label>
                           <textarea 
-                            className={`${inputCls} !rounded-xl min-h-[150px] resize-y`}
+                            className={`${textareaCls} !rounded-xl min-h-[150px] resize-y`}
                             value={fields.deviationsObservations || ''}
                             onChange={e => handleChange('deviationsObservations', e.target.value)}
                             disabled={isReadOnly}
@@ -965,7 +965,7 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
       { key: 'customApproachRoadWidth', label: '8. Approach Road width' },
       { key: 'approachAsPerSite', label: '9. Approach to the property as per Site', default: 'Clear' },
       { key: 'approachAsPerDocs', label: '10. Approach to the property as per Docs', default: 'Clear' },
-      { key: 'securityObservation', label: '11. Any observation which affects the security', default: 'NA' },
+      { key: 'securityObservation', label: '11. Any observation which affects the security', default: '' },
     ],
 
     // ── SECTION 3: PROPERTY DETAILS (12-16) ──
@@ -1079,8 +1079,8 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
         type: 'fieldset',
         color: 'red',
         fields: [
-          { key: 'constructionCommencementDate', label: 'Construction commencement date', type: 'yearPicker', default: 'NA' },
-          { key: 'expectedCompletionDate', label: 'Expected Completion Date', type: 'yearPicker', default: 'NA', constrainedByYear: 'constructionCommencementDate' }
+          { key: 'constructionCommencementDate', label: 'Construction commencement date', type: 'yearPicker', default: '' },
+          { key: 'expectedCompletionDate', label: 'Expected Completion Date', type: 'yearPicker', default: '', constrainedByYear: 'constructionCommencementDate' }
         ]
       },
       { key: 'ownershipType', label: '20. Ownership Type (Free Hold / Lease Hold)', type: 'select', options: ['Freehold', 'Leasehold'], default: 'Freehold' },
@@ -1128,11 +1128,11 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
       },
       {
         key: 'buaAreaTable',
-        label: '26. BUA Area (In Sqft.)',
+        label: '26. BUA Area (In Sq.ft.)',
         type: 'table',
         color: 'red',
         firstColumnHeader: 'Floor',
-        columns: ['As per plan/ Byelaws (sqft)', 'As per site (Sqft)'],
+        columns: ['As per plan/ Byelaws (Sq.ft.)', 'As per site (Sq.ft.)'],
         rows: [
           {
             label: 'Ground Floor',
@@ -1156,7 +1156,7 @@ export const ADITYA_BIRLA_HOUSING_HLLAP_CONFIG: BankConfig = {
             ]
           },
           {
-            label: 'Total BUA (In sqft.)',
+            label: 'Total BUA (In Sq.ft.)',
             fields: [
               { key: 'buaTotalPlan' },
               { key: 'buaTotalSite' }

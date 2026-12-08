@@ -139,12 +139,12 @@ const formatLandAreaWithSqft = (rawLine: string): string => {
   if (restStr) {
     if (/^\(AS PER [^)]+\)$/i.test(restStr)) {
       const mainPart = match[0].replace(restStr, '').trim();
-      return `${mainPart} I.E. ${formattedSqft} SFT ${restStr}`;
+      return `${mainPart} I.E. ${formattedSqft} SQ.FT. ${restStr}`;
     }
-    return `${str} I.E. ${formattedSqft} SFT`;
+    return `${str} I.E. ${formattedSqft} SQ.FT.`;
   }
 
-  return `${str} I.E. ${formattedSqft} SFT`;
+  return `${str} I.E. ${formattedSqft} SQ.FT.`;
 };
 
 const cleanAddressForMap = (rawAddr: string): string => {
@@ -595,7 +595,7 @@ function SubSection({ id, title, children, defaultOpen = true }: { id: string; t
 
 const inputCls = "w-full px-3 py-2.5 rounded-lg border border-[#dee2e6] bg-white text-[#212529] text-sm focus:outline-none focus:ring-2 focus:ring-[#b8860b]/30 focus:border-[#b8860b] disabled:bg-[#f1f3f5] disabled:text-[#6c757d] read-only:bg-[#f1f3f5] read-only:text-[#495057] read-only:cursor-not-allowed";
 const selectCls = inputCls;
-const textareaCls = `${inputCls} min-h-[80px] resize-y`;
+const textareaCls = `${inputCls} min-h-[80px] resize-y text-justify`;
 
 // ── Bullet Editor ─────────────────────────────────────────────────────
 function BulletEditor({ label, lines, onChange, disabled, placeholder, span = 2 }: {
@@ -1752,13 +1752,14 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                     className={inputCls}
                     value={fields.landArea}
                     onChange={val => handleChange('landArea', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     unitValue={fields.landAreaUnit}
                     unitOptions={[
-                      { value: 'DEC', label: 'DEC' },
-                      { value: 'ACRE', label: 'ACRE' },
-                      { value: 'SQFT', label: 'SQFT' },
-                      { value: 'SQMT', label: 'SQMT' },
+                      { value: 'DEC', label: 'Dec' },
+                      { value: 'ACRE', label: 'Acre' },
+                      { value: 'SQFT', label: 'Sq.ft.' },
+                      { value: 'SQMT', label: 'Sq.m.' },
                     ]}
                     onUnitChange={u => handleChange('landAreaUnit', u)}
                   />
@@ -2034,9 +2035,10 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                           className={inputCls}
                           value={fields.landRatePerUnit}
                           onChange={val => handleChange('landRatePerUnit', val)}
-                          disabled={isReadOnly}
+                          naToggle
+                  disabled={isReadOnly}
                           prefix="Rs."
-                          suffix={`/${fields.landRateUnit || 'DEC'}`}
+                          suffix={`/${!fields.landRateUnit || fields.landRateUnit === 'DEC' ? 'Dec' : fields.landRateUnit}`}
                         />
                       </Field>
                       <Field label="Primary Unit">
@@ -2059,7 +2061,8 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                           className={inputCls}
                           value={fields.totalLandValue}
                           onChange={val => handleChange('totalLandValue', val)}
-                          disabled={isReadOnly}
+                          naToggle
+                  disabled={isReadOnly}
                           prefix="Rs."
                         />
                       </Field>
@@ -2128,7 +2131,8 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                         className={inputCls}
                         value={fields.totalLandValue}
                         onChange={val => handleChange('totalLandValue', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                       />
                     </Field>
@@ -2253,11 +2257,11 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                 <div className="space-y-3">
                   <div className="flex gap-3">
                     <span className="font-bold text-[#b8860b] text-sm shrink-0">(A)</span>
-                    <p className="text-sm text-[#212529] leading-relaxed">THE INFORMATION FURNISHED IN PART I IS TRUE TO THE BEST OF MY KNOWLEDGE AND BELIEF.</p>
+                    <p className="text-sm text-[#212529] leading-relaxed text-justify">THE INFORMATION FURNISHED IN PART I IS TRUE TO THE BEST OF MY KNOWLEDGE AND BELIEF.</p>
                   </div>
                   <div className="flex gap-3">
                     <span className="font-bold text-[#b8860b] text-sm shrink-0">(B)</span>
-                    <p className="text-sm text-[#212529] leading-relaxed">I HAVE NO DIRECT OR INDIRECT INTEREST IN THE PROPERTY VALUED.</p>
+                    <p className="text-sm text-[#212529] leading-relaxed text-justify">I HAVE NO DIRECT OR INDIRECT INTEREST IN THE PROPERTY VALUED.</p>
                   </div>
                 </div>
               </div>
@@ -2366,7 +2370,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                         lines={fields.techPlinthAreaActual ? fields.techPlinthAreaActual.split('\n') : []}
                         onChange={lines => handleChange('techPlinthAreaActual', lines.join('\n'))}
                         disabled={isReadOnly}
-                        placeholder="BASEMENT FLOOR AREA-2166 SFT&#10;GROUND FLOOR AREA-1596 SFT&#10;FIRST FLOOR AREA-1596 SQFT..."
+                        placeholder="BASEMENT FLOOR AREA-2166 SQ.FT.&#10;GROUND FLOOR AREA-1596 SQ.FT.&#10;FIRST FLOOR AREA-1596 SQ.FT..."
                       />
                     </div>
                   )}
@@ -2376,7 +2380,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                         label="Plinth Area (As Per Approved Plan)"
                         lines={fields.techPlinthAreaApproved ? fields.techPlinthAreaApproved.split('\n') : []}
                         onChange={lines => handleChange('techPlinthAreaApproved', lines.join('\n'))}
-                        placeholder="GROUND FLOOR AREA-791 SFT&#10;FIRST FLOOR AREA-791 SQFT..."
+                        placeholder="GROUND FLOOR AREA-791 SQ.FT.&#10;FIRST FLOOR AREA-791 SQ.FT..."
                         disabled={isReadOnly}
                       />
                     </div>
@@ -2544,7 +2548,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                   <input className={inputCls} value={row.name} onChange={e => updateFloorRow(row.id, 'name', e.target.value)} disabled={isReadOnly} placeholder="GROUND FLOOR" />
                 </div>
                 <div>
-                  <label className="text-[9px] font-semibold text-[#6c757d] uppercase">Plinth Area (SQFT)</label>
+                  <label className="text-[9px] font-semibold text-[#6c757d] uppercase">Plinth Area (SQ.FT.)</label>
                   <input className={inputCls} value={row.plinthArea} onChange={e => updateFloorRow(row.id, 'plinthArea', e.target.value)} disabled={isReadOnly} />
                 </div>
                 <div>
@@ -2556,7 +2560,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                   <input className={inputCls} value={row.age} onChange={e => updateFloorRow(row.id, 'age', e.target.value)} disabled={isReadOnly}/>
                 </div>
                 <div>
-                  <label className="text-[9px] font-semibold text-[#6c757d] uppercase">Rate/SQFT</label>
+                  <label className="text-[9px] font-semibold text-[#6c757d] uppercase">Rate/SQ.FT.</label>
                   <input className={inputCls} value={row.ratePerSqft} onChange={e => updateFloorRow(row.id, 'ratePerSqft', e.target.value)} disabled={isReadOnly} />
                 </div>
                 <div>
@@ -2661,7 +2665,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
 <SubSection id="subsection-certificate" title="Valuation Certificate (Preview)" defaultOpen={false}>
           <div className="p-5 bg-[#f8f9fa] rounded-xl border border-[#e9ecef] space-y-3">
             <p className="text-sm font-bold text-[#0f2038]">VALUATION CERTIFICATE</p>
-            <p className="text-sm text-[#212529] leading-relaxed">
+            <p className="text-sm text-[#212529] leading-relaxed text-justify">
               AS A RESULT OF MY APPRAISAL AND ANALYSIS IT IS MY CONSIDERED OPINION THAT THE ESTIMATED FAIR MARKET VALUE OF THE PROPERTY
               (<strong>{fields.propertyType}</strong>) BY <strong>{fields.ownerName.toUpperCase() || '________'}</strong> BEARING{' '}
               <strong>{fields.propertyDescription ? fields.propertyDescription.toUpperCase().substring(0, 150) + '...' : '________'}</strong>{' '}
@@ -3220,7 +3224,7 @@ export default function IncomeTaxReportBuilder({ projectId, projectCode, initial
                 value={reworkComment}
                 onChange={(e) => setReworkComment(e.target.value)}
                 placeholder="List the changes required..."
-                className="w-full min-h-[150px] p-4 text-sm rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 resize-y"
+                className="w-full min-h-[150px] p-4 text-sm text-justify rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 resize-y"
                 autoFocus
               />
             </div>

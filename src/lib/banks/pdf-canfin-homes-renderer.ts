@@ -14,7 +14,7 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     this.projectCode = projectCode || '';
   }
 
-  private fv(key: string, defaultVal = 'NA'): string {
+  private fv(key: string, defaultVal = '-'): string {
     const val = this.fields[key];
     if (val === undefined || val === null || val === '') return defaultVal;
     return String(val).replace(/[\t\n\r]+/g, ' ').trim();
@@ -23,7 +23,7 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
   private fvChoice(baseKey: string, customKey: string): string {
     const val = this.fv(baseKey, '');
     if (val === 'Custom') return this.fv(customKey);
-    return val || 'NA';
+    return val || '-';
   }
 
   private fvCheckbox(valKey: string, naKey: string): string {
@@ -38,7 +38,7 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     const valueW = CONTENT_W - labelW;
     super.drawKeyValueRow([{
       label,
-      value: value || 'NA',
+      value: value || '-',
       labelWidth: labelW,
       valueWidth: valueW,
       highlight,
@@ -153,12 +153,12 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
       
       drawCenteredBold(ownersText, FONT_SIZE, 14);
     } else {
-      drawCenteredBold(this.fv('ownerName', 'NA'), FONT_SIZE, 14);
+      drawCenteredBold(this.fv('ownerName', '-'), FONT_SIZE, 14);
     }
     this.cursorY += 16;
 
     drawCenteredBold('ADDRESS OF THE PROPERTY', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(this.fv('propertyAddress', 'NA'), FONT_SIZE, 40);
+    drawCenteredBold(this.fv('propertyAddress', '-'), FONT_SIZE, 40);
 
     drawCenteredBold('VALUE OF THE PROPERTY', FONT_SIZE_HEADER, 16, true);
     
@@ -171,7 +171,7 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     drawCenteredBold(`REALIZABLE VALUE: ${realizableValue || '0.00'}`, FONT_SIZE, 40);
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(this.fv('canfinHomesPurposeOfValuation', '') || 'NA', FONT_SIZE, 40);
+    drawCenteredBold(this.fv('canfinHomesPurposeOfValuation', '') || '-', FONT_SIZE, 40);
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
     drawCenteredBold(this.fv('canfinHomesPreparedByCompany', 'S MOHANTY ASSOCIATES'), FONT_SIZE, 14);
@@ -209,7 +209,7 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
       (this.fv('canfinHomesPurposeOfLoanDropdown', '') !== 'Custom'
         ? this.fv('canfinHomesPurposeOfLoanDropdown', '')
         : '');
-    this.drawSimpleRow('Purpose Of Loan', loanPurposeVal || 'NA');
+    this.drawSimpleRow('Purpose Of Loan', loanPurposeVal || '-');
     this.drawSimpleRow('Name of the Customer', this.fv('canfinHomesCustomerName'));
     
     const isDocHolderEditOn = this.fields.canfinHomesEnableDocHolderEdit || false;
@@ -234,8 +234,8 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     this.drawSimpleRow('Name of Document holder as per legal docs', docHolderText);
     
     this.drawSimpleRow('Date of Technical Visit', this.fv('canfinHomesDateOfTechnicalVisit'));
-    this.drawSimpleRow('Name of The Building/Society', this.fvCheckbox('canfinHomesNameOfTheBuildingSociety', 'canfinHomesNameOfTheBuildingSocietyNA'));
-    this.drawSimpleRow('Name of the Builder/Seller', this.fvCheckbox('canfinHomesNameOfTheBuilderSeller', 'canfinHomesNameOfTheBuilderSellerNA'));
+    this.drawSimpleRow('Name of The Building/Society', this.fv('canfinHomesNameOfTheBuildingSociety'));
+    this.drawSimpleRow('Name of the Builder/Seller', this.fv('canfinHomesNameOfTheBuilderSeller'));
     this.drawSimpleRow('Person(s) Met [Name & Designation]', this.fv('canfinHomesPersonsMet'));
     this.advanceCursor(8);
   }
@@ -247,12 +247,12 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     this.drawSimpleRow('No. of Stories', this.fv('canfinHomesNoOfStories'));
     this.drawSimpleRow('For Multi storey building: Total no of units', this.fvCheckbox('canfinHomesMultiStoreyTotalUnits', 'canfinHomesMultiStoreyTotalUnitsNA'));
     this.drawSimpleRow('No of Units on each floor', this.fvCheckbox('canfinHomesNoOfUnitsOnEachFloor', 'canfinHomesNoOfUnitsOnEachFloorNA'));
-    this.drawSimpleRow('Details of unit', this.fvCheckbox('canfinHomesDetailsOfUnit', 'canfinHomesDetailsOfUnitNA'));
+    this.drawSimpleRow('Details of unit', this.fv('canfinHomesDetailsOfUnit'));
     this.drawSimpleRow('Age Of The property', formatYearsValue(this.fv('canfinHomesAgeOfTheProperty')));
     this.drawSimpleRow('Residual age of the Property', formatYearsValue(this.fv('canfinHomesResidualAgeManual')));
     this.drawSimpleRow('Occupancy details', this.fv('canfinHomesOccupancyDetails'));
     if (this.fv('canfinHomesOccupancyDetails') !== 'Self occupied') {
-        this.drawSimpleRow('Occupancy Remarks', this.fvCheckbox('canfinHomesOccupancyRemarks', 'canfinHomesOccupancyRemarksNA'));
+        this.drawSimpleRow('Occupancy Remarks', this.fv('canfinHomesOccupancyRemarks'));
     }
     this.drawSimpleRow('Technical Address', this.fv('canfinHomesTechnicalAddressManual'));
     this.drawSimpleRow('Legal Address', this.fv('canfinHomesLegalAddressManual'));
@@ -268,7 +268,7 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     this.drawSimpleRow('Nearest Hospital', this.fv('canfinHomesNearestHospital'));
     this.drawSimpleRow('Conditions of Approach Road', this.fvChoice('canfinHomesConditionsOfApproachRoadDropdown', 'canfinHomesConditionsOfApproachRoadCustom'));
     this.drawSimpleRow('Access to property', this.fvChoice('canfinHomesAccessToPropertyDropdown', 'canfinHomesAccessToPropertyCustom'));
-    this.drawSimpleRow('Nearby Land Mark', this.fvCheckbox('canfinHomesNearbyLandMark', 'canfinHomesNearbyLandMarkNA'));
+    this.drawSimpleRow('Nearby Land Mark', this.fv('canfinHomesNearbyLandMark'));
     this.drawSimpleRow('Condition of The Locality', this.fvChoice('canfinHomesConditionOfTheLocalityDropdown', 'canfinHomesConditionOfTheLocalityCustom'));
     this.drawSimpleRow('Development of surrounding areas', this.fvChoice('canfinHomesDevelopmentOfSurroundingAreasDropdown', 'canfinHomesDevelopmentOfSurroundingAreasCustom'));
     this.drawSimpleRow('Any board indicating mortgage', this.fv('canfinHomesAnyBoardIndicatingMortgage'));
@@ -283,22 +283,22 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     
     this.drawSimpleRow('Whether Boundaries matching', this.fv('canfinHomesWhetherBoundariesMatching'));
     if (this.fv('canfinHomesWhetherBoundariesMatching') === 'No') {
-        this.drawSimpleRow('Discrepancy found in Boundaries', this.fvCheckbox('canfinHomesDiscrepancyFoundInBoundaries', 'canfinHomesDiscrepancyFoundInBoundariesNA'));
+        this.drawSimpleRow('Discrepancy found in Boundaries', this.fv('canfinHomesDiscrepancyFoundInBoundaries'));
     }
     this.advanceCursor(8);
   }
 
   private drawSection5() {
     this.drawSectionHeader('5. SURVEY OF CONSTRUCTION');
-    this.drawSimpleRow('Nature of Soil', this.fvCheckbox('canfinHomesNatureOfSoil', 'canfinHomesNatureOfSoilNA'));
+    this.drawSimpleRow('Nature of Soil', this.fv('canfinHomesNatureOfSoil'));
     this.drawSimpleRow('Type of Construction', this.fvChoice('canfinHomesTypeOfConstructionDropdown', 'canfinHomesTypeOfConstructionCustom'));
     this.drawSimpleRow('Quality of The Construction', this.fvChoice('canfinHomesQualityOfConstructionDropdown', 'canfinHomesQualityOfConstructionCustom'));
     this.drawSimpleRow('Exteriors', this.fvChoice('canfinHomesExteriorsDropdown', 'canfinHomesExteriorsCustom'));
     this.drawSimpleRow('Interiors', this.fvChoice('canfinHomesInteriorsDropdown', 'canfinHomesInteriorsCustom'));
-    this.drawSimpleRow('Type of finishing (Paint)', this.fvCheckbox('canfinHomesTypeOfFinishing', 'canfinHomesTypeOfFinishingNA'));
-    this.drawSimpleRow('Type of specification used', this.fvCheckbox('canfinHomesTypeOfSpecificationUsed', 'canfinHomesTypeOfSpecificationUsedNA'));
-    this.drawSimpleRow('Amenities provided in building/society', this.fvCheckbox('canfinHomesAmenitiesProvided', 'canfinHomesAmenitiesProvidedNA'));
-    this.drawSimpleRow('Construction progress up to', this.fvCheckbox('canfinHomesConstructionProgressUpTo', 'canfinHomesConstructionProgressUpToNA'));
+    this.drawSimpleRow('Type of finishing (Paint)', this.fv('canfinHomesTypeOfFinishing'));
+    this.drawSimpleRow('Type of specification used', this.fv('canfinHomesTypeOfSpecificationUsed'));
+    this.drawSimpleRow('Amenities provided in building/society', this.fv('canfinHomesAmenitiesProvided'));
+    this.drawSimpleRow('Construction progress up to', this.fv('canfinHomesConstructionProgressUpTo'));
     this.drawSimpleRow('Stage of construction in %', this.fv('canfinHomesStageOfConstruction'));
     this.drawSimpleRow('Projected Residual Life (Years)', formatYearsValue(this.fv('canfinHomesProjectedResidualLifeManual')));
     this.advanceCursor(8);
@@ -306,10 +306,10 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
 
   private drawSection6() {
     this.drawSectionHeader('6. DOCUMENTS VERIFIED');
-    this.drawSimpleRow('Approved plans Details', this.fvCheckbox('canfinHomesApprovedPlansDetails', 'canfinHomesApprovedPlansDetailsNA'));
-    this.drawSimpleRow('Commencement Certificate Details', this.fvCheckbox('canfinHomesCommencementCertificateDetails', 'canfinHomesCommencementCertificateDetailsNA'));
-    this.drawSimpleRow('Occupation/Completion Details', this.fvCheckbox('canfinHomesOccupationCertificateDetails', 'canfinHomesOccupationCertificateDetailsNA'));
-    this.drawSimpleRow('Ownership Documents', this.fvCheckbox('canfinHomesOwnershipDocumentsDetails', 'canfinHomesOwnershipDocumentsDetailsNA'));
+    this.drawSimpleRow('Approved plans Details', this.fv('canfinHomesApprovedPlansDetails'));
+    this.drawSimpleRow('Commencement Certificate Details', this.fv('canfinHomesCommencementCertificateDetails'));
+    this.drawSimpleRow('Occupation/Completion Details', this.fv('canfinHomesOccupationCertificateDetails'));
+    this.drawSimpleRow('Ownership Documents', this.fv('canfinHomesOwnershipDocumentsDetails'));
     this.advanceCursor(8);
   }
 
@@ -317,11 +317,11 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
     this.drawSectionHeader('7. VALUATION REPORT');
     this.drawSimpleRow('Date Of Visit', this.fv('canfinHomesDateOfVisitManual'));
     this.drawSimpleRow('Type of Locality', this.fvChoice('canfinHomesTypeOfLocalityDropdown', 'canfinHomesTypeOfLocalityCustom'));
-    this.drawSimpleRow('Land Area (if applicable)(sqyd/sqmt)', this.fvCheckbox('canfinHomesLandArea', 'canfinHomesLandAreaNA'));
+    this.drawSimpleRow('Land Area (if applicable)(Sq.yd./sqmt)', this.fvCheckbox('canfinHomesLandArea', 'canfinHomesLandAreaNA'));
     this.drawSimpleRow('Carpet Area as per physical measurement', this.fvCheckbox('canfinHomesCarpetArea', 'canfinHomesCarpetAreaNA'));
     this.drawSimpleRow('Area as per', this.fvCheckbox('canfinHomesAreaAsPer', 'canfinHomesAreaAsPerNA'));
-    this.drawSimpleRow('BUA (sq. ft.)', this.fvCheckbox('canfinHomesBUA', 'canfinHomesBUANA'));
-    this.drawSimpleRow('Super BUA (sq. ft.)', this.fvCheckbox('canfinHomesSuperBUA', 'canfinHomesSuperBUANA'));
+    this.drawSimpleRow('BUA (Sq.ft.)', this.fvCheckbox('canfinHomesBUA', 'canfinHomesBUANA'));
+    this.drawSimpleRow('Super BUA (Sq.ft.)', this.fvCheckbox('canfinHomesSuperBUA', 'canfinHomesSuperBUANA'));
     this.drawSimpleRow('Encroachment on public land', this.fv('canfinHomesEncroachmentOnPublicLand'));
     this.advanceCursor(8);
   }
@@ -345,15 +345,17 @@ export class PDFCanFinHomesRenderer extends PDFBankRenderer {
         this.drawSimpleRow('Improvements', sel.length > 0 ? sel.join(', ') : 'NA');
     }
     
-    this.drawSimpleRow('Nature of water Supply', this.fvCheckbox('canfinHomesNatureOfWaterSupply', 'canfinHomesNatureOfWaterSupplyNA'));
+    this.drawSimpleRow('Nature of water Supply', this.fv('canfinHomesNatureOfWaterSupply'));
     this.drawSimpleRow('Govt. Assessed Value', formatRupeesValue(this.fv('canfinHomesGovtAssessedValue')));
     this.drawSimpleRow('Current market land rate', formatRatePerUnitValue(this.fv('canfinHomesCurrentMarketLandRate'), 'Sq.ft.'));
     this.drawSimpleRow('Construction Market Rate', formatRatePerUnitValue(this.fv('canfinHomesConstructionMarketRate'), 'Sq.ft.'));
     this.drawSimpleRow('Depreciation % age', this.fv('canfinHomesDepreciationPercentage'));
     this.drawSimpleRow('Recommended/Fair Market Rate (i+ii)', formatRupeesValue(this.fv('canfinHomesFairMarketRateManual')), true, true);
     this.drawSimpleRow('Total Fair Market Value (100%)', formatRupeesValue(this.fv('canfinHomesTotalFairMarketValueManual')), true, true);
-    this.drawSimpleRow('Distress Value (80%)', formatRupeesValue(this.fv('canfinHomesDistressValueManual')), true, true);
-    this.drawSimpleRow('Realizable Value (90%)', formatRupeesValue(this.fv('canfinHomesRealizableValueManual')), true, true);
+    const cfDistPctStr = String(this.fields.canfinHomesDistressPct ?? '').trim() || '80';
+    const cfRealPctStr = String(this.fields.canfinHomesRealizablePct ?? '').trim() || '90';
+    this.drawSimpleRow(`Distress Value (${cfDistPctStr}%)`, formatRupeesValue(this.fv('canfinHomesDistressValueManual')), true, true);
+    this.drawSimpleRow(`Realizable Value (${cfRealPctStr}%)`, formatRupeesValue(this.fv('canfinHomesRealizableValueManual')), true, true);
     this.advanceCursor(8);
   }
 

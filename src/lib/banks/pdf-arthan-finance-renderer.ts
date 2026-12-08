@@ -1059,7 +1059,7 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
       { text: 'Status of Land Holding', width: s2L, isLabel: true, bold: false },
       { text: fields.statusOfLandHolding || '', width: s2V },
       { text: 'Developed By', width: s2L2, isLabel: true, bold: false },
-      { text: fields.developedBy || 'NA', width: s2V2 },
+      { text: fields.developedBy || '-', width: s2V2 },
     ], 20, 4);
 
     this.drawRow([
@@ -1078,21 +1078,21 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Location / Zoning as\nper Master Plan', width: s2L, isLabel: true, bold: false },
-      { text: fields.locationZoningMasterPlan || 'NA', width: s2V },
+      { text: fields.locationZoningMasterPlan || '-', width: s2V },
       { text: 'Property Usage', width: s2L2, isLabel: true, bold: false },
       { text: fields.propertyUsage || '', width: s2V2 },
     ], 20, 4);
 
     this.drawRow([
       { text: 'Plot Demarcation', width: s2L, isLabel: true, bold: false },
-      { text: fields.plotDemarcation || 'NA', width: s2V },
+      { text: fields.plotDemarcation || '-', width: s2V },
       { text: 'Property Identifiable', width: s2L2, isLabel: true, bold: false },
-      { text: fields.propertyIdentifiable || 'NA', width: s2V2 },
+      { text: fields.propertyIdentifiable || '-', width: s2V2 },
     ], 20, 4);
 
     this.drawRow([
       { text: 'Identified Through', width: s2L, isLabel: true, bold: false },
-      { text: fields.identifiedThrough || 'NA', width: s2V },
+      { text: fields.identifiedThrough || '-', width: s2V },
       { text: 'Within MC / GP Limit &\nDistance From Nearest M.C', width: s2L2, isLabel: true, bold: false },
       { text: fields.withinMCLimit || '', width: s2V2 },
     ], 20, 4);
@@ -1127,9 +1127,9 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Construction Stage of\nthe Property (in 100%)', width: s2L, isLabel: true, bold: false },
-      { text: fields.constructionStage || 'NA', width: s2V },
+      { text: fields.constructionStage || '-', width: s2V },
       { text: 'Disbursement\nRecommended (in %)', width: s2L2, isLabel: true, bold: false },
-      { text: fields.disbursementRecommended || 'NA', width: s2V2 },
+      { text: fields.disbursementRecommended || '-', width: s2V2 },
     ], 20, 4);
 
     this.drawRow([
@@ -1219,10 +1219,10 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'As per sanctioned /\npermissible byelaws', width: sbW1, isLabel: true, bold: false },
-      { text: fields.setbackFrontSanctioned || 'NA', width: sbW2, align: 'center' },
-      { text: fields.setbackRearSanctioned || 'NA', width: sbW3, align: 'center' },
-      { text: fields.setbackLeftSanctioned || 'NA', width: sbW4, align: 'center' },
-      { text: fields.setbackRightSanctioned || 'NA', width: sbW5, align: 'center' },
+      { text: fields.setbackFrontSanctioned || '-', width: sbW2, align: 'center' },
+      { text: fields.setbackRearSanctioned || '-', width: sbW3, align: 'center' },
+      { text: fields.setbackLeftSanctioned || '-', width: sbW4, align: 'center' },
+      { text: fields.setbackRightSanctioned || '-', width: sbW5, align: 'center' },
     ], 26, 4);
 
     this.drawRow([
@@ -1244,7 +1244,7 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'As per sanctioned /\npermissible byelaws', width: htW1, isLabel: true, bold: false },
-      { text: fields.heightSanctioned || 'NA', width: htWRest, align: 'center' },
+      { text: fields.heightSanctioned || '-', width: htWRest, align: 'center' },
     ], 26, 4);
 
     this.drawRow([
@@ -1275,10 +1275,10 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
     this.drawRow([
       { text: 'Floor\n(Pl mention floor wise)', width: buaW1, isHeader: true, align: 'center', bold: false },
       { text: 'Accomodation', width: buaW2, isHeader: true, align: 'center', bold: false },
-      { text: 'Carpet Area (Sft)', width: buaW3, isHeader: true, align: 'center', bold: false },
-      { text: 'Actual BUA /\nSBUA (Sft)', width: buaW4, isHeader: true, align: 'center', bold: false },
-      { text: 'Permissible\nBUA (Sft)', width: buaW5, isHeader: true, align: 'center', bold: false },
-      { text: 'Adopted Built-up\narea (Sft)', width: buaW6, isHeader: true, align: 'center', bold: true },
+      { text: 'Carpet Area (Sq.ft.)', width: buaW3, isHeader: true, align: 'center', bold: false },
+      { text: 'Actual BUA /\nSBUA (Sq.ft.)', width: buaW4, isHeader: true, align: 'center', bold: false },
+      { text: 'Permissible\nBUA (Sq.ft.)', width: buaW5, isHeader: true, align: 'center', bold: false },
+      { text: 'Adopted Built-up\narea (Sq.ft.)', width: buaW6, isHeader: true, align: 'center', bold: true },
     ], 36, 4);
 
     if (buaFloors.length > 0) {
@@ -1291,7 +1291,7 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
       for (const fl of buaFloors) {
         this.drawRow([
           { text: fl.floor, width: buaW1, isLabel: true, bold: false },
-          { text: fl.accommodation || 'NA', width: buaW2, align: 'center' },
+          { text: fl.accommodation || '-', width: buaW2, align: 'center' },
           { text: fl.carpetArea ? (fl.carpetArea === 'NA' ? 'NA' : `${fl.carpetArea}`) : 'NA', width: buaW3, align: 'center' },
           { text: fl.actualBUA ? (fl.actualBUA === 'NA' ? 'NA' : `${fl.actualBUA}`) : 'NA', width: buaW4, align: 'center' },
           { text: fl.permissibleBUA ? (fl.permissibleBUA === 'NA' ? 'NA' : `${fl.permissibleBUA}`) : 'NA', width: buaW5, align: 'center' },
@@ -1304,16 +1304,16 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
         { text: 'Total', width: buaW1, isLabel: true, bold: false },
         { text: 'NA', width: buaW2, align: 'center' },
         { text: totalCarpetArea > 0 ? formatExactDecimal(totalCarpetArea) : 'NA', width: buaW3, align: 'center' },
-        { text: totalActualBUA > 0 ? `${formatExactDecimal(totalActualBUA)}sqft` : 'NA', width: buaW4, align: 'center' },
-        { text: totalPermissibleBUA > 0 ? `${formatExactDecimal(totalPermissibleBUA)}sqft` : 'NA', width: buaW5, align: 'center' },
-        { text: totalAdoptedBUA > 0 ? `${formatExactDecimal(totalAdoptedBUA)}sqft` : 'NA', width: buaW6, align: 'center' },
+        { text: totalActualBUA > 0 ? `${formatExactDecimal(totalActualBUA)}Sq.ft.` : 'NA', width: buaW4, align: 'center' },
+        { text: totalPermissibleBUA > 0 ? `${formatExactDecimal(totalPermissibleBUA)}Sq.ft.` : 'NA', width: buaW5, align: 'center' },
+        { text: totalAdoptedBUA > 0 ? `${formatExactDecimal(totalAdoptedBUA)}Sq.ft.` : 'NA', width: buaW6, align: 'center' },
       ], 20, 4);
     }
 
     // Violation observed
     this.drawRow([
       { text: 'Violation observed if any', width: buaW1 + buaW2, isLabel: true, bold: false },
-      { text: fields.violationObserved || 'NA', width: CONTENT_W - buaW1 - buaW2, align: 'center' },
+      { text: fields.violationObserved || '-', width: CONTENT_W - buaW1 - buaW2, align: 'center' },
     ], 20, 4);
 
     // ══════════════════════════════════════════════════════════════════
@@ -1330,23 +1330,23 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
     // Row 1: Construction as per approved/ sanctioned plans | NA | Details of approved plan with approval no and date | NA
     this.drawRow([
       { text: 'Construction as per approved /\nsanctioned plans', width: paW1, isLabel: true, bold: false },
-      { text: fields.constructionAsPerPlan || 'NA', width: paW2, align: 'center' },
+      { text: fields.constructionAsPerPlan || '-', width: paW2, align: 'center' },
       { text: 'Details of approved plan with\napproval no and date', width: paW3, isLabel: true, bold: false },
-      { text: fields.approvedPlanDetails || 'NA', width: paW4, align: 'center' },
+      { text: fields.approvedPlanDetails || '-', width: paW4, align: 'center' },
     ], 20, 4);
 
     // Row 2: Construction permission Number and date | NA | Violations Observed if Any | NA
     this.drawRow([
       { text: 'Construction permission\nNumber and date', width: paW1, isLabel: true, bold: false },
-      { text: fields.constructionPermissionNumberDate || 'NA', width: paW2, align: 'center' },
+      { text: fields.constructionPermissionNumberDate || '-', width: paW2, align: 'center' },
       { text: 'Violations Observed if Any', width: paW3, isLabel: true, bold: false },
-      { text: fields.violationsObserved || 'NA', width: paW4, align: 'center' },
+      { text: fields.violationsObserved || '-', width: paW4, align: 'center' },
     ], 20, 4);
 
     // Row 3: If plans not available then is the structure confirming to the local byelaws. | NA (spans 2 columns each)
     this.drawRow([
       { text: 'If plans not available then is the structure\nconfirming to the local byelaws.', width: paW1 + paW2, isLabel: true, bold: false },
-      { text: fields.structureConfirmingByelaws || 'NA', width: CONTENT_W - (paW1 + paW2), align: 'center' },
+      { text: fields.structureConfirmingByelaws || '-', width: CONTENT_W - (paW1 + paW2), align: 'center' },
     ], 20, 4);
 
     // ══════════════════════════════════════════════════════════════════
@@ -1362,16 +1362,16 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Estimated Cost (In Rs)', width: eaW1, isLabel: true, bold: false },
-      { text: formatRupeesValue(fields.estimatedCostTotal, 'NA'), width: eaV },
-      { text: 'Estimated Cost (in Rs per Sqft)', width: eaW2, isLabel: true, bold: false },
-      { text: formatRatePerUnitValue(fields.estimatedCostPerSqft, 'Sq.ft.', 'NA'), width: eaV2 },
+      { text: formatRupeesValue(fields.estimatedCostTotal, '-'), width: eaV },
+      { text: 'Estimated Cost (in Rs per Sq.ft.)', width: eaW2, isLabel: true, bold: false },
+      { text: formatRatePerUnitValue(fields.estimatedCostPerSqft, 'Sq.ft.', '-'), width: eaV2 },
     ], 20, 4);
 
     this.drawRow([
-      { text: 'Justified Estimated Cost\n(in Rs per Sqft)', width: eaW1, isLabel: true, bold: false },
-      { text: formatRatePerUnitValue(fields.justifiedEstimatedCostPerSqft, 'Sq.ft.', 'NA'), width: eaV },
+      { text: 'Justified Estimated Cost\n(in Rs per Sq.ft.)', width: eaW1, isLabel: true, bold: false },
+      { text: formatRatePerUnitValue(fields.justifiedEstimatedCostPerSqft, 'Sq.ft.', '-'), width: eaV },
       { text: 'Adoptable / Justified\nEstimated Cost (In Rs)', width: eaW2, isLabel: true, bold: false },
-      { text: formatRupeesValue(fields.adoptableJustifiedEstimatedCost, 'NA'), width: eaV2 },
+      { text: formatRupeesValue(fields.adoptableJustifiedEstimatedCost, '-'), width: eaV2 },
     ], 20, 4);
 
     // ══════════════════════════════════════════════════════════════════
@@ -1387,25 +1387,25 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
 
     const buaSpec = (fields.adoptableBUASpec !== undefined && fields.adoptableBUASpec !== null ? fields.adoptableBUASpec : '').trim();
     const buaLabel = buaSpec
-      ? `Adoptable Built-up Area (in Sqft) ${buaSpec}`
-      : 'Adoptable Built-up Area (in Sqft)';
+      ? `Adoptable Built-up Area (in Sq.ft.) ${buaSpec}`
+      : 'Adoptable Built-up Area (in Sq.ft.)';
 
     this.drawRow([
-      { text: 'Land Area (In Sqft)', width: vlW1, isLabel: true, bold: false },
+      { text: 'Land Area (In Sq.ft.)', width: vlW1, isLabel: true, bold: false },
       { text: formatAreaValue(fields.landAreaSqft, 'Sq.ft.', ''), width: vlV },
       { text: buaLabel, width: vlW2, isLabel: true, bold: false },
       { text: formatAreaValue(fields.adoptableBuiltUpArea, 'Sq.ft.', ''), width: vlV2 },
     ], 20, 4);
 
     this.drawRow([
-      { text: 'Current Market Rate of land in\nthe locality (Range) in Rs Per Sqft', width: vlW1, isLabel: true, bold: false },
+      { text: 'Current Market Rate of land in\nthe locality (Range) in Rs Per Sq.ft.', width: vlW1, isLabel: true, bold: false },
       { text: fields.currentMarketRateRange || '', width: vlV },
-      { text: 'Construction Cost (Rs per sft)', width: vlW2, isLabel: true, bold: false },
+      { text: 'Construction Cost (Rs per Sq.ft.)', width: vlW2, isLabel: true, bold: false },
       { text: formatRatePerUnitValue(fields.constructionCostPerSqft, 'Sq.ft.', ''), width: vlV2 },
     ], 20, 4);
 
     this.drawRow([
-      { text: 'Recommended Rate of Land\n(Rs per sqft)', width: vlW1, isLabel: true, bold: false },
+      { text: 'Recommended Rate of Land\n(Rs per Sq.ft.)', width: vlW1, isLabel: true, bold: false },
       { text: formatRatePerUnitValue(fields.recommendedRateOfLand, 'Sq.ft.', ''), width: vlV },
       { text: 'Total Construction Value for\n100% complete building (in Rs)', width: vlW2, isLabel: true, bold: false },
       { text: fields.totalConstructionValue100 || '', width: vlV2 },
@@ -1465,20 +1465,20 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
       { text: 'Shop', bold: selectedType === 'Shop' },
       { text: ' / ', bold: false },
       { text: 'Office', bold: selectedType === 'Office' },
-      { text: '\nSBUA (in Sqft)', bold: false },
+      { text: '\nSBUA (in Sq.ft.)', bold: false },
     ];
 
     this.drawRow([
       {
-        text: 'Flat / Apartment / Shop / Office\nSBUA (in Sqft)',
+        text: 'Flat / Apartment / Shop / Office\nSBUA (in Sq.ft.)',
         segments: flatSegments,
         width: vlW1,
         isLabel: true,
         bold: false,
       },
-      { text: fields.flatSBUA || 'NA', width: vlV },
+      { text: fields.flatSBUA || '-', width: vlV },
       { text: 'Composite sale rate (Rs per\nsqft)', width: vlW2, isLabel: true, bold: false },
-      { text: formatRatePerUnitValue(fields.compositeSaleRate, 'Sq.ft.', 'NA'), width: vlV2 },
+      { text: formatRatePerUnitValue(fields.compositeSaleRate, 'Sq.ft.', '-'), width: vlV2 },
     ], 20, 4);
 
     const tmvSegments = [
@@ -1490,18 +1490,18 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
       { text: 'Flat', bold: selectedType === 'Flat' },
       { text: ' /\n', bold: false },
       { text: 'Office', bold: selectedType === 'Office' },
-      { text: ' (Rs per sqft)', bold: false },
+      { text: ' (Rs per Sq.ft.)', bold: false },
     ];
 
     this.drawRow([
       {
-        text: 'Total Market Value of Apartment / Shop / Flat /\nOffice (Rs per sqft)',
+        text: 'Total Market Value of Apartment / Shop / Flat /\nOffice (Rs per Sq.ft.)',
         segments: tmvSegments,
         width: vlW1 + vlV,
         isLabel: true,
         bold: false,
       },
-      { text: fields.totalMarketValueApartment || 'NA', width: CONTENT_W - (vlW1 + vlV) },
+      { text: fields.totalMarketValueApartment || '-', width: CONTENT_W - (vlW1 + vlV) },
     ], 20, 4);
 
     const landGovtVal = fields.landValueGovtRate || (
@@ -1521,17 +1521,17 @@ export class PDFArthanFinanceRenderer extends PDFBankRenderer {
     );
 
     this.drawRow([
-      { text: 'Government Guideline /\nCircle rate for Land (Rs/sqft)', width: vlW1, isLabel: true, bold: false },
+      { text: 'Government Guideline /\nCircle rate for Land (Rs/Sq.ft.)', width: vlW1, isLabel: true, bold: false },
       { text: formatRatePerUnitValue(fields.govtGuidelineRateLand, 'Sq.ft.', ''), width: vlV },
       { text: 'Land Value as per\nGovernment Rate (Rs)', width: vlW2, isLabel: true, bold: false },
       { text: formatRupeesValue(landGovtVal, ''), width: vlV2 },
     ], 20, 4);
 
     this.drawRow([
-      { text: 'Government Guideline /\nCircle rate for Flats (Rs/sqft)', width: vlW1, isLabel: true, bold: false },
-      { text: formatRatePerUnitValue(fields.govtGuidelineRateFlats, 'Sq.ft.', 'NA'), width: vlV },
+      { text: 'Government Guideline /\nCircle rate for Flats (Rs/Sq.ft.)', width: vlW1, isLabel: true, bold: false },
+      { text: formatRatePerUnitValue(fields.govtGuidelineRateFlats, 'Sq.ft.', '-'), width: vlV },
       { text: 'Flat / Apartment Value as\nper Government Rate (Rs)', width: vlW2, isLabel: true, bold: false },
-      { text: formatRupeesValue(flatGovtVal, 'NA'), width: vlV2 },
+      { text: formatRupeesValue(flatGovtVal, '-'), width: vlV2 },
     ], 20, 4);
 
     this.drawRow([

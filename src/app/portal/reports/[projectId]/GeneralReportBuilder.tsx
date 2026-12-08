@@ -537,7 +537,7 @@ const DEFAULT_FIELDS: ReportFields = {
   valuationResult: 'Positive',
   replacementCost: '',
   deviations: '',
-  aptRecommendedRateAndBasis: 'NA',
+  aptRecommendedRateAndBasis: '',
 
   realizablePct: '90',
   distressPct: '80',
@@ -1966,7 +1966,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
     representativeName: initialFields?.representativeName || firstFieldAgentVisit.engineerName || DEFAULT_FIELDS.representativeName || '',
     representativeFatherName: initialFields?.representativeFatherName || DEFAULT_FIELDS.representativeFatherName || '',
     valuationLayout: finalValuationLayout,
-    aptRecommendedRateAndBasis: initialFields?.aptRecommendedRateAndBasis !== undefined ? initialFields.aptRecommendedRateAndBasis : 'NA',
+    aptRecommendedRateAndBasis: initialFields?.aptRecommendedRateAndBasis !== undefined ? initialFields.aptRecommendedRateAndBasis : '',
   };
   if (!Array.isArray(merged.floors) || merged.floors.length === 0) {
     merged.floors = DEFAULT_FIELDS.floors;
@@ -2772,7 +2772,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
         ? (fields.propertyTypeOther?.trim() || 'Other')
         : fields.propertyType;
       r.drawOptionRow('Type of property', ['Residential', 'Commercial', 'Residential cum Commercial', 'Industrial', 'Institutional', 'Vacant Plot', 'Other'], effectivePropertyType);
-      r.drawSimpleRow('Name of the Customer(s)', `"${fields.ownerName || 'N/A'}"`);
+      r.drawSimpleRow('Name of the Customer(s)', fields.ownerName ? `"${fields.ownerName}"` : '-');
       // Property Address & Landmark — show annexure reference if enabled
       if (fields.annexureEnabled && fields.annexures.length > 0 && !fields.annexureRefShowAlso) {
         // Annexure only — single row pointing to the annexure
@@ -2805,8 +2805,8 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
       r.drawSimpleRow('Date of Valuation Report', fmtDate(fields.dateOfValuation));
       if (fields.clientType === 'organisation') {
         const fullBankText = fields.organisationSubTemplate ? `${fields.bankName || fields.organisationTemplate} (${fields.organisationSubTemplate})` : (fields.bankName || fields.organisationTemplate);
-        r.drawSimpleRow('Name of Bank / Institution', fullBankText || 'N/A');
-        r.drawSimpleRow('Branch Name', fields.branchName || 'N/A');
+        r.drawSimpleRow('Name of Bank / Institution', fullBankText || '-');
+        r.drawSimpleRow('Branch Name', fields.branchName || '-');
       }
       r.advanceCursor(8);
 
@@ -2871,7 +2871,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
         fields.usageTypeOther,
         '/ '
       );
-      r.drawSimpleRow('Additional Amenities', fields.additionalAmenities || 'N/A');
+      r.drawSimpleRow('Additional Amenities', fields.additionalAmenities || '-');
       r.drawOptionRow('Legal Status of Property', ['Freehold', 'Lease hold >30 yrs.', 'Lease hold 15-30 yrs.', 'Lease hold <15 yrs.'], fields.legalStatus);
       r.advanceCursor(8);
 
@@ -2975,19 +2975,21 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
           'NA',
         );
       }
-      r.drawSimpleRow('Recommended Rate and basis for recommendation', isApartmentFlat ? (fields.aptRecommendedRateAndBasis || 'NA') : 'NA');
+      r.drawSimpleRow('Recommended Rate and basis for recommendation', isApartmentFlat ? (fields.aptRecommendedRateAndBasis || '-') : 'NA');
       r.advanceCursor(8);
 
       // ── 2. Land Valuation (Rendered second in PDF) ──
       r.drawCenteredTitle('VALUATION - LAND');
       r.advanceCursor(4);
+      const dispLandU = !fields.landAreaUnit || /^(sqft|sft)$/i.test(fields.landAreaUnit) ? 'Sq.ft.' : /^sqmt$/i.test(fields.landAreaUnit) ? 'Sq.m.' : fields.landAreaUnit;
+      const dispFloorU = (!fields.floorAreaUnit && !fields.landAreaUnit) || /^(sqft|sft)$/i.test(fields.floorAreaUnit || fields.landAreaUnit) ? 'Sq.ft.' : /^sqmt$/i.test(fields.floorAreaUnit || fields.landAreaUnit) ? 'Sq.m.' : (fields.floorAreaUnit || fields.landAreaUnit);
       if (!isApartmentFlat) {
         // Active mode: render actual land values
-        r.drawSimpleRow('Land Area', `${fields.landArea || '0'} ${fields.landAreaUnit}`);
-        r.drawSimpleRow('Current Govt. Approved Rates for Land', (fields.govtLandRate || fields.guidelineValue) ? formatRatePerUnitValue(fields.govtLandRate || fields.guidelineValue, fields.landAreaUnit, 'N/A') : `Rs.N/A/- Per ${fields.landAreaUnit}`);
-        r.drawSimpleRow('Recommended Rate & Basis', `${fields.landRatePerUnit ? formatRatePerUnitValue(fields.landRatePerUnit, fields.landAreaUnit, 'N/A') : `Rs.N/A/- Per ${fields.landAreaUnit}`} ${fields.recommendedRateBasis ? '(' + fields.recommendedRateBasis + ')' : ''}`);
-        r.drawSimpleRow('Land Value', `${fields.landArea || '0'} ${fields.landAreaUnit} \u00D7 ${formatRupeesValue(fields.landRatePerUnit || '0', 'Rs.0/-')} = Rs.${formatIndianCurrency(landValue)}/-`);
-        r.drawSimpleRow('Actual BUA of Premises', `${formatIndianCurrency(totalPlinthArea)} ${fields.floorAreaUnit || 'Sqft'}`);
+        r.drawSimpleRow('Land Area', `${fields.landArea || '0'} ${dispLandU}`);
+        r.drawSimpleRow('Current Govt. Approved Rates for Land', (fields.govtLandRate || fields.guidelineValue) ? formatRatePerUnitValue(fields.govtLandRate || fields.guidelineValue, dispLandU, '-') : '-');
+        r.drawSimpleRow('Recommended Rate & Basis', `${fields.landRatePerUnit ? formatRatePerUnitValue(fields.landRatePerUnit, dispLandU, '-') : '-'} ${fields.recommendedRateBasis ? '(' + fields.recommendedRateBasis + ')' : ''}`.trim());
+        r.drawSimpleRow('Land Value', `${fields.landArea || '0'} ${dispLandU} \u00D7 ${formatRupeesValue(fields.landRatePerUnit || '0', 'Rs.0/-')} = Rs.${formatIndianCurrency(landValue)}/-`);
+        r.drawSimpleRow('Actual BUA of Premises', `${formatIndianCurrency(totalPlinthArea)} ${dispFloorU}`);
         if (fields.buaAsPerApprovals) r.drawSimpleRow('BUA as per Approvals', fields.buaAsPerApprovals);
       } else {
         // Toggled off: auto-fill with NA
@@ -3003,7 +3005,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
       // ── 3. Building Valuation Table ──
       r.drawCenteredTitle('VALUATION - BUILDING');
       r.advanceCursor(4);
-      const bldgUnit = fields.floorAreaUnit || fields.landAreaUnit || 'Sqft';
+      const bldgUnit = dispFloorU;
       const bldgHeaders = ['Floor', `Area (${bldgUnit})`, `Rate (Rs./${bldgUnit})`, 'Estimated (Rs.)', 'Life (Yr)', 'Age (Yr)', 'Dep%', 'Net Value (Rs.)'];
 
       if (!isApartmentFlat) {
@@ -3053,22 +3055,22 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
       r.drawSimpleRow(`Forced Sale / Distress Value (${fields.distressPct || '80'}%)`, `Rs.${formatIndianCurrency(distressValue)}/- (${rupeesInWords(distressValue)})`);
       r.drawOptionRow('Marketability', ['Excellent', 'Very Good', 'Good', 'Difficult'], fields.marketability);
       r.drawOptionRow('Valuation Result', ['Positive', 'Negative'], fields.valuationResult);
-      r.drawSimpleRow('Replacement Cost / Insurance Value', fields.replacementCost ? `Rs.${formatIndianCurrency(fields.replacementCost)}/-` : 'N/A');
+      r.drawSimpleRow('Replacement Cost / Insurance Value', fields.replacementCost ? `Rs.${formatIndianCurrency(fields.replacementCost)}/-` : '-');
       r.drawSimpleRow('Deviations in Property', fields.deviations);
       if (computedGuidelineTotal > 0) {
         if (!isApartmentFlat) {
           if (guidelineLandVal > 0) {
-            r.drawSimpleRow('Guideline Value (Land)', `${fields.guidelineLandArea || '0'} ${fields.landAreaUnit || 'Sqft'} \u00D7 Rs.${fields.guidelineLandRate || '0'}/- = Rs.${formatIndianCurrency(guidelineLandVal)}/-`);
+            r.drawSimpleRow('Guideline Value (Land)', `${fields.guidelineLandArea || '0'} ${dispLandU} \u00D7 Rs.${fields.guidelineLandRate || '0'}/- = Rs.${formatIndianCurrency(guidelineLandVal)}/-`);
           }
           if (guidelineBldgVal > 0) {
-            r.drawSimpleRow('Guideline Value (Building)', `${fields.guidelineBuildingBua || '0'} ${fields.floorAreaUnit || 'Sqft'} \u00D7 Rs.${fields.guidelineBuildingRate || '0'}/- = Rs.${formatIndianCurrency(guidelineBldgVal)}/-`);
+            r.drawSimpleRow('Guideline Value (Building)', `${fields.guidelineBuildingBua || '0'} ${dispFloorU} \u00D7 Rs.${fields.guidelineBuildingRate || '0'}/- = Rs.${formatIndianCurrency(guidelineBldgVal)}/-`);
           }
         } else {
           if (guidelineUdsVal > 0) {
-            r.drawSimpleRow('Guideline Value (Undivided Land Share)', `${fields.guidelineUdsArea || '0'} ${fields.landAreaUnit || 'Sqft'} \u00D7 Rs.${fields.guidelineUdsRate || '0'}/- = Rs.${formatIndianCurrency(guidelineUdsVal)}/-`);
+            r.drawSimpleRow('Guideline Value (Undivided Land Share)', `${fields.guidelineUdsArea || '0'} ${dispLandU} \u00D7 Rs.${fields.guidelineUdsRate || '0'}/- = Rs.${formatIndianCurrency(guidelineUdsVal)}/-`);
           }
           if (guidelineFlatVal > 0) {
-            r.drawSimpleRow('Guideline Value (Flat/Building)', `${fields.guidelineFlatBua || '0'} ${fields.floorAreaUnit || 'Sqft'} \u00D7 Rs.${fields.guidelineFlatRate || '0'}/- = Rs.${formatIndianCurrency(guidelineFlatVal)}/-`);
+            r.drawSimpleRow('Guideline Value (Flat/Building)', `${fields.guidelineFlatBua || '0'} ${dispFloorU} \u00D7 Rs.${fields.guidelineFlatRate || '0'}/- = Rs.${formatIndianCurrency(guidelineFlatVal)}/-`);
           }
         }
         r.drawSimpleRow('Total Govt. / Guideline Value', `Rs.${formatIndianCurrency(computedGuidelineTotal)}/- (${rupeesInWords(computedGuidelineTotal)})`);
@@ -3817,15 +3819,15 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
             <div className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Nearest Railway Station Name"><input className={inputCls} value={fields.railwayStationName} onChange={e => handleChange('railwayStationName', e.target.value)} disabled={isReadOnly} placeholder="e.g. Bhubaneswar Railway Station" /></Field>
-                <Field label="Distance"><UnitInput className={inputCls} value={fields.distanceRailwayStation} onChange={val => handleChange('distanceRailwayStation', val)} disabled={isReadOnly} suffix="Km" /></Field>
+                <Field label="Distance"><UnitInput className={inputCls} value={fields.distanceRailwayStation} onChange={val => handleChange('distanceRailwayStation', val)} naToggle disabled={isReadOnly} suffix="Km" /></Field>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Nearest Bus Stop Name"><input className={inputCls} value={fields.busStopName} onChange={e => handleChange('busStopName', e.target.value)} disabled={isReadOnly} placeholder="e.g. Rajarani Bus Stop" /></Field>
-                <Field label="Distance"><UnitInput className={inputCls} value={fields.distanceBusStop} onChange={val => handleChange('distanceBusStop', val)} disabled={isReadOnly} suffix="Km" /></Field>
+                <Field label="Distance"><UnitInput className={inputCls} value={fields.distanceBusStop} onChange={val => handleChange('distanceBusStop', val)} naToggle disabled={isReadOnly} suffix="Km" /></Field>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Nearest Hospital Name"><input className={inputCls} value={fields.hospitalName} onChange={e => handleChange('hospitalName', e.target.value)} disabled={isReadOnly} placeholder="e.g. Apollo Hospital" /></Field>
-                <Field label="Distance"><UnitInput className={inputCls} value={fields.distanceHospital} onChange={val => handleChange('distanceHospital', val)} disabled={isReadOnly} suffix="Km" /></Field>
+                <Field label="Distance"><UnitInput className={inputCls} value={fields.distanceHospital} onChange={val => handleChange('distanceHospital', val)} naToggle disabled={isReadOnly} suffix="Km" /></Field>
               </div>
             </div>
           </div>
@@ -3999,10 +4001,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
               <input className={inputCls} value={fields.occupiedBy} onChange={e => handleChange('occupiedBy', e.target.value)} disabled={isReadOnly} placeholder="e.g. Self Occupied" />
             </Field>
             <Field label="Is Property Rented">
-              <input className={inputCls} value={fields.isPropertyRented} onChange={e => handleChange('isPropertyRented', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+              <input className={inputCls} value={fields.isPropertyRented} onChange={e => handleChange('isPropertyRented', e.target.value)} disabled={isReadOnly} placeholder="e.g. Yes / No" />
             </Field>
             <Field label="If Rented, List of Occupants" span={2}>
-              <input className={inputCls} value={fields.rentedOccupants} onChange={e => handleChange('rentedOccupants', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+              <input className={inputCls} value={fields.rentedOccupants} onChange={e => handleChange('rentedOccupants', e.target.value)} disabled={isReadOnly} placeholder="Enter occupants if rented" />
             </Field>
           </div>
           <Field label="Property Taxation / Maintenance Cost">
@@ -4109,10 +4111,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
           </Field>
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="No. of Floors"><input className={inputCls} value={fields.numberOfFloors} onChange={e => handleChange('numberOfFloors', e.target.value)} disabled={isReadOnly} /></Field>
-            <Field label="No. of Wings"><input className={inputCls} value={fields.numberOfWings} onChange={e => handleChange('numberOfWings', e.target.value)} disabled={isReadOnly} placeholder="NA" /></Field>
-            <Field label="No. of Units on Each Floor"><input className={inputCls} value={fields.unitsPerFloor} onChange={e => handleChange('unitsPerFloor', e.target.value)} disabled={isReadOnly} placeholder="NA" /></Field>
+            <Field label="No. of Wings"><UnitInput className={inputCls} value={fields.numberOfWings} onChange={val => handleChange('numberOfWings', val)} naToggle disabled={isReadOnly} placeholder="0" /></Field>
+            <Field label="No. of Units on Each Floor"><UnitInput className={inputCls} value={fields.unitsPerFloor} onChange={val => handleChange('unitsPerFloor', val)} naToggle disabled={isReadOnly} placeholder="0" /></Field>
             <Field label="Internal Composition"><input className={inputCls} value={fields.internalComposition} onChange={e => handleChange('internalComposition', e.target.value)} disabled={isReadOnly} /></Field>
-            <Field label="No. of Lifts"><input className={inputCls} value={fields.numberOfLifts} onChange={e => handleChange('numberOfLifts', e.target.value)} disabled={isReadOnly} placeholder="NA" /></Field>
+            <Field label="No. of Lifts"><UnitInput className={inputCls} value={fields.numberOfLifts} onChange={val => handleChange('numberOfLifts', val)} naToggle disabled={isReadOnly} placeholder="0" /></Field>
             <Field label="Age of the Property">
               <div className="space-y-1.5">
                 <UnitInput
@@ -4126,6 +4128,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                       ageOfProperty: range,
                     }));
                   }}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Years"
                 />
@@ -4141,7 +4144,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
             </Field>
           </div>
           <div className="grid md:grid-cols-2 gap-4">
-            <Field label="Estimated Future Life"><UnitInput className={inputCls} value={fields.estimatedFutureLife} onChange={val => handleChange('estimatedFutureLife', val)} disabled={isReadOnly} suffix="Years" /></Field>
+            <Field label="Estimated Future Life"><UnitInput className={inputCls} value={fields.estimatedFutureLife} onChange={val => handleChange('estimatedFutureLife', val)} naToggle disabled={isReadOnly} suffix="Years" /></Field>
             <Field label="Exteriors"><input className={inputCls} value={fields.exteriors} onChange={e => handleChange('exteriors', e.target.value)} disabled={isReadOnly} /></Field>
           </div>
           <Field label="Quality of Construction, Appearance & Maintenance">
@@ -4152,7 +4155,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Common Areas Remarks"><input className={inputCls} value={fields.commonAreasRemarks} onChange={e => handleChange('commonAreasRemarks', e.target.value)} disabled={isReadOnly} /></Field>
             <Field label="Other Observations" span={2}>
-              <textarea className={inputCls + ' resize-none'} rows={2} value={fields.otherObservations} onChange={e => handleChange('otherObservations', e.target.value)} disabled={isReadOnly} placeholder="e.g. No appearance of cracks or major defects observed" />
+              <textarea className={inputCls + ' resize-none text-justify'} rows={2} value={fields.otherObservations} onChange={e => handleChange('otherObservations', e.target.value)} disabled={isReadOnly} placeholder="e.g. No appearance of cracks or major defects observed" />
             </Field>
           </div>
           <p className="text-xs font-semibold text-[#495057] uppercase tracking-wider mt-4">Interiors</p>
@@ -4182,7 +4185,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
           </Field>
           <div className="space-y-4">
             <Field label="Details of Approved Plan (Approval No. & Date)" span={2}>
-              <textarea className={inputCls + ' resize-none'} rows={2} value={fields.approvalDetails} onChange={e => handleChange('approvalDetails', e.target.value)} disabled={isReadOnly} />
+              <textarea className={inputCls + ' resize-none text-justify'} rows={2} value={fields.approvalDetails} onChange={e => handleChange('approvalDetails', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Construction Permission No. & Date">
               <input className={inputCls} value={fields.constructionPermission} onChange={e => handleChange('constructionPermission', e.target.value)} disabled={isReadOnly} placeholder="Not mentioned" />
@@ -4194,7 +4197,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
               <input className={inputCls} value={fields.conformsToByelaws} onChange={e => handleChange('conformsToByelaws', e.target.value)} disabled={isReadOnly} placeholder="NA (Plan available)" />
             </Field>
             <Field label="Other Documents Verified" span={2}>
-              <textarea className={inputCls + ' resize-none'} rows={2} value={fields.documentsVerified} onChange={e => handleChange('documentsVerified', e.target.value)} disabled={isReadOnly} placeholder="e.g. Xerox copy of Sale deed, ROR, Sketch map & approved plan verified" />
+              <textarea className={inputCls + ' resize-none text-justify'} rows={2} value={fields.documentsVerified} onChange={e => handleChange('documentsVerified', e.target.value)} disabled={isReadOnly} placeholder="e.g. Xerox copy of Sale deed, ROR, Sketch map & approved plan verified" />
             </Field>
           </div>
         </div>
@@ -4247,7 +4250,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
               onChange={e => handleChange('floorAreaUnit', e.target.value)}
               disabled={isReadOnly}
             >
-              <option>Sqft</option><option>Decimal</option><option>Acre</option><option>Sqm</option>
+              <option value="Sqft">Sq.ft.</option><option value="Decimal">Decimal</option><option value="Acre">Acre</option><option value="Sqm">Sq.m.</option>
             </select>
           </div>
         </div>
@@ -4259,8 +4262,8 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                 {isApartmentFlat && (
                   <th className="px-3 py-2.5 text-left font-semibold text-xs">Basis of Valuation</th>
                 )}
-                <th className="px-3 py-2.5 text-right font-semibold text-xs">Area ({fields.floorAreaUnit || fields.landAreaUnit || 'Sqft'})</th>
-                <th className="px-3 py-2.5 text-right font-semibold text-xs">Rate (&#8377;/{fields.floorAreaUnit || fields.landAreaUnit || 'Sqft'})</th>
+                <th className="px-3 py-2.5 text-right font-semibold text-xs">Area ({(!fields.floorAreaUnit && !fields.landAreaUnit) || /^(sqft|sft)$/i.test(fields.floorAreaUnit || fields.landAreaUnit) ? 'Sq.ft.' : (fields.floorAreaUnit || fields.landAreaUnit)})</th>
+                <th className="px-3 py-2.5 text-right font-semibold text-xs">Rate (&#8377;/{(!fields.floorAreaUnit && !fields.landAreaUnit) || /^(sqft|sft)$/i.test(fields.floorAreaUnit || fields.landAreaUnit) ? 'Sq.ft.' : (fields.floorAreaUnit || fields.landAreaUnit)})</th>
                 <th className="px-3 py-2.5 text-right font-semibold text-xs">Estimated (&#8377;)</th>
                 <th className="px-3 py-2.5 text-center font-semibold text-xs">Life (Yr)</th>
                 <th className="px-3 py-2.5 text-center font-semibold text-xs">Age (Yr)</th>
@@ -4327,7 +4330,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
               ))}
               <tr className="bg-[#f0ead6] font-bold">
                 <td className="px-3 py-2.5 text-xs" colSpan={isApartmentFlat ? 2 : 1}>TOTAL</td>
-                <td className="px-3 py-2.5 text-right text-xs">{formatIndianCurrency(totalPlinthArea)} {fields.floorAreaUnit || fields.landAreaUnit || 'Sqft'}</td>
+                <td className="px-3 py-2.5 text-right text-xs">{formatIndianCurrency(totalPlinthArea)} {(!fields.floorAreaUnit && !fields.landAreaUnit) || /^(sqft|sft)$/i.test(fields.floorAreaUnit || fields.landAreaUnit) ? 'Sq.ft.' : (fields.floorAreaUnit || fields.landAreaUnit)}</td>
                 <td className="px-3 py-2.5" colSpan={5}></td>
                 <td className="px-3 py-2.5 text-right text-xs text-[#0f2038]">&#8377;{formatIndianCurrency(totalBuildingValue)}</td>
                 {!isReadOnly && <td></td>}
@@ -4345,10 +4348,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
             <Field label="Recommended Rate and basis for recommendation">
               <input
                 className={inputCls}
-                value={fields.aptRecommendedRateAndBasis !== undefined ? fields.aptRecommendedRateAndBasis : 'NA'}
+                value={fields.aptRecommendedRateAndBasis ?? ''}
                 onChange={e => handleChange('aptRecommendedRateAndBasis', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="Recommended Rate and basis for recommendation (default NA)"
+                placeholder="Recommended Rate and basis for recommendation"
               />
             </Field>
           </div>
@@ -4365,13 +4368,14 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                   className={inputCls}
                   value={fields.landArea}
                   onChange={val => handleChange('landArea', val)}
+                  naToggle
                   disabled={isReadOnly}
-                  suffix={fields.landAreaUnit || 'Sqft'}
+                  suffix={!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}
                 />
               </Field>
               <Field label="Land Area Unit">
                 <select className={selectCls} value={fields.landAreaUnit} onChange={e => handleChange('landAreaUnit', e.target.value)} disabled={isReadOnly}>
-                  <option>Sqft</option><option>Decimal</option><option>Acre</option><option>Sqm</option>
+                  <option value="Sqft">Sq.ft.</option><option value="Decimal">Decimal</option><option value="Acre">Acre</option><option value="Sqm">Sq.m.</option>
                 </select>
               </Field>
               <Field label="Current Govt. Approved Rate">
@@ -4379,9 +4383,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                   className={inputCls}
                   value={fields.govtLandRate}
                   onChange={val => handleChange('govtLandRate', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
-                  suffix={`/${fields.landAreaUnit || 'Sqft'}`}
+                  suffix={`/${!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}`}
                 />
               </Field>
               <Field label={`Recommended Rate per ${fields.landAreaUnit}`}>
@@ -4389,9 +4394,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                   className={inputCls}
                   value={fields.landRatePerUnit}
                   onChange={val => handleChange('landRatePerUnit', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
-                  suffix={`/${fields.landAreaUnit || 'Sqft'}`}
+                  suffix={`/${!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}`}
                 />
               </Field>
               <Field label="Basis for Recommendation" span={2}>
@@ -4471,10 +4477,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                 </select>
               </Field>
               <Field label="Replacement Cost / Insurance Value">
-                <UnitInput className={inputCls} value={fields.replacementCost} onChange={val => handleChange('replacementCost', val)} disabled={isReadOnly} prefix="Rs." />
+                <UnitInput className={inputCls} value={fields.replacementCost} onChange={val => handleChange('replacementCost', val)} naToggle disabled={isReadOnly} prefix="Rs." />
               </Field>
               <Field label="Deviations in Property">
-                <input className={inputCls} value={fields.deviations} onChange={e => handleChange('deviations', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                <input className={inputCls} value={fields.deviations} onChange={e => handleChange('deviations', e.target.value)} disabled={isReadOnly} placeholder="Enter deviations if any" />
               </Field>
             </div>
           </div>
@@ -4506,8 +4512,9 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                         className={inputCls}
                         value={fields.guidelineLandArea}
                         onChange={val => handleChange('guidelineLandArea', val)}
-                        disabled={isReadOnly}
-                        suffix={fields.landAreaUnit || 'Sqft'}
+                        naToggle
+                  disabled={isReadOnly}
+                        suffix={!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}
                       />
                     </Field>
                     <Field label="Govt. Land Rate">
@@ -4515,9 +4522,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                         className={inputCls}
                         value={fields.guidelineLandRate}
                         onChange={val => handleChange('guidelineLandRate', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
-                        suffix={`/${fields.landAreaUnit || 'Sqft'}`}
+                        suffix={`/${!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}`}
                       />
                     </Field>
                     <div>
@@ -4538,8 +4546,9 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                         className={inputCls}
                         value={fields.guidelineBuildingBua}
                         onChange={val => handleChange('guidelineBuildingBua', val)}
-                        disabled={isReadOnly}
-                        suffix={fields.floorAreaUnit || 'Sqft'}
+                        naToggle
+                  disabled={isReadOnly}
+                        suffix={!fields.floorAreaUnit || fields.floorAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.floorAreaUnit}
                       />
                     </Field>
                     <Field label="Govt. Building Rate">
@@ -4547,9 +4556,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                         className={inputCls}
                         value={fields.guidelineBuildingRate}
                         onChange={val => handleChange('guidelineBuildingRate', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
-                        suffix={`/${fields.floorAreaUnit || 'Sqft'}`}
+                        suffix={`/${!fields.floorAreaUnit || fields.floorAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.floorAreaUnit}`}
                       />
                     </Field>
                     <div>
@@ -4572,8 +4582,9 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                         className={inputCls}
                         value={fields.guidelineUdsArea}
                         onChange={val => handleChange('guidelineUdsArea', val)}
-                        disabled={isReadOnly}
-                        suffix={fields.landAreaUnit || 'Sqft'}
+                        naToggle
+                  disabled={isReadOnly}
+                        suffix={!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}
                       />
                     </Field>
                     <Field label="Govt. UDS Rate">
@@ -4581,9 +4592,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                         className={inputCls}
                         value={fields.guidelineUdsRate}
                         onChange={val => handleChange('guidelineUdsRate', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
-                        suffix={`/${fields.landAreaUnit || 'Sqft'}`}
+                        suffix={`/${!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}`}
                       />
                     </Field>
                     <div>
@@ -4604,8 +4616,9 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                         className={inputCls}
                         value={fields.guidelineFlatBua}
                         onChange={val => handleChange('guidelineFlatBua', val)}
-                        disabled={isReadOnly}
-                        suffix={fields.floorAreaUnit || 'Sqft'}
+                        naToggle
+                  disabled={isReadOnly}
+                        suffix={!fields.floorAreaUnit || fields.floorAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.floorAreaUnit}
                       />
                     </Field>
                     <Field label="Govt. Flat Rate">
@@ -4613,9 +4626,10 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                         className={inputCls}
                         value={fields.guidelineFlatRate}
                         onChange={val => handleChange('guidelineFlatRate', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
-                        suffix={`/${fields.floorAreaUnit || 'Sqft'}`}
+                        suffix={`/${!fields.floorAreaUnit || fields.floorAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.floorAreaUnit}`}
                       />
                     </Field>
                     <div>
@@ -4653,13 +4667,13 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
       <Section title="Remarks" number={isApartmentFlat ? 9 : 10} id="section-remarks" defaultOpen={false}>
         <div className="space-y-4">
           <Field label="Demarcation" span={2}>
-            <textarea className={inputCls + ' resize-none'} rows={2} value={fields.demarcation} onChange={e => handleChange('demarcation', e.target.value)} disabled={isReadOnly} placeholder="Demarcation details..." />
+            <textarea className={inputCls + ' resize-none text-justify'} rows={2} value={fields.demarcation} onChange={e => handleChange('demarcation', e.target.value)} disabled={isReadOnly} placeholder="Demarcation details..." />
           </Field>
           <Field label="Possession" span={2}>
             <input className={inputCls} value={fields.possession} onChange={e => handleChange('possession', e.target.value)} disabled={isReadOnly} />
           </Field>
           <Field label="Remarks / Observations" span={2}>
-            <textarea className={inputCls + ' resize-none'} rows={4} value={fields.remarks} onChange={e => handleChange('remarks', e.target.value)} disabled={isReadOnly} placeholder="Detailed remarks about the property..." />
+            <textarea className={inputCls + ' resize-none text-justify'} rows={4} value={fields.remarks} onChange={e => handleChange('remarks', e.target.value)} disabled={isReadOnly} placeholder="Detailed remarks about the property..." />
           </Field>
         </div>
       </Section>
@@ -5046,7 +5060,7 @@ export default function GeneralReportBuilder({ projectId, projectCode, initialFi
                 value={reworkComment}
                 onChange={(e) => setReworkComment(e.target.value)}
                 placeholder="List the changes required..."
-                className="w-full min-h-[150px] p-4 text-sm rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 resize-y"
+                className="w-full min-h-[150px] p-4 text-sm text-justify rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 resize-y"
                 autoFocus
               />
             </div>

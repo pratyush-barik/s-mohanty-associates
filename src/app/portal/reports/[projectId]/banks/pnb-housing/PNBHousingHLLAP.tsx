@@ -120,7 +120,7 @@ export default function PNBHousingHLLAP({
     // 9-13 Property Details
     if (!d.occupantStatus) d.occupantStatus = '';
     if (!d.occupantName) d.occupantName = '';
-    if (!d.occupantRelation) d.occupantRelation = 'NA';
+    if (!d.occupantRelation) d.occupantRelation = '';
     if (!d.propertyDemarcation) d.propertyDemarcation = '';
 
     if (!d.propertyIdentifiedThrough) d.propertyIdentifiedThrough = '';
@@ -171,15 +171,15 @@ export default function PNBHousingHLLAP({
     if (!d.setbackRearRem) d.setbackRearRem = '';
 
     // Floor Wise Area
-    if (!d.permBasement) d.permBasement = 'NA';
-    if (!d.permStilt) d.permStilt = 'NA';
+    if (!d.permBasement) d.permBasement = '';
+    if (!d.permStilt) d.permStilt = '';
     if (!d.permGround) d.permGround = '';
     if (!d.permFirst) d.permFirst = '';
     if (!d.permSecond) d.permSecond = '';
     if (!d.permThird) d.permThird = 'Nil';
 
-    if (!d.constBasement) d.constBasement = 'NA';
-    if (!d.constStilt) d.constStilt = 'NA';
+    if (!d.constBasement) d.constBasement = '';
+    if (!d.constStilt) d.constStilt = '';
     if (!d.constGround) d.constGround = '';
     if (!d.constFirst) d.constFirst = '';
     if (!d.constSecond) d.constSecond = '';
@@ -196,12 +196,12 @@ export default function PNBHousingHLLAP({
     if (!d.constructionValuationVal) d.constructionValuationVal = '';
     if (!d.stageOfConstruction) d.stageOfConstruction = '100%';
 
-    if (!d.amenityCarParking) d.amenityCarParking = 'NA';
-    if (!d.amenityPlc) d.amenityPlc = 'NA';
-    if (!d.amenityIdc) d.amenityIdc = 'NA';
-    if (!d.amenityEdc) d.amenityEdc = 'NA';
-    if (!d.amenityPowerBackup) d.amenityPowerBackup = 'NA';
-    if (!d.amenityOther) d.amenityOther = 'NA';
+    if (!d.amenityCarParking) d.amenityCarParking = '';
+    if (!d.amenityPlc) d.amenityPlc = '';
+    if (!d.amenityIdc) d.amenityIdc = '';
+    if (!d.amenityEdc) d.amenityEdc = '';
+    if (!d.amenityPowerBackup) d.amenityPowerBackup = '';
+    if (!d.amenityOther) d.amenityOther = '';
     if (!d.totalAmenitiesCharges) d.totalAmenitiesCharges = 'Nil';
 
     if (!d.totalMarketValue) d.totalMarketValue = '';
@@ -520,7 +520,7 @@ export default function PNBHousingHLLAP({
               <Field label="3. Address at site">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.addressAtSite || ''}
                   onChange={e => handleFieldChange('addressAtSite', e.target.value)}
                   disabled={isReadOnly}
@@ -529,7 +529,7 @@ export default function PNBHousingHLLAP({
               <Field label="Address as per document">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.addressAsPerDoc || ''}
                   onChange={e => handleFieldChange('addressAsPerDoc', e.target.value)}
                   disabled={isReadOnly}
@@ -782,7 +782,7 @@ export default function PNBHousingHLLAP({
                 <Field label="Built up area">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={fields.unitBuaMeasured || ''}
                     onChange={e => handleFieldChange('unitBuaMeasured', e.target.value)}
                     disabled={isReadOnly}
@@ -840,7 +840,7 @@ export default function PNBHousingHLLAP({
               <Field label="14. Sanctioned plans verified with approval no">
                 <textarea
                   rows={2}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.sanctionApprovalNo || ''}
                   onChange={e => handleFieldChange('sanctionApprovalNo', e.target.value)}
                   disabled={isReadOnly}
@@ -952,7 +952,7 @@ export default function PNBHousingHLLAP({
 
             {/* 20. Floor Wise Area (In Sft.) */}
             <div className="mt-6">
-              <h4 className="font-semibold text-slate-800 text-sm mb-3">20. Floor Wise Area (In Sft.)</h4>
+              <h4 className="font-semibold text-slate-800 text-sm mb-3">20. Floor Wise Area (In Sq.ft.)</h4>
               <div className="overflow-x-auto border border-slate-200 rounded-lg">
                 <table className="w-full text-sm text-left">
                   <thead className="bg-slate-100 text-slate-700 font-semibold border-b">
@@ -1010,11 +1010,11 @@ export default function PNBHousingHLLAP({
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
                 <h4 className="font-semibold text-slate-800 text-sm">Land Valuation (A)</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Field label="Land Area (Sq.ft)">
-                    <UnitInput suffix="Sq.ft." value={fields.landAreaSqft} onChange={v => handleFieldChange('landAreaSqft', v)} disabled={isReadOnly} />
+                  <Field label="Land Area (Sq.ft.)">
+                    <UnitInput suffix="Sq.ft." value={fields.landAreaSqft} onChange={v => handleFieldChange('landAreaSqft', v)} naToggle disabled={isReadOnly} />
                   </Field>
-                  <Field label="Rate per Sq.ft (Rs.)">
-                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.landRateSqft} onChange={v => handleFieldChange('landRateSqft', v)} disabled={isReadOnly} />
+                  <Field label="Rate per Sq.ft. (Rs.)">
+                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.landRateSqft} onChange={v => handleFieldChange('landRateSqft', v)} naToggle disabled={isReadOnly} />
                   </Field>
                   <Field label="Land Amount (Rs.)">
                     <input
@@ -1040,11 +1040,11 @@ export default function PNBHousingHLLAP({
                   />
                 </Field>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <Field label="BUA (Sq.ft)">
-                    <UnitInput suffix="Sq.ft." value={fields.constructionAreaSqft} onChange={v => handleFieldChange('constructionAreaSqft', v)} disabled={isReadOnly} />
+                  <Field label="BUA (Sq.ft.)">
+                    <UnitInput suffix="Sq.ft." value={fields.constructionAreaSqft} onChange={v => handleFieldChange('constructionAreaSqft', v)} naToggle disabled={isReadOnly} />
                   </Field>
-                  <Field label="Rate per Sq.ft (Rs.)">
-                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.constructionRateSqft} onChange={v => handleFieldChange('constructionRateSqft', v)} disabled={isReadOnly} />
+                  <Field label="Rate per Sq.ft. (Rs.)">
+                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.constructionRateSqft} onChange={v => handleFieldChange('constructionRateSqft', v)} naToggle disabled={isReadOnly} />
                   </Field>
                   <Field label="Stage of Construction">
                     <input
@@ -1228,7 +1228,7 @@ export default function PNBHousingHLLAP({
               <Field label="Remarks:- (Detailed Valuation & BDA/GP Limit Narrative)">
                 <textarea
                   rows={6}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.remarks || ''}
                   onChange={e => handleFieldChange('remarks', e.target.value)}
                   disabled={isReadOnly}

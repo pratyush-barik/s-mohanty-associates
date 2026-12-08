@@ -92,7 +92,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
       },
       {
         label: '',
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: 0,
         valueWidth: val1W,
         valueBold: false,
@@ -102,7 +102,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     if (valCol2 !== undefined) {
       cols.push({
         label: '',
-        value: valCol2 || 'NA',
+        value: valCol2 || '-',
         labelWidth: 0,
         valueWidth: val2W,
         valueBold: false,
@@ -186,9 +186,9 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         { label: letter, value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
         { label: docTitle, value: '', labelWidth: labelW, valueWidth: 0 },
-        { label: '', value: provided || 'NA', labelWidth: 0, valueWidth: ynW, valueBold: true },
-        { label: '', value: auth || 'NA', labelWidth: 0, valueWidth: authW },
-        { label: '', value: dateNum || 'NA', labelWidth: 0, valueWidth: dateNumW },
+        { label: '', value: provided || '-', labelWidth: 0, valueWidth: ynW, valueBold: true },
+        { label: '', value: auth || '-', labelWidth: 0, valueWidth: authW },
+        { label: '', value: dateNum || '-', labelWidth: 0, valueWidth: dateNumW },
       ]);
     };
 
@@ -235,8 +235,8 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
         { label: isFirst ? 'A' : '', value: '', labelWidth: bNumW, valueWidth: 0, labelBold: true },
         { label: isFirst ? 'Boundaries on Site' : '', value: '', labelWidth: bTitleW, valueWidth: 0, labelBold: isFirst },
         { label: dir, value: '', labelWidth: bDirW, valueWidth: 0 },
-        { label: '', value: docVal || 'NA', labelWidth: 0, valueWidth: bDocW },
-        { label: '', value: siteVal || 'NA', labelWidth: 0, valueWidth: bSiteW },
+        { label: '', value: docVal || '-', labelWidth: 0, valueWidth: bDocW },
+        { label: '', value: siteVal || '-', labelWidth: 0, valueWidth: bSiteW },
       ]);
     };
 
@@ -359,14 +359,14 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
       { label: 'Relationship of Occupant with customer', value: '', labelWidth: occCol1W, valueWidth: 0 },
       { label: '', value: this.getF('indusRelationshipOccupant'), labelWidth: 0, valueWidth: occVal1W },
       { label: 'Since', value: '', labelWidth: occCol2W, valueWidth: 0 },
-      { label: '', value: this.getF('indusOccupantSince', 'NA'), labelWidth: 0, valueWidth: occVal2W },
+      { label: '', value: this.getF('indusOccupantSince', '-'), labelWidth: 0, valueWidth: occVal2W },
     ]);
 
     this.drawKeyValueRow([
       { label: 'Completion Status of building / property', value: '', labelWidth: occCol1W, valueWidth: 0 },
       { label: '', value: this.getF('indusCompletionStatus'), labelWidth: 0, valueWidth: occVal1W },
       { label: 'Rental value', value: '', labelWidth: occCol2W, valueWidth: 0 },
-      { label: '', value: formatRatePerUnitValue(this.getF('indusRentalValue', 'NA'), 'Month') || this.getF('indusRentalValue', 'NA'), labelWidth: 0, valueWidth: occVal2W },
+      { label: '', value: formatRatePerUnitValue(this.getF('indusRentalValue', '-'), 'Month') || this.getF('indusRentalValue', '-'), labelWidth: 0, valueWidth: occVal2W },
     ]);
 
     // ─────────────────────────────────────────────────────────────
@@ -475,7 +475,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: 'Building value (as per approved area)', value: '', labelWidth: bvLabelW, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Area', value: '', labelWidth: bvAreaW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Rate (Per sqft)', value: '', labelWidth: bvRateW, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Rate (Per Sq.ft.)', value: '', labelWidth: bvRateW, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Total', value: '', labelWidth: bvTotW, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
@@ -554,17 +554,17 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'Fair market value of the Flat Rs.', value: '', labelWidth: f8Col1W, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusFlatFMV', 'NA'), labelWidth: 0, valueWidth: f8Col2W, valueBold: true },
+      { label: '', value: this.getF('indusFlatFMV', '-'), labelWidth: 0, valueWidth: f8Col2W, valueBold: true },
       { label: '', value: '', labelWidth: 0, valueWidth: f8Col2W },
     ]);
     this.drawKeyValueRow([
       { label: 'Fair market value of the Terrace Rs.', value: '', labelWidth: f8Col1W, valueWidth: 0 },
-      { label: '', value: this.getF('indusTerraceFMV', 'NA'), labelWidth: 0, valueWidth: f8Col2W },
+      { label: '', value: this.getF('indusTerraceFMV', '-'), labelWidth: 0, valueWidth: f8Col2W },
       { label: '', value: '', labelWidth: 0, valueWidth: f8Col2W },
     ]);
     this.drawKeyValueRow([
       { label: 'Fair market value of the property Rs.', value: '', labelWidth: f8Col1W, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusPropertyFMVFlat', 'NA'), labelWidth: 0, valueWidth: f8Col2W, valueBold: true },
+      { label: '', value: this.getF('indusPropertyFMVFlat', '-'), labelWidth: 0, valueWidth: f8Col2W, valueBold: true },
       { label: '', value: '', labelWidth: 0, valueWidth: f8Col2W },
     ]);
 
@@ -572,7 +572,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: 'c', value: '', labelWidth: 20, valueWidth: 0, labelBold: true },
       { label: 'Remarks', value: '', labelWidth: 150, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusValuationRemarks', 'NA'), labelWidth: 0, valueWidth: CONTENT_W - 170 },
+      { label: '', value: this.getF('indusValuationRemarks', '-'), labelWidth: 0, valueWidth: CONTENT_W - 170 },
     ]);
 
     // ─────────────────────────────────────────────────────────────
@@ -590,14 +590,14 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
       { label: 'Detail', value: '', labelWidth: devCol1W, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'As Per Approved', value: '', labelWidth: devCol2W, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'As per Site', value: '', labelWidth: devCol3W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Deviation in Sqft', value: '', labelWidth: devCol4W, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Deviation in Sq.ft.', value: '', labelWidth: devCol4W, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Percentage of deviation', value: '', labelWidth: devCol5W, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
     const deviationRows = this.getF('indusDeviationRows', [
-      { detail: 'Total Plot area (sq.ft)', app: '', site: '', dev: '', pct: 'NA' },
+      { detail: 'Total Plot area (Sq.ft.)', app: '', site: '', dev: '', pct: 'NA' },
       { detail: 'No. of Floors', app: '', site: '', dev: '-', pct: 'NA' },
-      { detail: 'Total Built-up area (sqft)', app: '', site: '', dev: '', pct: 'NA' },
+      { detail: 'Total Built-up area (Sq.ft.)', app: '', site: '', dev: '', pct: 'NA' },
       { detail: 'Ground Floor', app: '', site: '', dev: '', pct: 'NA' },
       { detail: 'First Floor', app: '', site: '', dev: '', pct: 'NA' },
     ]);

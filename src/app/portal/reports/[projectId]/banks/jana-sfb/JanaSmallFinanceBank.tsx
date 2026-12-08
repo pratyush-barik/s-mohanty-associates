@@ -133,7 +133,7 @@ export function AutoResizeTextarea({
       readOnly={readOnly}
       placeholder={placeholder}
       title={title}
-      className={`${inputCls} overflow-hidden resize-none transition-[height] duration-100 ${className}`}
+      className={`${inputCls} overflow-hidden resize-none transition-[height] duration-100 text-justify ${className}`}
     />
   );
 }
@@ -499,36 +499,19 @@ function CustomerDetailsSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   1.9 Person met at site
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.janaPersonMetAtSiteNA)}
-                  onChange={(checked) => {
-                    handleChange('janaPersonMetAtSiteNA', checked);
-                    if (checked) {
-                      handleChange('janaPersonMetAtSite', 'NA');
-                    } else {
-                      handleChange('janaPersonMetAtSite', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.janaPersonMetAtSiteNA
-                  ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic'
-                  : ''
-              }`}
+              className={`${inputCls} ${''}`}
               value={
-                fields.janaPersonMetAtSiteNA
-                  ? 'NA'
-                  : (fields.janaPersonMetAtSite ?? '')
+                (fields.janaPersonMetAtSite ?? '')
               }
               onChange={(e) => handleChange('janaPersonMetAtSite', e.target.value)}
-              disabled={isReadOnly || fields.janaPersonMetAtSiteNA}
-              placeholder={fields.janaPersonMetAtSiteNA ? 'NA' : 'Enter Person Met at Site'}
+              disabled={isReadOnly}
+              placeholder={'Enter Person Met at Site'}
             />
           </Field>
 
@@ -717,39 +700,22 @@ function PropertyDetailsSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   2.5 Nearby Landmark
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.janaNearbyLandmarkNA)}
-                  onChange={(checked) => {
-                    handleChange('janaNearbyLandmarkNA', checked);
-                    if (checked) {
-                      handleChange('janaNearbyLandmark', 'NA');
-                    } else {
-                      handleChange('janaNearbyLandmark', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.janaNearbyLandmarkNA
-                  ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic'
-                  : ''
-              }`}
+              className={`${inputCls} ${''}`}
               value={
-                fields.janaNearbyLandmarkNA
-                  ? 'NA'
-                  : (fields.janaNearbyLandmark ?? fields.nearestLandmark ?? fields.landmark ?? '')
+                (fields.janaNearbyLandmark ?? fields.nearestLandmark ?? fields.landmark ?? '')
               }
               onChange={(e) => {
                 handleChange('janaNearbyLandmark', e.target.value);
                 handleChange('nearestLandmark', e.target.value);
               }}
-              disabled={isReadOnly || fields.janaNearbyLandmarkNA}
-              placeholder={fields.janaNearbyLandmarkNA ? 'NA' : 'Enter Nearby Landmark'}
+              disabled={isReadOnly}
+              placeholder={'Enter Nearby Landmark'}
             />
           </Field>
 
@@ -858,34 +824,17 @@ function DocumentDetailsSection({
                       <span className="text-[11px] font-semibold text-gray-600">
                         Approving Authority
                       </span>
-                      <NaCheckbox
-                        checked={Boolean(fields.janaLayoutPlanApprovingAuthNA)}
-                        onChange={(checked) => {
-                          handleChange('janaLayoutPlanApprovingAuthNA', checked);
-                          if (checked) {
-                            handleChange('janaLayoutPlanApprovingAuth', 'NA');
-                          } else {
-                            handleChange('janaLayoutPlanApprovingAuth', '');
-                          }
-                        }}
-                        disabled={isReadOnly}
-                      />
+                      
                     </div>
                     <input
                       type="text"
-                      className={`${inputCls} ${
-                        fields.janaLayoutPlanApprovingAuthNA
-                          ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic'
-                          : ''
-                      }`}
+                      className={`${inputCls} ${''}`}
                       value={
-                        fields.janaLayoutPlanApprovingAuthNA
-                          ? 'NA'
-                          : (fields.janaLayoutPlanApprovingAuth ?? '')
+                        (fields.janaLayoutPlanApprovingAuth ?? '')
                       }
                       onChange={(e) => handleChange('janaLayoutPlanApprovingAuth', e.target.value)}
-                      disabled={isReadOnly || fields.janaLayoutPlanApprovingAuthNA}
-                      placeholder={fields.janaLayoutPlanApprovingAuthNA ? 'NA' : 'e.g. BDA / Municipal Corp'}
+                      disabled={isReadOnly}
+                      placeholder={'e.g. BDA / Municipal Corp'}
                     />
                   </div>
                 </td>
@@ -950,34 +899,17 @@ function DocumentDetailsSection({
                       <span className="text-[11px] font-semibold text-gray-600">
                         Approving Authority
                       </span>
-                      <NaCheckbox
-                        checked={Boolean(fields.janaBuildingPlanApprovingAuthNA)}
-                        onChange={(checked) => {
-                          handleChange('janaBuildingPlanApprovingAuthNA', checked);
-                          if (checked) {
-                            handleChange('janaBuildingPlanApprovingAuth', 'NA');
-                          } else {
-                            handleChange('janaBuildingPlanApprovingAuth', '');
-                          }
-                        }}
-                        disabled={isReadOnly}
-                      />
+                      
                     </div>
                     <input
                       type="text"
-                      className={`${inputCls} ${
-                        fields.janaBuildingPlanApprovingAuthNA
-                          ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic'
-                          : ''
-                      }`}
+                      className={`${inputCls} ${''}`}
                       value={
-                        fields.janaBuildingPlanApprovingAuthNA
-                          ? 'NA'
-                          : (fields.janaBuildingPlanApprovingAuth ?? fields.approvingAuthority ?? '')
+                        (fields.janaBuildingPlanApprovingAuth ?? fields.approvingAuthority ?? '')
                       }
                       onChange={(e) => handleChange('janaBuildingPlanApprovingAuth', e.target.value)}
-                      disabled={isReadOnly || fields.janaBuildingPlanApprovingAuthNA}
-                      placeholder={fields.janaBuildingPlanApprovingAuthNA ? 'NA' : 'e.g. BMC / Gram Panchayat'}
+                      disabled={isReadOnly}
+                      placeholder={'e.g. BMC / Gram Panchayat'}
                     />
                   </div>
                 </td>
@@ -1042,34 +974,17 @@ function DocumentDetailsSection({
                       <span className="text-[11px] font-semibold text-gray-600">
                         Approving Authority
                       </span>
-                      <NaCheckbox
-                        checked={Boolean(fields.janaConstPermApprovingAuthNA)}
-                        onChange={(checked) => {
-                          handleChange('janaConstPermApprovingAuthNA', checked);
-                          if (checked) {
-                            handleChange('janaConstPermApprovingAuth', 'NA');
-                          } else {
-                            handleChange('janaConstPermApprovingAuth', '');
-                          }
-                        }}
-                        disabled={isReadOnly}
-                      />
+                      
                     </div>
                     <input
                       type="text"
-                      className={`${inputCls} ${
-                        fields.janaConstPermApprovingAuthNA
-                          ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic'
-                          : ''
-                      }`}
+                      className={`${inputCls} ${''}`}
                       value={
-                        fields.janaConstPermApprovingAuthNA
-                          ? 'NA'
-                          : (fields.janaConstPermApprovingAuth ?? '')
+                        (fields.janaConstPermApprovingAuth ?? '')
                       }
                       onChange={(e) => handleChange('janaConstPermApprovingAuth', e.target.value)}
-                      disabled={isReadOnly || fields.janaConstPermApprovingAuthNA}
-                      placeholder={fields.janaConstPermApprovingAuthNA ? 'NA' : 'e.g. Competent Authority'}
+                      disabled={isReadOnly}
+                      placeholder={'e.g. Competent Authority'}
                     />
                   </div>
                 </td>
@@ -1120,18 +1035,7 @@ function DocumentDetailsSection({
                       <span className="font-bold text-gray-900 text-xs md:text-sm">
                         3.4 Other Legal Document Provided
                       </span>
-                      <NaCheckbox
-                        checked={Boolean(fields.janaOtherLegalDocNA)}
-                        onChange={(checked) => {
-                          handleChange('janaOtherLegalDocNA', checked);
-                          if (checked) {
-                            handleChange('janaOtherLegalDocsCustom', 'NA');
-                          } else {
-                            handleChange('janaOtherLegalDocsCustom', '');
-                          }
-                        }}
-                        disabled={isReadOnly}
-                      />
+                      
                     </div>
 
                     {!fields.janaOtherLegalDocNA ? (
@@ -1168,34 +1072,17 @@ function DocumentDetailsSection({
                       <span className="text-[11px] font-semibold text-gray-600">
                         Approving Authority
                       </span>
-                      <NaCheckbox
-                        checked={Boolean(fields.janaOtherDocApprovingAuthNA)}
-                        onChange={(checked) => {
-                          handleChange('janaOtherDocApprovingAuthNA', checked);
-                          if (checked) {
-                            handleChange('janaOtherDocApprovingAuth', 'NA');
-                          } else {
-                            handleChange('janaOtherDocApprovingAuth', '');
-                          }
-                        }}
-                        disabled={isReadOnly}
-                      />
+                      
                     </div>
                     <input
                       type="text"
-                      className={`${inputCls} ${
-                        fields.janaOtherDocApprovingAuthNA
-                          ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic'
-                          : ''
-                      }`}
+                      className={`${inputCls} ${''}`}
                       value={
-                        fields.janaOtherDocApprovingAuthNA
-                          ? 'NA'
-                          : (fields.janaOtherDocApprovingAuth ?? '')
+                        (fields.janaOtherDocApprovingAuth ?? '')
                       }
                       onChange={(e) => handleChange('janaOtherDocApprovingAuth', e.target.value)}
-                      disabled={isReadOnly || fields.janaOtherDocApprovingAuthNA}
-                      placeholder={fields.janaOtherDocApprovingAuthNA ? 'NA' : 'e.g. Sub-Registrar / Tahasildar'}
+                      disabled={isReadOnly}
+                      placeholder={'e.g. Sub-Registrar / Tahasildar'}
                     />
                   </div>
                 </td>
@@ -1565,31 +1452,16 @@ function PhysicalDetailsSection({
                         <span className="text-xs font-semibold text-gray-700">
                           If Not, remarks
                         </span>
-                        <NaCheckbox
-                          checked={Boolean(fields.janaBoundariesRemarksNA)}
-                          onChange={(checked) => {
-                            handleChange('janaBoundariesRemarksNA', checked);
-                            if (checked) {
-                              handleChange('janaBoundariesRemarks', 'NA');
-                            } else {
-                              handleChange('janaBoundariesRemarks', '');
-                            }
-                          }}
-                          disabled={isReadOnly}
-                        />
+                        
                       </div>
                       <AutoResizeTextarea
                         value={
-                          fields.janaBoundariesRemarksNA
-                            ? 'NA'
-                            : (fields.janaBoundariesRemarks ?? '')
+                          (fields.janaBoundariesRemarks ?? '')
                         }
                         onChange={(e) => handleChange('janaBoundariesRemarks', e.target.value)}
-                        disabled={isReadOnly || fields.janaBoundariesRemarksNA}
+                        disabled={isReadOnly}
                         placeholder={
-                          fields.janaBoundariesRemarksNA
-                            ? 'NA'
-                            : 'Mention discrepancies in boundaries between deed, map and site...'
+                          'Mention discrepancies in boundaries between deed, map and site...'
                         }
                         rows={2}
                       />
@@ -1633,17 +1505,18 @@ function PhysicalDetailsSection({
                 value={fields.janaPlotArea ?? fields.plotArea ?? fields.landArea ?? ''}
                 onChange={(val) => handleChange('janaPlotArea', val)}
                 disabled={isReadOnly}
-                unitValue={fields.janaPlotAreaUnit || 'Sq. Ft.'}
+                unitValue={fields.janaPlotAreaUnit === 'Sq. Ft.' ? 'Sq.ft.' : (fields.janaPlotAreaUnit || 'Sq.ft.')}
                 unitOptions={[
-                  { value: 'Sq. Ft.', label: 'Sq. Ft.' },
-                  { value: 'Sq. Mtr.', label: 'Sq. Mtr.' },
-                  { value: 'Sq. Yds.', label: 'Sq. Yds.' },
+                  { value: 'Sq.ft.', label: 'Sq.ft.' },
+                  { value: 'Sq. Mtr.', label: 'Sq.m.' },
+                  { value: 'Sq. Yds.', label: 'Sq.yd.' },
                   { value: 'Decimal', label: 'Decimal' },
                   { value: 'Acre', label: 'Acre' },
                   { value: 'Gunta', label: 'Gunta' },
                   { value: 'Cent', label: 'Cent' },
                 ]}
                 onUnitChange={(u) => handleChange('janaPlotAreaUnit', u)}
+                naToggle
               />
           </Field>
 
@@ -1918,31 +1791,16 @@ function PhysicalDetailsSection({
                   <span className="text-[11px] font-medium text-gray-500">
                     If No, mention reasons
                   </span>
-                  <NaCheckbox
-                    checked={Boolean(fields.janaNotLocatedReasonsNA)}
-                    onChange={(checked) => {
-                      handleChange('janaNotLocatedReasonsNA', checked);
-                      if (checked) {
-                        handleChange('janaNotLocatedReasons', 'NA');
-                      } else {
-                        handleChange('janaNotLocatedReasons', '');
-                      }
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
                 <AutoResizeTextarea
                   value={
-                    fields.janaNotLocatedReasonsNA
-                      ? 'NA'
-                      : (fields.janaNotLocatedReasons ?? '')
+                    (fields.janaNotLocatedReasons ?? '')
                   }
                   onChange={(e) => handleChange('janaNotLocatedReasons', e.target.value)}
-                  disabled={isReadOnly || fields.janaNotLocatedReasonsNA}
+                  disabled={isReadOnly}
                   placeholder={
-                    fields.janaNotLocatedReasonsNA
-                      ? 'NA'
-                      : 'Provide details if hard to locate...'
+                    'Provide details if hard to locate...'
                   }
                   rows={2}
                 />
@@ -2576,6 +2434,7 @@ function PhysicalDetailsSection({
                 onChange={(val) => handleChange('janaResidualAgeManual', val)}
                 disabled={isReadOnly}
                 suffix="Years"
+                naToggle
               />
             ) : (
               <LockedFieldWrapper
@@ -2861,7 +2720,7 @@ function ViolationsObservedSection({
               }
               onChange={(e) => handleChange('janaEncroachmentArea', e.target.value)}
               disabled={isReadOnly || fields.janaEncroachmentAreaNA}
-              placeholder={fields.janaEncroachmentAreaNA ? 'NA' : 'e.g. 50 Sq. Ft.'}
+              placeholder={fields.janaEncroachmentAreaNA ? 'NA' : 'e.g. 50 Sq.ft.'}
             />
           </Field>
 
@@ -3020,33 +2879,18 @@ function ViolationsObservedSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   6.8 Details of Buffer Zone
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.janaBufferZoneDetailsNA)}
-                  onChange={(checked) => {
-                    handleChange('janaBufferZoneDetailsNA', checked);
-                    if (checked) {
-                      handleChange('janaBufferZoneDetails', 'NA');
-                    } else {
-                      handleChange('janaBufferZoneDetails', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <AutoResizeTextarea
               value={
-                fields.janaBufferZoneDetailsNA
-                  ? 'NA'
-                  : (fields.janaBufferZoneDetails ?? '')
+                (fields.janaBufferZoneDetails ?? '')
               }
               onChange={(e) => handleChange('janaBufferZoneDetails', e.target.value)}
-              disabled={isReadOnly || fields.janaBufferZoneDetailsNA}
+              disabled={isReadOnly}
               placeholder={
-                fields.janaBufferZoneDetailsNA
-                  ? 'NA'
-                  : 'Mention restrictions or buffer zone specifications...'
+                'Mention restrictions or buffer zone specifications...'
               }
               rows={2}
             />
@@ -3085,33 +2929,18 @@ function ViolationsObservedSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   6.10 Details of Any Notice by FI
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.janaNoticeByFiDetailsNA)}
-                  onChange={(checked) => {
-                    handleChange('janaNoticeByFiDetailsNA', checked);
-                    if (checked) {
-                      handleChange('janaNoticeByFiDetails', 'NA');
-                    } else {
-                      handleChange('janaNoticeByFiDetails', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <AutoResizeTextarea
               value={
-                fields.janaNoticeByFiDetailsNA
-                  ? 'NA'
-                  : (fields.janaNoticeByFiDetails ?? '')
+                (fields.janaNoticeByFiDetails ?? '')
               }
               onChange={(e) => handleChange('janaNoticeByFiDetails', e.target.value)}
-              disabled={isReadOnly || fields.janaNoticeByFiDetailsNA}
+              disabled={isReadOnly}
               placeholder={
-                fields.janaNoticeByFiDetailsNA
-                  ? 'NA'
-                  : 'Enter details of any notice / proceedings from FI...'
+                'Enter details of any notice / proceedings from FI...'
               }
               rows={2}
             />
@@ -3182,34 +3011,14 @@ function ViolationsObservedSection({
                   <span className="font-semibold text-gray-700 text-xs md:text-sm">
                     6.14 Any Other Remarks
                   </span>
-                  <NaCheckbox
-                    checked={Boolean(fields.janaViolationsOtherRemarksNA)}
-                    onChange={(checked) => {
-                      handleChange('janaViolationsOtherRemarksNA', checked);
-                      if (checked) {
-                        handleChange('janaViolationsOtherRemarks', 'NA');
-                      } else {
-                        handleChange('janaViolationsOtherRemarks', '');
-                      }
-                    }}
-                    disabled={isReadOnly}
-                  />
                 </div>
               }
             >
               <AutoResizeTextarea
-                value={
-                  fields.janaViolationsOtherRemarksNA
-                    ? 'NA'
-                    : (fields.janaViolationsOtherRemarks ?? '')
-                }
+                value={fields.janaViolationsOtherRemarks ?? ''}
                 onChange={(e) => handleChange('janaViolationsOtherRemarks', e.target.value)}
-                disabled={isReadOnly || fields.janaViolationsOtherRemarksNA}
-                placeholder={
-                  fields.janaViolationsOtherRemarksNA
-                    ? 'NA'
-                    : 'Mention any other violations, risks, or site observations...'
-                }
+                disabled={isReadOnly}
+                placeholder="Mention any other violations, risks, or site observations..."
                 rows={2}
               />
             </Field>
@@ -3328,8 +3137,13 @@ function ValuationSection({
   const govtRate = parseNum(fields.janaGovtGuidelineRate);
   const autoGovtLandValue = Math.round(effectiveLandArea * govtRate);
 
-  // 7.22 Distressed Value (75% of Future Value)
-  const autoDistressedValue = Math.round(effectiveFuturePropertyValue * 0.75);
+  // 7.22 Distressed Value (editable % of Future Value, default 75%)
+  const distressedPctRaw =
+    fields.janaDistressedPercent !== undefined && String(fields.janaDistressedPercent).trim() !== ''
+      ? String(fields.janaDistressedPercent)
+      : '75';
+  const distressedPct = parseNum(distressedPctRaw);
+  const autoDistressedValue = Math.round(effectiveFuturePropertyValue * (distressedPct / 100));
 
   const existingAreaTypeOptions = [
     { value: 'Built Up Area', label: 'Built Up Area' },
@@ -3375,11 +3189,15 @@ function ValuationSection({
             {fields.janaLandUnitEdit ? (
               <select
                 className={`${inputCls} bg-white font-medium border-indigo-300`}
-                value={fields.janaLandUnitManual ?? (fields.janaPlotAreaUnit || 'Sq. Ft.')}
+                value={
+                  (fields.janaLandUnitManual ?? (fields.janaPlotAreaUnit || 'Sq.ft.')) === 'Sq. Ft.'
+                    ? 'Sq.ft.'
+                    : fields.janaLandUnitManual ?? (fields.janaPlotAreaUnit || 'Sq.ft.')
+                }
                 onChange={(e) => handleChange('janaLandUnitManual', e.target.value)}
                 disabled={isReadOnly}
               >
-                <option value="Sq. Ft.">Sq. Ft.</option>
+                <option value="Sq.ft.">Sq.ft.</option>
                 <option value="Sq. Mtr.">Sq. Mtr.</option>
                 <option value="Sq. Yds.">Sq. Yds.</option>
                 <option value="Decimal">Decimal</option>
@@ -3397,7 +3215,7 @@ function ValuationSection({
                   readOnly
                   disabled
                   className={`${inputCls} bg-indigo-50/70 border-indigo-200 font-semibold text-indigo-950 cursor-not-allowed`}
-                  value={fields.janaPlotAreaUnit || 'Sq. Ft.'}
+                  value={fields.janaPlotAreaUnit === 'Sq. Ft.' ? 'Sq.ft.' : (fields.janaPlotAreaUnit || 'Sq.ft.')}
                 />
               </LockedFieldWrapper>
             )}
@@ -3417,7 +3235,8 @@ function ValuationSection({
               onChange={(val) => handleChange('janaLandRate', val)}
               disabled={isReadOnly}
               prefix="Rs."
-              suffix={`/${effectiveLandUnit}`}
+              suffix={`/${effectiveLandUnit === 'Sq. Ft.' ? 'Sq.ft.' : effectiveLandUnit}`}
+              naToggle
             />
           </Field>
 
@@ -3636,8 +3455,8 @@ function ValuationSection({
             <thead>
               <tr className="bg-teal-100/80 border-b border-teal-300 text-teal-950 font-bold uppercase tracking-wider text-[11px]">
                 <th className="py-3 px-4 w-1/4 min-w-36">Floor</th>
-                <th className="py-3 px-4 w-1/4 min-w-28 text-center">Area (Sqft)</th>
-                <th className="py-3 px-4 w-1/4 min-w-28 text-center">Rate (per Sqft)</th>
+                <th className="py-3 px-4 w-1/4 min-w-28 text-center">Area (Sq.ft.)</th>
+                <th className="py-3 px-4 w-1/4 min-w-28 text-center">Rate (Per Sq.ft.)</th>
                 <th className="py-3 px-4 w-1/4 min-w-36 text-right">Amount (Rs)</th>
               </tr>
             </thead>
@@ -3693,7 +3512,7 @@ function ValuationSection({
                         ) : (
                           <LockedFieldWrapper
                             isLocked={true}
-                            tooltipMessage=">>Auto calculating from [Area (Sqft) * Rate (per Sqft)]<<"
+                            tooltipMessage=">>Auto calculating from [Area (Sq.ft.) * Rate (Per Sq.ft.)]<<"
                           >
                             <input
                               type="text"
@@ -3840,7 +3659,7 @@ function ValuationSection({
               <tr className="bg-stone-200/80 border-b border-stone-300 text-stone-950 font-bold uppercase tracking-wider text-[11px]">
                 <th className="py-3 px-4 w-1/4 min-w-36">Floor</th>
                 <th className="py-3 px-4 w-1/4 min-w-28 text-center">Area (Sq.ft.)</th>
-                <th className="py-3 px-4 w-1/4 min-w-28 text-center">Rate (per Sq.ft.)</th>
+                <th className="py-3 px-4 w-1/4 min-w-28 text-center">Rate (Per Sq.ft.)</th>
                 <th className="py-3 px-4 w-1/4 min-w-36 text-right">Amount (Rs.)</th>
               </tr>
             </thead>
@@ -3896,7 +3715,7 @@ function ValuationSection({
                         ) : (
                           <LockedFieldWrapper
                             isLocked={true}
-                            tooltipMessage=">>Auto calculating from [Area (Sq.ft.) * Rate (per Sq.ft.)]<<"
+                            tooltipMessage=">>Auto calculating from [Area (Sq.ft.) * Rate (Per Sq.ft.)]<<"
                           >
                             <input
                               type="text"
@@ -4015,7 +3834,7 @@ function ValuationSection({
             label={
               <div className="flex items-center justify-between w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                  7.17 Rate/ Sq.ft. as per Estimate of Customer (Rs.)
+                  7.17 Rate / Sq.ft. as per Estimate of Customer (Rs.)
                 </span>
                 <NaCheckbox
                   checked={Boolean(fields.janaRateEstimateCustomerNA)}
@@ -4075,32 +3894,16 @@ function ValuationSection({
             <span className="text-xs font-semibold text-gray-700">
               Material at site (Yes/ No)
             </span>
-            <NaCheckbox
-              checked={Boolean(fields.janaMaterialAtSiteNA)}
-              onChange={(checked) => {
-                handleChange('janaMaterialAtSiteNA', checked);
-                if (checked) {
-                  handleChange('janaMaterialAtSite', 'NA');
-                } else {
-                  handleChange('janaMaterialAtSite', 'Yes');
-                }
-              }}
+          </div>
+          <div className="mt-2">
+            <RadioGroup
+              name="janaMaterialAtSite"
+              value={fields.janaMaterialAtSite || 'Yes'}
+              onChange={(val) => handleChange('janaMaterialAtSite', val)}
+              options={['Yes', 'No']}
               disabled={isReadOnly}
             />
           </div>
-          {fields.janaMaterialAtSiteNA ? (
-            <div className="text-[11px] text-gray-500 italic mt-1">Not Applicable (NA)</div>
-          ) : (
-            <div className="mt-2">
-              <RadioGroup
-                name="janaMaterialAtSite"
-                value={fields.janaMaterialAtSite || 'Yes'}
-                onChange={(val) => handleChange('janaMaterialAtSite', val)}
-                options={['Yes', 'No']}
-                disabled={isReadOnly}
-              />
-            </div>
-          )}
         </div>
 
         {/* 7.19 Data Rows Table */}
@@ -4109,7 +3912,7 @@ function ValuationSection({
             <thead>
               <tr className="bg-lime-200/70 border-b border-lime-300 text-lime-950 font-bold uppercase tracking-wider text-[11px]">
                 <th className="py-3 px-4 w-2/5 min-w-40">Description</th>
-                <th className="py-3 px-4 w-1/5 min-w-28 text-center">Rs./ sqft</th>
+                <th className="py-3 px-4 w-1/5 min-w-28 text-center">Rs./Sq.ft.</th>
                 <th className="py-3 px-4 w-1/5 min-w-24 text-center">Qty.</th>
                 <th className="py-3 px-4 w-1/5 min-w-36 text-right">Total Value (Rs.)</th>
               </tr>
@@ -4180,7 +3983,7 @@ function ValuationSection({
                         ) : (
                           <LockedFieldWrapper
                             isLocked={true}
-                            tooltipMessage=">>Auto calculating from [Rs./ sqft * Qty.]<<"
+                            tooltipMessage=">>Auto calculating from [Rs./Sq.ft. * Qty.]<<"
                           >
                             <input
                               type="text"
@@ -4334,6 +4137,7 @@ function ValuationSection({
               disabled={isReadOnly}
               prefix="Rs."
               suffix="/Sq.ft."
+              naToggle
             />
           </Field>
 
@@ -4365,7 +4169,7 @@ function ValuationSection({
             ) : (
               <LockedFieldWrapper
                 isLocked={true}
-                tooltipMessage=">>Auto calculating from [7.23 Land Area * 7.22 Valuation as per Govt. Guideline Rate (per sqft)]<<"
+                tooltipMessage=">>Auto calculating from [7.23 Land Area * 7.22 Valuation as per Govt. Guideline Rate (Per Sq.ft.)]<<"
               >
                 <input
                   type="text"
@@ -4382,21 +4186,37 @@ function ValuationSection({
             )}
           </Field>
 
-          {/* 7.22 Distressed Value of Property (Rs) (75% of market value) */}
+          {/* 7.22 Distressed Value of Property (Rs) (editable % of market value) */}
           <div className="md:col-span-2">
             <Field
               label={
-                <div className="flex items-center justify-between w-full">
+                <div className="flex flex-wrap items-center justify-between gap-2 w-full">
                   <span className="font-bold text-gray-900 text-xs md:text-sm">
-                    7.22 Distressed Value of Property (75% of Market Value) (Rs.)
+                    7.22 Distressed Value of Property ({distressedPctRaw}% of Market Value) (Rs.)
                   </span>
-                  <EditSwitch
-                    checked={Boolean(fields.janaDistressedValueEdit)}
-                    onChange={(checked) =>
-                      handleChange('janaDistressedValueEdit', checked)
-                    }
-                    disabled={isReadOnly}
-                  />
+                  <div className="flex items-center gap-2">
+                    <div className="w-24">
+                      <UnitInput
+                        value={distressedPctRaw}
+                        onChange={(val) => {
+                          const n = parseFloat(val);
+                          if (val === '' || (!isNaN(n) && n <= 100)) {
+                            handleChange('janaDistressedPercent', val);
+                          }
+                        }}
+                        disabled={isReadOnly || Boolean(fields.janaDistressedValueEdit)}
+                        suffix="%"
+                        inputClassName="py-1 px-2 text-xs font-bold text-amber-900 text-right"
+                      />
+                    </div>
+                    <EditSwitch
+                      checked={Boolean(fields.janaDistressedValueEdit)}
+                      onChange={(checked) =>
+                        handleChange('janaDistressedValueEdit', checked)
+                      }
+                      disabled={isReadOnly}
+                    />
+                  </div>
                 </div>
               }
             >
@@ -4415,7 +4235,7 @@ function ValuationSection({
               ) : (
                 <LockedFieldWrapper
                   isLocked={true}
-                  tooltipMessage=">>Auto calculating from [7.21 Total Future Value of Property * 0.75]<<"
+                  tooltipMessage={`>>Auto calculating from [7.21 Total Future Value of Property * ${distressedPctRaw}%]<<`}
                 >
                   <input
                     type="text"
@@ -4779,31 +4599,14 @@ function ReferenceDetailSection({
                   <span className="font-semibold text-gray-700 text-xs md:text-sm">
                     9.4 Remarks, if any
                   </span>
-                  <NaCheckbox
-                    checked={Boolean(fields.janaRefRemarksNA)}
-                    onChange={(checked) => {
-                      handleChange('janaRefRemarksNA', checked);
-                      if (checked) {
-                        handleChange('janaRefRemarks', 'NA');
-                      } else {
-                        handleChange('janaRefRemarks', '');
-                      }
-                    }}
-                    disabled={isReadOnly}
-                  />
                 </div>
               }
             >
               <AutoResizeTextarea
                 rows={2}
-                className={
-                  fields.janaRefRemarksNA
-                    ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic'
-                    : ''
-                }
                 value={fields.janaRefRemarks ?? ''}
                 onChange={(e) => handleChange('janaRefRemarks', e.target.value)}
-                disabled={isReadOnly || Boolean(fields.janaRefRemarksNA)}
+                disabled={isReadOnly}
                 placeholder="Enter any reference remarks, market feedback, or observations..."
               />
             </Field>
@@ -5289,18 +5092,7 @@ function FinalDeclarationsSection({
               <span className="font-semibold text-gray-700 text-xs md:text-sm">
                 Remarks
               </span>
-              <NaCheckbox
-                checked={Boolean(fields.janaFinalRemarksNA)}
-                onChange={(checked) => {
-                  handleChange('janaFinalRemarksNA', checked);
-                  if (checked) {
-                    handleChange('janaFinalRemarks', 'NA');
-                  } else {
-                    handleChange('janaFinalRemarks', '');
-                  }
-                }}
-                disabled={isReadOnly}
-              />
+              
             </div>
           }
         >
@@ -5313,7 +5105,7 @@ function FinalDeclarationsSection({
             }
             value={fields.janaFinalRemarks ?? ''}
             onChange={(e) => handleChange('janaFinalRemarks', e.target.value)}
-            disabled={isReadOnly || Boolean(fields.janaFinalRemarksNA)}
+            disabled={isReadOnly}
             placeholder="Enter general remarks, observations, caveats, or conditional notes..."
           />
         </Field>
@@ -5336,7 +5128,7 @@ function FinalDeclarationsSection({
               I/We hereby declare that, <span className="text-red-500 text-xs font-semibold ml-1">(Mandatory check to proceed)</span>
             </label>
           </div>
-          <ol className="list-decimal list-inside pl-7 text-xs md:text-sm text-gray-700 space-y-1.5 font-medium leading-relaxed">
+          <ol className="list-decimal list-inside pl-7 text-xs md:text-sm text-gray-700 space-y-1.5 font-medium leading-relaxed text-justify">
             <li>The property was inspected by our representative.</li>
             <li>I/We have no direct or Indirect Interest in the property valued.</li>
             <li>The information furnished above is true and correct to my/our knowledge.</li>
@@ -5799,7 +5591,7 @@ export const JANA_SMALL_FINANCE_BANK_CONFIG: BankConfig = {
     janaConstructionPermissionProvided: '',
     janaOtherLegalDocNA: false,
     janaBoundariesMatching: '',
-    janaPlotAreaUnit: 'Sq. Ft.',
+    janaPlotAreaUnit: 'Sq.ft.',
     janaPlotDemarcated: 'Permanent',
     janaTypeOfLocality: 'Residential',
     janaClassOfLocality: 'Middle',
@@ -5817,18 +5609,18 @@ export const JANA_SMALL_FINANCE_BANK_CONFIG: BankConfig = {
     janaOccupiedSinceNA: false,
     janaLandEncroachment: '',
     janaEncroachmentAreaNA: true,
-    janaEncroachmentArea: 'NA',
+    janaEncroachmentArea: '',
     janaStructureDeviation: '',
     janaDemolitionRisk: '',
     janaHtLineNear: '',
     janaHtLineDistanceVoltageNA: true,
-    janaHtLineDistanceVoltage: 'NA',
+    janaHtLineDistanceVoltage: '',
     janaBufferZone: '',
     janaBufferZoneDetailsNA: true,
-    janaBufferZoneDetails: 'NA',
+    janaBufferZoneDetails: '',
     janaLitigationNotice: '',
     janaNoticeByFiDetailsNA: true,
-    janaNoticeByFiDetails: 'NA',
+    janaNoticeByFiDetails: '',
     janaGraveyardNear: '',
     janaHabitationPercent: '',
     janaViolationsOtherRemarks: '',
@@ -5849,6 +5641,7 @@ export const JANA_SMALL_FINANCE_BANK_CONFIG: BankConfig = {
     janaRefNameNA: false,
     janaRefRemarksNA: false,
     janaValuerName: 'S MOHANTY ASSOCIATES',
+    janaDistressedPercent: '75',
     janaDeclarationPlace: 'Bhubaneswar',
     janaDeclarationAgreed: true,
     janaFinalRemarksNA: false,

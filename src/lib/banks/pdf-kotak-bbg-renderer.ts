@@ -1,4 +1,4 @@
-import { PDFBankRenderer } from '../pdf-bank-renderer';
+import { PDFBankRenderer, formatEmptyAsDash } from '../pdf-bank-renderer';
 import { formatYearsValue, formatRatePerUnitValue, parseSafeFloat } from '../bank-input-constraints';
 import { rgb } from 'pdf-lib';
 import {
@@ -77,7 +77,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     this.cursorY += rowH;
   }
 
-  override drawKeyValueRow(cols: { label: string; value: string; labelWidth?: number; valueWidth?: number; highlight?: boolean; bold?: boolean; labelBold?: boolean; valueBold?: boolean; hideTop?: boolean; hideBottom?: boolean }[]): void {
+  override drawKeyValueRow(cols: { label: string; value: string; labelWidth?: number; valueWidth?: number; highlight?: boolean; bold?: boolean; labelBold?: boolean; valueBold?: boolean; labelAlign?: 'left' | 'justify'; valueAlign?: 'left' | 'justify'; hideTop?: boolean; hideBottom?: boolean }[]): void {
     const pad = 3;
     const fontSize = FONT_SIZE;
     
@@ -110,10 +110,20 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
         
         const w2Color = this.currentSection === '3' ? undefined : hexToRgb(LBL_BG);
         this.page.drawRectangle({ x: MARGIN_L + w1, y: y - rowH, width: w2, height: rowH, borderColor: rgb(0,0,0), borderWidth: BORDER_W, color: w2Color });
-        let lineY2 = y - pad - fontSize * 0.85;
-        for (const line of tLines) {
-          this.page.drawText(line, { x: MARGIN_L + w1 + pad, y: lineY2, size: fontSize, font: c.labelBold !== false ? this.fontBold : this.fontRegular, color: rgb(0,0,0) });
-          lineY2 -= fontSize * LINE_HEIGHT;
+        const lBold = c.labelBold !== false;
+        const shouldJustifyLabel = c.labelAlign === 'justify' && tLines.length > 1;
+        if (shouldJustifyLabel) {
+          this.drawWrappedTextAt(text, MARGIN_L + w1 + pad, this.cursorY + pad, w2 - pad * 2, {
+            fontSize,
+            bold: lBold,
+            align: 'justify',
+          });
+        } else {
+          let lineY2 = y - pad - fontSize * 0.85;
+          for (const line of tLines) {
+            this.page.drawText(line, { x: MARGIN_L + w1 + pad, y: lineY2, size: fontSize, font: lBold ? this.fontBold : this.fontRegular, color: rgb(0,0,0) });
+            lineY2 -= fontSize * LINE_HEIGHT;
+          }
         }
         this.cursorY += rowH;
         continue;
@@ -160,10 +170,20 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
         this.page.drawRectangle({ x: MARGIN_L + w1 + w2, y: y - rowH, width: w3, height: rowH, color: hexToRgb(VAL_BG), opacity: BG_OPACITY });
       }
       this.page.drawRectangle({ x: MARGIN_L + w1 + w2, y: y - rowH, width: w3, height: rowH, borderColor: rgb(0,0,0), borderWidth: BORDER_W });
-      lineY = y - pad - fontSize * 0.85;
-      for (const line of vLines) {
-        this.page.drawText(line, { x: MARGIN_L + w1 + w2 + pad, y: lineY, size: fontSize, font: (c.valueBold || c.bold) ? this.fontBold : this.fontRegular, color: rgb(0,0,0) });
-        lineY -= fontSize * LINE_HEIGHT;
+      const vBold = Boolean(c.valueBold || c.bold);
+      const shouldJustifyValue = c.valueAlign === 'justify' && vLines.length > 1;
+      if (shouldJustifyValue) {
+        this.drawWrappedTextAt(c.value, MARGIN_L + w1 + w2 + pad, this.cursorY + pad, w3 - pad * 2, {
+          fontSize,
+          bold: vBold,
+          align: 'justify',
+        });
+      } else {
+        lineY = y - pad - fontSize * 0.85;
+        for (const line of vLines) {
+          this.page.drawText(line, { x: MARGIN_L + w1 + w2 + pad, y: lineY, size: fontSize, font: vBold ? this.fontBold : this.fontRegular, color: rgb(0,0,0) });
+          lineY -= fontSize * LINE_HEIGHT;
+        }
       }
       
       this.cursorY += rowH;
@@ -179,7 +199,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     boldCols: number[] = [],
     highlightedCells: { r: number, c: number }[] = [],
     boldCells: { r: number, c: number }[] = [],
-    colAligns: ('left' | 'center' | 'right')[] = [],
+    colAligns: ('left' | 'center' | 'right' | 'justify')[] = [],
     headerAligns: ('left' | 'center' | 'right')[] = [],
     customFontSize?: number
   ): void {
@@ -195,7 +215,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     const newBoldCols = boldCols.map(c => c + 1);
     const newHighlightedCells = highlightedCells.map(c => ({ r: c.r, c: c.c + 1 }));
     const newBoldCells = boldCells.map(c => ({ r: c.r, c: c.c + 1 }));
-    const newColAligns = colAligns.length > 0 ? (['left', ...colAligns] as ('left' | 'center' | 'right')[]) : [];
+    const newColAligns = colAligns.length > 0 ? (['left', ...colAligns] as ('left' | 'center' | 'right' | 'justify')[]) : [];
     const newHeaderAligns = headerAligns.length > 0 ? (['left', ...headerAligns] as ('left' | 'center' | 'right')[]) : [];
     
     super.drawTable(
@@ -282,19 +302,19 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     const purposeVal = this.getF('kotakBbgPurpose') || '';
 
     this.drawKeyValueRow([
-      { label: 'a. Purpose of Valuation', value: purposeVal, labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'a. Purpose of Valuation', value: formatEmptyAsDash(purposeVal), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
     const rawSiteEng = this.getF('kotakBbgSiteEngineer') || this.getF('nameOfEngineerVisitingProperty');
-    const siteEng = this.getF('kotakBbgSiteEngineerNA') ? 'NA' : (rawSiteEng === 'Custom' ? this.getF('kotakBbgSiteEngineerCustom') : rawSiteEng);
+    const siteEng = this.getF('kotakBbgSiteEngineerNA') ? 'NA' : formatEmptyAsDash(rawSiteEng === 'Custom' ? this.getF('kotakBbgSiteEngineerCustom') : rawSiteEng);
     this.drawKeyValueRow([
-      { label: 'b. Date of valuation', value: fmtDate(this.getF('kotakBbgDateOfValuation')) },
+      { label: 'b. Date of valuation', value: formatEmptyAsDash(fmtDate(this.getF('kotakBbgDateOfValuation'))) },
       { label: 'c. Name of the Valuer', value: this.getF('kotakBbgValuerName') || 'Er. Satyajit Mohanty' },
     ]);
     this.drawKeyValueRow([
       { label: 'd. Name of the qualified/ experienced Site engineer inspecting the property', value: siteEng, labelWidth: 250, valueWidth: CONTENT_W - 250 },
     ]);
     this.drawKeyValueRow([
-      { label: 'e. Name of the customer', value: this.getF('kotakBbgBorrowerName'), labelWidth: 250, valueWidth: CONTENT_W - 250 },
+      { label: 'e. Name of the customer', value: formatEmptyAsDash(this.getF('kotakBbgBorrowerName')), labelWidth: 250, valueWidth: CONTENT_W - 250 },
     ]);
     
     let personMetStr = this.getF('kotakBbgPersonMet') || '';
@@ -309,18 +329,18 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
       ? this.getF('kotakBbgBorrowerName')
       : (this.getF('kotakBbgOwnerName') || this.getF('kotakBbgBorrowerName'));
     this.drawKeyValueRow([
-      { label: 'f. Name of the property owner/owners as per legal docs', value: ownerName, labelWidth: 250, valueWidth: CONTENT_W - 250 },
+      { label: 'f. Name of the property owner/owners as per legal docs', value: formatEmptyAsDash(ownerName), labelWidth: 250, valueWidth: CONTENT_W - 250 },
     ]);
     this.drawKeyValueRow([
-      { label: 'g. Date of Technical Visit', value: fmtDate(this.getF('kotakBbgDateOfSiteVisit')), labelWidth: 250, valueWidth: CONTENT_W - 250 },
+      { label: 'g. Date of Technical Visit', value: formatEmptyAsDash(fmtDate(this.getF('kotakBbgDateOfSiteVisit'))), labelWidth: 250, valueWidth: CONTENT_W - 250 },
     ]);
     this.drawKeyValueRow([
-      { label: 'h. Person met at the time of site visit', value: personMetStr, labelWidth: 250, valueWidth: CONTENT_W - 250 },
+      { label: 'h. Person met at the time of site visit', value: formatEmptyAsDash(personMetStr), labelWidth: 250, valueWidth: CONTENT_W - 250 },
     ]);
     
     this.drawSectionHeader('2. DETAILS OF THE PROPERTY BEING APPRAISED');
     
-    const techAddress = this.getF('kotakBbgTechnicalAddress') || 'NA';
+    const techAddress = formatEmptyAsDash(this.getF('kotakBbgTechnicalAddress'));
     
     this.drawKeyValueRow([
       { label: 'a. Technical Address of the Property (Please be descriptive mentioning landmark, road, post code etc)', value: techAddress, labelWidth: 200, valueWidth: CONTENT_W - 200 },
@@ -328,39 +348,39 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
 
     let legalAddress = this.getF('kotakBbgLegalAddress');
     if (legalAddress === undefined || legalAddress === null || legalAddress === '') {
-        legalAddress = this.getF('kotakBbgTechnicalAddress') || 'NA';
+        legalAddress = this.getF('kotakBbgTechnicalAddress');
     }
 
     this.drawKeyValueRow([
-      { label: 'b. Legal Address of the Property', value: legalAddress || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'b. Legal Address of the Property', value: formatEmptyAsDash(legalAddress), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
     
     const lat = this.getF('latitude');
     const lng = this.getF('longitude');
-    const coords = (lat && lng) ? `Latitude : ${lat},Longitude: ${lng}` : 'NA';
+    const coords = (lat && lng) ? `Latitude : ${lat},Longitude: ${lng}` : '-';
 
     const nature = this.getF('kotakBbgNatureOfProperty') === 'Custom' ? this.getF('kotakBbgNatureOfPropertyCustom') : this.getF('kotakBbgNatureOfProperty');
     
     this.drawKeyValueRow([
       { label: 'c. Google Coordinates', value: coords },
-      { label: 'd. Nature of the property', value: nature || 'NA' },
+      { label: 'd. Nature of the property', value: formatEmptyAsDash(nature) },
     ]);
     
     const tenureType = this.getF('kotakBbgTenure') === 'Custom' ? this.getF('kotakBbgTenureCustom') : this.getF('kotakBbgTenure');
     const isFreehold = tenureType === 'Freehold';
     
     this.drawKeyValueRow([
-      { label: 'e. Tenure of the property (Freehold/leasehold)', value: tenureType || 'NA' },
-      { label: 'f. If leasehold please stipulate important lease terms', value: isFreehold ? 'NA' : (this.getF('kotakBbgLeaseTermsNA') ? 'NA' : this.getF('kotakBbgLeaseTerms')) },
+      { label: 'e. Tenure of the property (Freehold/leasehold)', value: formatEmptyAsDash(tenureType) },
+      { label: 'f. If leasehold please stipulate important lease terms', value: isFreehold ? 'NA' : (this.getF('kotakBbgLeaseTermsNA') ? 'NA' : formatEmptyAsDash(this.getF('kotakBbgLeaseTerms'))) },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'g. Are the leasehold rights transferable?', value: isFreehold ? 'NA' : (this.getF('kotakBbgLeaseTransferableNA') ? 'NA' : (this.getF('kotakBbgLeaseTransferable') === 'Custom' ? this.getF('kotakBbgLeaseTransferableCustom') : this.getF('kotakBbgLeaseTransferable'))), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'g. Are the leasehold rights transferable?', value: isFreehold ? 'NA' : (this.getF('kotakBbgLeaseTransferableNA') ? 'NA' : formatEmptyAsDash(this.getF('kotakBbgLeaseTransferable') === 'Custom' ? this.getF('kotakBbgLeaseTransferableCustom') : this.getF('kotakBbgLeaseTransferable'))), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
-    const occupancy = this.getF('kotakBbgOccupancyNA') ? 'NA' : (this.getF('kotakBbgOccupancy') === 'Custom' ? this.getF('kotakBbgOccupancyCustom') : this.getF('kotakBbgOccupancy'));
+    const occupancy = formatEmptyAsDash(this.getF('kotakBbgOccupancy') === 'Custom' ? this.getF('kotakBbgOccupancyCustom') : this.getF('kotakBbgOccupancy'));
     this.drawKeyValueRow([
-      { label: 'h. Occupancy details (Details if rented)', value: occupancy || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'h. Occupancy details (Details if rented)', value: occupancy, labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
     
     this.drawSectionHeader('3. SITE & SURROUNDING DETAILS');
@@ -384,28 +404,28 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     const isDiscrepancyNA = matchingVal === 'Yes' || this.getF('kotakBbgBoundariesDiscrepancyNA');
 
     this.drawKeyValueRow([
-      { label: 'b. Whether Boundaries matching (actual site verification with Legal docs)', value: matchingVal || 'NA' },
-      { label: 'c. Discrepancy found in Boundaries, if any, pl specify/ elaborate', value: isDiscrepancyNA ? 'NA' : (this.getF('kotakBbgBoundariesDiscrepancy') || 'NA') },
+      { label: 'b. Whether Boundaries matching (actual site verification with Legal docs)', value: formatEmptyAsDash(matchingVal) },
+      { label: 'c. Discrepancy found in Boundaries, if any, pl specify/ elaborate', value: isDiscrepancyNA ? 'NA' : formatEmptyAsDash(this.getF('kotakBbgBoundariesDiscrepancy')) },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'd. Documents basis which property is identified', value: this.getF('kotakBbgDocumentsIdentified') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'd. Documents basis which property is identified', value: formatEmptyAsDash(this.getF('kotakBbgDocumentsIdentified')), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'e. Confirmation from the valuer that the correct property is identified', value: this.getF('kotakBbgValuerConfirmationNA') ? 'NA' : (this.getF('kotakBbgValuerConfirmation') || 'NA') },
-      { label: 'f. Plot/ Property Demarcated at Site', value: this.getF('kotakBbgDemarcatedNA') ? 'NA' : (this.getF('kotakBbgDemarcated') || 'NA') },
+      { label: 'e. Confirmation from the valuer that the correct property is identified', value: formatEmptyAsDash(this.getF('kotakBbgValuerConfirmation')) },
+      { label: 'f. Plot/ Property Demarcated at Site', value: formatEmptyAsDash(this.getF('kotakBbgDemarcated')) },
     ]);
 
     let localityStr = this.getF('kotakBbgLocalityClassification');
 
     this.drawKeyValueRow([
-      { label: 'g. Type, Condition, Classification of the Locality', value: localityStr || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'g. Type, Condition, Classification of the Locality', value: formatEmptyAsDash(localityStr), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     let surrDev = this.getF('kotakBbgSurroundingDev') === 'Custom' ? this.getF('kotakBbgSurroundingDevCustom') : this.getF('kotakBbgSurroundingDev');
     this.drawKeyValueRow([
-      { label: 'h. Development of surrounding areas', value: surrDev || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'h. Development of surrounding areas', value: formatEmptyAsDash(surrDev), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     let accessStr = this.getF('kotakBbgAccessType');
@@ -415,27 +435,27 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     let approachStr = [approachName, approachCond].filter(Boolean).join(' - ');
 
     this.drawKeyValueRow([
-      { label: 'i. Access to property', value: accessStr || 'NA' },
-      { label: 'j. Name and condition of Approach Road', value: approachStr || 'NA' },
+      { label: 'i. Access to property', value: formatEmptyAsDash(accessStr) },
+      { label: 'j. Name and condition of Approach Road', value: formatEmptyAsDash(approachStr) },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'k. Proximity to civic amenities like schools, hospitals, offices, markets, cinemas, etc.', value: this.getF('kotakBbgCivicAmenities') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'k. Proximity to civic amenities like schools, hospitals, offices, markets, cinemas, etc.', value: formatEmptyAsDash(this.getF('kotakBbgCivicAmenities')), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     this.drawSectionHeader('4. DETAILS OF APPROVALS VERIFIED');
     
     // a. Land Non Agricultural/ conversion permission
-    let landConv = this.getF('kotakBbgLandConversionNA') ? 'NA' : (this.getF('kotakBbgLandConversion') === 'Custom' ? this.getF('kotakBbgLandConversionCustom') : this.getF('kotakBbgLandConversion'));
+    let landConv = formatEmptyAsDash(this.getF('kotakBbgLandConversion') === 'Custom' ? this.getF('kotakBbgLandConversionCustom') : this.getF('kotakBbgLandConversion'));
     
     // b. Land Zoning/ Restrictions
-    let landZoning = this.getF('kotakBbgLandZoningNA') ? 'NA' : (this.getF('kotakBbgLandZoning') === 'Custom' ? this.getF('kotakBbgLandZoningCustom') : this.getF('kotakBbgLandZoning'));
+    let landZoning = formatEmptyAsDash(this.getF('kotakBbgLandZoning') === 'Custom' ? this.getF('kotakBbgLandZoningCustom') : this.getF('kotakBbgLandZoning'));
 
     this.drawKeyValueRow([
-      { label: 'a. Land Non Agricultural/ conversion permission', value: landConv || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'a. Land Non Agricultural/ conversion permission', value: landConv, labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
     this.drawKeyValueRow([
-      { label: 'b. Land Zoning/ Restrictions (if any)', value: landZoning || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'b. Land Zoning/ Restrictions (if any)', value: landZoning, labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // c. Approved plans Details
@@ -444,27 +464,27 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     let planDetails = planNotAvail ? 'NA' : this.getF('kotakBbgApprovedPlanDetails');
     let planStr = [planStatus, planDetails].filter(Boolean).join(' - ');
     this.drawKeyValueRow([
-      { label: 'c. Approved plans Details', value: planStr || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'c. Approved plans Details', value: formatEmptyAsDash(planStr), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // d. Name of the Authority granting approvals
-    let auth = this.getF('kotakBbgAuthorityApprovalsNA') ? 'NA' : (this.getF('kotakBbgAuthorityApprovals') === 'Custom' ? this.getF('kotakBbgAuthorityApprovalsCustom') : this.getF('kotakBbgAuthorityApprovals'));
+    let auth = formatEmptyAsDash(this.getF('kotakBbgAuthorityApprovals') === 'Custom' ? this.getF('kotakBbgAuthorityApprovalsCustom') : this.getF('kotakBbgAuthorityApprovals'));
     
     // e. Are the plans approved from competent authority?
-    let plansApproved = (planNotAvail || this.getF('kotakBbgPlansApprovedNA')) ? 'NA' : this.getF('kotakBbgPlansApproved');
+    let plansApproved = (planNotAvail || this.getF('kotakBbgPlansApprovedNA')) ? 'NA' : formatEmptyAsDash(this.getF('kotakBbgPlansApproved'));
 
     this.drawKeyValueRow([
-      { label: 'd. Name of the Authority granting approvals', value: auth || 'NA' },
-      { label: 'e. Are the plans approved from competent authority?', value: plansApproved || 'NA' },
+      { label: 'd. Name of the Authority granting approvals', value: auth },
+      { label: 'e. Are the plans approved from competent authority?', value: plansApproved },
     ]);
 
     // f. Commencement Certificate
     let commencementStatus = this.getF('kotakBbgCommencementStatus');
-    let commencementStr = commencementStatus === 'Provided' ? `No: ${this.getF('kotakBbgCommencementNo') || '-'}, Date: ${fmtDate(this.getF('kotakBbgCommencementDate')) || '-'}` : (commencementStatus || 'NA');
+    let commencementStr = commencementStatus === 'Provided' ? `No: ${this.getF('kotakBbgCommencementNo') || '-'}, Date: ${fmtDate(this.getF('kotakBbgCommencementDate')) || '-'}` : formatEmptyAsDash(commencementStatus);
 
     // g. Occupation Certificate
     let occupationStatus = this.getF('kotakBbgOccupationStatus');
-    let occupationStr = occupationStatus === 'Provided' ? `No: ${this.getF('kotakBbgOccupationNo') || '-'}, Date: ${fmtDate(this.getF('kotakBbgOccupationDate')) || '-'}` : (occupationStatus || 'NA');
+    let occupationStr = occupationStatus === 'Provided' ? `No: ${this.getF('kotakBbgOccupationNo') || '-'}, Date: ${fmtDate(this.getF('kotakBbgOccupationDate')) || '-'}` : formatEmptyAsDash(occupationStatus);
 
     this.drawKeyValueRow([
       { label: 'f. Commencement Certificate / Building Permit Details.', value: commencementStr },
@@ -485,17 +505,17 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
     let deedStr = deedParts.length > 0 ? deedParts.join(', ') : '';
 
     this.drawKeyValueRow([
-      { label: 'h. Sale/lease deed details (Date, Reg No., Sale consideration etc)', value: deedStr || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'h. Sale/lease deed details (Date, Reg No., Sale consideration etc)', value: formatEmptyAsDash(deedStr), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // i. Details of other documents perused
-    let otherDocs = this.getF('kotakBbgOtherDocsNA') ? 'NA' : [
+    let otherDocs = this.getF('kotakBbgOtherDocsNA') ? 'NA' : formatEmptyAsDash([
       ...(this.getF('kotakBbgOtherDocsList') || []),
       this.getF('kotakBbgOtherDocsCustomChecked') ? this.getF('kotakBbgOtherDocsCustom') : null
-    ].filter(Boolean).join(', ');
+    ].filter(Boolean).join(', '));
 
     this.drawKeyValueRow([
-      { label: 'i. Details of other documents perused (pl list)', value: otherDocs || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'i. Details of other documents perused (pl list)', value: otherDocs, labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     this.drawSectionHeader('5. BUILDING/ FLAT/ OFFICE/ SHOP DETAILS');
@@ -505,7 +525,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
       // a. Type of Construction/ Roofing/ Special architectural features
       let consType = this.getF('kotakBbgConstructionTypeNA') ? 'NA' : (this.getF('kotakBbgConstructionType') === 'Custom' ? this.getF('kotakBbgConstructionTypeCustom') : this.getF('kotakBbgConstructionType'));
       let roofSystem = this.getF('kotakBbgRoofingSystemNA') ? 'NA' : (this.getF('kotakBbgRoofingSystem') === 'Custom' ? this.getF('kotakBbgRoofingSystemCustom') : this.getF('kotakBbgRoofingSystem'));
-      let specialFeatures = this.getF('kotakBbgSpecialFeaturesNA') ? 'NA' : this.getF('kotakBbgSpecialFeatures');
+      let specialFeatures = formatEmptyAsDash(this.getF('kotakBbgSpecialFeatures'));
       
       let constrParts = [];
       if (consType) constrParts.push(consType);
@@ -514,17 +534,17 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
       let constrStr = constrParts.length > 0 ? constrParts.join(', ') : '';
 
       this.drawKeyValueRow([
-        { label: 'a. Type of Construction/ Roofing/ Special architectural features', value: constrStr || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+        { label: 'a. Type of Construction/ Roofing/ Special architectural features', value: formatEmptyAsDash(constrStr, true), labelWidth: 200, valueWidth: CONTENT_W - 200 },
       ]);
 
       // b. Year of construction
-      let yearConst = this.getF('kotakBbgYearOfConstructionNA') ? 'NA' : this.getF('kotakBbgYearOfConstruction');
+      let yearConst = this.getF('kotakBbgYearOfConstructionNA') ? 'NA' : formatEmptyAsDash(this.getF('kotakBbgYearOfConstruction'));
 
       // c. Stage of construction in %
       let stage = this.getF('kotakBbgStageOfConstructionNA') ? 'NA' : `${this.getF('kotakBbgStageOfConstruction') || '100'}%`;
 
       this.drawKeyValueRow([
-        { label: 'b. Year of construction', value: yearConst || 'NA' },
+        { label: 'b. Year of construction', value: yearConst },
         { label: 'c. Stage of construction in % (if applicable)', value: stage },
       ]);
 
@@ -535,33 +555,33 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
       let floorsStr = this.getF('kotakBbgNumberOfFloors');
 
       this.drawKeyValueRow([
-        { label: 'd. Residual age of the Property', value: formatYearsValue(residual, 'NA') },
-        { label: 'e. No of Floors', value: floorsStr || 'NA' },
+        { label: 'd. Residual age of the Property', value: formatYearsValue(residual, '-') },
+        { label: 'e. No of Floors', value: formatEmptyAsDash(floorsStr) },
       ]);
 
       // f. Quality of The Construction
-      let quality = this.getF('kotakBbgQualityOfConstructionNA') ? 'NA' : (this.getF('kotakBbgQualityOfConstruction') === 'Custom' ? this.getF('kotakBbgQualityOfConstructionCustom') : this.getF('kotakBbgQualityOfConstruction'));
+      let quality = this.getF('kotakBbgQualityOfConstructionNA') ? 'NA' : formatEmptyAsDash(this.getF('kotakBbgQualityOfConstruction') === 'Custom' ? this.getF('kotakBbgQualityOfConstructionCustom') : this.getF('kotakBbgQualityOfConstruction'));
 
       // g. Technical details (Finishing, interiors)
       let interiorStr = this.getF('kotakBbgTechnicalDetails');
 
       this.drawKeyValueRow([
-        { label: 'f. Quality of The Construction', value: quality || 'NA' },
-        { label: 'g. Technical details (Finishing, interiors)', value: interiorStr || 'NA' },
+        { label: 'f. Quality of The Construction', value: quality },
+        { label: 'g. Technical details (Finishing, interiors)', value: formatEmptyAsDash(interiorStr) },
       ]);
 
       // h. Amenities provided in building/ Complex
-      let amenitiesList = this.getF('kotakBbgAmenitiesNA') ? 'NA' : [
+      let amenitiesList = formatEmptyAsDash([
         ...(Array.isArray(this.getF('kotakBbgAmenities')) ? this.getF('kotakBbgAmenities') : []),
         this.getF('kotakBbgAmenitiesCustomChecked') ? this.getF('kotakBbgAmenitiesCustom') : null
-      ].filter(Boolean).join(', ');
+      ].filter(Boolean).join(', '));
 
       // i. Usage of the property
       let usage = this.getF('kotakBbgUsageOfProperty') === 'Custom' ? this.getF('kotakBbgUsageOfPropertyCustom') : this.getF('kotakBbgUsageOfProperty');
 
       this.drawKeyValueRow([
-        { label: 'h. Amenities provided in building/ Complex (lifts, parking etc)', value: amenitiesList || 'NA' },
-        { label: 'i. Usage of the property', value: usage || 'NA' },
+        { label: 'h. Amenities provided in building/ Complex (lifts, parking etc)', value: amenitiesList },
+        { label: 'i. Usage of the property', value: formatEmptyAsDash(usage) },
       ]);
     }
 
@@ -581,8 +601,8 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
       }
     }
     
-    let combinedLandValue = landDetails || 'NA';
-    if (autoAcres && autoAcres !== 'NA' && combinedLandValue !== 'NA') {
+    let combinedLandValue = landDetailsNA ? 'NA' : formatEmptyAsDash(landDetails);
+    if (autoAcres && autoAcres !== 'NA' && combinedLandValue !== 'NA' && combinedLandValue !== '-') {
       const acresText = `- AC.${autoAcres}Decs`;
       if (combinedLandValue.trim().endsWith(')')) {
         combinedLandValue = combinedLandValue.trim().slice(0, -1) + acresText + ')';
@@ -597,87 +617,87 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
 
     // b. Building/ flat/ office/ shop/ unit/ showroom area
     const isVacantLand6 = this.getF('kotakBbgNatureOfProperty') === 'Vacant Land';
-    const buildingDetails = this.getF('kotakBbgBuildingAreaDetailsNA') || isVacantLand6 ? 'NA' : this.getF('kotakBbgBuildingAreaDetails');
+    const buildingDetails = this.getF('kotakBbgBuildingAreaDetailsNA') || isVacantLand6 ? 'NA' : formatEmptyAsDash(this.getF('kotakBbgBuildingAreaDetails'));
     this.drawKeyValueRow([
-      { label: 'b. Building/ flat/ office/ shop/ unit/ showroom area (please specify the measurement unit, Area - Carpet, Built up, Super built up and basis of building area)', value: buildingDetails || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'b. Building/ flat/ office/ shop/ unit/ showroom area (please specify the measurement unit, Area - Carpet, Built up, Super built up and basis of building area)', value: buildingDetails, labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
     
     // c. Deviations/ violations
-    const devs = this.getF('kotakBbgDeviationsNA') ? 'NA' : (this.getF('kotakBbgDeviations') === 'Custom' ? this.getF('kotakBbgDeviationsCustom') : this.getF('kotakBbgDeviations'));
+    const devs = formatEmptyAsDash(this.getF('kotakBbgDeviations') === 'Custom' ? this.getF('kotakBbgDeviationsCustom') : this.getF('kotakBbgDeviations'));
     this.drawKeyValueRow([
-      { label: 'c. Deviations/ violations (if any, please elaborate)', value: devs || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'c. Deviations/ violations (if any, please elaborate)', value: devs, labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     this.drawSectionHeader('7. VALUATION');
     
     // a. Details of Valuation methodology
     this.drawKeyValueRow([
-      { label: 'a. Details of Valuation methodology and reason for the same', value: this.getF('kotakBbgValuationMethodology') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'a. Details of Valuation methodology and reason for the same', value: formatEmptyAsDash(this.getF('kotakBbgValuationMethodology')), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // b. Comparables relied upon
     this.drawKeyValueRow([
-      { label: 'b. Comparables relied upon (Minimum three)', value: this.getF('kotakBbgComparablesReliedNA') ? 'NA' : (this.getF('kotakBbgComparablesRelied') || 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'b. Comparables relied upon (Minimum three)', value: formatEmptyAsDash(this.getF('kotakBbgComparablesRelied')), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // c. Analysis of comparables
     this.drawKeyValueRow([
-      { label: 'c. Analysis of comparables and basis for adopting a particular rate (Please exhaustively elaborate)', value: this.getF('kotakBbgAnalysisComparablesNA') ? 'NA' : (this.getF('kotakBbgAnalysisComparables') || 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'c. Analysis of comparables and basis for adopting a particular rate (Please exhaustively elaborate)', value: formatEmptyAsDash(this.getF('kotakBbgAnalysisComparables')), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // d. Land Rate Adopted
     this.drawKeyValueRow([
-      { label: 'd. Land Rate Adopted (if applicable) (INR per Sq.Ft)', value: this.getF('kotakBbgAdoptedLandRateNA') ? 'NA' : formatRatePerUnitValue(this.getF('kotakBbgAdoptedLandRate'), 'Sq.ft.', 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'd. Land Rate Adopted (if applicable) (INR per Sq.ft.)', value: this.getF('kotakBbgAdoptedLandRateNA') ? 'NA' : formatRatePerUnitValue(this.getF('kotakBbgAdoptedLandRate'), 'Sq.ft.', '-'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // e. Building rate
     const isVacantLand7 = this.getF('kotakBbgNatureOfProperty') === 'Vacant Land';
     this.drawKeyValueRow([
-      { label: 'e. Building/ flat/ office/ shop/ unit/ showroom rate (depreciated/ composite) adopted and reason for the same (Please exhaustively elaborate)', value: (this.getF('kotakBbgAdoptedBuildingRateNA') || isVacantLand7) ? 'NA' : (this.getF('kotakBbgAdoptedBuildingRateDetails') || 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'e. Building/ flat/ office/ shop/ unit/ showroom rate (depreciated/ composite) adopted and reason for the same (Please exhaustively elaborate)', value: (this.getF('kotakBbgAdoptedBuildingRateNA') || isVacantLand7) ? 'NA' : formatEmptyAsDash(this.getF('kotakBbgAdoptedBuildingRateDetails')), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // f. Valuation calculations
     this.drawKeyValueRow([
-      { label: 'f. Valuation calculations', value: this.getF('kotakBbgValuationCalcSummary') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'f. Valuation calculations', value: formatEmptyAsDash(this.getF('kotakBbgValuationCalcSummary')), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // g. Guideline rate
     this.drawKeyValueRow([
-      { label: 'g. Guideline/ Circle/ Ready Reckoner Rate (INR per Sq.Ft)', value: this.getF('kotakBbgGuidelineRateNA') ? 'NA' : formatRatePerUnitValue(this.getF('kotakBbgGuidelineRate'), 'Sq.ft.', 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'g. Guideline/ Circle/ Ready Reckoner Rate (INR per Sq.ft.)', value: this.getF('kotakBbgGuidelineRateNA') ? 'NA' : formatRatePerUnitValue(this.getF('kotakBbgGuidelineRate'), 'Sq.ft.', '-'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // h. Guideline valuation
     this.drawKeyValueRow([
-      { label: 'h. Guideline/ Circle/ Ready Reckoner Valuation (please elaborate)', value: this.getF('kotakBbgGuidelineSummary') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'h. Guideline/ Circle/ Ready Reckoner Valuation (please elaborate)', value: formatEmptyAsDash(this.getF('kotakBbgGuidelineSummary')), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     this.drawSectionHeader('8. SUMMARY');
     
     // a. Fair Market Value
     this.drawKeyValueRow([
-      { label: 'a. Fair Market Value (To be rounded to the nearest Cr/Lakh)', value: this.getF('kotakBbgFmvSummary') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'a. Fair Market Value (To be rounded to the nearest Cr/Lakh)', value: formatEmptyAsDash(this.getF('kotakBbgFmvSummary')), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     // b & c. Realizable & Distress Values
     this.drawKeyValueRow([
-      { label: 'b. Realizable Value (To be rounded to the nearest Cr/Lakh)', value: this.getF('kotakBbgRvSummary') || 'NA' },
-      { label: 'c. Distress Value (To be rounded to the nearest Cr/Lakh)', value: this.getF('kotakBbgDvSummary') || 'NA' },
+      { label: 'b. Realizable Value (To be rounded to the nearest Cr/Lakh)', value: formatEmptyAsDash(this.getF('kotakBbgRvSummary')) },
+      { label: 'c. Distress Value (To be rounded to the nearest Cr/Lakh)', value: formatEmptyAsDash(this.getF('kotakBbgDvSummary')) },
     ]);
 
     // d. Insurable Value
     const isVacantLand8 = this.getF('kotakBbgNatureOfProperty') === 'Vacant Land';
     const isIvNA = this.getF('kotakBbgIvNA') !== undefined ? this.getF('kotakBbgIvNA') : isVacantLand8;
     this.drawKeyValueRow([
-      { label: 'd. Insurable Value (To be rounded to the nearest Cr/Lakh)', value: isIvNA ? 'NA' : (this.getF('kotakBbgIvSummary') || 'NA'), labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'd. Insurable Value (To be rounded to the nearest Cr/Lakh)', value: isIvNA ? 'NA' : formatEmptyAsDash(this.getF('kotakBbgIvSummary')), labelWidth: 200, valueWidth: CONTENT_W - 200 },
     ]);
 
     this.drawSectionHeader('9. REMARKS / OBSERVATIONS');
     this.drawKeyValueRow([
-      { label: 'Executive Summary', value: this.getF('kotakBbgExecSummary') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'Executive Summary', value: formatEmptyAsDash(this.getF('kotakBbgExecSummary')), labelWidth: 200, valueWidth: CONTENT_W - 200, valueAlign: 'justify' },
     ]);
     
     this.drawKeyValueRow([
-      { label: 'Important Notes', value: this.getF('kotakBbgSpecificRiskFactorsNA') ? 'NA' : this.getF('kotakBbgSpecificRiskFactors') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 },
+      { label: 'Important Notes', value: this.getF('kotakBbgSpecificRiskFactorsNA') ? 'NA' : formatEmptyAsDash(this.getF('kotakBbgSpecificRiskFactors')), labelWidth: 200, valueWidth: CONTENT_W - 200, valueAlign: 'justify' },
     ]);
 
     this.drawSectionHeader('10. DECLARATION');
@@ -688,7 +708,7 @@ export class PDFKotakBbgRenderer extends PDFBankRenderer {
       const clausesText = `I hereby declare that -\n(a) the Valuation Report prepared and the information contained herein is true and correct to the best of my knowledge and belief :\n(b) I have no direct or indirect interest in the property valued;\n(c) I have personally inspected the property on / I have deputed my employed qualified/ experienced site engineer for inspecting the property${siteVisitDate ? ` on ${siteVisitDate}` : ''}`;
       
       this.drawKeyValueRow([
-        { label: 'a. ' + clausesText, value: '', labelWidth: CONTENT_W - 30, valueWidth: 0 }
+        { label: 'a. ' + clausesText, value: '', labelWidth: CONTENT_W - 30, valueWidth: 0, labelAlign: 'justify' }
       ]);
     }
     

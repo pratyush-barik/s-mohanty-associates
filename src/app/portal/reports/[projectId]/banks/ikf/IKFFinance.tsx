@@ -159,7 +159,7 @@ export function AutoResizeTextarea({
       onChange={handleInput}
       disabled={disabled}
       placeholder={placeholder}
-      className={`${inputCls} overflow-hidden resize-none transition-[height] duration-100 ${className}`}
+      className={`${inputCls} overflow-hidden resize-none transition-[height] duration-100 text-justify ${className}`}
     />
   );
 }
@@ -449,27 +449,17 @@ export function ValuationReportSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Person met/Nos & Contact No-</span>
-                <NaCheckbox
-                  checked={!!fields.ikfPersonMetAndContactNA}
-                  onChange={(checked) => {
-                    handleChange('ikfPersonMetAndContactNA', checked);
-                    if (checked) handleChange('ikfPersonMetAndContact', 'NA');
-                    else if (fields.ikfPersonMetAndContact === 'NA') handleChange('ikfPersonMetAndContact', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfPersonMetAndContactNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. Mr. Pramod Chandra Rath / 9437208628"
-              value={fields.ikfPersonMetAndContactNA ? 'NA' : (fields.ikfPersonMetAndContact || '')}
+              value={(fields.ikfPersonMetAndContact || '')}
               onChange={(e) => handleChange('ikfPersonMetAndContact', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfPersonMetAndContactNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -627,25 +617,16 @@ export function ValuationReportSection({
                 <span className="font-semibold text-gray-700">
                   Approvals for drawings from Mun. authorities / occupation certificate. ULC clearance / F.S.I. available and balance for future use / F.S.I. from T.D.R./ Society & Details
                 </span>
-                <NaCheckbox
-                  checked={!!fields.ikfDrawingApprovalsAndDetailsNA}
-                  onChange={(checked) => {
-                    handleChange('ikfDrawingApprovalsAndDetailsNA', checked);
-                    if (checked) handleChange('ikfDrawingApprovalsAndDetails', 'NA');
-                    else if (fields.ikfDrawingApprovalsAndDetails === 'NA') handleChange('ikfDrawingApprovalsAndDetails', '');
-                  }}
-                  disabled={isReadOnly}
-                />
               </div>
             }
           >
             <AutoResizeTextarea
               rows={2}
-              placeholder="Enter municipal drawing approvals, OC, ULC clearance, FSI details or check NA..."
-              className={fields.ikfDrawingApprovalsAndDetailsNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
-              value={fields.ikfDrawingApprovalsAndDetailsNA ? 'NA' : (fields.ikfDrawingApprovalsAndDetails || '')}
+              placeholder="Enter municipal drawing approvals, OC, ULC clearance, FSI details..."
+              className="bg-white"
+              value={fields.ikfDrawingApprovalsAndDetails || ''}
               onChange={(e) => handleChange('ikfDrawingApprovalsAndDetails', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfDrawingApprovalsAndDetailsNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -1505,27 +1486,17 @@ export function StructureAndSpecificationsSection({
                 <span className="font-semibold text-gray-700">
                   Type of underground, overhead tanks and pumps
                 </span>
-                <NaCheckbox
-                  checked={!!fields.ikfTanksAndPumpsNA}
-                  onChange={(checked) => {
-                    handleChange('ikfTanksAndPumpsNA', checked);
-                    if (checked) handleChange('ikfTanksAndPumps', 'NA');
-                    else if (fields.ikfTanksAndPumps === 'NA') handleChange('ikfTanksAndPumps', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfTanksAndPumpsNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. PVC Syntex OHT 1000L with 0.5 HP Pump"
-              value={fields.ikfTanksAndPumpsNA ? 'NA' : (fields.ikfTanksAndPumps || '')}
+              value={(fields.ikfTanksAndPumps || '')}
               onChange={(e) => handleChange('ikfTanksAndPumps', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfTanksAndPumpsNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -1594,27 +1565,17 @@ export function StructureAndSpecificationsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Building elevation</span>
-                <NaCheckbox
-                  checked={!!fields.ikfBuildingElevationNA}
-                  onChange={(checked) => {
-                    handleChange('ikfBuildingElevationNA', checked);
-                    if (checked) handleChange('ikfBuildingElevation', 'NA');
-                    else if (fields.ikfBuildingElevation === 'NA') handleChange('ikfBuildingElevation', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfBuildingElevationNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. Standard aesthetic finish with weather coat painting"
-              value={fields.ikfBuildingElevationNA ? 'NA' : (fields.ikfBuildingElevation || '')}
+              value={(fields.ikfBuildingElevation || '')}
               onChange={(e) => handleChange('ikfBuildingElevation', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfBuildingElevationNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -1626,24 +1587,11 @@ export function StructureAndSpecificationsSection({
                   <span className="font-semibold text-gray-700">
                     Critical Observations at the Property / Boundary
                   </span>
-                  <NaCheckbox
-                    checked={!!fields.ikfCriticalObservationsNA}
-                    onChange={(checked) => {
-                      handleChange('ikfCriticalObservationsNA', checked);
-                      if (checked) {
-                        handleChange('ikfCriticalObservations', ['NA']);
-                        handleChange('ikfCriticalObservationsOther', 'NA');
-                      } else {
-                        handleChange('ikfCriticalObservations', []);
-                        handleChange('ikfCriticalObservationsOther', '');
-                      }
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
-              <div className={`p-4 rounded-lg border border-blue-200 transition-colors ${fields.ikfCriticalObservationsNA ? 'bg-gray-100/90' : 'bg-white'}`}>
+              <div className={`p-4 rounded-lg border border-blue-200 transition-colors ${'bg-white'}`}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 mb-3">
                   {CRITICAL_OBSERVATION_OPTIONS.map((obs) => {
                     const isChecked = checkedObs.includes(obs);
@@ -1662,7 +1610,7 @@ export function StructureAndSpecificationsSection({
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => handleObsToggle(obs)}
-                          disabled={isReadOnly || !!fields.ikfCriticalObservationsNA}
+                          disabled={isReadOnly}
                           className="mt-0.5 h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         />
                         <span>{obs}</span>
@@ -1673,11 +1621,11 @@ export function StructureAndSpecificationsSection({
                 <div className="pt-2 border-t border-gray-200">
                   <input
                     type="text"
-                    className={`${inputCls} ${fields.ikfCriticalObservationsNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}`}
+                    className={`${inputCls} ${'bg-white'}`}
                     placeholder="Other critical observations (if any)..."
-                    value={fields.ikfCriticalObservationsNA ? 'NA' : (fields.ikfCriticalObservationsOther || '')}
+                    value={(fields.ikfCriticalObservationsOther || '')}
                     onChange={(e) => handleChange('ikfCriticalObservationsOther', e.target.value)}
-                    disabled={isReadOnly || !!fields.ikfCriticalObservationsNA}
+                    disabled={isReadOnly}
                   />
                 </div>
               </div>
@@ -1692,15 +1640,7 @@ export function StructureAndSpecificationsSection({
                   <span className="font-semibold text-gray-700">
                     Other amenities and special amenities and features
                   </span>
-                  <NaCheckbox
-                    checked={!!fields.ikfOtherAmenitiesFeaturesNA}
-                    onChange={(checked) => {
-                      handleChange('ikfOtherAmenitiesFeaturesNA', checked);
-                      if (checked) handleChange('ikfOtherAmenitiesFeatures', 'NA');
-                      else if (fields.ikfOtherAmenitiesFeatures === 'NA') handleChange('ikfOtherAmenitiesFeatures', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
@@ -1708,9 +1648,9 @@ export function StructureAndSpecificationsSection({
                 rows={2}
                 placeholder="e.g. 24-hr Water Supply, Concealed Copper Wiring, Good Quality Sanitary Fittings, etc."
                 className={fields.ikfOtherAmenitiesFeaturesNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
-                value={fields.ikfOtherAmenitiesFeaturesNA ? 'NA' : (fields.ikfOtherAmenitiesFeatures || '')}
+                value={(fields.ikfOtherAmenitiesFeatures || '')}
                 onChange={(e) => handleChange('ikfOtherAmenitiesFeatures', e.target.value)}
-                disabled={isReadOnly || !!fields.ikfOtherAmenitiesFeaturesNA}
+                disabled={isReadOnly}
               />
             </Field>
           </div>
@@ -1723,15 +1663,7 @@ export function StructureAndSpecificationsSection({
                   <span className="font-semibold text-gray-700">
                     General comments on specifications
                   </span>
-                  <NaCheckbox
-                    checked={!!fields.ikfGeneralCommentsSpecificationsNA}
-                    onChange={(checked) => {
-                      handleChange('ikfGeneralCommentsSpecificationsNA', checked);
-                      if (checked) handleChange('ikfGeneralCommentsSpecifications', 'NA');
-                      else if (fields.ikfGeneralCommentsSpecifications === 'NA') handleChange('ikfGeneralCommentsSpecifications', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
@@ -1739,9 +1671,9 @@ export function StructureAndSpecificationsSection({
                 rows={2}
                 placeholder="e.g. The building is constructed with quality workmanship and standard materials. Maintenance level is good and structure is sound."
                 className={fields.ikfGeneralCommentsSpecificationsNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
-                value={fields.ikfGeneralCommentsSpecificationsNA ? 'NA' : (fields.ikfGeneralCommentsSpecifications || '')}
+                value={(fields.ikfGeneralCommentsSpecifications || '')}
                 onChange={(e) => handleChange('ikfGeneralCommentsSpecifications', e.target.value)}
-                disabled={isReadOnly || !!fields.ikfGeneralCommentsSpecificationsNA}
+                disabled={isReadOnly}
               />
             </Field>
           </div>
@@ -1966,27 +1898,17 @@ export function PropertyUnderReferenceSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Walls, plaster and painting</span>
-                <NaCheckbox
-                  checked={!!fields.ikfWallsPlasterPaintingNA}
-                  onChange={(checked) => {
-                    handleChange('ikfWallsPlasterPaintingNA', checked);
-                    if (checked) handleChange('ikfWallsPlasterPainting', 'NA');
-                    else if (fields.ikfWallsPlasterPainting === 'NA') handleChange('ikfWallsPlasterPainting', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfWallsPlasterPaintingNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. Brick masonry, cement plaster with emulsion/OBD paint"
-              value={fields.ikfWallsPlasterPaintingNA ? 'NA' : (fields.ikfWallsPlasterPainting || '')}
+              value={(fields.ikfWallsPlasterPainting || '')}
               onChange={(e) => handleChange('ikfWallsPlasterPainting', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfWallsPlasterPaintingNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -1995,27 +1917,17 @@ export function PropertyUnderReferenceSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Doors and windows</span>
-                <NaCheckbox
-                  checked={!!fields.ikfDoorsAndWindowsNA}
-                  onChange={(checked) => {
-                    handleChange('ikfDoorsAndWindowsNA', checked);
-                    if (checked) handleChange('ikfDoorsAndWindows', 'NA');
-                    else if (fields.ikfDoorsAndWindows === 'NA') handleChange('ikfDoorsAndWindows', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfDoorsAndWindowsNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. Teak wood panel main door, flush doors, aluminium glass windows"
-              value={fields.ikfDoorsAndWindowsNA ? 'NA' : (fields.ikfDoorsAndWindows || '')}
+              value={(fields.ikfDoorsAndWindows || '')}
               onChange={(e) => handleChange('ikfDoorsAndWindows', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfDoorsAndWindowsNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -2215,8 +2127,8 @@ export function PropertyUnderReferenceSection({
             <thead className="bg-emerald-100/70 text-gray-800 font-bold uppercase border-b border-gray-300">
               <tr>
                 <th className="py-2.5 px-3 w-36">Floor / Level</th>
-                <th className="py-2.5 px-3">Permissible Area (Sq. Ft.)</th>
-                <th className="py-2.5 px-3">Actual Constructed (Sq. Ft.)</th>
+                <th className="py-2.5 px-3">Permissible Area (Sq.ft.)</th>
+                <th className="py-2.5 px-3">Actual Constructed (Sq.ft.)</th>
                 <th className="py-2.5 px-3">Deviation / Adherence Remarks</th>
                 {!isReadOnly && <th className="py-2.5 px-2 w-12 text-center">Action</th>}
               </tr>
@@ -2279,19 +2191,10 @@ export function PropertyUnderReferenceSection({
                       <div className="flex items-center gap-2">
                         <input
                           type="text"
-                          className={`${inputCls} ${row.remarksNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}`}
+                          className={`${inputCls} bg-white`}
                           placeholder="e.g. As per plan / 0% deviation"
-                          value={row.remarksNA ? 'NA' : (row.remarks || '')}
+                          value={row.remarks || ''}
                           onChange={(e) => updateAdherenceRow(idx, 'remarks', e.target.value)}
-                          disabled={isReadOnly || !!row.remarksNA}
-                        />
-                        <NaCheckbox
-                          checked={!!row.remarksNA}
-                          onChange={(checked) => {
-                            updateAdherenceRow(idx, 'remarksNA', checked);
-                            if (checked) updateAdherenceRow(idx, 'remarks', 'NA');
-                            else if (row.remarks === 'NA') updateAdherenceRow(idx, 'remarks', '');
-                          }}
                           disabled={isReadOnly}
                         />
                       </div>
@@ -2532,27 +2435,17 @@ export function NdmaParametersSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Seismic Zone Details</span>
-                <NaCheckbox
-                  checked={!!fields.ikfSeismicZoneDetailsNA}
-                  onChange={(checked) => {
-                    handleChange('ikfSeismicZoneDetailsNA', checked);
-                    if (checked) handleChange('ikfSeismicZoneDetails', 'NA');
-                    else if (fields.ikfSeismicZoneDetails === 'NA') handleChange('ikfSeismicZoneDetails', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfSeismicZoneDetailsNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. Zone III (Moderate Damage Risk Zone)"
-              value={fields.ikfSeismicZoneDetailsNA ? 'NA' : (fields.ikfSeismicZoneDetails ?? 'Zone III')}
+              value={(fields.ikfSeismicZoneDetails ?? 'Zone III')}
               onChange={(e) => handleChange('ikfSeismicZoneDetails', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfSeismicZoneDetailsNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -2562,15 +2455,7 @@ export function NdmaParametersSection({
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Structure Type</span>
                 <div className="flex items-center gap-3">
-                  <NaCheckbox
-                    checked={!!fields.ikfStructureTypeNA}
-                    onChange={(checked) => {
-                      handleChange('ikfStructureTypeNA', checked);
-                      if (checked) handleChange('ikfStructureType', 'NA');
-                      else if (fields.ikfStructureType === 'NA') handleChange('ikfStructureType', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                   <EditSwitch
                     checked={!!fields.ikfStructureTypeEditOn}
                     onChange={(checked) => {
@@ -2579,7 +2464,7 @@ export function NdmaParametersSection({
                         handleChange('ikfStructureType', defaultStructureType);
                       }
                     }}
-                    disabled={isReadOnly || !!fields.ikfStructureTypeNA}
+                    disabled={isReadOnly}
                   />
                 </div>
               </div>
@@ -2600,9 +2485,9 @@ export function NdmaParametersSection({
                       : 'bg-gray-100/80 text-gray-700 cursor-not-allowed font-medium'
                   }`}
                   placeholder="e.g. RCC Framed Structure"
-                  value={fields.ikfStructureTypeNA ? 'NA' : effectiveStructureType}
+                  value={effectiveStructureType}
                   onChange={(e) => handleChange('ikfStructureType', e.target.value)}
-                  disabled={isReadOnly || !!fields.ikfStructureTypeNA || !fields.ikfStructureTypeEditOn}
+                  disabled={isReadOnly || !fields.ikfStructureTypeEditOn}
                 />
                 {!fields.ikfStructureTypeEditOn && !fields.ikfStructureTypeNA && (
                   <div className="absolute right-3 top-2.5 text-xs text-amber-700 font-semibold pointer-events-none flex items-center gap-1 bg-amber-50/90 px-2 py-0.5 rounded border border-amber-200">
@@ -2618,27 +2503,17 @@ export function NdmaParametersSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Footing Type</span>
-                <NaCheckbox
-                  checked={!!fields.ikfFootingTypeNA}
-                  onChange={(checked) => {
-                    handleChange('ikfFootingTypeNA', checked);
-                    if (checked) handleChange('ikfFootingType', 'NA');
-                    else if (fields.ikfFootingType === 'NA') handleChange('ikfFootingType', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfFootingTypeNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. Isolated Column Footing / R.C.C. Footing"
-              value={fields.ikfFootingTypeNA ? 'NA' : (fields.ikfFootingType || '')}
+              value={(fields.ikfFootingType || '')}
               onChange={(e) => handleChange('ikfFootingType', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfFootingTypeNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -2647,22 +2522,14 @@ export function NdmaParametersSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Roof Type</span>
-                <NaCheckbox
-                  checked={!!fields.ikfRoofTypeNA}
-                  onChange={(checked) => {
-                    handleChange('ikfRoofTypeNA', checked);
-                    if (checked) handleChange('ikfRoofType', 'NA');
-                    else if (fields.ikfRoofType === 'NA') handleChange('ikfRoofType', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <SelectWithCustom
               options={STANDARD_ROOF_OPTIONS}
               includeNA
-              value={fields.ikfRoofTypeNA ? 'NA' : (fields.ikfRoofType || '')}
+              value={(fields.ikfRoofType || '')}
               onChange={(val) => {
                 if (val === 'NA') {
                   handleChange('ikfRoofTypeNA', true);
@@ -2672,7 +2539,7 @@ export function NdmaParametersSection({
                   handleChange('ikfRoofType', val);
                 }
               }}
-              disabled={isReadOnly || !!fields.ikfRoofTypeNA}
+              disabled={isReadOnly}
               selectClassName={fields.ikfRoofTypeNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
             />
           </Field>
@@ -2682,27 +2549,17 @@ export function NdmaParametersSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Type of Masonry</span>
-                <NaCheckbox
-                  checked={!!fields.ikfTypeOfMasonryNA}
-                  onChange={(checked) => {
-                    handleChange('ikfTypeOfMasonryNA', checked);
-                    if (checked) handleChange('ikfTypeOfMasonry', 'NA');
-                    else if (fields.ikfTypeOfMasonry === 'NA') handleChange('ikfTypeOfMasonry', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfTypeOfMasonryNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. Brick Masonry in Cement Mortar (1:6)"
-              value={fields.ikfTypeOfMasonryNA ? 'NA' : (fields.ikfTypeOfMasonry || '')}
+              value={(fields.ikfTypeOfMasonry || '')}
               onChange={(e) => handleChange('ikfTypeOfMasonry', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfTypeOfMasonryNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -2711,27 +2568,17 @@ export function NdmaParametersSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Soil Type</span>
-                <NaCheckbox
-                  checked={!!fields.ikfSoilTypeNA}
-                  onChange={(checked) => {
-                    handleChange('ikfSoilTypeNA', checked);
-                    if (checked) handleChange('ikfSoilType', 'NA');
-                    else if (fields.ikfSoilType === 'NA') handleChange('ikfSoilType', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfSoilTypeNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. Clayey Silt / Hard Murrum / Normal Soil"
-              value={fields.ikfSoilTypeNA ? 'NA' : (fields.ikfSoilType || '')}
+              value={(fields.ikfSoilType || '')}
               onChange={(e) => handleChange('ikfSoilType', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfSoilTypeNA}
+              disabled={isReadOnly}
             />
           </Field>
         </div>
@@ -2961,7 +2808,7 @@ export function EsgMonitoringSection({
               }
             >
               <CustomSelect
-                value={fields.ikfEasementRights || 'NA'}
+                value={fields.ikfEasementRights || ''}
                 customValue={fields.ikfEasementRightsCustom || ''}
                 onChange={(val) => handleChange('ikfEasementRights', val)}
                 onCustomChange={(val) => handleChange('ikfEasementRightsCustom', val)}
@@ -3113,7 +2960,7 @@ export function ConclusionAndValuationSection({
             <thead className="bg-cyan-100/70 text-gray-800 font-bold uppercase border-b border-cyan-300">
               <tr>
                 <th className="py-2.5 px-4">Area Parameter</th>
-                <th className="py-2.5 px-4">Area (in Sq. Ft.)</th>
+                <th className="py-2.5 px-4">Area (in Sq.ft.)</th>
                 <th className="py-2.5 px-4 w-32 text-center">NA Status</th>
               </tr>
             </thead>
@@ -3311,8 +3158,8 @@ export function ConclusionAndValuationSection({
             <thead className="bg-cyan-100/70 text-gray-800 font-bold uppercase border-b border-cyan-300">
               <tr>
                 <th className="py-2.5 px-3">Item / Description</th>
-                <th className="py-2.5 px-3 w-32">Area (Sq. Ft.)</th>
-                <th className="py-2.5 px-3 w-32">Rate (Rs./Sq. Ft.)</th>
+                <th className="py-2.5 px-3 w-32">Area (Sq.ft.)</th>
+                <th className="py-2.5 px-3 w-32">Rate (Rs./Sq.ft.)</th>
                 <th className="py-2.5 px-3 w-28">Completion %</th>
                 <th className="py-2.5 px-3 w-56">Amount (Rs.)</th>
                 {!isReadOnly && <th className="py-2.5 px-2 w-12 text-center">Action</th>}
@@ -3512,7 +3359,8 @@ export function ConclusionAndValuationSection({
               }`}
               value={fields.ikfDepreciationOfBuildingNA ? 'NA' : (fields.ikfDepreciationOfBuilding ?? '')}
               onChange={(val) => handleChange('ikfDepreciationOfBuilding', val)}
-              disabled={isReadOnly || !!fields.ikfDepreciationOfBuildingNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.ikfDepreciationOfBuildingNA}
               prefix="Rs."
             />
           </Field>
@@ -3641,7 +3489,8 @@ export function ConclusionAndValuationSection({
               }`}
               value={fields.ikfCustomerConstructionEstimateNA ? 'NA' : (fields.ikfCustomerConstructionEstimate ?? '')}
               onChange={(val) => handleChange('ikfCustomerConstructionEstimate', val)}
-              disabled={isReadOnly || !!fields.ikfCustomerConstructionEstimateNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.ikfCustomerConstructionEstimateNA}
               prefix="Rs."
             />
           </Field>
@@ -3713,7 +3562,8 @@ export function ConclusionAndValuationSection({
               }`}
               value={fields.ikfInsuranceValuesNA ? 'NA' : (fields.ikfInsuranceValues ?? '')}
               onChange={(val) => handleChange('ikfInsuranceValues', val)}
-              disabled={isReadOnly || !!fields.ikfInsuranceValuesNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.ikfInsuranceValuesNA}
               prefix="Rs."
             />
           </Field>
@@ -3741,7 +3591,8 @@ export function ConclusionAndValuationSection({
               }`}
               value={fields.ikfReconstructionValueNA ? 'NA' : (fields.ikfReconstructionValue ?? '')}
               onChange={(val) => handleChange('ikfReconstructionValue', val)}
-              disabled={isReadOnly || !!fields.ikfReconstructionValueNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.ikfReconstructionValueNA}
               prefix="Rs."
             />
           </Field>
@@ -3769,7 +3620,8 @@ export function ConclusionAndValuationSection({
               }`}
               value={fields.ikfRealizableValueOfPropertyNA ? 'NA' : (fields.ikfRealizableValueOfProperty ?? '')}
               onChange={(val) => handleChange('ikfRealizableValueOfProperty', val)}
-              disabled={isReadOnly || !!fields.ikfRealizableValueOfPropertyNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.ikfRealizableValueOfPropertyNA}
               prefix="Rs."
             />
           </Field>
@@ -3797,7 +3649,8 @@ export function ConclusionAndValuationSection({
               }`}
               value={fields.ikfDistressForcedSaleValueNA ? 'NA' : (fields.ikfDistressForcedSaleValue ?? '')}
               onChange={(val) => handleChange('ikfDistressForcedSaleValue', val)}
-              disabled={isReadOnly || !!fields.ikfDistressForcedSaleValueNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.ikfDistressForcedSaleValueNA}
               prefix="Rs."
             />
           </Field>
@@ -3961,27 +3814,17 @@ export function OtherCriticalChecksSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Electricity Connection No & Owner Name</span>
-                <NaCheckbox
-                  checked={!!fields.ikfElectricityConnectionNoAndOwnerNA}
-                  onChange={(checked) => {
-                    handleChange('ikfElectricityConnectionNoAndOwnerNA', checked);
-                    if (checked) handleChange('ikfElectricityConnectionNoAndOwner', 'NA');
-                    else if (fields.ikfElectricityConnectionNoAndOwner === 'NA') handleChange('ikfElectricityConnectionNoAndOwner', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfElectricityConnectionNoAndOwnerNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. Consumer No: 4120019284, Owner: Sri Santosh Kumar Sahoo"
-              value={fields.ikfElectricityConnectionNoAndOwnerNA ? 'NA' : (fields.ikfElectricityConnectionNoAndOwner || '')}
+              value={(fields.ikfElectricityConnectionNoAndOwner || '')}
               onChange={(e) => handleChange('ikfElectricityConnectionNoAndOwner', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfElectricityConnectionNoAndOwnerNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -4024,27 +3867,17 @@ export function OtherCriticalChecksSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">Name of the Apartment / Building</span>
-                <NaCheckbox
-                  checked={!!fields.ikfNameOfApartmentOrBuildingNA}
-                  onChange={(checked) => {
-                    handleChange('ikfNameOfApartmentOrBuildingNA', checked);
-                    if (checked) handleChange('ikfNameOfApartmentOrBuilding', 'NA');
-                    else if (fields.ikfNameOfApartmentOrBuilding === 'NA') handleChange('ikfNameOfApartmentOrBuilding', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.ikfNameOfApartmentOrBuildingNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
+              className={`${inputCls} ${'bg-white'}`}
               placeholder="e.g. Maa Tarini Nilaya / Sai Residency"
-              value={fields.ikfNameOfApartmentOrBuildingNA ? 'NA' : (fields.ikfNameOfApartmentOrBuilding || '')}
+              value={(fields.ikfNameOfApartmentOrBuilding || '')}
               onChange={(e) => handleChange('ikfNameOfApartmentOrBuilding', e.target.value)}
-              disabled={isReadOnly || !!fields.ikfNameOfApartmentOrBuildingNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -4348,7 +4181,7 @@ export function NoteAndDeclarationSection({
                       Required
                     </span>
                   </div>
-                  <p className="text-[11px] text-gray-500 mt-0.5 leading-relaxed">
+                  <p className="text-[11px] text-gray-500 mt-0.5 leading-relaxed text-justify">
                     {decl.description}
                   </p>
                 </div>
@@ -4519,11 +4352,11 @@ export const IKF_FINANCE_CONFIG: BankConfig = {
     ikfRoofType: 'R.C.C. Slab',
     ikfTypeOfMasonry: 'Brick Masonry in Cement Mortar',
     ikfSoilType: 'Clayey Silt / Normal Soil',
-    ikfVulnerableNaturalDisasters: 'NA',
-    ikfVulnerableNaturalDisastersSelect: 'NA',
+    ikfVulnerableNaturalDisasters: '',
+    ikfVulnerableNaturalDisastersSelect: '',
     ikfVulnerableNaturalDisastersList: ['NA'],
     ikfPhysicalCondition: 'No visual cracks',
-    ikfEasementRights: 'NA',
+    ikfEasementRights: '',
     ikfSuperBuiltUpArea: '',
     ikfBuiltUpArea: '',
     ikfCarpetArea: '',

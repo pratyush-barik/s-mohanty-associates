@@ -2,7 +2,7 @@
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { PDFAxisSBBRenderer } from '@/lib/banks/pdf-axis-sbb-renderer';
-import { Field, UnitInput, inputCls, BaseDateInput } from '../BaseBankReportComponents';
+import { Field, UnitInput, inputCls, textareaCls, BaseDateInput } from '../BaseBankReportComponents';
 import { Lock } from 'lucide-react';
 
 export const AXIS_SBB_CONFIG: BankConfig = {
@@ -190,11 +190,11 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbPropertyOnRentIsNA: false,
     axisSbbPropertyOnRentEditOn: false,
 
-    axisSbbNumberOfTenantsDetails: 'NA',
+    axisSbbNumberOfTenantsDetails: '',
     axisSbbNumberOfTenantsDetailsIsNA: false,
     axisSbbNumberOfTenantsDetailsEditOn: false,
 
-    axisSbbNameOfTenantLease: 'NA',
+    axisSbbNameOfTenantLease: '',
     axisSbbNameOfTenantLeaseIsNA: false,
     axisSbbNameOfTenantLeaseEditOn: false,
 
@@ -220,7 +220,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbDevelopmentSurroundingAreaIsNA: false,
     axisSbbDevelopmentSurroundingAreaEditOn: false,
 
-    axisSbbLayoutApprovalNumber: 'NA',
+    axisSbbLayoutApprovalNumber: '',
     axisSbbLayoutApprovalNumberIsNA: false,
     axisSbbLayoutApprovalNumberEditOn: false,
     
@@ -232,7 +232,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbLayoutExpiryDateIsNA: false,
     axisSbbLayoutExpiryDateEditOn: false,
     
-    axisSbbBuildingPlanApprovalNumber: 'NA',
+    axisSbbBuildingPlanApprovalNumber: '',
     axisSbbBuildingPlanApprovalNumberIsNA: false,
     axisSbbBuildingPlanApprovalNumberEditOn: false,
 
@@ -273,15 +273,15 @@ export const AXIS_SBB_CONFIG: BankConfig = {
     axisSbbConstructionAsPerApprovedPlan: 'NOT APPLICABLE BYE LAWS',
     axisSbbConstructionAsPerApprovedPlanIsNA: false,
 
-    axisSbbFSIAsPerPlan: 'NA',
+    axisSbbFSIAsPerPlan: '',
     axisSbbFSIAsPerPlanIsNA: false,
     axisSbbFSIAsPerPlanEditOn: false,
 
-    axisSbbExtraConstructionDetails: 'NA',
+    axisSbbExtraConstructionDetails: '',
     axisSbbExtraConstructionDetailsIsNA: false,
     axisSbbExtraConstructionDetailsEditOn: false,
 
-    axisSbbExtraConstructionPercentage: 'NA',
+    axisSbbExtraConstructionPercentage: '',
     axisSbbExtraConstructionPercentageIsNA: false,
     axisSbbExtraConstructionPercentageEditOn: false,
 
@@ -448,8 +448,12 @@ export const AXIS_SBB_CONFIG: BankConfig = {
         
         const marketValueComp = totalSayComp;
         const finalMarketValue = fields.axisSbbFinalMarketValueIsNA ? 0 : (fields.axisSbbFinalMarketValueEditOn ? Number(fields.axisSbbFinalMarketValue || 0) : marketValueComp);
-        const finalDistressValue = fields.axisSbbFinalDistressValueIsNA ? 0 : (fields.axisSbbFinalDistressValueEditOn ? Number(fields.axisSbbFinalDistressValue || 0) : (finalMarketValue * 0.90));
-        const finalRealizableValue = fields.axisSbbFinalRealizableValueIsNA ? 0 : (fields.axisSbbFinalRealizableValueEditOn ? Number(fields.axisSbbFinalRealizableValue || 0) : (finalMarketValue * 0.95));
+        const sbbDistressPct = Math.min(100, parseFloat(String(fields.axisSbbDistressPct ?? '90')) || 0);
+        const sbbRealizablePct = Math.min(100, parseFloat(String(fields.axisSbbRealizablePct ?? '95')) || 0);
+        const sbbDistressPctLabel = String(fields.axisSbbDistressPct ?? '').trim() || '90';
+        const sbbRealizablePctLabel = String(fields.axisSbbRealizablePct ?? '').trim() || '95';
+        const finalDistressValue = fields.axisSbbFinalDistressValueIsNA ? 0 : (fields.axisSbbFinalDistressValueEditOn ? Number(fields.axisSbbFinalDistressValue || 0) : (finalMarketValue * (sbbDistressPct / 100)));
+        const finalRealizableValue = fields.axisSbbFinalRealizableValueIsNA ? 0 : (fields.axisSbbFinalRealizableValueEditOn ? Number(fields.axisSbbFinalRealizableValue || 0) : (finalMarketValue * (sbbRealizablePct / 100)));
 
         const presentMarketValue = finalMarketValue;
         const distressSaleValue = Math.round(finalDistressValue / 1000) * 1000;
@@ -536,7 +540,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
           </div>
           <div className="mt-4 mb-4">
             <Field label={<span>ADDRESS OF THE PROPERTY <span className="text-red-500">*</span></span>}>
-              <textarea className={inputCls} rows={3} value={fields.axisSbbAddressOfTheProperty || ''} onChange={e => handleChange('axisSbbAddressOfTheProperty', e.target.value)} disabled={isReadOnly} required />
+              <textarea className={textareaCls} rows={3} value={fields.axisSbbAddressOfTheProperty || ''} onChange={e => handleChange('axisSbbAddressOfTheProperty', e.target.value)} disabled={isReadOnly} required />
             </Field>
           </div>
           <div className="border border-red-200 bg-[#fff5f5] rounded-xl p-4 mb-4 relative">
@@ -590,7 +594,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       disabled={isReadOnly || !fields.axisSbbEnableCoverPageValueEdit} 
                     />
                     {!fields.axisSbbEnableCoverPageValueEdit && (
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefilled from Section 9 "Distressed / Forced Sale Value (90%)"'>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title={`Prefilled from Section 9 "Distressed / Forced Sale Value (${sbbDistressPctLabel}%)"`}>
                         <Lock className="w-5 h-5 text-emerald-800 group-hover:text-emerald-900" />
                       </div>
                     )}
@@ -610,7 +614,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       disabled={isReadOnly || !fields.axisSbbEnableCoverPageValueEdit} 
                     />
                     {!fields.axisSbbEnableCoverPageValueEdit && (
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefilled from Section 9 "Realizable Value (95%)"'>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title={`Prefilled from Section 9 "Realizable Value (${sbbRealizablePctLabel}%)"`}>
                         <Lock className="w-5 h-5 text-emerald-800 group-hover:text-emerald-900" />
                       </div>
                     )}
@@ -622,7 +626,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
               <textarea
-                className={inputCls}
+                className={textareaCls}
                 rows={3}
                 placeholder="Enter purpose of valuation..."
                 value={fields.axisSbbPurposeOfValuation ?? ''}
@@ -749,7 +753,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                 disabled={isReadOnly}
               />
               <Field label="Sale Deed Discretions For Which Valuation Done" span={2}>
-                <textarea className={inputCls} rows={2} value={fields.axisSbbSaleDeedDiscretions || ''} onChange={e => handleChange('axisSbbSaleDeedDiscretions', e.target.value)} disabled={isReadOnly} placeholder="E.g., COPY OF SALE DEED, ROR & SKETCH MAP" />
+                <textarea className={textareaCls} rows={2} value={fields.axisSbbSaleDeedDiscretions || ''} onChange={e => handleChange('axisSbbSaleDeedDiscretions', e.target.value)} disabled={isReadOnly} placeholder="E.g., COPY OF SALE DEED, ROR & SKETCH MAP" />
               </Field>
             </div>
           </div>
@@ -979,7 +983,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                     </div>
                   </div>
                   <textarea
-                    className={`${inputCls} resize-y min-h-10`}
+                    className={`${textareaCls} resize-y min-h-10`}
                     rows={1}
                     value={fields.axisSbbDeedNumberDateIsNA ? 'NA' : (fields.axisSbbDeedNumberDate || '')}
                     onChange={e => handleChange('axisSbbDeedNumberDate', e.target.value.toUpperCase())}
@@ -996,7 +1000,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                     {renderEditSwitch('axisSbbPlotKhasraNo', !!fields.axisSbbPlotKhasraNoIsNA)}
                   </div>
                   <textarea
-                    className={`${inputCls} resize-y min-h-10`}
+                    className={`${textareaCls} resize-y min-h-10`}
                     rows={1}
                     value={fields.axisSbbPlotKhasraNoIsNA ? 'NA' : (fields.axisSbbPlotKhasraNoEditOn ? (fields.axisSbbPlotKhasraNo || '') : plotComputed)}
                     onChange={e => handleChange('axisSbbPlotKhasraNo', e.target.value.toUpperCase())}
@@ -1068,7 +1072,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                     {renderEditSwitch('axisSbbVillageCity', !!fields.axisSbbVillageCityIsNA)}
                   </div>
                   <textarea
-                    className={`${inputCls} resize-y min-h-10`}
+                    className={`${textareaCls} resize-y min-h-10`}
                     rows={1}
                     value={fields.axisSbbVillageCityIsNA ? 'NA' : (fields.axisSbbVillageCityEditOn ? (fields.axisSbbVillageCity || '') : (mouzaComputed || fields.axisSbbVillageCity || ''))}
                     onChange={e => handleChange('axisSbbVillageCity', e.target.value.toUpperCase())}
@@ -1203,7 +1207,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       </div>
                     )}
                     <textarea
-                      className={`${inputCls} resize-y min-h-10 ${!fields.axisSbbDistanceFromCityCenterEditOn && !fields.axisSbbDistanceFromCityCenterIsNA ? 'bg-amber-50 text-amber-800 border-amber-300' : ''}`}
+                      className={`${textareaCls} resize-y min-h-10 ${!fields.axisSbbDistanceFromCityCenterEditOn && !fields.axisSbbDistanceFromCityCenterIsNA ? 'bg-amber-50 text-amber-800 border-amber-300' : ''}`}
                       rows={1}
                       value={fields.axisSbbDistanceFromCityCenterIsNA ? 'NA' : (fields.axisSbbDistanceFromCityCenterEditOn ? (fields.axisSbbDistanceFromCityCenter || '') : distanceComputed)}
                       onChange={e => handleChange('axisSbbDistanceFromCityCenter', e.target.value.toUpperCase())}
@@ -1630,7 +1634,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
         
         const sqft = fields.axisSbbPlotAreaSqft || '0';
         const acres = fields.axisSbbPlotAreaAcres || '0.000';
-        const areaComputed = `${sqft} SQFT (AC.${acres}DECS)`.toUpperCase();
+        const areaComputed = `${sqft} SQ.FT. (AC.${acres}DECS)`.toUpperCase();
 
         const renderBoundaryRow = (dir: string, deedField: string, actualField: string, _editField: string) => (
           <tr className="border-b">
@@ -1644,7 +1648,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                 {renderNaToggle(deedField)}
               </div>
               <textarea
-                className={`${inputCls} resize-y`}
+                className={`${textareaCls} resize-y`}
                 rows={1}
                 value={fields[`${deedField}IsNA`] ? 'NA' : (fields[deedField] || '')}
                 onChange={e => handleChange(deedField, e.target.value.toUpperCase())}
@@ -1657,7 +1661,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                 {renderNaToggle(actualField)}
               </div>
               <textarea
-                className={`${inputCls} resize-y`}
+                className={`${textareaCls} resize-y`}
                 rows={1}
                 value={fields[`${actualField}IsNA`] ? 'NA' : (fields[actualField] || '')}
                 onChange={e => handleChange(actualField, e.target.value.toUpperCase())}
@@ -1816,7 +1820,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       </div>
                     </div>
                     <textarea
-                      className={`${inputCls} resize-y`}
+                      className={`${textareaCls} resize-y`}
                       rows={1}
                       value={fields.axisSbbPlotAreaAsPerDocumentIsNA ? 'NA' : (fields.axisSbbPlotAreaAsPerDocument || '')}
                       onChange={e => handleChange('axisSbbPlotAreaAsPerDocument', e.target.value.toUpperCase())}
@@ -1844,7 +1848,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           onChange={e => handleChange('axisSbbPlotAreaSqft', e.target.value)}
                           disabled={isReadOnly}
                         />
-                        <span className="text-xs text-gray-500 font-medium">SQFT (AC.</span>
+                        <span className="text-xs text-gray-500 font-medium">SQ.FT. (AC.</span>
                         <input
                           type="number"
                           className={`${inputCls} w-24 px-2`}
@@ -1858,7 +1862,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       </div>
                     )}
                     <textarea
-                      className={`${inputCls} resize-y ${!fields.axisSbbPlotAreaAsPerSaleDeedEditOn && !fields.axisSbbPlotAreaAsPerSaleDeedIsNA ? 'bg-lime-50 text-lime-900 border-lime-300' : ''}`}
+                      className={`${textareaCls} resize-y ${!fields.axisSbbPlotAreaAsPerSaleDeedEditOn && !fields.axisSbbPlotAreaAsPerSaleDeedIsNA ? 'bg-lime-50 text-lime-900 border-lime-300' : ''}`}
                       rows={1}
                       value={fields.axisSbbPlotAreaAsPerSaleDeedIsNA ? 'NA' : (fields.axisSbbPlotAreaAsPerSaleDeedEditOn ? (fields.axisSbbPlotAreaAsPerSaleDeed || '') : areaComputed)}
                       onChange={e => handleChange('axisSbbPlotAreaAsPerSaleDeed', e.target.value.toUpperCase())}
@@ -2104,7 +2108,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       </div>
                     </div>
                     <textarea
-                      className={`${inputCls} resize-y`}
+                      className={`${textareaCls} resize-y`}
                       rows={1}
                       value={fields.axisSbbNumberOfTenantsDetailsIsNA || !isRentYes ? 'NA' : (fields.axisSbbNumberOfTenantsDetails || '')}
                       onChange={e => handleChange('axisSbbNumberOfTenantsDetails', e.target.value.toUpperCase())}
@@ -2141,7 +2145,8 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       className={`${inputCls}`}
                       value={fields.axisSbbYearsInTenancyIsNA || !isRentYes ? 'NA' : (fields.axisSbbYearsInTenancy || '')}
                       onChange={val => handleChange('axisSbbYearsInTenancy', val)}
-                      disabled={isReadOnly || fields.axisSbbYearsInTenancyIsNA || !isRentYes}
+                      naToggle
+                  disabled={isReadOnly || fields.axisSbbYearsInTenancyIsNA || !isRentYes}
                       suffix="Years"
                     />
                   </div>
@@ -2447,7 +2452,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           } catch (e) {
                             console.warn('Axis SBB floor data parse failed:', e);
                           }
-                          const computedApprovedPrefill = sumApproved > 0 ? `${sumApproved} SQFT` : '0 SQFT';
+                          const computedApprovedPrefill = sumApproved > 0 ? `${sumApproved} SQ.FT.` : '0 SQ.FT.';
                           
                           return (
                             <>
@@ -2459,7 +2464,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                                 disabled={isReadOnly || !!fields.axisSbbApprovedBuiltUpAreaIsNA || !fields.axisSbbApprovedBuiltUpAreaEditOn}
                               />
                               {!fields.axisSbbApprovedBuiltUpAreaEditOn && !fields.axisSbbApprovedBuiltUpAreaIsNA && (
-                                <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefilled from Section 8 "TOTAL BUILT UP AREA (IN SQFT)-APPROVED AREA AS PER PLAN(SQ.FT)"'>
+                                <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefilled from Section 8 "TOTAL BUILT UP AREA (IN SQ.FT.)-APPROVED AREA AS PER PLAN(SQ.FT.)"'>
                                   <Lock className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
                                 </div>
                               )}
@@ -2573,12 +2578,12 @@ export const AXIS_SBB_CONFIG: BankConfig = {
           }
         });
 
-        const computedConstructed = `${sumConstructed} SQFT`;
-        const computedValuation = `${sumValuation} SQFT`;
-        const computedApproved = `${sumApproved} SQFT`;
-        const computedPermissible = `${sumPermissible} SQFT`;
-        const computedAccommodation = !hasAccommodation ? '0 SQFT' : (isAccommodationNumeric ? `${sumAccommodationNumeric} SQFT` : accommodationList.join(' + '));
-        const computedCarpet = `${Math.round(sumConstructed * 0.85)} SQFT`;
+        const computedConstructed = `${sumConstructed} SQ.FT.`;
+        const computedValuation = `${sumValuation} SQ.FT.`;
+        const computedApproved = `${sumApproved} SQ.FT.`;
+        const computedPermissible = `${sumPermissible} SQ.FT.`;
+        const computedAccommodation = !hasAccommodation ? '0 SQ.FT.' : (isAccommodationNumeric ? `${sumAccommodationNumeric} SQ.FT.` : accommodationList.join(' + '));
+        const computedCarpet = `${Math.round(sumConstructed * 0.85)} SQ.FT.`;
         const computedSaleable = computedCarpet;
 
         const roofTypes = [];
@@ -2607,10 +2612,10 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                   <thead className="bg-slate-200/50 text-slate-700 font-bold border-b border-slate-300">
                     <tr>
                       <th className="p-2 w-48 border-r border-slate-300">FLOOR</th>
-                      <th className="p-2 w-28 border-r border-slate-300">CONSTRUCTED ACTUAL AREA AS PER SITE (SQ.FT)</th>
-                      <th className="p-2 w-28 border-r border-slate-300">APPROVED AREA AS PER PLAN(SQ.FT)</th>
-                      <th className="p-2 w-28 border-r border-slate-300">PERMISSIBLE AREA AS PER BYELAWS (SQ.FT)</th>
-                      <th className="p-2 w-28 border-r border-slate-300">AREA CONSIDERED FOR VALUATION (SQ.FT) / FAR 2</th>
+                      <th className="p-2 w-28 border-r border-slate-300">CONSTRUCTED ACTUAL AREA AS PER SITE (SQ.FT.)</th>
+                      <th className="p-2 w-28 border-r border-slate-300">APPROVED AREA AS PER PLAN(SQ.FT.)</th>
+                      <th className="p-2 w-28 border-r border-slate-300">PERMISSIBLE AREA AS PER BYELAWS (SQ.FT.)</th>
+                      <th className="p-2 w-28 border-r border-slate-300">AREA CONSIDERED FOR VALUATION (SQ.FT.) / FAR 2</th>
                       <th className="p-2 w-48 border-r border-slate-300">ACCOMMODATETION</th>
                       <th className="p-2 min-w-50 border-r border-slate-300">CURRENT USAGE</th>
                       <th className="p-2 w-10"></th>
@@ -2735,7 +2740,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                     <tr className="bg-slate-100 border-t-2 border-slate-300">
                       <td className="p-2 font-bold text-xs text-slate-700 border-r border-slate-300">
                         <div>
-                          TOTAL BUILT UP AREA (IN SQFT)
+                          TOTAL BUILT UP AREA (IN SQ.FT.)
                         </div>
                       </td>
                       <td className="p-2 font-bold text-slate-800 border-r border-slate-300">
@@ -2746,7 +2751,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                             value={computedConstructed}
                             disabled
                           />
-                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="sum of all entries in the CONSTRUCTED ACTUAL AREA AS PER SITE (SQ.FT) column">
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="sum of all entries in the CONSTRUCTED ACTUAL AREA AS PER SITE (SQ.FT.) column">
                             <Lock className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
                           </div>
                         </div>
@@ -2754,7 +2759,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       <td className="p-2 font-bold text-slate-800 border-r border-slate-300">
                         <div className="relative">
                           <input type="text" className={`${inputCls} font-bold pr-8 disabled:bg-gray-100 disabled:opacity-100 cursor-not-allowed`} disabled value={computedApproved} />
-                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="sum of all entries in the APPROVED AREA AS PER PLAN(SQ.FT) column">
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="sum of all entries in the APPROVED AREA AS PER PLAN(SQ.FT.) column">
                             <Lock className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
                           </div>
                         </div>
@@ -2762,7 +2767,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       <td className="p-2 font-bold text-slate-800 border-r border-slate-300">
                         <div className="relative">
                           <input type="text" className={`${inputCls} font-bold pr-8 disabled:bg-gray-100 disabled:opacity-100 cursor-not-allowed`} disabled value={computedPermissible} />
-                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="sum of all entries in the PERMISSIBLE AREA AS PER BYELAWS (SQ.FT) column">
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="sum of all entries in the PERMISSIBLE AREA AS PER BYELAWS (SQ.FT.) column">
                             <Lock className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
                           </div>
                         </div>
@@ -2770,7 +2775,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       <td className="p-2 font-bold text-slate-800 border-r border-slate-300">
                         <div className="relative">
                           <input type="text" className={`${inputCls} font-bold pr-8 disabled:bg-gray-100 disabled:opacity-100 cursor-not-allowed`} disabled value={computedValuation} />
-                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="sum of all entries in the AREA CONSIDERED FOR VALUATION (SQ.FT) / FAR 2 column">
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="sum of all entries in the AREA CONSIDERED FOR VALUATION (SQ.FT.) / FAR 2 column">
                             <Lock className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
                           </div>
                         </div>
@@ -2787,7 +2792,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                         <div className="flex flex-col gap-1 bg-amber-50 border border-amber-200 p-2 rounded">
                           <div className="flex items-start justify-between gap-2">
                             <span className="text-[10px] font-bold text-slate-800">
-                              TOTAL CARPET AREA(IN SQFT)
+                              TOTAL CARPET AREA(IN SQ.FT.)
                             </span>
                             <div className="shrink-0">
                               {renderEditSwitch('axisSbbTotalCarpetArea', false)}
@@ -2816,7 +2821,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       <td className="p-2 font-bold text-xs text-slate-800 text-right pr-4" colSpan={5}>
                         <div className="flex items-center justify-end gap-4">
                           <span>
-                            TOTAL SALEABLE AREA (IN SQFT.)
+                            TOTAL SALEABLE AREA (IN SQ.FT.)
                           </span>
                           {renderEditSwitch('axisSbbTotalSaleableArea', false)}
                         </div>
@@ -2881,7 +2886,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                     </div>
                   </div>
                   <textarea
-                    className={`${inputCls} resize-y`}
+                    className={`${textareaCls} resize-y`}
                     rows={1}
                     value={fields.axisSbbFSIAsPerPlanIsNA ? 'NA' : (fields.axisSbbFSIAsPerPlan || '')}
                     onChange={e => handleChange('axisSbbFSIAsPerPlan', e.target.value.toUpperCase())}
@@ -3045,7 +3050,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       </div>
                       
                       <textarea
-                        className={`${inputCls} resize-y font-medium text-slate-700 bg-amber-50/30 border-amber-200 focus:ring-amber-400 focus:border-amber-400`}
+                        className={`${textareaCls} resize-y font-medium text-slate-700 bg-amber-50/30 border-amber-200 focus:ring-amber-400 focus:border-amber-400`}
                         rows={2}
                         value={fields.axisSbbQualityOfConstructionIsNA ? 'NA' : (fields.axisSbbQualityOfConstructionEditOn ? (fields.axisSbbQualityOfConstruction || '') : `${roofStr} WITH MASONRY WALLS WITH ${floorTypes.length ? floorTypes.join('/') + ' FLOOR' : 'FLOOR'}`)}
                         onChange={e => handleChange('axisSbbQualityOfConstruction', e.target.value.toUpperCase())}
@@ -3107,7 +3112,8 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       className={`${inputCls}`}
                       value={fields.axisSbbCurrentLifeOfStructureIsNA ? 'NA' : (fields.axisSbbCurrentLifeOfStructure || '')}
                       onChange={val => handleChange('axisSbbCurrentLifeOfStructure', val)}
-                      disabled={isReadOnly || !!fields.axisSbbCurrentLifeOfStructureIsNA}
+                      naToggle
+                  disabled={isReadOnly || !!fields.axisSbbCurrentLifeOfStructureIsNA}
                       suffix="Years"
                     />
                   </div>
@@ -3123,7 +3129,8 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       className={`${inputCls}`}
                       value={fields.axisSbbProjectedLifeOfStructureIsNA ? 'NA' : (fields.axisSbbProjectedLifeOfStructure || '')}
                       onChange={val => handleChange('axisSbbProjectedLifeOfStructure', val)}
-                      disabled={isReadOnly || !!fields.axisSbbProjectedLifeOfStructureIsNA}
+                      naToggle
+                  disabled={isReadOnly || !!fields.axisSbbProjectedLifeOfStructureIsNA}
                       suffix="Years"
                     />
                   </div>
@@ -3184,10 +3191,16 @@ export const AXIS_SBB_CONFIG: BankConfig = {
         const govtBuildingAmount = Number(fields.axisSbbGovtBuildingAreaIsNA ? 0 : (fields.axisSbbGovtBuildingAreaEditOn ? fields.axisSbbGovtBuildingArea : buildingAreaPrefill)) * Number(fields.axisSbbGovtBuildingRate || 0);
 
         // Summary calculations
+        const sbbDistPctRaw = String(fields.axisSbbDistressPct ?? '90').replace(/[^0-9.]/g, '').trim();
+        const sbbRealPctRaw = String(fields.axisSbbRealizablePct ?? '95').replace(/[^0-9.]/g, '').trim();
+        const sbbInsPctRaw = String(fields.axisSbbInsurablePct ?? '85').replace(/[^0-9.]/g, '').trim();
+        const sbbDistPct = sbbDistPctRaw === '' ? 90 : Math.min(100, parseFloat(sbbDistPctRaw) || 0);
+        const sbbRealPct = sbbRealPctRaw === '' ? 95 : Math.min(100, parseFloat(sbbRealPctRaw) || 0);
+        const sbbInsPct = sbbInsPctRaw === '' ? 85 : Math.min(100, parseFloat(sbbInsPctRaw) || 0);
         const marketValueComp = totalSayComp;
-        const distressValueComp = marketValueComp * 0.90;
-        const realizableValueComp = marketValueComp * 0.95;
-        const insurableValueComp = buildingAmount * 0.85;
+        const distressValueComp = marketValueComp * (sbbDistPct / 100);
+        const realizableValueComp = marketValueComp * (sbbRealPct / 100);
+        const insurableValueComp = buildingAmount * (sbbInsPct / 100);
 
         return (
           <div className="animate-fade-in space-y-6">
@@ -3198,8 +3211,8 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                   <thead className="bg-[#ECFDF5] border-b border-[#A7F3D0]">
                     <tr className="text-left text-xs font-bold text-[#065F46] divide-x divide-[#A7F3D0]">
                       <th className="p-3 w-48">ITEM DESCRIPTION</th>
-                      <th className="p-3">AREA (SQ.FT)</th>
-                      <th className="p-3">RATE PER SQ.FT (RS.)</th>
+                      <th className="p-3">AREA (SQ.FT.)</th>
+                      <th className="p-3">RATE PER SQ.FT. (RS.)</th>
                       <th className="p-3">AMOUNT (RS.)</th>
                     </tr>
                   </thead>
@@ -3236,7 +3249,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           </div>
                           <div className="relative mt-1">
                             <input type="number" step="0.01" className="w-full text-base p-2 border-gray-300 rounded-md shadow-sm bg-gray-100 cursor-not-allowed font-bold disabled:text-gray-500 pr-8" value={fields.axisSbbValuationLandAmountIsNA ? '' : landAmount.toFixed(2)} disabled />
-                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="AREA (SQ.FT) * RATE PER SQ.FT (RS.)">
+                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="AREA (SQ.FT.) * RATE PER SQ.FT. (RS.)">
                               <Lock className="w-5 h-5 text-[#065F46] group-hover:text-emerald-900" />
                             </div>
                           </div>
@@ -3260,7 +3273,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           <div className="relative mt-1">
                             <input type="number" step="0.01" className={`w-full text-base p-2 border-gray-300 rounded-md shadow-sm pr-8 focus:border-blue-500 focus:ring-blue-500 ${!fields.axisSbbValuationBuildingAreaEditOn || isReadOnly ? 'bg-gray-100 cursor-not-allowed disabled:opacity-100' : 'bg-white'}`} value={fields.axisSbbValuationBuildingAreaIsNA ? '' : (fields.axisSbbValuationBuildingAreaEditOn ? (fields.axisSbbValuationBuildingArea || '') : buildingAreaPrefill)} onChange={e => handleChange('axisSbbValuationBuildingArea', e.target.value)} disabled={isReadOnly || !!fields.axisSbbValuationBuildingAreaIsNA || !fields.axisSbbValuationBuildingAreaEditOn} />
                             {!fields.axisSbbValuationBuildingAreaEditOn && (
-                              <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefilled from Section 8 "TOTAL BUILT UP AREA (IN SQFT)"'>
+                              <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefilled from Section 8 "TOTAL BUILT UP AREA (IN SQ.FT.)"'>
                                 <Lock className="w-5 h-5 text-[#065F46] group-hover:text-emerald-900" />
                               </div>
                             )}
@@ -3280,7 +3293,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           </div>
                           <div className="relative mt-1">
                             <input type="number" step="0.01" className="w-full text-base p-2 border-gray-300 rounded-md shadow-sm bg-gray-100 cursor-not-allowed font-bold disabled:text-gray-500 pr-8" value={fields.axisSbbValuationBuildingAmountIsNA ? '' : buildingAmount.toFixed(2)} disabled />
-                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="AREA (SQ.FT) * RATE PER SQ.FT (RS.)">
+                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="AREA (SQ.FT.) * RATE PER SQ.FT. (RS.)">
                               <Lock className="w-5 h-5 text-[#065F46] group-hover:text-emerald-900" />
                             </div>
                           </div>
@@ -3309,7 +3322,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           </div>
                           <div className="relative mt-1">
                             <input type="number" step="0.01" className="w-full text-base p-2 border-gray-300 rounded-md shadow-sm bg-gray-100 cursor-not-allowed font-bold disabled:text-gray-500 pr-8" value={fields.axisSbbValuationAmenitiesAmountIsNA ? '' : amenitiesAmount.toFixed(2)} disabled />
-                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="AREA (SQ.FT) * RATE PER SQ.FT (RS.)">
+                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="AREA (SQ.FT.) * RATE PER SQ.FT. (RS.)">
                               <Lock className="w-5 h-5 text-[#065F46] group-hover:text-emerald-900" />
                             </div>
                           </div>
@@ -3364,8 +3377,8 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                   <thead className="bg-[#F9F5FF] border-b border-[#E9D5FF]">
                     <tr className="text-left text-xs font-bold text-[#581C87] divide-x divide-[#E9D5FF]">
                       <th className="p-3 w-48">ITEM DESCRIPTION</th>
-                      <th className="p-3">AREA (SQ.FT)</th>
-                      <th className="p-3">GUIDELINE RATE PER SQ.FT (RS.)</th>
+                      <th className="p-3">AREA (SQ.FT.)</th>
+                      <th className="p-3">GUIDELINE RATE PER SQ.FT. (RS.)</th>
                       <th className="p-3">
                         GOVT. GUIDELINE VALUE (RS.)
                       </th>
@@ -3401,7 +3414,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           <div className="flex justify-end">{renderNaToggle('axisSbbGovtLandAmount')}</div>
                           <div className="relative mt-1">
                             <input type="number" step="0.01" className="w-full text-base p-2 border-gray-300 rounded-md shadow-sm bg-gray-100 cursor-not-allowed pr-8 disabled:opacity-100 font-bold text-gray-600" value={fields.axisSbbGovtLandAmountIsNA ? '' : govtLandAmount.toFixed(2)} disabled />
-                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="AREA (SQ.FT) * GUIDELINE RATE PER SQ.FT (RS.)">
+                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="AREA (SQ.FT.) * GUIDELINE RATE PER SQ.FT. (RS.)">
                               <Lock className="w-5 h-5 text-gray-400 group-hover:text-gray-600" />
                             </div>
                           </div>
@@ -3419,7 +3432,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           <div className="relative mt-1">
                             <input type="number" step="0.01" className={`w-full text-base p-2 border-gray-300 rounded-md shadow-sm pr-8 focus:border-blue-500 focus:ring-blue-500 ${!fields.axisSbbGovtBuildingAreaEditOn || isReadOnly ? 'bg-gray-100 cursor-not-allowed disabled:opacity-100' : 'bg-white'}`} value={fields.axisSbbGovtBuildingAreaIsNA ? '' : (fields.axisSbbGovtBuildingAreaEditOn ? (fields.axisSbbGovtBuildingArea || '') : buildingAreaPrefill)} onChange={e => handleChange('axisSbbGovtBuildingArea', e.target.value)} disabled={isReadOnly || !!fields.axisSbbGovtBuildingAreaIsNA || !fields.axisSbbGovtBuildingAreaEditOn} />
                             {!fields.axisSbbGovtBuildingAreaEditOn && (
-                              <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefilled from Section 8 "TOTAL BUILT UP AREA (IN SQFT)"'>
+                              <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefilled from Section 8 "TOTAL BUILT UP AREA (IN SQ.FT.)"'>
                                 <Lock className="w-5 h-5 text-gray-400 group-hover:text-gray-600" />
                               </div>
                             )}
@@ -3437,7 +3450,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                           <div className="flex justify-end">{renderNaToggle('axisSbbGovtBuildingAmount')}</div>
                           <div className="relative mt-1">
                             <input type="number" step="0.01" className="w-full text-base p-2 border-gray-300 rounded-md shadow-sm bg-gray-100 cursor-not-allowed pr-8 disabled:opacity-100 font-bold text-gray-600" value={fields.axisSbbGovtBuildingAmountIsNA ? '' : govtBuildingAmount.toFixed(2)} disabled />
-                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="AREA (SQ.FT) * GUIDELINE RATE PER SQ.FT (RS.)">
+                            <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="AREA (SQ.FT.) * GUIDELINE RATE PER SQ.FT. (RS.)">
                               <Lock className="w-5 h-5 text-gray-400 group-hover:text-gray-600" />
                             </div>
                           </div>
@@ -3464,9 +3477,15 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                 </div>
                 
                 <div className="flex flex-col gap-1 justify-between h-full bg-white p-4 rounded-lg shadow-sm border border-yellow-100">
-                  <div className="flex justify-between items-center mb-2">
-                    <label className="text-sm font-bold text-gray-700">Distressed / Forced Sale Value (90%) <span style={{ color: 'red', fontWeight: 'bold' }}>[Formula: Market Value * 0.90 = Distressed / Forced Sale Value]</span></label>
-                    <div className="flex gap-4">
+                  <div className="flex justify-between items-center mb-2 gap-2 flex-wrap">
+                    <label className="text-sm font-bold text-gray-700">Distressed / Forced Sale Value ({sbbDistPct}%) <span style={{ color: 'red', fontWeight: 'bold' }}>[Formula: Market Value * {(sbbDistPct / 100).toFixed(2)} = Distressed / Forced Sale Value]</span></label>
+                    <div className="flex items-center gap-3">
+                      {!isReadOnly && (
+                        <div className="flex items-center gap-1 text-xs">
+                          <input type="text" inputMode="decimal" className="w-12 px-1.5 py-0.5 border border-gray-300 rounded text-center font-bold text-gray-800" value={fields.axisSbbDistressPct ?? '90'} onChange={e => handleChange('axisSbbDistressPct', e.target.value.replace(/[^0-9.]/g, ''))} />
+                          <span className="font-semibold text-gray-600">%</span>
+                        </div>
+                      )}
                       {renderEditSwitch('axisSbbFinalDistressValue', !!fields.axisSbbFinalDistressValueIsNA)}
                       {renderNaToggle('axisSbbFinalDistressValue')}
                     </div>
@@ -3475,9 +3494,15 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                 </div>
 
                 <div className="flex flex-col gap-1 justify-between h-full bg-white p-4 rounded-lg shadow-sm border border-yellow-100">
-                  <div className="flex justify-between items-center mb-2">
-                    <label className="text-sm font-bold text-gray-700">Realizable Value (95%) <span style={{ color: 'red', fontWeight: 'bold' }}>[Formula: Market Value * 0.95 = Realizable Value]</span></label>
-                    <div className="flex gap-4">
+                  <div className="flex justify-between items-center mb-2 gap-2 flex-wrap">
+                    <label className="text-sm font-bold text-gray-700">Realizable Value ({sbbRealPct}%) <span style={{ color: 'red', fontWeight: 'bold' }}>[Formula: Market Value * {(sbbRealPct / 100).toFixed(2)} = Realizable Value]</span></label>
+                    <div className="flex items-center gap-3">
+                      {!isReadOnly && (
+                        <div className="flex items-center gap-1 text-xs">
+                          <input type="text" inputMode="decimal" className="w-12 px-1.5 py-0.5 border border-gray-300 rounded text-center font-bold text-gray-800" value={fields.axisSbbRealizablePct ?? '95'} onChange={e => handleChange('axisSbbRealizablePct', e.target.value.replace(/[^0-9.]/g, ''))} />
+                          <span className="font-semibold text-gray-600">%</span>
+                        </div>
+                      )}
                       {renderEditSwitch('axisSbbFinalRealizableValue', !!fields.axisSbbFinalRealizableValueIsNA)}
                       {renderNaToggle('axisSbbFinalRealizableValue')}
                     </div>
@@ -3486,9 +3511,15 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                 </div>
 
                 <div className="flex flex-col gap-1 justify-between h-full bg-white p-4 rounded-lg shadow-sm border border-yellow-100">
-                  <div className="flex justify-between items-center mb-2">
-                    <label className="text-sm font-bold text-gray-700">Insurable Value (App.) (Construction Value) <span style={{ color: 'red', fontWeight: 'bold' }}>[Formula: Building_Valuation_Amount * 0.85 = Insurable Value]</span></label>
-                    <div className="flex gap-4">
+                  <div className="flex justify-between items-center mb-2 gap-2 flex-wrap">
+                    <label className="text-sm font-bold text-gray-700">Insurable Value (App.) ({sbbInsPct}% of Construction Value) <span style={{ color: 'red', fontWeight: 'bold' }}>[Formula: Building_Valuation_Amount * {(sbbInsPct / 100).toFixed(2)} = Insurable Value]</span></label>
+                    <div className="flex items-center gap-3">
+                      {!isReadOnly && (
+                        <div className="flex items-center gap-1 text-xs">
+                          <input type="text" inputMode="decimal" className="w-12 px-1.5 py-0.5 border border-gray-300 rounded text-center font-bold text-gray-800" value={fields.axisSbbInsurablePct ?? '85'} onChange={e => handleChange('axisSbbInsurablePct', e.target.value.replace(/[^0-9.]/g, ''))} />
+                          <span className="font-semibold text-gray-600">%</span>
+                        </div>
+                      )}
                       {renderEditSwitch('axisSbbFinalInsurableValue', !!fields.axisSbbFinalInsurableValueIsNA)}
                       {renderNaToggle('axisSbbFinalInsurableValue')}
                     </div>
@@ -3542,7 +3573,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
         const approachRoad = fields.axisSbbRoadWidthMaterial || '';
         const farComp = fields.axisSbbStructureConfirmingByelaws || '';
 
-        const synthesizedRemarks = `The subject property is a ${structVal} structured building (${floorBreakdown}) having total land area of ${areaStr} and total built-up area of ${buaStr} sq.ft. The property is approximately ${age} years old and currently ${occupancy}. It is located at ${location} under the jurisdiction of ${corp}. Basic civic amenities are ${civicRadius}. The property is situated at a distance of ${cityDist} from the city centre and is accessible via a ${approachRoad}. Structure compliance to byelaws: ${farComp}.`;
+        const synthesizedRemarks = `The subject property is a ${structVal} structured building (${floorBreakdown}) having total land area of ${areaStr} and total built-up area of ${buaStr} Sq.ft. The property is approximately ${age} years old and currently ${occupancy}. It is located at ${location} under the jurisdiction of ${corp}. Basic civic amenities are ${civicRadius}. The property is situated at a distance of ${cityDist} from the city centre and is accessible via a ${approachRoad}. Structure compliance to byelaws: ${farComp}.`;
 
         return (
           <div className="space-y-4">
@@ -3560,7 +3591,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                       {renderNaToggle('axisSbbRemarks')}
                     </div>
                   </div>
-                  <textarea rows={8} className={`${inputCls} resize-y ${fields.axisSbbRemarksEditOn ? 'bg-white border-blue-300' : ''}`} value={fields.axisSbbRemarksIsNA ? '' : (fields.axisSbbRemarksEditOn ? (fields.axisSbbRemarks || '') : synthesizedRemarks)} onChange={e => handleChange('axisSbbRemarks', e.target.value)} disabled={isReadOnly || !!fields.axisSbbRemarksIsNA || !fields.axisSbbRemarksEditOn} />
+                  <textarea rows={8} className={`${textareaCls} resize-y ${fields.axisSbbRemarksEditOn ? 'bg-white border-blue-300' : ''}`} value={fields.axisSbbRemarksIsNA ? '' : (fields.axisSbbRemarksEditOn ? (fields.axisSbbRemarks || '') : synthesizedRemarks)} onChange={e => handleChange('axisSbbRemarks', e.target.value)} disabled={isReadOnly || !!fields.axisSbbRemarksIsNA || !fields.axisSbbRemarksEditOn} />
                 </div>
 
                 <div className="flex flex-col gap-1">
@@ -3568,7 +3599,7 @@ export const AXIS_SBB_CONFIG: BankConfig = {
                     <label className="text-xs font-bold text-gray-700">NOTE:-</label>
                     {renderNaToggle('axisSbbRemarksNote')}
                   </div>
-                  <textarea rows={2} className={`${inputCls} resize-y`} value={fields.axisSbbRemarksNoteIsNA ? '' : (fields.axisSbbRemarksNote || '')} onChange={e => handleChange('axisSbbRemarksNote', e.target.value)} disabled={isReadOnly || !!fields.axisSbbRemarksNoteIsNA} />
+                  <textarea rows={2} className={`${textareaCls} resize-y`} value={fields.axisSbbRemarksNoteIsNA ? '' : (fields.axisSbbRemarksNote || '')} onChange={e => handleChange('axisSbbRemarksNote', e.target.value)} disabled={isReadOnly || !!fields.axisSbbRemarksNoteIsNA} />
                 </div>
               </div>
             </div>

@@ -355,7 +355,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                   <div className="col-span-1 md:col-span-2">
                     <Field label="Property Address (as per initiation)">
                       <textarea
-                        className={`${inputCls} resize-y min-h-15`}
+                        className={`${inputCls} resize-y min-h-15 text-justify`}
                         rows={2}
                         value={fields.clixPropertyAddressInitiation || ''}
                         onChange={e => handleChange('clixPropertyAddressInitiation', e.target.value)}
@@ -373,7 +373,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                     }>
                       <div className="relative">
                         <textarea 
-                          className={`${inputCls} pr-10 resize-y min-h-15 ${fields.clixPropertyAddressSiteEdit ? 'bg-[#A7F3D0] border-emerald-500 font-bold text-emerald-800' : 'bg-white text-gray-700'}`} 
+                          className={`${inputCls} pr-10 resize-y min-h-15 text-justify ${fields.clixPropertyAddressSiteEdit ? 'bg-[#A7F3D0] border-emerald-500 font-bold text-emerald-800' : 'bg-white text-gray-700'}`} 
                           rows={2}
                           value={fields.clixPropertyAddressSiteEdit ? (fields.clixPropertyAddressSite || '') : (fields.clixPropertyAddressInitiation || '')} 
                           onChange={e => handleChange('clixPropertyAddressSite', e.target.value)} 
@@ -398,7 +398,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                     }>
                       <div className="relative">
                         <textarea 
-                          className={`${inputCls} pr-10 resize-y min-h-15 ${fields.clixPropertyAddressDocsEdit ? 'bg-[#A7F3D0] border-emerald-500 font-bold text-emerald-800' : 'bg-white text-gray-700'}`} 
+                          className={`${inputCls} pr-10 resize-y min-h-15 text-justify ${fields.clixPropertyAddressDocsEdit ? 'bg-[#A7F3D0] border-emerald-500 font-bold text-emerald-800' : 'bg-white text-gray-700'}`} 
                           rows={2}
                           value={fields.clixPropertyAddressDocsEdit ? (fields.clixPropertyAddressDocs || '') : (fields.clixPropertyAddressInitiation || '')} 
                           onChange={e => handleChange('clixPropertyAddressDocs', e.target.value)} 
@@ -783,7 +783,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                     {(Array.isArray(fields.clixPropertyIdentifiedThrough) ? fields.clixPropertyIdentifiedThrough : []).includes('Custom') && (
                       <textarea
                         placeholder="Enter custom identification method"
-                        className={`${inputCls} mt-2 resize-y min-h-15`}
+                        className={`${inputCls} mt-2 resize-y min-h-15 text-justify`}
                         rows={2}
                         value={fields.clixPropertyIdentifiedThroughCustom || ''}
                         onChange={e => handleChange('clixPropertyIdentifiedThroughCustom', e.target.value)}
@@ -1012,7 +1012,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                         </div>
                       }>
                         <textarea
-                          className={`${inputCls} resize-y min-h-15`}
+                          className={`${inputCls} resize-y min-h-15 text-justify`}
                           rows={2}
                           value={floor.description}
                           onChange={e => updateFloor(floor.id, 'description', e.target.value)}
@@ -1751,7 +1751,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                   </Field>
                   {fields.clixS8DemarcationMatching === 'No' && !fields.clixS8DemarcationMatchingNA && (
                     <textarea 
-                      className={`${inputCls} bg-white mt-2`} 
+                      className={`${inputCls} bg-white mt-2 text-justify`} 
                       rows={3}
                       placeholder="Explanation for Mismatch"
                       value={fields.clixS8DemarcationMismatchExplanation || ''} 
@@ -1768,7 +1768,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                   </div>
                 }>
                   <textarea 
-                    className={`${inputCls} ${fields.clixS8NotesForDemarcationNA ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`} 
+                    className={`${inputCls} text-justify ${fields.clixS8NotesForDemarcationNA ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`} 
                     rows={3}
                     value={fields.clixS8NotesForDemarcationNA ? 'NA' : (fields.clixS8NotesForDemarcation || '')} 
                     onChange={e => handleChange('clixS8NotesForDemarcation', e.target.value)} 
@@ -1987,9 +1987,9 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                   <thead className="text-xs text-gray-700 uppercase bg-teal-100">
                     <tr>
                       <th className="px-4 py-2 min-w-37.5">Floor</th>
-                      <th className="px-4 py-2 min-w-50">Area (Sale deed) (Sq.Ft.)</th>
-                      <th className="px-4 py-2 min-w-50">Area (as per actual) (Sq.Ft.)</th>
-                      <th className="px-4 py-2 min-w-62.5">Area Adopted for valuation (Sq.Ft.)</th>
+                      <th className="px-4 py-2 min-w-50">Area (Sale deed) (Sq.ft.)</th>
+                      <th className="px-4 py-2 min-w-50">Area (as per actual) (Sq.ft.)</th>
+                      <th className="px-4 py-2 min-w-62.5">Area Adopted for valuation (Sq.ft.)</th>
                       <th className="px-4 py-2 min-w-50">Occupancy Status</th>
                     </tr>
                   </thead>
@@ -2118,7 +2118,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label={
                   <div className="w-full flex items-center justify-between">
-                    <span>Total Built-up area (Sq.Ft.)</span>
+                    <span>Total Built-up area (Sq.ft.)</span>
                     <div className="flex items-center gap-2">
                       {renderEditSwitch('clixEnableS9TotalBuaAdoptedEdit', fields, handleChange, isReadOnly, fields.clixS9TotalBuaAdoptedNA)}
                       {renderNaToggle('clixS9TotalBuaAdoptedNA', fields, handleChange, isReadOnly)}
@@ -2369,8 +2369,8 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                   <thead className="text-xs text-gray-700 uppercase bg-indigo-100">
                     <tr>
                       <th className="px-4 py-2 min-w-37.5">Floor</th>
-                      <th className="px-4 py-2 min-w-50">Area (Sqft)</th>
-                      <th className="px-4 py-2 min-w-50">Rate (per Sqft)</th>
+                      <th className="px-4 py-2 min-w-50">Area (Sq.ft.)</th>
+                      <th className="px-4 py-2 min-w-50">Rate (per Sq.ft.)</th>
                       <th className="px-4 py-2 min-w-50">Amount (Rs)</th>
                     </tr>
                   </thead>
@@ -2418,10 +2418,10 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
                                       value={rowData.areaNA ? 'NA' : finalArea} 
                                       readOnly 
                                       disabled={isReadOnly || rowData.areaNA}
-                                      title='>>Prefill from section 9, "Area Adopted for valuation (Sq.Ft.)"<<'
+                                      title='>>Prefill from section 9, "Area Adopted for valuation (Sq.ft.)"<<'
                                     />
                                     {!rowData.areaNA && (
-                                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='>>Prefill from section 9, "Area Adopted for valuation (Sq.Ft.)"<<'>
+                                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='>>Prefill from section 9, "Area Adopted for valuation (Sq.ft.)"<<'>
                                         <Lock className="w-4 h-4 text-emerald-800 group-hover:text-emerald-900" />
                                       </div>
                                     )}
@@ -2897,7 +2897,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
             editorRef.current?.focus();
             onChange(editorRef.current?.innerHTML || '');
           };
-          if (na) return <textarea className={`\${className} bg-gray-100 cursor-not-allowed`} value="NA" disabled rows={3} />;
+          if (na) return <textarea className={`\${className} bg-gray-100 cursor-not-allowed text-justify`} value="NA" disabled rows={3} />;
           return (
             <div className={`border rounded flex flex-col overflow-hidden \${className}`}>
               <div className="flex items-center gap-1 p-1 border-b bg-gray-50 text-gray-600">
@@ -2909,7 +2909,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
               <div
                 ref={editorRef}
                 contentEditable={!disabled}
-                className={`p-2 min-h-20 outline-none ${disabled ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
+                className={`p-2 min-h-20 outline-none text-justify ${disabled ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
                 onInput={(e) => onChange(e.currentTarget.innerHTML)}
                 onBlur={(e) => onChange(e.currentTarget.innerHTML)}
               />
@@ -3278,7 +3278,7 @@ export const CLIX_CAPITAL_CONFIG: BankConfig = {
     clixEnableS9FloorsDeviationEdit: false,
     clixS9FloorsDeviation: '', clixS9FloorsDeviationNA: false,
     
-    clixS9DemolitionList: 'NA',
+    clixS9DemolitionList: '',
 
     // Section 10 Variables
     clixS10ValuationRows: [],
@@ -3372,6 +3372,6 @@ export default function ClixCapital(props: BankReportBuilderProps) {
     <BankReportBuilder
       config={CLIX_CAPITAL_CONFIG}
       {...props}
-      />
+    />
   );
 }

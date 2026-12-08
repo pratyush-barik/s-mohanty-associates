@@ -128,7 +128,7 @@ export function AutoResizeTextarea({
       disabled={disabled}
       placeholder={placeholder}
       title={title}
-      className={`${inputCls} overflow-hidden resize-none transition-[height] duration-100 ${className}`}
+      className={`${inputCls} overflow-hidden resize-none transition-[height] duration-100 text-justify ${className}`}
     />
   );
 }
@@ -282,8 +282,11 @@ export function ValuationImmovablePropertySection({
     ? (fields.isfcPresentMarketValue ?? '')
     : autoPmvStr;
 
-  // 4. DISTRESS SALE VALUE: Auto-calculates as 75% of PRESENT MARKET VALUE
+  // 4. DISTRESS SALE VALUE: Auto-calculates as X% of PRESENT MARKET VALUE
   const isDistressEdit = Boolean(fields.isfcDistressSaleValueEditOn);
+  const distressPctRaw = String(fields.isfcDistressPct ?? '75').trim() || '75';
+  const distressPctNum = parseFloat(distressPctRaw);
+  const effectiveDistressPct = !isNaN(distressPctNum) ? distressPctNum : 75;
   const pmvNum = useMemo(() => {
     const cleaned = String(effectivePmv).replace(/[^0-9.]/g, '');
     return cleaned ? parseSafeFloat(cleaned) : 0;
@@ -291,10 +294,10 @@ export function ValuationImmovablePropertySection({
 
   const autoDistressStr = useMemo(() => {
     if (pmvNum > 0) {
-      return String(Math.round(pmvNum * 0.75));
+      return String(Math.round(pmvNum * (effectiveDistressPct / 100)));
     }
     return '';
-  }, [pmvNum]);
+  }, [pmvNum, effectiveDistressPct]);
 
   const effectiveDistress = isDistressEdit
     ? (fields.isfcDistressSaleValue ?? '')
@@ -441,24 +444,38 @@ export function ValuationImmovablePropertySection({
             label={
               <div className="flex items-center justify-between gap-2 w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                  DISTRESS SALE VALUE
+                  DISTRESS SALE VALUE ({distressPctRaw}%)
                 </span>
-                <EditSwitch
-                  checked={isDistressEdit}
-                  onChange={(val) => {
-                    handleChange('isfcDistressSaleValueEditOn', val);
-                    if (val && !fields.isfcDistressSaleValue) {
-                      handleChange('isfcDistressSaleValue', autoDistressStr);
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 bg-white border border-gray-300 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.isfcDistressPct ?? '75'}
+                      onChange={(e) => handleChange('isfcDistressPct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-gray-800 outline-none bg-transparent"
+                      title="Distress Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-gray-600">%</span>
+                  </div>
+                  <EditSwitch
+                    checked={isDistressEdit}
+                    onChange={(val) => {
+                      handleChange('isfcDistressSaleValueEditOn', val);
+                      if (val && !fields.isfcDistressSaleValue) {
+                        handleChange('isfcDistressSaleValue', autoDistressStr);
+                      }
+                    }}
+                    disabled={isReadOnly}
+                  />
+                </div>
               </div>
             }
           >
             <LockedFieldWrapper
               isLocked={!isDistressEdit}
-              tooltipMessage='>>Auto calculating from [Section 1 "PRESENT MARKET VALUE" * 0.75]<<'
+              tooltipMessage={`>>Auto calculating from [Section 1 "PRESENT MARKET VALUE" * ${effectiveDistressPct / 100}]<<`}
             >
               <div className="relative">
                 <input
@@ -475,7 +492,7 @@ export function ValuationImmovablePropertySection({
                     handleChange('distressSaleValue', e.target.value);
                   }}
                   disabled={isReadOnly || !isDistressEdit}
-                  title={!isDistressEdit ? '>>Auto calculating from [Section 1 "PRESENT MARKET VALUE" * 0.75]<<' : undefined}
+                  title={!isDistressEdit ? `>>Auto calculating from [Section 1 "PRESENT MARKET VALUE" * ${effectiveDistressPct / 100}]<<` : undefined}
                 />
                 {!isDistressEdit && (
                   <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
@@ -749,27 +766,16 @@ export function ApplicationDetailsSection({
             label={
               <div className="flex items-center justify-between gap-2 w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">Prospect no.</span>
-                <NaCheckbox
-                  checked={Boolean(fields.isfcProspectNoNA)}
-                  onChange={(checked) => {
-                    handleChange('isfcProspectNoNA', checked);
-                    if (checked) {
-                      handleChange('isfcProspectNo', 'NA');
-                    } else {
-                      handleChange('isfcProspectNo', fields.loanApplicationNumber || '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${fields.isfcProspectNoNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}`}
-              value={fields.isfcProspectNoNA ? 'NA' : (fields.isfcProspectNo ?? (fields.loanApplicationNumber || ''))}
+              className={`${inputCls} ${''}`}
+              value={(fields.isfcProspectNo ?? (fields.loanApplicationNumber || ''))}
               onChange={(e) => handleChange('isfcProspectNo', e.target.value)}
-              disabled={isReadOnly || fields.isfcProspectNoNA}
+              disabled={isReadOnly}
               placeholder="e.g. ISFC/PR/2026/1029"
             />
           </Field>
@@ -820,30 +826,19 @@ export function ApplicationDetailsSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Contact person s nos
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.isfcContactPersonNosNA)}
-                  onChange={(checked) => {
-                    handleChange('isfcContactPersonNosNA', checked);
-                    if (checked) {
-                      handleChange('isfcContactPersonNos', 'NA');
-                    } else {
-                      handleChange('isfcContactPersonNos', fields.contactNumber || '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="tel"
-              className={`${inputCls} ${fields.isfcContactPersonNosNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}`}
-              value={fields.isfcContactPersonNosNA ? 'NA' : (fields.isfcContactPersonNos ?? (fields.contactNumber || ''))}
+              className={`${inputCls} ${''}`}
+              value={(fields.isfcContactPersonNos ?? (fields.contactNumber || ''))}
               onChange={(e) => {
                 const cleaned = e.target.value.replace(/[^0-9+\s\-]/g, '');
                 handleChange('isfcContactPersonNos', cleaned);
               }}
-              disabled={isReadOnly || fields.isfcContactPersonNosNA}
+              disabled={isReadOnly}
               placeholder="e.g. +91 9876543210"
             />
           </Field>
@@ -998,18 +993,7 @@ export function ApplicationDetailsSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Documents details
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.isfcDocumentsDetailsNA)}
-                  onChange={(checked) => {
-                    handleChange('isfcDocumentsDetailsNA', checked);
-                    if (checked) {
-                      handleChange('isfcDocumentsDetails', 'NA');
-                    } else {
-                      handleChange('isfcDocumentsDetails', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
             span={2}
@@ -1017,9 +1001,9 @@ export function ApplicationDetailsSection({
             <AutoResizeTextarea
               rows={2}
               placeholder="Enter details of deeds, approved plans, mutaton, patta..."
-              value={fields.isfcDocumentsDetailsNA ? 'NA' : (fields.isfcDocumentsDetails ?? '')}
+              value={(fields.isfcDocumentsDetails ?? '')}
               onChange={(e) => handleChange('isfcDocumentsDetails', e.target.value)}
-              disabled={isReadOnly || fields.isfcDocumentsDetailsNA}
+              disabled={isReadOnly}
               className={fields.isfcDocumentsDetailsNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}
             />
           </Field>
@@ -1167,27 +1151,16 @@ export function ApplicationDetailsSection({
             label={
               <div className="flex items-center justify-between gap-2 w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">Landmark</span>
-                <NaCheckbox
-                  checked={Boolean(fields.isfcLandmarkNA)}
-                  onChange={(checked) => {
-                    handleChange('isfcLandmarkNA', checked);
-                    if (checked) {
-                      handleChange('isfcLandmark', 'NA');
-                    } else {
-                      handleChange('isfcLandmark', fields.landmark || '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${fields.isfcLandmarkNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}`}
-              value={fields.isfcLandmarkNA ? 'NA' : (fields.isfcLandmark ?? (fields.landmark || ''))}
+              className={`${inputCls} ${''}`}
+              value={(fields.isfcLandmark ?? (fields.landmark || ''))}
               onChange={(e) => handleChange('isfcLandmark', e.target.value)}
-              disabled={isReadOnly || fields.isfcLandmarkNA}
+              disabled={isReadOnly}
               placeholder="e.g. Near Royal Plaza"
             />
           </Field>
@@ -1419,18 +1392,7 @@ export function ApplicationDetailsSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Proximity to Other amenities
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.isfcProximityOtherAmenitiesNA)}
-                  onChange={(checked) => {
-                    handleChange('isfcProximityOtherAmenitiesNA', checked);
-                    if (checked) {
-                      handleChange('isfcProximityOtherAmenities', 'NA');
-                    } else {
-                      handleChange('isfcProximityOtherAmenities', fields.civicAmenitiesOther || '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
             span={3}
@@ -1438,9 +1400,9 @@ export function ApplicationDetailsSection({
             <AutoResizeTextarea
               rows={2}
               placeholder="Schools, banks, ATMs, market places, government offices etc..."
-              value={fields.isfcProximityOtherAmenitiesNA ? 'NA' : (fields.isfcProximityOtherAmenities ?? (fields.civicAmenitiesOther || ''))}
+              value={(fields.isfcProximityOtherAmenities ?? (fields.civicAmenitiesOther || ''))}
               onChange={(e) => handleChange('isfcProximityOtherAmenities', e.target.value)}
-              disabled={isReadOnly || fields.isfcProximityOtherAmenitiesNA}
+              disabled={isReadOnly}
               className={fields.isfcProximityOtherAmenitiesNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}
             />
           </Field>
@@ -1768,27 +1730,16 @@ export function ApplicationDetailsSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Property identification
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.isfcPropertyIdentificationNA)}
-                  onChange={(checked) => {
-                    handleChange('isfcPropertyIdentificationNA', checked);
-                    if (checked) {
-                      handleChange('isfcPropertyIdentification', 'NA');
-                    } else {
-                      handleChange('isfcPropertyIdentification', fields.propertyIdentification || 'Easy to identify');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${fields.isfcPropertyIdentificationNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}`}
-              value={fields.isfcPropertyIdentificationNA ? 'NA' : (fields.isfcPropertyIdentification ?? (fields.propertyIdentification || 'Easy to identify'))}
+              className={`${inputCls} ${''}`}
+              value={(fields.isfcPropertyIdentification ?? (fields.propertyIdentification || 'Easy to identify'))}
               onChange={(e) => handleChange('isfcPropertyIdentification', e.target.value)}
-              disabled={isReadOnly || fields.isfcPropertyIdentificationNA}
+              disabled={isReadOnly}
               placeholder="e.g. Easy to identify"
             />
           </Field>
@@ -1848,7 +1799,7 @@ export function ApplicationDetailsSection({
             label={
               <div className="flex items-center justify-between gap-2 w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                  Sanctioned area (Sq.Ft.)
+                  Sanctioned area (Sq.ft.)
                 </span>
                 <NaCheckbox
                   checked={Boolean(fields.isfcSanctionedAreaNA)}
@@ -1869,7 +1820,8 @@ export function ApplicationDetailsSection({
               className={`${inputCls} ${fields.isfcSanctionedAreaNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}`}
               value={fields.isfcSanctionedAreaNA ? 'NA' : (fields.isfcSanctionedArea ?? (fields.sanctionedArea || ''))}
               onChange={(val) => handleChange('isfcSanctionedArea', val)}
-              disabled={isReadOnly || fields.isfcSanctionedAreaNA}
+              naToggle
+                  disabled={isReadOnly || fields.isfcSanctionedAreaNA}
               suffix="Sq.ft."
             />
           </Field>
@@ -1886,7 +1838,8 @@ export function ApplicationDetailsSection({
               className={inputCls}
               value={fields.isfcConstructedArea ?? (fields.constructedArea || fields.builtUpArea || '')}
               onChange={(val) => handleChange('isfcConstructedArea', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               suffix="Sq.ft."
             />
           </Field>
@@ -2009,18 +1962,6 @@ export function ApplicationDetailsSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Setback deviation comments, if any
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.isfcSetbackDeviationCommentsNA)}
-                  onChange={(checked) => {
-                    handleChange('isfcSetbackDeviationCommentsNA', checked);
-                    if (checked) {
-                      handleChange('isfcSetbackDeviationComments', 'NA');
-                    } else {
-                      handleChange('isfcSetbackDeviationComments', fields.setbackDeviationComments || '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
               </div>
             }
             span={2}
@@ -2028,10 +1969,9 @@ export function ApplicationDetailsSection({
             <AutoResizeTextarea
               rows={2}
               placeholder="Front, rear, side setback observations..."
-              value={fields.isfcSetbackDeviationCommentsNA ? 'NA' : (fields.isfcSetbackDeviationComments ?? (fields.setbackDeviationComments || ''))}
+              value={fields.isfcSetbackDeviationComments ?? (fields.setbackDeviationComments || '')}
               onChange={(e) => handleChange('isfcSetbackDeviationComments', e.target.value)}
-              disabled={isReadOnly || fields.isfcSetbackDeviationCommentsNA}
-              className={fields.isfcSetbackDeviationCommentsNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -2591,7 +2531,7 @@ export function TechnicalDetailsSection({
             label={
               <div className="flex items-center justify-between gap-2 w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                  Total permissible area (Sq.Ft.)
+                  Total permissible area (Sq.ft.)
                 </span>
                 <EditSwitch
                   checked={isPermissibleAreaEdit}
@@ -2638,7 +2578,7 @@ export function TechnicalDetailsSection({
             label={
               <div className="flex items-center justify-between gap-2 w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                  Total constructed area (Sq.Ft.)
+                  Total constructed area (Sq.ft.)
                 </span>
                 <EditSwitch
                   checked={isConstructedAreaEdit}
@@ -2691,7 +2631,7 @@ export function TechnicalDetailsSection({
           >
             <AutoResizeTextarea
               rows={2}
-              placeholder="e.g. 10,890 Sq.Ft. (0.25 Acres / 25 Decimals) with boundaries and shape details..."
+              placeholder="e.g. 10,890 Sq.ft. (0.25 Acres / 25 Decimals) with boundaries and shape details..."
               value={fields.isfcLandArea ?? (fields.plotArea || fields.landArea || '')}
               onChange={(e) => handleChange('isfcLandArea', e.target.value)}
               disabled={isReadOnly}
@@ -2716,8 +2656,8 @@ export function TechnicalDetailsSection({
                 <tr>
                   <th className="px-4 py-3 w-48">Floor Level</th>
                   <th className="px-4 py-3 w-24 text-center">NA</th>
-                  <th className="px-4 py-3">Constructed area (Sq.Ft.)</th>
-                  <th className="px-4 py-3">Permissible area (Sq.Ft.)</th>
+                  <th className="px-4 py-3">Constructed area (Sq.ft.)</th>
+                  <th className="px-4 py-3">Permissible area (Sq.ft.)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-emerald-200/60">
@@ -2787,7 +2727,7 @@ export function TechnicalDetailsSection({
                     Total Floor Area Calculated:
                   </td>
                   <td className="px-4 py-3 text-emerald-800">
-                    {totalFloorConstructed > 0 ? `${totalFloorConstructed.toLocaleString('en-IN')} Sq.Ft.` : '—'}
+                    {totalFloorConstructed > 0 ? `${totalFloorConstructed.toLocaleString('en-IN')} Sq.ft.` : '—'}
                   </td>
                   <td className="px-4 py-3 text-gray-500 text-xs font-normal">
                     (Auto-sum of constructed areas above)
@@ -3068,10 +3008,13 @@ export function ValuationSection({
     }
   }, [isTotalValueEdit, autoTotalValueNum, fields.isfcSection5TotalValue, handleChange]);
 
-  // Forced market value: 75% of Total value
+  // Forced market value: X% of Total value
   const isForcedValueEdit = Boolean(fields.isfcForcedMarketValueEditOn);
+  const forcedPctRaw = String(fields.isfcForcedMarketPct ?? '75').trim() || '75';
+  const forcedPctNum = parseFloat(forcedPctRaw);
+  const effectiveForcedPct = !isNaN(forcedPctNum) ? forcedPctNum : 75;
   const effectiveTotalValueNum = parseFloat(String(effectiveTotalValue).replace(/[^0-9.]/g, '')) || 0;
-  const autoForcedValueNum = effectiveTotalValueNum > 0 ? Math.round(effectiveTotalValueNum * 0.75) : 0;
+  const autoForcedValueNum = effectiveTotalValueNum > 0 ? Math.round(effectiveTotalValueNum * (effectiveForcedPct / 100)) : 0;
   const autoForcedValueStr = autoForcedValueNum > 0 ? String(autoForcedValueNum) : '';
 
   const effectiveForcedMarketValue = isForcedValueEdit
@@ -3103,8 +3046,8 @@ export function ValuationSection({
             <thead className="bg-purple-100/90 text-xs uppercase font-semibold text-purple-900 border-b border-purple-200">
               <tr>
                 <th className="px-4 py-3 w-36">Item</th>
-                <th className="px-4 py-3">Area (Sq.Ft.)</th>
-                <th className="px-4 py-3">Rate (₹ / Sq.Ft.)</th>
+                <th className="px-4 py-3">Area (Sq.ft.)</th>
+                <th className="px-4 py-3">Rate (₹ / Sq.ft.)</th>
                 <th className="px-4 py-3">Total amount (₹)</th>
               </tr>
             </thead>
@@ -3317,27 +3260,16 @@ export function ValuationSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Additional amenities (₹)
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.isfcAdditionalAmenitiesNA)}
-                  onChange={(checked) => {
-                    handleChange('isfcAdditionalAmenitiesNA', checked);
-                    if (checked) {
-                      handleChange('isfcAdditionalAmenitiesVal', '0');
-                    } else {
-                      handleChange('isfcAdditionalAmenitiesVal', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type={fields.isfcAdditionalAmenitiesNA ? 'text' : 'number'}
-              className={`${inputCls} ${fields.isfcAdditionalAmenitiesNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}`}
-              value={fields.isfcAdditionalAmenitiesNA ? 'NA' : (fields.isfcAdditionalAmenitiesVal ?? '')}
+              className={`${inputCls} ${''}`}
+              value={(fields.isfcAdditionalAmenitiesVal ?? '')}
               onChange={(e) => handleChange('isfcAdditionalAmenitiesVal', e.target.value)}
-              disabled={isReadOnly || fields.isfcAdditionalAmenitiesNA}
+              disabled={isReadOnly}
             />
           </Field>
 
@@ -3551,7 +3483,8 @@ export function ValuationSection({
               className={`${inputCls} ${fields.isfcGovtRateValueNA ? 'bg-gray-100 cursor-not-allowed text-gray-500 italic' : ''}`}
               value={fields.isfcGovtRateValueNA ? 'NA' : (fields.isfcGovtRateValue ?? '')}
               onChange={(val) => handleChange('isfcGovtRateValue', val)}
-              disabled={isReadOnly || fields.isfcGovtRateValueNA}
+              naToggle
+                  disabled={isReadOnly || fields.isfcGovtRateValueNA}
               prefix="Rs."
             />
           </Field>
@@ -3561,24 +3494,38 @@ export function ValuationSection({
             label={
               <div className="flex items-center justify-between gap-2 w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                  Forced market value (₹)
+                  Forced market value ({forcedPctRaw}% ₹)
                 </span>
-                <EditSwitch
-                  checked={isForcedValueEdit}
-                  onChange={(val) => {
-                    handleChange('isfcForcedMarketValueEditOn', val);
-                    if (val && !fields.isfcForcedMarketValue) {
-                      handleChange('isfcForcedMarketValue', autoForcedValueStr);
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 bg-white border border-gray-300 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.isfcForcedMarketPct ?? '75'}
+                      onChange={(e) => handleChange('isfcForcedMarketPct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-gray-800 outline-none bg-transparent"
+                      title="Forced Market Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-gray-600">%</span>
+                  </div>
+                  <EditSwitch
+                    checked={isForcedValueEdit}
+                    onChange={(val) => {
+                      handleChange('isfcForcedMarketValueEditOn', val);
+                      if (val && !fields.isfcForcedMarketValue) {
+                        handleChange('isfcForcedMarketValue', autoForcedValueStr);
+                      }
+                    }}
+                    disabled={isReadOnly}
+                  />
+                </div>
               </div>
             }
           >
             <LockedFieldWrapper
               isLocked={!isForcedValueEdit}
-              tooltipMessage='>>Auto calculating from [Section 5 "Total value" * 0.75]<<'
+              tooltipMessage={`>>Auto calculating from [Section 5 "Total value" * ${effectiveForcedPct / 100}]<<`}
             >
               <div className="relative">
                 <input
@@ -3592,7 +3539,7 @@ export function ValuationSection({
                   onChange={(e) => handleChange('isfcForcedMarketValue', e.target.value)}
                   disabled={isReadOnly || !isForcedValueEdit}
                   placeholder="0"
-                  title={!isForcedValueEdit ? '>>Auto calculating from [Section 5 "Total value" * 0.75]<<' : undefined}
+                  title={!isForcedValueEdit ? `>>Auto calculating from [Section 5 "Total value" * ${effectiveForcedPct / 100}]<<` : undefined}
                 />
                 {!isForcedValueEdit && (
                   <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
@@ -3688,18 +3635,7 @@ export function ValuationSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Any other adverse remarks
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.isfcAdverseRemarksNA)}
-                  onChange={(checked) => {
-                    handleChange('isfcAdverseRemarksNA', checked);
-                    if (checked) {
-                      handleChange('isfcAdverseRemarks', 'No adverse remarks.');
-                    } else {
-                      handleChange('isfcAdverseRemarks', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
             span={2}
@@ -3709,7 +3645,7 @@ export function ValuationSection({
               placeholder="Enter any other adverse remarks..."
               value={fields.isfcAdverseRemarksNA ? 'No adverse remarks.' : (fields.isfcAdverseRemarks ?? '')}
               onChange={(e) => handleChange('isfcAdverseRemarks', e.target.value)}
-              disabled={isReadOnly || fields.isfcAdverseRemarksNA}
+              disabled={isReadOnly}
               className={fields.isfcAdverseRemarksNA ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}
             />
           </Field>
@@ -3766,14 +3702,17 @@ export function generateNetMortgagableValuationText(fields: any): string {
       ).replace(/,/g, '')
     ) || 0;
 
+  const narrativeForcedPctRaw = String(fields.isfcForcedMarketPct ?? '75').trim() || '75';
+  const narrativeForcedPctNum = parseFloat(narrativeForcedPctRaw);
+  const effectiveNarrativeForcedPct = !isNaN(narrativeForcedPctNum) ? narrativeForcedPctNum : 75;
   const forcedValueNum =
     parseFloat(
       String(
         fields.isfcForcedMarketValue ||
           fields.distressSaleValue ||
-          Math.round(totalValueNum * 0.75)
+          Math.round(totalValueNum * (effectiveNarrativeForcedPct / 100))
       ).replace(/,/g, '')
-    ) || Math.round(totalValueNum * 0.75);
+    ) || Math.round(totalValueNum * (effectiveNarrativeForcedPct / 100));
 
   const totalValueFormatted = totalValueNum > 0 ? `₹${totalValueNum.toLocaleString('en-IN')}/-` : '₹0/-';
   const forcedValueFormatted = forcedValueNum > 0 ? `₹${forcedValueNum.toLocaleString('en-IN')}/-` : '₹0/-';
@@ -3809,11 +3748,11 @@ export function generateNetMortgagableValuationText(fields: any): string {
   // Sentence 2: Technical & Area Details
   let techDetails = '';
   if (landArea && builtUpArea) {
-    techDetails = `The property comprises a total land area of ${landArea} Sq.Ft. and a total constructed area of ${builtUpArea} Sq.Ft., built with a ${constructionType}.`;
+    techDetails = `The property comprises a total land area of ${landArea} Sq.ft. and a total constructed area of ${builtUpArea} Sq.ft., built with a ${constructionType}.`;
   } else if (landArea) {
-    techDetails = `The property comprises a total land area of ${landArea} Sq.Ft., built with a ${constructionType}.`;
+    techDetails = `The property comprises a total land area of ${landArea} Sq.ft., built with a ${constructionType}.`;
   } else if (builtUpArea) {
-    techDetails = `The property comprises a total constructed area of ${builtUpArea} Sq.Ft., built with a ${constructionType}.`;
+    techDetails = `The property comprises a total constructed area of ${builtUpArea} Sq.ft., built with a ${constructionType}.`;
   } else {
     techDetails = `The structure is developed as a ${constructionType}.`;
   }
@@ -3836,7 +3775,7 @@ export function generateNetMortgagableValuationText(fields: any): string {
   parts.push(valDetails);
 
   // Sentence 5: Forced / Distress Sale Value & Recommendation
-  const forcedDetails = `The Forced / Distress Sale Value is estimated at ${forcedValueFormatted} (calculated at 75% of fair market value). The property is deemed acceptable security for mortgage financing as per institutional norms.`;
+  const forcedDetails = `The Forced / Distress Sale Value is estimated at ${forcedValueFormatted} (calculated at ${narrativeForcedPctRaw}% of fair market value). The property is deemed acceptable security for mortgage financing as per institutional norms.`;
   parts.push(forcedDetails);
 
   return parts.join(' ');
@@ -3883,6 +3822,7 @@ function NetMortgagableValuationSection({
       fields.totalMarketValue,
       fields.presentMarketValue,
       fields.isfcForcedMarketValue,
+      fields.isfcForcedMarketPct,
       fields.distressSaleValue,
       fields.isfcValuationLandAmount,
       fields.isfcPresentValueAfterDepreciation,

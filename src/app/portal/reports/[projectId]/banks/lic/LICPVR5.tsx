@@ -103,19 +103,19 @@ export default function LICPVR5({
       unitsActual: raw.unitsActual || '1',
 
       constructionAsPerPlan: raw.constructionAsPerPlan || 'Yes',
-      deviationApprovedActual: raw.deviationApprovedActual || 'NA',
-      deviationMinorMajor: raw.deviationMinorMajor || 'NA',
+      deviationApprovedActual: raw.deviationApprovedActual || '',
+      deviationMinorMajor: raw.deviationMinorMajor || '',
       deviationRevisedApproval: raw.deviationRevisedApproval || 'No',
       safetySpecsComplied: raw.safetySpecsComplied || '',
       highTensionLines: raw.highTensionLines || '',
 
       // C. Total Value
       landMarketValue: raw.landMarketValue || ((prefill as any)?.property?.plotArea && (prefill as any)?.property?.marketRate ? String(Math.round((prefill as any).property.plotArea * (prefill as any).property.marketRate)) : '0'),
-      landAsPerApp: raw.landAsPerApp || 'NA',
-      landGuidelineVal: raw.landGuidelineVal || 'NA',
+      landAsPerApp: raw.landAsPerApp || '',
+      landGuidelineVal: raw.landGuidelineVal || '',
       stageOfConstructionPct: raw.stageOfConstructionPct || '100',
       stageConstMarketValue: raw.stageConstMarketValue || '0',
-      stageGuidelineVal: raw.stageGuidelineVal || 'NA',
+      stageGuidelineVal: raw.stageGuidelineVal || '',
       bldg100CompletionValue: raw.bldg100CompletionValue || '0',
 
       // Certificate
@@ -355,8 +355,8 @@ export default function LICPVR5({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Field label="Plinth Area (Plan / Actual)">
               <div className="flex gap-2">
-                <UnitInput className={inputCls} value={formData.plinthApproved} onChange={(val) => handleChange('plinthApproved', val)} disabled={isReadOnly} suffix="Sq.ft." />
-                <UnitInput className={inputCls} value={formData.plinthActual} onChange={(val) => handleChange('plinthActual', val)} disabled={isReadOnly} suffix="Sq.ft." />
+                <UnitInput className={inputCls} value={formData.plinthApproved} onChange={(val) => handleChange('plinthApproved', val)} naToggle disabled={isReadOnly} suffix="Sq.ft." />
+                <UnitInput className={inputCls} value={formData.plinthActual} onChange={(val) => handleChange('plinthActual', val)} naToggle disabled={isReadOnly} suffix="Sq.ft." />
               </div>
             </Field>
             <Field label="F.S.I. (Plan / Actual)">
@@ -401,7 +401,7 @@ export default function LICPVR5({
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Field label="1. Value of Land (Market)">
-              <UnitInput className={inputCls} value={formData.landMarketValue} onChange={(val) => handleChange('landMarketValue', val)} disabled={isReadOnly} prefix="Rs." />
+              <UnitInput className={inputCls} value={formData.landMarketValue} onChange={(val) => handleChange('landMarketValue', val)} naToggle disabled={isReadOnly} prefix="Rs." />
             </Field>
             <Field label="1a. Land Value (As per App)">
               <input type="text" className={inputCls} value={formData.landAsPerApp} onChange={(e) => handleChange('landAsPerApp', e.target.value)} disabled={isReadOnly} />
@@ -413,13 +413,13 @@ export default function LICPVR5({
               <UnitInput className={inputCls} value={formData.stageOfConstructionPct} onChange={(val) => handleChange('stageOfConstructionPct', val)} disabled={isReadOnly} suffix="%" allowDecimal={false} />
             </Field>
             <Field label="2. Present Stage Const Value">
-              <UnitInput className={inputCls} value={formData.stageConstMarketValue} onChange={(val) => handleChange('stageConstMarketValue', val)} disabled={isReadOnly} prefix="Rs." />
+              <UnitInput className={inputCls} value={formData.stageConstMarketValue} onChange={(val) => handleChange('stageConstMarketValue', val)} naToggle disabled={isReadOnly} prefix="Rs." />
             </Field>
             <Field label="2a. Stage Guideline Value">
               <input type="text" className={inputCls} value={formData.stageGuidelineVal} onChange={(e) => handleChange('stageGuidelineVal', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="4. Building Value on 100%">
-              <UnitInput className={inputCls} value={formData.bldg100CompletionValue} onChange={(val) => handleChange('bldg100CompletionValue', val)} disabled={isReadOnly} prefix="Rs." />
+              <UnitInput className={inputCls} value={formData.bldg100CompletionValue} onChange={(val) => handleChange('bldg100CompletionValue', val)} naToggle disabled={isReadOnly} prefix="Rs." />
             </Field>
           </div>
 

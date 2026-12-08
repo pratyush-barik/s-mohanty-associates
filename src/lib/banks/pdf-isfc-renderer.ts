@@ -87,7 +87,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       { label: num, value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
       {
         label,
-        value: this.cleanStr(value, 'NA'),
+        value: this.cleanStr(value, '-'),
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: true,
@@ -130,7 +130,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     const isRefNA = Boolean(f.isfcRefNoNA);
     const refNo = isRefNA
       ? 'NA'
-      : this.cleanStr(f.refNo ?? f.isfcRefNo ?? this.projectCode, 'NA');
+      : this.cleanStr(f.refNo ?? f.isfcRefNo ?? this.projectCode, '-');
 
     const rawDate = Boolean(f.isfcDateEditOn)
       ? this.cleanStr(f.isfcDate, '')
@@ -250,7 +250,10 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       : (autoTotalValStr || this.cleanStr(f.isfcSection5TotalValue ?? f.isfcTotalValue, ''));
 
     const effectiveTotalValNum = this.parseNum(effectiveSection5TotalValue);
-    const autoForcedValNum = effectiveTotalValNum > 0 ? Math.round(effectiveTotalValNum * 0.75) : 0;
+    const fPctRaw = String(this.cleanStr(f.isfcForcedMarketPct, '75') || '75').trim();
+    const fPctNum = parseFloat(fPctRaw);
+    const effectiveFPct = !isNaN(fPctNum) ? fPctNum : 75;
+    const autoForcedValNum = effectiveTotalValNum > 0 ? Math.round(effectiveTotalValNum * (effectiveFPct / 100)) : 0;
     const autoForcedValStr = autoForcedValNum > 0 ? String(autoForcedValNum) : '';
 
     const effectiveForcedMarketValue = Boolean(f.isfcForcedMarketValueEditOn)
@@ -270,7 +273,10 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       : autoPmvStr;
 
     const pmvNum = this.parseNum(effectivePmv);
-    const autoDistressStr = pmvNum > 0 ? String(Math.round(pmvNum * 0.75)) : '';
+    const dPctRaw = String(this.cleanStr(f.isfcDistressPct, '75') || '75').trim();
+    const dPctNum = parseFloat(dPctRaw);
+    const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 75;
+    const autoDistressStr = pmvNum > 0 ? String(Math.round(pmvNum * (effectiveDPct / 100))) : '';
     const effectiveDistress = Boolean(f.isfcDistressSaleValueEditOn)
       ? this.cleanStr(f.isfcDistressSaleValue, '')
       : (autoDistressStr || this.cleanStr(f.isfcDistressSaleValue || f.distressSaleValue, ''));
@@ -288,10 +294,10 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       { label: 'Date :-', value: formattedDate, labelWidth: 65, valueWidth: halfW - 65, bold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'PROPERTY OWNER', value: propertyOwner || 'NA', labelWidth: 165, valueWidth: CONTENT_W - 165, bold: true },
+      { label: 'PROPERTY OWNER', value: propertyOwner || '-', labelWidth: 165, valueWidth: CONTENT_W - 165, bold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'ADDRESS OF THE PROPERTY', value: propertyAddress || 'NA', labelWidth: 165, valueWidth: CONTENT_W - 165 },
+      { label: 'ADDRESS OF THE PROPERTY', value: propertyAddress || '-', labelWidth: 165, valueWidth: CONTENT_W - 165 },
     ]);
     this.drawKeyValueRow([
       {
@@ -329,8 +335,8 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     const loanType = this.resolveCustom(f.isfcLoanType || 'Educational', f.isfcLoanTypeCustom);
     const contactNos = this.resolveNA(f.isfcContactPersonNosNA, f.isfcContactPersonNos ?? f.contactNumber);
     const ownerSec2 = Boolean(f.isfcPropertyOwnerNameSec2EditOn)
-      ? this.cleanStr(f.isfcPropertyOwnerNameSec2, 'NA')
-      : (propertyOwner || this.cleanStr(f.isfcPropertyOwnerNameSec2, 'NA'));
+      ? this.cleanStr(f.isfcPropertyOwnerNameSec2, '-')
+      : (propertyOwner || this.cleanStr(f.isfcPropertyOwnerNameSec2, '-'));
     const holdingType = this.resolveCustom(f.isfcHoldingType || 'Freehold', f.isfcHoldingTypeCustom);
     const propertyUsageActual = this.resolveCustom(
       f.isfcPropertyUsageActual || 'Institutional',
@@ -338,12 +344,12 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     );
     const saleDeedSanctionProvided = this.cleanStr(f.isfcSaleDeedSanctionPlanProvided, 'Yes');
     const municipalLimits = this.cleanStr(f.isfcMunicipalLimits, 'Within Municipal Limits');
-    const propertyDescription = this.cleanStr(f.isfcPropertyDescription ?? f.propertyDescription, 'NA');
+    const propertyDescription = this.cleanStr(f.isfcPropertyDescription ?? f.propertyDescription, '-');
     const documentsDetails = this.resolveNA(f.isfcDocumentsDetailsNA, f.isfcDocumentsDetails);
 
     this.drawNumberedRow('2.1', 'Prospect no.', prospectNo, true);
     this.drawNumberedRow('2.2', 'Loan type', loanType);
-    this.drawNumberedRow('2.3', 'Name of the applicant', applicantName || 'NA', true);
+    this.drawNumberedRow('2.3', 'Name of the applicant', applicantName || '-', true);
     this.drawNumberedRow('2.4', "Contact person's nos", contactNos);
     this.drawNumberedRow('2.5', "Property owner's name", ownerSec2, true);
     this.drawNumberedRow('2.6', 'Holding type', holdingType);
@@ -355,17 +361,17 @@ export class PDFISFCRenderer extends PDFBankRenderer {
 
     // Container 2: Property Address & Location Parameters
     const addressDocs = Boolean(f.isfcAddressDocumentsEditOn)
-      ? this.cleanStr(f.isfcAddressDocuments, 'NA')
-      : (propertyAddress || this.cleanStr(f.isfcAddressDocuments, 'NA'));
+      ? this.cleanStr(f.isfcAddressDocuments, '-')
+      : (propertyAddress || this.cleanStr(f.isfcAddressDocuments, '-'));
 
     const addressSite = Boolean(f.isfcAddressSiteSameAsDoc)
       ? (Boolean(f.isfcAddressSiteEditOn)
-          ? this.cleanStr(f.isfcAddressSite, 'NA')
-          : (addressDocs !== 'NA' ? addressDocs : this.cleanStr(f.isfcAddressSite, 'NA')))
-      : this.cleanStr(f.isfcAddressSite, 'NA');
+          ? this.cleanStr(f.isfcAddressSite, '-')
+          : (addressDocs !== '-' ? addressDocs : this.cleanStr(f.isfcAddressSite, '-')))
+      : this.cleanStr(f.isfcAddressSite, '-');
 
     const landmark = this.resolveNA(f.isfcLandmarkNA, f.isfcLandmark ?? f.landmark);
-    const locality = this.cleanStr(f.isfcLocality ?? f.locality ?? f.localityType, 'NA');
+    const locality = this.cleanStr(f.isfcLocality ?? f.locality ?? f.localityType, '-');
     const natureOfLocation = this.resolveCustom(
       f.isfcNatureOfLocation || 'Commercial',
       f.isfcNatureOfLocationCustom
@@ -404,18 +410,18 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     this.drawNumberedRow('2.22', 'Proximity to Other amenities', proxOther);
 
     // Container 4: Site Boundaries Table (Document vs Site Comparison)
-    const docNorth = this.cleanStr(f.isfcBoundaryNorthDoc ?? f.boundaryNorth, 'NA');
-    const docSouth = this.cleanStr(f.isfcBoundarySouthDoc ?? f.boundarySouth, 'NA');
-    const docEast = this.cleanStr(f.isfcBoundaryEastDoc ?? f.boundaryEast, 'NA');
-    const docWest = this.cleanStr(f.isfcBoundaryWestDoc ?? f.boundaryWest, 'NA');
+    const docNorth = this.cleanStr(f.isfcBoundaryNorthDoc ?? f.boundaryNorth, '-');
+    const docSouth = this.cleanStr(f.isfcBoundarySouthDoc ?? f.boundarySouth, '-');
+    const docEast = this.cleanStr(f.isfcBoundaryEastDoc ?? f.boundaryEast, '-');
+    const docWest = this.cleanStr(f.isfcBoundaryWestDoc ?? f.boundaryWest, '-');
 
     const isBndSame = Boolean(f.isfcBoundariesSiteSameAsDoc);
     const isBndEdit = Boolean(f.isfcBoundariesSiteEditOn);
     const resolveSiteBnd = (siteKey: string, legacySiteKey: string, docVal: string): string => {
       if (isBndSame && !isBndEdit) {
-        return docVal !== 'NA' ? docVal : this.cleanStr(f[siteKey], 'NA');
+        return docVal !== 'NA' ? docVal : this.cleanStr(f[siteKey], '-');
       }
-      return this.cleanStr(f[siteKey] ?? f[legacySiteKey], 'NA');
+      return this.cleanStr(f[siteKey] ?? f[legacySiteKey], '-');
     };
 
     const siteEast = resolveSiteBnd('isfcBoundaryEastSite', 'buildingBoundaryEast', docEast);
@@ -448,12 +454,12 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       f.isfcSanctionedFloorsNA,
       f.isfcSanctionedFloors ?? f.sanctionedFloors
     );
-    const constructedFloors = sec2ConstructedFloorsRaw || 'NA';
+    const constructedFloors = sec2ConstructedFloorsRaw || '-';
     const sanctionedAreaDisp = sec2SanctionedAreaNA
       ? 'NA'
-      : (sec2SanctionedAreaRaw ? formatAreaValue(sec2SanctionedAreaRaw, 'Sq.ft.', 'NA') : 'NA');
+      : (sec2SanctionedAreaRaw ? formatAreaValue(sec2SanctionedAreaRaw, 'Sq.ft.', '-') : 'NA');
     const constructedAreaDisp = sec2ConstructedAreaRaw
-      ? formatAreaValue(sec2ConstructedAreaRaw, 'Sq.ft.', 'NA')
+      ? formatAreaValue(sec2ConstructedAreaRaw, 'Sq.ft.', '-')
       : 'NA';
 
     const sanctionedAreaVal = sec2SanctionedAreaNA ? 0 : this.parseNum(sec2SanctionedAreaRaw);
@@ -463,8 +469,8 @@ export class PDFISFCRenderer extends PDFBankRenderer {
         ? `${Math.round(((constructedAreaVal / sanctionedAreaVal) * 100 + Number.EPSILON) * 100) / 100}%`
         : '';
     const farDeviation = Boolean(f.isfcFarDeviationEditOn)
-      ? this.cleanStr(f.isfcFarDeviation, 'NA')
-      : (autoFarStr || this.cleanStr(f.isfcFarDeviation, 'NA'));
+      ? this.cleanStr(f.isfcFarDeviation, '-')
+      : (autoFarStr || this.cleanStr(f.isfcFarDeviation, '-'));
 
     const unitsSanctioned = this.resolveNA(
       f.isfcUnitsSanctionedNA,
@@ -474,9 +480,9 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       f.isfcUnitsConstructedNA,
       f.isfcUnitsConstructed ?? f.actualUnits
     );
-    const setbackComments = this.resolveNA(
-      f.isfcSetbackDeviationCommentsNA,
-      f.isfcSetbackDeviationComments ?? f.setbackDeviationComments
+    const setbackComments = this.cleanStr(
+      f.isfcSetbackDeviationComments ?? f.setbackDeviationComments,
+      '-'
     );
     const deviationReg = this.cleanStr(f.isfcDeviationRegularized, 'No');
     const deviationRegHow = this.cleanStr(f.isfcDeviationRegularizedHow, '');
@@ -489,7 +495,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     this.drawNumberedRow('2.24', 'Property identification', propertyIdentification);
     this.drawNumberedRow('2.25', 'Sanctioned for floors', sanctionedFloors);
     this.drawNumberedRow('2.26', 'Constructed upto floors', constructedFloors);
-    this.drawNumberedRow('2.27', 'Sanctioned area (Sq.Ft.)', sanctionedAreaDisp);
+    this.drawNumberedRow('2.27', 'Sanctioned area (Sq.ft.)', sanctionedAreaDisp);
     this.drawNumberedRow('2.28', 'Constructed area at site', constructedAreaDisp);
     this.drawNumberedRow('2.29', 'FAR deviation %', farDeviation);
     this.drawNumberedRow('2.30', 'No. of units sanctioned', unitsSanctioned);
@@ -505,8 +511,8 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       f.isfcTypeOfPropertyCustom
     );
     const noOfStories = Boolean(f.isfcNoOfStoriesEditOn)
-      ? this.cleanStr(f.isfcNoOfStories, 'NA')
-      : (sec2ConstructedFloorsRaw || this.cleanStr(f.isfcNoOfStories, 'NA'));
+      ? this.cleanStr(f.isfcNoOfStories, '-')
+      : (sec2ConstructedFloorsRaw || this.cleanStr(f.isfcNoOfStories, '-'));
     const tenementPosition = this.resolveCustom(
       f.isfcTenementPosition || 'Self occupied',
       f.isfcTenementPositionCustom
@@ -523,10 +529,10 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     const isSelfOccupied = occupantStatus.toLowerCase() === 'self occupied';
     const occupant = isSelfOccupied
       ? (Boolean(f.isfcOccupantEditOn)
-          ? this.cleanStr(f.isfcOccupant, 'NA')
-          : (applicantName || this.cleanStr(f.isfcOccupant, 'NA')))
-      : this.cleanStr(f.isfcOccupant, 'NA');
-    const accommodation = this.cleanStr(f.isfcAccommodation ?? f.accommodation, 'NA');
+          ? this.cleanStr(f.isfcOccupant, '-')
+          : (applicantName || this.cleanStr(f.isfcOccupant, '-')))
+      : this.cleanStr(f.isfcOccupant, '-');
+    const accommodation = this.cleanStr(f.isfcAccommodation ?? f.accommodation, '-');
     const commercialUsageDetails = this.resolveNA(
       f.isfcCommercialUsageDetailsNA,
       f.isfcCommercialUsageDetails
@@ -569,15 +575,15 @@ export class PDFISFCRenderer extends PDFBankRenderer {
 
     // Container 3: Area Details & Floor-Wise Area Measurements
     const permissibleAreaDisp = effectivePermissibleArea
-      ? formatAreaValue(effectivePermissibleArea, 'Sq.ft.', 'NA')
+      ? formatAreaValue(effectivePermissibleArea, 'Sq.ft.', '-')
       : 'NA';
     const constructedAreaTotalDisp = effectiveTotalConstructed
-      ? formatAreaValue(effectiveTotalConstructed, 'Sq.ft.', 'NA')
+      ? formatAreaValue(effectiveTotalConstructed, 'Sq.ft.', '-')
       : 'NA';
-    const landAreaDisp = landAreaRaw ? formatAreaValue(landAreaRaw, 'Sq.ft.', 'NA') : 'NA';
+    const landAreaDisp = landAreaRaw ? formatAreaValue(landAreaRaw, 'Sq.ft.', '-') : 'NA';
 
-    this.drawNumberedRow('3.15', 'Total permissible area (Sq.Ft.)', permissibleAreaDisp, true);
-    this.drawNumberedRow('3.16', 'Total constructed area (Sq.Ft.)', constructedAreaTotalDisp, true);
+    this.drawNumberedRow('3.15', 'Total permissible area (Sq.ft.)', permissibleAreaDisp, true);
+    this.drawNumberedRow('3.16', 'Total constructed area (Sq.ft.)', constructedAreaTotalDisp, true);
     this.drawNumberedRow('3.17', 'Land area', landAreaDisp, true);
 
     this.advanceCursor(4);
@@ -588,7 +594,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       ['Total Floor Area Calculated', totalFloorDisp, '-'],
     ];
     this.drawTable(
-      ['Floor Level', 'Constructed area (Sq.Ft.)', 'Permissible area (Sq.Ft.)'],
+      ['Floor Level', 'Constructed area (Sq.ft.)', 'Permissible area (Sq.ft.)'],
       floorRowsWithTotal,
       [170, (CONTENT_W - 170) / 2, (CONTENT_W - 170) / 2],
       [],
@@ -611,7 +617,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       f.isfcStageOfConstructionCustom
     );
     const ageRaw = this.cleanStr(f.isfcAgeOfProperty ?? f.ageOfBuilding ?? f.propertyAge, '');
-    const ageFormatted = ageRaw ? formatYearsValue(ageRaw, 'NA') : 'NA';
+    const ageFormatted = ageRaw ? formatYearsValue(ageRaw, '-') : 'NA';
 
     const ageNumeric = ageRaw ? parseFloat(String(ageRaw).replace(/[^0-9.]/g, '')) : NaN;
     const autoResidualStr =
@@ -621,7 +627,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     const effectiveResidualRaw = Boolean(f.isfcResidualAgeEditOn)
       ? this.cleanStr(f.isfcResidualAge, '')
       : (autoResidualStr || this.cleanStr(f.isfcResidualAge ?? f.residualAge ?? f.residualLife, ''));
-    const residualFormatted = effectiveResidualRaw ? formatYearsValue(effectiveResidualRaw, 'NA') : 'NA';
+    const residualFormatted = effectiveResidualRaw ? formatYearsValue(effectiveResidualRaw, '-') : 'NA';
 
     this.drawNumberedRow('4.1', 'Stage of construction', stageOfConstruction);
     this.drawNumberedRow('4.2', 'Age of the property', ageFormatted);
@@ -647,7 +653,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     ];
 
     this.drawTable(
-      ['Item', 'Area (Sq.Ft.)', 'Rate (Rs. / Sq.Ft.)', 'Total amount (Rs.)'],
+      ['Item', 'Area (Sq.ft.)', 'Rate (Rs. / Sq.ft.)', 'Total amount (Rs.)'],
       valTableRows,
       [95, 120, 130, CONTENT_W - 345],
       [3],
@@ -686,7 +692,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     this.drawNumberedRow('5.4', 'Present value after depreciation value', presentValDisp, true);
     this.drawNumberedRow('5.5', 'Total value', totalValDisp, true, true);
     this.drawNumberedRow('5.6', 'Value as per Government rates', govtRateDisp);
-    this.drawNumberedRow('5.7', 'Forced market value (75% of Total value)', forcedValDisp, true, true);
+    this.drawNumberedRow('5.7', `Forced market value (${fPctRaw}% of Total value)`, forcedValDisp, true, true);
 
     // Container 3: Risk Assessment & Marketability Remarks
     const earlierValued = this.cleanStr(f.isfcEarlierValued, 'No');
@@ -697,7 +703,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     );
     const adverseRemarks = f.isfcAdverseRemarksNA
       ? 'No adverse remarks.'
-      : this.cleanStr(f.isfcAdverseRemarks, 'NA');
+      : this.cleanStr(f.isfcAdverseRemarks, '-');
 
     this.drawNumberedRow('5.8', 'Is this property earlier valued by you?', earlierValued);
     this.drawNumberedRow('5.9', 'Is the property under any demolition risk', demolitionRisk);
@@ -719,14 +725,15 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       residualRaw: effectiveResidualRaw,
       stage: stageOfConstruction,
       totalValueNum: effectiveTotalValNum,
-      forcedValueNum: this.parseNum(effectiveForcedMarketValue) || Math.round(effectiveTotalValNum * 0.75),
+      forcedValueNum: this.parseNum(effectiveForcedMarketValue) || Math.round(effectiveTotalValNum * (effectiveFPct / 100)),
+      forcedPctRaw: fPctRaw,
       landAmtNum: effectiveLandAmountNum,
       buildingAmtNum: effectivePresentValNum,
     });
 
     const finalNetMortgagableText = Boolean(f.isfcNetMortgagableValuationEditOn)
       ? this.cleanStr(f.isfcNetMortgagableValuation, netMortgagableText)
-      : (netMortgagableText || this.cleanStr(f.isfcNetMortgagableValuation, 'NA'));
+      : (netMortgagableText || this.cleanStr(f.isfcNetMortgagableValuation, '-'));
 
     this.drawRemarksBox('NET MORTGAGABLE VALUATION SUMMARY', finalNetMortgagableText, false);
 
@@ -759,14 +766,14 @@ export class PDFISFCRenderer extends PDFBankRenderer {
 
     if (marketability || valuationResult) {
       this.drawKeyValueRow([
-        { label: 'Marketability', value: marketability || 'NA', labelWidth: 110, valueWidth: halfW - 110 },
-        { label: 'Valuation Result', value: valuationResult || 'NA', labelWidth: 110, valueWidth: halfW - 110 },
+        { label: 'Marketability', value: marketability || '-', labelWidth: 110, valueWidth: halfW - 110 },
+        { label: 'Valuation Result', value: valuationResult || '-', labelWidth: 110, valueWidth: halfW - 110 },
       ]);
     }
     if (demarcation || possession) {
       this.drawKeyValueRow([
-        { label: 'Demarcation', value: demarcation || 'NA', labelWidth: 110, valueWidth: halfW - 110 },
-        { label: 'Possession', value: possession || 'NA', labelWidth: 110, valueWidth: halfW - 110 },
+        { label: 'Demarcation', value: demarcation || '-', labelWidth: 110, valueWidth: halfW - 110 },
+        { label: 'Possession', value: possession || '-', labelWidth: 110, valueWidth: halfW - 110 },
       ]);
     }
     if (userRemarks) {
@@ -808,6 +815,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     stage: string;
     totalValueNum: number;
     forcedValueNum: number;
+    forcedPctRaw?: string;
     landAmtNum: number;
     buildingAmtNum: number;
   }): string {
@@ -824,6 +832,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       stage,
       totalValueNum,
       forcedValueNum,
+      forcedPctRaw,
       landAmtNum,
       buildingAmtNum,
     } = params;
@@ -851,8 +860,8 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     intro += '.';
     parts.push(intro);
 
-    const landAreaDisp = landArea ? formatAreaValue(landArea, 'Sq.Ft.', '') : '';
-    const builtUpAreaDisp = builtUpArea ? formatAreaValue(builtUpArea, 'Sq.Ft.', '') : '';
+    const landAreaDisp = landArea ? formatAreaValue(landArea, 'Sq.ft.', '') : '';
+    const builtUpAreaDisp = builtUpArea ? formatAreaValue(builtUpArea, 'Sq.ft.', '') : '';
 
     if (landAreaDisp && builtUpAreaDisp) {
       parts.push(
@@ -870,7 +879,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
       parts.push(`The structure is developed as a ${constructionType}.`);
     }
 
-    const ageStr = ageRaw ? formatYearsValue(ageRaw, 'N/A') : 'N/A';
+    const ageStr = ageRaw ? formatYearsValue(ageRaw, '-') : 'N/A';
     const residualStr = residualRaw ? formatYearsValue(residualRaw, '') : '';
     let ageDetails = `The building has an estimated age of ${ageStr}`;
     if (residualStr && residualStr !== 'NA') {
@@ -887,7 +896,7 @@ export class PDFISFCRenderer extends PDFBankRenderer {
     parts.push(valDetails);
 
     parts.push(
-      `The Forced / Distress Sale Value is estimated at ${forcedValueFormatted} (calculated at 75% of fair market value). The property is deemed acceptable security for mortgage financing as per institutional norms.`
+      `The Forced / Distress Sale Value is estimated at ${forcedValueFormatted} (calculated at ${forcedPctRaw || '75'}% of fair market value). The property is deemed acceptable security for mortgage financing as per institutional norms.`
     );
 
     return parts.join(' ');

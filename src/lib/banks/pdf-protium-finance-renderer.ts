@@ -230,7 +230,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: true,
@@ -252,8 +252,8 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     const lW = 110;
     const vW = halfW - lW;
     this.drawKeyValueRow([
-      { label: label1, value: value1 || 'NA', labelWidth: lW, valueWidth: vW, labelBold: true, bold: boldVal1 },
-      { label: label2, value: value2 || 'NA', labelWidth: lW, valueWidth: vW, labelBold: true, bold: boldVal2 },
+      { label: label1, value: value1 || '-', labelWidth: lW, valueWidth: vW, labelBold: true, bold: boldVal1 },
+      { label: label2, value: value2 || '-', labelWidth: lW, valueWidth: vW, labelBold: true, bold: boldVal2 },
     ]);
   }
 
@@ -406,32 +406,32 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     // Land Plot Areas & Measurements
     this.draw4Col(
       'Land/Plot Area (as per Doc)',
-      `${this.getF('landPlotAreaDoc')} SqFt`,
+      `${this.getF('landPlotAreaDoc')} Sq.ft.`,
       'Land/Plot Area (at Site)',
-      `${this.getF('landPlotAreaSite')} SqFt`,
+      `${this.getF('landPlotAreaSite')} Sq.ft.`,
       true,
       true
     );
     this.draw4Col(
       'Total Plot Area',
-      `${this.getF('totalPlotArea')} SqFt`,
+      `${this.getF('totalPlotArea')} Sq.ft.`,
       'Net Total Area',
-      `${this.getF('netTotalArea')} SqFt`
+      `${this.getF('netTotalArea')} Sq.ft.`
     );
     this.draw4Col(
       'Land/Plot Area (as per Plan)',
-      formatAreaValue(this.getF('landPlotAreaPlan'), 'SqFt', '-'),
+      formatAreaValue(this.getF('landPlotAreaPlan'), 'Sq.ft.', '-'),
       'Built-up Area (as per Plan)',
       this.getF('builtUpAreaPlan')
     );
 
     // Itemized Measured Built-up Area Breakdown Table
-    const buaHeaders = ['Building / Particulars', 'Formula / Dimensions', 'BUA (SqFt)', 'Structure Type'];
+    const buaHeaders = ['Building / Particulars', 'Formula / Dimensions', 'BUA (Sq.ft.)', 'Structure Type'];
     const buaRowsData = (this.fields.buaItems && this.fields.buaItems.length > 0)
       ? this.fields.buaItems.map(item => [
           item.name || '',
           item.formula || '',
-          item.bua ? `${item.bua} SqFt` : '',
+          item.bua ? `${item.bua} Sq.ft.` : '',
           item.structureType || 'RCC',
         ])
       : [['-', '-', '-', '-']];
@@ -440,7 +440,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
       buaRowsData.push([
         'Total Measured Built-up Area',
         '',
-        this.getF('totalMeasuredBua') ? `${this.getF('totalMeasuredBua')} SqFt` : '-',
+        this.getF('totalMeasuredBua') ? `${this.getF('totalMeasuredBua')} Sq.ft.` : '-',
         '',
       ]);
     }
@@ -520,16 +520,16 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
 
     // SECTION G: DEVIATION DETAILS
     this.drawSectionHeader('G. DEVIATION DETAILS');
-    const devHeaders = ['Floor', 'As per Plan', 'At Site', 'Deviation (SqFt)', 'Deviation (%)'];
+    const devHeaders = ['Floor', 'As per Plan', 'At Site', 'Deviation (Sq.ft.)', 'Deviation (%)'];
     const devRowsData = (this.fields.deviationRows && this.fields.deviationRows.length > 0)
       ? this.fields.deviationRows.map(r => [
           r.floor || '',
-          r.asPerPlan || 'NA',
+          r.asPerPlan || '-',
           r.atSite || '',
-          r.deviationSqft || 'NA',
-          r.deviationPct || 'NA',
+          r.deviationSqft || '-',
+          r.deviationPct || '-',
         ])
-      : [['G+3', 'NA', '22525 SqFt', 'NA', 'NA']];
+      : [['G+3', 'NA', '22525 Sq.ft.', 'NA', 'NA']];
     const devColW = [CONTENT_W * 0.16, CONTENT_W * 0.21, CONTENT_W * 0.21, CONTENT_W * 0.21, CONTENT_W * 0.21];
     this.drawTable(devHeaders, devRowsData, devColW, [], [0]);
 
@@ -539,7 +539,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
       'Architect Estimate Available',
       this.getF('architectEstimateAvailable'),
       'Construction Amount Certified',
-      formatRupeesValue(this.getF('constructionAmountCertified'), 'NA')
+      formatRupeesValue(this.getF('constructionAmountCertified'), '-')
     );
     this.draw2Col('Self Construction Others', this.getF('selfConstructionOthers'));
 
@@ -555,7 +555,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: 'Land Valuation:',
-        value: `${landArea.toLocaleString('en-IN')} SqFt  @  Rs. ${landRate.toLocaleString('en-IN')} / SqFt  =  Rs. ${formatIndianCurrency(landVal)}/-`,
+        value: `${landArea.toLocaleString('en-IN')} Sq.ft.  @  Rs. ${landRate.toLocaleString('en-IN')} / Sq.ft.  =  Rs. ${formatIndianCurrency(landVal)}/-`,
         labelWidth: 150,
         valueWidth: CONTENT_W - 150,
         labelBold: true,
@@ -565,7 +565,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     ]);
 
     // Building Valuation Table
-    const bldgHeaders = ['Particulars', 'BUA (SqFt)', 'Rate/SqFt', 'Replacement Cost', 'Dep %', 'Less Dep.', 'Net Value (Rs.)'];
+    const bldgHeaders = ['Particulars', 'BUA (Sq.ft.)', 'Rate/Sq.ft.', 'Replacement Cost', 'Dep %', 'Less Dep.', 'Net Value (Rs.)'];
     let sumRepl = 0;
     let sumLessDep = 0;
     let sumNet = 0;
@@ -595,7 +595,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
         })
       : [
           [
-            '4(G+3) Bldg. 1 Class/Office (16876 sqft) + Bldg. 2 Hostel (3240 sqft) Total 20116 SqFt (RCC)',
+            '4(G+3) Bldg. 1 Class/Office (16876 Sq.ft.) + Bldg. 2 Hostel (3240 Sq.ft.) Total 20116 Sq.ft. (RCC)',
             '20116',
             'Rs. 1,600',
             'Rs. 3,21,85,600/-',
@@ -697,7 +697,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     ]);
     this.draw4Col(
       'Govt. Guideline Rate',
-      `Rs. ${this.getF('guidelineRate')} / SqFt`,
+      `Rs. ${this.getF('guidelineRate')} / Sq.ft.`,
       'Govt. Guideline Land Value',
       `Rs. ${formatIndianCurrency(this.getF('guidelineLandValue'))}/-`,
       true,
@@ -714,7 +714,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
           r.units || '1',
           r.value || 'Commercial',
           r.currentTenancy || 'Self Occupied',
-          r.rentalAssessment || 'NA',
+          r.rentalAssessment || '-',
         ])
       : [
           ['Ground Floor', 'Class Room & Office', '1', 'Commercial', 'Self Occupied', 'NA'],
@@ -751,7 +751,7 @@ export class PDFProtiumFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('REMARKS & VALUATION CERTIFICATE');
     const remarksText = this.getF(
       'remarks',
-      'Subject property is an institutional premise having land extent of 43560 sqft & total measured built up area of 22525 sqft. Approved building plan not provided & age of the building is about 06-years & surrounding areas are residential cum commercial in nature. Property is coming under Kuradhamal GP limit. The building is used by the customer for institutional purpose named as Naidu +2 Science College. Valuation has been done for land & measured built up area of the RCC building only. Asbestos roofing BUA value is not considered as it is temporary in nature. As approved plan is not provided, it is upto the sole discretion of protium finance to consider the BUA value or not.'
+      'Subject property is an institutional premise having land extent of 43560 Sq.ft. & total measured built up area of 22525 Sq.ft. Approved building plan not provided & age of the building is about 06-years & surrounding areas are residential cum commercial in nature. Property is coming under Kuradhamal GP limit. The building is used by the customer for institutional purpose named as Naidu +2 Science College. Valuation has been done for land & measured built up area of the RCC building only. Asbestos roofing BUA value is not considered as it is temporary in nature. As approved plan is not provided, it is upto the sole discretion of protium finance to consider the BUA value or not.'
     );
     this.drawWrappedTextAt(remarksText, MARGIN_L, this.cursorY, CONTENT_W, {
       align: 'justify',

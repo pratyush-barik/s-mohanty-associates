@@ -39,7 +39,7 @@ export class PDFKotakHLLAPVacantLandRenderer extends PDFKotakHLLAPBaseRenderer {
       { label: 'A. VACANT LAND MEASUREMENT & VALUATION', value: '', labelWidth: CONTENT_W, valueWidth: 0, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Gross Land Area (in Sq.Ft)', value: this.cleanStr(this.getF('grossLandAreaSqFt')), labelWidth: 180, valueWidth: CONTENT_W - 180 },
+      { label: 'Gross Land Area (in Sq.ft.)', value: this.cleanStr(this.getF('grossLandAreaSqFt')), labelWidth: 180, valueWidth: CONTENT_W - 180 },
     ]);
     this.drawKeyValueRow([
       { label: 'Net Land Area: As per Site', value: this.cleanStr(this.getF('netLandAreaSiteSqFt')), labelWidth: 140, valueWidth: 70 },
@@ -51,7 +51,7 @@ export class PDFKotakHLLAPVacantLandRenderer extends PDFKotakHLLAPBaseRenderer {
       { label: 'Adopted Land Area as per', value: this.cleanStr(this.getF('adoptedLandAreaBasis'), 'Net Land Area As per Legal Doc'), labelWidth: 130, valueWidth: CONTENT_W - 430 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Adopted Land Area (in Sq.Ft)', value: this.cleanStr(this.getF('adoptedLandAreaSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
+      { label: 'Adopted Land Area (in Sq.ft.)', value: this.cleanStr(this.getF('adoptedLandAreaSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
       { label: 'Adopted Land Rate (in Rs.)', value: this.cleanStr(this.getF('adoptedLandRatePerSqFt')), labelWidth: 130, valueWidth: CONTENT_W - 430, valueBold: true },
     ]);
     this.drawKeyValueRow([

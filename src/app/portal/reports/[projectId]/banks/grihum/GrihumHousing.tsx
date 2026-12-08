@@ -356,23 +356,16 @@ function ScopeOfEnquiriesSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">PERSON MET AT SITE & CONTACT NO.</span>
-                <NaCheckbox
-                  checked={!!fields.grihamPersonMetAtSiteNa}
-                  onChange={(checked) => {
-                    handleChange('grihamPersonMetAtSiteNa', checked);
-                    handleChange('grihamPersonMetAtSite', checked ? 'NA' : '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${fields.grihamPersonMetAtSiteNa ? 'bg-gray-100 text-gray-500 italic' : ''}`}
-              value={fields.grihamPersonMetAtSiteNa ? 'NA' : (fields.grihamPersonMetAtSite || '')}
+              className={`${inputCls} ${''}`}
+              value={(fields.grihamPersonMetAtSite || '')}
               onChange={(e) => handleChange('grihamPersonMetAtSite', e.target.value)}
-              disabled={isReadOnly || !!fields.grihamPersonMetAtSiteNa}
+              disabled={isReadOnly}
               placeholder="Name & Contact number"
             />
           </Field>
@@ -530,7 +523,7 @@ function BasisOfValuationSection() {
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                 1. Regulatory Framework & Valuation Standards (IBBI)
               </h4>
-              <p className="text-gray-700">
+              <p className="text-gray-700 text-justify">
                 {BASIS_OF_VALUATION_TEXT.regulatory}
               </p>
             </div>
@@ -540,7 +533,7 @@ function BasisOfValuationSection() {
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                 2. Valuation Approach & Methodology Basis
               </h4>
-              <div className="text-gray-700 whitespace-pre-line pl-1">
+              <div className="text-gray-700 whitespace-pre-line pl-1 text-justify">
                 {BASIS_OF_VALUATION_TEXT.methodology}
               </div>
             </div>
@@ -550,7 +543,7 @@ function BasisOfValuationSection() {
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                 3. Physical Inspection & Marketability Assessment
               </h4>
-              <p className="text-gray-700">
+              <p className="text-gray-700 text-justify">
                 {BASIS_OF_VALUATION_TEXT.reliance}
               </p>
             </div>
@@ -611,23 +604,16 @@ function BriefDescriptionSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">NAME OF CO-APPLICANT</span>
-                <NaCheckbox
-                  checked={!!fields.grihamCoApplicantNa}
-                  onChange={(checked) => {
-                    handleChange('grihamCoApplicantNa', checked);
-                    handleChange('grihamCoApplicantName', checked ? 'NA' : '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${fields.grihamCoApplicantNa ? 'bg-gray-100 text-gray-500 italic' : ''}`}
-              value={fields.grihamCoApplicantNa ? 'NA' : (fields.grihamCoApplicantName || '')}
+              className={`${inputCls} ${''}`}
+              value={(fields.grihamCoApplicantName || '')}
               onChange={(e) => handleChange('grihamCoApplicantName', e.target.value)}
-              disabled={isReadOnly || !!fields.grihamCoApplicantNa}
+              disabled={isReadOnly}
               placeholder="Co-Applicant name"
             />
           </Field>
@@ -638,7 +624,7 @@ function BriefDescriptionSection({
           <Field label={<span className="font-semibold text-gray-700">ADDRESS AS PER TRF</span>}>
             <textarea
               rows={3}
-              className={`${inputCls} resize-y`}
+              className={`${inputCls} resize-y text-justify`}
               value={fields.grihamAddressAsPerTrf ?? (fields.propertyAddress ?? '')}
               onChange={(e) => handleChange('grihamAddressAsPerTrf', e.target.value)}
               disabled={isReadOnly}
@@ -665,7 +651,7 @@ function BriefDescriptionSection({
             <div className="relative">
               <textarea
                 rows={3}
-                className={`${inputCls} resize-y font-medium ${
+                className={`${inputCls} resize-y font-medium text-justify ${
                   !fields.grihamAddressActualSiteEditOn ? 'bg-gray-100/80 text-gray-800' : 'bg-white'
                 }`}
                 value={effectiveActualAddress}
@@ -991,23 +977,16 @@ function TownPlanningSection({
               label={
                 <div className="flex justify-between items-center w-full">
                   <span className="font-semibold text-gray-700">IF NO / PARTLY MATCHING, REASON THEREON</span>
-                  <NaCheckbox
-                    checked={!!fields.grihamBoundariesMismatchReasonNa}
-                    onChange={(checked) => {
-                      handleChange('grihamBoundariesMismatchReasonNa', checked);
-                      handleChange('grihamBoundariesMismatchReason', checked ? 'NA' : '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
               <textarea
                 rows={2}
-                className={`${inputCls} resize-y ${fields.grihamBoundariesMismatchReasonNa ? 'bg-gray-100 text-gray-500 italic' : ''}`}
-                value={fields.grihamBoundariesMismatchReasonNa ? 'NA' : (fields.grihamBoundariesMismatchReason || '')}
+                className={`${inputCls} resize-y text-justify ${''}`}
+                value={(fields.grihamBoundariesMismatchReason || '')}
                 onChange={(e) => handleChange('grihamBoundariesMismatchReason', e.target.value)}
-                disabled={isReadOnly || !!fields.grihamBoundariesMismatchReasonNa}
+                disabled={isReadOnly}
                 placeholder="Specify reason for mismatch in boundaries..."
               />
             </Field>
@@ -1278,7 +1257,7 @@ function LegalAspectsSection({
             <div className="relative">
               <textarea
                 rows={2}
-                className={`${inputCls} resize-y font-medium ${
+                className={`${inputCls} resize-y font-medium text-justify ${
                   !fields.grihamAddressAsPerDocumentEditOn ? 'bg-gray-100/80 text-gray-800' : 'bg-white'
                 }`}
                 value={effectiveDocAddress}
@@ -1396,23 +1375,16 @@ function LegalAspectsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">APPROVED PLAN DETAILS (NO. & DATE)</span>
-                <NaCheckbox
-                  checked={!!fields.grihamApprovedPlanDetailsNa}
-                  onChange={(checked) => {
-                    handleChange('grihamApprovedPlanDetailsNa', checked);
-                    handleChange('grihamApprovedPlanDetails', checked ? 'NA' : '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${fields.grihamApprovedPlanDetailsNa ? 'bg-gray-100 text-gray-500 italic' : ''}`}
-              value={fields.grihamApprovedPlanDetailsNa ? 'NA' : (fields.grihamApprovedPlanDetails || '')}
+              className={`${inputCls} ${''}`}
+              value={(fields.grihamApprovedPlanDetails || '')}
               onChange={(e) => handleChange('grihamApprovedPlanDetails', e.target.value)}
-              disabled={isReadOnly || !!fields.grihamApprovedPlanDetailsNa}
+              disabled={isReadOnly}
               placeholder="e.g. Plan No. 123/2023 Dt. 12/04/2023"
             />
           </Field>
@@ -1422,23 +1394,16 @@ function LegalAspectsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-700">CONSTRUCTION PERMISSION (NO. & DATE)</span>
-                <NaCheckbox
-                  checked={!!fields.grihamConstructionPermissionDetailsNa}
-                  onChange={(checked) => {
-                    handleChange('grihamConstructionPermissionDetailsNa', checked);
-                    handleChange('grihamConstructionPermissionDetails', checked ? 'NA' : '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${fields.grihamConstructionPermissionDetailsNa ? 'bg-gray-100 text-gray-500 italic' : ''}`}
-              value={fields.grihamConstructionPermissionDetailsNa ? 'NA' : (fields.grihamConstructionPermissionDetails || '')}
+              className={`${inputCls} ${''}`}
+              value={(fields.grihamConstructionPermissionDetails || '')}
               onChange={(e) => handleChange('grihamConstructionPermissionDetails', e.target.value)}
-              disabled={isReadOnly || !!fields.grihamConstructionPermissionDetailsNa}
+              disabled={isReadOnly}
               placeholder="e.g. Permission No. CP-456 Dt. 15/06/2023"
             />
           </Field>
@@ -1463,7 +1428,7 @@ function LegalAspectsSection({
           >
             <textarea
               rows={2}
-              className={`${inputCls} resize-y ${fields.grihamViolationsObservedNa ? 'bg-gray-100 text-gray-500 italic' : ''}`}
+              className={`${inputCls} resize-y text-justify ${fields.grihamViolationsObservedNa ? 'bg-gray-100 text-gray-500 italic' : ''}`}
               value={fields.grihamViolationsObservedNa ? 'NA' : (fields.grihamViolationsObserved || '')}
               onChange={(e) => handleChange('grihamViolationsObserved', e.target.value)}
               disabled={isReadOnly || !!fields.grihamViolationsObservedNa}
@@ -1714,33 +1679,20 @@ function SocioCulturalSection({
           label={
             <div className="flex justify-between items-center w-full">
               <span className="font-semibold text-gray-700">SOCIO-CULTURAL OBSERVATIONS</span>
-              <NaCheckbox
-                checked={!!fields.grihamSocioCulturalObservationsNa}
-                onChange={(checked) => {
-                  handleChange('grihamSocioCulturalObservationsNa', checked);
-                  handleChange('grihamSocioCulturalObservations', checked ? 'NA' : '');
-                }}
-                disabled={isReadOnly}
-              />
+              
             </div>
           }
         >
           <textarea
             rows={4}
-            className={`${inputCls} resize-y ${
-              fields.grihamSocioCulturalObservationsNa ? 'bg-gray-100 text-gray-500 italic' : 'bg-white'
-            }`}
+            className={`${inputCls} resize-y text-justify ${'bg-white'}`}
             value={
-              fields.grihamSocioCulturalObservationsNa
-                ? 'NA'
-                : (fields.grihamSocioCulturalObservations || '')
+              (fields.grihamSocioCulturalObservations || '')
             }
             onChange={(e) => handleChange('grihamSocioCulturalObservations', e.target.value)}
-            disabled={isReadOnly || !!fields.grihamSocioCulturalObservationsNa}
+            disabled={isReadOnly}
             placeholder={
-              fields.grihamSocioCulturalObservationsNa
-                ? 'NA'
-                : 'Describe neighborhood profile, community demographics, socio-economic habits, surroundings, and general living conditions...'
+              'Describe neighborhood profile, community demographics, socio-economic habits, surroundings, and general living conditions...'
             }
           />
         </Field>
@@ -1780,33 +1732,20 @@ function EnvironmentalFactorsSection({
           label={
             <div className="flex justify-between items-center w-full">
               <span className="font-semibold text-gray-700">ENVIRONMENTAL OBSERVATIONS</span>
-              <NaCheckbox
-                checked={!!fields.grihamEnvironmentalObservationsNa}
-                onChange={(checked) => {
-                  handleChange('grihamEnvironmentalObservationsNa', checked);
-                  handleChange('grihamEnvironmentalObservations', checked ? 'NA' : '');
-                }}
-                disabled={isReadOnly}
-              />
+              
             </div>
           }
         >
           <textarea
             rows={4}
-            className={`${inputCls} resize-y ${
-              fields.grihamEnvironmentalObservationsNa ? 'bg-gray-100 text-gray-500 italic' : 'bg-white'
-            }`}
+            className={`${inputCls} resize-y text-justify ${'bg-white'}`}
             value={
-              fields.grihamEnvironmentalObservationsNa
-                ? 'NA'
-                : (fields.grihamEnvironmentalObservations || '')
+              (fields.grihamEnvironmentalObservations || '')
             }
             onChange={(e) => handleChange('grihamEnvironmentalObservations', e.target.value)}
-            disabled={isReadOnly || !!fields.grihamEnvironmentalObservationsNa}
+            disabled={isReadOnly}
             placeholder={
-              fields.grihamEnvironmentalObservationsNa
-                ? 'NA'
-                : 'Describe environmental factors such as flood proneness, water logging, proximity to water bodies / nullahs, high tension electricity lines, seismic zone risk, natural drainage, etc...'
+              'Describe environmental factors such as flood proneness, water logging, proximity to water bodies / nullahs, high tension electricity lines, seismic zone risk, natural drainage, etc...'
             }
           />
         </Field>
@@ -1898,7 +1837,7 @@ function MarketabilitySection({
         >
           <textarea
             rows={3}
-            className={`${inputCls} resize-y ${
+            className={`${inputCls} resize-y text-justify ${
               fields.grihamNeighbourFeedbackNa ? 'bg-gray-100 text-gray-500 italic' : 'bg-white'
             }`}
             value={
@@ -2044,7 +1983,7 @@ function ArchitecturalAspectsSection({
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span className="font-bold text-gray-800 text-xs sm:text-sm uppercase tracking-wide">
-              Built Up Area Details Table (in Sq.ft)
+              Built Up Area Details Table (in Sq.ft.)
             </span>
             {!isReadOnly && (
               <button
@@ -2473,6 +2412,7 @@ export function EngineeringAspectsSection({
                       }
                     }
                   }}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Years"
                 />
@@ -2519,6 +2459,7 @@ export function EngineeringAspectsSection({
                   className={inputCls}
                   value={effectiveFutureLife}
                   onChange={(val) => handleChange('grihamFuturePhysicalLife', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Years"
                 />
@@ -3063,9 +3004,12 @@ export function ValuationApproachesSection({
     ? (fields.grihamValuationMarketValuePresent ?? '')
     : (autoMvPresent > 0 ? String(autoMvPresent) : (fields.grihamValuationMarketValuePresent || ''));
 
-  // 6. Distress Value of present completed property @ 75% of MV: Market Value * 0.75
+  // 6. Distress Value of present completed property @ X% of MV: Market Value * pct%
   const mvNum = parseSafeFloat(effectiveMvPresent) || 0;
-  const autoDistress = mvNum > 0 ? Math.round(mvNum * 0.75) : 0;
+  const distressPctRaw = String(fields.grihamValuationDistressPct ?? '75').trim() || '75';
+  const distressPctNum = parseFloat(distressPctRaw);
+  const effectiveDistressPct = !isNaN(distressPctNum) ? distressPctNum : 75;
+  const autoDistress = mvNum > 0 ? Math.round(mvNum * (effectiveDistressPct / 100)) : 0;
 
   const effectiveDistress = fields.grihamValuationDistressValueEditOn
     ? (fields.grihamValuationDistressValue ?? '')
@@ -3143,7 +3087,7 @@ export function ValuationApproachesSection({
             <Field
               label={
                 <div className="flex justify-between items-center w-full">
-                  <span className="font-semibold text-gray-700">ADOPTABLE BUILT-UP AREA (SQFT)</span>
+                  <span className="font-semibold text-gray-700">ADOPTABLE BUILT-UP AREA (SQ.FT.)</span>
                   <EditSwitch
                     checked={!!fields.grihamValuationAdoptableBuaEditOn}
                     onChange={(checked) => {
@@ -3187,7 +3131,7 @@ export function ValuationApproachesSection({
                 value={fields.grihamValuationMarketRateRange || ''}
                 onChange={(e) => handleChange('grihamValuationMarketRateRange', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. 380-450 or 2500-3000 / sqft"
+                placeholder="e.g. 380-450 or 2500-3000 / Sq.ft."
               />
             </Field>
 
@@ -3413,22 +3357,36 @@ export function ValuationApproachesSection({
 
             {/* Distress Value of present completed property @ 75% of MV */}
             <div className="rounded-xl border border-amber-300 bg-linear-to-br from-amber-50/80 to-yellow-50/60 p-4 space-y-3 shadow-2xs">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-amber-900 uppercase tracking-wide">
-                  DISTRESS VALUE (@ 75% OF MV)
+                  DISTRESS VALUE (@ {distressPctRaw}% OF MV)
                 </span>
-                <EditSwitch
-                  checked={!!fields.grihamValuationDistressValueEditOn}
-                  onChange={(checked) => {
-                    handleChange('grihamValuationDistressValueEditOn', checked);
-                    if (checked) {
-                      handleChange('grihamValuationDistressValue', effectiveDistress);
-                    } else if (autoDistress > 0) {
-                      handleChange('grihamValuationDistressValue', String(autoDistress));
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 bg-white border border-amber-300 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.grihamValuationDistressPct ?? '75'}
+                      onChange={(e) => handleChange('grihamValuationDistressPct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-amber-900 outline-none bg-transparent"
+                      title="Distress Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-amber-700">%</span>
+                  </div>
+                  <EditSwitch
+                    checked={!!fields.grihamValuationDistressValueEditOn}
+                    onChange={(checked) => {
+                      handleChange('grihamValuationDistressValueEditOn', checked);
+                      if (checked) {
+                        handleChange('grihamValuationDistressValue', effectiveDistress);
+                      } else if (autoDistress > 0) {
+                        handleChange('grihamValuationDistressValue', String(autoDistress));
+                      }
+                    }}
+                    disabled={isReadOnly}
+                  />
+                </div>
               </div>
 
               <div className="relative">
@@ -3447,7 +3405,7 @@ export function ValuationApproachesSection({
                 />
                 {!fields.grihamValuationDistressValueEditOn && (
                   <div className="absolute right-2 top-2.5 text-[10px] text-amber-900 font-semibold pointer-events-none flex items-center gap-1">
-                    <Lock className="w-2.5 h-2.5" /> Auto: MV × 75%
+                    <Lock className="w-2.5 h-2.5" /> Auto: MV × {distressPctRaw}%
                   </div>
                 )}
               </div>

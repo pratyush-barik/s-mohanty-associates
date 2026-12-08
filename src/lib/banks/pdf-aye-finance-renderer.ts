@@ -148,7 +148,9 @@ export interface AyeFinanceFields {
   // C. Related Values
   governmentCircleValue?: string;
   insuranceValue?: string;
+  forcedSalePct?: string;
   forcedSaleValue?: string;
+  conservativePct?: string;
   conservativeValue?: string;
 
   // V. Marketability
@@ -188,10 +190,10 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
 
   private getF(key: keyof AyeFinanceFields, fallback: string = '-'): string {
     const val = this.f[key];
-    if (val === undefined || val === null || String(val).trim() === '') {
-      return fallback;
-    }
-    return String(val).trim();
+    if (val === undefined || val === null) return fallback;
+    const str = String(val).trim();
+    if (!str || /^-{2,}$/.test(str) || /^-\s*-$/.test(str)) return fallback;
+    return str;
   }
 
   async generateAndDownload(fileName: string): Promise<void> {
@@ -385,18 +387,18 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('B', 'Property address as per Legal Documents', this.getF('propertyAddressLegal'), false, 180);
     this.drawSlRow('C', 'Property address as per Site Visit', this.getF('propertyAddressSite'), false, 180);
 
-    this.drawSlRow('6', 'Name as per Society Board & Name Plate', this.getF('nameAsPerBoardPlate', 'NA'), false, 180);
+    this.drawSlRow('6', 'Name as per Society Board & Name Plate', this.getF('nameAsPerBoardPlate'), false, 180);
     this.drawSlRow('7', 'Name of Property Owner / Holder (As per Title Documents)', this.getF('nameOfPropertyOwner'), true, 180);
     this.drawSlRow('8', 'Approval Authority Details (GP/ZP/TP/Municipal Corporation/Council/other)', this.getF('approvalAuthorityDetails'), false, 180);
     this.drawSlRow('9', 'Contact Person Details', this.getF('contactPersonDetails'), false, 180);
-    this.drawSlRow('10', 'Brief Description of Property', this.getF('briefDescriptionOfProperty', 'NA'), false, 180);
+    this.drawSlRow('10', 'Brief Description of Property', this.getF('briefDescriptionOfProperty'), false, 180);
     this.drawSlRow('11', 'Nearby Landmark', this.getF('nearbyLandmark'), false, 180);
     this.drawSlRow('12', 'Classification of locality (Lower Class/ Middle Class / Upper Middle)', this.getF('classificationOfLocality', 'Middle Class'), false, 180);
     this.drawSlRow('13', 'Nature of Locality / Total development in Area/Locality (%)', this.getF('natureOfLocality'), false, 180);
     this.drawSlRow(
       '14',
       'Any Negative to the Locality (Crematoriums, Slums, Riot prone, Gases & Chemical hazards, Mining site, Waste dump sites, High Tension line, community dominant, etc.)',
-      this.getF('anyNegativeToLocality', 'NA'),
+      this.getF('anyNegativeToLocality'),
       false,
       180
     );
@@ -469,14 +471,14 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       { label: '', value: '', labelWidth: bLblW, valueWidth: 0, hideTop: true },
       {
         label: '',
-        value: `Are boundaries Matching (Yes/ No) - ${matchVal}`,
+        value: matchVal === '-' ? 'Are boundaries Matching (Yes/ No): -' : `Are boundaries Matching (Yes/ No) - ${matchVal}`,
         labelWidth: 0,
         valueWidth: bRightW,
         bold: true,
       },
     ]);
 
-    this.drawSlRow('21', 'Whether property falls in the list published by MCD for unauthorized properties', this.getF('propertyFallsInMcdList', 'NA'), false, 180);
+    this.drawSlRow('21', 'Whether property falls in the list published by MCD for unauthorized properties', this.getF('propertyFallsInMcdList'), false, 180);
     this.drawSlRow('22', 'Property is easily identifiable', this.getF('propertyEasilyIdentifiable'), false, 180);
     this.drawSlRow('23', 'Whether property was identified on our own', this.getF('identifiedOnOurOwn'), false, 180);
     this.drawSlRow('24', 'Property is demarcated (Yes/ No)', this.getF('propertyDemarcated', 'No'), false, 180);
@@ -498,8 +500,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('7', 'Permitted Use as per Plan', this.getF('permittedUseOfProperty'), false, 180);
     this.drawSlRow('8', 'On Site Actual Use', this.getF('onSiteActualUse'), false, 180);
     this.drawSlRow('9', 'Stage of Construction (%)', this.getF('stageOfConstruction', '100%'), false, 180);
-    this.drawSlRow('10', 'No. of Units per Floor', this.getF('noOfUnitsPerFloor', 'NA'), false, 180);
-    this.drawSlRow('11', 'Accommodation Details (Floor-wise)', this.getF('accommodationDetails', 'NA'), false, 180);
+    this.drawSlRow('10', 'No. of Units per Floor', this.getF('noOfUnitsPerFloor'), false, 180);
+    this.drawSlRow('11', 'Accommodation Details (Floor-wise)', this.getF('accommodationDetails'), false, 180);
 
     // 12. Setback Details Table
     const sbRightW = CONTENT_W - PDFAyeFinanceRenderer.SL_W;
@@ -528,28 +530,28 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: PDFAyeFinanceRenderer.SL_W, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('setbackFrontByeLaws', 'NA'), labelWidth: 0, valueWidth: sbColW },
-      { label: '', value: this.getF('setbackLhsByeLaws', 'NA'), labelWidth: 0, valueWidth: sbColW },
-      { label: '', value: this.getF('setbackRhsByeLaws', 'NA'), labelWidth: 0, valueWidth: sbColW },
-      { label: '', value: this.getF('setbackRearByeLaws', 'NA'), labelWidth: 0, valueWidth: sbColW },
-      { label: '', value: this.getF('setbackFrontActual', 'NA'), labelWidth: 0, valueWidth: sbColW },
-      { label: '', value: this.getF('setbackLhsActual', 'NA'), labelWidth: 0, valueWidth: sbColW },
-      { label: '', value: this.getF('setbackRhsActual', 'NA'), labelWidth: 0, valueWidth: sbColW },
-      { label: '', value: this.getF('setbackRearActual', 'NA'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackFrontByeLaws'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackLhsByeLaws'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackRhsByeLaws'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackRearByeLaws'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackFrontActual'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackLhsActual'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackRhsActual'), labelWidth: 0, valueWidth: sbColW },
+      { label: '', value: this.getF('setbackRearActual'), labelWidth: 0, valueWidth: sbColW },
     ]);
 
     // SECTION III: DETAILS OF PROPERTY UNDER REFERENCE
     this.advanceCursor(10);
     this.checkPageBreak(120);
     this.drawSlSection('III', 'Details of the property under reference :');
-    this.drawSlRow('1', 'Unit configuration (1RK,1BHK,2BHK,3BHK)', this.getF('unitConfiguration', 'NA'), false, 180);
+    this.drawSlRow('1', 'Unit configuration (1RK,1BHK,2BHK,3BHK)', this.getF('unitConfiguration'), false, 180);
     this.drawSlRow('2', 'Type of Roofing (RCC Slab / Manglore / GI Sheet / AC Sheet, etc)', this.getF('typeOfRoofing'), false, 180);
     this.drawSlRow('3', 'Type of Flooring', this.getF('typeOfFlooring'), false, 180);
     this.drawSlRow('4', 'Doors & Windows', this.getF('doorsWindows'), false, 180);
     this.drawSlRow('5', 'Kitchen Platform type and sink', this.getF('kitchenPlatformSink'), false, 180);
     this.drawSlRow('6', 'Plumbing (Open/ Concealed)', this.getF('plumbingType', 'Concealed'), false, 180);
     this.drawSlRow('7', 'Electrical Installation (Open/ Concealed) and Electric meter Number', this.getF('electricalInstallation'), false, 180);
-    this.drawSlRow('8', 'Any other Amenities', this.getF('anyOtherAmenities', 'NA'), false, 180);
+    this.drawSlRow('8', 'Any other Amenities', this.getF('anyOtherAmenities'), false, 180);
 
     // 9. Area of Property Table (SL No + Label spanning nested 4-col table)
     const defaultAreaRows: AyeAreaRow[] = [
@@ -591,18 +593,18 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     });
 
     this.drawSlRow('10 A', 'Final Carpet Area considered for valuation (Lower of above Point No.9)', formatAreaValue(this.f.finalCarpetAreaConsidered, 'Sq.ft.'), true, 180);
-    this.drawSlRow('10 B', 'Considered BUA / SBUA (Sq.Ft.)', formatAreaValue(this.f.consideredBuaSbua, 'Sq.ft.'), true, 180);
+    this.drawSlRow('10 B', 'Considered BUA / SBUA (Sq.ft.)', formatAreaValue(this.f.consideredBuaSbua, 'Sq.ft.'), true, 180);
     this.drawSlRow('11', 'If plans not available then is the structure confirming to the local bye laws', this.getF('structureConfirmingToByeLaws'), false, 180);
 
-    this.drawSlRow('12', 'Deviation from building byelaws ( if any )', this.getF('deviationFromByeLaws', 'NA'), false, 180);
-    this.drawSlRow('13', 'Deviation are Critical / Non-critical', this.getF('deviationCriticalNonCritical', 'NA'), false, 180);
+    this.drawSlRow('12', 'Deviation from building byelaws ( if any )', this.getF('deviationFromByeLaws'), false, 180);
+    this.drawSlRow('13', 'Deviation are Critical / Non-critical', this.getF('deviationCriticalNonCritical'), false, 180);
     this.drawSlRow('14', 'Risk of demolition ( Low, Medium, High )', this.getF('riskOfDemolition', 'Low'), true, 180);
     this.drawSlRow('15', 'In case the property has mixed use, define the area being used for purpose', this.getF('mixedUseDetails'), true, 180);
     this.drawSlRow('16', 'Property currently occupied by (Self/ tenant/ Vacant /Under Construction)', this.getF('propertyCurrentlyOccupiedBy', 'Self'), false, 180);
     this.drawSlRow('17', 'If self-occupied, then since when and if Tenanted, Name of Tenant and since when occupied.', this.getF('occupiedSinceWhen'), false, 180);
-    this.drawSlRow('18', 'As per visual inspections & maintenance levels- Does the Structure raise any concern in event of earthquake, cyclones etc.', this.getF('structureConcernsEarthquake', 'NA'), false, 180);
-    this.drawSlRow('19', 'Estimate given by the customer', this.getF('estimateGivenByCustomer', 'NA'), false, 180);
-    this.drawSlRow('20', 'Is the estimate given by the customer valid or not', this.getF('estimateValidOrNot', 'NA'), false, 180);
+    this.drawSlRow('18', 'As per visual inspections & maintenance levels- Does the Structure raise any concern in event of earthquake, cyclones etc.', this.getF('structureConcernsEarthquake'), false, 180);
+    this.drawSlRow('19', 'Estimate given by the customer', this.getF('estimateGivenByCustomer'), false, 180);
+    this.drawSlRow('20', 'Is the estimate given by the customer valid or not', this.getF('estimateValidOrNot'), false, 180);
 
     // SECTION IV: VALUATION OF THE PROPERTY
     this.advanceCursor(10);
@@ -614,7 +616,7 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     this.drawSlRow('2', 'Land Rate adopted for Valuation (Per Sq.ft.)', formatRatePerUnitValue(this.f.landRatePerSqft, 'Sq.ft.'), false, 180);
     this.drawSlRow('3', 'Land Value (1*2)', this.getF('landValueTotal'), true, 180);
     this.drawSlRow('4', 'Considered BUA (Sq.ft.)(GF)', formatAreaValue(this.f.consideredBuaGf, 'Sq.ft.'), false, 180);
-    this.drawSlRow('5', 'Rate for Construction of Building', formatRatePerUnitValue(this.f.rateConstructionBuilding, 'Sq.ft.'), false, 180);
+    this.drawSlRow('5', 'Rate for Construction of Building (Per Sq.ft.)', formatRatePerUnitValue(this.f.rateConstructionBuilding, 'Sq.ft.'), false, 180);
     const rawDepRate = this.f.depreciationRatePerAnnum;
     const isDepRateNA = /^n\/?a$/i.test(String(rawDepRate ?? '').trim());
     const depRateDisplay =
@@ -626,16 +628,17 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     const depRateNum = isDepRateNA ? 0 : parseFloat(depRateDisplay.replace(/[^0-9.]/g, '')) || 0;
     const ageNum = parseFloat(String(this.f.ageOfProperty || '').replace(/[^0-9.]/g, '')) || 0;
     const depPctVal = isDepRateNA ? 0 : Math.min(Number((ageNum * depRateNum).toFixed(2)), 80);
+    const depRateCleanVal = this.getF('depreciationRatePastAge').replace(/\s*\(Depreciated[^)]*\)/gi, '').trim() || '-';
     this.drawSlRow(
       '6',
       isDepRateNA
         ? 'Less: depreciation for past age of the building'
         : `Less: depreciation for past age of the building @ ${depRateDisplay}% P.A (${depPctVal}%)`,
-      this.getF('depreciationRatePastAge'),
+      depRateCleanVal,
       false,
       180
     );
-    this.drawSlRow('7', 'Less: for immediate repairs / Painting / structural repairs for the flat and building', formatRupeesValue(this.f.lessImmediateRepairs ?? 'NA', 'NA'), false, 180);
+    this.drawSlRow('7', 'Less: for immediate repairs / Painting / structural repairs for the flat and building', formatRupeesValue(this.f.lessImmediateRepairs, '-'), false, 180);
     this.drawSlRow('8', 'Construction Value of building', this.getF('constructionValueBuilding'), true, 180);
     this.drawSlRow('9', 'Present Market Value of Building/ House (3+8) as on date stage', this.getF('presentMarketValueCombined'), true, 180);
     this.drawSlRow('10', 'Market Value of Property after 100% Completion', this.getF('marketValue100Percent'), true, 180);
@@ -643,18 +646,20 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
     // B. For Apartment / Flat
     this.checkPageBreak(100);
     this.drawSlSection('B', 'For Apartment/ Flat/ Ready properties :');
-    this.drawSlRow('1', 'Considered Area (Carpet /BUA/ Salable Area) (Sq.ft.)', formatAreaValue(this.f.apartmentConsideredArea ?? 'NA', 'Sq.ft.', 'NA'), false, 180);
-    this.drawSlRow('2', 'Market Rate including depreciation factor (per Sq.ft.)', formatRatePerUnitValue(this.f.apartmentMarketRate ?? 'NA', 'Sq.ft.', 'NA'), false, 180);
-    this.drawSlRow('3', 'Fair Market Value of property (1*2)', this.getF('apartmentFairMarketValue', 'NA'), false, 180);
-    this.drawSlRow('4', 'Present Value of Property w.r.t. current work stage (In under Construction property)', formatRupeesValue(this.f.apartmentPresentWorkStageValue ?? 'NA', 'NA'), false, 180);
+    this.drawSlRow('1', 'Considered Area (Carpet /BUA/ Salable Area) (Sq.ft.)', formatAreaValue(this.f.apartmentConsideredArea, 'Sq.ft.', '-'), false, 180);
+    this.drawSlRow('2', 'Market Rate including depreciation factor (Per Sq.ft.)', formatRatePerUnitValue(this.f.apartmentMarketRate, 'Sq.ft.', '-'), false, 180);
+    this.drawSlRow('3', 'Fair Market Value of property (1*2)', this.getF('apartmentFairMarketValue', '-'), false, 180);
+    this.drawSlRow('4', 'Present Value of Property w.r.t. current work stage (In under Construction property)', formatRupeesValue(this.f.apartmentPresentWorkStageValue, '-'), false, 180);
 
     // C. Related Values
     this.checkPageBreak(110);
     this.drawSlSection('C', 'Related Values :');
-    this.drawSlRow('1', 'Government Value / Circle Value', formatRupeesValue(this.f.governmentCircleValue, 'NA'), true, 180);
-    this.drawSlRow('2', 'Insurance Value', formatRupeesValue(this.f.insuranceValue ?? 'NA', 'NA'), false, 180);
-    this.drawSlRow('3', 'Forced Sale Value (80% of FMV)', this.getF('forcedSaleValue'), true, 180);
-    this.drawSlRow('4', 'Conservative Value (90% of FMV)', this.getF('conservativeValue'), true, 180);
+    this.drawSlRow('1', 'Government Value / Circle Value', formatRupeesValue(this.f.governmentCircleValue, '-'), true, 180);
+    this.drawSlRow('2', 'Insurance Value', formatRupeesValue(this.f.insuranceValue, '-'), false, 180);
+    const forcedPctStr = String(this.f.forcedSalePct ?? '').trim() || '80';
+    const conservativePctStr = String(this.f.conservativePct ?? '').trim() || '90';
+    this.drawSlRow('3', `Forced Sale Value (${forcedPctStr}% of FMV)`, this.getF('forcedSaleValue'), true, 180);
+    this.drawSlRow('4', `Conservative Value (${conservativePctStr}% of FMV)`, this.getF('conservativeValue'), true, 180);
 
     // SECTION V: MARKETABILITY
     this.advanceCursor(10);
@@ -681,8 +686,8 @@ export class PDFAyeFinanceRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         { label: sl, value: '', labelWidth: PDFAyeFinanceRenderer.SL_W, valueWidth: 0, labelBold: true },
         { label: param, value: rating, labelWidth: mParamW, valueWidth: mRateW, labelBold: true },
-        { label: '', value: '---', labelWidth: 0, valueWidth: mMinW },
-        { label: '', value: '---', labelWidth: 0, valueWidth: mMaxW },
+        { label: '', value: '-', labelWidth: 0, valueWidth: mMinW },
+        { label: '', value: '-', labelWidth: 0, valueWidth: mMaxW },
       ]);
     }
 

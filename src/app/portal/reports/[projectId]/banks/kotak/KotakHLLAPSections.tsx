@@ -328,7 +328,8 @@ export function KotakPropertySection({
                 className={inputCls}
                 value={fields.residualAge || ''}
                 onChange={(val) => handleChange('residualAge', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 suffix="Years"
               />
             </Field>
@@ -1047,7 +1048,8 @@ export function KotakConstructionSection({
             className={inputCls}
             value={fields.projectedResidualLife ?? ''}
             onChange={(val) => handleChange('projectedResidualLife', val)}
-            disabled={isReadOnly}
+            naToggle
+                  disabled={isReadOnly}
             suffix="Years"
           />
         </Field>
@@ -1192,7 +1194,8 @@ export function KotakAmenitiesSubTableUI({
               const p = parseSafeFloat(val || '0') || 0;
               handleChange('totalValueOfAmenities', String(p + otherVal));
             }}
-            disabled={isReadOnly}
+            naToggle
+                  disabled={isReadOnly}
             prefix="Rs."
           />
         </Field>
@@ -1205,7 +1208,8 @@ export function KotakAmenitiesSubTableUI({
               const o = parseSafeFloat(val || '0') || 0;
               handleChange('totalValueOfAmenities', String(parkVal + o));
             }}
-            disabled={isReadOnly}
+            naToggle
+                  disabled={isReadOnly}
             prefix="Rs."
           />
         </Field>
@@ -1214,7 +1218,8 @@ export function KotakAmenitiesSubTableUI({
             className={`${inputCls} font-bold bg-amber-100 text-amber-950`}
             value={fields.totalValueOfAmenities || String(autoTotal)}
             onChange={(val) => handleChange('totalValueOfAmenities', val)}
-            disabled={isReadOnly}
+            naToggle
+                  disabled={isReadOnly}
             prefix="Rs."
           />
         </Field>
@@ -1236,16 +1241,24 @@ export function KotakFinalValuesSection({
   const secNum = isVacantLand ? '6' : '7';
   const fmv = parseFloat(String(fields.finalMarketValue || '0').replace(/,/g, '')) || 0;
 
-  // Auto 80% and 90%
-  const auto80 = fmv > 0 ? Math.round(fmv * 0.8) : '';
-  const auto90 = fmv > 0 ? Math.round(fmv * 0.9) : '';
+  const distressedPctRaw = String(fields.distressedPct ?? '80').trim() || '80';
+  const distressedPctNum = parseFloat(distressedPctRaw);
+  const effectiveDistressedPct = !isNaN(distressedPctNum) ? distressedPctNum : 80;
+
+  const realizablePctRaw = String(fields.realizablePct ?? '90').trim() || '90';
+  const realizablePctNum = parseFloat(realizablePctRaw);
+  const effectiveRealizablePct = !isNaN(realizablePctNum) ? realizablePctNum : 90;
+
+  // Auto Distressed & Realizable
+  const auto80 = fmv > 0 ? Math.round(fmv * (effectiveDistressedPct / 100)) : '';
+  const auto90 = fmv > 0 ? Math.round(fmv * (effectiveRealizablePct / 100)) : '';
 
   const handleFmvChange = (val: string) => {
     handleChange('finalMarketValue', val);
     const num = parseFloat(val.replace(/,/g, '')) || 0;
     if (num > 0) {
-      handleChange('distressedValue', String(Math.round(num * 0.8)));
-      handleChange('realizableValue', String(Math.round(num * 0.9)));
+      handleChange('distressedValue', String(Math.round(num * (effectiveDistressedPct / 100))));
+      handleChange('realizableValue', String(Math.round(num * (effectiveRealizablePct / 100))));
     }
   };
 
@@ -1276,7 +1289,8 @@ export function KotakFinalValuesSection({
               className={`${inputCls} font-bold text-base text-slate-900 border-amber-400 bg-amber-50/50`}
               value={fields.finalMarketValue || ''}
               onChange={(val) => handleFmvChange(val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               prefix="Rs."
             />
           </Field>
@@ -1286,32 +1300,73 @@ export function KotakFinalValuesSection({
               className={inputCls}
               value={fields.guidelineValue || ''}
               onChange={(val) => handleChange('guidelineValue', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               prefix="Rs."
             />
           </Field>
         </div>
 
-        {/* Distressed (80%), Realizable (90%), Insurable Value */}
+        {/* Distressed (%), Realizable (%), Insurable Value */}
         <div className={`grid grid-cols-1 ${includeInsurable && !isVacantLand ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4`}>
-          <Field label="Distressed Value (80% of FMV)">
-            <UnitInput
-              className={inputCls}
-              value={fields.distressedValue || (auto80 ? String(auto80) : '')}
-              onChange={(val) => handleChange('distressedValue', val)}
-              disabled={isReadOnly}
-              prefix="Rs."
-            />
+          <Field label={`Distressed Value (${distressedPctRaw}% of FMV)`}>
+            <div className="flex gap-2 items-center">
+              <div className="w-24 shrink-0">
+                <UnitInput
+                  className={inputCls}
+                  value={fields.distressedPct ?? '80'}
+                  onChange={(pctVal) => {
+                    handleChange('distressedPct', pctVal);
+                    const pct = parseFloat(pctVal);
+                    if (fmv > 0 && !isNaN(pct)) {
+                      handleChange('distressedValue', String(Math.round(fmv * (pct / 100))));
+                    }
+                  }}
+                  disabled={isReadOnly}
+                  suffix="%"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <UnitInput
+                  className={inputCls}
+                  value={fields.distressedValue || (auto80 ? String(auto80) : '')}
+                  onChange={(val) => handleChange('distressedValue', val)}
+                  naToggle
+                  disabled={isReadOnly}
+                  prefix="Rs."
+                />
+              </div>
+            </div>
           </Field>
 
-          <Field label="Realizable Value (90% of FMV)">
-            <UnitInput
-              className={inputCls}
-              value={fields.realizableValue || (auto90 ? String(auto90) : '')}
-              onChange={(val) => handleChange('realizableValue', val)}
-              disabled={isReadOnly}
-              prefix="Rs."
-            />
+          <Field label={`Realizable Value (${realizablePctRaw}% of FMV)`}>
+            <div className="flex gap-2 items-center">
+              <div className="w-24 shrink-0">
+                <UnitInput
+                  className={inputCls}
+                  value={fields.realizablePct ?? '90'}
+                  onChange={(pctVal) => {
+                    handleChange('realizablePct', pctVal);
+                    const pct = parseFloat(pctVal);
+                    if (fmv > 0 && !isNaN(pct)) {
+                      handleChange('realizableValue', String(Math.round(fmv * (pct / 100))));
+                    }
+                  }}
+                  disabled={isReadOnly}
+                  suffix="%"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <UnitInput
+                  className={inputCls}
+                  value={fields.realizableValue || (auto90 ? String(auto90) : '')}
+                  onChange={(val) => handleChange('realizableValue', val)}
+                  naToggle
+                  disabled={isReadOnly}
+                  prefix="Rs."
+                />
+              </div>
+            </div>
           </Field>
 
           {includeInsurable && !isVacantLand && (
@@ -1320,7 +1375,8 @@ export function KotakFinalValuesSection({
                 className={inputCls}
                 value={fields.insurableValue || ''}
                 onChange={(val) => handleChange('insurableValue', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 prefix="Rs."
               />
             </Field>
@@ -1348,7 +1404,7 @@ export function KotakFinalValuesSection({
 
           <div className="space-y-2 text-xs text-slate-700 bg-white p-3 rounded-lg border border-indigo-100 max-h-48 overflow-y-auto">
             {KOTAK_DECLARATION_CLAUSES.map((clause, idx) => (
-              <p key={idx} className="leading-relaxed">
+              <p key={idx} className="leading-relaxed text-justify">
                 {idx === 0 ? (
                   <>
                     (I) I/We hereby declare that visiting engineer <strong>{engName.toUpperCase()}</strong> has personally inspected the property on <strong>{visitDate || '[Visit Date]'}</strong> and that the report has been prepared based on site observations and verification of copies of documents provided to us.

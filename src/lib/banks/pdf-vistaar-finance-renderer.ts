@@ -138,7 +138,7 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
       { label: 'Occupation Status', value: this.getF('occupationStatus', ''), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Location/Zoning as per Master Plan', value: this.getF('zoningMasterPlan', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Location/Zoning as per Master Plan', value: this.getF('zoningMasterPlan', '-'), labelWidth: 160, valueWidth: halfW - 160 },
       { label: 'Property Usage', value: this.getF('propertyUsage', ''), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
@@ -155,10 +155,10 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: 'No. of Floors in the building', value: this.getF('noOfFloors', ''), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Located on Floor No.', value: this.getF('locatedOnFloor', 'NA'), labelWidth: 120, valueWidth: halfW - 120 },
+      { label: 'Located on Floor No.', value: this.getF('locatedOnFloor', '-'), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Total No. of Flats / Unit in building', value: this.getF('totalFlats', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Total No. of Flats / Unit in building', value: this.getF('totalFlats', '-'), labelWidth: 160, valueWidth: halfW - 160 },
       { label: 'External Finishing', value: this.getF('externalFinishing', ''), labelWidth: 120, valueWidth: halfW - 120 },
     ]);
     this.drawKeyValueRow([
@@ -217,24 +217,24 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     const sbRows = [
       [
         'As per sanctioned/ permissible byelaws',
-        this.getF('sbPermFront', 'NA'),
-        this.getF('sbPermRear', 'NA'),
-        this.getF('sbPermLeft', 'NA'),
-        this.getF('sbPermRight', 'NA'),
+        this.getF('sbPermFront', '-'),
+        this.getF('sbPermRear', '-'),
+        this.getF('sbPermLeft', '-'),
+        this.getF('sbPermRight', '-'),
       ],
       [
         'As per Site / Actual',
-        this.getF('sbActualFront', 'NA'),
-        this.getF('sbActualRear', 'NA'),
-        this.getF('sbActualLeft', 'NA'),
-        this.getF('sbActualRight', 'NA'),
+        this.getF('sbActualFront', '-'),
+        this.getF('sbActualRear', '-'),
+        this.getF('sbActualLeft', '-'),
+        this.getF('sbActualRight', '-'),
       ],
     ];
     this.drawDataTable(sbHeaders, sbRows, 9);
 
     this.drawVistaarSectionHeader('Height / Storeys');
     this.drawKeyValueRow([
-      { label: 'As per sanctioned/ permissible byelaws', value: this.getF('heightPermissible', 'NA'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
+      { label: 'As per sanctioned/ permissible byelaws', value: this.getF('heightPermissible', '-'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
     ]);
     this.drawKeyValueRow([
       { label: 'As per Site / Actual', value: this.getF('heightActual', ''), labelWidth: 160, valueWidth: CONTENT_W - 160 },
@@ -249,19 +249,19 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     const buaHeaders = [
       'Floor (Pl mention floor wise)',
       'Accommodation',
-      'Carpet Area (Sft)',
-      'Actual BUA / SBUA (Sft)',
-      'Permissible BUA (Sft)',
-      'Adopted Built-up area (Sft)',
+      'Carpet Area (Sq.ft.)',
+      'Actual BUA / SBUA (Sq.ft.)',
+      'Permissible BUA (Sq.ft.)',
+      'Adopted Built-up area (Sq.ft.)',
     ];
     const buaRows = [
       [
         'Basement / Stilt',
-        this.getF('buaBasementAccom', 'NA'),
-        this.getF('buaBasementCarpet', 'NA'),
-        this.getF('buaBasementActual', 'NA'),
-        this.getF('buaBasementPerm', 'NA'),
-        this.getF('buaBasementAdopted', 'NA'),
+        this.getF('buaBasementAccom', '-'),
+        this.getF('buaBasementCarpet', '-'),
+        this.getF('buaBasementActual', '-'),
+        this.getF('buaBasementPerm', '-'),
+        this.getF('buaBasementAdopted', '-'),
       ],
       [
         'Ground Floor',
@@ -273,7 +273,7 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
       ],
       [
         'Total',
-        this.getF('buaTotalAccom', 'NA'),
+        this.getF('buaTotalAccom', '-'),
         this.getF('buaTotalCarpet', ''),
         this.getF('buaTotalActual', ''),
         this.getF('buaTotalPerm', ''),
@@ -283,7 +283,7 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     this.drawDataTable(buaHeaders, buaRows, 9);
 
     this.drawKeyValueRow([
-      { label: 'Violation observed if any', value: this.getF('violationObserved', 'NA'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
+      { label: 'Violation observed if any', value: this.getF('violationObserved', '-'), labelWidth: 160, valueWidth: CONTENT_W - 160 },
     ]);
 
     // ==========================================
@@ -293,25 +293,25 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     this.drawVistaarSectionHeader('Plan Approvals (BP not Provided)');
 
     this.drawKeyValueRow([
-      { label: 'Construction as per approved/ sanctioned plans', value: this.getF('constructionAsPerPlan', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Construction as per approved/ sanctioned plans', value: this.getF('constructionAsPerPlan', '-'), labelWidth: 160, valueWidth: halfW - 160 },
       { label: 'Details of approved plan with approval no and date', value: this.getF('planApprovalDetails', ''), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Construction permission Number and date', value: this.getF('constructionPermissionNo', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Violations Observed If Any', value: this.getF('approvalViolations', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Construction permission Number and date', value: this.getF('constructionPermissionNo', '-'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Violations Observed If Any', value: this.getF('approvalViolations', '-'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'If plans not available then is the structure confirming to local byelaws', value: this.getF('confirmingByelaws', 'NA'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
+      { label: 'If plans not available then is the structure confirming to local byelaws', value: this.getF('confirmingByelaws', '-'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
 
     this.drawVistaarSectionHeader('Estimate Analysis (Applicable only in Self Construction cases)');
     this.drawKeyValueRow([
-      { label: 'Estimated Cost (In Rs)', value: formatRupeesValue(this.getF('estimatedCostTotal', ''), 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Estimated Cost (in Rs per Sqft)', value: formatRatePerUnitValue(this.getF('estimatedCostRate', ''), 'Sq.ft.', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Estimated Cost (In Rs)', value: formatRupeesValue(this.getF('estimatedCostTotal', ''), '-'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Estimated Cost (in Rs per Sq.ft.)', value: formatRatePerUnitValue(this.getF('estimatedCostRate', ''), 'Sq.ft.', '-'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Justified Estimated Cost (in Rs per Sqft)', value: formatRatePerUnitValue(this.getF('justifiedCostRate', ''), 'Sq.ft.', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Adoptable / Justified Estimated Cost (In Rs)', value: formatRupeesValue(this.getF('adoptableJustifiedCost', ''), 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Justified Estimated Cost (in Rs per Sq.ft.)', value: formatRatePerUnitValue(this.getF('justifiedCostRate', ''), 'Sq.ft.', '-'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Adoptable / Justified Estimated Cost (In Rs)', value: formatRupeesValue(this.getF('adoptableJustifiedCost', ''), '-'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
 
     // ==========================================
@@ -334,15 +334,15 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
     const distressStage = this.getF('distressValueStage', '');
 
     this.drawKeyValueRow([
-      { label: 'Land Area (In Sqft)', value: formatAreaValue(landArea, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
-      { label: 'Adoptable Built-up Area (in Sqft)', value: formatAreaValue(adoptableBUA, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Land Area (In Sq.ft.)', value: formatAreaValue(landArea, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Adoptable Built-up Area (in Sq.ft.)', value: formatAreaValue(adoptableBUA, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'Current Market Rate of land in locality (Range)', value: String(marketRateLandRange), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Construction Cost (Rs per sft)', value: formatRatePerUnitValue(constructionRate, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Construction Cost (Rs per Sq.ft.)', value: formatRatePerUnitValue(constructionRate, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Recommended Rate of Land (Rs per sqft)', value: formatRatePerUnitValue(recRateLand, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Recommended Rate of Land (Rs per Sq.ft.)', value: formatRatePerUnitValue(recRateLand, 'Sq.ft.', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
       { label: 'Total Construction value for 100% complete building (in Rs)', value: formatRupeesValue(totalConstVal100, '-'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
@@ -353,24 +353,25 @@ export class PDFVistaarFinanceRenderer extends PDFBankRenderer {
       { label: 'Market Value of Land & Building for 100% complete property (in Rs)', value: formatRupeesValue(mv100, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
       { label: 'Market Value of Land & Building for present completed property 100% (in Rs)', value: formatRupeesValue(mvStage, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
     ]);
+    const dPctRaw = String(this.getF('distressPct', '75') || '75').trim();
     this.drawKeyValueRow([
-      { label: 'Distress Value of 100% complete property @ 75% of MV', value: formatRupeesValue(distress100, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
-      { label: 'Distress Value of present completed property @ 75% of MV (As on date)', value: formatRupeesValue(distressStage, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: `Distress Value of 100% complete property @ ${dPctRaw}% of MV`, value: formatRupeesValue(distress100, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: `Distress Value of present completed property @ ${dPctRaw}% of MV (As on date)`, value: formatRupeesValue(distressStage, '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Flat / Apartment / Shop / Office SBUA (in Sqft)', value: formatAreaValue(this.getF('commercialSBUA', ''), 'Sq.ft.', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Composite sale rate (Rs per sqft)', value: formatRatePerUnitValue(this.getF('compositeRate', ''), 'Sq.ft.', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Flat / Apartment / Shop / Office SBUA (in Sq.ft.)', value: formatAreaValue(this.getF('commercialSBUA', ''), 'Sq.ft.', '-'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Composite sale rate (Rs per Sq.ft.)', value: formatRatePerUnitValue(this.getF('compositeRate', ''), 'Sq.ft.', '-'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Total Market Value of Apartment / Shop / Flat / Office (Rs per sqft)', value: formatRupeesValue(this.getF('totalCommercialMV', ''), 'NA'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
+      { label: 'Total Market Value of Apartment / Shop / Flat / Office (Rs per Sq.ft.)', value: formatRupeesValue(this.getF('totalCommercialMV', ''), '-'), labelWidth: 260, valueWidth: CONTENT_W - 260 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Government Guideline/ Circle rate for Land (Rs per sqft)', value: formatRatePerUnitValue(this.getF('govtRateLand', ''), 'Sq.ft.', '-'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Land Value as per Government Rate (Rs)', value: formatRupeesValue(this.getF('landValueGovt', ''), 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Government Guideline/ Circle rate for Land (Rs per Sq.ft.)', value: formatRatePerUnitValue(this.getF('govtRateLand', ''), 'Sq.ft.', '-'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Land Value as per Government Rate (Rs)', value: formatRupeesValue(this.getF('landValueGovt', ''), '-'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Government Guideline/ Circle rate for Flats (Rs per sqft)', value: this.getF('govtRateFlats', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-      { label: 'Flat / Apartment Value as per Government Rate (Rs)', value: this.getF('flatValueGovt', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Government Guideline/ Circle rate for Flats (Rs per Sq.ft.)', value: this.getF('govtRateFlats', '-'), labelWidth: 160, valueWidth: halfW - 160 },
+      { label: 'Flat / Apartment Value as per Government Rate (Rs)', value: this.getF('flatValueGovt', '-'), labelWidth: 160, valueWidth: halfW - 160 },
     ]);
     this.drawKeyValueRow([
       { label: 'Latitude (N)', value: this.getF('latitude', ''), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },

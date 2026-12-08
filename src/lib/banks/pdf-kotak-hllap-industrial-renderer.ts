@@ -40,7 +40,7 @@ export class PDFKotakHLLAPIndustrialRenderer extends PDFKotakHLLAPBaseRenderer {
       { label: 'A. INDUSTRIAL LAND MEASUREMENT & VALUATION', value: '', labelWidth: CONTENT_W, valueWidth: 0, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Gross Land Area (in Sq.Ft)', value: this.cleanStr(this.getF('grossLandAreaSqFt')), labelWidth: 180, valueWidth: CONTENT_W - 180 },
+      { label: 'Gross Land Area (in Sq.ft.)', value: this.cleanStr(this.getF('grossLandAreaSqFt')), labelWidth: 180, valueWidth: CONTENT_W - 180 },
     ]);
     this.drawKeyValueRow([
       { label: 'Net Land Area: As per Site', value: this.cleanStr(this.getF('netLandAreaSiteSqFt')), labelWidth: 140, valueWidth: 70 },
@@ -48,11 +48,11 @@ export class PDFKotakHLLAPIndustrialRenderer extends PDFKotakHLLAPBaseRenderer {
       { label: 'As per Legal Doc', value: this.cleanStr(this.getF('netLandAreaDeedSqFt')), labelWidth: 100, valueWidth: CONTENT_W - 460 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Undivided share of land (UDS)', value: this.cleanStr(this.getF('udsShare'), 'NA'), labelWidth: 180, valueWidth: 120 },
+      { label: 'Undivided share of land (UDS)', value: this.cleanStr(this.getF('udsShare'), '-'), labelWidth: 180, valueWidth: 120 },
       { label: 'Adopted Land Area as per', value: this.cleanStr(this.getF('adoptedLandAreaBasis'), 'Net Land Area As per Legal Doc'), labelWidth: 130, valueWidth: CONTENT_W - 430 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Adopted Land Area (in Sq.Ft)', value: this.cleanStr(this.getF('adoptedLandAreaSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
+      { label: 'Adopted Land Area (in Sq.ft.)', value: this.cleanStr(this.getF('adoptedLandAreaSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
       { label: 'Adopted Land Rate (in Rs.)', value: this.cleanStr(this.getF('adoptedLandRatePerSqFt')), labelWidth: 130, valueWidth: CONTENT_W - 430, valueBold: true },
     ]);
     this.drawKeyValueRow([
@@ -94,7 +94,7 @@ export class PDFKotakHLLAPIndustrialRenderer extends PDFKotakHLLAPBaseRenderer {
       { label: 'Adopted Area as per', value: this.cleanStr(this.getF('adoptedAreaBasis'), 'Built Up Area As per Legal Doc'), labelWidth: 130, valueWidth: CONTENT_W - 430 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Adopted Structure Area (Sq.Ft)', value: this.cleanStr(this.getF('adoptedAreaSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
+      { label: 'Adopted Structure Area (Sq.ft.)', value: this.cleanStr(this.getF('adoptedAreaSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
       { label: 'Adopted Construction Rate (in Rs.)', value: this.cleanStr(this.getF('adoptedConstructionMarketRate')), labelWidth: 140, valueWidth: CONTENT_W - 440, valueBold: true },
     ]);
     this.drawKeyValueRow([

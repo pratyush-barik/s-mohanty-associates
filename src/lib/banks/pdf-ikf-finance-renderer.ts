@@ -141,7 +141,7 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
     return this.getVal(key, fallback);
   }
 
-  private getCustomSelect(key: string, customKey: string, defaultVal: string = 'NA'): string {
+  private getCustomSelect(key: string, customKey: string, defaultVal: string = '-'): string {
     const raw = this.fields?.[key];
     const selected = raw !== undefined && raw !== null && String(raw).trim() !== '' ? String(raw).trim() : defaultVal;
     if (/^custom$/i.test(selected)) {
@@ -175,7 +175,7 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth,
         valueWidth: CONTENT_W - labelWidth,
         labelBold: true,
@@ -198,7 +198,7 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: l1,
-        value: v1 || 'NA',
+        value: v1 || '-',
         labelWidth: lw,
         valueWidth: vw,
         labelBold: true,
@@ -207,7 +207,7 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
       },
       {
         label: l2,
-        value: v2 || 'NA',
+        value: v2 || '-',
         labelWidth: lw,
         valueWidth: vw,
         labelBold: true,
@@ -267,12 +267,12 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
       : (f.loanApplicationNumber ? String(f.loanApplicationNumber).trim() : 'NA');
     const branch = this.getCustomSelect('ikfBranch', 'ikfBranchCustom', 'Bhubaneswar');
 
-    const initiationDate = formatReportDate(f.ikfValuationInitiationDate, 'NA');
-    const inspectionDate = formatReportDate(f.ikfValuationInspectionDate ?? f.dateOfInspection, 'NA');
+    const initiationDate = formatReportDate(f.ikfValuationInitiationDate, '-');
+    const inspectionDate = formatReportDate(f.ikfValuationInspectionDate ?? f.dateOfInspection, '-');
     const effectiveReportDateRaw = f.ikfReportDateEditOn
       ? (f.ikfReportDate ?? '')
       : (f.ikfReportDate || todayIso);
-    const reportDate = formatReportDate(effectiveReportDateRaw, 'NA');
+    const reportDate = formatReportDate(effectiveReportDateRaw, '-');
 
     const purpose = (f.ikfPurposeOfValuation ?? f.purpose ?? '') || 'NA';
     const applicantName = (f.ikfApplicantName ?? (f.customerName || f.applicantName || '')) || 'NA';
@@ -280,7 +280,7 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
     const personMet = this.getWithNA('ikfPersonMetAndContact', 'ikfPersonMetAndContactNA', 'NA');
     const customerPresent = this.getVal('ikfCustomerPresent', 'YES');
 
-    this.drawRow4('Ref. No', String(refNo || 'NA'), 'IKFFL Lead No', leadNo, { bold1: true, bold2: true });
+    this.drawRow4('Ref. No', String(refNo || '-'), 'IKFFL Lead No', leadNo, { bold1: true, bold2: true });
     this.drawRow4('IKFFL Branch', branch, 'Valuation Initiation Date', initiationDate);
     this.drawRow4('Valuation Inspection Date', inspectionDate, 'Report Date', reportDate);
     this.drawRow2('Purpose of valuation', String(purpose));
@@ -309,9 +309,9 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
     if (docsNotes && docsNotes !== 'NA') {
       docsSummary = docsSummary ? `${docsSummary} | Notes: ${docsNotes}` : docsNotes;
     }
-    this.drawRow2('List of Documents received / verified', docsSummary || 'NA');
+    this.drawRow2('List of Documents received / verified', docsSummary || '-');
 
-    const drawingApprovals = this.getWithNA('ikfDrawingApprovalsAndDetails', 'ikfDrawingApprovalsAndDetailsNA', 'NA');
+    const drawingApprovals = this.getVal('ikfDrawingApprovalsAndDetails', '-');
     this.drawRow2(
       'Approvals for drawings from Mun. authorities / OC / ULC clearance / F.S.I. / T.D.R. & Details',
       drawingApprovals
@@ -319,8 +319,8 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
 
     const areaPermitted = f.ikfAreaPermittedByPlanNA
       ? 'NA'
-      : formatAreaValue(f.ikfAreaPermittedByPlan, 'Sq.ft.', 'NA');
-    const areaAsPerDeed = formatAreaValue(f.ikfAreaAsPerDeed, 'Sq.ft.', 'NA');
+      : formatAreaValue(f.ikfAreaPermittedByPlan, 'Sq.ft.', '-');
+    const areaAsPerDeed = formatAreaValue(f.ikfAreaAsPerDeed, 'Sq.ft.', '-');
     this.drawRow4(
       'Area permitted as per approved plan / byelaws',
       areaPermitted,
@@ -371,14 +371,19 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
       [
         [
           'Land Measurement / Area',
-          formatAreaValue(f.ikfLandMeasurementDoc, 'Sq.ft.', 'NA'),
-          formatAreaValue(f.ikfLandMeasurementActual, 'Sq.ft.', 'NA'),
+          formatAreaValue(f.ikfLandMeasurementDoc, 'Sq.ft.', '-'),
+          formatAreaValue(f.ikfLandMeasurementActual, 'Sq.ft.', '-'),
           this.getVal('ikfLandMeasurementRemarks', 'NA'),
         ],
       ],
       [CONTENT_W * 0.25, CONTENT_W * 0.23, CONTENT_W * 0.23, CONTENT_W * 0.29],
       [],
-      [0]
+      [0],
+      [],
+      [],
+      [],
+      ['left', 'left', 'left', 'justify'],
+      ['left', 'left', 'left', 'left']
     );
 
     // Table 2: Boundaries of the Land / Boundaries of the Flat
@@ -416,10 +421,10 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
     if (f.ikfAgeAndLifeOfBuildingNA) {
       ageAndLifeStr = 'NA';
     } else if (f.ikfAgeAndLifeOfBuildingEditOn) {
-      ageAndLifeStr = formatYearsValue(f.ikfAgeAndLifeOfBuilding, 'NA');
+      ageAndLifeStr = formatYearsValue(f.ikfAgeAndLifeOfBuilding, '-');
     } else {
       const rawAge = f.ikfAgeAndLifeOfBuilding || calcAgeStr || 'Age: 0 Years (Future Life: 60 Years)';
-      ageAndLifeStr = formatYearsValue(rawAge, 'NA');
+      ageAndLifeStr = formatYearsValue(rawAge, '-');
     }
 
     const presentCondition = this.getCustomSelect('ikfPresentCondition', 'ikfPresentConditionCustom', 'Good');
@@ -504,13 +509,13 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
       'Risk of Demolition (valuers views)',
       this.getVal('ikfRiskOfDemolition', 'Low'),
       'Area considered for valuation',
-      formatAreaValue(areaConsideredRaw, 'Sq.ft.', 'NA')
+      formatAreaValue(areaConsideredRaw, 'Sq.ft.', '-')
     );
     this.drawRow4(
       'Market rates in vicinity & surrounding area',
-      formatRatePerUnitValue(f.ikfMarketRateVicinity, 'Sq.ft.', 'NA'),
+      formatRatePerUnitValue(f.ikfMarketRateVicinity, 'Sq.ft.', '-'),
       'Govt. Guideline Value (Land & Building)',
-      f.ikfGovtGuidelineValueNA ? 'NA' : formatRupeesValue(f.ikfGovtGuidelineValue, 'NA')
+      f.ikfGovtGuidelineValueNA ? 'NA' : formatRupeesValue(f.ikfGovtGuidelineValue, '-')
     );
 
     // Table 14: Adherence to Sanction Plan / Building Byelaws
@@ -528,14 +533,19 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
       row.floor || '-',
       row.permissibleNA ? 'NA' : formatAreaValue(row.permissible, 'Sq.ft.', '-'),
       row.actualNA ? 'NA' : formatAreaValue(row.actual, 'Sq.ft.', '-'),
-      row.remarksNA ? 'NA' : (row.remarks ? String(row.remarks).trim() : '-'),
+      row.remarks ? String(row.remarks).trim() : '-',
     ]);
     this.drawTable(
-      ['Floor / Level', 'Permissible Area (Sq. Ft.)', 'Actual Constructed (Sq. Ft.)', 'Deviation / Adherence Remarks'],
+      ['Floor / Level', 'Permissible Area (Sq.ft.)', 'Actual Constructed (Sq.ft.)', 'Deviation / Adherence Remarks'],
       adherenceTableRows,
       [CONTENT_W * 0.22, CONTENT_W * 0.23, CONTENT_W * 0.23, CONTENT_W * 0.32],
       [],
-      [0]
+      [0],
+      [],
+      [],
+      [],
+      ['left', 'left', 'left', 'justify'],
+      ['left', 'left', 'left', 'left']
     );
 
     // Table 17: Property Currently Occupied by & Future / Present Rental Value
@@ -614,7 +624,7 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
     } else if (disasterList.length > 0) {
       disasterDisplay = disasterList.join(', ');
     } else {
-      disasterDisplay = this.getVal('ikfVulnerableNaturalDisasters', disasterSelect || 'NA');
+      disasterDisplay = this.getVal('ikfVulnerableNaturalDisasters', disasterSelect || '-');
     }
 
     const physicalCondition = this.getCustomSelect('ikfPhysicalCondition', 'ikfPhysicalConditionCustom', 'No visual cracks');
@@ -630,12 +640,12 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
 
     // Table: Built Up Areas
     const buaTableRows = [
-      ['Super Built up Area', f.ikfSuperBuiltUpAreaNA ? 'NA' : formatAreaValue(f.ikfSuperBuiltUpArea, 'Sq.ft.', 'NA')],
-      ['Built up Area', f.ikfBuiltUpAreaNA ? 'NA' : formatAreaValue(f.ikfBuiltUpArea, 'Sq.ft.', 'NA')],
-      ['Carpet Area', f.ikfCarpetAreaNA ? 'NA' : formatAreaValue(f.ikfCarpetArea, 'Sq.ft.', 'NA')],
+      ['Super Built up Area', f.ikfSuperBuiltUpAreaNA ? 'NA' : formatAreaValue(f.ikfSuperBuiltUpArea, 'Sq.ft.', '-')],
+      ['Built up Area', f.ikfBuiltUpAreaNA ? 'NA' : formatAreaValue(f.ikfBuiltUpArea, 'Sq.ft.', '-')],
+      ['Carpet Area', f.ikfCarpetAreaNA ? 'NA' : formatAreaValue(f.ikfCarpetArea, 'Sq.ft.', '-')],
     ];
     this.drawTable(
-      ['Area Parameter', 'Area (in Sq. Ft.)'],
+      ['Area Parameter', 'Area (in Sq.ft.)'],
       buaTableRows,
       [CONTENT_W * 0.45, CONTENT_W * 0.55],
       [],
@@ -679,7 +689,7 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
 
     const totalRowIdx = valRows.length > 0 ? valTableRows.length - 1 : -1;
     this.drawTable(
-      ['Item / Description', 'Area (Sq. Ft.)', 'Rate (Rs./Sq. Ft.)', 'Completion %', 'Amount (Rs.)'],
+      ['Item / Description', 'Area (Sq.ft.)', 'Rate (Rs./Sq.ft.)', 'Completion %', 'Amount (Rs.)'],
       valTableRows,
       [CONTENT_W * 0.31, CONTENT_W * 0.16, CONTENT_W * 0.19, CONTENT_W * 0.13, CONTENT_W * 0.21],
       [],
@@ -719,23 +729,23 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
 
     const estCompletionDate = f.ikfEstimatedDateOfCompletionNA
       ? 'NA'
-      : formatReportDate(f.ikfEstimatedDateOfCompletion, 'NA');
+      : formatReportDate(f.ikfEstimatedDateOfCompletion, '-');
 
     const customerEstimate = f.ikfCustomerConstructionEstimateNA
       ? 'NA'
-      : formatRupeesValue(f.ikfCustomerConstructionEstimate, 'NA');
+      : formatRupeesValue(f.ikfCustomerConstructionEstimate, '-');
 
     const depDisplay = f.ikfDepreciationOfBuildingNA
       ? 'NA'
-      : formatRupeesValue(f.ikfDepreciationOfBuilding, 'NA');
+      : formatRupeesValue(f.ikfDepreciationOfBuilding, '-');
 
     const insuranceDisplay = f.ikfInsuranceValuesNA
       ? 'NA'
-      : formatRupeesValue(f.ikfInsuranceValues, 'NA');
+      : formatRupeesValue(f.ikfInsuranceValues, '-');
 
     const reconstructionDisplay = f.ikfReconstructionValueNA
       ? 'NA'
-      : formatRupeesValue(f.ikfReconstructionValue, 'NA');
+      : formatRupeesValue(f.ikfReconstructionValue, '-');
 
     const realizableDisplay = f.ikfRealizableValueOfPropertyNA
       ? 'NA'
@@ -843,6 +853,7 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
       [],
       [],
       [],
+      ['center', 'justify'],
       ['center', 'left']
     );
 
@@ -862,7 +873,7 @@ export class PDFIKFFinanceRenderer extends PDFBankRenderer {
       {
         segments: [
           { text: 'This is to certify that the undersigned has inspected the property belonging to ' },
-          { text: String(ownerName || 'NA'), bold: true },
+          { text: String(ownerName || '-'), bold: true },
           { text: ' situated at ' },
           { text: certAddr, bold: true },
           { text: ' on ' },

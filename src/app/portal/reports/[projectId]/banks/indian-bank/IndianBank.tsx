@@ -1,5 +1,5 @@
 'use client';
-import { parseSafeFloat } from '@/lib/bank-input-constraints';
+import { parseSafeFloat , sanitizePercentage } from '@/lib/bank-input-constraints';
 import React, { useState, ReactNode } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
@@ -563,10 +563,17 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
         const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseSafeFloat(fields[`indianBankMisc_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
         const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseSafeFloat(fields[`indianBankService_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
 
+        const realizablePctRaw = fields.indianBankRealizablePct !== undefined ? String(fields.indianBankRealizablePct) : '95';
+        const distressPctRaw = fields.indianBankDistressPct !== undefined ? String(fields.indianBankDistressPct) : '85';
+        const realizablePct = realizablePctRaw === '' ? 0 : Math.min(100, parseSafeFloat(realizablePctRaw) || 0);
+        const distressPct = distressPctRaw === '' ? 0 : Math.min(100, parseSafeFloat(distressPctRaw) || 0);
+        const realizablePctLabel = realizablePctRaw !== '' ? realizablePctRaw : '0';
+        const distressPctLabel = distressPctRaw !== '' ? distressPctRaw : '0';
+
         const calcTotalGovt = landGovtValue;
         const calcTotalMarket = landMarketValue + buildingMarketValue + amenitiesMarketValue + miscMarketValue + servicesMarketValue;
-        const calcTotalRealizable = calcTotalMarket * 0.95;
-        const calcTotalDistress = calcTotalMarket * 0.85;
+        const calcTotalRealizable = calcTotalMarket * (realizablePct / 100);
+        const calcTotalDistress = calcTotalMarket * (distressPct / 100);
 
         const presentMarketValue = Math.round(calcTotalMarket / 1000) * 1000;
         const realizableValue = Math.round(calcTotalRealizable / 1000) * 1000;
@@ -582,7 +589,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
           <div className="rounded-xl p-5 space-y-4 border border-blue-200" style={{ backgroundColor: '#e6f2ff' }}>
             <h3 className="font-bold text-gray-700 border-b border-blue-200 pb-2">BANK & REPORT HEADER</h3>
             <Field label="BANK & BRANCH DETAILS">
-              <textarea className={inputCls} rows={2} value={fields.indianBankBankBranchDetails || ''} onChange={e => handleChange('indianBankBankBranchDetails', e.target.value)} disabled={isReadOnly} placeholder="e.g., INDIAN BANK, BARAMUNDA BRANCH, BHUBANESWAR, DIST: KHURDA, ODISHA" />
+              <textarea className={`${inputCls} text-justify`} rows={2} value={fields.indianBankBankBranchDetails || ''} onChange={e => handleChange('indianBankBankBranchDetails', e.target.value)} disabled={isReadOnly} placeholder="e.g., INDIAN BANK, BARAMUNDA BRANCH, BHUBANESWAR, DIST: KHURDA, ODISHA" />
             </Field>
             <Field label="AS ON DATE">
               <BaseDateInput
@@ -598,7 +605,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
             <h3 className="font-bold text-gray-700 border-b border-red-200 pb-2">VALUATION OF LAND & PROPERTY SUMMARY</h3>
             <Field label="FULL LEGAL PROPERTY DESCRIPTION">
               <textarea
-                className={inputCls} rows={3}
+                className={`${inputCls} text-justify`} rows={3}
                 value={fields.indianBankFullLegalPropertyDescription || ''}
                 onChange={e => handleChange('indianBankFullLegalPropertyDescription', e.target.value)}
                 disabled={isReadOnly}
@@ -689,7 +696,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
           {/* Container 3: Address of the Property */}
           <div className="rounded-xl p-5 space-y-4 border border-yellow-200" style={{ backgroundColor: '#ffffe6' }}>
             <Field label={<span>ADDRESS OF THE PROPERTY <span className="text-red-500">*</span></span>}>
-              <textarea className={inputCls} rows={3} value={fields.indianBankAddressOfTheProperty || ''} onChange={e => handleChange('indianBankAddressOfTheProperty', e.target.value)} disabled={isReadOnly} required placeholder="e.g., Plot No: 2306/8048 & 2305/8047, Pratap Sasan..." />
+              <textarea className={`${inputCls} text-justify`} rows={3} value={fields.indianBankAddressOfTheProperty || ''} onChange={e => handleChange('indianBankAddressOfTheProperty', e.target.value)} disabled={isReadOnly} required placeholder="e.g., Plot No: 2306/8048 & 2305/8047, Pratap Sasan..." />
             </Field>
           </div>
 
@@ -727,7 +734,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                   <span className="text-sm font-medium text-gray-700">REALIZABLE VALUE</span>
                 </div>
                 <div className="w-1/2 md:w-[60%] p-2 flex flex-col justify-center">
-                  <div className="relative mt-1" title={!fields.indianBankEnableCoverPageValueEdit ? '>>Auto-calculated from TOTAL ABSTRACT (OR SAY row) - REALIZABLE VALUE (95%)<<' : undefined}>
+                  <div className="relative mt-1" title={!fields.indianBankEnableCoverPageValueEdit ? `>>Auto-calculated from TOTAL ABSTRACT (OR SAY row) - REALIZABLE VALUE (${realizablePctLabel}%)<<` : undefined}>
                     <span className={`absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-bold ${!fields.indianBankEnableCoverPageValueEdit ? 'text-gray-500' : 'text-gray-500'}`}>RS.</span>
                     <input
                       type="text"
@@ -749,7 +756,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                   <span className="text-sm font-medium text-gray-700">FORCED SALE VALUE</span>
                 </div>
                 <div className="w-1/2 md:w-[60%] p-2 flex flex-col justify-center">
-                  <div className="relative mt-1" title={!fields.indianBankEnableCoverPageValueEdit ? '>>Auto-calculated from TOTAL ABSTRACT (OR SAY row) - DISTRESS VALUE (85%)<<' : undefined}>
+                  <div className="relative mt-1" title={!fields.indianBankEnableCoverPageValueEdit ? `>>Auto-calculated from TOTAL ABSTRACT (OR SAY row) - DISTRESS VALUE (${distressPctLabel}%)<<` : undefined}>
                     <span className={`absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-bold ${!fields.indianBankEnableCoverPageValueEdit ? 'text-gray-500' : 'text-gray-500'}`}>RS.</span>
                     <input
                       type="text"
@@ -796,7 +803,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
             <h3 className="font-bold text-gray-700 border-b border-teal-200 pb-2">PURPOSE OF VALUATION</h3>
             <Field label="PURPOSE OF VALUATION">
               <textarea
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 rows={2}
                 placeholder="Enter purpose of valuation..."
                 value={fields.indianBankPurposeOfValuation ?? ''}
@@ -813,23 +820,23 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
               <Field label={<><span>VALUER NAME & QUALIFICATION</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.indianBankPreparedByValuerNameNA || false} onChange={e => { handleChange('indianBankPreparedByValuerNameNA', e.target.checked); if (e.target.checked) handleChange('indianBankPreparedByValuerName', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
                 <input className={inputCls} value={fields.indianBankPreparedByValuerName || ''} onChange={e => handleChange('indianBankPreparedByValuerName', e.target.value)} disabled={isReadOnly || fields.indianBankPreparedByValuerNameNA} placeholder="e.g. Er. Satyajit Mohanty, (B.E, Civil) FIV" />
               </Field>
-              <Field label={<><span>GOVERNMENT REGISTRATION / CATEGORY</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.indianBankPreparedByGovtRegNA || false} onChange={e => { handleChange('indianBankPreparedByGovtRegNA', e.target.checked); if (e.target.checked) handleChange('indianBankPreparedByGovtReg', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <textarea className={inputCls} rows={2} value={fields.indianBankPreparedByGovtReg || ''} onChange={e => handleChange('indianBankPreparedByGovtReg', e.target.value)} disabled={isReadOnly || fields.indianBankPreparedByGovtRegNA} placeholder="e.g. Registered Valuer, Govt. of India..." />
+              <Field label={<><span>GOVERNMENT REGISTRATION / CATEGORY</span></>}>
+                <textarea className={`${inputCls} text-justify`} rows={2} value={fields.indianBankPreparedByGovtReg || ''} onChange={e => handleChange('indianBankPreparedByGovtReg', e.target.value)} disabled={isReadOnly} placeholder="e.g. Registered Valuer, Govt. of India..." />
               </Field>
-              <Field label={<><span>ACADEMIC & PROFESSIONAL DEGREES</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.indianBankPreparedByAcademicDegreesNA || false} onChange={e => { handleChange('indianBankPreparedByAcademicDegreesNA', e.target.checked); if (e.target.checked) handleChange('indianBankPreparedByAcademicDegrees', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <textarea className={inputCls} rows={2} value={fields.indianBankPreparedByAcademicDegrees || ''} onChange={e => handleChange('indianBankPreparedByAcademicDegrees', e.target.value)} disabled={isReadOnly || fields.indianBankPreparedByAcademicDegreesNA} placeholder="e.g. B.E.(Civil) Utkal, M. Tech(Civil)..." />
+              <Field label={<><span>ACADEMIC & PROFESSIONAL DEGREES</span></>}>
+                <textarea className={`${inputCls} text-justify`} rows={2} value={fields.indianBankPreparedByAcademicDegrees || ''} onChange={e => handleChange('indianBankPreparedByAcademicDegrees', e.target.value)} disabled={isReadOnly} placeholder="e.g. B.E.(Civil) Utkal, M. Tech(Civil)..." />
               </Field>
-              <Field label={<><span>INSTITUTION OF VALUERS MEMBERSHIP</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.indianBankPreparedByIoVMembershipNA || false} onChange={e => { handleChange('indianBankPreparedByIoVMembershipNA', e.target.checked); if (e.target.checked) handleChange('indianBankPreparedByIoVMembership', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <textarea className={inputCls} rows={2} value={fields.indianBankPreparedByIoVMembership || ''} onChange={e => handleChange('indianBankPreparedByIoVMembership', e.target.value)} disabled={isReadOnly || fields.indianBankPreparedByIoVMembershipNA} placeholder="e.g. Life, Fellow & Approved Valuer..." />
+              <Field label={<><span>INSTITUTION OF VALUERS MEMBERSHIP</span></>}>
+                <textarea className={`${inputCls} text-justify`} rows={2} value={fields.indianBankPreparedByIoVMembership || ''} onChange={e => handleChange('indianBankPreparedByIoVMembership', e.target.value)} disabled={isReadOnly} placeholder="e.g. Life, Fellow & Approved Valuer..." />
               </Field>
-              <Field label={<><span>INSTITUTION OF ENGINEERS MEMBERSHIP</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.indianBankPreparedByIoEMembershipNA || false} onChange={e => { handleChange('indianBankPreparedByIoEMembershipNA', e.target.checked); if (e.target.checked) handleChange('indianBankPreparedByIoEMembership', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <textarea className={inputCls} rows={2} value={fields.indianBankPreparedByIoEMembership || ''} onChange={e => handleChange('indianBankPreparedByIoEMembership', e.target.value)} disabled={isReadOnly || fields.indianBankPreparedByIoEMembershipNA} placeholder="e.g. Member in Institution of Engineer (India)" />
+              <Field label={<><span>INSTITUTION OF ENGINEERS MEMBERSHIP</span></>}>
+                <textarea className={`${inputCls} text-justify`} rows={2} value={fields.indianBankPreparedByIoEMembership || ''} onChange={e => handleChange('indianBankPreparedByIoEMembership', e.target.value)} disabled={isReadOnly} placeholder="e.g. Member in Institution of Engineer (India)" />
               </Field>
-              <Field label={<><span>CHARTERED ENGINEER REGISTRATION NO.</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.indianBankPreparedByCharteredEngNA || false} onChange={e => { handleChange('indianBankPreparedByCharteredEngNA', e.target.checked); if (e.target.checked) handleChange('indianBankPreparedByCharteredEng', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <input className={inputCls} value={fields.indianBankPreparedByCharteredEng || ''} onChange={e => handleChange('indianBankPreparedByCharteredEng', e.target.value)} disabled={isReadOnly || fields.indianBankPreparedByCharteredEngNA} placeholder="e.g. Chartered Engineer (Regd. No.-M-156096-9)" />
+              <Field label={<><span>CHARTERED ENGINEER REGISTRATION NO.</span></>}>
+                <input className={inputCls} value={fields.indianBankPreparedByCharteredEng || ''} onChange={e => handleChange('indianBankPreparedByCharteredEng', e.target.value)} disabled={isReadOnly} placeholder="e.g. Chartered Engineer (Regd. No.-M-156096-9)" />
               </Field>
-              <Field label={<><span>BANK EMPANELMENT DETAILS</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.indianBankPreparedByBankEmpanelmentNA || false} onChange={e => { handleChange('indianBankPreparedByBankEmpanelmentNA', e.target.checked); if (e.target.checked) handleChange('indianBankPreparedByBankEmpanelment', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <input className={inputCls} value={fields.indianBankPreparedByBankEmpanelment || ''} onChange={e => handleChange('indianBankPreparedByBankEmpanelment', e.target.value)} disabled={isReadOnly || fields.indianBankPreparedByBankEmpanelmentNA} placeholder="e.g. Empanelled Valuer of Indian Bank" />
+              <Field label={<><span>BANK EMPANELMENT DETAILS</span></>}>
+                <input className={inputCls} value={fields.indianBankPreparedByBankEmpanelment || ''} onChange={e => handleChange('indianBankPreparedByBankEmpanelment', e.target.value)} disabled={isReadOnly} placeholder="e.g. Empanelled Valuer of Indian Bank" />
               </Field>
             </div>
 
@@ -864,8 +871,8 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
         const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
         const sftValue = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minArea * 43560);
         const calcExtent = minArea > 0 
-          ? `Total Area: Ac. ${minArea} Dec i.e. ${sftValue} Sft` 
-          : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sft';
+          ? `Total Area: Ac. ${minArea} Dec i.e. ${sftValue} Sq.ft.` 
+          : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sq.ft.';
 
         return (
           <div className="animate-fade-in space-y-6">
@@ -877,7 +884,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
               <Field label={<div className="flex items-center justify-between w-full"><span>ADDRESSEE</span><EditSwitch checked={fields.indianBankAddresseeEditOn} onChange={v => { handleChange('indianBankAddresseeEditOn', v); if (v) handleChange('indianBankAddressee', ''); }} disabled={isReadOnly} /></div>}>
                 <div className="relative">
                     <textarea
-                      className={`${inputCls} ${!fields.indianBankAddresseeEditOn ? 'bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold' : ''}`}
+                      className={`${inputCls} text-justify ${!fields.indianBankAddresseeEditOn ? 'bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold' : ''}`}
                       rows={2}
                       value={fields.indianBankAddresseeEditOn ? (fields.indianBankAddressee || '') : 'TO, THE BRANCH MANAGER,'}
                       onChange={e => handleChange('indianBankAddressee', e.target.value)}
@@ -894,7 +901,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
               <Field label="BANK & BRANCH DETAILS">
                 <div className="relative" title='>>Prefills from Section 1 (Cover Page)<<.'>
                   <textarea
-                    className={`${inputCls} bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold`}
+                    className={`${inputCls} bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold text-justify`}
                     rows={2}
                     value={fields.indianBankBankBranchDetails || ''}
                     readOnly
@@ -908,7 +915,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
               <Field label={<div className="flex items-center justify-between w-full"><span>REPORT TITLE</span><EditSwitch checked={fields.indianBankReportTitleEditOn} onChange={v => { handleChange('indianBankReportTitleEditOn', v); if (v) handleChange('indianBankReportTitle', ''); }} disabled={isReadOnly} /></div>}>
                 <div className="relative">
                     <textarea
-                      className={`${inputCls} ${!fields.indianBankReportTitleEditOn ? 'bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold' : ''}`}
+                      className={`${inputCls} text-justify ${!fields.indianBankReportTitleEditOn ? 'bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold' : ''}`}
                       rows={2}
                       value={fields.indianBankReportTitleEditOn ? (fields.indianBankReportTitle || '') : 'VALUATION REPORT (IN RESPECT OF LAND / SITE AND BUILDING)'}
                       onChange={e => handleChange('indianBankReportTitle', e.target.value)}
@@ -955,7 +962,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
               <h3 className="font-bold text-gray-700 border-b border-blue-200 pb-2">Inspection Details</h3>
               <Field label="1. Purpose for which the valuation is made">
                 <textarea
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   rows={3}
                   value={fields.indianBankPurposeForValuation !== undefined && (fields.indianBankEnablePurposeEdit !== false || fields.indianBankPurposeForValuation !== '') ? fields.indianBankPurposeForValuation : (fields.indianBankPurposeOfValuation ?? '')}
                   onChange={e => {
@@ -1031,7 +1038,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
               <Field label={<div className="flex items-center justify-between w-full"><span>4. NAME OF THE OWNER(S) AND HIS / THEIR ADDRESS(ES) WITH PHONE NO. (DETAILS OF SHARE OF EACH OWNER IN CASE OF JOINT OWNERSHIP)</span><EditSwitch checked={fields.indianBankEnableOwnerAddressEdit} onChange={v => handleChange('indianBankEnableOwnerAddressEdit', v)} disabled={isReadOnly} /></div>}>
                 <div className="relative" title={!fields.indianBankEnableOwnerAddressEdit ? '>>Prefill from section 1 (Cover Page)<<.' : undefined}>
                   <textarea
-                    className={`${inputCls} ${!fields.indianBankEnableOwnerAddressEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
+                    className={`${inputCls} text-justify ${!fields.indianBankEnableOwnerAddressEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
                     rows={3}
                     value={fields.indianBankEnableOwnerAddressEdit ? (fields.indianBankOwnerNamesAddresses || '') : (() => {
                       const ownersList = (fields.indianBankPropertyOwners || []).map((o: any) => {
@@ -1056,7 +1063,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
               <Field label={<div className="flex items-center justify-between w-full"><span>5. Brief description of the property (Including leasehold / freehold etc)</span><EditSwitch checked={fields.indianBankEnableLegalDescEdit} onChange={v => handleChange('indianBankEnableLegalDescEdit', v)} disabled={isReadOnly} /></div>}>
                 <div className="relative" title={!fields.indianBankEnableLegalDescEdit ? '>>Prefill from section 1, field "FULL LEGAL PROPERTY DESCRIPTION"<<.' : undefined}>
                     <textarea
-                      className={`${inputCls} ${!fields.indianBankEnableLegalDescEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
+                      className={`${inputCls} text-justify ${!fields.indianBankEnableLegalDescEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
                       rows={3}
                       value={fields.indianBankEnableLegalDescEdit ? (fields.indianBankBriefDescription || '') : (fields.indianBankFullLegalPropertyDescription || '')}
                       onChange={e => handleChange('indianBankBriefDescription', e.target.value)}
@@ -1083,19 +1090,10 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                 <Field label={
   <div className="flex items-center gap-3">
     <span>b) Door No.</span>
-    <label className="flex items-center gap-1.5 cursor-pointer select-none">
-      <input
-        type="checkbox"
-        checked={fields.indianBankDoorNoNA || false}
-        onChange={e => { handleChange('indianBankDoorNoNA', e.target.checked); if (e.target.checked) handleChange('indianBankDoorNo', 'NA'); else handleChange('indianBankDoorNo', ''); }}
-        disabled={isReadOnly}
-        className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-      />
-      <span className="text-[10px] font-bold uppercase text-gray-500 tracking-wider">NA</span>
-    </label>
+    
   </div>
 }>
-  <input className={`${inputCls} flex-1`} value={fields.indianBankDoorNo || ''} onChange={e => handleChange('indianBankDoorNo', e.target.value)} disabled={isReadOnly || fields.indianBankDoorNoNA} />
+  <input className={`${inputCls} flex-1`} value={fields.indianBankDoorNo || ''} onChange={e => handleChange('indianBankDoorNo', e.target.value)} disabled={isReadOnly} />
 </Field>
                 <Field label="c) T. S. No. / Village">
                   <input className={inputCls} value={fields.indianBankTSNoVillage || ''} onChange={e => handleChange('indianBankTSNoVillage', e.target.value)} disabled={isReadOnly} />
@@ -1111,7 +1109,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                 <div className="flex flex-col gap-3">
                   <div className="relative" title={!fields.indianBankEnablePostalAddressEdit ? '>>Prefills from "ADDRESS OF THE PROPERTY" of section 1 cover page<<.' : undefined}>
                     <textarea
-                      className={`${inputCls} ${!fields.indianBankEnablePostalAddressEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
+                      className={`${inputCls} text-justify ${!fields.indianBankEnablePostalAddressEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
                       rows={3}
                       value={fields.indianBankEnablePostalAddressEdit ? (fields.indianBankPostalAddress || '') : (fields.indianBankAddressOfTheProperty || '')}
                       onChange={e => handleChange('indianBankPostalAddress', e.target.value)}
@@ -1376,7 +1374,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
               <Field label="16. Extent of the site considered for valuation (least of 14 A & 14 B)">
                 <div className="relative" title=">>Auto-calculated minimum area from Field 14.1 (As per Deed vs Actual)<<">
                   <textarea
-                    className={`${inputCls} pr-10 bg-gray-100 cursor-not-allowed text-gray-600`}
+                    className={`${inputCls} pr-10 bg-gray-100 cursor-not-allowed text-gray-600 text-justify`}
                     rows={2}
                     value={calcExtent}
                     readOnly
@@ -1397,7 +1395,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                 />
                 {fields.indianBankOccupancyDropdown === 'Occupied by Tenant' && (
                   <div className="mt-2 pl-4">
-                    <textarea className={inputCls} rows={2}
+                    <textarea className={`${inputCls} text-justify`} rows={2}
                       value={fields.indianBankOccupancyDetails || ''}
                       onChange={e => handleChange('indianBankOccupancyDetails', e.target.value)}
                       disabled={isReadOnly}
@@ -1431,7 +1429,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                 options={['Developed', 'Developing', 'Underdeveloped']}
                 fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} naKey="indianBankClassificationOfLocalityNA" />
               <Field label="2. Development of surrounding areas">
-                <textarea className={inputCls} rows={2} value={fields.indianBankDevelopmentOfSurrounding || ''} onChange={e => handleChange('indianBankDevelopmentOfSurrounding', e.target.value)} disabled={isReadOnly} placeholder="Describe surrounding development..." />
+                <textarea className={`${inputCls} text-justify`} rows={2} value={fields.indianBankDevelopmentOfSurrounding || ''} onChange={e => handleChange('indianBankDevelopmentOfSurrounding', e.target.value)} disabled={isReadOnly} placeholder="Describe surrounding development..." />
               </Field>
               <DropdownWithCustom label="3. Possibility of frequent flooding / sub-merging" fieldKey="indianBankFloodingPossibility"
                 options={['Yes', 'No']}
@@ -1511,18 +1509,13 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
             <div className="rounded-xl p-5 space-y-4" style={{ backgroundColor: '#f9e6ff' }}>
               <h3 className="font-bold text-gray-700 border-b border-purple-200 pb-2">Remarks</h3>
               <Field label="18. Advantage of the site">
-                <textarea className={inputCls} rows={3} value={fields.indianBankAdvantageOfSite || ''} onChange={e => handleChange('indianBankAdvantageOfSite', e.target.value)} disabled={isReadOnly} placeholder="Describe advantages..." />
+                <textarea className={`${inputCls} text-justify`} rows={3} value={fields.indianBankAdvantageOfSite || ''} onChange={e => handleChange('indianBankAdvantageOfSite', e.target.value)} disabled={isReadOnly} placeholder="Describe advantages..." />
               </Field>
               <Field label="19. Special remarks, if any, like threat of acquisition of land for public service purposes, road widening or applicability of CRZ provisions etc. (Distance from sea-coast / tidal level must be incorporated)">
                 <div className="flex gap-2 items-start">
-                  <textarea className={`${inputCls} flex-1`} rows={3} value={fields.indianBankSpecialRemarks || ''} onChange={e => handleChange('indianBankSpecialRemarks', e.target.value)}
-                    disabled={isReadOnly || fields.indianBankSpecialRemarksNA} placeholder="Enter special remarks..." />
-                  <label className="flex items-center gap-1.5 mt-2 cursor-pointer select-none shrink-0">
-                    <input type="checkbox" checked={fields.indianBankSpecialRemarksNA || false}
-                      onChange={e => { handleChange('indianBankSpecialRemarksNA', e.target.checked); if (e.target.checked) handleChange('indianBankSpecialRemarks', 'NA'); }}
-                      disabled={isReadOnly} className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" />
-                    <span className="text-xs text-gray-500 font-medium">N/A</span>
-                  </label>
+                  <textarea className={`${inputCls} flex-1 text-justify`} rows={3} value={fields.indianBankSpecialRemarks || ''} onChange={e => handleChange('indianBankSpecialRemarks', e.target.value)}
+                    disabled={isReadOnly} placeholder="Enter special remarks..." />
+
                 </div>
               </Field>
             </div>
@@ -1565,8 +1558,8 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
         const areaSft = minArea * 43560;
         const areaSftFormatted = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(areaSft);
         const calcTotalExtent = minArea > 0
-          ? `Total Area: Ac. ${minArea} Dec i.e. ${areaSftFormatted} Sft`
-          : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sft';
+          ? `Total Area: Ac. ${minArea} Dec i.e. ${areaSftFormatted} Sq.ft.`
+          : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sq.ft.';
 
         // ── Field 4: Guideline rate calculation ──
         const acreValue = parseSafeFloat(fields.indianBankGovtBenchmarkPerAcre || '0') || 0;
@@ -1574,11 +1567,11 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
         const totalGuideline = areaSft > 0 && sftRate > 0 ? Math.round(areaSft * sftRate) : 0;
         const fmtINR = (v: number) => new Intl.NumberFormat('en-IN').format(v);
         const guidelineStr1 = acreValue > 0
-          ? `Govt. Benchmark Value: Rs.${fmtINR(acreValue)}/- Per Acre i.e. Rs.${fmtINR(sftRate)}/- Per Sft`
-          : 'Govt. Benchmark Value: Rs.00.00/- Per Acre i.e. Rs.00.00/- Per Sft';
+          ? `Govt. Benchmark Value: Rs.${fmtINR(acreValue)}/- Per Acre i.e. Rs.${fmtINR(sftRate)}/- Per Sq.ft.`
+          : 'Govt. Benchmark Value: Rs.00.00/- Per Acre i.e. Rs.00.00/- Per Sq.ft.';
         const guidelineStr2 = totalGuideline > 0
-          ? `Guideline Value of Land= ${areaSftFormatted} Sft X Rs.${fmtINR(sftRate)}/- Per Sft = Rs.${fmtINR(totalGuideline)}/-`
-          : 'Guideline Value of Land= 00.00 Sft X Rs.00.00/- Per Sft = Rs.00.00/-';
+          ? `Guideline Value of Land= ${areaSftFormatted} Sq.ft. X Rs.${fmtINR(sftRate)}/- Per Sq.ft. = Rs.${fmtINR(totalGuideline)}/-`
+          : 'Guideline Value of Land= 00.00 Sq.ft. X Rs.00.00/- Per Sq.ft. = Rs.00.00/-';
 
         // ── Field 5: Validation — parse min/max from Field 3 ──
         const marketRateText = fields.indianBankPrevailingMarketRate || '';
@@ -1608,8 +1601,8 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
         // ── Field 6: Estimated value of land ──
         const estimatedValue = areaSft > 0 && adoptedRate > 0 ? Math.round(areaSft * adoptedRate) : 0;
         const calcEstimatedStr = estimatedValue > 0
-          ? `Total Market Value of Land: ${areaSftFormatted} Sft X Rs.${fmtINR(adoptedRate)}/- Per Sft = Rs.${fmtINR(estimatedValue)}/-`
-          : 'Total Market Value of Land: 0.00 Sft X Rs.0/- Per Sft = Rs.0/-';
+          ? `Total Market Value of Land: ${areaSftFormatted} Sq.ft. X Rs.${fmtINR(adoptedRate)}/- Per Sq.ft. = Rs.${fmtINR(estimatedValue)}/-`
+          : 'Total Market Value of Land: 0.00 Sq.ft. X Rs.0/- Per Sq.ft. = Rs.0/-';
 
         return (
           <div className="animate-fade-in space-y-6">
@@ -1670,7 +1663,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
 
               {/* ── Field 3: Prevailing market rate ── */}
               <Field label="3. Prevailing market rate (Along with details /reference of at least two latest deals/ transactions with respect to adjacent properties in the areas)">
-                <textarea className={inputCls} rows={3} value={fields.indianBankPrevailingMarketRate || ''} onChange={e => handleChange('indianBankPrevailingMarketRate', e.target.value)} disabled={isReadOnly} placeholder="Enter market rate details with references..." />
+                <textarea className={`${inputCls} text-justify`} rows={3} value={fields.indianBankPrevailingMarketRate || ''} onChange={e => handleChange('indianBankPrevailingMarketRate', e.target.value)} disabled={isReadOnly} placeholder="Enter market rate details with references..." />
               </Field>
 
               {/* ── Field 4: Guideline rate — structured calculation ── */}
@@ -1683,12 +1676,13 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                       suffix="/Acre"
                       value={fields.indianBankGovtBenchmarkPerAcre}
                       onChange={v => handleChange('indianBankGovtBenchmarkPerAcre', v)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                     />
                   </Field>
                   <div className="relative" title=">>Auto-calculated from Benchmark Value / 43560<<">
                     <textarea
-                      className={`${inputCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed`}
+                      className={`${inputCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed text-justify`}
                       rows={2}
                       value={guidelineStr1}
                       readOnly
@@ -1698,13 +1692,13 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                       <Lock className="w-4 h-4 text-emerald-800 group-hover:text-emerald-900" />
                     </div>
                   </div>
-                  <div className="relative" title=">>Auto-calculated: Area (Sft) x Rate Per Sft<<">
+                  <div className="relative" title=">>Auto-calculated: Area (Sq.ft.) x Rate Per Sq.ft.<<">
                     <textarea
-                      className={`${inputCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed`}
+                      className={`${inputCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed text-justify`}
                       rows={2}
                       value={guidelineStr2}
                       readOnly
-                      title=">>Auto-calculated: Area (Sft) x Rate Per Sft<<"
+                      title=">>Auto-calculated: Area (Sq.ft.) x Rate Per Sq.ft.<<"
                     />
                     <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help">
                       <Lock className="w-4 h-4 text-emerald-800 group-hover:text-emerald-900" />
@@ -1724,6 +1718,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                     handleChange('indianBankAdoptedRate', v);
                     handleChange('_indianBankAdoptedRateUserCleared', true);
                   }}
+                  naToggle
                   disabled={isReadOnly}
                 />
                 {!adoptedRateValid && (
@@ -1735,13 +1730,13 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
 
               {/* ── Field 6: Estimated value of land (strict read-only) ── */}
               <Field label="6. Estimated value of land">
-                <div className="relative" title=">>Auto-calculated: Area (Sft) x Adopted Rate<<">
+                <div className="relative" title=">>Auto-calculated: Area (Sq.ft.) x Adopted Rate<<">
                   <textarea
-                    className={`${inputCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed`}
+                    className={`${inputCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed text-justify`}
                     rows={2}
                     value={calcEstimatedStr}
                     readOnly
-                    title=">>Auto-calculated: Area (Sft) x Adopted Rate<<"
+                    title=">>Auto-calculated: Area (Sq.ft.) x Adopted Rate<<"
                   />
                   <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help">
                     <Lock className="w-4 h-4 text-emerald-800 group-hover:text-emerald-900" />
@@ -1814,19 +1809,19 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                   />
                 </Field>
                 <Field label="c) Year of construction">
-                  <textarea className={inputCls} rows={2} value={fields.indianBankYearOfConstruction || ''} onChange={e => handleChange('indianBankYearOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="" />
+                  <textarea className={`${inputCls} text-justify`} rows={2} value={fields.indianBankYearOfConstruction || ''} onChange={e => handleChange('indianBankYearOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="" />
                 </Field>
                 <Field label="d) Number of floors and height of each floor including basement, if any">
-                  <textarea className={inputCls} rows={2} value={fields.indianBankFloorsDescription || ''} onChange={e => handleChange('indianBankFloorsDescription', e.target.value)} disabled={isReadOnly} placeholder="" />
+                  <textarea className={`${inputCls} text-justify`} rows={2} value={fields.indianBankFloorsDescription || ''} onChange={e => handleChange('indianBankFloorsDescription', e.target.value)} disabled={isReadOnly} placeholder="" />
                 </Field>
                 <div>
                   <span className="text-sm font-medium text-gray-700">e) Plinth area floor-wise</span>
                   <div className="pl-4 mt-2 space-y-3">
                     <Field label="As Per Approval">
-                      <textarea className={inputCls} rows={2} value={fields.indianBankPlinthAreaApproval || ''} onChange={e => handleChange('indianBankPlinthAreaApproval', e.target.value)} disabled={isReadOnly} placeholder="" />
+                      <textarea className={`${inputCls} text-justify`} rows={2} value={fields.indianBankPlinthAreaApproval || ''} onChange={e => handleChange('indianBankPlinthAreaApproval', e.target.value)} disabled={isReadOnly} placeholder="" />
                     </Field>
                     <Field label="As Per Actual">
-                      <textarea className={inputCls} rows={2} value={fields.indianBankPlinthAreaActual || ''} onChange={e => handleChange('indianBankPlinthAreaActual', e.target.value)} disabled={isReadOnly} placeholder="" />
+                      <textarea className={`${inputCls} text-justify`} rows={2} value={fields.indianBankPlinthAreaActual || ''} onChange={e => handleChange('indianBankPlinthAreaActual', e.target.value)} disabled={isReadOnly} placeholder="" />
                     </Field>
                   </div>
                 </div>
@@ -1861,19 +1856,10 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                 <Field label={
   <div className="flex items-center gap-3">
     <span>h) Approved map / plan issuing authority</span>
-    <label className="flex items-center gap-1.5 cursor-pointer select-none">
-      <input
-        type="checkbox"
-        checked={fields.indianBankApprovedMapAuthorityNA || false}
-        onChange={e => { handleChange('indianBankApprovedMapAuthorityNA', e.target.checked); if (e.target.checked) handleChange('indianBankApprovedMapAuthority', 'NA'); else handleChange('indianBankApprovedMapAuthority', ''); }}
-        disabled={isReadOnly}
-        className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-      />
-      <span className="text-[10px] font-bold uppercase text-gray-500 tracking-wider">NA</span>
-    </label>
+    
   </div>
 }>
-  <textarea className={`${inputCls} flex-1`} rows={2} value={fields.indianBankApprovedMapAuthority || ''} onChange={e => handleChange('indianBankApprovedMapAuthority', e.target.value)} disabled={isReadOnly || fields.indianBankApprovedMapAuthorityNA} />
+  <textarea className={`${inputCls} flex-1 text-justify`} rows={2} value={fields.indianBankApprovedMapAuthority || ''} onChange={e => handleChange('indianBankApprovedMapAuthority', e.target.value)} disabled={isReadOnly} />
 </Field>
                 <DropdownWithCustom label="i) Whether genuineness or authenticity of approved map / plan is verified" fieldKey="indianBankApprovedMapVerified"
                   options={['Yes, Verified', 'No, Not Verified']}
@@ -1923,7 +1909,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                         <td className="border border-gray-300 px-3 py-2 font-medium bg-white text-xs">{row.label}</td>
                         <td className="border border-gray-300 px-1 py-1">
                           {row.isTextarea ? (
-                            <textarea className={inputCls} rows={2}
+                            <textarea className={`${inputCls} text-justify`} rows={2}
                               value={structural[`${row.key}_ground`] || ''}
                               onChange={e => updateStructural(row.key, 'ground', e.target.value)}
                               disabled={isReadOnly} placeholder="Enter details..." />
@@ -1966,7 +1952,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                         </td>
                         <td className="border border-gray-300 px-1 py-1">
                           {row.isTextarea ? (
-                            <textarea className={inputCls} rows={2}
+                            <textarea className={`${inputCls} text-justify`} rows={2}
                               value={structural[`${row.key}_other`] || ''}
                               onChange={e => updateStructural(row.key, 'other', e.target.value)}
                               disabled={isReadOnly || fields.indianBankOtherFloorsNA} placeholder="Enter details..." />
@@ -2178,11 +2164,11 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                   <thead>
                     <tr className="bg-gray-100">
                       <th className="border border-gray-300 px-2 py-2 w-[16%]">PARTICULARS OF ITEMS</th>
-                      <th className="border border-gray-300 px-2 py-2 w-[10%]">PLINTH AREA IN SQFT</th>
+                      <th className="border border-gray-300 px-2 py-2 w-[10%]">PLINTH AREA IN SQ.FT.</th>
                       <th className="border border-gray-300 px-2 py-2 w-[8%]">ROOF HEIGHT</th>
                       <th className="border border-gray-300 px-2 py-2 w-[8%]" title=">>Prefill from section 5, field 'Age of the Building'<<.">AGE OF THE BUILDING IN YEARS</th>
                       <th className="border border-gray-300 px-2 py-2 w-[10%]">REPLACEMENT RATE OF CONSTRUCTION</th>
-                      <th className="border border-gray-300 px-2 py-2 w-[13%]" title=">>Auto calculates from [PLINTH AREA (SQFT)] * [REPLACEMENT RATE]<<.">ESTIMATED REPLACEMENT COST OF CONSTRUCTION</th>
+                      <th className="border border-gray-300 px-2 py-2 w-[13%]" title=">>Auto calculates from [PLINTH AREA (SQ.FT.)] * [REPLACEMENT RATE]<<.">ESTIMATED REPLACEMENT COST OF CONSTRUCTION</th>
                       <th className="border border-gray-300 px-2 py-2 w-[13%]" title=">>Auto calculates from [EST. COST] * 0.01 * [AGE (YRS)]<<.">DEPRECIATION AMOUNT IN RS. (1% per Anm)</th>
                       <th className="border border-gray-300 px-2 py-2 w-[13%]" title=">>Auto calculates from [EST. COST] - [DEPRECIATION]<<.">NET VALUE AFTER DEPRECIATION</th>
                       <th className="border border-gray-300 px-2 py-2 w-[5%]"></th>
@@ -2249,17 +2235,17 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                               onChange={e => updateRow('replacementRate', e.target.value)} disabled={isReadOnly} />
                           </td>
                           <td className="border border-gray-300 px-1 py-1">
-                            <div className="relative" title=">>Auto calculates from [PLINTH AREA (SQFT)] * [REPLACEMENT RATE]<<.">
+                            <div className="relative" title=">>Auto calculates from [PLINTH AREA (SQ.FT.)] * [REPLACEMENT RATE]<<.">
                               <input className={`${inputCls} pr-14 ${!row.estCostEditOn ? 'bg-gray-100 text-gray-700' : ''}`}
                                 value={row.estCostEditOn ? (row.estCost || '') : calcs.estCost.toFixed(2)}
                                 onChange={e => updateRow('estCost', e.target.value)}
                                 readOnly={isReadOnly || !row.estCostEditOn}
-                                title=">>Auto calculates from [PLINTH AREA (SQFT)] * [REPLACEMENT RATE]<<." />
-                              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5" title=">>Auto calculates from [PLINTH AREA (SQFT)] * [REPLACEMENT RATE]<<.">
+                                title=">>Auto calculates from [PLINTH AREA (SQ.FT.)] * [REPLACEMENT RATE]<<." />
+                              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5" title=">>Auto calculates from [PLINTH AREA (SQ.FT.)] * [REPLACEMENT RATE]<<.">
                                 {!row.estCostEditOn && <Lock className="w-3 h-3 text-emerald-800" />}
                                 <button type="button" onClick={() => updateRow('estCostEditOn', !row.estCostEditOn)} disabled={isReadOnly}
                                   className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${row.estCostEditOn ? 'bg-emerald-500' : 'bg-gray-300'}`}
-                                  title=">>Auto calculates from [PLINTH AREA (SQFT)] * [REPLACEMENT RATE]<<.">
+                                  title=">>Auto calculates from [PLINTH AREA (SQ.FT.)] * [REPLACEMENT RATE]<<.">
                                   <span className={`inline-block h-2.5 w-2.5 rounded-full bg-white transition-transform ${row.estCostEditOn ? 'translate-x-3.5' : 'translate-x-0.5'}`} />
                                 </button>
                               </div>
@@ -2535,10 +2521,10 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
           },
         ].map(row => ({
           ...row,
-          realizableVal: row.marketVal * 0.95,
-          distressVal: row.marketVal * 0.85,
-          realizableHover: '>>Auto-calculated: Market Value x 0.95<<',
-          distressHover: '>>Auto-calculated: Market Value x 0.85<<'
+          realizableVal: row.marketVal * (Math.min(100, parseSafeFloat(fields.indianBankRealizablePct !== undefined ? String(fields.indianBankRealizablePct) : '95') || 0) / 100),
+          distressVal: row.marketVal * (Math.min(100, parseSafeFloat(fields.indianBankDistressPct !== undefined ? String(fields.indianBankDistressPct) : '85') || 0) / 100),
+          realizableHover: `>>Auto-calculated: Market Value x ${(Math.min(100, parseSafeFloat(fields.indianBankRealizablePct !== undefined ? String(fields.indianBankRealizablePct) : '95') || 0) / 100).toFixed(2)}<<`,
+          distressHover: `>>Auto-calculated: Market Value x ${(Math.min(100, parseSafeFloat(fields.indianBankDistressPct !== undefined ? String(fields.indianBankDistressPct) : '85') || 0) / 100).toFixed(2)}<<`
         }));
 
         const calcTotalGovt = abstractRows.reduce((sum, r) => sum + r.govtVal, 0);
@@ -2600,8 +2586,40 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                       <th className="border border-gray-300 px-3 py-2 text-left">PERTICULARS</th>
                       <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">GOVT. VALUE</th>
                       <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">MARKET VALUE</th>
-                      <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">REALIZABLE VALUE (95%)</th>
-                      <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">DISTRESS VALUE (85%)</th>
+                      <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">
+                        <div className="flex items-center justify-between gap-1 flex-wrap">
+                          <span>REALIZABLE VALUE ({fields.indianBankRealizablePct !== undefined && fields.indianBankRealizablePct !== '' ? fields.indianBankRealizablePct : (fields.indianBankRealizablePct === '' ? '0' : '95')}%)</span>
+                          {!isReadOnly && (
+                            <div className="flex items-center gap-0.5 text-[11px] font-normal">
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                className="w-12 px-1 py-0.5 border border-gray-300 rounded text-xs text-center font-bold bg-white text-gray-800"
+                                value={fields.indianBankRealizablePct !== undefined ? fields.indianBankRealizablePct : '95'}
+                                onChange={e => handleChange('indianBankRealizablePct', sanitizePercentage(e.target.value).replace(/[^0-9.]/g, ''))}
+                              />
+                              <span>%</span>
+                            </div>
+                          )}
+                        </div>
+                      </th>
+                      <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">
+                        <div className="flex items-center justify-between gap-1 flex-wrap">
+                          <span>DISTRESS VALUE ({fields.indianBankDistressPct !== undefined && fields.indianBankDistressPct !== '' ? fields.indianBankDistressPct : (fields.indianBankDistressPct === '' ? '0' : '85')}%)</span>
+                          {!isReadOnly && (
+                            <div className="flex items-center gap-0.5 text-[11px] font-normal">
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                className="w-12 px-1 py-0.5 border border-gray-300 rounded text-xs text-center font-bold bg-white text-gray-800"
+                                value={fields.indianBankDistressPct !== undefined ? fields.indianBankDistressPct : '85'}
+                                onChange={e => handleChange('indianBankDistressPct', sanitizePercentage(e.target.value).replace(/[^0-9.]/g, ''))}
+                              />
+                              <span>%</span>
+                            </div>
+                          )}
+                        </div>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2641,7 +2659,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
               <h3 className="font-bold text-gray-700 border-b border-red-200 pb-2">Remarks</h3>
               
               <Field label="PROPERTY & LEGAL REMARKS">
-                <textarea className={inputCls} rows={4} value={fields.indianBankPropertyLegalRemarks || ''} onChange={e => handleChange('indianBankPropertyLegalRemarks', e.target.value)} disabled={isReadOnly} placeholder="Enter location details, municipal limits, civic amenities, legal observations, etc." />
+                <textarea className={`${inputCls} text-justify`} rows={4} value={fields.indianBankPropertyLegalRemarks || ''} onChange={e => handleChange('indianBankPropertyLegalRemarks', e.target.value)} disabled={isReadOnly} placeholder="Enter location details, municipal limits, civic amenities, legal observations, etc." />
               </Field>
 
               <div>
@@ -2658,7 +2676,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                 </div>
                 <div className="relative group cursor-help" title={!fields.indianBankValuationConclusionEditOn ? '>>Auto-populated from TOTAL ABSTRACT (OR SAY row) calculations<<' : undefined}>
                   <textarea 
-                    className={`${inputCls} ${!fields.indianBankValuationConclusionEditOn ? 'bg-gray-50 cursor-not-allowed text-gray-700' : ''}`} 
+                    className={`${inputCls} text-justify ${!fields.indianBankValuationConclusionEditOn ? 'bg-gray-50 cursor-not-allowed text-gray-700' : ''}`} 
                     rows={5} 
                     value={fields.indianBankValuationConclusionEditOn ? (fields.indianBankValuationConclusion || '') : defaultValuationConclusion} 
                     onChange={e => handleChange('indianBankValuationConclusion', e.target.value)} 
@@ -2706,7 +2724,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                 </div>
                 <div className="relative group cursor-help" title={!fields.indianBankBankEndorsementEditOn ? '>>Auto-populated: Date from Cover Page | Market Value from Total Abstract (OR SAY row)<<' : undefined}>
                   <textarea 
-                    className={`${inputCls} ${!fields.indianBankBankEndorsementEditOn ? 'bg-gray-50 cursor-not-allowed text-gray-700' : ''}`} 
+                    className={`${inputCls} text-justify ${!fields.indianBankBankEndorsementEditOn ? 'bg-gray-50 cursor-not-allowed text-gray-700' : ''}`} 
                     rows={4} 
                     value={fields.indianBankBankEndorsementEditOn ? (fields.indianBankBankEndorsement || '') : defaultEndorsement} 
                     onChange={e => handleChange('indianBankBankEndorsement', e.target.value)} 
@@ -2841,7 +2859,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
 
               {affirmChecks.z && (
                 <div className="mt-2">
-                  <textarea className={inputCls} rows={3} value={fields.indianBankAffirmationAdditionalInfo || ''} onChange={e => handleChange('indianBankAffirmationAdditionalInfo', e.target.value)} disabled={isReadOnly || fields.indianBankAffirmation_z_NA} placeholder="Enter additional information..." />
+                  <textarea className={`${inputCls} text-justify`} rows={3} value={fields.indianBankAffirmationAdditionalInfo || ''} onChange={e => handleChange('indianBankAffirmationAdditionalInfo', e.target.value)} disabled={isReadOnly || fields.indianBankAffirmation_z_NA} placeholder="Enter additional information..." />
                 </div>
               )}
 
@@ -2950,7 +2968,7 @@ export const INDIAN_BANK_CONFIG: BankConfig = {
                         <td className="border border-gray-300 px-3 py-2 bg-white">{idx + 1}</td>
                         <td className="border border-gray-300 px-3 py-2 bg-white text-xs">{item}</td>
                         <td className="border border-gray-300 px-1 py-1">
-                          <textarea className={inputCls} rows={idx === 4 ? 3 : 2}
+                          <textarea className={`${inputCls} text-justify`} rows={idx === 4 ? 3 : 2}
                             value={getDisplayValue(idx)}
                             onChange={e => {
                               const arr = [...qAnswers];

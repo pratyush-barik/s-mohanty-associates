@@ -175,10 +175,10 @@ export default function VarthanaFinance({
     // Floor-wise
     if (!d.floorConstGF) d.floorConstGF = '';
     if (!d.floorConstFF) d.floorConstFF = '';
-    if (!d.floorConstFourth) d.floorConstFourth = 'NA';
+    if (!d.floorConstFourth) d.floorConstFourth = '';
     if (!d.floorPermGF) d.floorPermGF = '';
     if (!d.floorPermFF) d.floorPermFF = '';
-    if (!d.floorPermFourth) d.floorPermFourth = 'NA';
+    if (!d.floorPermFourth) d.floorPermFourth = '';
 
     // Completion Status
     if (!d.stageOfConstruction) d.stageOfConstruction = '';
@@ -255,12 +255,15 @@ export default function VarthanaFinance({
       const calcDepAmt = Math.round((calcConstTotal * depP) / 100);
       const calcPresentConst = calcConstTotal - calcDepAmt;
       const calcTotalVal = calcLandTotal + calcPresentConst;
-      const calcForced = Math.round(calcTotalVal * 0.75);
+      const fPctRaw = String(next.forcedMarketPct ?? '75').trim() || '75';
+      const fPctNum = parseFloat(fPctRaw);
+      const effectiveFPct = !isNaN(fPctNum) ? fPctNum : 75;
+      const calcForced = Math.round(calcTotalVal * (effectiveFPct / 100));
 
-      if (['valLandAreaNum', 'valLandRateNum', 'valConstAreaNum', 'valConstRateNum', 'valDepPercentNum'].includes(key)) {
+      if (['valLandAreaNum', 'valLandRateNum', 'valConstAreaNum', 'valConstRateNum', 'valDepPercentNum', 'forcedMarketPct'].includes(key)) {
         next.valLandTotalNum = calcLandTotal;
         next.valLandTotal = `Rs.${calcLandTotal.toLocaleString('en-IN')}/-`;
-        next.valLandArea = `${landA}sqft`;
+        next.valLandArea = `${landA}Sq.ft.`;
         next.valLandRate = `Rs.${landR}/-`;
 
         next.valConstTotalNum = calcConstTotal;
@@ -278,6 +281,7 @@ export default function VarthanaFinance({
         next.valTotalValueNum = calcTotalVal;
         next.valTotalValue = `Rs.${calcTotalVal.toLocaleString('en-IN')}/-`;
 
+        next.forcedMarketPercent = `${fPctRaw}% of the market value`;
         next.forcedMarketValue = `Rs.${calcForced.toLocaleString('en-IN')}/-`;
       }
 
@@ -537,7 +541,7 @@ export default function VarthanaFinance({
               <Field label="Sale deed, Layout plan & Building sanction plan details">
                 <textarea
                   rows={2}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.planAndDeedDetails || ''}
                   onChange={(e) => updateField('planAndDeedDetails', e.target.value)}
                   disabled={isReadOnly}
@@ -728,10 +732,10 @@ export default function VarthanaFinance({
                 <input type="text" className={inputCls} value={fields.constructedUptoFloors || ''} onChange={(e) => updateField('constructedUptoFloors', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="Sanctioned Area">
-                <textarea rows={2} className={inputCls} value={fields.sanctionedArea || ''} onChange={(e) => updateField('sanctionedArea', e.target.value)} disabled={isReadOnly} />
+                <textarea rows={2} className={`${inputCls} text-justify`} value={fields.sanctionedArea || ''} onChange={(e) => updateField('sanctionedArea', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="Constructed Area at Site">
-                <textarea rows={2} className={inputCls} value={fields.constructedAreaAtSite || ''} onChange={(e) => updateField('constructedAreaAtSite', e.target.value)} disabled={isReadOnly} />
+                <textarea rows={2} className={`${inputCls} text-justify`} value={fields.constructedAreaAtSite || ''} onChange={(e) => updateField('constructedAreaAtSite', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="FAR Deviation %">
                 <input type="text" className={inputCls} value={fields.farDeviationPercent || ''} onChange={(e) => updateField('farDeviationPercent', e.target.value)} disabled={isReadOnly} />
@@ -827,21 +831,21 @@ export default function VarthanaFinance({
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                   <tr>
                     <td className="px-3 py-2 font-medium bg-slate-50 dark:bg-slate-800/40">Constructed Area</td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstBasement || 'NA'} onChange={(e) => updateField('floorConstBasement', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstBasement || ''} onChange={(e) => updateField('floorConstBasement', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstGF || ''} onChange={(e) => updateField('floorConstGF', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstFF || ''} onChange={(e) => updateField('floorConstFF', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstSF || 'NA'} onChange={(e) => updateField('floorConstSF', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstTF || 'NA'} onChange={(e) => updateField('floorConstTF', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstFourth || 'NA'} onChange={(e) => updateField('floorConstFourth', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstSF || ''} onChange={(e) => updateField('floorConstSF', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstTF || ''} onChange={(e) => updateField('floorConstTF', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorConstFourth || ''} onChange={(e) => updateField('floorConstFourth', e.target.value)} disabled={isReadOnly} /></td>
                   </tr>
                   <tr>
                     <td className="px-3 py-2 font-medium bg-slate-50 dark:bg-slate-800/40">Permissible Area</td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermBasement || 'NA'} onChange={(e) => updateField('floorPermBasement', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermBasement || ''} onChange={(e) => updateField('floorPermBasement', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermGF || ''} onChange={(e) => updateField('floorPermGF', e.target.value)} disabled={isReadOnly} /></td>
                     <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermFF || ''} onChange={(e) => updateField('floorPermFF', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermSF || 'NA'} onChange={(e) => updateField('floorPermSF', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermTF || 'NA'} onChange={(e) => updateField('floorPermTF', e.target.value)} disabled={isReadOnly} /></td>
-                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermFourth || 'NA'} onChange={(e) => updateField('floorPermFourth', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermSF || ''} onChange={(e) => updateField('floorPermSF', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermTF || ''} onChange={(e) => updateField('floorPermTF', e.target.value)} disabled={isReadOnly} /></td>
+                    <td className="px-2 py-1.5"><input type="text" className={inputCls} value={fields.floorPermFourth || ''} onChange={(e) => updateField('floorPermFourth', e.target.value)} disabled={isReadOnly} /></td>
                   </tr>
                 </tbody>
               </table>
@@ -852,10 +856,10 @@ export default function VarthanaFinance({
                 <UnitInput suffix="Sq.ft." naToggle value={fields.totalPermissibleArea} onChange={(v) => updateField('totalPermissibleArea', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Total Constructed Area">
-                <UnitInput suffix="Sq.ft." value={fields.totalConstructedArea} onChange={(v) => updateField('totalConstructedArea', v)} disabled={isReadOnly} />
+                <UnitInput suffix="Sq.ft." value={fields.totalConstructedArea} onChange={(v) => updateField('totalConstructedArea', v)} naToggle disabled={isReadOnly} />
               </Field>
               <Field label="Land Area Extent">
-                <UnitInput suffix="Sq.ft." value={fields.landArea} onChange={(v) => updateField('landArea', v)} disabled={isReadOnly} />
+                <UnitInput suffix="Sq.ft." value={fields.landArea} onChange={(v) => updateField('landArea', v)} naToggle disabled={isReadOnly} />
               </Field>
             </div>
 
@@ -878,20 +882,22 @@ export default function VarthanaFinance({
         <div id="varthana-sec-valuation">
           <Section title="Valuation (Live Calculation)" number={4}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-              <Field label="Land Area (Sqft)">
+              <Field label="Land Area (Sq.ft.)">
                 <UnitInput
                   suffix="Sq.ft."
                   value={fields.valLandAreaNum ?? 0}
                   onChange={(v) => updateField('valLandAreaNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="Land Rate (Rs per Sqft)">
+              <Field label="Land Rate (Rs./Sq.ft.)">
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
                   value={fields.valLandRateNum ?? 0}
                   onChange={(v) => updateField('valLandRateNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -903,20 +909,22 @@ export default function VarthanaFinance({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-              <Field label="Construction Area (Sqft)">
+              <Field label="Construction Area (Sq.ft.)">
                 <UnitInput
                   suffix="Sq.ft."
                   value={fields.valConstAreaNum ?? 0}
                   onChange={(v) => updateField('valConstAreaNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="Construction Rate (Rs per Sqft)">
+              <Field label="Construction Rate (Rs./Sq.ft.)">
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
                   value={fields.valConstRateNum ?? 0}
                   onChange={(v) => updateField('valConstRateNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -959,12 +967,26 @@ export default function VarthanaFinance({
                 </div>
               </div>
               <div>
-                <span className="text-xs uppercase font-semibold text-blue-700 tracking-wider">Forced Market Value (75%)</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs uppercase font-semibold text-blue-700 tracking-wider">Forced Market Value ({String(fields.forcedMarketPct ?? '75').trim() || '0'}%)</span>
+                  <div className="flex items-center gap-1 bg-white border border-blue-300 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.forcedMarketPct ?? '75'}
+                      onChange={(e) => updateField('forcedMarketPct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-blue-900 outline-none bg-transparent"
+                      title="Forced Market Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-blue-700">%</span>
+                  </div>
+                </div>
                 <div className="text-2xl font-black text-blue-900 mt-1">
                   {fields.forcedMarketValue}
                 </div>
                 <div className="text-xs text-slate-600 mt-0.5">
-                  75% of fair market value
+                  {String(fields.forcedMarketPct ?? '75').trim() || '0'}% of fair market value
                 </div>
               </div>
             </div>
@@ -1003,7 +1025,7 @@ export default function VarthanaFinance({
               <Field label="Valuation Remarks & Observations">
                 <textarea
                   rows={6}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.remarks || ''}
                   onChange={(e) => updateField('remarks', e.target.value)}
                   disabled={isReadOnly}

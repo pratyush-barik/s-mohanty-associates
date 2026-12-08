@@ -1359,9 +1359,9 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
     this.drawRow([{ text: 'If the property is on rent:', width: W, isHeader: true, bold: true }], 18, 4);
     this.drawRow([
       { text: 'Name of tenant/leasee', width: col4_w1, isLabel: true },
-      { text: fields.tenantName || 'NA', width: col4_w2 },
+      { text: fields.tenantName || '-', width: col4_w2 },
       { text: 'Number of years in tenancy', width: col4_w3, isLabel: true },
-      { text: formatYearsValue(fields.yearsInTenancy || 'NA'), width: col4_w4 },
+      { text: formatYearsValue(fields.yearsInTenancy), width: col4_w4 },
     ], 20, 4);
 
     // Resistance
@@ -1400,15 +1400,15 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Name of Lesser', width: col4_w1, isLabel: true },
-      { text: fields.lessorName || 'NA', width: col4_w2 },
+      { text: fields.lessorName || '-', width: col4_w2 },
       { text: 'Nature of Lease', width: col4_w3, isLabel: true },
-      { text: fields.natureOfLease || 'NA', width: col4_w4 },
+      { text: fields.natureOfLease || '-', width: col4_w4 },
     ], 20, 4);
 
     const lRes = String(fields.leaseholdOccupantsResistance || '').toLowerCase();
     this.drawRow([
       { text: 'Total Period of Lease', width: col4_w1, isLabel: true },
-      { text: fields.totalPeriodOfLease || 'NA', width: col4_w2 },
+      { text: fields.totalPeriodOfLease || '-', width: col4_w2 },
       { text: 'If yes, from the current occupants', width: col4_w3, isLabel: true },
       { text: `${opt(lRes === 'yes', 'Yes')}   ${opt(lRes === 'no', 'No')}`, width: col4_w4 },
     ], 20, 4);
@@ -1480,7 +1480,7 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
     this.drawRow([
       { text: 'Area of the Plot As per ROR', width: col4_w1, isLabel: true },
       { text: fields.areaOfPlotRor || '', width: col4_w2 },
-      { text: 'Approved Built Up Area (In Sq.Ft.)', width: col4_w3, isLabel: true },
+      { text: 'Approved Built Up Area (In Sq.ft.)', width: col4_w3, isLabel: true },
       { text: fields.approvedBUA || '', width: col4_w4 },
     ], 28, 4);
 
@@ -1490,11 +1490,11 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
         .filter(f => f.floorName && f.plinthArea && (parseFloat(String(f.plinthArea).replace(/[^0-9.]/g, '')) || 0) > 0)
         .map(f => {
           const p = (parseFloat(String(f.plinthArea).replace(/[^0-9.]/g, '')) || 0).toFixed(2);
-          return `${f.floorName}: ${p} Sft`;
+          return `${f.floorName}: ${p} Sq.ft.`;
         });
       const total = floors.reduce((sum, f) => sum + (parseFloat(String(f.plinthArea).replace(/[^0-9.]/g, '')) || 0), 0);
       if (parts.length === 0) return '';
-      return `${parts.join(' ')} Total BUA: ${total.toFixed(2)} Sft`;
+      return `${parts.join(' ')} Total BUA: ${total.toFixed(2)} Sq.ft.`;
     };
 
     const actualBUADisplay = (fields.floors && fields.floors.length > 0 ? formatActualBUA(fields.floors) : '') || fields.actualBUA || '';
@@ -1502,7 +1502,7 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
     this.drawRow([
       { text: 'Area of the Plot As per Document', width: col4_w1, isLabel: true },
       { text: fields.areaOfPlotDoc || '', width: col4_w2 },
-      { text: 'Actual Built Up Area (In Sq.Ft.)', width: col4_w3, isLabel: true },
+      { text: 'Actual Built Up Area (In Sq.ft.)', width: col4_w3, isLabel: true },
       { text: actualBUADisplay, width: col4_w4 },
     ], 28, 4);
 
@@ -1538,9 +1538,9 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
     const hasBasementInFloors = floors.some(f => String(f.floorName || '').toLowerCase().includes('basement'));
     const bAreaNum = parseFloat(String(fields.basementArea || '').replace(/[^0-9.]/g, ''));
     if (!hasBasementInFloors && fields.basementArea && fields.basementArea !== 'Not Applicable' && fields.basementArea !== 'NA' && !isNaN(bAreaNum) && bAreaNum > 0) {
-      const bFormatted = fields.basementArea.includes('Sft') ? fields.basementArea : `${fields.basementArea} Sft`;
+      const bFormatted = fields.basementArea.includes('Sft') ? fields.basementArea : `${fields.basementArea} Sq.ft.`;
       this.drawRow([
-        { text: 'Basement (in Sq.Ft.)', width: W * 0.3, isLabel: true },
+        { text: 'Basement (in Sq.ft.)', width: W * 0.3, isLabel: true },
         { text: bFormatted, width: W * 0.2 },
         { text: formatFloorUsageOptions((fields as any).basementUsage), width: W * 0.5 },
       ], 20, 4);
@@ -1550,9 +1550,9 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
     const hasStiltInFloors = floors.some(f => String(f.floorName || '').toLowerCase().includes('stilt'));
     const sAreaNum = parseFloat(String(fields.stiltArea || '').replace(/[^0-9.]/g, ''));
     if (!hasStiltInFloors && fields.stiltArea && fields.stiltArea !== 'Not Applicable' && fields.stiltArea !== 'NA' && !isNaN(sAreaNum) && sAreaNum > 0) {
-      const sFormatted = fields.stiltArea.includes('Sft') ? fields.stiltArea : `${fields.stiltArea} Sft`;
+      const sFormatted = fields.stiltArea.includes('Sft') ? fields.stiltArea : `${fields.stiltArea} Sq.ft.`;
       this.drawRow([
-        { text: 'Stilt (in Sq.Ft.)', width: W * 0.3, isLabel: true },
+        { text: 'Stilt (in Sq.ft.)', width: W * 0.3, isLabel: true },
         { text: sFormatted, width: W * 0.2 },
         { text: formatFloorUsageOptions((fields as any).stiltUsage), width: W * 0.5 },
       ], 20, 4);
@@ -1561,11 +1561,11 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
     // Floor rows entered in Floor-Wise Break Up & Usage Details
     for (const fl of floors) {
       const pArea = String(fl.plinthArea ?? (fl as any).area ?? '0.00');
-      const pAreaFormatted = pArea.includes('Sft') ? pArea : `${pArea} Sft`;
+      const pAreaFormatted = pArea.includes('Sft') ? pArea : `${pArea} Sq.ft.`;
       const flName = String(fl.floorName || (fl as any).name || 'Floor').trim();
       const flLabel = (flName.toLowerCase().includes('sq.ft') || flName.toLowerCase().includes('sft'))
         ? flName
-        : `${flName} (in Sq.Ft.)`;
+        : `${flName} (in Sq.ft.)`;
       this.drawRow([
         { text: flLabel, width: W * 0.3, isLabel: true },
         { text: pAreaFormatted, width: W * 0.2 },
@@ -1576,13 +1576,13 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
     const formatBUA = (val?: string): string => {
       if (!val || !val.trim()) return '';
       const clean = val.replace(/Sft/gi, '').trim();
-      return clean ? `${clean} Sft` : '';
+      return clean ? `${clean} Sq.ft.` : '';
     };
 
     const formatCarpet = (val?: string): string => {
       if (!val || !val.trim()) return '';
       const clean = val.replace(/Sft/gi, '').trim();
-      return clean ? `${clean} Sft` : '';
+      return clean ? `${clean} Sq.ft.` : '';
     };
 
     const totalBUADisplay = formatBUA(fields.totalBUA);
@@ -1592,9 +1592,9 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
     const buaLabelW = W * 0.3;
     const buaValW   = W * 0.2;
     this.drawRow([
-      { text: 'Total Built Up area (in Sq.Ft.)', width: buaLabelW, isLabel: true, bold: true },
+      { text: 'Total Built Up area (in Sq.ft.)', width: buaLabelW, isLabel: true, bold: true },
       { text: totalBUADisplay, width: buaValW, bold: true },
-      { text: 'Total Carpet area (in Sq.Ft.)', width: buaLabelW, isLabel: true },
+      { text: 'Total Carpet area (in Sq.ft.)', width: buaLabelW, isLabel: true },
       { text: totalCarpetDisplay, width: buaValW },
     ], 20, 4);
 
@@ -1606,10 +1606,10 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
       const bNum = parseFloat(String(bldg || '').replace(/[^0-9.]/g, ''));
       const parts: string[] = [];
       if (land && String(land).trim() && !isNaN(lNum) && lNum > 0) {
-        parts.push(`${lNum.toFixed(2)} Sft (Land)`);
+        parts.push(`${lNum.toFixed(2)} Sq.ft. (Land)`);
       }
       if (bldg && String(bldg).trim() && !isNaN(bNum) && bNum > 0) {
-        parts.push(`${bNum.toFixed(2)} Sft (Building)`);
+        parts.push(`${bNum.toFixed(2)} Sq.ft. (Building)`);
       }
       if (parts.length > 0) return parts.join(' & ');
       return (land || bldg || '') ? `${land || ''} ${bldg || ''}`.trim() : '';
@@ -1618,7 +1618,7 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
     const saleableDisplay = formatSaleableArea(fields.totalSaleableAreaLand, fields.totalSaleableAreaBuilding, fields.totalSaleableArea);
 
     this.drawRow([
-      { text: 'Total Saleable area (in Sq.Ft.)', width: W * 0.5, isLabel: true },
+      { text: 'Total Saleable area (in Sq.ft.)', width: W * 0.5, isLabel: true },
       { text: saleableDisplay, width: W * 0.5 },
     ], 20, 4);
 
@@ -1734,17 +1734,13 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
     ];
 
     for (const b of landBullets) {
-      this.checkPageBreak(14);
+      const bLines = this.wrapText(this.sanitizeText(b), W - 30, FONT_SIZE, false);
+      const itemH = Math.max(15, bLines.length * FONT_SIZE * LINE_HEIGHT + 2);
+      this.checkPageBreak(itemH);
       const bY = this.pdfY(this.cursorY) - 9;
       this.page.drawText('•', { x: MARGIN_L + 10, y: bY, size: FONT_SIZE, font: this.fontRegular, color: rgb(0, 0, 0) });
-      this.page.drawText(this.sanitizeText(b), {
-        x: MARGIN_L + 24,
-        y: bY,
-        size: FONT_SIZE,
-        font: this.fontRegular,
-        color: rgb(0, 0, 0),
-      });
-      this.cursorY += 15;
+      this.drawJustifiedLineArray(bLines, MARGIN_L + 24, W - 30, this.fontRegular, FONT_SIZE, 9);
+      this.cursorY += itemH;
     }
 
     this.addSectionBreak(8);
@@ -1773,7 +1769,7 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
 
     this.drawRow([
       { text: 'Particulars Of Items',                             width: tW[0], isHeader: true, bold: false, align: 'center', fontSize: FONT_SIZE },
-      { text: 'Plinth Area In Sqft',                             width: tW[1], isHeader: true, bold: false, align: 'center', fontSize: FONT_SIZE },
+      { text: 'Plinth Area In Sq.ft.',                             width: tW[1], isHeader: true, bold: false, align: 'center', fontSize: FONT_SIZE },
       { text: 'Roof Height',                                     width: tW[2], isHeader: true, bold: false, align: 'center', fontSize: FONT_SIZE },
       { text: 'Age Of Building In Years',                        width: tW[3], isHeader: true, bold: false, align: 'center', fontSize: FONT_SIZE },
       { text: 'Replacement Rate Of Construction (Rs.)',          width: tW[4], isHeader: true, bold: false, align: 'center', fontSize: FONT_SIZE },
@@ -2405,6 +2401,9 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
       this.cursorY += 1;
 
       // Bullet Response
+      const respLines = this.wrapText(this.sanitizeText(resp), W - 34, FONT_SIZE_CAPTION, true);
+      const respH = Math.max(11, respLines.length * FONT_SIZE_CAPTION * LINE_HEIGHT + 2);
+      this.checkPageBreak(respH);
       this.page.drawText('•', {
         x: MARGIN_L + 18,
         y: this.pdfY(this.cursorY) - 7,
@@ -2412,14 +2411,8 @@ export class PDFAxisAgriRenderer extends PDFBankRenderer {
         font: this.fontBold,
         color: rgb(0, 0, 0),
       });
-      this.page.drawText(this.sanitizeText(resp), {
-        x: MARGIN_L + 28,
-        y: this.pdfY(this.cursorY) - 7,
-        size: FONT_SIZE_CAPTION,
-        font: this.fontBold,
-        color: rgb(0, 0, 0),
-      });
-      this.cursorY += 11;
+      this.drawJustifiedLineArray(respLines, MARGIN_L + 28, W - 34, this.fontBold, FONT_SIZE_CAPTION, 7);
+      this.cursorY += respH;
     }
 
     this.cursorY += 8;

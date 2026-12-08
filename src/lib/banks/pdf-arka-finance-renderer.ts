@@ -214,7 +214,7 @@ export class PDFArkaFinanceRenderer extends PDFBankRenderer {
     drawCenteredBold(`DISTRESS SALE VALUE: ${fv('distressSaleValue')}`, FONT_SIZE, 40);
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(fv('purposeOfValuation', '') || 'NA', FONT_SIZE, 40);
+    drawCenteredBold(fv('purposeOfValuation', '') || '-', FONT_SIZE, 40);
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
 
@@ -399,7 +399,7 @@ export class PDFArkaFinanceRenderer extends PDFBankRenderer {
             else if (floorNameLower.includes('m.f.') || floorNameLower.includes('mezzanine')) floorAbbr = 'MF';
             else floorAbbr = (f.floor || '').substring(0, 2).toUpperCase();
             
-            formattedSums.push(`${sum}sqft(${labelPrefix} ${floorAbbr})`);
+            formattedSums.push(`${sum}Sq.ft.(${labelPrefix} ${floorAbbr})`);
           }
         }
       }
@@ -459,7 +459,7 @@ export class PDFArkaFinanceRenderer extends PDFBankRenderer {
       ['h.', 'Current Value of the Property (Plot + construction)', formatRupeesValue(fv('currentValueOfTheProperty'), fv('currentValueOfTheProperty'))],
       ['i.', 'Date of Property Visit', fv('dateOfPropertyVisit')],
       ['8.', 'Valuation as per Government reckoner rates', formatRupeesValue(fv('valuationAsPerGovernmentReckoner'), fv('valuationAsPerGovernmentReckoner'))],
-      ['9.', 'Distressed valuation of the Property', formatRupeesValue(fv('distressedValuation'), fv('distressedValuation'))],
+      ['9.', `Distressed valuation of the Property (${fv('distressedPct', '80') || '80'}%)`, formatRupeesValue(fv('distressedValuation'), fv('distressedValuation'))],
       ['10.', 'Rental value per month', formatRupeesValue(fv('rentalValuePerMonth'), fv('rentalValuePerMonth'))],
       ['11.', 'Attachment', ''],
       ['a.', '4 photos of the Property from inside/outside are attached', 'Attached'],
@@ -492,11 +492,16 @@ export class PDFArkaFinanceRenderer extends PDFBankRenderer {
     
     const undertakingText = fields.undertakingDetails || 'I have personally visited the property & identified the same based on the documents provided.\nI/We have no direct or Indirect Interest in the property being valued.\nThe information furnished above is true and correct to my/our knowledge.';
     const undertakingLines = undertakingText.split('\n');
+    this.cursorY -= FONT_SIZE * 0.8;
     for (const line of undertakingLines) {
-      if (!line.trim()) continue;
-      this.page.drawText(this.sanitizeText(line), { x: MARGIN_L, y: this.pdfY(this.cursorY), size: FONT_SIZE, font: this.fontRegular, color: rgb(0,0,0) });
-      this.cursorY += 20;
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const estLines = this.wrapText(trimmed, CONTENT_W, FONT_SIZE, false).length;
+      this.checkPageBreak(estLines * FONT_SIZE * 1.3 + 6);
+      const h = this.drawWrappedTextAt(trimmed, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE, align: 'justify' });
+      this.cursorY += h + 5;
     }
+    this.cursorY += FONT_SIZE * 0.8;
     
     this.cursorY += 4;
     this.page.drawText(this.sanitizeText('Authorized Signatory'), { x: MARGIN_L, y: this.pdfY(this.cursorY), size: FONT_SIZE, font: this.fontBold, color: rgb(0,0,0) });

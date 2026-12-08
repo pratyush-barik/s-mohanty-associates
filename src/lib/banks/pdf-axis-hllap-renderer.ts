@@ -637,7 +637,7 @@ export class PDFAxisHLLAPRenderer extends PDFBankRenderer {
     let totalFloorsH = 0;
     for (const fl of validFloors) {
       const flLabel = fl.floor || 'Floor';
-      const flVal = fl.area ? `${fl.area}sqft` : '';
+      const flVal = fl.area ? `${fl.area}Sq.ft.` : '';
       const hL = this.cellHeight(flLabel, this.colLbl, { bold: false, fontSize });
       const hV = this.cellHeight(flVal, this.colVal, { bold: false, fontSize });
       const rH = Math.max(TABLE_MIN_ROW_H, hL, hV);
@@ -682,7 +682,7 @@ export class PDFAxisHLLAPRenderer extends PDFBankRenderer {
       const fl = validFloors[i];
       const rH = floorHeights[i];
       const flLabel = fl.floor || 'Floor';
-      const flVal = fl.area ? `${fl.area}sqft` : '';
+      const flVal = fl.area ? `${fl.area}Sq.ft.` : '';
 
       this.drawCell(MARGIN_L + this.colSl, this.cursorY, this.colLbl, rH, flLabel, {
         bold: false,
@@ -967,13 +967,13 @@ export class PDFAxisHLLAPRenderer extends PDFBankRenderer {
     // 6c. Approved Built up Area & Floor-wise break up
     this.checkPageBreak(35);
     const appBUALabel = 'Approved Built up Area:_____sqft floor wise break up (for Bungalow/Twin /Row-house) as follows';
-    const appBUAVal = fields.approvedBUATotal ? `Approved BUA-${fields.approvedBUATotal}sqft` : '';
+    const appBUAVal = fields.approvedBUATotal ? `Approved BUA-${fields.approvedBUATotal}Sq.ft.` : '';
     this.drawBUAFloorsSection('c.', appBUALabel, appBUAVal, fields.approvedBUAFloors);
 
     // 6d. Measured Built up Area & Floor-wise break up
     this.checkPageBreak(35);
     const measBUALabel = 'Measured Built up Area:_____sqft floor wise break up (for Bungalow/Twin /Row-house) as follows';
-    const measBUAVal = fields.measuredBUATotal ? `Measured BUA-${fields.measuredBUATotal}sqft` : '';
+    const measBUAVal = fields.measuredBUATotal ? `Measured BUA-${fields.measuredBUATotal}Sq.ft.` : '';
     this.drawBUAFloorsSection('d.', measBUALabel, measBUAVal, fields.measuredBUAFloors);
 
     this.drawHLLAPRow('e.', 'Whether the construction is as per approved building plan and / or local building bye laws', fields.isConstructionAsPerPlan || '');
@@ -1111,7 +1111,7 @@ export class PDFAxisHLLAPRenderer extends PDFBankRenderer {
       fontSize: FONT_SIZE,
       fillColor: LBL_BG,
       bgOpacity: 0.5,
-      align: 'left',
+      align: 'justify',
       vAlign: 'top',
     });
 
@@ -1121,7 +1121,7 @@ export class PDFAxisHLLAPRenderer extends PDFBankRenderer {
       fontSize: FONT_SIZE,
       fillColor: LBL_BG,
       bgOpacity: 0.5,
-      align: 'left',
+      align: 'justify',
       vAlign: 'top',
     });
 
@@ -1146,14 +1146,12 @@ export class PDFAxisHLLAPRenderer extends PDFBankRenderer {
     ];
 
     for (const clause of undertakingClauses) {
-      const wrapped = this.wrapText(clause, CONTENT_W, FONT_SIZE, false);
-      for (const wLine of wrapped) {
-        this.drawTextAt(wLine, MARGIN_L, this.cursorY, {
-          bold: false,
-          fontSize: FONT_SIZE,
-        });
-        this.cursorY += FONT_SIZE * LINE_HEIGHT;
-      }
+      const h = this.drawWrappedTextAt(clause, MARGIN_L, this.cursorY, CONTENT_W, {
+        bold: false,
+        fontSize: FONT_SIZE,
+        align: 'justify',
+      });
+      this.cursorY += h;
     }
 
     this.cursorY += 16;

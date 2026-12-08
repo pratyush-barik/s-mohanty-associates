@@ -71,7 +71,7 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: String(num), value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
       { label, value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: value || 'NA', labelWidth: 0, valueWidth: valW },
+      { label: '', value: value || '-', labelWidth: 0, valueWidth: valW },
     ]);
   }
 
@@ -227,14 +227,14 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
         { label: i === 0 ? '9' : '', value: '', labelWidth: numW, valueWidth: 0, labelBold: i === 0 },
         { label: i === 0 ? 'Area of property (permitted as per approved plan/building byelaws)' : '', value: '', labelWidth: labelW, valueWidth: 0 },
         { label: permFloors[i].name, value: '', labelWidth: 70, valueWidth: 0, highlight: true },
-        { label: '', value: `: ${this.getF(permFloors[i].key, '0.00 sqft')}`, labelWidth: 0, valueWidth: valW - 70 },
+        { label: '', value: `: ${this.getF(permFloors[i].key, '0.00 Sq.ft.')}`, labelWidth: 0, valueWidth: valW - 70 },
       ]);
     }
     const permTotalExplicit = this.getF('indusBBGPerm_Total');
     const permFloorSum = sumDecimals(permFloors.map(f => parseSafeFloat(this.getF(f.key), 0)));
     const permDevRows = Array.isArray(this.fields.indusBBGDeviationRows) ? this.fields.indusBBGDeviationRows : [];
     const devPermSum = sumDecimals(permDevRows.map((r: any) => parseSafeFloat(r?.perm, 0)));
-    const resolvedPermTotal = permTotalExplicit || (permFloorSum > 0 ? `${permFloorSum.toFixed(2)} sqft` : (devPermSum > 0 ? `${devPermSum.toFixed(2)} sqft` : '0.00 sqft'));
+    const resolvedPermTotal = permTotalExplicit || (permFloorSum > 0 ? `${permFloorSum.toFixed(2)} Sq.ft.` : (devPermSum > 0 ? `${devPermSum.toFixed(2)} Sq.ft.` : '0.00 Sq.ft.'));
 
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: numW, valueWidth: 0 },
@@ -294,10 +294,10 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     this.drawBBGSectionHeader('D', 'SUBJECT PROPERTY DETAILS');
     this.drawBBGRow(1, 'Land freehold or leasehold', this.getF('indusBBGLandTenure'));
     this.drawBBGRow(2, 'Approval for drawings / OC / ULC / FSI / TDR', this.getF('indusBBGDrawingApprovals'));
-    this.drawBBGRow(3, 'Name of the co-operative housing society:', this.getF('indusBBGSocietyName', 'NA'));
-    this.drawBBGRow(4, 'Registration no. of society:', this.getF('indusBBGSocietyRegNo', 'NA'));
-    this.drawBBGRow(5, 'No. of shares held and certificate no.:', this.getF('indusBBGSharesCertificateNo', 'NA'));
-    this.drawBBGRow(6, 'Outgoes per month :', this.getF('indusBBGOutgoesPerMonth', 'NA'));
+    this.drawBBGRow(3, 'Name of the co-operative housing society:', this.getF('indusBBGSocietyName', '-'));
+    this.drawBBGRow(4, 'Registration no. of society:', this.getF('indusBBGSocietyRegNo', '-'));
+    this.drawBBGRow(5, 'No. of shares held and certificate no.:', this.getF('indusBBGSharesCertificateNo', '-'));
+    this.drawBBGRow(6, 'Outgoes per month :', this.getF('indusBBGOutgoesPerMonth', '-'));
 
     // ─────────────────────────────────────────────────────────────
     // E. STRUCTURAL DETAILS
@@ -307,7 +307,7 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     this.drawBBGRow(2, 'No. of floors', this.getF('indusBBGNoOfFloors'));
     this.drawBBGRow(3, 'No. of wings', this.getF('indusBBGNoOfWings'));
     this.drawBBGRow(4, 'No. of flats on each floor', this.getF('indusBBGFlatsPerFloor'));
-    this.drawBBGRow(5, 'No. of lifts in each wing', this.getF('indusBBGLiftsPerWing', 'NA'));
+    this.drawBBGRow(5, 'No. of lifts in each wing', this.getF('indusBBGLiftsPerWing', '-'));
     this.drawBBGRow(6, 'Age of the property', formatYearsValue(this.getF('indusBBGAgeOfProperty')));
     this.drawBBGRow(7, 'Estimated future life (considering 60 yrs Building life)', formatYearsValue(this.getF('indusBBGFutureLife')));
 
@@ -400,7 +400,7 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'A', value: '', labelWidth: 20, valueWidth: 0, labelBold: true },
-      { label: 'Land area (Sqft)', value: '', labelWidth: lbCol1W - 20, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Land area (Sq.ft.)', value: '', labelWidth: lbCol1W - 20, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Rate adopted', value: '', labelWidth: lbCol2W, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Land value (In Rs.)', value: '', labelWidth: lbCol3W, valueWidth: 0, labelBold: true, highlight: true },
     ]);
@@ -426,7 +426,7 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     const b4W = (CONTENT_W - 20) / 4;
     this.drawKeyValueRow([
       { label: 'B', value: '', labelWidth: 20, valueWidth: 0, labelBold: true },
-      { label: 'Built up area(Sqft)', value: '', labelWidth: b4W, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Built up area(Sq.ft.)', value: '', labelWidth: b4W, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Rate adopted (after dep.)', value: '', labelWidth: b4W, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Less for repairs (if any)', value: '', labelWidth: b4W, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Building value (In Rs.)', value: '', labelWidth: b4W, valueWidth: 0, labelBold: true, highlight: true },
@@ -466,18 +466,21 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     const rawFlatPresent = this.getF('indusBBGFlatPresentValue', '0');
     const isFlatNA = isNAVal(rawFlatPresent) || isNAVal(rawFlatBua) || isNAVal(rawFlatRate);
     this.drawKeyValueRow([
-      { label: '', value: isNAVal(rawFlatBua) ? 'NA' : `${rawFlatBua} Sq. ft`, labelWidth: 0, valueWidth: f3W },
+      { label: '', value: isNAVal(rawFlatBua) ? 'NA' : `${rawFlatBua} Sq.ft.`, labelWidth: 0, valueWidth: f3W },
       { label: '', value: isNAVal(rawFlatRate) ? 'NA' : `Rs. ${rawFlatRate}`, labelWidth: 0, valueWidth: f3W },
       { label: '', value: isFlatNA ? 'NA' : `Rs. ${formatIndianCurrency(parseSafeFloat(rawFlatPresent) || 0)}`, labelWidth: 0, valueWidth: f3W, valueBold: true },
     ]);
 
     const rawMortgage = this.getF('indusBBGMortgageValue', isTotalLBNA ? 'NA' : String(totalVal));
-    const rawDistress = this.getF('indusBBGDistressValue', '0');
+    const dPctRaw = String(this.getF('indusBBGDistressPct', '85') || '85').trim();
+    const dPctNum = parseFloat(dPctRaw);
+    const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 85;
+    const rawDistress = this.getF('indusBBGDistressValue', isTotalLBNA ? 'NA' : String(Math.round(totalVal * (effectiveDPct / 100))));
     const rawInsurance = this.getF('indusBBGInsuranceValue', '0');
     this.drawBBGRow(11, 'Construction estimate given by the customer', this.getF('indusBBGConstructionEstimate', ''));
     this.drawBBGRow(12, 'Is the estimate given by the customer valid', this.getF('indusBBGEstimateValid'));
     this.drawBBGRow(13, 'Value of the property (i.e mortgage value)(as on date) (In Rs.)', isNAVal(rawMortgage) ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawMortgage) || 0)}/-`);
-    this.drawBBGRow(14, 'Forced/distress sale value (In Rs.)', isNAVal(rawDistress) ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawDistress) || 0)}/-`);
+    this.drawBBGRow(14, `Forced/distress sale value (${dPctRaw}%) (In Rs.)`, isNAVal(rawDistress) ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawDistress) || 0)}/-`);
     this.drawBBGRow(15, 'Replacement value for insurance purposes (In Rs.)', isNAVal(rawInsurance) ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawInsurance) || 0)}/-`);
 
     this.drawBBGRow('1', 'For sale', this.getF('indusBBGForSale'));

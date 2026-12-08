@@ -4,7 +4,7 @@ import React from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFBajajHousingRenderer } from '@/lib/banks/pdf-bajaj-housing-renderer';
-import { Field, inputCls, selectCls, BaseDateInput, formatReportDate, DocumentsProvidedCheckboxGroup, SelectWithCustom } from '../BaseBankReportComponents';
+import { Field, inputCls, selectCls, textareaCls, BaseDateInput, formatReportDate, DocumentsProvidedCheckboxGroup, SelectWithCustom } from '../BaseBankReportComponents';
 
 export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
   bankId: 'BAJAJ HOUSING FINANCE LTD',
@@ -385,14 +385,14 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
     bajajValuationBUARate: '',
     bajajValuationBUARate_isNA: false,
 
-    bajajValuationCarParkingArea: 'NA',
+    bajajValuationCarParkingArea: '',
     bajajValuationCarParkingArea_isNA: false,
     bajajValuationCarParkingRate: '-',
     bajajValuationCarParkingRate_isNA: false,
-    bajajValuationCarParkingTotal: 'NA',
+    bajajValuationCarParkingTotal: '',
     bajajValuationCarParkingTotal_isNA: false,
 
-    bajajAmenitiesOtherCharges: 'NA',
+    bajajAmenitiesOtherCharges: '',
     bajajAmenitiesOtherCharges_isNA: false,
 
     bajajRealizableValue: '',
@@ -427,45 +427,45 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
     bajajRemarksIfAny_isNA: false,
     bajajRemarksIfAny_isManual: false,
 
-    bajajPanchayatApproachRoad: 'NA',
+    bajajPanchayatApproachRoad: '',
     bajajPanchayatApproachRoad_isNA: true,
     bajajPanchayatApproachRoadCustom: '',
 
-    bajajPanchayatDevelopment: 'NA',
+    bajajPanchayatDevelopment: '',
     bajajPanchayatDevelopment_isNA: true,
     bajajPanchayatDevelopmentCustom: '',
 
-    bajajPanchayatDistanceCityCentre: 'NA',
+    bajajPanchayatDistanceCityCentre: '',
     bajajPanchayatDistanceCityCentre_isNA: true,
 
-    bajajPanchayatDistanceCorp: 'NA',
+    bajajPanchayatDistanceCorp: '',
     bajajPanchayatDistanceCorp_isNA: true,
 
-    bajajPanchayatElectricity: 'NA',
+    bajajPanchayatElectricity: '',
     bajajPanchayatElectricity_isNA: true,
     bajajPanchayatElectricityCustom: '',
 
-    bajajPanchayatElectricityDistributor: 'NA',
+    bajajPanchayatElectricityDistributor: '',
     bajajPanchayatElectricityDistributor_isNA: true,
     bajajPanchayatElectricityDistributorCustom: '',
 
-    bajajPanchayatWaterSupply: 'NA',
+    bajajPanchayatWaterSupply: '',
     bajajPanchayatWaterSupply_isNA: true,
     bajajPanchayatWaterSupplyCustom: '',
 
-    bajajPanchayatWaterDistributor: 'NA',
+    bajajPanchayatWaterDistributor: '',
     bajajPanchayatWaterDistributor_isNA: true,
     bajajPanchayatWaterDistributorCustom: '',
 
-    bajajPanchayatSewerProvision: 'NA',
+    bajajPanchayatSewerProvision: '',
     bajajPanchayatSewerProvision_isNA: true,
     bajajPanchayatSewerProvisionCustom: '',
 
-    bajajPanchayatSewerMainConnected: 'NA',
+    bajajPanchayatSewerMainConnected: '',
     bajajPanchayatSewerMainConnected_isNA: true,
     bajajPanchayatSewerMainConnectedCustom: '',
 
-    bajajPanchayatDemolitionThreat: 'NA',
+    bajajPanchayatDemolitionThreat: '',
     bajajPanchayatDemolitionThreat_isNA: true,
     bajajPanchayatDemolitionThreatCustom: '',
 
@@ -597,7 +597,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                 <div>
                   <Field label="Address of Property (Address as per Site)">
                     <textarea 
-                      className={inputCls} 
+                      className={textareaCls} 
                       rows={3} 
                       value={fields.bajajAddressAsPerSite || ''} 
                       onChange={e => handleSiteAddressChange(e.target.value)} 
@@ -727,7 +727,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                 <div>
                   <Field label="Address as per Initiation">
                     <textarea 
-                      className={inputCls} 
+                      className={textareaCls} 
                       rows={3} 
                       value={fields.bajajAddressAsPerInitiation || ''} 
                       onChange={e => handleChange('bajajAddressAsPerInitiation', e.target.value)} 
@@ -851,7 +851,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                     />
                   </div>
                   <textarea 
-                    className={inputCls} 
+                    className={textareaCls} 
                     rows={3} 
                     value={fields.bajajLegalAddressOfProperty || ''} 
                     onChange={e => handleChange('bajajLegalAddressOfProperty', e.target.value)} 
@@ -1306,24 +1306,21 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                 <Field label={
                   <div className="flex justify-between items-center w-full">
                     <span>Structure Type (Load Bearing, RCC, Composite Structure, Others)</span>
-                    <label className="flex items-center space-x-1 cursor-pointer">
-                      <input type="checkbox" className="w-3 h-3 text-blue-600 rounded" checked={!!fields.bajajStructureType_isNA} onChange={e => { handleChange('bajajStructureType_isNA', e.target.checked); if (e.target.checked) handleChange('bajajStructureType', ''); }} disabled={isReadOnly} />
-                      <span className="text-[10px] text-gray-500 font-medium leading-none">NA</span>
-                    </label>
+                    
                   </div>
                 }>
                   <SelectWithCustom
                     multiple
                     options={['Load Bearing', 'RCC', 'Composite Structure']}
                     includeNA
-                    value={fields.bajajStructureType_isNA ? 'NA' : (fields.bajajStructureType === 'Custom' ? (fields.bajajStructureType_custom || '') : (fields.bajajStructureType || ''))}
+                    value={(fields.bajajStructureType === 'Custom' ? (fields.bajajStructureType_custom || '') : (fields.bajajStructureType || ''))}
                     onChange={val => {
                       const isNA = val === 'NA';
                       handleChange('bajajStructureType_isNA', isNA);
                       handleChange('bajajStructureType', val);
                       handleChange('bajajStructureType_custom', '');
                     }}
-                    disabled={isReadOnly || !!fields.bajajStructureType_isNA}
+                    disabled={isReadOnly}
                   />
                 </Field>
                 {renderSelectWithCustom('bajajProjectedParts', ['Yes', 'No'], 'Projected Parts Available')}
@@ -1880,7 +1877,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                 ) : (
                   /* Raw textarea override when Edit On */
                   <textarea
-                    className={inputCls} 
+                    className={textareaCls} 
                     rows={3}
                     placeholder="e.g. GF & 2ND- TENANT&#10;1ST & 3RD- OWNER"
                     value={fields.bajajCurrentOccupant === 'NA' ? 'NA' : fields.bajajCurrentOccupant || ''} 
@@ -1967,7 +1964,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                 ) : (
                   /* Raw textarea override when Edit On */
                   <textarea 
-                    className={inputCls} 
+                    className={textareaCls} 
                     rows={5}
                     placeholder="e.g. GF- 2 BEDROOM, 1 DINING, 1 DRAWING, 2 TOILET, 1 KITCHEN"
                     value={fields.bajajAccommodationDetails || ''} 
@@ -2160,7 +2157,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                       </td>
                     </tr>
                     <tr className="bg-white">
-                      <td className="px-2 py-2 border border-lime-100 font-medium text-gray-700">Land Area (In Sq. Ft.)</td>
+                      <td className="px-2 py-2 border border-lime-100 font-medium text-gray-700">Land Area (In Sq.ft.)</td>
                       <td className="px-2 py-2 border border-lime-100 align-top">
                         <input type="number" step="0.01" className={inputCls} value={fields.bajajLandAreaDoc || ''} onChange={e => handleChange('bajajLandAreaDoc', e.target.value)} disabled={isReadOnly || fields.bajajLandAreaDoc_isNA} />
                         <NACheckbox field="bajajLandAreaDoc" />
@@ -2290,17 +2287,17 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Permissible area as per plan (In Sq. Ft)</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Permissible area as per plan (In Sq.ft.)</label>
                   <input type="text" className={inputCls} value={fields.bajajPermissiblePlan || ''} onChange={e => handleChange('bajajPermissiblePlan', e.target.value)} disabled={isReadOnly || fields.bajajPermissiblePlan_isNA} />
                   <NACheckbox field="bajajPermissiblePlan" />
                 </div>
 
                 <div>
                   <div className="flex justify-between items-end mb-1">
-                    <label className="block text-xs font-medium text-gray-700">Land Component (in Sq. Ft)</label>
+                    <label className="block text-xs font-medium text-gray-700">Land Component (in Sq.ft.)</label>
                     <EditSwitch field="bajajLandComponent" onToggleOff={() => {
                       // Note suffix (e.g. 2003 sqft(as per ROR))
-                      handleChange('bajajLandComponent', (fields.bajajLandAreaDoc || '') + (fields.bajajLandAreaDoc ? ' sqft(as per ROR)' : ''));
+                      handleChange('bajajLandComponent', (fields.bajajLandAreaDoc || '') + (fields.bajajLandAreaDoc ? ' Sq.ft.(as per ROR)' : ''));
                     }} />
                   </div>
                   <input type="text" className={inputCls} value={fields.bajajLandComponent || ''} onChange={e => handleChange('bajajLandComponent', e.target.value)} disabled={isReadOnly || !fields.bajajLandComponent_isManual || fields.bajajLandComponent_isNA} />
@@ -2326,7 +2323,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
 
                 <div>
                   <div className="flex justify-between items-end mb-1">
-                    <label className="block text-xs font-medium text-gray-700">Permissible construction as per FSI (In Sq. Ft) <span className="text-red-600 font-semibold text-[0.85em] ml-1" title="Land Component × Permissible FSI = Permissible Construction">[Land Component × Permissible FSI]</span></label>
+                    <label className="block text-xs font-medium text-gray-700">Permissible construction as per FSI (In Sq.ft.) <span className="text-red-600 font-semibold text-[0.85em] ml-1" title="Land Component × Permissible FSI = Permissible Construction">[Land Component × Permissible FSI]</span></label>
                     <EditSwitch field="bajajPermissibleConstruction" onToggleOff={() => {
                       const land = parseSafeFloat(fields.bajajLandComponent, NaN);
                       const fsi = parseSafeFloat(fields.bajajPermissibleFSI, NaN);
@@ -2345,12 +2342,12 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
 
                 <div className="lg:col-span-3">
                   <div className="flex justify-between items-end mb-1">
-                    <label className="block text-xs font-medium text-gray-700">Actual construction (BUA) (In Sq. Ft)</label>
+                    <label className="block text-xs font-medium text-gray-700">Actual construction (BUA) (In Sq.ft.)</label>
                     <EditSwitch field="bajajActualConstruction" onToggleOff={() => {
                       handleChange('bajajActualConstruction', compileBUAString());
                     }} />
                   </div>
-                  <textarea className={inputCls} rows={4} value={fields.bajajActualConstruction || ''} onChange={e => handleChange('bajajActualConstruction', e.target.value)} disabled={isReadOnly || !fields.bajajActualConstruction_isManual || fields.bajajActualConstruction_isNA} placeholder="GF TO SF- 1617sqft each floor,&#10;3rd floor-360sqft&#10;Total BUA=5211sqft" />
+                  <textarea className={textareaCls} rows={4} value={fields.bajajActualConstruction || ''} onChange={e => handleChange('bajajActualConstruction', e.target.value)} disabled={isReadOnly || !fields.bajajActualConstruction_isManual || fields.bajajActualConstruction_isNA} placeholder="GF TO SF- 1617sqft each floor,&#10;3rd floor-360sqft&#10;Total BUA=5211sqft" />
                   <NACheckbox field="bajajActualConstruction" />
                 </div>
 
@@ -2547,8 +2544,8 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                 <thead>
                   <tr className="bg-amber-100 text-gray-700">
                     <th className="px-3 py-2 border-b border-amber-200">Items</th>
-                    <th className="px-3 py-2 border-b border-amber-200">Area Details in Sq. Ft.</th>
-                    <th className="px-3 py-2 border-b border-amber-200">Rate per Sq. Ft.</th>
+                    <th className="px-3 py-2 border-b border-amber-200">Area Details in Sq.ft.</th>
+                    <th className="px-3 py-2 border-b border-amber-200">Rate per Sq.ft.</th>
                     <th className="px-3 py-2 border-b border-amber-200">Total Values in Rupees <span className="text-red-600 font-semibold text-[0.7em] ml-1">[Area × Rate = Total]</span></th>
                   </tr>
                 </thead>
@@ -2574,7 +2571,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                     <td className="px-3 py-2 border-b border-amber-100">
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium pointer-events-none">RS.</span>
-                        <input type="text" className={`${inputCls} pl-8`} value={landValue ? `${formatINR(landValue)}/-` : ''} readOnly title="Formula: Numeric Area × Rate per Sq.Ft = Total Land Value" />
+                        <input type="text" className={`${inputCls} pl-8`} value={landValue ? `${formatINR(landValue)}/-` : ''} readOnly title="Formula: Numeric Area × Rate per Sq.ft. = Total Land Value" />
                       </div>
                       <span className="text-red-600 font-semibold text-[0.65em] mt-0.5 block">Area × Rate = Total</span>
                     </td>
@@ -2598,7 +2595,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                     <td className="px-3 py-2 border-b border-amber-100">
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium pointer-events-none">RS.</span>
-                        <input type="text" className={`${inputCls} pl-8`} value={buaValue ? `${formatINR(buaValue)}/-` : ''} readOnly title="Formula: Numeric Area × Rate per Sq.Ft = Total BUA Value" />
+                        <input type="text" className={`${inputCls} pl-8`} value={buaValue ? `${formatINR(buaValue)}/-` : ''} readOnly title="Formula: Numeric Area × Rate per Sq.ft. = Total BUA Value" />
                       </div>
                       <span className="text-red-600 font-semibold text-[0.65em] mt-0.5 block">Area × Rate = Total</span>
                     </td>
@@ -2663,12 +2660,36 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                 </div>
 
                 <div>
-                  <div className="flex justify-between items-end mb-1">
-                    <label className="block text-xs font-medium text-gray-700">Distressed/ Force Value <span className="text-red-600 font-semibold text-[0.85em] ml-1" title="Realizable Value × 0.80 = Distressed Value">[Realizable Value × 0.80]</span></label>
-                    <EditSwitch field="bajajDistressedValue" onToggleOff={() => {
-                      const realizable = parseSafeFloat(fields.bajajRealizableValue) || 0;
-                      handleChange('bajajDistressedValue', Math.round(realizable * 0.8).toString());
-                    }} />
+                  <div className="flex justify-between items-end mb-1 gap-2">
+                    <label className="block text-xs font-medium text-gray-700">Distressed/ Force Value <span className="text-red-600 font-semibold text-[0.85em] ml-1" title={`Realizable Value × ${String(fields.bajajDistressedPct ?? '80').trim() || '0'}% = Distressed Value`}>[Realizable Value × {String(fields.bajajDistressedPct ?? '80').trim() || '0'}%]</span></label>
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1 bg-white border border-gray-300 rounded px-1.5 py-0.5">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={fields.bajajDistressedPct ?? '80'}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            handleChange('bajajDistressedPct', val);
+                            const pct = parseFloat(val);
+                            const realizable = parseSafeFloat(fields.bajajRealizableValue) || 0;
+                            if (!fields.bajajDistressedValue_isManual && !fields.bajajDistressedValue_isNA && realizable > 0 && !isNaN(pct)) {
+                              handleChange('bajajDistressedValue', Math.round(realizable * (pct / 100)).toString());
+                            }
+                          }}
+                          disabled={isReadOnly || fields.bajajDistressedValue_isNA}
+                          className="w-10 text-right text-xs font-semibold text-gray-800 outline-none bg-transparent"
+                          title="Distress Percentage"
+                        />
+                        <span className="text-[11px] font-semibold text-gray-600">%</span>
+                      </div>
+                      <EditSwitch field="bajajDistressedValue" onToggleOff={() => {
+                        const realizable = parseSafeFloat(fields.bajajRealizableValue) || 0;
+                        const dPct = parseFloat(String(fields.bajajDistressedPct ?? '80').trim());
+                        const effectiveDPct = !isNaN(dPct) ? dPct : 80;
+                        handleChange('bajajDistressedValue', Math.round(realizable * (effectiveDPct / 100)).toString());
+                      }} />
+                    </div>
                   </div>
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium pointer-events-none">RS.</span>
@@ -2828,8 +2849,8 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
             if (floorNo || nature) {
               subjectBits.push(`Subject property is a ${[floorNo ? `${floorNo} storied` : '', nature, 'building'].filter(Boolean).join(' ')}`);
             }
-            if (landArea) subjectBits.push(`having land extent of ${landArea} sqft`);
-            if (totalBua) subjectBits.push(`having total measured BUA${floorNo ? ` for ${floorNo} storied building` : ''} of ${totalBua} sqft`);
+            if (landArea) subjectBits.push(`having land extent of ${landArea} Sq.ft.`);
+            if (totalBua) subjectBits.push(`having total measured BUA${floorNo ? ` for ${floorNo} storied building` : ''} of ${totalBua} Sq.ft.`);
             if (subjectBits.length > 0) parts.push(`${subjectBits.join(', ')}.`);
             if (age) parts.push(`Age of the building is about ${age}-years.`);
             if (roadWidth || surrounding) {
@@ -2877,7 +2898,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">Remarks If Any <span className="text-red-600 font-semibold text-[0.85em] ml-1" title="Dynamic synthesis from Sections 3, 5, 6, 7, 8, 9 data keys">[Auto-synthesized from Floor No., Nature, Land Area, BUA, Age, Road Width, Surrounding, Jurisdiction, Zone, Occupancy]</span></label>
                   <textarea 
-                    className={inputCls} 
+                    className={textareaCls} 
                     rows={6} 
                     value={fields.bajajRemarksIfAny_isNA ? 'NA' : (fields.bajajRemarksIfAny || '')}
                     onChange={e => handleChange('bajajRemarksIfAny', e.target.value)}
@@ -3104,7 +3125,7 @@ export const BAJAJ_HOUSING_HLLAP_CONFIG: BankConfig = {
                     <EditSwitch field="bajajDeclarationText" />
                   </div>
                   <textarea 
-                    className={inputCls} 
+                    className={textareaCls} 
                     rows={5} 
                     value={fields.bajajDeclarationText_isNA ? 'NA' : (fields.bajajDeclarationText || '')}
                     onChange={e => handleChange('bajajDeclarationText', e.target.value)}

@@ -143,13 +143,13 @@ export default function UtkarshSmallFinanceBank({
     if (!d.sanctionPlanProvided) d.sanctionPlanProvided = 'No';
     if (!d.sanctionPermitNo) d.sanctionPermitNo = 'NA';
     if (!d.sanctionDate) d.sanctionDate = 'NA';
-    if (!d.validTill) d.validTill = 'NA';
-    if (!d.floorsSanctioned) d.floorsSanctioned = 'NA';
-    if (!d.sanctionedAreas) d.sanctionedAreas = 'NA';
+    if (!d.validTill) d.validTill = '';
+    if (!d.floorsSanctioned) d.floorsSanctioned = '';
+    if (!d.sanctionedAreas) d.sanctionedAreas = '';
     if (!d.sanctioningAuthority) d.sanctioningAuthority = '';
     if (!d.municipalCompliance) d.municipalCompliance = '';
     if (!d.localByLawsCompliance) d.localByLawsCompliance = '';
-    if (!d.commencementCertDetails) d.commencementCertDetails = 'NA';
+    if (!d.commencementCertDetails) d.commencementCertDetails = '';
     if (!d.legalDocsProvided) d.legalDocsProvided = 'Yes';
     if (!d.legalDocsDetails) d.legalDocsDetails = '';
 
@@ -166,11 +166,11 @@ export default function UtkarshSmallFinanceBank({
     if (!d.accoGF) d.accoGF = '';
     if (!d.accoSF) d.accoSF = '';
     if (!d.accoFF) d.accoFF = '';
-    if (!d.accoTF) d.accoTF = 'NA';
-    if (!d.acco4thF) d.acco4thF = 'NA';
+    if (!d.accoTF) d.accoTF = '';
+    if (!d.acco4thF) d.acco4thF = '';
 
-    if (!d.flatFloorNo) d.flatFloorNo = 'NA';
-    if (!d.flatAccommodation) d.flatAccommodation = 'NA';
+    if (!d.flatFloorNo) d.flatFloorNo = '';
+    if (!d.flatAccommodation) d.flatAccommodation = '';
     if (!d.independentAccessUnit) d.independentAccessUnit = 'Yes';
 
     if (!d.occupancyStatus) d.occupancyStatus = 'Owner';
@@ -179,7 +179,7 @@ export default function UtkarshSmallFinanceBank({
     if (!d.finishInterior) d.finishInterior = '';
     if (!d.finishFlooring) d.finishFlooring = '';
     if (!d.finishWood) d.finishWood = '';
-    if (!d.commercialUsageDetails) d.commercialUsageDetails = 'NA';
+    if (!d.commercialUsageDetails) d.commercialUsageDetails = '';
     if (!d.completionStatus) d.completionStatus = '100% Completed';
     if (!d.currentAge) d.currentAge = '';
     if (!d.residualAge) d.residualAge = '';
@@ -208,9 +208,9 @@ export default function UtkarshSmallFinanceBank({
     if (!d.valLandRate) d.valLandRate = '';
     if (!d.valLandTotal) d.valLandTotal = '';
 
-    if (!d.carParkingNos) d.carParkingNos = 'NA';
+    if (!d.carParkingNos) d.carParkingNos = '';
     if (!d.carParkingRate) d.carParkingRate = 'NA';
-    if (!d.carParkingTotal) d.carParkingTotal = 'NA';
+    if (!d.carParkingTotal) d.carParkingTotal = '';
     if (!d.otherOneTimeCost) d.otherOneTimeCost = 'NA';
 
     if (!d.netMortgageValue) d.netMortgageValue = '';
@@ -220,7 +220,7 @@ export default function UtkarshSmallFinanceBank({
     if (!d.inDemolitionList) d.inDemolitionList = 'No';
     if (!d.inNegativeArea) d.inNegativeArea = 'NO';
     if (!d.litigationObserved) d.litigationObserved = 'NO';
-    if (!d.deviationsAccepted) d.deviationsAccepted = 'NA';
+    if (!d.deviationsAccepted) d.deviationsAccepted = '';
 
     // Remarks & Declaration
     if (!d.remarks) d.remarks = '';
@@ -253,19 +253,21 @@ export default function UtkarshSmallFinanceBank({
       const calcConstVal = Math.round(constA * constR);
       const calcLandVal = Math.round(landA * landR);
       const calcNet = calcConstVal + calcLandVal;
-      const calcForced = Math.round(calcNet * 0.8); // 80% forced value standard
+      const fPctNum = parseFloat(String(next.forcedValuePct ?? '80').trim());
+      const effectiveFPct = !isNaN(fPctNum) ? fPctNum : 80;
+      const calcForced = Math.round(calcNet * (effectiveFPct / 100));
 
-      if (['valConstAreaNum', 'valConstRateNum', 'valLandAreaNum', 'valLandRateNum'].includes(key)) {
+      if (['valConstAreaNum', 'valConstRateNum', 'valLandAreaNum', 'valLandRateNum', 'forcedValuePct'].includes(key)) {
         next.valConstTotalNum = calcConstVal;
         next.valConstTotal = `Rs.${calcConstVal.toLocaleString('en-IN')}/-`;
         next.valTotalBUA = `Rs.${calcConstVal.toLocaleString('en-IN')}/-`;
         next.valConstAfterDep = `Rs.${calcConstVal.toLocaleString('en-IN')}/-`;
-        next.valConstArea = `${constA}sqft`;
+        next.valConstArea = `${constA}Sq.ft.`;
         next.valConstRate = `Rs.${constR}/-`;
 
         next.valLandTotalNum = calcLandVal;
         next.valLandTotal = `Rs.${calcLandVal.toLocaleString('en-IN')}/-`;
-        next.valLandArea = `${landA}sqft`;
+        next.valLandArea = `${landA}Sq.ft.`;
         next.valLandRate = `Rs.${landR}/-`;
 
         next.netMortgageValueNum = calcNet;
@@ -733,20 +735,22 @@ export default function UtkarshSmallFinanceBank({
         <div id="utkarsh-sec-valuation">
           <Section title="Valuation (Live Calculation)" number={5}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-              <Field label="Construction Area (Sqft)">
+              <Field label="Construction Area (Sq.ft.)">
                 <UnitInput
                   suffix="Sq.ft."
                   value={fields.valConstAreaNum ?? 0}
                   onChange={(v) => updateField('valConstAreaNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="Construction Rate (Rs per Sqft)">
+              <Field label="Construction Rate (Rs./Sq.ft.)">
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
                   value={fields.valConstRateNum ?? 0}
                   onChange={(v) => updateField('valConstRateNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -758,20 +762,22 @@ export default function UtkarshSmallFinanceBank({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <Field label="Land Area (Sqft)">
+              <Field label="Land Area (Sq.ft.)">
                 <UnitInput
                   suffix="Sq.ft."
                   value={fields.valLandAreaNum ?? 0}
                   onChange={(v) => updateField('valLandAreaNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="Land Rate (Rs per Sqft)">
+              <Field label="Land Rate (Rs./Sq.ft.)">
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
                   value={fields.valLandRateNum ?? 0}
                   onChange={(v) => updateField('valLandRateNum', v === '' ? '' : parseSafeFloat(v) || 0)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -784,7 +790,7 @@ export default function UtkarshSmallFinanceBank({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <Field label="Car Parking (Nos.)">
-                <input type="text" className={inputCls} value={fields.carParkingNos || 'NA'} onChange={(e) => updateField('carParkingNos', e.target.value)} disabled={isReadOnly} />
+                <input type="text" className={inputCls} value={fields.carParkingNos || ''} onChange={(e) => updateField('carParkingNos', e.target.value)} disabled={isReadOnly} />
               </Field>
               <Field label="Car Parking Rate (Rs)">
                 <UnitInput prefix="Rs." naToggle value={fields.carParkingRate} onChange={(v) => updateField('carParkingRate', v)} disabled={isReadOnly} />
@@ -805,18 +811,32 @@ export default function UtkarshSmallFinanceBank({
                 </div>
               </div>
               <div>
-                <span className="text-xs uppercase font-semibold text-blue-700 tracking-wider">DISTRESSED / FORCED VALUE</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs uppercase font-semibold text-blue-700 tracking-wider">DISTRESSED / FORCED VALUE ({String(fields.forcedValuePct ?? '80').trim() || '0'}%)</span>
+                  <div className="flex items-center gap-1 bg-white border border-blue-300 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.forcedValuePct ?? '80'}
+                      onChange={(e) => updateField('forcedValuePct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-blue-900 outline-none bg-transparent"
+                      title="Forced Value Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-blue-700">%</span>
+                  </div>
+                </div>
                 <div className="text-2xl font-black text-blue-900 mt-1">
                   {fields.forcedValue}
                 </div>
                 <div className="text-xs text-slate-600 mt-0.5">
-                  Assessed distress realization
+                  Assessed distress realization ({String(fields.forcedValuePct ?? '80').trim() || '0'}% of Net Mortgage Value)
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <Field label="Government Rate (Rs/Sqft)">
+              <Field label="Government Rate (Rs./Sq.ft.)">
                 <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.govtRate} onChange={(v) => updateField('govtRate', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Valuation Done Earlier">
@@ -832,7 +852,7 @@ export default function UtkarshSmallFinanceBank({
                 <input type="text" className={inputCls} value={fields.litigationObserved ?? ''} onChange={(e) => updateField('litigationObserved', e.target.value)} disabled={isReadOnly} placeholder="NO" />
               </Field>
               <Field label="Deviations Accepted (LAP/BL)">
-                <input type="text" className={inputCls} value={fields.deviationsAccepted || 'NA'} onChange={(e) => updateField('deviationsAccepted', e.target.value)} disabled={isReadOnly} />
+                <input type="text" className={inputCls} value={fields.deviationsAccepted || ''} onChange={(e) => updateField('deviationsAccepted', e.target.value)} disabled={isReadOnly} />
               </Field>
             </div>
           </Section>
@@ -845,7 +865,7 @@ export default function UtkarshSmallFinanceBank({
               <Field label="Remarks & Observations">
                 <textarea
                   rows={6}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.remarks || ''}
                   onChange={(e) => updateField('remarks', e.target.value)}
                   disabled={isReadOnly}

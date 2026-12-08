@@ -99,8 +99,10 @@ export default function KotakHLLAPVacantLand({
 
     // Total Market Value (No building structure!)
     const fmv = landVal + amenitiesTotal;
-    const dist = Math.round(fmv * 0.8);
-    const real = Math.round(fmv * 0.9);
+    const dPctNum = parseFloat(String(fields.distressedPct ?? '80').trim());
+    const rPctNum = parseFloat(String(fields.realizablePct ?? '90').trim());
+    const dist = Math.round(fmv * ((!isNaN(dPctNum) ? dPctNum : 80) / 100));
+    const real = Math.round(fmv * ((!isNaN(rPctNum) ? rPctNum : 90) / 100));
 
     setFields((prev) => ({
       ...prev,
@@ -266,7 +268,7 @@ export default function KotakHLLAPVacantLand({
             </span>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-              <Field label="Gross Land Area (in Sq.Ft)">
+              <Field label="Gross Land Area (in Sq.ft.)">
                 <input
                   type="text"
                   className={inputCls}
@@ -327,7 +329,7 @@ export default function KotakHLLAPVacantLand({
                 </select>
               </Field>
 
-              <Field label="Adopted Land Area (in Sq.Ft)">
+              <Field label="Adopted Land Area (in Sq.ft.)">
                 <input
                   type="text"
                   className={`${inputCls} font-semibold`}
@@ -339,7 +341,7 @@ export default function KotakHLLAPVacantLand({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <Field label="Adopted Land Rate (in Rs. per Sq.Ft)">
+              <Field label="Adopted Land Rate (in Rs. per Sq.ft.)">
                 <input
                   type="text"
                   className={`${inputCls} font-semibold`}

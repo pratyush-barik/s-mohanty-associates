@@ -595,7 +595,7 @@ const DEFAULT_FIELDS: IBBIFields = {
   plinthArea12: 'Not Applicable',
   plinthAreaOption: 'NOT APPLICABLE',
   plinthAreaCustom: '',
-  plinthAreaTable: [{ floorDetails: '1. GROUND FLOOR RCC', actualArea: '5240 sqft', consideredArea: '5240 sqft' }],
+  plinthAreaTable: [{ floorDetails: '1. GROUND FLOOR RCC', actualArea: '5240 Sq.ft.', consideredArea: '5240 Sq.ft.' }],
 
   valuationVariant: 'standard',
   methodology13_1: '',
@@ -1758,7 +1758,7 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
       r.drawSimpleRow('AREA', fields.certArea || '');
       r.drawSimpleRow('STATUS OF PLOT', fields.certStatusOfPlot || '');
       r.drawSimpleRow('VALUATION METHOD', (fields.valuationMethod || 'Sale Comparison Method').toUpperCase());
-      r.drawSimpleRow('VALUATION DATE', fmtDateDDMMYYYY(fields.dateOfValuation) || 'N/A');
+      r.drawSimpleRow('VALUATION DATE', fmtDateDDMMYYYY(fields.dateOfValuation) || '-');
       const presentValueFinalNumStr = String((fields.valuationVariant === 'cuttack' ? fields.cuttackPresentOrSay : fields.totalPresentValueOrSay) || (parseSafeFloat(fields.fairMarketValueTotal) || 0)).replace(/Rs\.?\s*/gi, '').replace(/[^\d.]/g, '');
       r.drawSimpleRow('PRESENT MARKET VALUE (Rs)', `Rs. ${formatIndianCurrency(presentValueFinalNumStr)}/-`);
       r.drawSimpleRow('VALUERS DETAILS', [
@@ -1815,7 +1815,7 @@ export default function IBBIReportBuilder({ projectId, projectCode, initialField
       r.advanceCursor(4);
       r.drawTextBlock('1.4 CURRENCY AND MEASUREMENT', { bold: true });
       tocPageMap['    1.4  Currency and Measurement'] = r.getPageCount();
-      r.drawTextBlock(fields.objective1_4 || 'All amounts are in Indian Rupees (INR). Land is measured in Acres/Decimals/Sq. ft. as applicable.');
+      r.drawTextBlock(fields.objective1_4 || 'All amounts are in Indian Rupees (INR). Land is measured in Acres/Decimals/Sq.ft. as applicable.');
       r.advanceCursor(4);
       r.drawTextBlock('1.5 RESPONSIBILITY TO THIRD PARTIES', { bold: true });
       tocPageMap['    1.5  Responsibility to Third Parties'] = r.getPageCount();
@@ -1937,7 +1937,7 @@ Our valuation is based on information obtained from the client and on data gathe
         const val16 = parseSafeFloat(fields.extentOfSiteConsidered) || 0;
         const dec16 = Math.round(val16 * 1000);
         const sqft16 = +(dec16 * 43.56).toFixed(1);
-        extentStr = `Ac.${fields.extentOfSiteConsidered} DEC (${dec16} Decimal = ${sqft16} SQFT)`;
+        extentStr = `Ac.${fields.extentOfSiteConsidered} DEC (${dec16} Decimal = ${sqft16} SQ.FT.)`;
       }
       r.drawSection4SingleRow('4.16', 'Extent of site (considered for the present)', extentStr, true);
       r.drawSection4SingleRow('4.17', 'Whether occupied by owner/ tenant? If occupied by the tenant, since how long? Rent received per month.', fields.occupiedBy, true);
@@ -2022,8 +2022,8 @@ Our valuation is based on information obtained from the client and on data gathe
       r.drawSimpleRow('10.1  Locational attributes', fields.locationalAttributes);
       r.drawSimpleRow('10.2  Scarcity', fields.scarcity);
       r.drawSimpleRow('10.3  Demand & supply of the subject property.', fields.demandSupply);
-      r.drawSimpleRow('10.4  Comparable sale prices in the locality', fields.comparableSalePrices || 'N/A');
-      r.drawSimpleRow('10.5  Any other aspect which has relevance on the value or marketability of the property', fields.otherMarketability || 'N/A');
+      r.drawSimpleRow('10.4  Comparable sale prices in the locality', fields.comparableSalePrices || '-');
+      r.drawSimpleRow('10.5  Any other aspect which has relevance on the value or marketability of the property', fields.otherMarketability || '-');
       r.advanceCursor(8);
 
       // ── 11. ARCHITECTURAL ──
@@ -2041,28 +2041,28 @@ Our valuation is based on information obtained from the client and on data gathe
       r.drawSimpleRow('02  Material and technology used', fields.materialsUsed);
       r.drawSimpleRow('03  Specifications', fields.specifications);
       r.drawSimpleRow('04  Maintenance issues', fields.maintenanceIssues);
-      r.drawSimpleRow('05  Age of the building/sheds', formatYearsValue(fields.ageOfBuilding, 'N/A').toUpperCase());
-      r.drawSimpleRow('06  Residual life of the building', formatYearsValue(fields.residualLife, 'N/A').toUpperCase());
-      r.drawSimpleRow('07  Total life of the building (if applicable)', fields.totalLife || 'N/A');
+      r.drawSimpleRow('05  Age of the building/sheds', formatYearsValue(fields.ageOfBuilding, '-').toUpperCase());
+      r.drawSimpleRow('06  Residual life of the building', formatYearsValue(fields.residualLife, '-').toUpperCase());
+      r.drawSimpleRow('07  Total life of the building (if applicable)', fields.totalLife || '-');
       r.drawSimpleRow('08  Extent of deterioration', fields.extentDeterioration);
       r.drawSimpleRow('09  Structural safety', fields.structuralSafety);
       r.drawSimpleRow('10  Protection against natural disaster/earthquake', fields.naturalDisasterProtection);
       r.drawSimpleRow('11  Visible damage in the building', fields.visibleDamage);
-      r.drawSimpleRow('12  System of air-conditioning', fields.airConditioning || 'N/A');
-      r.drawSimpleRow('13  Provision of fire-fighting', fields.fireFighting || 'N/A');
-      r.drawSimpleRow('14  Year of construction', formatYearsValue(fields.yearOfConstruction, 'N/A').toUpperCase());
-      r.drawSimpleRow('15  Type of foundation', fields.foundationType || 'N/A');
-      r.drawSimpleRow('16  Superstructure', fields.superstructure || 'N/A');
-      r.drawSimpleRow('17  Type of building', fields.buildingType || 'N/A');
-      r.drawSimpleRow('18  No.of floors', fields.numberOfFloors || 'N/A');
-      r.drawSimpleRow('19  Type of roof', fields.roofType || 'N/A');
-      r.drawSimpleRow('20  Roof height', fields.roofHeight || 'N/A');
-      r.drawSimpleRow('21  Type of flooring', fields.flooringType || 'N/A');
-      r.drawSimpleRow('22  Type of joineries (Door/Windows)', fields.joineriesType || 'N/A');
-      r.drawSimpleRow('23  Amenities/extra fitting', fields.amenitiesFitting || 'N/A');
-      r.drawSimpleRow('24  Condition of the building', fields.buildingCondition || 'N/A');
-      r.drawSimpleRow('25  Quality of construction', fields.constructionQuality || 'N/A');
-      r.drawSimpleRow('26  Assumed salvage value of the building', fields.assumedSalvageValue || 'N/A');
+      r.drawSimpleRow('12  System of air-conditioning', fields.airConditioning || '-');
+      r.drawSimpleRow('13  Provision of fire-fighting', fields.fireFighting || '-');
+      r.drawSimpleRow('14  Year of construction', formatYearsValue(fields.yearOfConstruction, '-').toUpperCase());
+      r.drawSimpleRow('15  Type of foundation', fields.foundationType || '-');
+      r.drawSimpleRow('16  Superstructure', fields.superstructure || '-');
+      r.drawSimpleRow('17  Type of building', fields.buildingType || '-');
+      r.drawSimpleRow('18  No.of floors', fields.numberOfFloors || '-');
+      r.drawSimpleRow('19  Type of roof', fields.roofType || '-');
+      r.drawSimpleRow('20  Roof height', fields.roofHeight || '-');
+      r.drawSimpleRow('21  Type of flooring', fields.flooringType || '-');
+      r.drawSimpleRow('22  Type of joineries (Door/Windows)', fields.joineriesType || '-');
+      r.drawSimpleRow('23  Amenities/extra fitting', fields.amenitiesFitting || '-');
+      r.drawSimpleRow('24  Condition of the building', fields.buildingCondition || '-');
+      r.drawSimpleRow('25  Quality of construction', fields.constructionQuality || '-');
+      r.drawSimpleRow('26  Assumed salvage value of the building', fields.assumedSalvageValue || '-');
       const plinthText = fields.plinthAreaOption === 'Other' ? fields.plinthAreaCustom : fields.plinthAreaOption || 'NOT APPLICABLE';
       r.drawSimpleRow('27  Plinth area', plinthText);
       
@@ -2189,7 +2189,7 @@ Our valuation is based on information obtained from the client and on data gathe
           
           r.drawTextBlock('RCC Roof Structure:', { bold: true });
           if (fields.rccRowsFMV && fields.rccRowsFMV.length > 0) {
-            const headers = ['Sl', 'Area particular', 'Plinth area', 'Age', 'Rate/sft.', 'Replacement cost', `Depreciation (${String(fields.rccDepreciationPercentFMV || 0).replace(/%/g, '')}%)`, 'Net value'];
+            const headers = ['Sl', 'Area particular', 'Plinth area', 'Age', 'Rate/Sq.ft.', 'Replacement cost', `Depreciation (${String(fields.rccDepreciationPercentFMV || 0).replace(/%/g, '')}%)`, 'Net value'];
             const rows: string[][] = fields.rccRowsFMV.map((row: BuildingCostRow) => [row.sl, row.areaParticular, row.plinthArea, row.age, row.rateSft, row.replacementCost, row.depreciation, row.netValue]);
             if (fields.totalRccFMV) {
               rows.push([
@@ -2203,7 +2203,7 @@ Our valuation is based on information obtained from the client and on data gathe
           
           r.drawTextBlock('Shed Structure:', { bold: true });
           if (fields.shedRowsFMV && fields.shedRowsFMV.length > 0) {
-            const headers = ['Sl', 'Area particular', 'Plinth area', 'Age', 'Rate/sft.', 'Replacement cost', `Depreciation (${String(fields.shedDepreciationPercentFMV || 0).replace(/%/g, '')}%)`, 'Net value'];
+            const headers = ['Sl', 'Area particular', 'Plinth area', 'Age', 'Rate/Sq.ft.', 'Replacement cost', `Depreciation (${String(fields.shedDepreciationPercentFMV || 0).replace(/%/g, '')}%)`, 'Net value'];
             const rows: string[][] = fields.shedRowsFMV.map((row: BuildingCostRow) => [row.sl, row.areaParticular, row.plinthArea, row.age, row.rateSft, row.replacementCost, row.depreciation, row.netValue]);
             if (fields.totalShedFMV) {
               rows.push([
@@ -2244,7 +2244,7 @@ Our valuation is based on information obtained from the client and on data gathe
           
           r.drawTextBlock('RCC Roof Structure:', { bold: true });
           if (fields.rccRowsGuideline && fields.rccRowsGuideline.length > 0) {
-            const headers = ['Sl', 'Area particular', 'Plinth area', 'Age', 'Rate/sft.', 'Replacement cost', `Depreciation (${String(fields.rccDepreciationPercentGuideline || 0).replace(/%/g, '')}%)`, 'Net value'];
+            const headers = ['Sl', 'Area particular', 'Plinth area', 'Age', 'Rate/Sq.ft.', 'Replacement cost', `Depreciation (${String(fields.rccDepreciationPercentGuideline || 0).replace(/%/g, '')}%)`, 'Net value'];
             const rows: string[][] = fields.rccRowsGuideline.map((row: BuildingCostRow) => [row.sl, row.areaParticular, row.plinthArea, row.age, row.rateSft, row.replacementCost, row.depreciation, row.netValue]);
             if (fields.totalRccGuideline) {
               rows.push([
@@ -2258,7 +2258,7 @@ Our valuation is based on information obtained from the client and on data gathe
           
           r.drawTextBlock('Shed Structure:', { bold: true });
           if (fields.shedRowsGuideline && fields.shedRowsGuideline.length > 0) {
-            const headers = ['Sl', 'Area particular', 'Plinth area', 'Age', 'Rate/sft.', 'Replacement cost', `Depreciation (${String(fields.shedDepreciationPercentGuideline || 0).replace(/%/g, '')}%)`, 'Net value'];
+            const headers = ['Sl', 'Area particular', 'Plinth area', 'Age', 'Rate/Sq.ft.', 'Replacement cost', `Depreciation (${String(fields.shedDepreciationPercentGuideline || 0).replace(/%/g, '')}%)`, 'Net value'];
             const rows: string[][] = fields.shedRowsGuideline.map((row: BuildingCostRow) => [row.sl, row.areaParticular, row.plinthArea, row.age, row.rateSft, row.replacementCost, row.depreciation, row.netValue]);
             if (fields.totalShedGuideline) {
               rows.push([
@@ -2490,7 +2490,7 @@ Our valuation is based on information obtained from the client and on data gathe
           const bldgRows: string[][] = [];
 
           // Column sub-headers
-          bldgRows.push(['!!BOLD!!Sl', '!!BOLD!!Area particular', '!!BOLD!!Plinth area', '!!BOLD!!Age', '!!BOLD!!Rate/sft.', '!!BOLD!!Replacement cost', `!!BOLD!!Depreciation (${String(fields.cuttackBuildingDepreciationPercent || 0).replace(/%/g, '')}%)`, '!!BOLD!!Net value']);
+          bldgRows.push(['!!BOLD!!Sl', '!!BOLD!!Area particular', '!!BOLD!!Plinth area', '!!BOLD!!Age', '!!BOLD!!Rate/Sq.ft.', '!!BOLD!!Replacement cost', `!!BOLD!!Depreciation (${String(fields.cuttackBuildingDepreciationPercent || 0).replace(/%/g, '')}%)`, '!!BOLD!!Net value']);
 
           // Data rows
           if (fields.cuttackBuildingRows && fields.cuttackBuildingRows.length > 0) {
@@ -2571,8 +2571,8 @@ Our valuation is based on information obtained from the client and on data gathe
       r.drawSectionHeader('14. SITE LOCATION:');
       tocPageMap['14. SITE LOCATION'] = r.getPageCount();
       if (fields.latitude || fields.longitude) {
-        r.drawSimpleRow('Latitude', fields.latitude || 'N/A');
-        r.drawSimpleRow('Longitude', fields.longitude || 'N/A');
+        r.drawSimpleRow('Latitude', fields.latitude || '-');
+        r.drawSimpleRow('Longitude', fields.longitude || '-');
       }
       r.advanceCursor(4);
 
@@ -2580,7 +2580,7 @@ Our valuation is based on information obtained from the client and on data gathe
       if (locationBytes && locationBytes.length > 0) {
         await r.drawTitledImageBlock('LOCATION MAP', locationBytes, { bold: true, underline: true }, { maxWidth: 500, maxHeight: 500, centered: true });
         if (fields.latitude || fields.longitude) {
-          r.drawTextBlock(`Lat: ${fields.latitude || 'N/A'}, Long: ${fields.longitude || 'N/A'}`, { bold: true, align: 'center' });
+          r.drawTextBlock(`Lat: ${fields.latitude || '-'}, Long: ${fields.longitude || '-'}`, { bold: true, align: 'center' });
         }
         r.advanceCursor(4);
       }
@@ -3158,7 +3158,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 </div>
               </Field>
               <Field label="Site Address">
-                <textarea value={fields.propertyAddress} onChange={e => handleChange('propertyAddress', e.target.value)} className={inputCls} rows={2} placeholder="Full site address" disabled={isReadOnly} />
+                <textarea value={fields.propertyAddress} onChange={e => handleChange('propertyAddress', e.target.value)} className={inputCls + ' text-justify'} rows={2} placeholder="Full site address" disabled={isReadOnly} />
               </Field>
               <div className="col-span-1 md:col-span-2 mt-4 p-4 border border-[#e0e0e0] rounded-xl bg-gray-50">
                 <p className="text-sm font-bold text-[#1e3a5f] uppercase tracking-wider mb-2">Cover Page Photograph (Max 1)</p>
@@ -3180,7 +3180,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 )}
               </div>
               <Field label="Owner Name(s)" span={2}>
-                <textarea value={fields.applicantName} onChange={e => handleChange('applicantName', e.target.value)} className={inputCls} rows={2} placeholder="Full list of owners" disabled={isReadOnly} />
+                <textarea value={fields.applicantName} onChange={e => handleChange('applicantName', e.target.value)} className={inputCls + ' text-justify'} rows={2} placeholder="Full list of owners" disabled={isReadOnly} />
               </Field>
               <Field label="Managing Director">
                 <select value={fields.hasManagingDirector || 'no'} onChange={e => handleChange('hasManagingDirector', e.target.value)} className={selectCls} disabled={isReadOnly}>
@@ -3211,10 +3211,10 @@ Our valuation is based on information obtained from the client and on data gathe
                   <input type="text" value={fields.valuerQualifications} onChange={e => handleChange('valuerQualifications', e.target.value)} className={inputCls} disabled={isReadOnly} />
                 </Field>
                 <Field label="Additional Valuer Details (Each line will appear centered below)" span={2}>
-                  <textarea rows={3} value={fields.valuerAdditionalDetails || ''} onChange={e => handleChange('valuerAdditionalDetails', e.target.value)} className={inputCls} disabled={isReadOnly} />
+                  <textarea rows={3} value={fields.valuerAdditionalDetails || ''} onChange={e => handleChange('valuerAdditionalDetails', e.target.value)} className={inputCls + ' text-justify'} disabled={isReadOnly} />
                 </Field>
                 <Field label="Registered Office Address">
-                  <textarea rows={2} value={fields.registeredOfficeAddress || ''} onChange={e => handleChange('registeredOfficeAddress', e.target.value)} className={inputCls} disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.registeredOfficeAddress || ''} onChange={e => handleChange('registeredOfficeAddress', e.target.value)} className={inputCls + ' text-justify'} disabled={isReadOnly} />
                 </Field>
                 <Field label="Registered Office Telephone">
                   <input type="text" value={fields.registeredOfficeTel || ''} onChange={e => handleChange('registeredOfficeTel', e.target.value)} className={inputCls} disabled={isReadOnly} />
@@ -3229,7 +3229,7 @@ Our valuation is based on information obtained from the client and on data gathe
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="Introduction of Valuation Certificate" span={2}>
-                <textarea required rows={3} value={fields.valuationCertificateIntro || ''} onChange={e => handleChange('valuationCertificateIntro', e.target.value)} className={inputCls + ' resize-none'} placeholder="Enter the introduction paragraph for the Valuation Certificate here..." disabled={isReadOnly} />
+                <textarea required rows={3} value={fields.valuationCertificateIntro || ''} onChange={e => handleChange('valuationCertificateIntro', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Enter the introduction paragraph for the Valuation Certificate here..." disabled={isReadOnly} />
               </Field>
               <Field label="Valuation Report Ref No. (Locked)">
                 <input type="text" value={fields.refNo || projectCode || ''} className={inputCls} disabled={true} readOnly={true} />
@@ -3332,7 +3332,7 @@ Our valuation is based on information obtained from the client and on data gathe
                   fields.representativeName ? `${fields.representativeName}${fields.valuerQualifications ? ' ' + fields.valuerQualifications : ''}` : '',
                   fields.valuerAdditionalDetails || '',
                   fields.registeredOfficeAddress || '',
-                ].filter(Boolean).join('\n')} className={inputCls + ' bg-gray-100 resize-none'} disabled />
+                ].filter(Boolean).join('\n')} className={inputCls + 'text-justify  bg-gray-100 resize-none'} disabled />
               </Field>
             </div>
           </Section>
@@ -3349,32 +3349,32 @@ Our valuation is based on information obtained from the client and on data gathe
             <div className="mt-6">
               <div className="grid grid-cols-1 gap-4">
                 <Field label="Introduction of Objective" span={2}>
-                  <textarea required rows={3} value={fields.objectiveIntro || ''} onChange={e => handleChange('objectiveIntro', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: Pursuant to request from [Owner], represented through its authorized representative, to assess the fair market value of Property..." disabled={isReadOnly} />
+                  <textarea required rows={3} value={fields.objectiveIntro || ''} onChange={e => handleChange('objectiveIntro', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: Pursuant to request from [Owner], represented through its authorized representative, to assess the fair market value of Property..." disabled={isReadOnly} />
                 </Field>
                 <div className="mt-4 mb-2">
                   <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-2">Section 1 Sub-section Text Overrides <span className="inline-block px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-[10px] font-semibold ml-1">OPTIONAL</span></p>
                   <p className="text-xs text-gray-500">Leave blank to use standard IBBI-IVS default text. Fill to override with your own custom text.</p>
                 </div>
                 <Field label="1.1 Valuation Standard" span={2}>
-                  <textarea rows={2} value={fields.objective1_1 || ''} onChange={e => handleChange('objective1_1', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: The entire valuation exercise has been carried out in accordance of Standard procedures laid down as per the International Valuation Standards." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.objective1_1 || ''} onChange={e => handleChange('objective1_1', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: The entire valuation exercise has been carried out in accordance of Standard procedures laid down as per the International Valuation Standards." disabled={isReadOnly} />
                 </Field>
                 <Field label="1.2 Purpose of Valuation (full paragraph)" span={2}>
-                  <textarea rows={2} value={fields.objective1_2 || ''} onChange={e => handleChange('objective1_2', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: The Valuation is required for the purpose of [purposeOfValuation] of the aforesaid property on the basis of market survey method as on the date of valuation." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.objective1_2 || ''} onChange={e => handleChange('objective1_2', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: The Valuation is required for the purpose of [purposeOfValuation] of the aforesaid property on the basis of market survey method as on the date of valuation." disabled={isReadOnly} />
                 </Field>
                 <Field label="1.3 Conflict of Interest" span={2}>
-                  <textarea rows={2} value={fields.objective1_3 || ''} onChange={e => handleChange('objective1_3', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: The valuer has no direct or indirect interest in the property valued, nor any personal interest or bias with respect to the parties involved." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.objective1_3 || ''} onChange={e => handleChange('objective1_3', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: The valuer has no direct or indirect interest in the property valued, nor any personal interest or bias with respect to the parties involved." disabled={isReadOnly} />
                 </Field>
                 <Field label="1.4 Currency and Measurement" span={2}>
-                  <textarea rows={2} value={fields.objective1_4 || ''} onChange={e => handleChange('objective1_4', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: All amounts are in Indian Rupees (INR). Land is measured in Acres/Decimals/Sq. ft. as applicable." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.objective1_4 || ''} onChange={e => handleChange('objective1_4', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: All amounts are in Indian Rupees (INR). Land is measured in Acres/Decimals/Sq.ft. as applicable." disabled={isReadOnly} />
                 </Field>
                 <Field label="1.5 Responsibility to Third Parties" span={2}>
-                  <textarea rows={2} value={fields.objective1_5 || ''} onChange={e => handleChange('objective1_5', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: This report is prepared only for the stated purpose and the parties named herein." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.objective1_5 || ''} onChange={e => handleChange('objective1_5', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: This report is prepared only for the stated purpose and the parties named herein." disabled={isReadOnly} />
                 </Field>
                 <Field label="1.6 Disclosure and Publication" span={2}>
-                  <textarea rows={2} value={fields.objective1_6 || ''} onChange={e => handleChange('objective1_6', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: This valuation report or any reference thereof should not be used in any published document without the consent of the valuer." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.objective1_6 || ''} onChange={e => handleChange('objective1_6', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: This valuation report or any reference thereof should not be used in any published document without the consent of the valuer." disabled={isReadOnly} />
                 </Field>
                 <Field label="1.7 Limitations on Liability" span={2}>
-                  <textarea rows={2} value={fields.objective1_7 || ''} onChange={e => handleChange('objective1_7', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: The valuer shall not be liable for any loss or damage arising from this report except to the extent that such loss or damage is caused by the valuer's negligence." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.objective1_7 || ''} onChange={e => handleChange('objective1_7', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: The valuer shall not be liable for any loss or damage arising from this report except to the extent that such loss or damage is caused by the valuer's negligence." disabled={isReadOnly} />
                 </Field>
               </div>
             </div>
@@ -3387,19 +3387,19 @@ Our valuation is based on information obtained from the client and on data gathe
               <p className="text-xs text-gray-500 mb-3">Leave blank to use standard IBBI-IVS default text. Fill to override.</p>
               <div className="grid grid-cols-1 gap-4">
                 <Field label="2.1 Site Inspection" span={2}>
-                  <textarea rows={2} value={fields.scope2_1 || ''} onChange={e => handleChange('scope2_1', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: Site inspection was carried out on [Date of Inspection]." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.scope2_1 || ''} onChange={e => handleChange('scope2_1', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: Site inspection was carried out on [Date of Inspection]." disabled={isReadOnly} />
                 </Field>
                 <Field label="2.2 Enquiries" span={2}>
-                  <textarea rows={2} value={fields.scope2_2 || ''} onChange={e => handleChange('scope2_2', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: Enquiries were made with local people, real estate agents, and brokers to assess the prevailing market conditions." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.scope2_2 || ''} onChange={e => handleChange('scope2_2', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: Enquiries were made with local people, real estate agents, and brokers to assess the prevailing market conditions." disabled={isReadOnly} />
                 </Field>
                 <Field label="2.3 Legal Parameters of Property" span={2}>
-                  <textarea rows={2} value={fields.scope2_3 || ''} onChange={e => handleChange('scope2_3', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: Documents and records relating to title, extent, and encumbrances were examined." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.scope2_3 || ''} onChange={e => handleChange('scope2_3', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: Documents and records relating to title, extent, and encumbrances were examined." disabled={isReadOnly} />
                 </Field>
                 <Field label="2.4 Environmental Aspects" span={2}>
-                  <textarea rows={2} value={fields.scope2_4 || ''} onChange={e => handleChange('scope2_4', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: The property was assessed for environmental conditions as observed during inspection." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.scope2_4 || ''} onChange={e => handleChange('scope2_4', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: The property was assessed for environmental conditions as observed during inspection." disabled={isReadOnly} />
                 </Field>
                 <Field label="2.5 Information Provided" span={2}>
-                  <textarea rows={2} value={fields.scope2_5 || ''} onChange={e => handleChange('scope2_5', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: Information was provided by the property owners, authorized representatives, and from public records." disabled={isReadOnly} />
+                  <textarea rows={2} value={fields.scope2_5 || ''} onChange={e => handleChange('scope2_5', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: Information was provided by the property owners, authorized representatives, and from public records." disabled={isReadOnly} />
                 </Field>
               </div>
             </div>
@@ -3411,7 +3411,7 @@ Our valuation is based on information obtained from the client and on data gathe
               <p className="text-xs text-gray-500 mb-3">Leave blank to use standard IBBI-IVS default text. Fill to override.</p>
               <div className="grid grid-cols-1 gap-4">
                 <Field label="3. Basis of Valuation (use double line-breaks to separate paragraphs)" span={2}>
-                  <textarea rows={5} value={fields.basis3 || ''} onChange={e => handleChange('basis3', e.target.value)} className={inputCls + ' resize-none'} placeholder="Default: The basis of valuation of industries depends on various factors such as the purpose of valuation, statutory requirements, business drivers... (3 paragraphs covering: basis of value, fair value & liquidation value per IBBI Regulations 2016, and reliance on client information). Leave blank to use full default text." disabled={isReadOnly} />
+                  <textarea rows={5} value={fields.basis3 || ''} onChange={e => handleChange('basis3', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Default: The basis of valuation of industries depends on various factors such as the purpose of valuation, statutory requirements, business drivers... (3 paragraphs covering: basis of value, fair value & liquidation value per IBBI Regulations 2016, and reliance on client information). Leave blank to use full default text." disabled={isReadOnly} />
                 </Field>
               </div>
             </div>
@@ -3431,7 +3431,7 @@ Our valuation is based on information obtained from the client and on data gathe
                           newArr[idx] = e.target.value;
                           handleChange('propertyDescriptionParagraphs', newArr);
                         }}
-                        className={inputCls + ' resize-none flex-1'}
+                        className={inputCls + 'text-justify  resize-none flex-1'}
                         rows={3}
                         placeholder="Write a paragraph describing the property..."
                         disabled={isReadOnly}
@@ -3466,7 +3466,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 </div>
               </Field>
               <Field label="4.1 (a) Applicant(s) Name" span={1}>
-                <textarea value={fields.section4ApplicantName || ''} onChange={e => handleChange('section4ApplicantName', e.target.value)} className={inputCls} rows={2} placeholder="Full list of owners" disabled={isReadOnly} />
+                <textarea value={fields.section4ApplicantName || ''} onChange={e => handleChange('section4ApplicantName', e.target.value)} className={inputCls + ' text-justify'} rows={2} placeholder="Full list of owners" disabled={isReadOnly} />
               </Field>
               <Field label="4.1 (b) Name of Owners" span={1}>
                 <textarea 
@@ -3483,7 +3483,7 @@ Our valuation is based on information obtained from the client and on data gathe
                       handleChange('nameOfOwners', '');
                     }
                   }}
-                  className={inputCls} 
+                  className={inputCls + ' text-justify'} 
                   rows={3} 
                   placeholder="Type names on new lines. Auto-formats on click away." 
                   disabled={isReadOnly} 
@@ -3521,10 +3521,10 @@ Our valuation is based on information obtained from the client and on data gathe
 
               {/* 4.3 Addresses */}
               <Field label="4.3 (a) Address of property / Site Address" span={1}>
-                <textarea value={fields.propertyAddress} onChange={e => handleChange('propertyAddress', e.target.value)} className={inputCls} rows={2} disabled={isReadOnly} />
+                <textarea value={fields.propertyAddress} onChange={e => handleChange('propertyAddress', e.target.value)} className={inputCls + ' text-justify'} rows={2} disabled={isReadOnly} />
               </Field>
               <Field label="4.3 (b) Address as per documents" span={1}>
-                <textarea value={fields.legalAddress} onChange={e => handleChange('legalAddress', e.target.value)} className={inputCls} rows={2} disabled={isReadOnly} />
+                <textarea value={fields.legalAddress} onChange={e => handleChange('legalAddress', e.target.value)} className={inputCls + ' text-justify'} rows={2} disabled={isReadOnly} />
               </Field>
 
               {/* 4.4 - 4.7 Various Details */}
@@ -3583,7 +3583,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <input type="text" value={fields.corporationLimit || ''} onChange={e => handleChange('corporationLimit', e.target.value)} className={inputCls} disabled={isReadOnly} />
               </Field>
               <Field label="4.12 Whether covered under state/central govt. enactment.(eg.urban land ceiling act) or notified under agency/ schedule/ cantonment area." span={2}>
-                <textarea value={fields.govtEnactment || ''} onChange={e => handleChange('govtEnactment', e.target.value)} className={inputCls} rows={2} disabled={isReadOnly} />
+                <textarea value={fields.govtEnactment || ''} onChange={e => handleChange('govtEnactment', e.target.value)} className={inputCls + ' text-justify'} rows={2} disabled={isReadOnly} />
               </Field>
               <Field label="4.13 In case, agricultural land, any conversion to house site plot is contemplated?" span={2}>
                 <input type="text" value={fields.agriculturalConversion || ''} onChange={e => handleChange('agriculturalConversion', e.target.value)} className={inputCls} disabled={isReadOnly} />
@@ -3602,13 +3602,13 @@ Our valuation is based on information obtained from the client and on data gathe
 
               {/* 4.15 - 4.17 Extents & Occupancy */}
               <Field label="4.15 Extent of site.(1 acre = 1000 dec)" span={1}>
-                <UnitInput value={fields.extentOfSite || ''} onChange={v => handleChange('extentOfSite', v)} suffix="Dec" inputClassName={inputCls} disabled={isReadOnly} />
+                <UnitInput value={fields.extentOfSite || ''} onChange={v => handleChange('extentOfSite', v)} suffix="Dec" inputClassName={inputCls} naToggle disabled={isReadOnly} />
               </Field>
               <Field label="4.16 Extent of site (considered for the present)" span={1}>
-                <UnitInput value={fields.extentOfSiteConsidered || ''} onChange={v => handleChange('extentOfSiteConsidered', v)} suffix="Dec" inputClassName={inputCls} disabled={isReadOnly} />
+                <UnitInput value={fields.extentOfSiteConsidered || ''} onChange={v => handleChange('extentOfSiteConsidered', v)} suffix="Dec" inputClassName={inputCls} naToggle disabled={isReadOnly} />
               </Field>
               <Field label="4.17 Whether occupied by owner/ tenant? If occupied by the tenant, since how long? Rent received per month." span={2}>
-                <textarea value={fields.occupiedBy || ''} onChange={e => handleChange('occupiedBy', e.target.value)} className={inputCls} rows={2} disabled={isReadOnly} />
+                <textarea value={fields.occupiedBy || ''} onChange={e => handleChange('occupiedBy', e.target.value)} className={inputCls + ' text-justify'} rows={2} disabled={isReadOnly} />
               </Field>
 
             </div>
@@ -3617,7 +3617,7 @@ Our valuation is based on information obtained from the client and on data gathe
           {/* ── Section 5: Town Planning ── */}
           <Section title="Town Planning Parameters" number={5}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Field label="5.1 Master plan provision, related to property in terms of land use" span={2}><textarea rows={2} value={fields.masterPlanProvision} onChange={e => handleChange('masterPlanProvision', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. WHOLESALE COMMERCIAL ZONE AS PER CDP" disabled={isReadOnly} /></Field>
+              <Field label="5.1 Master plan provision, related to property in terms of land use" span={2}><textarea rows={2} value={fields.masterPlanProvision} onChange={e => handleChange('masterPlanProvision', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. WHOLESALE COMMERCIAL ZONE AS PER CDP" disabled={isReadOnly} /></Field>
               <BaseDateInput
                 label="5.2 Date of issue of approved building plan"
                 value={fields.approvedPlanDate || ''}
@@ -3628,10 +3628,10 @@ Our valuation is based on information obtained from the client and on data gathe
               <Field label="5.3 Approved map/plan issuing authority"><input type="text" value={fields.approvedPlanAuthority} onChange={e => handleChange('approvedPlanAuthority', e.target.value)} className={inputCls} placeholder="e.g. NOT PROVIDED" disabled={isReadOnly} /></Field>
               <Field label="5.4 Whether genuineness or authenticity of the approved map/plan"><input type="text" value={fields.planGenuineness || ''} onChange={e => handleChange('planGenuineness', e.target.value)} className={inputCls} placeholder="e.g. APPROVED PLAN NOT PRODUCED" disabled={isReadOnly} /></Field>
               <Field label="5.5 Any comments over the authenticity of the building plan approval"><input type="text" value={fields.planAuthenticityComments || ''} onChange={e => handleChange('planAuthenticityComments', e.target.value)} className={inputCls} placeholder="e.g. APPROVED PLAN NOT PRODUCED" disabled={isReadOnly} /></Field>
-              <Field label="5.6 Development controls" span={2}><textarea rows={2} value={fields.developmentControls} onChange={e => handleChange('developmentControls', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. TANGI CHOUDWAR (NAC) & SARPANCH OF NAPANGA G.P" disabled={isReadOnly} /></Field>
+              <Field label="5.6 Development controls" span={2}><textarea rows={2} value={fields.developmentControls} onChange={e => handleChange('developmentControls', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. TANGI CHOUDWAR (NAC) & SARPANCH OF NAPANGA G.P" disabled={isReadOnly} /></Field>
               <Field label="5.7 Ground coverage"><UnitInput value={fields.groundCoverage} onChange={v => handleChange('groundCoverage', v)} suffix="%" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-              <Field label="5.8 Comment on the surrounding land use, adjoining properties"><textarea rows={2} value={fields.surroundingLandUse} onChange={e => handleChange('surroundingLandUse', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. SIMILAR INDUSTRIAL PROPERTIES" disabled={isReadOnly} /></Field>
-              <Field label="5.9 Any other aspect" span={2}><textarea rows={2} value={fields.otherAspect5 || ''} onChange={e => handleChange('otherAspect5', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. SHAPE OF THE PROPERTY IS IRREGULAR WITH MULTIPLE ENCUMBRANCES..." disabled={isReadOnly} /></Field>
+              <Field label="5.8 Comment on the surrounding land use, adjoining properties"><textarea rows={2} value={fields.surroundingLandUse} onChange={e => handleChange('surroundingLandUse', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. SIMILAR INDUSTRIAL PROPERTIES" disabled={isReadOnly} /></Field>
+              <Field label="5.9 Any other aspect" span={2}><textarea rows={2} value={fields.otherAspect5 || ''} onChange={e => handleChange('otherAspect5', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. SHAPE OF THE PROPERTY IS IRREGULAR WITH MULTIPLE ENCUMBRANCES..." disabled={isReadOnly} /></Field>
             </div>
           </Section>
 
@@ -3639,16 +3639,16 @@ Our valuation is based on information obtained from the client and on data gathe
           <Section title="Document Details & Legal Aspects of the Property" number={6}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="6.1 Ownership documents"><input type="text" value={fields.ownershipDocuments} onChange={e => handleChange('ownershipDocuments', e.target.value)} className={inputCls} placeholder="e.g. AREA MAP, ROR" disabled={isReadOnly} /></Field>
-              <Field label="6.2 Owner of the property as per ROR" span={2}><textarea rows={3} value={fields.ownerAsPerROR} onChange={e => handleChange('ownerAsPerROR', e.target.value)} className={inputCls + ' resize-none'} placeholder={"e.g. JOINT OWNERS OF THE PROPERTY AS PER ROR FROM GOVT REVENUE DEPT. WEBSITE\n1. NAME ONE\n2. NAME TWO"} disabled={isReadOnly} /></Field>
-              <Field label="6.3 Agreement of easement if any" span={2}><textarea rows={2} value={fields.easementAgreement} onChange={e => handleChange('easementAgreement', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. NO SUCH AGREEMENTS AS REPORTED BUT OBSERVED AT SITE AND CONFIRMED THROUGH LOCAL ENQUIRY" disabled={isReadOnly} /></Field>
+              <Field label="6.2 Owner of the property as per ROR" span={2}><textarea rows={3} value={fields.ownerAsPerROR} onChange={e => handleChange('ownerAsPerROR', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder={"e.g. JOINT OWNERS OF THE PROPERTY AS PER ROR FROM GOVT REVENUE DEPT. WEBSITE\n1. NAME ONE\n2. NAME TWO"} disabled={isReadOnly} /></Field>
+              <Field label="6.3 Agreement of easement if any" span={2}><textarea rows={2} value={fields.easementAgreement} onChange={e => handleChange('easementAgreement', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. NO SUCH AGREEMENTS AS REPORTED BUT OBSERVED AT SITE AND CONFIRMED THROUGH LOCAL ENQUIRY" disabled={isReadOnly} /></Field>
               <Field label="6.4 Notification of acquisition if any"><input type="text" value={fields.acquisitionNotification} onChange={e => handleChange('acquisitionNotification', e.target.value)} className={inputCls} placeholder="e.g. LIQUIDATORS NOTIFICATION SEEN AT SITE." disabled={isReadOnly} /></Field>
               <Field label="6.5 Notification of road widening if any"><input type="text" value={fields.roadWideningNotification || ''} onChange={e => handleChange('roadWideningNotification', e.target.value)} className={inputCls} placeholder="e.g. NO NOTIFICATION ARE THERE AS REPORTED." disabled={isReadOnly} /></Field>
               <Field label="6.6 Heritage restriction, if any"><input type="text" value={fields.heritageRestriction || ''} onChange={e => handleChange('heritageRestriction', e.target.value)} className={inputCls} placeholder="e.g. NOTHING OBSERVED." disabled={isReadOnly} /></Field>
               <Field label="6.7 Comment on transferability of ownership"><input type="text" value={fields.transferability} onChange={e => handleChange('transferability', e.target.value)} className={inputCls} placeholder="e.g. THERE IS NO RESTRICTION AS OBSERVED." disabled={isReadOnly} /></Field>
-              <Field label="6.8 Comment on existing mortgages/charge/encumbrances on the property, if any" span={2}><textarea rows={2} value={fields.existingMortgages} onChange={e => handleChange('existingMortgages', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. NO SUCH DOCUMENTS OR INFORMATION RECEIVED." disabled={isReadOnly} /></Field>
-              <Field label="6.9 Comment on, whether owner of property have issued any guarantee (personal/corporate)" span={2}><textarea rows={2} value={fields.guaranteeIssued || ''} onChange={e => handleChange('guaranteeIssued', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. NO INFORMATION" disabled={isReadOnly} /></Field>
-              <Field label="6.10 Whether property is SARFAESI compliant" span={2}><textarea rows={3} value={fields.sarfaesiCompliant} onChange={e => handleChange('sarfaesiCompliant', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. YES AS PLOT HAVE STATUS AS HOMESTEAD EXCEPT PLOT NO 976..." disabled={isReadOnly} /></Field>
-              <Field label="6.11 Observation on dispute or dues if any, in payment of bills/taxes to be reported" span={2}><textarea rows={3} value={fields.disputesDues} onChange={e => handleChange('disputesDues', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. NO INFORMATION PROVIDED THOUGH LOCAL ENQUIRY SUGGESTED LEGAL LITIGATIONS AND ENCUMBRANCES..." disabled={isReadOnly} /></Field>
+              <Field label="6.8 Comment on existing mortgages/charge/encumbrances on the property, if any" span={2}><textarea rows={2} value={fields.existingMortgages} onChange={e => handleChange('existingMortgages', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. NO SUCH DOCUMENTS OR INFORMATION RECEIVED." disabled={isReadOnly} /></Field>
+              <Field label="6.9 Comment on, whether owner of property have issued any guarantee (personal/corporate)" span={2}><textarea rows={2} value={fields.guaranteeIssued || ''} onChange={e => handleChange('guaranteeIssued', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. NO INFORMATION" disabled={isReadOnly} /></Field>
+              <Field label="6.10 Whether property is SARFAESI compliant" span={2}><textarea rows={3} value={fields.sarfaesiCompliant} onChange={e => handleChange('sarfaesiCompliant', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. YES AS PLOT HAVE STATUS AS HOMESTEAD EXCEPT PLOT NO 976..." disabled={isReadOnly} /></Field>
+              <Field label="6.11 Observation on dispute or dues if any, in payment of bills/taxes to be reported" span={2}><textarea rows={3} value={fields.disputesDues} onChange={e => handleChange('disputesDues', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. NO INFORMATION PROVIDED THOUGH LOCAL ENQUIRY SUGGESTED LEGAL LITIGATIONS AND ENCUMBRANCES..." disabled={isReadOnly} /></Field>
             </div>
           </Section>
 
@@ -3664,7 +3664,7 @@ Our valuation is based on information obtained from the client and on data gathe
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="7.4 Solid waste management"><input type="text" value={fields.solidWaste || ''} onChange={e => handleChange('solidWaste', e.target.value)} className={inputCls} placeholder="e.g. NO" disabled={isReadOnly} /></Field>
               <Field label="7.5 Electricity"><input type="text" value={fields.electricity} onChange={e => handleChange('electricity', e.target.value)} className={inputCls} placeholder="e.g. YES" disabled={isReadOnly} /></Field>
-              <Field label="7.6 Road and public transport connectivity" span={2}><textarea rows={2} value={fields.roadConnectivity} onChange={e => handleChange('roadConnectivity', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. EXISTING 3 MTS WIDE MURROM ROAD OF LENGTH APPROX 50 MTS CONNECTING TO NH 16" disabled={isReadOnly} /></Field>
+              <Field label="7.6 Road and public transport connectivity" span={2}><textarea rows={2} value={fields.roadConnectivity} onChange={e => handleChange('roadConnectivity', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. EXISTING 3 MTS WIDE MURROM ROAD OF LENGTH APPROX 50 MTS CONNECTING TO NH 16" disabled={isReadOnly} /></Field>
               <Field label="7.7 Availability of other public utilities nearby — Police Station"><input type="text" value={fields.policeStationDist} onChange={e => handleChange('policeStationDist', e.target.value)} className={inputCls} placeholder="e.g. TANGI POLICE STATION - 8.00 KMS" disabled={isReadOnly} /></Field>
               <Field label="7.7 Bus Stop"><input type="text" value={fields.busStopDist} onChange={e => handleChange('busStopDist', e.target.value)} className={inputCls} placeholder="e.g. MANGULI NH 16 BUS STOP - 500 MTRS" disabled={isReadOnly} /></Field>
               <Field label="7.7 School"><input type="text" value={fields.schoolDist || ''} onChange={e => handleChange('schoolDist', e.target.value)} className={inputCls} placeholder="e.g. CHOUDWAR HIGH SCHOOL - 2.50 KMS" disabled={isReadOnly} /></Field>
@@ -3683,7 +3683,7 @@ Our valuation is based on information obtained from the client and on data gathe
           {/* ── Section 8: Socio-Cultural Aspects ── */}
           <Section title="Socio-Cultural Aspects of the Property" number={8}>
             <div className="grid grid-cols-1 gap-4">
-              <Field label="8.1 Descriptive account of location of property, in terms of social structure of area, population, social satisfaction, regional origin, economic level, location of slum, squatter settlements nearby, etc." span={2}><textarea rows={4} value={fields.socialStructure} onChange={e => handleChange('socialStructure', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. AQUA GOLD FIN TOWER PRIVATE LIMITED HAS VACANT PLOTS SITUATED AT BARALA VILLAGE.&#10;&#10;SOCIAL AND ECONOMICAL STATUS OF THE AREA MAY BE TREATED AS LOWER RURAL CLASS & PEOPLE OF ALL AGE GROUP ARE PUTTING UP IN THE AREA. SOCIAL RATING IS CONSIDERED AS AVERAGE." disabled={isReadOnly} /></Field>
+              <Field label="8.1 Descriptive account of location of property, in terms of social structure of area, population, social satisfaction, regional origin, economic level, location of slum, squatter settlements nearby, etc." span={2}><textarea rows={4} value={fields.socialStructure} onChange={e => handleChange('socialStructure', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. AQUA GOLD FIN TOWER PRIVATE LIMITED HAS VACANT PLOTS SITUATED AT BARALA VILLAGE.&#10;&#10;SOCIAL AND ECONOMICAL STATUS OF THE AREA MAY BE TREATED AS LOWER RURAL CLASS & PEOPLE OF ALL AGE GROUP ARE PUTTING UP IN THE AREA. SOCIAL RATING IS CONSIDERED AS AVERAGE." disabled={isReadOnly} /></Field>
               <Field label="8.2 Whether property belongs to social infrastructure like hospital, school, old age home"><input type="text" value={fields.socialInfrastructure} onChange={e => handleChange('socialInfrastructure', e.target.value)} className={inputCls} placeholder="e.g. NO" disabled={isReadOnly} /></Field>
             </div>
           </Section>
@@ -3706,14 +3706,14 @@ Our valuation is based on information obtained from the client and on data gathe
               <Field label="10.2 Scarcity"><input type="text" value={fields.scarcity} onChange={e => handleChange('scarcity', e.target.value)} className={inputCls} placeholder="e.g. NO" disabled={isReadOnly} /></Field>
               <Field label="10.3 Demand & supply of the subject property."><input type="text" value={fields.demandSupply} onChange={e => handleChange('demandSupply', e.target.value)} className={inputCls} placeholder="e.g. RESTRICTED" disabled={isReadOnly} /></Field>
               <Field label="10.4 Comparable sale prices in the locality"><input type="text" value={fields.comparableSalePrices || ''} onChange={e => handleChange('comparableSalePrices', e.target.value)} className={inputCls} placeholder="e.g. DISCUSSED IN RESPECTIVE CHAPTER" disabled={isReadOnly} /></Field>
-              <Field label="10.5 Any other aspect which has relevance on the value or marketability of the property" span={2}><textarea rows={2} value={fields.otherMarketability || ''} onChange={e => handleChange('otherMarketability', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. SUITABLE FOR INDUSTRIAL UNIT. THE MARKETABILITY IS LIMITED..." disabled={isReadOnly} /></Field>
+              <Field label="10.5 Any other aspect which has relevance on the value or marketability of the property" span={2}><textarea rows={2} value={fields.otherMarketability || ''} onChange={e => handleChange('otherMarketability', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. SUITABLE FOR INDUSTRIAL UNIT. THE MARKETABILITY IS LIMITED..." disabled={isReadOnly} /></Field>
             </div>
           </Section>
 
           {/* ── Section 11: Architectural Aspects ── */}
           <Section title="Architectural Aspects of the Property" number={11}>
             <div className="grid grid-cols-1 gap-4">
-              <Field label="11.1 Descriptive account on whether, building is modern, old fashioned, plain looking or decorative, heritage, landscape element, etc" span={2}><textarea rows={6} value={fields.architecturalAspects} onChange={e => handleChange('architecturalAspects', e.target.value)} className={inputCls + ' resize-none'} placeholder={"e.g. DEFUNCT WATER BOTTLING UNIT SINCE 2018 USED ON LEASE SEASHORE TOURISM AND DEVELOPMENT COMPANY.\n\nDILAPIDATED BUILDING OBSERVED AT SITE WITH ZERO MAINTAINANCE\n\nINTERNAL ROADS AND PASSAGES ARE COVERED WITH VEGETATION AND NON OF THE BASIC CIVIC AMENITIES LIKE ELECTRICITY, WATER, SEWERAGE AND EQUIPMENTS ARE IN FUNCTIONAL STATE"} disabled={isReadOnly} /></Field>
+              <Field label="11.1 Descriptive account on whether, building is modern, old fashioned, plain looking or decorative, heritage, landscape element, etc" span={2}><textarea rows={6} value={fields.architecturalAspects} onChange={e => handleChange('architecturalAspects', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder={"e.g. DEFUNCT WATER BOTTLING UNIT SINCE 2018 USED ON LEASE SEASHORE TOURISM AND DEVELOPMENT COMPANY.\n\nDILAPIDATED BUILDING OBSERVED AT SITE WITH ZERO MAINTAINANCE\n\nINTERNAL ROADS AND PASSAGES ARE COVERED WITH VEGETATION AND NON OF THE BASIC CIVIC AMENITIES LIKE ELECTRICITY, WATER, SEWERAGE AND EQUIPMENTS ARE IN FUNCTIONAL STATE"} disabled={isReadOnly} /></Field>
             </div>
           </Section>
 
@@ -3735,8 +3735,8 @@ Our valuation is based on information obtained from the client and on data gathe
               <Field label="02 Material and technology used"><input type="text" value={fields.materialsUsed} onChange={e => handleChange('materialsUsed', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE.." disabled={isReadOnly} /></Field>
               <Field label="03 Specifications"><input type="text" value={fields.specifications} onChange={e => handleChange('specifications', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE." disabled={isReadOnly} /></Field>
               <Field label="04 Maintenance issues"><input type="text" value={fields.maintenanceIssues} onChange={e => handleChange('maintenanceIssues', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE." disabled={isReadOnly} /></Field>
-              <Field label="05 Age of the building/sheds"><UnitInput value={fields.ageOfBuilding} onChange={v => handleChange('ageOfBuilding', v)} suffix="Years" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-              <Field label="06 Residual life of the building"><UnitInput value={fields.residualLife} onChange={v => handleChange('residualLife', v)} suffix="Years" inputClassName={inputCls} disabled={isReadOnly} /></Field>
+              <Field label="05 Age of the building/sheds"><UnitInput value={fields.ageOfBuilding} onChange={v => handleChange('ageOfBuilding', v)} suffix="Years" inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+              <Field label="06 Residual life of the building"><UnitInput value={fields.residualLife} onChange={v => handleChange('residualLife', v)} suffix="Years" inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
               <Field label="07 Total life of the building (if applicable)"><input type="text" value={fields.totalLife || ''} onChange={e => handleChange('totalLife', e.target.value)} className={inputCls}disabled={isReadOnly} /></Field>
               <Field label="08 Extent of deterioration"><input type="text" value={fields.extentDeterioration} onChange={e => handleChange('extentDeterioration', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE." disabled={isReadOnly} /></Field>
               <Field label="09 Structural safety"><input type="text" value={fields.structuralSafety} onChange={e => handleChange('structuralSafety', e.target.value)} className={inputCls} placeholder="e.g. NONE AT SITE." disabled={isReadOnly} /></Field>
@@ -3750,6 +3750,7 @@ Our valuation is based on information obtained from the client and on data gathe
                   onChange={v => handleChange('yearOfConstruction', v)}
                   suffix="Years"
                   inputClassName={inputCls}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -3829,10 +3830,10 @@ Our valuation is based on information obtained from the client and on data gathe
               <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider mb-3">Sub-section Text Overrides <span className="inline-block px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-[10px] font-semibold ml-1">OPTIONAL</span></p>
               <p className="text-xs text-gray-500 mb-3">Leave blank to use standard IBBI-IVS default text. Fill to override with your own custom text.</p>
               <div className="grid grid-cols-1 gap-4">
-                <Field label="13.1 Methodology (custom text)" span={2}><textarea rows={3} value={fields.methodology13_1 || ''} onChange={e => handleChange('methodology13_1', e.target.value)} className={inputCls + ' resize-none'} placeholder="Leave blank for default: 'Sale Comparison Method coupled with Replacement Cost Approach has been adopted...'" disabled={isReadOnly} /></Field>
-                <Field label="13.3 Valuation Considerations (custom text)" span={2}><textarea rows={3} value={fields.considerations13_3 || ''} onChange={e => handleChange('considerations13_3', e.target.value)} className={inputCls + ' resize-none'} placeholder="Leave blank for default: 'In arriving at the valuation, the following factors have been considered...'" disabled={isReadOnly} /></Field>
-                <Field label="13.4 Valuation Assumptions (custom text)" span={2}><textarea rows={3} value={fields.assumptions13_4 || ''} onChange={e => handleChange('assumptions13_4', e.target.value)} className={inputCls + ' resize-none'} placeholder="Leave blank for default: 'The valuation assumes that the property has a clear and marketable title...'" disabled={isReadOnly} /></Field>
-                <Field label="13.5 Valuation Analysis (custom text)" span={2}><textarea rows={3} value={fields.analysis13_5 || ''} onChange={e => handleChange('analysis13_5', e.target.value)} className={inputCls + ' resize-none'} placeholder="Leave blank for default: 'Based on the market survey conducted in the area...'" disabled={isReadOnly} /></Field>
+                <Field label="13.1 Methodology (custom text)" span={2}><textarea rows={3} value={fields.methodology13_1 || ''} onChange={e => handleChange('methodology13_1', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Leave blank for default: 'Sale Comparison Method coupled with Replacement Cost Approach has been adopted...'" disabled={isReadOnly} /></Field>
+                <Field label="13.3 Valuation Considerations (custom text)" span={2}><textarea rows={3} value={fields.considerations13_3 || ''} onChange={e => handleChange('considerations13_3', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Leave blank for default: 'In arriving at the valuation, the following factors have been considered...'" disabled={isReadOnly} /></Field>
+                <Field label="13.4 Valuation Assumptions (custom text)" span={2}><textarea rows={3} value={fields.assumptions13_4 || ''} onChange={e => handleChange('assumptions13_4', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Leave blank for default: 'The valuation assumes that the property has a clear and marketable title...'" disabled={isReadOnly} /></Field>
+                <Field label="13.5 Valuation Analysis (custom text)" span={2}><textarea rows={3} value={fields.analysis13_5 || ''} onChange={e => handleChange('analysis13_5', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Leave blank for default: 'Based on the market survey conducted in the area...'" disabled={isReadOnly} /></Field>
               </div>
             </div>
 
@@ -3904,7 +3905,7 @@ Our valuation is based on information obtained from the client and on data gathe
                   {/* ─── PRESENT MARKET VALUE ─── */}
                   <div className="border border-blue-200 rounded-xl p-4 bg-blue-50/30">
                     <h4 className="text-xs font-black text-blue-800 uppercase tracking-wider mb-3">Present Market Value (Post Discounting on Fair Market Value)</h4>
-                    <Field label="Description Text" span={2}><textarea rows={3} value={fields.presentMarketDescription || ''} onChange={e => handleChange('presentMarketDescription', e.target.value)} className={inputCls + ' resize-none'} disabled={isReadOnly} /></Field>
+                    <Field label="Description Text" span={2}><textarea rows={3} value={fields.presentMarketDescription || ''} onChange={e => handleChange('presentMarketDescription', e.target.value)} className={inputCls + 'text-justify  resize-none'} disabled={isReadOnly} /></Field>
                     <div className="overflow-x-auto mt-3">
                       <table className="w-full text-sm text-left">
                         <thead className="bg-blue-100/50 border-b border-blue-200 text-blue-900 text-[10px] uppercase font-semibold">
@@ -3963,7 +3964,7 @@ Our valuation is based on information obtained from the client and on data gathe
                             <thead className="bg-emerald-100/50 border-b border-emerald-200 text-emerald-900 text-[10px] uppercase font-semibold">
                               <tr>
                                 <th className="px-2 py-2">Sl</th><th className="px-2 py-2">Area particular</th><th className="px-2 py-2">Plinth area</th>
-                                <th className="px-2 py-2">Age</th><th className="px-2 py-2">Rate/sft.</th><th className="px-2 py-2">Replacement cost</th>
+                                <th className="px-2 py-2">Age</th><th className="px-2 py-2">Rate/Sq.ft.</th><th className="px-2 py-2">Replacement cost</th>
                                 <th className="px-2 py-2">Depreciation ({String(fields.rccDepreciationPercentFMV || 0).replace(/%/g, '')}%)</th><th className="px-2 py-2">Net value</th>
                                 {!isReadOnly && <th className="px-2 py-2 w-8"></th>}
                               </tr>
@@ -4022,7 +4023,7 @@ Our valuation is based on information obtained from the client and on data gathe
                             <thead className="bg-emerald-100/50 border-b border-emerald-200 text-emerald-900 text-[10px] uppercase font-semibold">
                               <tr>
                                 <th className="px-2 py-2">Sl</th><th className="px-2 py-2">Area particular</th><th className="px-2 py-2">Plinth area</th>
-                                <th className="px-2 py-2">Age</th><th className="px-2 py-2">Rate/sft.</th><th className="px-2 py-2">Replacement cost</th>
+                                <th className="px-2 py-2">Age</th><th className="px-2 py-2">Rate/Sq.ft.</th><th className="px-2 py-2">Replacement cost</th>
                                 <th className="px-2 py-2">Depreciation ({String(fields.shedDepreciationPercentFMV || 0).replace(/%/g, '')}%)</th><th className="px-2 py-2">Net value</th>
                                 {!isReadOnly && <th className="px-2 py-2 w-8"></th>}
                               </tr>
@@ -4074,10 +4075,10 @@ Our valuation is based on information obtained from the client and on data gathe
                           }} className={inputCls} disabled={isReadOnly} /></Field>
                           <Field label="Total of Shed Structure"><input type="text" value={fields.totalShedFMV} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs cursor-not-allowed" readOnly disabled /></Field>
                           <Field label="Total Building Value"><input type="text" value={fields.totalBuildingValueFMV} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs cursor-not-allowed" readOnly disabled /></Field>
-                          <Field label="Compound Wall Length (rft)"><UnitInput value={fields.compoundWallLengthFMV} onChange={v => handleChange('compoundWallLengthFMV', v)} suffix="rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                          <Field label="Compound Wall Rate (per rft)"><UnitInput value={fields.compoundWallRateFMV} onChange={v => handleChange('compoundWallRateFMV', v)} prefix="Rs." suffix="/rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                          <Field label="Compound Wall Value (Fair Market Value)" span={2}><textarea rows={2} value={fields.compoundWallValueFMV} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
-                          <Field label="Depreciation Description" span={2}><textarea rows={2} value={fields.depreciationDescFMV} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
+                          <Field label="Compound Wall Length (rft)"><UnitInput value={fields.compoundWallLengthFMV} onChange={v => handleChange('compoundWallLengthFMV', v)} suffix="rft" inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+                          <Field label="Compound Wall Rate (per rft)"><UnitInput value={fields.compoundWallRateFMV} onChange={v => handleChange('compoundWallRateFMV', v)} prefix="Rs." suffix="/rft" inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+                          <Field label="Compound Wall Value (Fair Market Value)" span={2}><textarea rows={2} value={fields.compoundWallValueFMV} className="text-justify w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
+                          <Field label="Depreciation Description" span={2}><textarea rows={2} value={fields.depreciationDescFMV} className="text-justify w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
                           <Field label="Total Building/Shed Components" span={2}><input type="text" value={fields.totalBuildingShedComponentsFMV} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs cursor-not-allowed" readOnly disabled /></Field>
                         </div>
                       </div>
@@ -4091,7 +4092,7 @@ Our valuation is based on information obtained from the client and on data gathe
                             <thead className="bg-purple-100/50 border-b border-purple-200 text-purple-900 text-[10px] uppercase font-semibold">
                               <tr>
                                 <th className="px-2 py-2">Sl</th><th className="px-2 py-2">Area particular</th><th className="px-2 py-2">Plinth area</th>
-                                <th className="px-2 py-2">Age</th><th className="px-2 py-2">Rate/sft.</th><th className="px-2 py-2">Replacement cost</th>
+                                <th className="px-2 py-2">Age</th><th className="px-2 py-2">Rate/Sq.ft.</th><th className="px-2 py-2">Replacement cost</th>
                                 <th className="px-2 py-2">Depreciation ({String(fields.rccDepreciationPercentGuideline || 0).replace(/%/g, '')}%)</th><th className="px-2 py-2">Net value</th>
                                 {!isReadOnly && <th className="px-2 py-2 w-8"></th>}
                               </tr>
@@ -4150,7 +4151,7 @@ Our valuation is based on information obtained from the client and on data gathe
                             <thead className="bg-purple-100/50 border-b border-purple-200 text-purple-900 text-[10px] uppercase font-semibold">
                               <tr>
                                 <th className="px-2 py-2">Sl</th><th className="px-2 py-2">Area particular</th><th className="px-2 py-2">Plinth area</th>
-                                <th className="px-2 py-2">Age</th><th className="px-2 py-2">Rate/sft.</th><th className="px-2 py-2">Replacement cost</th>
+                                <th className="px-2 py-2">Age</th><th className="px-2 py-2">Rate/Sq.ft.</th><th className="px-2 py-2">Replacement cost</th>
                                 <th className="px-2 py-2">Depreciation ({String(fields.shedDepreciationPercentGuideline || 0).replace(/%/g, '')}%)</th><th className="px-2 py-2">Net value</th>
                                 {!isReadOnly && <th className="px-2 py-2 w-8"></th>}
                               </tr>
@@ -4202,10 +4203,10 @@ Our valuation is based on information obtained from the client and on data gathe
                           }} className={inputCls} disabled={isReadOnly} /></Field>
                           <Field label="Total of Shed Structure"><input type="text" value={fields.totalShedGuideline} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs cursor-not-allowed" readOnly disabled /></Field>
                           <Field label="Total Guideline Building Value"><input type="text" value={fields.totalBuildingValueGuideline} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs cursor-not-allowed" readOnly disabled /></Field>
-                          <Field label="Compound Wall Length (rft)"><UnitInput value={fields.compoundWallLengthGuideline} onChange={v => handleChange('compoundWallLengthGuideline', v)} suffix="rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                          <Field label="Compound Wall Rate (per rft)"><UnitInput value={fields.compoundWallRateGuideline} onChange={v => handleChange('compoundWallRateGuideline', v)} prefix="Rs." suffix="/rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                          <Field label="Compound Wall Value (Guideline Value)" span={2}><textarea rows={2} value={fields.compoundWallValueGuideline} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
-                          <Field label="Depreciation Description" span={2}><textarea rows={2} value={fields.depreciationDescGuideline} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
+                          <Field label="Compound Wall Length (rft)"><UnitInput value={fields.compoundWallLengthGuideline} onChange={v => handleChange('compoundWallLengthGuideline', v)} suffix="rft" inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+                          <Field label="Compound Wall Rate (per rft)"><UnitInput value={fields.compoundWallRateGuideline} onChange={v => handleChange('compoundWallRateGuideline', v)} prefix="Rs." suffix="/rft" inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+                          <Field label="Compound Wall Value (Guideline Value)" span={2}><textarea rows={2} value={fields.compoundWallValueGuideline} className="text-justify w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
+                          <Field label="Depreciation Description" span={2}><textarea rows={2} value={fields.depreciationDescGuideline} className="text-justify w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
                           <Field label="Total Guideline Building/Shed Components" span={2}><input type="text" value={fields.totalBuildingShedComponentsGuideline} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs cursor-not-allowed" readOnly disabled /></Field>
                         </div>
                       </div>
@@ -4236,7 +4237,7 @@ Our valuation is based on information obtained from the client and on data gathe
                     <h4 className="text-xs font-black text-red-800 uppercase tracking-wider mb-3">Realisable Value / Liquidation Value</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
                       <Field label="Description of Realisable Value / Liquidation Value (Optional)" span={2}>
-                        <textarea rows={4} value={fields.realisableValueDesc || ''} onChange={e => handleChange('realisableValueDesc', e.target.value)} className={inputCls + ' resize-none'} placeholder="Leave blank to use the default description..." disabled={isReadOnly} />
+                        <textarea rows={4} value={fields.realisableValueDesc || ''} onChange={e => handleChange('realisableValueDesc', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Leave blank to use the default description..." disabled={isReadOnly} />
                       </Field>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -4256,7 +4257,7 @@ Our valuation is based on information obtained from the client and on data gathe
                   {/* ─── GOVERNMENT GUIDELINE VALUE ─── */}
                   <div className="border border-amber-200 rounded-xl p-4 bg-amber-50/30">
                     <h4 className="text-xs font-black text-amber-800 uppercase tracking-wider mb-3">Government Guideline Value</h4>
-                    <Field label="Land Component Description" span={2}><textarea rows={3} value={fields.cuttackLandComponentDescGuideline || ''} onChange={e => handleChange('cuttackLandComponentDescGuideline', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. Land Component - As per the Benchmark Rates furnished by SRO- Jagatpur, Dist- Cuttack..." disabled={isReadOnly} /></Field>
+                    <Field label="Land Component Description" span={2}><textarea rows={3} value={fields.cuttackLandComponentDescGuideline || ''} onChange={e => handleChange('cuttackLandComponentDescGuideline', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. Land Component - As per the Benchmark Rates furnished by SRO- Jagatpur, Dist- Cuttack..." disabled={isReadOnly} /></Field>
                     <div className="overflow-x-auto mt-3">
                       <table className="w-full text-sm text-left">
                         <thead className="bg-amber-100/50 border-b border-amber-200 text-amber-900 text-[10px] uppercase font-semibold">
@@ -4291,12 +4292,12 @@ Our valuation is based on information obtained from the client and on data gathe
                     {!isReadOnly && <button type="button" onClick={() => handleChange('guidelinePlotRows', [...fields.guidelinePlotRows, { id: String(Date.now()), mouza: '', nature: '', owner: '', plotNo: '', khataNo: '', area: '', ratePerDec: '', amount: '' }])} className="text-xs font-bold text-amber-700 hover:underline mt-2">+ Add Row</button>}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
                       <Field label={`Total Guideline Plot Value FOR AC.${(fields.guidelinePlotRows || []).reduce((s: number, r: any) => { const m = String(r.area || '').match(/(\d+\.?\d*)/); return s + (m ? parseSafeFloat(m[1]) || 0 : 0); }, 0).toFixed(3)} dec`}><input type="text" value={fields.guidelinePlotTotal} className={inputCls + ' bg-gray-50 text-gray-500 cursor-not-allowed'} placeholder="Auto-calculated" readOnly disabled /></Field>
-                      <Field label="Compound Wall Length (rft)"><UnitInput value={fields.cuttackCompoundWallLengthGuideline} onChange={v => handleChange('cuttackCompoundWallLengthGuideline', v)} suffix="rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                          <Field label="Compound Wall Rate (per rft)"><UnitInput value={fields.cuttackCompoundWallRateGuideline} onChange={v => handleChange('cuttackCompoundWallRateGuideline', v)} prefix="Rs." suffix="/rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                          <Field label="Compound Wall Value (Guideline Value)" span={2}><textarea rows={2} value={fields.cuttackCompoundWallGuideline} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
+                      <Field label="Compound Wall Length (rft)"><UnitInput value={fields.cuttackCompoundWallLengthGuideline} onChange={v => handleChange('cuttackCompoundWallLengthGuideline', v)} suffix="rft" inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+                          <Field label="Compound Wall Rate (per rft)"><UnitInput value={fields.cuttackCompoundWallRateGuideline} onChange={v => handleChange('cuttackCompoundWallRateGuideline', v)} prefix="Rs." suffix="/rft" inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+                          <Field label="Compound Wall Value (Guideline Value)" span={2}><textarea rows={2} value={fields.cuttackCompoundWallGuideline} className="text-justify w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
                       <Field label="Sheds/Buildings Depreciation %" ><UnitInput value={fields.cuttackShedsDepPctGuideline} onChange={v => handleChange('cuttackShedsDepPctGuideline', v)} suffix="%" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                      <Field label="Sheds/Buildings Depreciation Amount (Rs.)"><UnitInput value={fields.cuttackShedsDepAmtGuideline} onChange={v => handleChange('cuttackShedsDepAmtGuideline', v)} prefix="Rs." inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                      <Field label="Sheds/Buildings Depreciation Text" span={2}><textarea rows={2} value={`Present depreciated market value of the available sheds and buildings, at its present status, assessed @ ${fields.cuttackShedsDepPctGuideline || 0}% of the present value | Rs. ${formatIndianCurrency(String(fields.cuttackShedsDepAmtGuideline || '0').replace(/Rs\.?\s*/gi, '').replace(/[^\d.]/g, ''))}`} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
+                      <Field label="Sheds/Buildings Depreciation Amount (Rs.)"><UnitInput value={fields.cuttackShedsDepAmtGuideline} onChange={v => handleChange('cuttackShedsDepAmtGuideline', v)} prefix="Rs." inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+                      <Field label="Sheds/Buildings Depreciation Text" span={2}><textarea rows={2} value={`Present depreciated market value of the available sheds and buildings, at its present status, assessed @ ${fields.cuttackShedsDepPctGuideline || 0}% of the present value | Rs. ${formatIndianCurrency(String(fields.cuttackShedsDepAmtGuideline || '0').replace(/Rs\.?\s*/gi, '').replace(/[^\d.]/g, ''))}`} className="text-justify w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
                       <Field label="Total Guideline Value for Land and Building"><input type="text" value={fields.cuttackTotalGuidelineLandBuilding} className={inputCls + ' bg-gray-50 text-gray-500 cursor-not-allowed'} placeholder="Auto-calculated" readOnly disabled /></Field>
                       <Field label="Or Say"><input type="text" value={fields.cuttackGuidelineOrSay} className={inputCls + ' bg-gray-50 text-gray-500 cursor-not-allowed'} placeholder="Auto-calculated" readOnly disabled /></Field>
                     </div>
@@ -4305,7 +4306,7 @@ Our valuation is based on information obtained from the client and on data gathe
                   {/* ─── PRESENT MARKET VALUE ─── */}
                   <div className="border border-blue-200 rounded-xl p-4 bg-blue-50/30">
                     <h4 className="text-xs font-black text-blue-800 uppercase tracking-wider mb-3">Present Market Value</h4>
-                    <Field label="Land Component Description" span={2}><textarea rows={3} value={fields.cuttackLandComponentDescPresent || ''} onChange={e => handleChange('cuttackLandComponentDescPresent', e.target.value)} className={inputCls + ' resize-none'} placeholder="e.g. LAND COMPONENT - As per the Benchmark Rates furnished by SRO- Jagatpur, Dist- Cuttack..." disabled={isReadOnly} /></Field>
+                    <Field label="Land Component Description" span={2}><textarea rows={3} value={fields.cuttackLandComponentDescPresent || ''} onChange={e => handleChange('cuttackLandComponentDescPresent', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="e.g. LAND COMPONENT - As per the Benchmark Rates furnished by SRO- Jagatpur, Dist- Cuttack..." disabled={isReadOnly} /></Field>
                     <div className="overflow-x-auto mt-3">
                       <table className="w-full text-sm text-left">
                         <thead className="bg-blue-100/50 border-b border-blue-200 text-blue-900 text-[10px] uppercase font-semibold">
@@ -4340,12 +4341,12 @@ Our valuation is based on information obtained from the client and on data gathe
                     {!isReadOnly && <button type="button" onClick={() => handleChange('presentPlotRows', [...fields.presentPlotRows, { id: String(Date.now()), mouza: '', nature: '', owner: '', plotNo: '', khataNo: '', area: '', ratePerDec: '', amount: '' }])} className="text-xs font-bold text-blue-700 hover:underline mt-2">+ Add Row</button>}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
                       <Field label={`TOTAL PRESENT MARKET VALUE PLOT FOR AC.${(fields.presentPlotRows || []).reduce((s: number, r: any) => { const m = String(r.area || '').match(/(\d+\.?\d*)/); return s + (m ? parseSafeFloat(m[1]) || 0 : 0); }, 0).toFixed(3)} dec`}><input type="text" value={fields.presentPlotTotal} className={inputCls + ' bg-gray-50 text-gray-500 cursor-not-allowed'} placeholder="Auto-calculated" readOnly disabled /></Field>
-                      <Field label="Compound Wall Length (rft)"><UnitInput value={fields.cuttackCompoundWallLengthPresent} onChange={v => handleChange('cuttackCompoundWallLengthPresent', v)} suffix="rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                          <Field label="Compound Wall Rate (per rft)"><UnitInput value={fields.cuttackCompoundWallRatePresent} onChange={v => handleChange('cuttackCompoundWallRatePresent', v)} prefix="Rs." suffix="/rft" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                          <Field label="Compound Wall Value (Fair Market Value)" span={2}><textarea rows={2} value={fields.cuttackCompoundWallPresent} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
+                      <Field label="Compound Wall Length (rft)"><UnitInput value={fields.cuttackCompoundWallLengthPresent} onChange={v => handleChange('cuttackCompoundWallLengthPresent', v)} suffix="rft" inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+                          <Field label="Compound Wall Rate (per rft)"><UnitInput value={fields.cuttackCompoundWallRatePresent} onChange={v => handleChange('cuttackCompoundWallRatePresent', v)} prefix="Rs." suffix="/rft" inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+                          <Field label="Compound Wall Value (Fair Market Value)" span={2}><textarea rows={2} value={fields.cuttackCompoundWallPresent} className="text-justify w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
                       <Field label="Sheds/Buildings Depreciation %" ><UnitInput value={fields.cuttackShedsDepPctPresent} onChange={v => handleChange('cuttackShedsDepPctPresent', v)} suffix="%" inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                      <Field label="Sheds/Buildings Depreciation Amount (Rs.)"><UnitInput value={fields.cuttackShedsDepAmtPresent} onChange={v => handleChange('cuttackShedsDepAmtPresent', v)} prefix="Rs." inputClassName={inputCls} disabled={isReadOnly} /></Field>
-                      <Field label="Sheds/Buildings Depreciation Text" span={2}><textarea rows={2} value={`Present depreciated market value of the available sheds and buildings, at its present status, assessed @ ${fields.cuttackShedsDepPctPresent || 0}% of the present value | Rs. ${formatIndianCurrency(String(fields.cuttackShedsDepAmtPresent || '0').replace(/Rs\.?\s*/gi, '').replace(/[^\d.]/g, ''))}`} className="w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
+                      <Field label="Sheds/Buildings Depreciation Amount (Rs.)"><UnitInput value={fields.cuttackShedsDepAmtPresent} onChange={v => handleChange('cuttackShedsDepAmtPresent', v)} prefix="Rs." inputClassName={inputCls} naToggle disabled={isReadOnly} /></Field>
+                      <Field label="Sheds/Buildings Depreciation Text" span={2}><textarea rows={2} value={`Present depreciated market value of the available sheds and buildings, at its present status, assessed @ ${fields.cuttackShedsDepPctPresent || 0}% of the present value | Rs. ${formatIndianCurrency(String(fields.cuttackShedsDepAmtPresent || '0').replace(/Rs\.?\s*/gi, '').replace(/[^\d.]/g, ''))}`} className="text-justify w-full bg-gray-50 text-gray-500 border border-slate-200 rounded p-1 text-xs resize-none cursor-not-allowed" readOnly disabled /></Field>
                       <Field label="Total Present Value for Land and Building"><input type="text" value={fields.cuttackTotalPresentLandBuilding} className={inputCls + ' bg-gray-50 text-gray-500 cursor-not-allowed'} placeholder="Auto-calculated" readOnly disabled /></Field>
                       <Field label="Or Say"><input type="text" value={fields.cuttackPresentOrSay} className={inputCls + ' bg-gray-50 text-gray-500 cursor-not-allowed'} placeholder="Auto-calculated" readOnly disabled /></Field>
                     </div>
@@ -4359,7 +4360,7 @@ Our valuation is based on information obtained from the client and on data gathe
                         <thead className="bg-emerald-100/50 border-b border-emerald-200 text-emerald-900 text-[10px] uppercase font-semibold">
                           <tr>
                             <th className="px-2 py-2">Sl</th><th className="px-2 py-2">Area particular</th><th className="px-2 py-2">Plinth area</th>
-                            <th className="px-2 py-2">Age</th><th className="px-2 py-2">Rate/sft.</th><th className="px-2 py-2">Replacement cost</th>
+                            <th className="px-2 py-2">Age</th><th className="px-2 py-2">Rate/Sq.ft.</th><th className="px-2 py-2">Replacement cost</th>
                             <th className="px-2 py-2">Depreciation ({String(fields.cuttackBuildingDepreciationPercent || 0).replace(/%/g, '')}%)</th><th className="px-2 py-2">Net value</th>
                             {!isReadOnly && <th className="px-2 py-2 w-8"></th>}
                           </tr>
@@ -4420,7 +4421,7 @@ Our valuation is based on information obtained from the client and on data gathe
                     <h4 className="text-xs font-black text-red-800 uppercase tracking-wider mb-3">Realisable Value / Liquidation Value</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
                       <Field label="Description of Realisable Value / Liquidation Value (Optional)" span={2}>
-                        <textarea rows={4} value={fields.realisableValueDesc || ''} onChange={e => handleChange('realisableValueDesc', e.target.value)} className={inputCls + ' resize-none'} placeholder="Leave blank to use the default description..." disabled={isReadOnly} />
+                        <textarea rows={4} value={fields.realisableValueDesc || ''} onChange={e => handleChange('realisableValueDesc', e.target.value)} className={inputCls + 'text-justify  resize-none'} placeholder="Leave blank to use the default description..." disabled={isReadOnly} />
                       </Field>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -4736,7 +4737,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <textarea
                   value={fields.assumptionsIntro}
                   onChange={e => handleChange('assumptionsIntro', e.target.value)}
-                  className={inputCls + ' min-h-[80px]'}
+                  className={inputCls + 'text-justify  min-h-[80px]'}
                   disabled={isReadOnly}
                   rows={3}
                 />
@@ -4747,7 +4748,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <textarea
                   value={fields.assumptionA}
                   onChange={e => handleChange('assumptionA', e.target.value)}
-                  className={inputCls + ' min-h-[60px]'}
+                  className={inputCls + 'text-justify  min-h-[60px]'}
                   disabled={isReadOnly}
                   rows={2}
                 />
@@ -4765,7 +4766,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <textarea
                   value={fields.assumptionB || `The report is only for the purpose of assessing fair market value of the Plot as per detail provided by the client and for the exclusive use of ${fields.appointedBy || '________'} on behalf of ${fields.applicantName || fields.ownerName || '________'}, and should not be used by any other person or for any other purpose. Report provided is limited to opinion of value and do not constitute an audit, a due diligence and tax related services. Through this report we do not express and opinion on the financial information of the business of any party, including the owners and its affiliates and subsidiaries. The report is prepared solely for the purpose stated, and should not be used for any other purpose.`}
                   onChange={e => handleChange('assumptionB', e.target.value)}
-                  className={inputCls + ' min-h-[100px]'}
+                  className={inputCls + 'text-justify  min-h-[100px]'}
                   disabled={isReadOnly}
                   rows={4}
                 />
@@ -4776,7 +4777,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <textarea
                   value={fields.assumptionC}
                   onChange={e => handleChange('assumptionC', e.target.value)}
-                  className={inputCls + ' min-h-[60px]'}
+                  className={inputCls + 'text-justify  min-h-[60px]'}
                   disabled={isReadOnly}
                   rows={2}
                 />
@@ -4787,7 +4788,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <textarea
                   value={fields.assumptionD}
                   onChange={e => handleChange('assumptionD', e.target.value)}
-                  className={inputCls + ' min-h-[60px]'}
+                  className={inputCls + 'text-justify  min-h-[60px]'}
                   disabled={isReadOnly}
                   rows={2}
                 />
@@ -4798,7 +4799,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <textarea
                   value={fields.assumptionE}
                   onChange={e => handleChange('assumptionE', e.target.value)}
-                  className={inputCls}
+                  className={inputCls + ' text-justify'}
                   disabled={isReadOnly}
                   rows={1}
                 />
@@ -4808,7 +4809,7 @@ Our valuation is based on information obtained from the client and on data gathe
                   <textarea
                     value={fields.assumptionEBullet1}
                     onChange={e => handleChange('assumptionEBullet1', e.target.value)}
-                    className={inputCls}
+                    className={inputCls + ' text-justify'}
                     disabled={isReadOnly}
                     rows={1}
                   />
@@ -4817,7 +4818,7 @@ Our valuation is based on information obtained from the client and on data gathe
                   <textarea
                     value={fields.assumptionEBullet2}
                     onChange={e => handleChange('assumptionEBullet2', e.target.value)}
-                    className={inputCls}
+                    className={inputCls + ' text-justify'}
                     disabled={isReadOnly}
                     rows={1}
                   />
@@ -4829,7 +4830,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <textarea
                   value={fields.assumptionF}
                   onChange={e => handleChange('assumptionF', e.target.value)}
-                  className={inputCls + ' min-h-[60px]'}
+                  className={inputCls + 'text-justify  min-h-[60px]'}
                   disabled={isReadOnly}
                   rows={2}
                 />
@@ -4892,7 +4893,7 @@ Our valuation is based on information obtained from the client and on data gathe
                           arr[idx] = { ...arr[idx], text: e.target.value };
                           handleChange('customAssumptions', arr);
                         }}
-                        className={inputCls + ' min-h-[60px] flex-1'}
+                        className={inputCls + 'text-justify  min-h-[60px] flex-1'}
                         disabled={isReadOnly}
                         rows={2}
                         placeholder={`Enter bullet point ${letterLabel}...`}
@@ -4937,7 +4938,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <textarea
                   value={fields.conclusionDescription || ''}
                   onChange={e => handleChange('conclusionDescription', e.target.value)}
-                  className={inputCls + ' min-h-[120px]'}
+                  className={inputCls + 'text-justify  min-h-[120px]'}
                   placeholder="Leave empty to use standard hardcoded paragraphs..."
                   disabled={isReadOnly}
                   rows={4}
@@ -5003,7 +5004,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <textarea
                   value={fields.declarationDescription || ''}
                   onChange={e => handleChange('declarationDescription', e.target.value)}
-                  className={inputCls + ' min-h-[120px]'}
+                  className={inputCls + 'text-justify  min-h-[120px]'}
                   placeholder="Leave empty to use standard hardcoded 16 clauses..."
                   disabled={isReadOnly}
                   rows={6}
@@ -5100,7 +5101,7 @@ Our valuation is based on information obtained from the client and on data gathe
                             arr[idx] = { ...arr[idx], text: e.target.value };
                             handleChange('customDeclarations', arr);
                           }}
-                          className={inputCls + ' min-h-[60px] flex-1'}
+                          className={inputCls + 'text-justify  min-h-[60px] flex-1'}
                           disabled={isReadOnly}
                           rows={2}
                           placeholder={`Enter declaration bullet ${letterLabel}...`}
@@ -5139,7 +5140,7 @@ Our valuation is based on information obtained from the client and on data gathe
               
               <div className="mt-8 border-t border-gray-200 pt-6">
                 <Field label="Model Code of Conduct for Valuers">
-                  <textarea rows={15} value={fields.modelCodeOfConduct || ''} onChange={e => handleChange('modelCodeOfConduct', e.target.value)} className={inputCls} disabled={isReadOnly} />
+                  <textarea rows={15} value={fields.modelCodeOfConduct || ''} onChange={e => handleChange('modelCodeOfConduct', e.target.value)} className={inputCls + ' text-justify'} disabled={isReadOnly} />
                 </Field>
               </div>
 
@@ -5153,7 +5154,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <div className="flex justify-end mb-1">
                   <button type="button" onClick={() => handleChange('annexure1Text', DEFAULT_FIELDS.annexure1Text)} className="text-xs text-blue-600 hover:underline">Reset to Default</button>
                 </div>
-                <textarea rows={10} value={fields.annexure1Text || ''} onChange={e => handleChange('annexure1Text', e.target.value)} className={inputCls} disabled={isReadOnly} />
+                <textarea rows={10} value={fields.annexure1Text || ''} onChange={e => handleChange('annexure1Text', e.target.value)} className={inputCls + ' text-justify'} disabled={isReadOnly} />
               </Field>
               <Field label="Date of Valuation Report">
                 <input type="text" value={fields.dateOfValuation ? fields.dateOfValuation.split('-').reverse().join('-') : ''} className={inputCls} disabled />
@@ -5173,7 +5174,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 <div className="flex justify-end mb-1">
                   <button type="button" onClick={() => handleChange('annexure2Text', DEFAULT_FIELDS.annexure2Text)} className="text-xs text-blue-600 hover:underline">Reset to Default</button>
                 </div>
-                <textarea rows={10} value={fields.annexure2Text || ''} onChange={e => handleChange('annexure2Text', e.target.value)} className={inputCls} disabled={isReadOnly} />
+                <textarea rows={10} value={fields.annexure2Text || ''} onChange={e => handleChange('annexure2Text', e.target.value)} className={inputCls + ' text-justify'} disabled={isReadOnly} />
               </Field>
               <Field label="Date of Valuation Report">
                 <input type="text" value={fields.dateOfValuation ? fields.dateOfValuation.split('-').reverse().join('-') : ''} className={inputCls} disabled />
@@ -5313,7 +5314,7 @@ Our valuation is based on information obtained from the client and on data gathe
                 value={reworkComment}
                 onChange={(e) => setReworkComment(e.target.value)}
                 placeholder="List the changes required..."
-                className="w-full min-h-[150px] p-4 text-sm rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 resize-y"
+                className="text-justify w-full min-h-[150px] p-4 text-sm rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 resize-y"
                 autoFocus
               />
             </div>

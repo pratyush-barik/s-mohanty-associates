@@ -26,6 +26,7 @@ import {
   BG_OPACITY,
   hexToRgb,
 } from '../pdf-bank-renderer';
+import { formatEmptyAsDash } from '../unit-input-formatters';
 
 export interface STSLReportFields {
   // Section 1: Basic Details
@@ -694,7 +695,7 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
       const nameLines = this.wrapText(item.name, colWidths[0] - pad * 2, fontSize, true);
       // 2 options on each line → 2 lines total
       const lines2 = 2;
-      const detailsLines = this.wrapText(item.details || 'NA', colWidths[3] - pad * 2, fontSize, false);
+      const detailsLines = this.wrapText(formatEmptyAsDash(item.details), colWidths[3] - pad * 2, fontSize, false);
 
       const maxLines = Math.max(nameLines.length, lines2, detailsLines.length, 1);
       const rowH = Math.max(18, maxLines * fontSize * LINE_HEIGHT + pad * 2);
@@ -884,12 +885,12 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
       const rowFont = isTotal ? this.fontBold : this.fontRegular;
 
       const floorLines = this.wrapText(row.floor, colWidths[0] - pad * 2, fontSize, isTotal);
-      const siteLines = this.wrapText(row.asPerSite || 'NA', colWidths[1] - pad * 2, fontSize, isTotal);
-      const planLines = this.wrapText(row.asPerPlan || 'NA', colWidths[2] - pad * 2, fontSize, isTotal);
+      const siteLines = this.wrapText(formatEmptyAsDash(row.asPerSite), colWidths[1] - pad * 2, fontSize, isTotal);
+      const planLines = this.wrapText(formatEmptyAsDash(row.asPerPlan), colWidths[2] - pad * 2, fontSize, isTotal);
       const devLines = 1;
-      const remarksLines = this.wrapText(row.remarks || '', colWidths[4] - pad * 2, fontSize, false);
+      const remarksItems = this.wrapTextWithParagraphs(row.remarks || '', colWidths[4] - pad * 2, fontSize, false);
 
-      const maxLines = Math.max(floorLines.length, siteLines.length, planLines.length, devLines, remarksLines.length, 1);
+      const maxLines = Math.max(floorLines.length, siteLines.length, planLines.length, devLines, remarksItems.length, 1);
       const rowH = Math.max(18, maxLines * fontSize * LINE_HEIGHT + pad * 2);
       this.checkPageBreak(rowH);
 
@@ -991,8 +992,19 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
         borderWidth: BORDER_W,
       });
       lineY = y - pad - fontSize * 0.85;
-      for (const line of remarksLines) {
-        this.page.drawText(line, { x: curX + pad, y: lineY, size: fontSize, font: this.fontRegular, color: rgb(0, 0, 0) });
+      for (let rIdx = 0; rIdx < remarksItems.length; rIdx++) {
+        const { line, isParaEnd } = remarksItems[rIdx];
+        if (!isParaEnd) {
+          this.drawJustifiedTextLine(
+            line,
+            curX + pad,
+            this.cursorY + pad + fontSize * 0.05 + rIdx * fontSize * LINE_HEIGHT,
+            colWidths[4] - pad * 2,
+            { fontSize }
+          );
+        } else {
+          this.page.drawText(line, { x: curX + pad, y: lineY, size: fontSize, font: this.fontRegular, color: rgb(0, 0, 0) });
+        }
         lineY -= fontSize * LINE_HEIGHT;
       }
 
@@ -1115,17 +1127,30 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
       borderColor: rgb(0, 0, 0),
       borderWidth: BORDER_W,
     });
-    const remLines = this.wrapText(remarks || 'Plan not provided', colWidths[4] - 6, FONT_SIZE, false);
-    let remY = y - totalSetbackH / 2 + (remLines.length * FONT_SIZE * LINE_HEIGHT) / 2 - FONT_SIZE * 0.85;
-    for (const line of remLines) {
-      const tw = this.fontRegular.widthOfTextAtSize(line, FONT_SIZE);
-      this.page.drawText(line, {
-        x: x4 + (colWidths[4] - tw) / 2,
-        y: remY,
-        size: FONT_SIZE,
-        font: this.fontRegular,
-        color: rgb(0, 0, 0),
-      });
+    const remItems = this.wrapTextWithParagraphs(remarks || 'Plan not provided', colWidths[4] - 6, FONT_SIZE, false);
+    let remY = y - totalSetbackH / 2 + (remItems.length * FONT_SIZE * LINE_HEIGHT) / 2 - FONT_SIZE * 0.85;
+    for (const { line, isParaEnd } of remItems) {
+      if (remItems.length > 1 && !isParaEnd) {
+        const lineTopY = this.cursorY + (y - remY) - FONT_SIZE * 0.8;
+        this.drawJustifiedTextLine(line, x4 + 3, lineTopY, colWidths[4] - 6, { fontSize: FONT_SIZE });
+      } else if (remItems.length > 1) {
+        this.page.drawText(line, {
+          x: x4 + 3,
+          y: remY,
+          size: FONT_SIZE,
+          font: this.fontRegular,
+          color: rgb(0, 0, 0),
+        });
+      } else {
+        const tw = this.fontRegular.widthOfTextAtSize(line, FONT_SIZE);
+        this.page.drawText(line, {
+          x: x4 + (colWidths[4] - tw) / 2,
+          y: remY,
+          size: FONT_SIZE,
+          font: this.fontRegular,
+          color: rgb(0, 0, 0),
+        });
+      }
       remY -= FONT_SIZE * LINE_HEIGHT;
     }
 
@@ -1172,15 +1197,15 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
     const fontSize = FONT_SIZE;
     const pad = 3;
     const maxWidth = CONTENT_W - pad * 2;
-    const rawClean = this.sanitizeText(text || 'N/A').trim();
-    const cleanText = rawClean.length > 0 ? rawClean : 'N/A';
+    const rawClean = this.sanitizeText(text || '').trim();
+    const cleanText = formatEmptyAsDash(rawClean);
     const rawPrefix = label ? label.trim() : 'Remarks';
     const prefix = rawPrefix.endsWith(':') ? `${rawPrefix} ` : `${rawPrefix}: `;
     const prefixW = this.fontBold.widthOfTextAtSize(prefix, fontSize);
 
     // Break into paragraphs by explicit newline if any
     const rawParagraphs = cleanText.split(/\r?\n/);
-    const lines: { isFirst: boolean; text: string }[] = [];
+    const lines: { isFirst: boolean; text: string; isParaEnd: boolean }[] = [];
     let isFirstLine = true;
 
     for (let pIdx = 0; pIdx < rawParagraphs.length; pIdx++) {
@@ -1196,7 +1221,7 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
         const testW = this.fontRegular.widthOfTextAtSize(testLine, fontSize);
 
         if (testW > availableW && currentLine) {
-          lines.push({ isFirst: isFirstLine, text: currentLine });
+          lines.push({ isFirst: isFirstLine, text: currentLine, isParaEnd: false });
           isFirstLine = false;
           currentLine = word;
         } else {
@@ -1204,13 +1229,13 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
         }
       }
       if (currentLine) {
-        lines.push({ isFirst: isFirstLine, text: currentLine });
+        lines.push({ isFirst: isFirstLine, text: currentLine, isParaEnd: true });
         isFirstLine = false;
       }
     }
 
     if (lines.length === 0) {
-      lines.push({ isFirst: true, text: 'N/A' });
+      lines.push({ isFirst: true, text: '-', isParaEnd: true });
     }
 
     const rowH = Math.max(20, lines.length * fontSize * LINE_HEIGHT + pad * 2);
@@ -1230,7 +1255,9 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
 
     let lineY = y - pad - fontSize * 0.85;
 
-    for (const l of lines) {
+    for (let lIdx = 0; lIdx < lines.length; lIdx++) {
+      const l = lines[lIdx];
+      const lineTopY = this.cursorY + pad + fontSize * 0.05 + lIdx * fontSize * LINE_HEIGHT;
       if (l.isFirst) {
         // Draw bold prefix (e.g. "Remarks: ")
         this.page.drawText(prefix, {
@@ -1242,23 +1269,31 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
         });
         // Draw regular text body immediately on same line
         if (l.text) {
+          if (!l.isParaEnd) {
+            this.drawJustifiedTextLine(l.text, MARGIN_L + pad + prefixW, lineTopY, maxWidth - prefixW, { fontSize });
+          } else {
+            this.page.drawText(l.text, {
+              x: MARGIN_L + pad + prefixW,
+              y: lineY,
+              size: fontSize,
+              font: this.fontRegular,
+              color: rgb(0, 0, 0),
+            });
+          }
+        }
+      } else {
+        // Subsequent lines start at left edge of box
+        if (!l.isParaEnd) {
+          this.drawJustifiedTextLine(l.text, MARGIN_L + pad, lineTopY, maxWidth, { fontSize });
+        } else {
           this.page.drawText(l.text, {
-            x: MARGIN_L + pad + prefixW,
+            x: MARGIN_L + pad,
             y: lineY,
             size: fontSize,
             font: this.fontRegular,
             color: rgb(0, 0, 0),
           });
         }
-      } else {
-        // Subsequent lines start at left edge of box
-        this.page.drawText(l.text, {
-          x: MARGIN_L + pad,
-          y: lineY,
-          size: fontSize,
-          font: this.fontRegular,
-          color: rgb(0, 0, 0),
-        });
       }
       lineY -= fontSize * LINE_HEIGHT;
     }
@@ -1326,8 +1361,8 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
     const maxTextWidth = CONTENT_W - textIndent;
 
     for (const pt of points) {
-      const lines = this.wrapText(pt.text, maxTextWidth, fontSize, false);
-      for (let i = 0; i < lines.length; i++) {
+      const items = this.wrapTextWithParagraphs(pt.text, maxTextWidth, fontSize, false);
+      for (let i = 0; i < items.length; i++) {
         this.checkPageBreak(15);
         const yPt = this.pdfY(this.cursorY);
         if (i === 0) {
@@ -1339,13 +1374,23 @@ export class PDFAdityaBirlaSTSLRenderer extends PDFBankRenderer {
             color: rgb(0, 0, 0),
           });
         }
-        this.page.drawText(lines[i], {
-          x: MARGIN_L + textIndent,
-          y: yPt - 10,
-          size: fontSize,
-          font: this.fontRegular,
-          color: rgb(0, 0, 0),
-        });
+        if (!items[i].isParaEnd) {
+          this.drawJustifiedTextLine(
+            items[i].line,
+            MARGIN_L + textIndent,
+            this.cursorY + 10 - fontSize * 0.8,
+            maxTextWidth,
+            { fontSize }
+          );
+        } else {
+          this.page.drawText(items[i].line, {
+            x: MARGIN_L + textIndent,
+            y: yPt - 10,
+            size: fontSize,
+            font: this.fontRegular,
+            color: rgb(0, 0, 0),
+          });
+        }
         this.cursorY += 14;
       }
       this.cursorY += 4;

@@ -40,8 +40,8 @@ export class PDFKotakHLLAPLandBuildingRenderer extends PDFKotakHLLAPBaseRenderer
       { label: 'A. LAND MEASUREMENT & VALUATION', value: '', labelWidth: CONTENT_W, valueWidth: 0, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Land Area (sqyd/sqmt/sqft)', value: this.cleanStr(this.getF('landAreaSqYdOrMt')), labelWidth: 180, valueWidth: 120 },
-      { label: 'Undivided share of land (UDS)', value: this.cleanStr(this.getF('udsShare'), 'NA'), labelWidth: 140, valueWidth: CONTENT_W - 440 },
+      { label: 'Land Area (Sq.yd./sqmt/Sq.ft.)', value: this.cleanStr(this.getF('landAreaSqYdOrMt')), labelWidth: 180, valueWidth: 120 },
+      { label: 'Undivided share of land (UDS)', value: this.cleanStr(this.getF('udsShare'), '-'), labelWidth: 140, valueWidth: CONTENT_W - 440 },
     ]);
     this.drawKeyValueRow([
       { label: 'Adopted Land Rate (in Rs.)', value: this.cleanStr(this.getF('adoptedLandRatePerSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
@@ -85,7 +85,7 @@ export class PDFKotakHLLAPLandBuildingRenderer extends PDFKotakHLLAPBaseRenderer
       { label: 'Adopted Area as per', value: this.cleanStr(this.getF('adoptedAreaBasis'), 'Built Up Area As per Legal Doc'), labelWidth: 130, valueWidth: CONTENT_W - 430 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Adopted Structure Area (Sq.Ft)', value: this.cleanStr(this.getF('adoptedAreaSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
+      { label: 'Adopted Structure Area (Sq.ft.)', value: this.cleanStr(this.getF('adoptedAreaSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
       { label: 'Final Adopted Rate (in Rs.)', value: this.cleanStr(this.getF('finalAdoptedRatePerSqFt') || this.getF('adoptedConstructionMarketRate')), labelWidth: 140, valueWidth: CONTENT_W - 440, valueBold: true },
     ]);
     this.drawKeyValueRow([

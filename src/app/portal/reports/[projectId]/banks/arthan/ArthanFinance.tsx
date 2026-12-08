@@ -32,6 +32,7 @@ import {
   YearInput,
   inputCls,
   selectCls,
+  textareaCls,
   FloatingNavigator,
   ReportActionBar,
   NavItem,
@@ -124,7 +125,7 @@ export default function ArthanFinance({
       typeOfLocality: raw.typeOfLocality || '',
       dateOfInspectionSite: formatReportDate(raw.dateOfInspectionSite || raw.dateOfInspection || firstFieldAgentVisit?.date || prefill?.fieldVisitDate || prefill?.inspectionDate || ''),
       occupationStatus: raw.occupationStatus || '',
-      locationZoningMasterPlan: raw.locationZoningMasterPlan || 'NA',
+      locationZoningMasterPlan: raw.locationZoningMasterPlan || '',
       propertyUsage: raw.propertyUsage || '',
       plotDemarcation: raw.plotDemarcation || '',
       propertyIdentifiable: raw.propertyIdentifiable || '',
@@ -160,17 +161,17 @@ export default function ArthanFinance({
       boundariesNotMatchingReason: raw.boundariesNotMatchingReason || '',
 
       // Section 4 — Setbacks
-      setbackFrontSanctioned: raw.setbackFrontSanctioned || 'NA',
-      setbackRearSanctioned: raw.setbackRearSanctioned || 'NA',
-      setbackLeftSanctioned: raw.setbackLeftSanctioned || 'NA',
-      setbackRightSanctioned: raw.setbackRightSanctioned || 'NA',
+      setbackFrontSanctioned: raw.setbackFrontSanctioned || '',
+      setbackRearSanctioned: raw.setbackRearSanctioned || '',
+      setbackLeftSanctioned: raw.setbackLeftSanctioned || '',
+      setbackRightSanctioned: raw.setbackRightSanctioned || '',
       setbackFrontSite: raw.setbackFrontSite || '',
       setbackRearSite: raw.setbackRearSite || '',
       setbackLeftSite: raw.setbackLeftSite || '',
       setbackRightSite: raw.setbackRightSite || '',
 
       // Section 5 — Height
-      heightSanctioned: raw.heightSanctioned || 'NA',
+      heightSanctioned: raw.heightSanctioned || '',
       heightSite: raw.heightSite || '',
 
       // Section 6 — BUA (default adoptedBUA is empty string; renders as NA when empty)
@@ -187,7 +188,7 @@ export default function ArthanFinance({
             { floor: 'Ground Floor', accommodation: 'NA', carpetArea: '', actualBUA: '', permissibleBUA: '', adoptedBUA: '' },
             { floor: 'First Floor', accommodation: 'NA', carpetArea: '', actualBUA: '', permissibleBUA: '', adoptedBUA: '' },
           ],
-      violationObserved: raw.violationObserved || 'NA',
+      violationObserved: raw.violationObserved || '',
 
       // Section 7 — Plan Approvals
       constructionAsPerPlan: raw.constructionAsPerPlan || 'NA',
@@ -992,7 +993,7 @@ export default function ArthanFinance({
                 <Field label="As per TRF">
                   <textarea
                     rows={3}
-                    className={`${inputCls} min-h-[72px] resize-y leading-relaxed`}
+                    className={`${textareaCls} min-h-[72px] resize-y leading-relaxed`}
                     value={fields.addressAsPerTRF || ''}
                     onChange={e => handleChange('addressAsPerTRF', e.target.value)}
                     disabled={isReadOnly}
@@ -1002,7 +1003,7 @@ export default function ArthanFinance({
                 <Field label="As per Document">
                   <textarea
                     rows={3}
-                    className={`${inputCls} min-h-[72px] resize-y leading-relaxed`}
+                    className={`${textareaCls} min-h-[72px] resize-y leading-relaxed`}
                     value={fields.addressAsPerDocument || ''}
                     onChange={e => handleChange('addressAsPerDocument', e.target.value)}
                     disabled={isReadOnly}
@@ -1012,7 +1013,7 @@ export default function ArthanFinance({
                 <Field label="As per Actual at site">
                   <textarea
                     rows={3}
-                    className={`${inputCls} min-h-[72px] resize-y leading-relaxed`}
+                    className={`${textareaCls} min-h-[72px] resize-y leading-relaxed`}
                     value={fields.addressAsPerActualSite || ''}
                     onChange={e => handleChange('addressAsPerActualSite', e.target.value)}
                     disabled={isReadOnly}
@@ -1082,7 +1083,7 @@ export default function ArthanFinance({
                 </span>
               </Field>
               <Field label="Location/Zoning as per Master Plan">
-                <input className={inputCls} value={fields.locationZoningMasterPlan || ''} onChange={e => handleChange('locationZoningMasterPlan', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                <input className={inputCls} value={fields.locationZoningMasterPlan || ''} onChange={e => handleChange('locationZoningMasterPlan', e.target.value)} disabled={isReadOnly} placeholder="-" />
               </Field>
             </div>
 
@@ -1308,7 +1309,7 @@ export default function ArthanFinance({
                     </td>
                     {(['setbackFrontSanctioned', 'setbackRearSanctioned', 'setbackLeftSanctioned', 'setbackRightSanctioned'] as const).map(k => (
                       <td key={k} className="px-2 py-1.5 border-b border-[#e9ecef]">
-                        <input type="text" inputMode="decimal" className={inputCls + ' !py-1.5 text-xs text-center font-medium'} value={fields[k] || ''} onChange={e => handleChange(k, e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                        <input type="text" inputMode="decimal" className={inputCls + ' !py-1.5 text-xs text-center font-medium'} value={fields[k] || ''} onChange={e => handleChange(k, e.target.value)} disabled={isReadOnly} placeholder="-" />
                       </td>
                     ))}
                   </tr>
@@ -1349,10 +1350,10 @@ export default function ArthanFinance({
                   <tr className="bg-[#0a1628] text-white">
                     <th className="px-3 py-2.5 text-left font-normal text-xs uppercase tracking-wider">Floor</th>
                     <th className="px-3 py-2.5 text-left font-normal text-xs uppercase tracking-wider">Accommodation</th>
-                    <th className="px-3 py-2.5 text-right font-normal text-xs uppercase tracking-wider">Carpet Area (Sft)</th>
-                    <th className="px-3 py-2.5 text-right font-normal text-xs uppercase tracking-wider">Actual BUA / SBUA (Sft)</th>
-                    <th className="px-3 py-2.5 text-right font-normal text-xs uppercase tracking-wider">Permissible BUA (Sft)</th>
-                    <th className="px-3 py-2.5 text-right font-bold text-xs uppercase tracking-wider text-emerald-400">Adopted BUA (Sft)</th>
+                    <th className="px-3 py-2.5 text-right font-normal text-xs uppercase tracking-wider">Carpet Area (Sq.ft.)</th>
+                    <th className="px-3 py-2.5 text-right font-normal text-xs uppercase tracking-wider">Actual BUA / SBUA (Sq.ft.)</th>
+                    <th className="px-3 py-2.5 text-right font-normal text-xs uppercase tracking-wider">Permissible BUA (Sq.ft.)</th>
+                    <th className="px-3 py-2.5 text-right font-bold text-xs uppercase tracking-wider text-emerald-400">Adopted BUA (Sq.ft.)</th>
                     {!isReadOnly && <th className="px-2 py-2.5 w-10 text-center"></th>}
                   </tr>
                 </thead>
@@ -1385,7 +1386,7 @@ export default function ArthanFinance({
                           value={isReadOnly && !fl.carpetArea ? 'NA' : (fl.carpetArea || '')}
                           onChange={e => handleBUAFloorChange(idx, 'carpetArea', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="NA"
+                          placeholder="-"
                         />
                       </td>
                       <td className="px-2 py-1.5 border-b border-[#e9ecef]">
@@ -1396,7 +1397,7 @@ export default function ArthanFinance({
                           value={isReadOnly && !fl.actualBUA ? 'NA' : (fl.actualBUA || '')}
                           onChange={e => handleBUAFloorChange(idx, 'actualBUA', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="NA"
+                          placeholder="-"
                         />
                       </td>
                       <td className="px-2 py-1.5 border-b border-[#e9ecef]">
@@ -1407,7 +1408,7 @@ export default function ArthanFinance({
                           value={isReadOnly && !fl.permissibleBUA ? 'NA' : (fl.permissibleBUA || '')}
                           onChange={e => handleBUAFloorChange(idx, 'permissibleBUA', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="NA"
+                          placeholder="-"
                         />
                       </td>
                       <td className="px-2 py-1.5 border-b border-[#e9ecef]">
@@ -1418,7 +1419,7 @@ export default function ArthanFinance({
                           value={isReadOnly && !fl.adoptedBUA ? 'NA' : (fl.adoptedBUA || '')}
                           onChange={e => handleBUAFloorChange(idx, 'adoptedBUA', e.target.value)}
                           disabled={isReadOnly}
-                          placeholder="NA"
+                          placeholder="-"
                         />
                       </td>
                       {!isReadOnly && (
@@ -1455,7 +1456,7 @@ export default function ArthanFinance({
                         {totalPermissibleBUA > 0 ? formatExactDecimal(totalPermissibleBUA) : 'NA'}
                       </td>
                       <td className="px-3 py-2.5 text-right text-emerald-700 font-bold text-sm bg-emerald-50/70">
-                        {totalAdoptedBUA > 0 ? `${formatExactDecimal(totalAdoptedBUA)} Sft` : 'NA'}
+                        {totalAdoptedBUA > 0 ? `${formatExactDecimal(totalAdoptedBUA)} Sq.ft.` : 'NA'}
                       </td>
                       {!isReadOnly && <td></td>}
                     </tr>
@@ -1497,7 +1498,7 @@ export default function ArthanFinance({
               </select>
             </Field>
             <Field label="Details of approved plan with approval no. and date">
-              <input className={inputCls} value={fields.approvedPlanDetails || ''} onChange={e => handleChange('approvedPlanDetails', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+              <input className={inputCls} value={fields.approvedPlanDetails || ''} onChange={e => handleChange('approvedPlanDetails', e.target.value)} disabled={isReadOnly} placeholder="-" />
             </Field>
             <Field label="Construction permission Number and date">
               <input className={inputCls} value={fields.constructionPermissionNumberDate || ''} onChange={e => handleChange('constructionPermissionNumberDate', e.target.value)} disabled={isReadOnly} placeholder="e.g. NA" />
@@ -1526,7 +1527,7 @@ export default function ArthanFinance({
                 <Field label="Estimated Cost (In Rs)">
                   <UnitInput prefix="Rs." naToggle value={fields.estimatedCostTotal} onChange={v => handleChange('estimatedCostTotal', v)} disabled={isReadOnly} />
                 </Field>
-                <Field label="Estimated Cost (in Rs per Sqft)">
+                <Field label="Estimated Cost (in Rs per Sq.ft.)">
                   <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.estimatedCostPerSqft} onChange={v => handleChange('estimatedCostPerSqft', v)} disabled={isReadOnly} />
                 </Field>
               </div>
@@ -1535,7 +1536,7 @@ export default function ArthanFinance({
             {/* Soft Container 2: Justified & Adoptable Cost */}
             <div className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200/80 shadow-xs text-black [&_label]:!text-black">
               <div className="grid md:grid-cols-2 gap-4">
-                <Field label="Justified Estimated Cost (in Rs per Sqft)">
+                <Field label="Justified Estimated Cost (in Rs per Sq.ft.)">
                   <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.justifiedEstimatedCostPerSqft} onChange={v => handleChange('justifiedEstimatedCostPerSqft', v)} disabled={isReadOnly} />
                 </Field>
                 <Field label="Adoptable / Justified Estimated Cost (In Rs)">
@@ -1559,13 +1560,13 @@ export default function ArthanFinance({
                   </h3>
                 </div>
                 <div className="space-y-4">
-                  <Field label="Land Area (In Sqft)">
+                  <Field label="Land Area (In Sq.ft.)">
                     <UnitInput suffix="Sq.ft." naToggle value={fields.landAreaSqft} onChange={v => handleChange('landAreaSqft', v)} disabled={isReadOnly} />
                   </Field>
-                  <Field label="Current Market Rate of land (Range) in Rs per Sqft">
+                  <Field label="Current Market Rate of land (Range) in Rs per Sq.ft.">
                     <input type="text" className={inputCls} value={fields.currentMarketRateRange || ''} onChange={e => handleChange('currentMarketRateRange', e.target.value)} disabled={isReadOnly} placeholder="e.g. 100-200" />
                   </Field>
-                  <Field label="Recommended Rate of Land (Rs per sqft)">
+                  <Field label="Recommended Rate of Land (Rs per Sq.ft.)">
                     <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.recommendedRateOfLand} onChange={v => handleChange('recommendedRateOfLand', v)} disabled={isReadOnly} />
                   </Field>
                   <Field label="Total Land Value (in Rs)">
@@ -1584,7 +1585,7 @@ export default function ArthanFinance({
                 <div className="space-y-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-semibold text-black">
-                      <span>Adoptable Built-up Area (in Sqft)</span>
+                      <span>Adoptable Built-up Area (in Sq.ft.)</span>
                       <span className="text-[11px] font-medium text-black">Floor / Structure Spec</span>
                     </div>
                     <div className="grid grid-cols-5 gap-2">
@@ -1610,10 +1611,10 @@ export default function ArthanFinance({
                       </div>
                     </div>
                     <p className="text-[11px] text-black font-medium italic">
-                      Renders as: &quot;Adoptable Built-up Area (in Sqft){(fields.adoptableBUASpec !== undefined ? fields.adoptableBUASpec : 'GF RCC').trim() ? ` ${(fields.adoptableBUASpec !== undefined ? fields.adoptableBUASpec : 'GF RCC').trim()}` : ''}&quot;
+                      Renders as: &quot;Adoptable Built-up Area (in Sq.ft.){(fields.adoptableBUASpec !== undefined ? fields.adoptableBUASpec : 'GF RCC').trim() ? ` ${(fields.adoptableBUASpec !== undefined ? fields.adoptableBUASpec : 'GF RCC').trim()}` : ''}&quot;
                     </p>
                   </div>
-                  <Field label="Construction Cost (Rs per sft)">
+                  <Field label="Construction Cost (Rs per Sq.ft.)">
                     <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.constructionCostPerSqft} onChange={v => handleChange('constructionCostPerSqft', v)} disabled={isReadOnly} />
                   </Field>
                   <Field label="Total Construction Value for 100% complete building (in Rs)">
@@ -1836,7 +1837,7 @@ export default function ArthanFinance({
                           <span className={activeType === 'Shop' ? 'font-black text-black underline decoration-black underline-offset-2' : 'font-medium text-black'}>Shop</span>
                           {' / '}
                           <span className={activeType === 'Office' ? 'font-black text-black underline decoration-black underline-offset-2' : 'font-medium text-black'}>Office</span>
-                          {' SBUA (in Sqft)'}
+                          {' SBUA (in Sq.ft.)'}
                         </label>
 
                         <div className="grid grid-cols-5 gap-2">
@@ -1876,7 +1877,7 @@ export default function ArthanFinance({
 
                 {/* Composite sale rate */}
                 <div className="space-y-1.5">
-                  <Field label="Composite sale rate (Rs per sqft)">
+                  <Field label="Composite sale rate (Rs per Sq.ft.)">
                     <UnitInput
                       prefix="Rs."
                       suffix="/Sq.ft."
@@ -1887,7 +1888,7 @@ export default function ArthanFinance({
                     />
                   </Field>
                   <p className="text-[11px] text-black font-medium italic">
-                    {(fields.flatPropertyType === 'NA' || fields.compositeSaleRate === 'NA') ? 'Status: NA' : 'Rate per sqft for composite valuation'}
+                    {(fields.flatPropertyType === 'NA' || fields.compositeSaleRate === 'NA') ? 'Status: NA' : 'Rate per Sq.ft. for composite valuation'}
                   </p>
                 </div>
 
@@ -1913,7 +1914,7 @@ export default function ArthanFinance({
                         <span className={activeType === 'Flat' ? 'font-black text-black underline decoration-black underline-offset-2' : 'font-medium text-black'}>Flat</span>
                         {' / '}
                         <span className={activeType === 'Office' ? 'font-black text-black underline decoration-black underline-offset-2' : 'font-medium text-black'}>Office</span>
-                        {' (Rs per sqft)'}
+                        {' (Rs per Sq.ft.)'}
                       </label>
                     );
                   })()}
@@ -1927,7 +1928,7 @@ export default function ArthanFinance({
                   <p className="text-[11px] text-black font-medium italic">
                     {(fields.flatPropertyType === 'NA' || fields.flatSBUA === 'NA' || fields.totalMarketValueApartment === 'NA')
                       ? 'Referenced from above: Property is NA (Not Applicable)'
-                      : <><strong className="font-black not-italic">{fields.flatPropertyType || 'Flat'}</strong>{` SBUA (${fields.flatSBUA || '0'} sqft) × Composite sale rate (${fields.compositeSaleRate || '0'} Rs/sqft)`}</>}
+                      : <><strong className="font-black not-italic">{fields.flatPropertyType || 'Flat'}</strong>{` SBUA (${fields.flatSBUA || '0'} Sq.ft.) × Composite sale rate (${fields.compositeSaleRate || '0'} Rs/Sq.ft.)`}</>}
                   </p>
                 </div>
               </div>
@@ -1944,7 +1945,7 @@ export default function ArthanFinance({
               <div className="grid md:grid-cols-2 gap-4">
                 {/* Government Guideline / Circle rate for Land */}
                 <div className="space-y-1.5">
-                  <Field label="Government Guideline / Circle rate for Land (Rs per sqft)">
+                  <Field label="Government Guideline / Circle rate for Land (Rs per Sq.ft.)">
                     <UnitInput
                       prefix="Rs."
                       suffix="/Sq.ft."
@@ -1955,7 +1956,7 @@ export default function ArthanFinance({
                     />
                   </Field>
                   <p className="text-[11px] text-black font-medium italic">
-                    Guideline / circle rate per sqft for land valuation
+                    Guideline / circle rate per Sq.ft. for land valuation
                   </p>
                 </div>
 
@@ -1972,14 +1973,14 @@ export default function ArthanFinance({
                   </Field>
                   <p className="text-[11px] text-black font-medium italic">
                     {fields.govtGuidelineRateLand && fields.landAreaSqft
-                      ? `Auto-calculated & referenced from: Land Area (${fields.landAreaSqft} sqft) × Govt Guideline Rate for Land (${fields.govtGuidelineRateLand} Rs/sqft)`
-                      : 'Auto-calculated: uses Land Area (In Sqft) × Govt Guideline rate for Land'}
+                      ? `Auto-calculated & referenced from: Land Area (${fields.landAreaSqft} Sq.ft.) × Govt Guideline Rate for Land (${fields.govtGuidelineRateLand} Rs/Sq.ft.)`
+                      : 'Auto-calculated: uses Land Area (In Sq.ft.) × Govt Guideline rate for Land'}
                   </p>
                 </div>
 
                 {/* Government Guideline / Circle rate for Flats */}
                 <div className="space-y-1.5">
-                  <Field label="Government Guideline / Circle rate for Flats (Rs per sqft)">
+                  <Field label="Government Guideline / Circle rate for Flats (Rs per Sq.ft.)">
                     <UnitInput
                       prefix="Rs."
                       suffix="/Sq.ft."
@@ -1990,7 +1991,7 @@ export default function ArthanFinance({
                     />
                   </Field>
                   <p className="text-[11px] text-black font-medium italic">
-                    {fields.govtGuidelineRateFlats === 'NA' ? 'Status: NA (Not applicable)' : 'Rate per sqft for flats/apartments'}
+                    {fields.govtGuidelineRateFlats === 'NA' ? 'Status: NA (Not applicable)' : 'Rate per Sq.ft. for flats/apartments'}
                   </p>
                 </div>
 
@@ -2001,7 +2002,7 @@ export default function ArthanFinance({
                       className={`${inputCls} bg-white font-bold text-black border border-teal-300`}
                       value={fields.flatValueGovtRate || 'NA'}
                       disabled={isReadOnly}
-                      placeholder="NA"
+                      placeholder="-"
                       readOnly
                     />
                   </Field>
@@ -2009,8 +2010,8 @@ export default function ArthanFinance({
                     {fields.govtGuidelineRateFlats === 'NA' || fields.flatValueGovtRate === 'NA'
                       ? 'Referenced from above: Govt Guideline Rate for Flats is NA'
                       : (fields.govtGuidelineRateFlats && (fields.adoptableBuiltUpArea || fields.flatSBUA)
-                          ? `Auto-calculated & referenced from: Adoptable Built-up Area (${fields.adoptableBuiltUpArea || fields.flatSBUA} sqft) × Govt Guideline Rate for Flats (${fields.govtGuidelineRateFlats} Rs/sqft)`
-                          : 'Auto-calculated: uses Adoptable Built-up Area (in Sqft) × Govt Guideline rate for Flats')}
+                          ? `Auto-calculated & referenced from: Adoptable Built-up Area (${fields.adoptableBuiltUpArea || fields.flatSBUA} Sq.ft.) × Govt Guideline Rate for Flats (${fields.govtGuidelineRateFlats} Rs/Sq.ft.)`
+                          : 'Auto-calculated: uses Adoptable Built-up Area (in Sq.ft.) × Govt Guideline rate for Flats')}
                   </p>
                 </div>
               </div>
@@ -2039,7 +2040,7 @@ export default function ArthanFinance({
             <Field label="Remarks / Observation">
               <textarea
                 rows={5}
-                className={inputCls}
+                className={textareaCls}
                 value={fields.remarks || ''}
                 onChange={e => handleChange('remarks', e.target.value)}
                 disabled={isReadOnly}
@@ -2153,10 +2154,10 @@ export default function ArthanFinance({
                     <input
                       type="text"
                       className={`${inputCls} bg-slate-100 text-black font-semibold pr-8 cursor-not-allowed`}
-                      value={fields.refNo || 'NA'}
+                      value={fields.refNo || ''}
                       disabled
                       readOnly
-                      placeholder="NA"
+                      placeholder="-"
                     />
                     <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1">🔒</span>
                   </div>
@@ -2171,7 +2172,7 @@ export default function ArthanFinance({
                   <div className="relative flex items-center">
                     <textarea
                       rows={2}
-                      className={`${inputCls} bg-slate-100 text-black font-semibold pr-8 cursor-not-allowed resize-none`}
+                      className={`${textareaCls} bg-slate-100 text-black font-semibold pr-8 cursor-not-allowed resize-none`}
                       value={fields.addressAsPerActualSite || fields.addressAsPerDocument || fields.addressAsPerTRF || ''}
                       disabled
                       readOnly
@@ -2295,10 +2296,10 @@ export default function ArthanFinance({
                     <input
                       type="text"
                       className={`${inputCls} bg-slate-100 text-black font-semibold pr-8 cursor-not-allowed`}
-                      value={fields.refNo || 'NA'}
+                      value={fields.refNo || ''}
                       disabled
                       readOnly
-                      placeholder="NA"
+                      placeholder="-"
                     />
                     <span className="absolute right-2.5 text-xs text-black" title="Locked: Referenced from Section 1">🔒</span>
                   </div>
@@ -2313,7 +2314,7 @@ export default function ArthanFinance({
                   <div className="relative flex items-center">
                     <textarea
                       rows={2}
-                      className={`${inputCls} bg-slate-100 text-black font-semibold pr-8 cursor-not-allowed resize-none`}
+                      className={`${textareaCls} bg-slate-100 text-black font-semibold pr-8 cursor-not-allowed resize-none`}
                       value={fields.addressAsPerActualSite || fields.addressAsPerDocument || fields.addressAsPerTRF || ''}
                       disabled
                       readOnly

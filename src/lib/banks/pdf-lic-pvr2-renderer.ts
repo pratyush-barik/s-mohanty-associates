@@ -220,7 +220,7 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
       { label: '* Code No.', val: `: ${d.codeNo || ''}` },
       { label: '*Appointing Authority:', val: `: ${d.appointingAuthority || ''}` },
       { label: '*Date of Valuation', val: `: ${d.dateOfValuation || ''}` },
-      { label: '*RERA No.(For Flats)', val: `: ${d.reraNo || 'NA'}` },
+      { label: '*RERA No.(For Flats)', val: `: ${d.reraNo || '-'}` },
     ];
 
     for (const r of metaRows) {
@@ -331,12 +331,12 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
     const inspRows = [
       { sl: 'i)', p: 'No. of Blocks/Building', app: d.noOfBlocksApproved || '', act: d.noOfBlocksActual || '' },
       { sl: 'ii)', p: 'No. of storey/ Floors', app: d.noOfFloorsApproved || '', act: d.noOfFloorsActual || '' },
-      { sl: 'iii)', p: 'Total built up area (sq.ft)', app: d.totalBuiltUpAreaApproved || '', act: d.totalBuiltUpAreaActual || '' },
-      { sl: 'iv)', p: 'Total Carpet area (approx..)', app: d.totalCarpetAreaApproved || 'NA', act: d.totalCarpetAreaActual || 'NA' },
+      { sl: 'iii)', p: 'Total built up area (Sq.ft.)', app: d.totalBuiltUpAreaApproved || '', act: d.totalBuiltUpAreaActual || '' },
+      { sl: 'iv)', p: 'Total Carpet area (approx..)', app: d.totalCarpetAreaApproved || '-', act: d.totalCarpetAreaActual || '-' },
       { sl: 'v)', p: 'No. of dwelling units', app: d.noOfDwellingUnitsApproved || '', act: d.noOfDwellingUnitsActual || '' },
       { sl: 'vi)', p: 'Plot coverage', app: d.plotCoverageApproved || '', act: d.plotCoverageActual || '' },
       { sl: 'vii)', p: 'Floor space Index (FSI)', app: d.fsiApproved || '', act: d.fsiActual || '' },
-      { sl: 'viii)', p: 'TDR', app: d.tdrApproved || 'NA', act: d.tdrActual || 'NA' },
+      { sl: 'viii)', p: 'TDR', app: d.tdrApproved || '-', act: d.tdrActual || '-' },
     ];
 
     for (const r of inspRows) {
@@ -364,7 +364,7 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
       { n: '5.', t: 'Construction Cost of the project', v: d.constructionCostOfProject || '' },
       { n: '6.', t: 'Total Cost of the Project\n(Land + Const.+ all other Charges)\ni) Unit Rate for flat\nii) Market Value of flat\niii) Guideline Rate of flat\niv) Guideline Value of flat', v: `Unit Rate for flat: ${d.unitRateForFlatMarket || ''}\nMarket Value of flat: ${d.marketValueOfFlat || ''}\nGuideline Rate: ${d.guidelineRateForFlat || ''}\nGuideline Value: ${d.guidelineValueOfFlat || ''}` },
       { n: '7.', t: 'State the Source for arriving at Market Value', v: d.sourceForArrivingAtMarketValue || '' },
-      { n: '8.', t: 'Rate per sqft for construction', v: d.ratePerSqftForConstruction || '' },
+      { n: '8.', t: 'Rate per Sq.ft. for construction', v: d.ratePerSqftForConstruction || '' },
       { n: '9.', t: 'Water resources:-', v: d.waterResources || '' },
       { n: '10.', t: 'Sewerage System', v: d.sewerageSystem || '' },
       { n: '11.', t: 'Electricity Connection', v: d.electricityConnection || '' },
@@ -378,7 +378,7 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
     ];
 
     for (const item of inspItems) {
-      this.draw3ColTableRow(wNum, wTitle, wVal, item.n, item.t, item.v);
+      this.draw3ColTableRow(wNum, wTitle, wVal, item.n, item.t, item.v, item.n === '7.' || item.n === '16.');
     }
   }
 
@@ -395,9 +395,9 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
     const wVal = CONTENT_W - wNum - wTitle;
 
     const flatRows = [
-      { n: '1.', t: 'Sale deed\ni) Undivided share of land as per sale deed\nii) Value of undivided share of land\niii) Applicant UDS in proportion to BUA\niv) If no, what should be correct UDS', v: `i) ${d.udsAsPerSaleDeed || 'NA'}\nii) ${d.valueOfUds || 'NA'}\niii) ${d.isUdsInProportionToBuiltUp || 'NA'}\niv) ${d.correctUdsIfNotProportion || 'NA'}` },
+      { n: '1.', t: 'Sale deed\ni) Undivided share of land as per sale deed\nii) Value of undivided share of land\niii) Applicant UDS in proportion to BUA\niv) If no, what should be correct UDS', v: `i) ${d.udsAsPerSaleDeed || '-'}\nii) ${d.valueOfUds || '-'}\niii) ${d.isUdsInProportionToBuiltUp || '-'}\niv) ${d.correctUdsIfNotProportion || '-'}` },
       { n: '2.', t: 'Construction agreement\ni) Specification of flat: Roof / Flooring\nii) Super Built-up area of the flat\niii) Carpet area of the flat\niv) Cost of flat as per agreement', v: `Roof: ${d.specRoof || ''}\nFlooring: ${d.specFlooring || ''}\nSuper BUA: ${d.superBuiltUpAreaFlat || ''}\nCarpet: ${d.carpetAreaFlat || ''}\nCost: ${d.costOfFlatAgreement || ''}` },
-      { n: '3.', t: 'Genuineness of rate\ni) Total cost of flat (1(ii) + 2(iv))\nii) Composite rate per Sft.\niii) Is rate genuine?\niv) If no, genuine rate?\nv) Marketability of Property', v: `Total: ${d.totalCostOfFlatTotal || ''}\nComposite rate: ${d.compositeRatePerSqft || ''}\nGenuine: ${d.isRateGenuine || ''}\n${d.genuineRateIfNot ? `Genuine rate: ${d.genuineRateIfNot}\n` : ''}Marketability: ${d.marketabilityOfProperty || 'Good'}` },
+      { n: '3.', t: 'Genuineness of rate\ni) Total cost of flat (1(ii) + 2(iv))\nii) Composite rate per Sq.ft.\niii) Is rate genuine?\niv) If no, genuine rate?\nv) Marketability of Property', v: `Total: ${d.totalCostOfFlatTotal || ''}\nComposite rate: ${d.compositeRatePerSqft || ''}\nGenuine: ${d.isRateGenuine || ''}\n${d.genuineRateIfNot ? `Genuine rate: ${d.genuineRateIfNot}\n` : ''}Marketability: ${d.marketabilityOfProperty || 'Good'}` },
     ];
 
     for (const r of flatRows) {
@@ -412,7 +412,7 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
     const wV = CONTENT_W - wS - wL;
 
     this.draw3ColTableRow(wS, wL, wV, '1.', 'Stage of Works Completed', `Percentage: ${d.valStageWorksPct || ''}\nValue: ${d.valStageWorksValue || ''}`);
-    this.draw3ColTableRow(wS, wL, wV, '2.', 'Value of undivided share of Land as per sale deed (if applicable)', d.valUdsAsPerSaleDeed || 'NA');
+    this.draw3ColTableRow(wS, wL, wV, '2.', 'Value of undivided share of Land as per sale deed (if applicable)', d.valUdsAsPerSaleDeed || '-');
     this.draw3ColTableRow(wS, wL, wV, '3.', 'Total stage value of flat as on date', d.valTotalStageValueOfFlat || '');
     this.draw3ColTableRow(wS, wL, wV, '4.', 'Usage of the Building (Residential / Commercial- if commercial- ratio)', d.valUsageOfBuilding || '');
     this.cursorY += 10;
@@ -560,7 +560,7 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
     this.cursorY += rowH;
   }
 
-  private draw3ColTableRow(wNum: number, wTitle: number, wVal: number, n: string, t: string, v: string): void {
+  private draw3ColTableRow(wNum: number, wTitle: number, wVal: number, n: string, t: string, v: string, justifyValue = false): void {
     const tLines = this.wrapText(t, wTitle - 8, FONT_SIZE_CAPTION);
     const vLines = this.wrapText(v, wVal - 8, FONT_SIZE_CAPTION);
     const maxLines = Math.max(tLines.length, vLines.length, 1);
@@ -569,7 +569,10 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
     this.checkPageBreak(rowH);
     this.drawCell(MARGIN_L, this.cursorY, wNum, rowH, n, { fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
     this.drawCell(MARGIN_L + wNum, this.cursorY, wTitle, rowH, t, { fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + wNum + wTitle, this.cursorY, wVal, rowH, v, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + wNum + wTitle, this.cursorY, wVal, rowH, v, {
+      fontSize: FONT_SIZE_CAPTION,
+      align: justifyValue ? 'justify' : 'left',
+    });
     this.cursorY += rowH;
   }
 
@@ -606,20 +609,14 @@ export class PDFLICPVR2Renderer extends PDFBankRenderer {
   }
 
   private drawTextWrapped(text: string, width: number): void {
-    const lines = this.wrapText(text, width, FONT_SIZE_CAPTION);
-    for (const l of lines) {
-      this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
-      this.cursorY += 12;
-    }
+    const h = this.drawWrappedTextAt(text, MARGIN_L, this.cursorY, width, { fontSize: FONT_SIZE_CAPTION, align: 'justify' });
+    this.cursorY += h;
   }
 
   private drawBulletPoint(title: string, body: string): void {
     const full = `•  ${title} ${body}`;
-    const lines = this.wrapText(full, CONTENT_W, FONT_SIZE_CAPTION);
-    for (const l of lines) {
-      this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
-      this.cursorY += 12;
-    }
+    const h = this.drawWrappedTextAt(full, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE_CAPTION, align: 'justify' });
+    this.cursorY += h;
   }
 
   private drawCenteredReportTitle(text: string, size = FONT_SIZE, isBold = true, isUnderline = false): void {

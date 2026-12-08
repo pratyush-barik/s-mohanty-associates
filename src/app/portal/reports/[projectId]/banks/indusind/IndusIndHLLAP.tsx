@@ -193,26 +193,26 @@ export default function IndusIndHLLAP({
       indusFlatAct_BUA: raw.indusFlatAct_BUA || '',
       indusFlatApp_Terrace: raw.indusFlatApp_Terrace || '',
       indusFlatAct_Terrace: raw.indusFlatAct_Terrace || '',
-      indusFlatApp_SBUA: raw.indusFlatApp_SBUA || 'NA',
+      indusFlatApp_SBUA: raw.indusFlatApp_SBUA || '',
       indusFlatAct_SBUA: raw.indusFlatAct_SBUA || 'NA',
       indusFlatPrevailingRate: raw.indusFlatPrevailingRate || 'NA',
       indusFlatFMV: raw.indusFlatFMV || 'NA',
       indusTerraceFMV: raw.indusTerraceFMV || 'NA',
-      indusPropertyFMVFlat: raw.indusPropertyFMVFlat || 'NA',
+      indusPropertyFMVFlat: raw.indusPropertyFMVFlat || '',
 
       // 8.c Remarks
       indusValuationRemarks: raw.indusValuationRemarks || 'NA',
 
       // 9 Deviation
       indusDeviationRows: raw.indusDeviationRows || [
-        { detail: 'Total Plot area (sq.ft)', app: '0.00 sqft', site: '0.00 sqft', dev: '0.00 sqft', pct: 'NA' },
+        { detail: 'Total Plot area (Sq.ft.)', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
         { detail: 'No. of Floors', app: '0', site: '0', dev: '-', pct: 'NA' },
         { detail: 'No. Of Units', app: '0', site: '0', dev: '-', pct: 'NA' },
-        { detail: 'Total Built-up area (sqft)', app: '0.00 sqft', site: '0.00 sqft', dev: '0.00 sqft', pct: 'NA' },
-        { detail: 'Basement', app: '0.00 sqft', site: '0.00 sqft', dev: '0.00 sqft', pct: 'NA' },
-        { detail: 'Ground Floor', app: '0.00 sqft', site: '0.00 sqft', dev: '0.00 sqft', pct: 'NA' },
-        { detail: 'First Floor', app: '0.00 sqft', site: '0.00 sqft', dev: '0.00 sqft', pct: 'NA' },
-        { detail: 'Second Floor', app: '0.00 sqft', site: '0.00 sqft', dev: '0.00 sqft', pct: 'NA' },
+        { detail: 'Total Built-up area (Sq.ft.)', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
+        { detail: 'Basement', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
+        { detail: 'Ground Floor', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
+        { detail: 'First Floor', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
+        { detail: 'Second Floor', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
         { detail: 'FSI', app: 'N.A.', site: '', dev: 'N.A.', pct: 'N.A.' },
         { detail: 'Plot Coverage', app: 'N.A.', site: '', dev: 'N.A.', pct: 'N.A.' },
       ],
@@ -313,8 +313,8 @@ export default function IndusIndHLLAP({
         indusDepreciatedConstVal: formattedNetConst,
         indusTotalFMVLandBldg: formattedFMV,
         indusFMVWords: words,
-        indusTotalAppBUA: isBldgNA ? 'NA' : `${totalAppBUA.toFixed(2)} sqft`,
-        indusTotalActBUA: isBldgNA ? 'NA' : `${totalActBUA.toFixed(2)} sqft`,
+        indusTotalAppBUA: isBldgNA ? 'NA' : `${totalAppBUA.toFixed(2)} Sq.ft.`,
+        indusTotalActBUA: isBldgNA ? 'NA' : `${totalActBUA.toFixed(2)} Sq.ft.`,
       };
     });
   }, [calculatedLandValue, totalAppBUA, totalActBUA, totalConstCost, netConstValue, totalFMV, isLandNA, isBldgNA, isBothLBNA]);
@@ -613,7 +613,7 @@ export default function IndusIndHLLAP({
               <Field label="Address of Property (at site) i.e. Postal address with Pin-code & Phone no">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.indusPropertyAddressSite}
                   onChange={(e) => updateField('indusPropertyAddressSite', e.target.value)}
                 />
@@ -621,7 +621,7 @@ export default function IndusIndHLLAP({
               <Field label="Address as per Legal Document (Khata / Plot / Mouza / Tahasil)">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.indusPropertyAddressLegal}
                   onChange={(e) => updateField('indusPropertyAddressLegal', e.target.value)}
                 />
@@ -1018,7 +1018,7 @@ export default function IndusIndHLLAP({
             <Field label="Detailed Comments & Technical Observations">
               <textarea
                 rows={3}
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 value={fields.indusSpecificComments}
                 onChange={(e) => updateField('indusSpecificComments', e.target.value)}
               />
@@ -1063,7 +1063,7 @@ export default function IndusIndHLLAP({
                   <div className="border p-4 rounded bg-slate-50 space-y-3">
                     <h5 className="text-xs font-bold uppercase tracking-wider text-slate-600">Land Valuation</h5>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                      <Field label="Land Area (sqft)">
+                      <Field label="Land Area (Sq.ft.)">
                         <UnitInput
                           className={inputCls}
                           value={fields.indusValuationLandAreaAct}
@@ -1110,9 +1110,9 @@ export default function IndusIndHLLAP({
                         <thead className="bg-slate-100 border-b">
                           <tr>
                             <th className="p-2 text-left">Floor / Item</th>
-                            <th className="p-2 text-left">Approved Area (sqft)</th>
-                            <th className="p-2 text-left">Actual Area (sqft)</th>
-                            <th className="p-2 text-left">Rate (Per sqft)</th>
+                            <th className="p-2 text-left">Approved Area (Sq.ft.)</th>
+                            <th className="p-2 text-left">Actual Area (Sq.ft.)</th>
+                            <th className="p-2 text-left">Rate (Per Sq.ft.)</th>
                             <th className="p-2 text-left">Total (Rs.)</th>
                           </tr>
                         </thead>
@@ -1346,7 +1346,7 @@ export default function IndusIndHLLAP({
               <Field label="Synthesized Remarks">
                 <textarea
                   rows={4}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.indusSynthesizedRemarks}
                   onChange={(e) => updateField('indusSynthesizedRemarks', e.target.value)}
                 />

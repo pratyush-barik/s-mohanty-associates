@@ -50,7 +50,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
       },
       {
         label: label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: false,
@@ -140,7 +140,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         { label: idx === 0 ? '5' : '', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
         { label: idx === 0 ? 'Location' : '', value: '', labelWidth: 130, valueWidth: 0, labelBold: idx === 0 },
-        { label: r.label, value: r.val || 'NA', labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
+        { label: r.label, value: r.val || '-', labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
       ]);
     });
 
@@ -169,7 +169,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: '', value: '', labelWidth: 130, valueWidth: 0 },
-      { label: 'Relation with applicant', value: this.getF('occupantRelation', 'NA'), labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
+      { label: 'Relation with applicant', value: this.getF('occupantRelation', '-'), labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
@@ -191,7 +191,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         { label: idx === 0 ? '10' : '', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
         { label: idx === 0 ? 'Building details' : '', value: '', labelWidth: 130, valueWidth: 0, labelBold: idx === 0 },
-        { label: r.label, value: r.val || 'NA', labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
+        { label: r.label, value: r.val || '-', labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
       ]);
     });
 
@@ -199,15 +199,15 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     const unitRows = [
       { label: 'Located on Floor No.', val: this.getF('unitFloorNo', 'N.A') },
       { label: 'No. of rooms', val: this.getF('unitRooms', '') },
-      { label: 'Built up area', val: formatAreaValue(this.getF('unitBuaMeasured', ''), 'Sq.ft.', 'NA') },
-      { label: 'Carpet area', val: formatAreaValue(this.getF('unitCarpetArea', ''), 'Sq.ft.', 'NA') },
-      { label: 'Remarks on view from property', val: this.getF('unitRemarksView', 'NA') },
+      { label: 'Built up area', val: formatAreaValue(this.getF('unitBuaMeasured', ''), 'Sq.ft.', '-') },
+      { label: 'Carpet area', val: formatAreaValue(this.getF('unitCarpetArea', ''), 'Sq.ft.', '-') },
+      { label: 'Remarks on view from property', val: this.getF('unitRemarksView', '-') },
     ];
     unitRows.forEach((r, idx) => {
       this.drawKeyValueRow([
         { label: idx === 0 ? '11' : '', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
         { label: idx === 0 ? 'Unit details' : '', value: '', labelWidth: 130, valueWidth: 0, labelBold: idx === 0 },
-        { label: r.label, value: r.val || 'NA', labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
+        { label: r.label, value: r.val || '-', labelWidth: 170, valueWidth: CONTENT_W - 24 - 130 - 170 },
       ]);
     });
 
@@ -270,7 +270,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     // 20. Floor Wise Area (In Sft.)
     this.drawKeyValueRow([
       { label: '20', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
-      { label: 'Floor Wise Area (In Sft.)', value: '', labelWidth: 130, valueWidth: 0, labelBold: true },
+      { label: 'Floor Wise Area (In Sq.ft.)', value: '', labelWidth: 130, valueWidth: 0, labelBold: true },
       { label: 'Basement', value: '', labelWidth: 50, valueWidth: 0, highlight: true },
       { label: 'Stilt', value: '', labelWidth: 50, valueWidth: 0, highlight: true },
       { label: 'Ground', value: '', labelWidth: 60, valueWidth: 0, highlight: true },
@@ -281,8 +281,8 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Permissible area', value: '', labelWidth: 130, valueWidth: 0 },
-      { label: '', value: this.getF('permBasement', 'NA'), labelWidth: 0, valueWidth: 50 },
-      { label: '', value: this.getF('permStilt', 'NA'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('permBasement', '-'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('permStilt', '-'), labelWidth: 0, valueWidth: 50 },
       { label: '', value: this.getF('permGround', ''), labelWidth: 0, valueWidth: 60 },
       { label: '', value: this.getF('permFirst', ''), labelWidth: 0, valueWidth: 60 },
       { label: '', value: this.getF('permSecond', ''), labelWidth: 0, valueWidth: 55 },
@@ -291,8 +291,8 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Total Constructed', value: '', labelWidth: 130, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('constBasement', 'NA'), labelWidth: 0, valueWidth: 50 },
-      { label: '', value: this.getF('constStilt', 'NA'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('constBasement', '-'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('constStilt', '-'), labelWidth: 0, valueWidth: 50 },
       { label: '', value: this.getF('constGround', ''), labelWidth: 0, valueWidth: 60 },
       { label: '', value: this.getF('constFirst', ''), labelWidth: 0, valueWidth: 60 },
       { label: '', value: this.getF('constSecond', ''), labelWidth: 0, valueWidth: 55 },
@@ -309,8 +309,8 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '21', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
       { label: '(A)Description of Constructed Area and Rates', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
-      { label: 'Area(Sft.)', value: '', labelWidth: 70, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Rate (Sft.)', value: '', labelWidth: 75, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Area(Sq.ft.)', value: '', labelWidth: 70, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Rate (Sq.ft.)', value: '', labelWidth: 75, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Amount', value: '', labelWidth: CONTENT_W - 389, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
@@ -321,7 +321,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'A. Land', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
-      { label: `${landArea}Sq.ft`, value: '', labelWidth: 70, valueWidth: 0 },
+      { label: `${landArea}Sq.ft.`, value: '', labelWidth: 70, valueWidth: 0 },
       { label: `Rs. ${formatIndianCurrency(Number(landRate))}/-`, value: '', labelWidth: 75, valueWidth: 0 },
       { label: `Rs. ${formatIndianCurrency(landVal)}/-`, value: '', labelWidth: CONTENT_W - 389, valueWidth: 0, labelBold: true },
     ]);
@@ -334,7 +334,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: constrDesc, value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
-      { label: `${constrArea}Sqft`, value: '', labelWidth: 70, valueWidth: 0 },
+      { label: `${constrArea}Sq.ft.`, value: '', labelWidth: 70, valueWidth: 0 },
       { label: `Rs. ${formatIndianCurrency(Number(constrRate))}/-`, value: '', labelWidth: 75, valueWidth: 0 },
       { label: `Rs. ${formatIndianCurrency(constrVal)}/-`, value: '', labelWidth: CONTENT_W - 389, valueWidth: 0 },
     ]);
@@ -366,12 +366,12 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: '', value: this.getF('amenityCarParking', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityPlc', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityIdc', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityEdc', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityPowerBackup', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityOther', 'NA'), labelWidth: 0, valueWidth: CONTENT_W - 24 - 5 * amColW },
+      { label: '', value: this.getF('amenityCarParking', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityPlc', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityIdc', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityEdc', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityPowerBackup', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityOther', '-'), labelWidth: 0, valueWidth: CONTENT_W - 24 - 5 * amColW },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
@@ -382,7 +382,7 @@ export class PDFPNBHousingRenderer extends PDFBankRenderer {
     const totalMarketVal = Number(this.getF('totalMarketValue', landVal + constrVal));
     const forcedSalePct = Number(this.getF('forcedSalePercent', 80));
     const forcedSaleVal = Number(this.getF('forcedSaleValue', Math.round((totalMarketVal * forcedSalePct) / 100)));
-    const approxRentals = formatRupeesValue(this.getF('approxRentals', ''), 'NA');
+    const approxRentals = formatRupeesValue(this.getF('approxRentals', ''), '-');
 
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },

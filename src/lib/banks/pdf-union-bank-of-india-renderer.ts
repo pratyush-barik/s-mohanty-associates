@@ -86,7 +86,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const valueW = CONTENT_W - labelW;
     super.drawKeyValueRow([{
       label,
-      value: value || 'NA',
+      value: value || '-',
       labelWidth: labelW,
       valueWidth: valueW,
       highlight,
@@ -303,9 +303,16 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseSafeFloat(this.fv(`ubiService_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
 
     const calcTotalGovt = landGovtValue + amenitiesMarketValue + miscMarketValue + servicesMarketValue;
+    const realizablePctRaw = this.fields.ubiRealizablePct !== undefined ? String(this.fields.ubiRealizablePct) : '95';
+    const distressPctRaw = this.fields.ubiDistressPct !== undefined ? String(this.fields.ubiDistressPct) : '85';
+    const realizablePct = realizablePctRaw === '' ? 0 : Math.min(100, parseSafeFloat(realizablePctRaw) || 0);
+    const distressPct = distressPctRaw === '' ? 0 : Math.min(100, parseSafeFloat(distressPctRaw) || 0);
+    const realizablePctLabel = realizablePctRaw !== '' ? realizablePctRaw : '0';
+    const distressPctLabel = distressPctRaw !== '' ? distressPctRaw : '0';
+
     const calcTotalMarket = landMarketValue + buildingMarketValue + amenitiesMarketValue + miscMarketValue + servicesMarketValue;
-    const calcTotalRealizable = calcTotalMarket * 0.95;
-    const calcTotalDistress = calcTotalMarket * 0.85;
+    const calcTotalRealizable = calcTotalMarket * (realizablePct / 100);
+    const calcTotalDistress = calcTotalMarket * (distressPct / 100);
 
     const presentMarketValue = Math.round(calcTotalMarket / 1000) * 1000;
     const realizableValue = Math.round(calcTotalRealizable / 1000) * 1000;
@@ -338,7 +345,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     this.cursorY += 16;
 
     // ── 5 & 6. Purpose of Valuation ──
-    const purposeText = this.fv('ubiPurposeOfValuation') || 'NA';
+    const purposeText = this.fv('ubiPurposeOfValuation') || '-';
     // Render as italic bold: "PURPOSE : <value>"
     const purposeStr = `PURPOSE : ${purposeText.toUpperCase()}`;
     const purposeClean = this.sanitizeText(purposeStr);
@@ -409,8 +416,8 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
 
     let allRows: string[][] = [
       ['1.', 'Purpose for which the valuation is made', '', sec2Purpose],
-      ['2.', 'a)', 'Date of inspection', formatReportDate(this.fv('ubiDateOfInspection')) || 'NA'],
-      ['',   'b)', 'Date on which the valuation is made', formatReportDate(this.fv('ubiDateOfValuationMade')) || 'NA'],
+      ['2.', 'a)', 'Date of inspection', formatReportDate(this.fv('ubiDateOfInspection')) || '-'],
+      ['',   'b)', 'Date on which the valuation is made', formatReportDate(this.fv('ubiDateOfValuationMade')) || '-'],
       ['3.', 'List of documents produced for perusal', '', '']
     ];
     let allMerges = [
@@ -439,11 +446,11 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
       }
     }
 
-    allRows.push(['4.', 'Name of the owner(s) and his / their address (es) with Phone no. (details of share of each owner incase of joint ownership)', '', this.fv('ubiOwnerNamesAddresses') || 'NA']);
+    allRows.push(['4.', 'Name of the owner(s) and his / their address (es) with Phone no. (details of share of each owner incase of joint ownership)', '', this.fv('ubiOwnerNamesAddresses') || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
 
-    allRows.push(['5.', 'Brief description of the property\n(Including leasehold / freehold etc)', '', this.fv('ubiBriefDescription') || 'NA']);
+    allRows.push(['5.', 'Brief description of the property\n(Including leasehold / freehold etc)', '', this.fv('ubiBriefDescription') || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
 
@@ -453,11 +460,11 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     rIdx++;
 
     const locFields = [
-      ['a)', 'Plot No. / Survey No.', this.fv('ubiPlotNo') || 'NA'],
-      ['b)', 'Door No.', this.fv('ubiDoorNo') || 'NA'],
-      ['c)', 'T. S. No. / Village', this.fv('ubiTSNoVillage') || 'NA'],
-      ['d)', 'Ward / Taluka', this.fv('ubiWardTaluka') || 'NA'],
-      ['e)', 'Mandal / District', this.fv('ubiMandalDistrict') || 'NA'],
+      ['a)', 'Plot No. / Survey No.', this.fv('ubiPlotNo') || '-'],
+      ['b)', 'Door No.', this.fv('ubiDoorNo') || '-'],
+      ['c)', 'T. S. No. / Village', this.fv('ubiTSNoVillage') || '-'],
+      ['d)', 'Ward / Taluka', this.fv('ubiWardTaluka') || '-'],
+      ['e)', 'Mandal / District', this.fv('ubiMandalDistrict') || '-'],
     ];
 
     // allMerges.push({ sr: p6StartRow, sc: 0, er: p6StartRow + locFields.length, ec: 0 });
@@ -470,7 +477,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const pinCode = this.fv('ubiPinCode');
     const finalPostal = pinCode ? (postalAddress ? `${postalAddress}. Pin: ${pinCode}` : `Pin: ${pinCode}`) : postalAddress;
     
-    allRows.push(['7.', 'Postal address of the property', '', finalPostal || 'NA']);
+    allRows.push(['7.', 'Postal address of the property', '', finalPostal || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
 
@@ -512,20 +519,20 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     });
 
     // Point 8: City / Town
-    allRows.push(['8.', 'City / Town', '', this.fv('ubiCityTown') || 'NA', '']);
+    allRows.push(['8.', 'City / Town', '', this.fv('ubiCityTown') || '-', '']);
     // allMerges.push({ sr: rIdx, sc: 0, er: rIdx + 3, ec: 0 }); // 8. vertically
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 }); // City/Town
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
-    allRows.push(['', 'Residential Area', '', this.fv('ubiResidentialArea') || 'NA', '']);
+    allRows.push(['', 'Residential Area', '', this.fv('ubiResidentialArea') || '-', '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
-    allRows.push(['', 'Commercial Area', '', this.fv('ubiCommercialArea') || 'NA', '']);
+    allRows.push(['', 'Commercial Area', '', this.fv('ubiCommercialArea') || '-', '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
-    allRows.push(['', 'Industrial Area', '', this.fv('ubiIndustrialArea') || 'NA', '']);
+    allRows.push(['', 'Industrial Area', '', this.fv('ubiIndustrialArea') || '-', '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
@@ -535,27 +542,27 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     // allMerges.push({ sr: rIdx, sc: 0, er: rIdx + 2, ec: 0 }); // 9. vertically
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 4 });
     rIdx++;
-    allRows.push(['', 'i)', 'High / Middle / Poor', this.fv('ubiClassHighMiddlePoor') || 'NA', '']);
+    allRows.push(['', 'i)', 'High / Middle / Poor', this.fv('ubiClassHighMiddlePoor') || '-', '']);
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
-    allRows.push(['', 'ii)', 'Urban / Semi Urban / Rural', this.fv('ubiClassUrbanRural') || 'NA', '']);
+    allRows.push(['', 'ii)', 'Urban / Semi Urban / Rural', this.fv('ubiClassUrbanRural') || '-', '']);
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
 
     // Point 10
-    allRows.push(['10.', 'Coming under Corporation limit/ Village Panchayat / Municipality', '', this.fv('ubiCorporationLimit') || 'NA', '']);
+    allRows.push(['10.', 'Coming under Corporation limit/ Village Panchayat / Municipality', '', this.fv('ubiCorporationLimit') || '-', '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
 
     // Point 11
-    allRows.push(['11.', 'Whether covered under any State / Central Govt. enactments (e.g. Urban Land Ceiling Act) or notified under agency area / scheduled area / cantonment area', '', this.fv('ubiCoveredUnderEnactments') || 'NA', '']);
+    allRows.push(['11.', 'Whether covered under any State / Central Govt. enactments (e.g. Urban Land Ceiling Act) or notified under agency area / scheduled area / cantonment area', '', this.fv('ubiCoveredUnderEnactments') || '-', '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
 
     // Point 12
-    allRows.push(['12.', 'In case it is an agricultural land, any conversion to house site plots is contemplated', '', this.fv('ubiAgriculturalConversion') || 'NA', '']);
+    allRows.push(['12.', 'In case it is an agricultural land, any conversion to house site plots is contemplated', '', this.fv('ubiAgriculturalConversion') || '-', '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
@@ -569,16 +576,16 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     allRows.push(['', '', '', 'As per Sketch Map', 'As per Verification']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'East', '', boundaries.sketchEast || 'NA', boundaries.verifyEast || 'NA']);
+    allRows.push(['', 'East', '', boundaries.sketchEast || '-', boundaries.verifyEast || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'West', '', boundaries.sketchWest || 'NA', boundaries.verifyWest || 'NA']);
+    allRows.push(['', 'West', '', boundaries.sketchWest || '-', boundaries.verifyWest || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'North', '', boundaries.sketchNorth || 'NA', boundaries.verifyNorth || 'NA']);
+    allRows.push(['', 'North', '', boundaries.sketchNorth || '-', boundaries.verifyNorth || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'South', '', boundaries.sketchSouth || 'NA', boundaries.verifySouth || 'NA']);
+    allRows.push(['', 'South', '', boundaries.sketchSouth || '-', boundaries.verifySouth || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
 
@@ -594,16 +601,16 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     allRows.push(['', '', '', 'As per the Deed', 'Actual']);
     // no merge needed for col 1-2, already handled by previous row merge
     rIdx++;
-    allRows.push(['', 'East', '', dimensions.deedEast || 'NA', dimensions.actualEast || 'NA']);
+    allRows.push(['', 'East', '', dimensions.deedEast || '-', dimensions.actualEast || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'West', '', dimensions.deedWest || 'NA', dimensions.actualWest || 'NA']);
+    allRows.push(['', 'West', '', dimensions.deedWest || '-', dimensions.actualWest || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'North', '', dimensions.deedNorth || 'NA', dimensions.actualNorth || 'NA']);
+    allRows.push(['', 'North', '', dimensions.deedNorth || '-', dimensions.actualNorth || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'South', '', dimensions.deedSouth || 'NA', dimensions.actualSouth || 'NA']);
+    allRows.push(['', 'South', '', dimensions.deedSouth || '-', dimensions.actualSouth || '-']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
 
@@ -616,13 +623,13 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
       lon ? `Longitude: ${lon}` : '',
       coords ? `Coordinates: ${coords}` : ''
     ].filter(Boolean).join(', ');
-    allRows.push(['14.2', 'Latitude, Longitude and Coordinates of\nthe site', '', latLongStr || 'NA', '']);
+    allRows.push(['14.2', 'Latitude, Longitude and Coordinates of\nthe site', '', latLongStr || '-', '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
 
     // Point 15
-    allRows.push(['15.', 'Extent of the site', '', this.fv('ubiExtentOfSite') || 'NA', '']);
+    allRows.push(['15.', 'Extent of the site', '', this.fv('ubiExtentOfSite') || '-', '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
@@ -639,15 +646,15 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
     const sftValue = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minArea * 43560);
     const calcExtent = minArea > 0 
-      ? `Total Area: Ac. ${minArea} Dec i.e. ${sftValue} Sft` 
-      : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sft';
+      ? `Total Area: Ac. ${minArea} Dec i.e. ${sftValue} Sq.ft.` 
+      : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sq.ft.';
     allRows.push(['16.', 'Extent of the site considered for valuation (least of 14 A & 14 B)', '', calcExtent, '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
 
     // Point 17
-    let occStr = this.fv('ubiOccupancy') || 'NA';
+    let occStr = this.fv('ubiOccupancy') || '-';
     if (this.fv('ubiOccupancyDetails')) occStr += `\n${this.fv('ubiOccupancyDetails')}`;
     allRows.push(['17.', 'Whether occupied by the owner/ tenant? If occupied by tenant, since how long? Rent Received per month.', '', occStr, '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
@@ -712,35 +719,39 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     this.drawSectionHeader('PART II — CHARACTERISTICS OF THE SITE');
 
     let allRows: string[][] = [
-      ['1.', 'Classification of locality', this.fv('ubiClassificationOfLocality') || 'NA'],
-      ['2.', 'Development of surrounding areas', this.fv('ubiDevelopmentOfSurrounding') || 'NA'],
-      ['3.', 'Possibility of frequent flooding / sub-merging', this.fv('ubiFloodingPossibility') || 'NA'],
-      ['4.', 'Feasibility to the Civic amenities like school, hospital, bus stop, market etc.', this.fv('ubiCivicAmenities') || 'NA'],
-      ['5.', 'Level of land with topographical Conditions', this.fv('ubiLevelOfLand') || 'NA'],
-      ['6.', 'Shape of land', this.fv('ubiShapeOfLand') || 'NA'],
-      ['7.', 'Type of use to which it can be put', this.fv('ubiTypeOfUse') || 'NA'],
-      ['8.', 'Any usage restriction', this.fv('ubiUsageRestriction') || 'NA'],
+      ['1.', 'Classification of locality', this.fv('ubiClassificationOfLocality') || '-'],
+      ['2.', 'Development of surrounding areas', this.fv('ubiDevelopmentOfSurrounding') || '-'],
+      ['3.', 'Possibility of frequent flooding / sub-merging', this.fv('ubiFloodingPossibility') || '-'],
+      ['4.', 'Feasibility to the Civic amenities like school, hospital, bus stop, market etc.', this.fv('ubiCivicAmenities') || '-'],
+      ['5.', 'Level of land with topographical Conditions', this.fv('ubiLevelOfLand') || '-'],
+      ['6.', 'Shape of land', this.fv('ubiShapeOfLand') || '-'],
+      ['7.', 'Type of use to which it can be put', this.fv('ubiTypeOfUse') || '-'],
+      ['8.', 'Any usage restriction', this.fv('ubiUsageRestriction') || '-'],
       ['9.', 'Is plot in town planning approved layout?', this.fv('ubiTownPlanningApproved') || 'NA'],
       ['10.', 'Corner plot or intermittent plot?', this.fv('ubiCornerOrIntermittent') || 'NA'],
-      ['11.', 'Road facilities', this.fv('ubiRoadFacilities') || 'NA'],
-      ['12.', 'Type of road available at present', this.fv('ubiTypeOfRoad') || 'NA'],
-      ['13.', 'Width of road – is it below 20 ft. or more than 20 ft.', this.fv('ubiWidthOfRoad') || 'NA'],
+      ['11.', 'Road facilities', this.fv('ubiRoadFacilities') || '-'],
+      ['12.', 'Type of road available at present', this.fv('ubiTypeOfRoad') || '-'],
+      ['13.', 'Width of road – is it below 20 ft. or more than 20 ft.', this.fv('ubiWidthOfRoad') || '-'],
       ['14.', 'Is it a land – locked land?', this.fv('ubiLandLocked') || 'NA'],
-      ['15.', 'Water potentiality', this.fv('ubiWaterPotentiality') || 'NA'],
-      ['16.', 'Underground sewerage system', this.fv('ubiSewerage') || 'NA'],
+      ['15.', 'Water potentiality', this.fv('ubiWaterPotentiality') || '-'],
+      ['16.', 'Underground sewerage system', this.fv('ubiSewerage') || '-'],
       ['17.', 'Is power supply available at the site?', this.fv('ubiPowerSupply') || 'NA'],
-      ['18.', 'Advantage of the site', this.fv('ubiAdvantageOfSite') || 'NA'],
-      ['19.', 'Special remarks, if any, like threat of acquisition of land for public service purposes, road widening or applicability of CRZ provisions etc. (Distance from sea-coast / tidal level must be incorporated)', this.fv('ubiSpecialRemarks') || 'NA'],
+      ['18.', 'Advantage of the site', this.fv('ubiAdvantageOfSite') || '-'],
+      ['19.', 'Special remarks, if any, like threat of acquisition of land for public service purposes, road widening or applicability of CRZ provisions etc. (Distance from sea-coast / tidal level must be incorporated)', this.fv('ubiSpecialRemarks') || '-'],
     ];
 
     const styleOpts = (ri: number, ci: number) => {
-      let align: 'left' | 'center' | 'right' = 'left';
+      let align: 'left' | 'center' | 'right' | 'justify' = 'left';
       let bold = false;
       let fillColor: any = undefined;
       let bgOpacity = 0.5;
       let hideBorder: any = undefined;
 
       const row = allRows[ri];
+
+      if (row[0] === '19.' && ci >= 1) {
+        align = 'justify';
+      }
 
       if (ci === 0) {
         if (row[0] === '') {
@@ -791,8 +802,8 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const areaSft = minArea * 43560;
     const areaSftFormatted = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(areaSft);
     const calcTotalExtent = minArea > 0
-      ? `Total Area: Ac. ${minArea} Dec i.e. ${areaSftFormatted} Sft`
-      : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sft';
+      ? `Total Area: Ac. ${minArea} Dec i.e. ${areaSftFormatted} Sq.ft.`
+      : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sq.ft.';
     const displayTotalExtent = this.fields.ubiLandTotalExtentEditOn ? this.fv('ubiLandTotalExtent') : calcTotalExtent;
 
     // Field 4: Guideline rate
@@ -800,36 +811,40 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const acreValue = parseSafeFloat(this.fv('ubiGovtBenchmarkPerAcre', '0')) || 0;
     const sftRate = acreValue > 0 ? Math.round(acreValue / 43560) : 0;
     const totalGuideline = areaSft > 0 && sftRate > 0 ? Math.round(areaSft * sftRate) : 0;
-    const guidelineStr1 = acreValue > 0 ? `Govt. Benchmark Value: Rs.${fmtINR(acreValue)}/- Per Acre i.e. Rs.${fmtINR(sftRate)}/- Per Sft` : 'Govt. Benchmark Value: Rs.00.00/- Per Acre i.e. Rs.00.00/- Per Sft';
-    const guidelineStr2 = totalGuideline > 0 ? `Guideline Value of Land= ${areaSftFormatted} Sft X Rs.${fmtINR(sftRate)}/- Per Sft = Rs.${fmtINR(totalGuideline)}/-` : 'Guideline Value of Land= 00.00 Sft X Rs.00.00/- Per Sft = Rs.00.00/-';
+    const guidelineStr1 = acreValue > 0 ? `Govt. Benchmark Value: Rs.${fmtINR(acreValue)}/- Per Acre i.e. Rs.${fmtINR(sftRate)}/- Per Sq.ft.` : 'Govt. Benchmark Value: Rs.00.00/- Per Acre i.e. Rs.00.00/- Per Sq.ft.';
+    const guidelineStr2 = totalGuideline > 0 ? `Guideline Value of Land= ${areaSftFormatted} Sq.ft. X Rs.${fmtINR(sftRate)}/- Per Sq.ft. = Rs.${fmtINR(totalGuideline)}/-` : 'Guideline Value of Land= 00.00 Sq.ft. X Rs.00.00/- Per Sq.ft. = Rs.00.00/-';
 
     // Field 6: Estimated value
     const adoptedRate = parseSafeFloat(this.fv('ubiAdoptedRate', '0')) || 0;
     const estimatedValue = areaSft > 0 && adoptedRate > 0 ? Math.round(areaSft * adoptedRate) : 0;
     const calcEstimatedStr = estimatedValue > 0
-      ? `Total Market Value of Land: ${areaSftFormatted} Sft X Rs.${fmtINR(adoptedRate)}/- Per Sft = Rs.${fmtINR(estimatedValue)}/-`
-      : 'Total Market Value of Land: 0.00 Sft X Rs.0/- Per Sft = Rs.0/-';
+      ? `Total Market Value of Land: ${areaSftFormatted} Sq.ft. X Rs.${fmtINR(adoptedRate)}/- Per Sq.ft. = Rs.${fmtINR(estimatedValue)}/-`
+      : 'Total Market Value of Land: 0.00 Sq.ft. X Rs.0/- Per Sq.ft. = Rs.0/-';
 
     let allRows: string[][] = [
       ['1.', 'Size of plot', ''],
       ['', 'North & South', displayNS || 'As Per Sketch Map'],
       ['', 'East & West', displayEW || 'As Per Sketch Map'],
       ['2.', 'Total extent of the plot', displayTotalExtent],
-      ['3.', 'Prevailing market rate (Along with details /reference of at least two latest deals/ transactions with respect to adjacent properties in the areas)', this.fv('ubiPrevailingMarketRate') || 'NA'],
+      ['3.', 'Prevailing market rate (Along with details /reference of at least two latest deals/ transactions with respect to adjacent properties in the areas)', this.fv('ubiPrevailingMarketRate') || '-'],
       ['4.', 'Guideline rate obtained from the Registrar\'s\u00A0Office (an evidence thereof to be enclosed)', guidelineStr1],
       ['', 'Guideline Value', guidelineStr2],
-      ['5.', 'Assessed / adopted rate of valuation', formatRatePerUnitValue(this.fv('ubiAdoptedRate'), 'Sq.ft.', 'NA')],
+      ['5.', 'Assessed / adopted rate of valuation', formatRatePerUnitValue(this.fv('ubiAdoptedRate'), 'Sq.ft.', '-')],
       ['6.', 'Estimated value of land', calcEstimatedStr]
     ];
 
     const styleOpts = (ri: number, ci: number) => {
-      let align: 'left' | 'center' | 'right' = 'left';
+      let align: 'left' | 'center' | 'right' | 'justify' = 'left';
       let bold = false;
       let fillColor: any = undefined;
       let bgOpacity = 0.5;
       let hideBorder: any = undefined;
 
       const row = allRows[ri];
+
+      if (row[0] === '19.' && ci >= 1) {
+        align = 'justify';
+      }
 
       if (ci === 0) {
         if (row[0] === '') {
@@ -865,30 +880,30 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const yearOfConstruction = this.extractYearOfConstruction();
     const calcAge = yearOfConstruction > 0 ? (currentYear - yearOfConstruction) : 0;
 
-    const displayYoc = this.fv('ubiYearOfConstruction') || 'NA';
+    const displayYoc = this.fv('ubiYearOfConstruction') || '-';
 
     const plinthApproval = this.fv('ubiPlinthAreaApproval');
     const plinthActual = this.fv('ubiPlinthAreaActual');
-    let plinthVal = [plinthApproval, plinthActual].filter(Boolean).join('\n') || 'NA';
+    let plinthVal = [plinthApproval, plinthActual].filter(Boolean).join('\n') || '-';
 
     // ──────────────────────────────────────────────────────────
     // Table 1: Technical details
     let t1Rows: string[][] = [
       ['1.', 'Technical details of the building', '', ''],
-      ['a)', 'Type of Building (Residential / Commercial/ Industrial)', '', this.fv('ubiBuildingType') || 'NA'],
-      ['b)', 'Type of construction (Load bearing / RCC/ Steel Framed)', '', this.fv('ubiConstructionType') || 'NA'],
+      ['a)', 'Type of Building (Residential / Commercial/ Industrial)', '', this.fv('ubiBuildingType') || '-'],
+      ['b)', 'Type of construction (Load bearing / RCC/ Steel Framed)', '', this.fv('ubiConstructionType') || '-'],
       ['c)', 'Year of construction', '', displayYoc],
-      ['d)', 'Number of floors and height of each floor including basement, if any', '', this.fv('ubiFloorsDescription') || 'NA'],
+      ['d)', 'Number of floors and height of each floor including basement, if any', '', this.fv('ubiFloorsDescription') || '-'],
       ['e)', 'Plinth area floor-wise', '', plinthVal],
       ['f)', 'Condition of the building', '', ''],
-      ['', 'i)', 'Exterior \u2013 Excellent, Good, Normal, Poor', this.fv('ubiConditionExterior') || 'NA'],
-      ['', 'ii)', 'Interior - Excellent, Good, Normal, Poor', this.fv('ubiConditionInterior') || 'NA'],
-      ['g)', 'Date of issue and validity of layout of approved map / plan', '', this.fv('ubiApprovedMapDate') || 'NA'],
-      ['h)', 'Approved map / plan issuing authority', '', this.fv('ubiApprovedMapAuthority') || 'NA'],
-      ['i)', 'Whether genuineness or authenticity of approved map / plan is verified', '', this.fv('ubiApprovedMapVerified') || 'NA'],
-      ['j)', 'Any other comments by our empanelled valuers on authentic of approved plan', '', this.fv('ubiApprovedMapComments') || 'NA'],
+      ['', 'i)', 'Exterior \u2013 Excellent, Good, Normal, Poor', this.fv('ubiConditionExterior') || '-'],
+      ['', 'ii)', 'Interior - Excellent, Good, Normal, Poor', this.fv('ubiConditionInterior') || '-'],
+      ['g)', 'Date of issue and validity of layout of approved map / plan', '', this.fv('ubiApprovedMapDate') || '-'],
+      ['h)', 'Approved map / plan issuing authority', '', this.fv('ubiApprovedMapAuthority') || '-'],
+      ['i)', 'Whether genuineness or authenticity of approved map / plan is verified', '', this.fv('ubiApprovedMapVerified') || '-'],
+      ['j)', 'Any other comments by our empanelled valuers on authentic of approved plan', '', this.fv('ubiApprovedMapComments') || '-'],
       ['k)', 'Age of the Building', '', this.fields.ubiBuildingAgeEditOn ? formatYearsValue(this.fv('ubiBuildingAge'), '0 Years') : (calcAge > 0 ? formatYearsValue(calcAge, '0 Years') : '0 Years')],
-      ['l)', 'Residual life of the building', '', formatYearsValue(this.fv('ubiResidualLife'), 'NA')],
+      ['l)', 'Residual life of the building', '', formatYearsValue(this.fv('ubiResidualLife'), '-')],
     ];
 
     let t1Merges = [];
@@ -938,7 +953,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     ];
     for (let i = 0; i < structKeys.length; i++) {
       const key = structKeys[i];
-      const gVal = [structural[`${key}_ground`] || structural[`${key}_groundCustom`], structural[`${key}_groundInput`]].filter(Boolean).join(' ') || 'NA';
+      const gVal = [structural[`${key}_ground`] || structural[`${key}_groundCustom`], structural[`${key}_groundInput`]].filter(Boolean).join(' ') || '-';
       const oVal = this.fields.ubiOtherFloorsNA ? 'NA' : ([structural[`${key}_other`] || structural[`${key}_otherCustom`], structural[`${key}_otherInput`]].filter(Boolean).join(' ') || 'NA');
       t2Rows.push([
         `${i + 1}.`,
@@ -965,36 +980,36 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     
     let t3Rows: string[][] = [
       ['S.\nNo.', 'Description', '', ''],
-      ['1.', 'Compound wall', '', this.fv('ubiCompoundWall') || 'NA'],
+      ['1.', 'Compound wall', '', this.fv('ubiCompoundWall') || '-'],
     ];
     if (this.fv('ubiCompoundWall') === 'Yes') {
       t3Rows.push(
-        ['', 'Height', '', this.fv('ubiCompoundWallHeight') || 'NA'],
-        ['', 'Length', '', this.fv('ubiCompoundWallLength') || 'NA'],
-        ['', 'Type', '', this.fv('ubiCompoundWallType') || 'NA']
+        ['', 'Height', '', this.fv('ubiCompoundWallHeight') || '-'],
+        ['', 'Length', '', this.fv('ubiCompoundWallLength') || '-'],
+        ['', 'Type', '', this.fv('ubiCompoundWallType') || '-']
       );
     }
 
     t3Rows.push(
       ['', 'Type of construction', '', ''],
       ['', 'Electrical installation', '', ''],
-      ['2.', 'Type of wiring', '', this.fv('ubiElectricalWiring') || 'NA'],
-      ['', 'Class of fittings (superior / ordinary / poor)', '', this.fv('ubiElectricalFittings') || 'NA'],
-      ['', 'Number of light points', '', this.fv('ubiElectricalLightPoints') || 'NA'],
-      ['', 'Fan points', '', this.fv('ubiElectricalFanPoints') || 'NA'],
-      ['', 'Spare plug points', '', this.fv('ubiElectricalPlugPoints') || 'NA'],
+      ['2.', 'Type of wiring', '', this.fv('ubiElectricalWiring') || '-'],
+      ['', 'Class of fittings (superior / ordinary / poor)', '', this.fv('ubiElectricalFittings') || '-'],
+      ['', 'Number of light points', '', this.fv('ubiElectricalLightPoints') || '-'],
+      ['', 'Fan points', '', this.fv('ubiElectricalFanPoints') || '-'],
+      ['', 'Spare plug points', '', this.fv('ubiElectricalPlugPoints') || '-'],
       ['', 'Any other item', '', 'NA'],
-      ['', 'Plumbing installation', '', this.fv('ubiPlumbing') || 'NA']
+      ['', 'Plumbing installation', '', this.fv('ubiPlumbing') || '-']
     );
 
     if (this.fv('ubiPlumbing') === 'Yes') {
       t3Rows.push(
-        ['3.', 'a)', 'No. of water closets and their type', this.fv('ubiWaterClosets') || 'NA'],
-        ['', 'b)', 'No. of wash basins', this.fv('ubiWashBasins') || 'NA'],
-        ['', 'c)', 'No. of urinals', this.fv('ubiUrinals') || 'NA'],
-        ['', 'd)', 'No. of bath tubs', this.fv('ubiBathTubs') || 'NA'],
-        ['', 'e)', 'Water meter, taps, etc.', this.fv('ubiWaterMeterTaps') || 'NA'],
-        ['', 'f)', 'Any other fixtures', this.fv('ubiOtherFixtures') || 'NA']
+        ['3.', 'a)', 'No. of water closets and their type', this.fv('ubiWaterClosets') || '-'],
+        ['', 'b)', 'No. of wash basins', this.fv('ubiWashBasins') || '-'],
+        ['', 'c)', 'No. of urinals', this.fv('ubiUrinals') || '-'],
+        ['', 'd)', 'No. of bath tubs', this.fv('ubiBathTubs') || '-'],
+        ['', 'e)', 'Water meter, taps, etc.', this.fv('ubiWaterMeterTaps') || '-'],
+        ['', 'f)', 'Any other fixtures', this.fv('ubiOtherFixtures') || '-']
       );
     }
 
@@ -1051,7 +1066,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const buildingRows: any[] = this.fields.ubiBuildingValuationRows || [];
     if (buildingRows.length > 0) {
       let mergedData = [
-        ['PARTICULARS OF ITEMS', 'PLINTH AREA IN SQFT', 'ROOF HEIGHT', 'AGE OF THE BUILDING IN YEARS', 'REPLACEMENT RATE OF CONSTRUCTION', 'ESTIMATED REPLACEMENT COST OF CONSTRUCTION', 'DEPRECIATION AMOUNT IN RS. (1% per Anm)', 'NET VALUE AFTER DEPRECIATION']
+        ['PARTICULARS OF ITEMS', 'PLINTH AREA IN SQ.FT.', 'ROOF HEIGHT', 'AGE OF THE BUILDING IN YEARS', 'REPLACEMENT RATE OF CONSTRUCTION', 'ESTIMATED REPLACEMENT COST OF CONSTRUCTION', 'DEPRECIATION AMOUNT IN RS. (1% per Anm)', 'NET VALUE AFTER DEPRECIATION']
       ];
       let totalNet = 0;
       for (const row of buildingRows) {
@@ -1241,8 +1256,8 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
       { label: 'SERVICES', govtVal: 0, marketVal: servicesMarketValue },
     ].map(row => ({
       ...row,
-      realizableVal: row.marketVal * 0.95,
-      distressVal: row.marketVal * 0.85
+      realizableVal: row.marketVal * (Math.min(100, parseSafeFloat(this.fields.ubiRealizablePct !== undefined ? String(this.fields.ubiRealizablePct) : '95') || 0) / 100),
+      distressVal: row.marketVal * (Math.min(100, parseSafeFloat(this.fields.ubiDistressPct !== undefined ? String(this.fields.ubiDistressPct) : '85') || 0) / 100)
     }));
 
     const fmtINR = (val: number) => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
@@ -1299,7 +1314,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
       }
     } else {
       this.drawTable(
-        ['PARTICULARS', 'GOVT. VALUE IN RS.', 'MARKET VALUE IN RS.', 'REALIZABLE VALUE (95%)', 'DISTRESS VALUE (85%)'],
+        ['PARTICULARS', 'GOVT. VALUE IN RS.', 'MARKET VALUE IN RS.', `REALIZABLE VALUE (${this.fields.ubiRealizablePct !== undefined && this.fields.ubiRealizablePct !== '' ? this.fields.ubiRealizablePct : (this.fields.ubiRealizablePct === '' ? '0' : '95')}%)`, `DISTRESS VALUE (${this.fields.ubiDistressPct !== undefined && this.fields.ubiDistressPct !== '' ? this.fields.ubiDistressPct : (this.fields.ubiDistressPct === '' ? '0' : '85')}%)`],
         tableRows,
         [CONTENT_W * 0.22, CONTENT_W * 0.195, CONTENT_W * 0.195, CONTENT_W * 0.195, CONTENT_W * 0.195],
         [], [0], [],
@@ -1324,7 +1339,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
 
     const propLegal = this.fv('ubiPropertyLegalRemarks');
     if (propLegal) {
-      const h = this.drawWrappedTextAt(propLegal, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE });
+      const h = this.drawWrappedTextAt(propLegal, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE, align: 'justify' });
       this.cursorY += h + 10;
     }
     
@@ -1337,7 +1352,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const valConclusion = this.fields.ubiValuationConclusionEditOn ? this.fv('ubiValuationConclusion', '') : defaultValuationConclusion;
 
     this.checkPageBreak(40);
-    const h2 = this.drawWrappedTextAt(`• ${valConclusion}`, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE });
+    const h2 = this.drawWrappedTextAt(`• ${valConclusion}`, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE, align: 'justify' });
     this.cursorY += h2 + 30;
 
     // Sign-off
@@ -1381,7 +1396,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
       parsedManagerDate = m ? `${m[3]}-${m[2]}-${m[1]}` : endDate;
     }
 
-    this.drawWrappedTextAt(endorsement, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE });
+    this.drawWrappedTextAt(endorsement, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE, align: 'justify' });
     this.cursorY += h3 + 30;
     this.drawTextAt(`Date: ${parsedManagerDate}`, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE });
     this.drawTextAt(`Signature`, sigBlockX, this.cursorY, { bold: true, fontSize: FONT_SIZE, align: 'center', maxWidth: sigBlockW });
@@ -1459,7 +1474,8 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
       ['Sl No.', 'Particulars', "Valuer's Comment"],
       tableRows,
       [CONTENT_W * 0.08, CONTENT_W * 0.47, CONTENT_W * 0.45],
-      [], [0], [], [], []
+      [], [0], [], [], [],
+      ['left', 'justify', 'justify']
     );
   }
 
@@ -1473,7 +1489,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const father = this.fields.ubiAffirmationFatherName ?? (this.fv('ubiAffirmationFatherName') || 'Nityananda Mohanty');
     this.cursorY += 2;
     const introText = `I Mr. ${name}, S/o: Mr. ${father} do hereby solemnly affirm and state that:`;
-    const introH = this.drawWrappedTextAt(introText, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE });
+    const introH = this.drawWrappedTextAt(introText, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE, align: 'justify' });
     this.cursorY += introH + 4;
 
     const formatDotDate = (dateStr?: string) => {
@@ -1523,7 +1539,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
       const text = item.text;
       
       this.drawTextAt(bullet, MARGIN_L, this.cursorY, { bold: true, fontSize: FONT_SIZE_SMALL });
-      const textH = this.drawWrappedTextAt(text, MARGIN_L + 15, this.cursorY, CONTENT_W - 15, { fontSize: FONT_SIZE_SMALL });
+      const textH = this.drawWrappedTextAt(text, MARGIN_L + 15, this.cursorY, CONTENT_W - 15, { fontSize: FONT_SIZE_SMALL, align: 'justify' });
       this.cursorY += textH + 4;
       this.checkPageBreak(20);
     });
@@ -1531,7 +1547,7 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const additionalInfo = this.fv('ubiAffirmationAdditionalInfo');
     if (affirmChecks['z'] !== false && additionalInfo) {
       this.cursorY += 2;
-      const h = this.drawWrappedTextAt(additionalInfo, MARGIN_L + 15, this.cursorY, CONTENT_W - 15, { fontSize: FONT_SIZE_SMALL, italic: true });
+      const h = this.drawWrappedTextAt(additionalInfo, MARGIN_L + 15, this.cursorY, CONTENT_W - 15, { fontSize: FONT_SIZE_SMALL, italic: true, align: 'justify' });
       this.cursorY += h + 6;
       this.checkPageBreak(30);
     }
@@ -1577,21 +1593,21 @@ export class PDFUnionBankOfIndiaRenderer extends PDFBankRenderer {
     const pad = 4;
 
     const renderParagraph = (text: string, isBold: boolean = false, isHeading: boolean = false) => {
-      const font = isBold || isHeading ? this.fontBold : this.fontRegular;
       const size = isHeading ? FONT_SIZE_HEADER : fontSize;
-      const lines = this.wrapText(this.sanitizeText(text), CONTENT_W - pad * 2, size, isBold || isHeading);
-      const needed = lines.length * size * LINE_HEIGHT + (isHeading ? 10 : 8);
+      const cleanText = this.sanitizeText(text);
+      const wrappedItems = this.wrapTextWithParagraphs(cleanText, CONTENT_W - pad * 2, size, isBold || isHeading);
+      const needed = wrappedItems.length * size * LINE_HEIGHT + (isHeading ? 10 : 8);
       this.checkPageBreak(needed);
 
       if (isHeading) this.cursorY += 8;
       else this.cursorY += 6; // Add top padding before paragraph
 
-      for (const line of lines) {
-        // Move cursor down by line height BEFORE drawing, so baseline is at the bottom of the line
-        this.cursorY += size * LINE_HEIGHT;
-        const y = this.pdfY(this.cursorY);
-        this.page.drawText(line, { x: MARGIN_L + pad, y, size, font, color: rgb(0, 0, 0) });
-      }
+      const h = this.drawWrappedTextAt(cleanText, MARGIN_L + pad, this.cursorY, CONTENT_W - pad * 2, {
+        fontSize: size,
+        bold: isBold || isHeading,
+        align: isHeading ? 'left' : 'justify',
+      });
+      this.cursorY += h;
 
       if (isHeading) this.cursorY += 4;
       else this.cursorY += 4; // Add bottom padding after paragraph

@@ -33,7 +33,7 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: num, value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
       { label, value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: value || 'NA', labelWidth: 0, valueWidth: valW, valueBold: boldVal },
+      { label: '', value: value || '-', labelWidth: 0, valueWidth: valW, valueBold: boldVal },
     ]);
   }
 
@@ -89,13 +89,13 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: 'i) Plinth area', labelWidth: 0, valueWidth: cColW[0] },
-      { label: '', value: this.getF('plinthApproved', 'NA'), labelWidth: 0, valueWidth: cColW[1] },
-      { label: '', value: this.getF('plinthActual', 'NA'), labelWidth: 0, valueWidth: cColW[2] },
+      { label: '', value: this.getF('plinthApproved', '-'), labelWidth: 0, valueWidth: cColW[1] },
+      { label: '', value: this.getF('plinthActual', '-'), labelWidth: 0, valueWidth: cColW[2] },
     ]);
     this.drawKeyValueRow([
       { label: '', value: 'ii) F.S.I.', labelWidth: 0, valueWidth: cColW[0] },
-      { label: '', value: this.getF('fsiApproved', 'NA'), labelWidth: 0, valueWidth: cColW[1] },
-      { label: '', value: this.getF('fsiActual', 'NA'), labelWidth: 0, valueWidth: cColW[2] },
+      { label: '', value: this.getF('fsiApproved', '-'), labelWidth: 0, valueWidth: cColW[1] },
+      { label: '', value: this.getF('fsiActual', '-'), labelWidth: 0, valueWidth: cColW[2] },
     ]);
     this.drawKeyValueRow([
       { label: '', value: 'iii) No. Of dwelling units', labelWidth: 0, valueWidth: cColW[0] },
@@ -105,8 +105,8 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
 
     this.drawLICRow('2', 'Whether construction is as per approved plan?', this.getF('constructionAsPerPlan', 'Yes'));
     this.drawLICRow('3', 'Deviations (Please mention in detail)', '');
-    this.drawLICRow('', 'i) What are deviations between approved & actual?', this.getF('deviationApprovedActual', 'NA'));
-    this.drawLICRow('', 'ii) Whether deviation are minor/major nature', this.getF('deviationMinorMajor', 'NA'));
+    this.drawLICRow('', 'i) What are deviations between approved & actual?', this.getF('deviationApprovedActual', '-'));
+    this.drawLICRow('', 'ii) Whether deviation are minor/major nature', this.getF('deviationMinorMajor', '-'));
     this.drawLICRow('', 'iii) Whether revised approval is necessary', this.getF('deviationRevisedApproval', 'No'));
     this.drawLICRow('4', 'Safety specs adherence (NBC 2005)?', this.getF('safetySpecsComplied'));
     this.drawLICRow('5', 'High Tension Wire Lines passing through?', this.getF('highTensionLines'));
@@ -136,8 +136,8 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '1', labelWidth: 0, valueWidth: tvColW[0], valueBold: true },
       { label: '', value: 'Value of land *', labelWidth: 0, valueWidth: tvColW[1] },
-      { label: '', value: this.getF('landAsPerApp', 'NA'), labelWidth: 0, valueWidth: tvColW[2] },
-      { label: '', value: this.getF('landGuidelineVal', 'NA'), labelWidth: 0, valueWidth: tvColW[3] },
+      { label: '', value: this.getF('landAsPerApp', '-'), labelWidth: 0, valueWidth: tvColW[2] },
+      { label: '', value: this.getF('landGuidelineVal', '-'), labelWidth: 0, valueWidth: tvColW[3] },
       { label: '', value: `Rs.${formatIndianCurrency(landVal)}/-`, labelWidth: 0, valueWidth: tvColW[4], valueBold: true },
     ]);
 
@@ -145,7 +145,7 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
       { label: '', value: '2', labelWidth: 0, valueWidth: tvColW[0], valueBold: true },
       { label: '', value: `Present Stage of construction is ${stagePct}%`, labelWidth: 0, valueWidth: tvColW[1] },
       { label: '', value: `Rs.${formatIndianCurrency(bldg100Val)}/-`, labelWidth: 0, valueWidth: tvColW[2] },
-      { label: '', value: this.getF('stageGuidelineVal', 'NA'), labelWidth: 0, valueWidth: tvColW[3] },
+      { label: '', value: this.getF('stageGuidelineVal', '-'), labelWidth: 0, valueWidth: tvColW[3] },
       { label: '', value: `Rs.${formatIndianCurrency(stageConstVal)}/-`, labelWidth: 0, valueWidth: tvColW[4], valueBold: true },
     ]);
 
@@ -172,7 +172,7 @@ export class PDFLICPVR5Renderer extends PDFBankRenderer {
     // ==========================================
     this.drawSectionHeader('D. CERTIFICATE');
     const certBullet1 = `• I declare that I am not associated with the builder or with any of his associate companies or with the borrower directly or indirectly in the past or in the present and this report has been prepared by me with highest professional integrity.`;
-    const certBullet2 = `• I further declare that I have personally inspected the site and building on ${this.getF('inspectionDate', '') || 'NA'}.`;
+    const certBullet2 = `• I further declare that I have personally inspected the site and building on ${this.getF('inspectionDate', '') || '-'}.`;
     const certBullet3 = `• I further declare that all the above particulars and information given in this report are true to the best of my knowledge and belief.`;
 
     this.drawKeyValueRow([{ label: '', value: certBullet1, labelWidth: 0, valueWidth: CONTENT_W }]);

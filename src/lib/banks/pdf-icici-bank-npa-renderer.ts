@@ -37,7 +37,7 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     this.cursorY += 35;
 
     // ── Ref & Date ───────────────────────────────────────────────────
-    const refNo = this.getF('icicinpaRefNo') || this.projectCode || 'NA';
+    const refNo = this.getF('icicinpaRefNo') || this.projectCode || '-';
     const dateRaw = this.getF('icicinpaDate') || '';
     let formattedDate = '';
     if (dateRaw) {
@@ -76,7 +76,7 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
           .filter(Boolean)
           .join(', ')
       : '';
-    const propertyOwner = this.getF('icicinpaPropOwner') || coverOwners || this.getF('icicinpaCustomerName') || 'NA';
+    const propertyOwner = this.getF('icicinpaPropOwner') || coverOwners || this.getF('icicinpaCustomerName') || '-';
     this.drawKeyValueRow([{ label: 'PROPERTY OWNER', value: propertyOwner, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
     // Address of Property (prefill from Cover address or Property Address, Section 3)
@@ -106,13 +106,16 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
       (computedBase > 0 ? computedBase.toFixed(2) : 'NA');
     this.drawKeyValueRow([{ label: 'PRESENT MARKET VALUE', value: pmv, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
+    const coverDistressPct = this.getF('icicinpaDistressPct') !== undefined && this.getF('icicinpaDistressPct') !== '' ? Number(this.getF('icicinpaDistressPct')) : 80;
+    const coverRealizePct = this.getF('icicinpaRealizePct') !== undefined && this.getF('icicinpaRealizePct') !== '' ? Number(this.getF('icicinpaRealizePct')) : 85;
+
     // Distress Sale Value
     const distress =
       this.getF('icicinpaDistressSaleValue') ||
       (this.fields.icicinpaCoverEnableValueEdit ? this.getF('icicinpaCoverDistressSaleValue') : '') ||
       this.getF('icicinpaCoverDistressSaleValue') ||
       this.getF('icicinpaDistressValue') ||
-      (computedBase > 0 ? Math.round(computedBase * 0.8).toFixed(2) : 'NA');
+      (computedBase > 0 ? Math.round(computedBase * (coverDistressPct / 100)).toFixed(2) : '-');
     this.drawKeyValueRow([{ label: 'DISTRESS SALE VALUE', value: distress, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
     // Realizable Value
@@ -121,7 +124,7 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
       (this.fields.icicinpaCoverEnableValueEdit ? this.getF('icicinpaCoverRealizableValue') : '') ||
       this.getF('icicinpaCoverRealizableValue') ||
       this.getF('icicinpaRealizeValue') ||
-      (computedBase > 0 ? Math.round(computedBase * 0.85).toFixed(2) : 'NA');
+      (computedBase > 0 ? Math.round(computedBase * (coverRealizePct / 100)).toFixed(2) : '-');
     this.drawKeyValueRow([{ label: 'REALIZABLE VALUE', value: realize, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
     // Purpose of Valuation
@@ -144,7 +147,7 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     ]
       .filter(Boolean)
       .join(', ');
-    const preparedBy = this.getF('icicinpaPreparedBy') || coverPreparedBy || this.getF('valuerName') || 'NA';
+    const preparedBy = this.getF('icicinpaPreparedBy') || coverPreparedBy || this.getF('valuerName') || '-';
     this.drawKeyValueRow([{ label: 'PREPARED BY', value: preparedBy, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
     this.cursorY += 10;
@@ -153,19 +156,19 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     this.drawSectionHeader('2. INDIVIDUAL TECHNICAL REPORT', false);
     this.drawSectionHeader('Request Details', false);
 
-    this.drawKeyValueRow([{ label: 'Request ID', value: this.getF('icicinpaRequestId') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Customer Name', value: this.getF('icicinpaCustomerName') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Request ID', value: this.getF('icicinpaRequestId') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Customer Name', value: this.getF('icicinpaCustomerName') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
     const channelName = this.getF('icicinpaChannelName') === 'Custom' ? this.getF('icicinpaChannelNameCustom') : this.getF('icicinpaChannelName');
-    this.drawKeyValueRow([{ label: 'Channel Name', value: channelName || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Channel Name', value: channelName || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
     const reportType = this.getF('icicinpaReportType') === 'Custom' ? this.getF('icicinpaReportTypeCustom') : this.getF('icicinpaReportType');
-    this.drawKeyValueRow([{ label: 'Report Type', value: reportType || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Report Type', value: reportType || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
     const productType = this.getF('icicinpaProductType') === 'Custom' ? this.getF('icicinpaProductTypeCustom') : this.getF('icicinpaProductType');
-    this.drawKeyValueRow([{ label: 'Product Type', value: productType || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Application No', value: this.getF('icicinpaApplicationNo') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Product Type', value: productType || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Application No', value: this.getF('icicinpaApplicationNo') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
     const businessGroup = this.getF('icicinpaBusinessGroup') === 'Custom' ? this.getF('icicinpaBusinessGroupCustom') : this.getF('icicinpaBusinessGroup');
-    this.drawKeyValueRow([{ label: 'Business Group', value: businessGroup || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Business Group', value: businessGroup || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
     const productName = this.getF('icicinpaProductName') === 'Custom' ? this.getF('icicinpaProductNameCustom') : this.getF('icicinpaProductName');
-    this.drawKeyValueRow([{ label: 'Product Name', value: productName || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Product Name', value: productName || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
     this.cursorY += 10;
 
@@ -173,24 +176,24 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     this.drawSectionHeader('3. PROPERTY DETAILS', false);
     this.drawSectionHeader('Project & Address Info', false);
 
-    this.drawKeyValueRow([{ label: 'Project Name', value: this.getF('icicinpaProjectName') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Building Name', value: this.getF('icicinpaBuildingName') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Images', value: this.getF('icicinpaImagesEnclosed') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Property Type', value: this.getF('icicinpaPropertyType') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Project Name', value: this.getF('icicinpaProjectName') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Building Name', value: this.getF('icicinpaBuildingName') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Images', value: this.getF('icicinpaImagesEnclosed') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Property Type', value: this.getF('icicinpaPropertyType') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
     const unitType = this.getF('icicinpaUnitType') === 'Custom' ? this.getF('icicinpaUnitTypeCustom') : this.getF('icicinpaUnitType');
-    this.drawKeyValueRow([{ label: 'Unit Type', value: unitType || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Unit No', value: this.getF('icicinpaUnitNo') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Images (Documents)', value: this.getF('icicinpaDocsAttached') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Property Address', value: this.getF('icicinpaPropertyAddress') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Unit Type', value: unitType || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Unit No', value: this.getF('icicinpaUnitNo') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Images (Documents)', value: this.getF('icicinpaDocsAttached') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Property Address', value: this.getF('icicinpaPropertyAddress') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
     this.drawKeyValueRow([{ label: 'Country', value: this.getF('icicinpaCountry') || 'India', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
     const state = this.getF('icicinpaState') === 'Custom' ? this.getF('icicinpaStateCustom') : this.getF('icicinpaState');
-    this.drawKeyValueRow([{ label: 'State', value: state || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'State', value: state || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
     const city = this.getF('icicinpaCity') === 'Custom' ? this.getF('icicinpaCityCustom') : this.getF('icicinpaCity');
-    this.drawKeyValueRow([{ label: 'City', value: city || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Nearby Landmark', value: this.getF('icicinpaNearbyLandmark') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Pincode', value: this.getF('icicinpaPincode') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'City', value: city || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Nearby Landmark', value: this.getF('icicinpaNearbyLandmark') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Pincode', value: this.getF('icicinpaPincode') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
     const legalAddr = this.getF('icicinpaLegalAddressSame') ? this.getF('icicinpaPropertyAddress') : this.getF('icicinpaLegalAddress');
-    this.drawKeyValueRow([{ label: 'Legal Address', value: legalAddr || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Legal Address', value: legalAddr || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
     this.cursorY += 10;
 
@@ -198,11 +201,11 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     this.drawSectionHeader('4. CONTACT DETAILS', false);
     this.drawSectionHeader('Contact Information', false);
 
-    const contactName = this.getF('icicinpaContactName') || this.getF('icicinpaCustomerName') || 'NA';
+    const contactName = this.getF('icicinpaContactName') || this.getF('icicinpaCustomerName') || '-';
     this.drawKeyValueRow([{ label: 'Name', value: contactName, labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Mobile 1/Landline1', value: this.getF('icicinpaMobile1') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Req Initiator Id', value: this.getF('icicinpaReqInitiatorId') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
-    this.drawKeyValueRow([{ label: 'Req Initiator Name', value: this.getF('icicinpaReqInitiatorName') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Mobile 1/Landline1', value: this.getF('icicinpaMobile1') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Req Initiator Id', value: this.getF('icicinpaReqInitiatorId') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
+    this.drawKeyValueRow([{ label: 'Req Initiator Name', value: this.getF('icicinpaReqInitiatorName') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }]);
 
     this.cursorY += 10;
 
@@ -216,8 +219,8 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     if (Array.isArray(rawDocs) && rawDocs.length > 0) {
       rawDocs.forEach((d: any, idx: number) => {
         const docName = d.docName === 'Custom' ? (d.docNameCustom || 'Custom') : (d.docName || 'NA');
-        const fName = d.fieldName || 'NA';
-        const fVal = d.fieldValue || 'NA';
+        const fName = d.fieldName || '-';
+        const fVal = d.fieldValue || '-';
         docRows.push([String(idx + 1), docName, fName, fVal]);
       });
     }
@@ -254,10 +257,10 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
 
     const boundaryHeaders = ['Direction', 'As Per Sale Deed', 'Actual at Site'];
     const boundaryRows = [
-      ['North', this.getF('icicinpaNorthDeed') || 'NA', this.getF('icicinpaNorthActual') || 'NA'],
-      ['South', this.getF('icicinpaSouthDeed') || 'NA', this.getF('icicinpaSouthActual') || 'NA'],
-      ['East', this.getF('icicinpaEastDeed') || 'NA', this.getF('icicinpaEastActual') || 'NA'],
-      ['West', this.getF('icicinpaWestDeed') || 'NA', this.getF('icicinpaWestActual') || 'NA'],
+      ['North', this.getF('icicinpaNorthDeed') || '-', this.getF('icicinpaNorthActual') || '-'],
+      ['South', this.getF('icicinpaSouthDeed') || '-', this.getF('icicinpaSouthActual') || '-'],
+      ['East', this.getF('icicinpaEastDeed') || '-', this.getF('icicinpaEastActual') || '-'],
+      ['West', this.getF('icicinpaWestDeed') || '-', this.getF('icicinpaWestActual') || '-'],
     ];
 
     const dirW = 90;
@@ -294,46 +297,46 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     this.drawSectionHeader('7. PROPERTY DETAILS', false);
     this.drawSectionHeader('Technical Specifications', false);
 
-    const plotArea = this.getF('icicinpaPlotArea') ? `${this.getF('icicinpaPlotArea')} sqft` : 'NA';
+    const plotArea = this.getF('icicinpaPlotArea') ? `${this.getF('icicinpaPlotArea')} Sq.ft.` : 'NA';
     this.drawKeyValueRow([
       { label: 'Plot Area', value: plotArea, labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     this.drawKeyValueRow([
-      { label: 'Plot Demarcated At Site', value: this.getF('icicinpaPlotDemarcated') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Plot Demarcated At Site', value: this.getF('icicinpaPlotDemarcated') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const landUse = this.getF('icicinpaApprovedLandUse') === 'Custom' ? this.getF('icicinpaApprovedLandUseCustom') : this.getF('icicinpaApprovedLandUse');
     this.drawKeyValueRow([
-      { label: 'Approved Land Use', value: landUse || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Approved Land Use', value: landUse || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const infra = this.getF('icicinpaInfrastructureSurrounding') === 'Custom' ? this.getF('icicinpaInfrastructureSurroundingCustom') : this.getF('icicinpaInfrastructureSurrounding');
     this.drawKeyValueRow([
-      { label: 'Infrastructure of Surrounding Area', value: infra || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Infrastructure of Surrounding Area', value: infra || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const nature = this.getF('icicinpaNatureOfLocality') === 'Custom' ? this.getF('icicinpaNatureOfLocalityCustom') : this.getF('icicinpaNatureOfLocality');
     this.drawKeyValueRow([
-      { label: 'Nature of Locality', value: nature || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Nature of Locality', value: nature || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const classLoc = this.getF('icicinpaClassOfLocality') === 'Custom' ? this.getF('icicinpaClassOfLocalityCustom') : this.getF('icicinpaClassOfLocality');
     this.drawKeyValueRow([
-      { label: 'Class of Locality', value: classLoc || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Class of Locality', value: classLoc || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     this.drawKeyValueRow([
-      { label: 'Property Area(BUA)RCC G+1', value: this.getF('icicinpaPropertyAreaBua') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Property Area(BUA)RCC G+1', value: this.getF('icicinpaPropertyAreaBua') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const propLoc = this.getF('icicinpaPropertyLocation') === 'Custom' ? this.getF('icicinpaPropertyLocationCustom') : this.getF('icicinpaPropertyLocation');
     this.drawKeyValueRow([
-      { label: 'Property Location', value: propLoc || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Property Location', value: propLoc || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     this.drawKeyValueRow([
-      { label: 'Distance From City Center(Km)', value: this.getF('icicinpaDistanceFromCityCenter') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Distance From City Center(Km)', value: this.getF('icicinpaDistanceFromCityCenter') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const propType = this.getF('icicinpaTypeOfProperty') === 'Custom' ? this.getF('icicinpaTypeOfPropertyCustom') : this.getF('icicinpaTypeOfProperty');
     this.drawKeyValueRow([
-      { label: 'Type of Property', value: propType || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Type of Property', value: propType || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const floors = this.getF('icicinpaNoOfFloors') === 'Custom' ? this.getF('icicinpaNoOfFloorsCustom') : this.getF('icicinpaNoOfFloors');
     this.drawKeyValueRow([
-      { label: 'No. of Floors', value: floors || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'No. of Floors', value: floors || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
 
     // Distress & Realize Values calculation
@@ -358,9 +361,9 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
       { label: 'Cost of Construction', value: costConst ? (isNaN(Number(costConst)) ? costConst : `Rs. ${costConst}/-`) : 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     this.drawKeyValueRow([
-      { label: 'To Be Billed', value: this.getF('icicinpaToBeBilled') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'To Be Billed', value: this.getF('icicinpaToBeBilled') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
-    const carpetArea = this.getF('icicinpaCarpetAreaMeasured') ? `${this.getF('icicinpaCarpetAreaMeasured')} sqft` : 'NA';
+    const carpetArea = this.getF('icicinpaCarpetAreaMeasured') ? `${this.getF('icicinpaCarpetAreaMeasured')} Sq.ft.` : 'NA';
     this.drawKeyValueRow([
       { label: 'Carpet Area (Measured)', value: carpetArea, labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
@@ -380,7 +383,7 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
         const roomsCount = r.rooms || '0';
         const kitchenCount = r.kitchen || '0';
         const bathCount = r.bathrooms || '0';
-        const remarks = r.remarks || 'NA';
+        const remarks = r.remarks || '-';
         roomRows.push([String(idx + 1), details, String(roomsCount), String(kitchenCount), String(bathCount), remarks]);
       });
     }
@@ -404,7 +407,7 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
       [],
       [],
       [],
-      ['center', 'center', 'center', 'center', 'center', 'left'],
+      ['center', 'center', 'center', 'center', 'center', 'justify'],
       ['center', 'center', 'center', 'center', 'center', 'left']
     );
 
@@ -414,19 +417,19 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
 
     const structure = this.getF('icicinpaStructure') === 'Custom' ? this.getF('icicinpaStructureCustom') : this.getF('icicinpaStructure');
     this.drawKeyValueRow([
-      { label: 'Structure', value: structure || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Structure', value: structure || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const interior = this.getF('icicinpaInterior') === 'Custom' ? this.getF('icicinpaInteriorCustom') : this.getF('icicinpaInterior');
     this.drawKeyValueRow([
-      { label: 'Interior', value: interior || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Interior', value: interior || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const exterior = this.getF('icicinpaExterior') === 'Custom' ? this.getF('icicinpaExteriorCustom') : this.getF('icicinpaExterior');
     this.drawKeyValueRow([
-      { label: 'Exterior', value: exterior || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Exterior', value: exterior || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const maint = this.getF('icicinpaMaintenanceLevel') === 'Custom' ? this.getF('icicinpaMaintenanceLevelCustom') : this.getF('icicinpaMaintenanceLevel');
     this.drawKeyValueRow([
-      { label: 'Maintenance Level', value: maint || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Maintenance Level', value: maint || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const approxAge = this.getF('icicinpaApproxAgeOfProperty') ? `${this.getF('icicinpaApproxAgeOfProperty')} Years` : 'NA';
     this.drawKeyValueRow([
@@ -434,18 +437,18 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     ]);
     const occStatus = this.getF('icicinpaStatusOfOccupancy') === 'Custom' ? this.getF('icicinpaStatusOfOccupancyCustom') : this.getF('icicinpaStatusOfOccupancy');
     this.drawKeyValueRow([
-      { label: 'Status Of Occupancy', value: occStatus || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Status Of Occupancy', value: occStatus || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const occBy = this.getF('icicinpaOccupiedBy') === 'Custom' ? this.getF('icicinpaOccupiedByCustom') : this.getF('icicinpaOccupiedBy');
     this.drawKeyValueRow([
-      { label: 'Occupied By', value: occBy || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Occupied By', value: occBy || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const relOccupant = this.getF('icicinpaRelationshipOfOccupant') === 'Custom' ? this.getF('icicinpaRelationshipOfOccupantCustom') : this.getF('icicinpaRelationshipOfOccupant');
     this.drawKeyValueRow([
-      { label: 'Relationship Of Occupant With Customer', value: relOccupant || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Relationship Of Occupant With Customer', value: relOccupant || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     this.drawKeyValueRow([
-      { label: 'Occupied Since', value: this.getF('icicinpaOccupiedSince') || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Occupied Since', value: this.getF('icicinpaOccupiedSince') || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
 
     const lifespan = this.getF('icicinpaTotalLifespan') !== undefined && this.getF('icicinpaTotalLifespan') !== '' ? Number(this.getF('icicinpaTotalLifespan')) : 60;
@@ -490,7 +493,7 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
       tableRows.push(['1', 'Land', '0', '0', '0']);
     }
 
-    const valHeaders = ['Sl No', 'Description', 'Area (Sqft)', 'Rate / Sqft (INR)', 'Amount (INR)'];
+    const valHeaders = ['Sl No', 'Description', 'Area (Sq.ft.)', 'Rate / Sq.ft. (INR)', 'Amount (INR)'];
     const slCol = 35;
     const descCol = 145;
     const areaCol = 70;
@@ -545,33 +548,33 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     const gTotal = this.getF('icicinpaGovtTotalValue') || autoGTot;
 
     this.drawKeyValueRow([
-      { label: 'Land Area / Built Up Area (Sq.Ft.)', value: gLandArea && gLandArea !== '0' ? `${gLandArea} sqft` : 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Land Area / Built Up Area (Sq.ft.)', value: gLandArea && gLandArea !== '0' ? `${gLandArea} Sq.ft.` : 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     this.drawKeyValueRow([
-      { label: 'Area Rate (Per Sq. Ft.)', value: gAreaRate && gAreaRate !== '0' ? `Rs. ${gAreaRate}/-` : 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Area Rate (Per Sq.ft.)', value: gAreaRate && gAreaRate !== '0' ? `Rs. ${gAreaRate}/-` : 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     this.drawKeyValueRow([
-      { label: 'Constructed Area (BUA)', value: gConstArea && gConstArea !== '0' ? `${gConstArea} sqft` : 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Constructed Area (BUA)', value: gConstArea && gConstArea !== '0' ? `${gConstArea} Sq.ft.` : 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     this.drawKeyValueRow([
-      { label: 'Constructed Rate (Per Sq. Ft.)', value: gConstRate && gConstRate !== '0' ? `Rs. ${gConstRate}/-` : 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Constructed Rate (Per Sq.ft.)', value: gConstRate && gConstRate !== '0' ? `Rs. ${gConstRate}/-` : 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     this.drawKeyValueRow([
       { label: 'Total Value', value: gTotal && gTotal !== '0' ? `Rs. ${gTotal}/-` : 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
     const floorUsage = this.getF('icicinpaFloorwiseUsage') === 'Custom' ? this.getF('icicinpaFloorwiseUsageCustom') : this.getF('icicinpaFloorwiseUsage');
     this.drawKeyValueRow([
-      { label: 'Floor wise Building Usage', value: floorUsage || 'NA', labelWidth: 200, valueWidth: CONTENT_W - 200 }
+      { label: 'Floor wise Building Usage', value: floorUsage || '-', labelWidth: 200, valueWidth: CONTENT_W - 200 }
     ]);
 
     this.cursorY += 8;
 
     this.drawSectionHeader('Request Data', false);
 
-    const reqCode = this.getF('icicinpaRequestId') || 'NA';
-    const reqDate = this.getF('icicinpaDate') || this.getF('valuationDate') || 'NA';
-    const parentProd = this.getF('icicinpaProductName') || this.getF('icicinpaProductType') || 'NA';
-    const prodType = this.getF('icicinpaProductType') || 'NA';
+    const reqCode = this.getF('icicinpaRequestId') || '-';
+    const reqDate = this.getF('icicinpaDate') || this.getF('valuationDate') || '-';
+    const parentProd = this.getF('icicinpaProductName') || this.getF('icicinpaProductType') || '-';
+    const prodType = this.getF('icicinpaProductType') || '-';
 
     this.drawKeyValueRow([
       { label: 'Request Code', value: reqCode, labelWidth: 130, valueWidth: (CONTENT_W / 2) - 130 },
@@ -659,9 +662,9 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
     // Container: Tracking & Approvals
     this.drawSectionHeader('Tracking & Approvals', false);
     const visitedBy = this.getF('icicinpaVisitedBy') || this.getF('valuerName') || 'Er. Satyajit Mohanty';
-    const visitedOn = this.getF('icicinpaVisitedOn') || this.getF('dateOfInspection') || this.getF('icicinpaDate') || 'NA';
+    const visitedOn = this.getF('icicinpaVisitedOn') || this.getF('dateOfInspection') || this.getF('icicinpaDate') || '-';
     const visitedUserType = this.getF('icicinpaVisitedUserType') === 'Custom' ? this.getF('icicinpaVisitedUserTypeCustom') : (this.getF('icicinpaVisitedUserType') || 'Technical Valuer');
-    const enteredOn = this.getF('icicinpaEnteredOn') || this.getF('icicinpaDate') || 'NA';
+    const enteredOn = this.getF('icicinpaEnteredOn') || this.getF('icicinpaDate') || '-';
     const enteredBy = this.getF('icicinpaEnteredBy') || this.getF('valuerName') || 'Er. Satyajit Mohanty';
     const approverName = this.getF('icicinpaApproverName') || this.getF('valuerName') || 'Er. Satyajit Mohanty';
     const approverId = this.getF('icicinpaApproverId') || 'SMA/VAL/01';
@@ -703,10 +706,10 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
 
     // Table/Container: Parameter Info
     this.drawSectionHeader('Parameter Info', false);
-    const appNo = this.getF('icicinpaApplicationNo') || 'NA';
-    const custName = this.getF('icicinpaCustomerName') || 'NA';
+    const appNo = this.getF('icicinpaApplicationNo') || '-';
+    const custName = this.getF('icicinpaCustomerName') || '-';
     const chanEmp = (this.getF('icicinpaChannelName') ? this.getF('icicinpaChannelName') + (this.getF('icicinpaPreparedBy') ? ' / ' + this.getF('icicinpaPreparedBy') : '') : (this.getF('icicinpaPreparedBy') || 'NA'));
-    const pDate = this.getF('icicinpaDate') || this.getF('valuationDate') || 'NA';
+    const pDate = this.getF('icicinpaDate') || this.getF('valuationDate') || '-';
 
     this.drawKeyValueRow([
       { label: 'Application No.', value: appNo, labelWidth: 130, valueWidth: (CONTENT_W / 2) - 130 },
@@ -732,7 +735,7 @@ export class PDFIciciBankNpaRenderer extends PDFBankRenderer {
       }
     ]);
 
-    const sigDate = this.getF('icicinpaSignDate') || this.getF('icicinpaDate') || 'NA';
+    const sigDate = this.getF('icicinpaSignDate') || this.getF('icicinpaDate') || '-';
     const sigPlace = this.getF('icicinpaSignPlace') || this.getF('valuerCity') || 'Bhubaneswar';
     const sigValuer = this.getF('valuerName') || 'Er. Satyajit Mohanty';
 

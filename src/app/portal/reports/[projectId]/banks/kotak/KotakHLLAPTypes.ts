@@ -175,7 +175,9 @@ export interface KotakHLLAPFields {
   rationaleForValuation?: string;
   finalMarketValue?: string;
   guidelineValue?: string;
+  distressedPct?: string;
   distressedValue?: string; // 80%
+  realizablePct?: string;
   realizableValue?: string; // 90%
   insurableValue?: string; // Omitted in VL
   remarks?: string;
@@ -427,7 +429,9 @@ export function getKotakInitialFields(
     rationaleForValuation: initialFields.rationaleForValuation || 'Valuation is carried out considering the location, physical inspection, locality rates, and market inquiries.',
     finalMarketValue: initialFields.finalMarketValue || '',
     guidelineValue: initialFields.guidelineValue || '',
+    distressedPct: initialFields.distressedPct || '80',
     distressedValue: initialFields.distressedValue || '',
+    realizablePct: initialFields.realizablePct || '90',
     realizableValue: initialFields.realizableValue || '',
     insurableValue: initialFields.insurableValue || '',
     remarks: initialFields.remarks || '1. The property is accessible and demarcated on site.\n2. Boundaries physically inspected match with legal documents provided.\n3. Valuation has been assessed based on current market dynamics and site conditions.',

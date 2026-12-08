@@ -158,7 +158,7 @@ export function AutoResizeTextarea({
       onChange={handleInput}
       disabled={disabled}
       placeholder={placeholder}
-      className={`${inputCls} overflow-hidden resize-none transition-[height] duration-100 ${className}`}
+      className={`${inputCls} overflow-hidden resize-none transition-[height] duration-100 text-justify ${className}`}
     />
   );
 }
@@ -565,7 +565,7 @@ export function GeneralDetailsSection({
             }
           >
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={2}
               value={
                 fields.hdbPurposeOfValuation === 'Custom'
@@ -627,22 +627,14 @@ export function GeneralDetailsSection({
                   <span className="font-semibold text-gray-900">
                     4 PERSON NAME & CONTACT NO. AVAILABLE DURING VISIT
                   </span>
-                  <NaCheckbox
-                    checked={!!fields.hdbPersonMetDuringVisitNA}
-                    onChange={(checked) => {
-                      handleChange('hdbPersonMetDuringVisitNA', checked);
-                      if (checked) handleChange('hdbPersonMetDuringVisit', 'NA');
-                      else if (fields.hdbPersonMetDuringVisit === 'NA') handleChange('hdbPersonMetDuringVisit', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
               <AutoResizeTextarea
-                value={fields.hdbPersonMetDuringVisitNA ? 'NA' : (fields.hdbPersonMetDuringVisit || '')}
+                value={(fields.hdbPersonMetDuringVisit || '')}
                 onChange={(e) => handleChange('hdbPersonMetDuringVisit', e.target.value)}
-                disabled={isReadOnly || !!fields.hdbPersonMetDuringVisitNA}
+                disabled={isReadOnly}
                 placeholder="Enter contact person name and mobile number met at site..."
                 rows={2}
                 className={fields.hdbPersonMetDuringVisitNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
@@ -682,25 +674,16 @@ export function GeneralDetailsSection({
                   <span className="font-semibold text-gray-900">
                     5.a PROPERTY ADDRESS DESCRIPTION
                   </span>
-                  <NaCheckbox
-                    checked={!!fields.hdbPropertyAddressDescriptionNA}
-                    onChange={(checked) => {
-                      handleChange('hdbPropertyAddressDescriptionNA', checked);
-                      if (checked) handleChange('hdbPropertyAddressDescription', 'NA');
-                      else if (fields.hdbPropertyAddressDescription === 'NA') handleChange('hdbPropertyAddressDescription', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
                 </div>
               }
             >
               <AutoResizeTextarea
-                value={fields.hdbPropertyAddressDescriptionNA ? 'NA' : (fields.hdbPropertyAddressDescription || '')}
+                value={fields.hdbPropertyAddressDescription || ''}
                 onChange={(e) => handleChange('hdbPropertyAddressDescription', e.target.value)}
-                disabled={isReadOnly || !!fields.hdbPropertyAddressDescriptionNA}
+                disabled={isReadOnly}
                 placeholder="Enter detailed property address description..."
                 rows={2}
-                className={fields.hdbPropertyAddressDescriptionNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
+                className="bg-white"
               />
             </Field>
           </div>
@@ -926,22 +909,14 @@ export function GeneralDetailsSection({
               label={
                 <div className="flex justify-between items-center w-full">
                   <span className="font-semibold text-gray-900">5.J NEAREST LANDMARK</span>
-                  <NaCheckbox
-                    checked={!!fields.hdbNearestLandmarkNA}
-                    onChange={(checked) => {
-                      handleChange('hdbNearestLandmarkNA', checked);
-                      if (checked) handleChange('hdbNearestLandmark', 'NA');
-                      else if (fields.hdbNearestLandmark === 'NA') handleChange('hdbNearestLandmark', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
               <AutoResizeTextarea
-                value={fields.hdbNearestLandmarkNA ? 'NA' : (fields.hdbNearestLandmark || '')}
+                value={(fields.hdbNearestLandmark || '')}
                 onChange={(e) => handleChange('hdbNearestLandmark', e.target.value)}
-                disabled={isReadOnly || !!fields.hdbNearestLandmarkNA}
+                disabled={isReadOnly}
                 placeholder="Enter nearest prominent landmark..."
                 rows={2}
                 className={fields.hdbNearestLandmarkNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
@@ -956,26 +931,16 @@ export function GeneralDetailsSection({
                 <span className="font-semibold text-gray-900">
                   5.K NAME ON THE SOCIETY NAME BOARD
                 </span>
-                <NaCheckbox
-                  checked={!!fields.hdbSocietyNameBoardNA}
-                  onChange={(checked) => {
-                    handleChange('hdbSocietyNameBoardNA', checked);
-                    if (checked) handleChange('hdbSocietyNameBoard', 'NA');
-                    else if (fields.hdbSocietyNameBoard === 'NA') handleChange('hdbSocietyNameBoard', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} font-medium ${
-                fields.hdbSocietyNameBoardNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'
-              }`}
-              value={fields.hdbSocietyNameBoardNA ? 'NA' : (fields.hdbSocietyNameBoard || '')}
+              className={`${inputCls} font-medium ${'bg-white'}`}
+              value={(fields.hdbSocietyNameBoard || '')}
               onChange={(e) => handleChange('hdbSocietyNameBoard', e.target.value)}
-              disabled={isReadOnly || !!fields.hdbSocietyNameBoardNA}
+              disabled={isReadOnly}
               placeholder="Enter name on society board..."
             />
           </Field>
@@ -1019,22 +984,14 @@ export function GeneralDetailsSection({
                   <span className="font-semibold text-gray-900 text-xs sm:text-sm">
                     5.M NAME, ADDRESS & CONTACT NO. OF NEIGHBOR / TREASURER / SECRETARY / CHAIRMAN WHO CONFIRMED OWNER NAME & EXISTENCE
                   </span>
-                  <NaCheckbox
-                    checked={!!fields.hdbNeighborConfirmationDetailsNA}
-                    onChange={(checked) => {
-                      handleChange('hdbNeighborConfirmationDetailsNA', checked);
-                      if (checked) handleChange('hdbNeighborConfirmationDetails', 'NA');
-                      else if (fields.hdbNeighborConfirmationDetails === 'NA') handleChange('hdbNeighborConfirmationDetails', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
               <AutoResizeTextarea
-                value={fields.hdbNeighborConfirmationDetailsNA ? 'NA' : (fields.hdbNeighborConfirmationDetails || '')}
+                value={(fields.hdbNeighborConfirmationDetails || '')}
                 onChange={(e) => handleChange('hdbNeighborConfirmationDetails', e.target.value)}
-                disabled={isReadOnly || !!fields.hdbNeighborConfirmationDetailsNA}
+                disabled={isReadOnly}
                 placeholder="Enter neighbor or society official details (name, contact, address/flat no.)..."
                 rows={2}
                 className={fields.hdbNeighborConfirmationDetailsNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
@@ -1847,8 +1804,10 @@ export function TechnicalDetailsSection({
 
   const autoDistressBuilding = useMemo(() => {
     const fmv = parseSafeFloat(effectiveFmvBuilding || '0') || 0;
-    return fmv > 0 ? String(Math.round(fmv * 0.85)) : '';
-  }, [effectiveFmvBuilding]);
+    const dPctNum = parseFloat(String(fields.hdbDistressValueBuildingPct ?? '85').trim());
+    const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 85;
+    return fmv > 0 ? String(Math.round(fmv * (effectiveDPct / 100))) : '';
+  }, [effectiveFmvBuilding, fields.hdbDistressValueBuildingPct]);
 
   const effectiveDistressBuilding = fields.hdbDistressValueBuildingEditOn
     ? (fields.hdbDistressValueBuilding ?? '')
@@ -1969,25 +1928,16 @@ export function TechnicalDetailsSection({
                 <span className="font-semibold text-gray-900">
                   IF NOT OCCUPIED BY OWNER
                 </span>
-                <NaCheckbox
-                  checked={!!fields.hdbIfNotOccupiedByOwnerNA}
-                  onChange={(checked) => {
-                    handleChange('hdbIfNotOccupiedByOwnerNA', checked);
-                    if (checked) handleChange('hdbIfNotOccupiedByOwner', 'NA');
-                    else if (fields.hdbIfNotOccupiedByOwner === 'NA') handleChange('hdbIfNotOccupiedByOwner', '');
-                  }}
-                  disabled={isReadOnly}
-                />
               </div>
             }
           >
             <AutoResizeTextarea
-              value={fields.hdbIfNotOccupiedByOwnerNA ? 'NA' : (fields.hdbIfNotOccupiedByOwner || '')}
+              value={fields.hdbIfNotOccupiedByOwner || ''}
               onChange={(e) => handleChange('hdbIfNotOccupiedByOwner', e.target.value)}
-              disabled={isReadOnly || !!fields.hdbIfNotOccupiedByOwnerNA}
+              disabled={isReadOnly}
               placeholder="State reason or tenancy details if not owner occupied..."
               rows={2}
-              className={fields.hdbIfNotOccupiedByOwnerNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
+              className="bg-white"
             />
           </Field>
 
@@ -2116,7 +2066,8 @@ export function TechnicalDetailsSection({
               className={inputCls}
               value={fields.hdbLandPlotArea || ''}
               onChange={(val) => handleChange('hdbLandPlotArea', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               suffix="Sq.ft."
             />
           </Field>
@@ -2274,7 +2225,8 @@ export function TechnicalDetailsSection({
               className={inputCls}
               value={fields.hdbLandAreaConsidered || fields.hdbLandPlotArea || ''}
               onChange={(val) => handleChange('hdbLandAreaConsidered', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               suffix="Sq.ft."
             />
           </Field>
@@ -2304,7 +2256,8 @@ export function TechnicalDetailsSection({
               }`}
               value={fields.hdbAgreementValueNA ? 'NA' : (fields.hdbAgreementValue || '')}
               onChange={(val) => handleChange('hdbAgreementValue', val)}
-              disabled={isReadOnly || !!fields.hdbAgreementValueNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.hdbAgreementValueNA}
               prefix="Rs."
             />
           </Field>
@@ -2321,7 +2274,8 @@ export function TechnicalDetailsSection({
               className={inputCls}
               value={fields.hdbGovtGuidelineRateLand || ''}
               onChange={(val) => handleChange('hdbGovtGuidelineRateLand', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               prefix="Rs."
               suffix="/Sq.ft."
             />
@@ -2331,7 +2285,7 @@ export function TechnicalDetailsSection({
           <Field
             label={
               <span className="font-semibold text-gray-900">
-                9.a.10 PREVAILING MARKET RATE RANGE (RS./SQFT)
+                9.a.10 PREVAILING MARKET RATE RANGE (RS./SQ.FT.)
               </span>
             }
           >
@@ -2369,7 +2323,7 @@ export function TechnicalDetailsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-900">
-                  9.a.12 RATE ADOPTED FOR VALUATION (RS./SQFT)
+                  9.a.12 RATE ADOPTED FOR VALUATION (RS./SQ.FT.)
                 </span>
                 <EditSwitch
                   checked={!!fields.hdbRateAdoptedLandEditOn}
@@ -2477,22 +2431,14 @@ export function TechnicalDetailsSection({
                   <span className="font-semibold text-gray-900">
                     9.b.1 PARTICULARS
                   </span>
-                  <NaCheckbox
-                    checked={!!fields.hdbConstructionParticularsNA}
-                    onChange={(checked) => {
-                      handleChange('hdbConstructionParticularsNA', checked);
-                      if (checked) handleChange('hdbConstructionParticulars', 'NA');
-                      else if (fields.hdbConstructionParticulars === 'NA') handleChange('hdbConstructionParticulars', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
               <AutoResizeTextarea
-                value={fields.hdbConstructionParticularsNA ? 'NA' : (fields.hdbConstructionParticulars || '')}
+                value={(fields.hdbConstructionParticulars || '')}
                 onChange={(e) => handleChange('hdbConstructionParticulars', e.target.value)}
-                disabled={isReadOnly || !!fields.hdbConstructionParticularsNA}
+                disabled={isReadOnly}
                 placeholder="e.g. Ground Floor + First Floor RCC Residential Building..."
                 rows={2}
                 className={fields.hdbConstructionParticularsNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
@@ -2678,7 +2624,7 @@ export function TechnicalDetailsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-900">
-                  9.b.8 CARPET AREA (SQFT) (G+1)
+                  9.b.8 CARPET AREA (SQ.FT.) (G+1)
                 </span>
                 <NaCheckbox
                   checked={!!fields.hdbCarpetAreaG1NA}
@@ -2698,7 +2644,8 @@ export function TechnicalDetailsSection({
               }`}
               value={fields.hdbCarpetAreaG1NA ? 'NA' : (fields.hdbCarpetAreaG1 || '')}
               onChange={(val) => handleChange('hdbCarpetAreaG1', val)}
-              disabled={isReadOnly || !!fields.hdbCarpetAreaG1NA}
+              naToggle
+                  disabled={isReadOnly || !!fields.hdbCarpetAreaG1NA}
               suffix="Sq.ft."
             />
           </Field>
@@ -2728,7 +2675,8 @@ export function TechnicalDetailsSection({
               }`}
               value={fields.hdbCarpetAreaTotalNA ? 'NA' : (fields.hdbCarpetAreaTotal || '')}
               onChange={(val) => handleChange('hdbCarpetAreaTotal', val)}
-              disabled={isReadOnly || !!fields.hdbCarpetAreaTotalNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.hdbCarpetAreaTotalNA}
               suffix="Sq.ft."
             />
           </Field>
@@ -2758,7 +2706,8 @@ export function TechnicalDetailsSection({
               }`}
               value={fields.hdbBuiltUpAreaMeasuredNA ? 'NA' : (fields.hdbBuiltUpAreaMeasured || '')}
               onChange={(val) => handleChange('hdbBuiltUpAreaMeasured', val)}
-              disabled={isReadOnly || !!fields.hdbBuiltUpAreaMeasuredNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.hdbBuiltUpAreaMeasuredNA}
               suffix="Sq.ft."
             />
           </Field>
@@ -2788,7 +2737,8 @@ export function TechnicalDetailsSection({
               }`}
               value={fields.hdbSuperBuiltUpAreaNA ? 'NA' : (fields.hdbSuperBuiltUpArea || '')}
               onChange={(val) => handleChange('hdbSuperBuiltUpArea', val)}
-              disabled={isReadOnly || !!fields.hdbSuperBuiltUpAreaNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.hdbSuperBuiltUpAreaNA}
               suffix="Sq.ft."
             />
           </Field>
@@ -2818,7 +2768,7 @@ export function TechnicalDetailsSection({
             />
           </Field>
 
-          {/* 9.b.13 Government Guideline Rate(Rs./sqft) */}
+          {/* 9.b.13 Government Guideline Rate(Rs./Sq.ft.) */}
           <Field
             label={
               <span className="font-semibold text-gray-900">
@@ -2830,7 +2780,8 @@ export function TechnicalDetailsSection({
               className={inputCls}
               value={fields.hdbGovtGuidelineRateBuilding || ''}
               onChange={(val) => handleChange('hdbGovtGuidelineRateBuilding', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               prefix="Rs."
               suffix="/Sq.ft."
             />
@@ -2841,7 +2792,7 @@ export function TechnicalDetailsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-900">
-                  9.b.14 FINAL AREA IN SQFT CONSIDERED FOR VALUATION
+                  9.b.14 FINAL AREA IN SQ.FT. CONSIDERED FOR VALUATION
                 </span>
                 <EditSwitch
                   checked={!!fields.hdbFinalBuildingAreaConsideredEditOn}
@@ -2876,11 +2827,11 @@ export function TechnicalDetailsSection({
             </div>
           </Field>
 
-          {/* 9.b.15 Prevailing Market Rate Range(Rs./sqft) */}
+          {/* 9.b.15 Prevailing Market Rate Range(Rs./Sq.ft.) */}
           <Field
             label={
               <span className="font-semibold text-gray-900">
-                9.b.15 PREVAILING MARKET RATE RANGE (RS./SQFT)
+                9.b.15 PREVAILING MARKET RATE RANGE (RS./SQ.FT.)
               </span>
             }
           >
@@ -2918,7 +2869,7 @@ export function TechnicalDetailsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-900">
-                  9.b.17 RATE ADOPTED FOR VALUATION (RS./SQFT)
+                  9.b.17 RATE ADOPTED FOR VALUATION (RS./SQ.FT.)
                 </span>
                 <EditSwitch
                   checked={!!fields.hdbRateAdoptedBuildingEditOn}
@@ -3027,11 +2978,31 @@ export function TechnicalDetailsSection({
           {/* 9.b.20 Distress Value */}
           <Field
             label={
-              <div className="flex justify-between items-center w-full">
+              <div className="flex justify-between items-center w-full gap-2">
                 <span className="font-semibold text-gray-900">
-                  9.b.20 DISTRESS VALUE (RS.)
+                  9.b.20 DISTRESS VALUE ({String(fields.hdbDistressValueBuildingPct ?? '85').trim() || '0'}% RS.)
                 </span>
                 <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1 bg-white border border-gray-300 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.hdbDistressValueBuildingPct ?? '85'}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        handleChange('hdbDistressValueBuildingPct', val);
+                        const fmv = parseSafeFloat(effectiveFmvBuilding || '0') || 0;
+                        const pct = parseFloat(val);
+                        if (!fields.hdbDistressValueBuildingEditOn && !fields.hdbDistressValueBuildingNA && fmv > 0 && !isNaN(pct)) {
+                          handleChange('hdbDistressValueBuilding', String(Math.round(fmv * (pct / 100))));
+                        }
+                      }}
+                      disabled={isReadOnly || !!fields.hdbDistressValueBuildingNA}
+                      className="w-10 text-right text-xs font-semibold text-gray-800 outline-none bg-transparent"
+                      title="Distress Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-gray-600">%</span>
+                  </div>
                   <NaCheckbox
                     checked={!!fields.hdbDistressValueBuildingNA}
                     onChange={(checked) => {
@@ -3068,11 +3039,11 @@ export function TechnicalDetailsSection({
                 value={fields.hdbDistressValueBuildingNA ? 'NA' : effectiveDistressBuilding}
                 onChange={(e) => handleChange('hdbDistressValueBuilding', e.target.value)}
                 disabled={isReadOnly || !!fields.hdbDistressValueBuildingNA || !fields.hdbDistressValueBuildingEditOn}
-                placeholder="e.g. 85% of FMV..."
+                placeholder={`e.g. ${String(fields.hdbDistressValueBuildingPct ?? '85').trim() || '0'}% of FMV...`}
               />
               {!fields.hdbDistressValueBuildingEditOn && !fields.hdbDistressValueBuildingNA && (
                 <div className="absolute right-3 top-2.5 text-xs text-emerald-800 font-semibold pointer-events-none flex items-center gap-1 bg-white/80 px-2 py-0.5 rounded border border-emerald-300">
-                  <Lock className="w-3 h-3 text-emerald-700" /> 85% FMV
+                  <Lock className="w-3 h-3 text-emerald-700" /> {String(fields.hdbDistressValueBuildingPct ?? '85').trim() || '0'}% FMV
                 </div>
               )}
             </div>
@@ -3083,7 +3054,7 @@ export function TechnicalDetailsSection({
             label={
               <div className="flex justify-between items-center w-full">
                 <span className="font-semibold text-gray-900">
-                  9.b.21 UNAPPROVED CONSTRUCTION AREA (SQFT)
+                  9.b.21 UNAPPROVED CONSTRUCTION AREA (SQ.FT.)
                 </span>
                 <NaCheckbox
                   checked={!!fields.hdbUnapprovedConstructionAreaNA}
@@ -3103,7 +3074,8 @@ export function TechnicalDetailsSection({
               }`}
               value={fields.hdbUnapprovedConstructionAreaNA ? 'NA' : (fields.hdbUnapprovedConstructionArea || '')}
               onChange={(val) => handleChange('hdbUnapprovedConstructionArea', val)}
-              disabled={isReadOnly || !!fields.hdbUnapprovedConstructionAreaNA}
+              naToggle
+                  disabled={isReadOnly || !!fields.hdbUnapprovedConstructionAreaNA}
               suffix="Sq.ft."
             />
           </Field>
@@ -3115,20 +3087,12 @@ export function TechnicalDetailsSection({
                 <span className="font-semibold text-gray-900">
                   9.b.24 DEMOLITION / SEALING RISK
                 </span>
-                <NaCheckbox
-                  checked={!!fields.hdbDemolitionSealingRiskNA}
-                  onChange={(checked) => {
-                    handleChange('hdbDemolitionSealingRiskNA', checked);
-                    if (checked) handleChange('hdbDemolitionSealingRisk', 'NA');
-                    else if (fields.hdbDemolitionSealingRisk === 'NA') handleChange('hdbDemolitionSealingRisk', 'Low / Negligible');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <CustomSelect
-              value={fields.hdbDemolitionSealingRiskNA ? 'NA' : (fields.hdbDemolitionSealingRisk || 'Low / Negligible')}
+              value={(fields.hdbDemolitionSealingRisk || 'Low / Negligible')}
               customValue={fields.hdbDemolitionSealingRiskCustom || ''}
               onChange={(val) => handleChange('hdbDemolitionSealingRisk', val)}
               onCustomChange={(val) => handleChange('hdbDemolitionSealingRiskCustom', val)}
@@ -3138,7 +3102,7 @@ export function TechnicalDetailsSection({
                 { value: 'High', label: 'High' },
                 { value: 'None', label: 'None' },
               ]}
-              disabled={isReadOnly || !!fields.hdbDemolitionSealingRiskNA}
+              disabled={isReadOnly}
               placeholder="Select risk level..."
             />
           </Field>
@@ -3223,25 +3187,16 @@ export function TechnicalDetailsSection({
                   <span className="font-semibold text-gray-900 text-xs sm:text-sm">
                     9.b.25 REMARKS ON LAST 3 YEARS AVERAGE PRICE OF PROPERTY
                   </span>
-                  <NaCheckbox
-                    checked={!!fields.hdbRemarksLast3YearsPriceNA}
-                    onChange={(checked) => {
-                      handleChange('hdbRemarksLast3YearsPriceNA', checked);
-                      if (checked) handleChange('hdbRemarksLast3YearsPrice', 'NA');
-                      else if (fields.hdbRemarksLast3YearsPrice === 'NA') handleChange('hdbRemarksLast3YearsPrice', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
                 </div>
               }
             >
               <AutoResizeTextarea
-                value={fields.hdbRemarksLast3YearsPriceNA ? 'NA' : (fields.hdbRemarksLast3YearsPrice || '')}
+                value={fields.hdbRemarksLast3YearsPrice || ''}
                 onChange={(e) => handleChange('hdbRemarksLast3YearsPrice', e.target.value)}
-                disabled={isReadOnly || !!fields.hdbRemarksLast3YearsPriceNA}
+                disabled={isReadOnly}
                 placeholder="e.g. Steady appreciation of 8-10% annually observed in this locality over past 3 years..."
                 rows={2}
-                className={fields.hdbRemarksLast3YearsPriceNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
+                className="bg-white"
               />
             </Field>
           </div>
@@ -3647,22 +3602,14 @@ export function SummarySection({
                   <span className="font-semibold text-gray-900">
                     C. LOCALITY DETAILS
                   </span>
-                  <NaCheckbox
-                    checked={!!fields.hdbLocalityDetailsNA}
-                    onChange={(checked) => {
-                      handleChange('hdbLocalityDetailsNA', checked);
-                      if (checked) handleChange('hdbLocalityDetails', 'NA');
-                      else if (fields.hdbLocalityDetails === 'NA') handleChange('hdbLocalityDetails', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
               <AutoResizeTextarea
-                value={fields.hdbLocalityDetailsNA ? 'NA' : (fields.hdbLocalityDetails || '')}
+                value={(fields.hdbLocalityDetails || '')}
                 onChange={(e) => handleChange('hdbLocalityDetails', e.target.value)}
-                disabled={isReadOnly || !!fields.hdbLocalityDetailsNA}
+                disabled={isReadOnly}
                 placeholder="Describe locality profile, infrastructure, accessibility, surrounding residential developments, and civic amenities..."
                 rows={3}
                 className={fields.hdbLocalityDetailsNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}
@@ -3677,20 +3624,12 @@ export function SummarySection({
                 <span className="font-semibold text-gray-900">
                   D. DEMOLITION RISK
                 </span>
-                <NaCheckbox
-                  checked={!!fields.hdbDemolitionRiskNA}
-                  onChange={(checked) => {
-                    handleChange('hdbDemolitionRiskNA', checked);
-                    if (checked) handleChange('hdbDemolitionRisk', 'NA');
-                    else if (fields.hdbDemolitionRisk === 'NA') handleChange('hdbDemolitionRisk', 'Low / Negligible');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <CustomSelect
-              value={fields.hdbDemolitionRiskNA ? 'NA' : (fields.hdbDemolitionRisk || 'Low / Negligible')}
+              value={(fields.hdbDemolitionRisk || 'Low / Negligible')}
               customValue={fields.hdbDemolitionRiskCustom || ''}
               onChange={(val) => handleChange('hdbDemolitionRisk', val)}
               onCustomChange={(val) => handleChange('hdbDemolitionRiskCustom', val)}
@@ -3700,7 +3639,7 @@ export function SummarySection({
                 { value: 'High', label: 'High' },
                 { value: 'None', label: 'None' },
               ]}
-              disabled={isReadOnly || !!fields.hdbDemolitionRiskNA}
+              disabled={isReadOnly}
               placeholder="Select demolition risk..."
             />
           </Field>
@@ -3713,15 +3652,7 @@ export function SummarySection({
                   <span className="font-semibold text-gray-900 text-xs sm:text-sm">
                     E. PROPERTY ENLISTED FOR ANY NEGATIVE AUTHORITY ACTION
                   </span>
-                  <NaCheckbox
-                    checked={!!fields.hdbNegativeAuthorityActionNA}
-                    onChange={(checked) => {
-                      handleChange('hdbNegativeAuthorityActionNA', checked);
-                      if (checked) handleChange('hdbNegativeAuthorityActionDetails', 'NA');
-                      else if (fields.hdbNegativeAuthorityActionDetails === 'NA') handleChange('hdbNegativeAuthorityActionDetails', '');
-                    }}
-                    disabled={isReadOnly}
-                  />
+                  
                 </div>
               }
             >
@@ -3732,7 +3663,7 @@ export function SummarySection({
                       type="checkbox"
                       checked={!!fields.hdbNegativeAuthorityActionChecked}
                       onChange={(e) => handleChange('hdbNegativeAuthorityActionChecked', e.target.checked)}
-                      disabled={isReadOnly || !!fields.hdbNegativeAuthorityActionNA}
+                      disabled={isReadOnly}
                       className="h-4 w-4 rounded border-gray-300 text-rose-600 focus:ring-rose-500"
                     />
                     <span className="text-xs font-bold uppercase tracking-wider text-gray-700">
@@ -3750,9 +3681,9 @@ export function SummarySection({
                   </span>
                 </div>
                 <AutoResizeTextarea
-                  value={fields.hdbNegativeAuthorityActionNA ? 'NA' : (fields.hdbNegativeAuthorityActionDetails || '')}
+                  value={(fields.hdbNegativeAuthorityActionDetails || '')}
                   onChange={(e) => handleChange('hdbNegativeAuthorityActionDetails', e.target.value)}
-                  disabled={isReadOnly || !!fields.hdbNegativeAuthorityActionNA}
+                  disabled={isReadOnly}
                   placeholder={
                     fields.hdbNegativeAuthorityActionChecked
                       ? 'Specify notice details, sealing order, litigation, or negative list details...'
@@ -3796,22 +3727,14 @@ export function SummarySection({
                 <span className="font-semibold text-gray-900">
                   14 REMARKS IF ANY
                 </span>
-                <NaCheckbox
-                  checked={!!fields.hdbRemarksIfAnyNA}
-                  onChange={(checked) => {
-                    handleChange('hdbRemarksIfAnyNA', checked);
-                    if (checked) handleChange('hdbRemarksIfAny', 'NA');
-                    else if (fields.hdbRemarksIfAny === 'NA') handleChange('hdbRemarksIfAny', '');
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <AutoResizeTextarea
-              value={fields.hdbRemarksIfAnyNA ? 'NA' : (fields.hdbRemarksIfAny || '')}
+              value={(fields.hdbRemarksIfAny || '')}
               onChange={(e) => handleChange('hdbRemarksIfAny', e.target.value)}
-              disabled={isReadOnly || !!fields.hdbRemarksIfAnyNA}
+              disabled={isReadOnly}
               placeholder="Enter final remarks, observations, conditions, marketability notes, or special instructions if any..."
               rows={4}
               className={fields.hdbRemarksIfAnyNA ? 'bg-gray-100/90 text-gray-500 cursor-not-allowed' : 'bg-white'}

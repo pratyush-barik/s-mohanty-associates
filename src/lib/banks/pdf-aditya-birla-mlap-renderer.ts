@@ -102,7 +102,9 @@ export interface MLAPReportFields {
   superBua?: string;
   amenitiesValue?: string;
   totalPropertyValuation?: string;
+  realizablePct?: string;
   realizableValue?: string;
+  distressPct?: string;
   distressValue?: string;
 
   // Boundary Details Table

@@ -33,7 +33,7 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: letter, value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
       { label, value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: value || 'NA', labelWidth: 0, valueWidth: valW, valueBold: boldVal },
+      { label: '', value: value || '-', labelWidth: 0, valueWidth: valW, valueBold: boldVal },
     ]);
   }
 
@@ -59,7 +59,7 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '* Appointing Authority:', value: this.getF('appointingAuthority'), labelWidth: 110, valueWidth: halfW - 110 },
-      { label: '* RERA No.(For Flats):', value: this.getF('reraNo', 'NA'), labelWidth: 110, valueWidth: halfW - 110 },
+      { label: '* RERA No.(For Flats):', value: this.getF('reraNo', '-'), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
 
     this.advanceCursor(4);
@@ -82,18 +82,18 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     const bSubW = (CONTENT_W - 24) / 2;
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: 'North/Front:', value: this.getF('boundaryNorth', 'NA'), labelWidth: 80, valueWidth: bSubW - 80 },
-      { label: 'South/Rear:', value: this.getF('boundarySouth', 'NA'), labelWidth: 80, valueWidth: bSubW - 80 },
+      { label: 'North/Front:', value: this.getF('boundaryNorth', '-'), labelWidth: 80, valueWidth: bSubW - 80 },
+      { label: 'South/Rear:', value: this.getF('boundarySouth', '-'), labelWidth: 80, valueWidth: bSubW - 80 },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: 'East/Left (side 1):', value: this.getF('boundaryEast', 'NA'), labelWidth: 100, valueWidth: bSubW - 100 },
-      { label: 'West/Right (side 2):', value: this.getF('boundaryWest', 'NA'), labelWidth: 100, valueWidth: bSubW - 100 },
+      { label: 'East/Left (side 1):', value: this.getF('boundaryEast', '-'), labelWidth: 100, valueWidth: bSubW - 100 },
+      { label: 'West/Right (side 2):', value: this.getF('boundaryWest', '-'), labelWidth: 100, valueWidth: bSubW - 100 },
     ]);
 
-    this.drawLICRow('', 'Extent', `Plot Area: ${formatAreaValue(this.getF('plotAreaSqft', ''), 'sqft', '')} | Appr BUA: ${formatAreaValue(this.getF('approvedBua', ''), 'sqft', '')} | Meas BUA: ${formatAreaValue(this.getF('measuredBua', ''), 'sqft', '')}`);
+    this.drawLICRow('', 'Extent', `Plot Area: ${formatAreaValue(this.getF('plotAreaSqft', ''), 'Sq.ft.', '-')} | Appr BUA: ${formatAreaValue(this.getF('approvedBua', ''), 'Sq.ft.', '-')} | Meas BUA: ${formatAreaValue(this.getF('measuredBua', ''), 'Sq.ft.', '-')}`);
     this.drawLICRow('f)', 'Type of the property', this.getF('propertyType', 'Bungalow'));
-    this.drawLICRow('g)', 'Occupant', `Status: ${this.getF('occupantStatus')} | Name: ${this.getF('occupantName', 'NA')}`);
+    this.drawLICRow('g)', 'Occupant', `Status: ${this.getF('occupantStatus')} | Name: ${this.getF('occupantName', '-')}`);
     this.drawLICRow('h)', 'Usage of the Building', this.getF('buildingUsage'));
     this.drawLICRow('i)', 'Details of the Nearby Landmark', this.getF('landmark', ''));
     this.drawLICRow('j)', 'Development of surrounding area', this.getF('surroundingDevelopment'));
@@ -111,8 +111,8 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     this.drawLICRow('a)', 'Whether approved drawing is available?', this.getF('approvedDrawingAvailable'));
     this.drawLICRow('b)', 'Approval No. & date', this.getF('approvalNoDate', ''));
     this.drawLICRow('c)', 'Whether construction is as per approved plan?', this.getF('constructionAsPerPlan', 'Yes'));
-    this.drawLICRow('d)', 'Deviations between approved drawing & actual?', this.getF('deviationsDrawingActual', 'NA'));
-    this.drawLICRow('e)', 'Whether deviations are minor/major in nature', this.getF('deviationsNature', 'NA'));
+    this.drawLICRow('d)', 'Deviations between approved drawing & actual?', this.getF('deviationsDrawingActual', '-'));
+    this.drawLICRow('e)', 'Whether deviations are minor/major in nature', this.getF('deviationsNature', '-'));
 
     this.advanceCursor(4);
 
@@ -121,9 +121,9 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     // ==========================================
     this.drawSectionHeader('3. BUILDING DETAILS');
     this.drawLICRow('a)', 'Marketability of the Property', this.getF('marketability', 'Good'));
-    this.drawLICRow('b)', 'Age of the building', formatYearsValue(this.getF('ageOfBuilding', ''), 'NA'));
-    this.drawLICRow('c)', 'Future residual life expected', formatYearsValue(this.getF('residualLife', ''), 'NA'));
-    this.drawLICRow('d)', 'Floor Space Index (FSI)', `Approved: ${this.getF('fsiApproved', 'NA')} | Actual: ${this.getF('fsiActual', 'NA')}`);
+    this.drawLICRow('b)', 'Age of the building', formatYearsValue(this.getF('ageOfBuilding', ''), '-'));
+    this.drawLICRow('c)', 'Future residual life expected', formatYearsValue(this.getF('residualLife', ''), '-'));
+    this.drawLICRow('d)', 'Floor Space Index (FSI)', `Approved: ${this.getF('fsiApproved', '-')} | Actual: ${this.getF('fsiActual', '-')}`);
     this.drawLICRow('e)', 'Specifications (Foundation / Roof / Flooring)', `Found: ${this.getF('specFoundation', 'RCC Framed')} | Roof: ${this.getF('specRoof')} | Floor: ${this.getF('specFlooring')}`);
     this.drawLICRow('f)', 'Quality of Construction (Exterior & Interior)', this.getF('qualityConstruction'));
     this.drawLICRow('g)', 'Adheres to Safety specs (NBC 2005 & NDMA)?', this.getF('safetySpecsComplied'));
@@ -139,7 +139,7 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     const vColW = [120, 75, 75, 95, 80, CONTENT_W - 445];
     this.drawKeyValueRow([
       { label: 'Description', value: '', labelWidth: vColW[0], valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Area sqft', value: '', labelWidth: vColW[1], valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Area Sq.ft.', value: '', labelWidth: vColW[1], valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Market Rate', value: '', labelWidth: vColW[2], valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Estimated MV', value: '', labelWidth: vColW[3], valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Guide Rate', value: '', labelWidth: vColW[4], valueWidth: 0, labelBold: true, highlight: true },
@@ -170,7 +170,7 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     // Land row
     this.drawKeyValueRow([
       { label: '', value: 'Land', labelWidth: 0, valueWidth: vColW[0], valueBold: true },
-      { label: '', value: `${landArea} sqft`, labelWidth: 0, valueWidth: vColW[1] },
+      { label: '', value: `${landArea} Sq.ft.`, labelWidth: 0, valueWidth: vColW[1] },
       { label: '', value: `Rs.${formatIndianCurrency(landRate)}/-`, labelWidth: 0, valueWidth: vColW[2] },
       { label: '', value: `Rs.${formatIndianCurrency(landVal)}/-`, labelWidth: 0, valueWidth: vColW[3], valueBold: true },
       { label: '', value: `Rs.${formatIndianCurrency(landGuideRate)}/-`, labelWidth: 0, valueWidth: vColW[4] },
@@ -180,7 +180,7 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     // Building GF
     this.drawKeyValueRow([
       { label: '', value: 'Building GF', labelWidth: 0, valueWidth: vColW[0] },
-      { label: '', value: `${gfArea} sqft`, labelWidth: 0, valueWidth: vColW[1] },
+      { label: '', value: `${gfArea} Sq.ft.`, labelWidth: 0, valueWidth: vColW[1] },
       { label: '', value: `Rs.${formatIndianCurrency(gfRate)}/-`, labelWidth: 0, valueWidth: vColW[2] },
       { label: '', value: `Rs.${formatIndianCurrency(gfVal)}/-`, labelWidth: 0, valueWidth: vColW[3] },
       { label: '', value: `Rs.${formatIndianCurrency(gfGuideRate)}/-`, labelWidth: 0, valueWidth: vColW[4] },
@@ -190,7 +190,7 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     // Building FF
     this.drawKeyValueRow([
       { label: '', value: 'Building FF', labelWidth: 0, valueWidth: vColW[0] },
-      { label: '', value: `${ffArea} sqft`, labelWidth: 0, valueWidth: vColW[1] },
+      { label: '', value: `${ffArea} Sq.ft.`, labelWidth: 0, valueWidth: vColW[1] },
       { label: '', value: `Rs.${formatIndianCurrency(ffRate)}/-`, labelWidth: 0, valueWidth: vColW[2] },
       { label: '', value: `Rs.${formatIndianCurrency(ffVal)}/-`, labelWidth: 0, valueWidth: vColW[3] },
       { label: '', value: `Rs.${formatIndianCurrency(ffGuideRate)}/-`, labelWidth: 0, valueWidth: vColW[4] },
@@ -213,7 +213,7 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     // 5 & 6. IMPROVEMENTS & REMARKS
     // ==========================================
     this.drawSectionHeader('5. ESTIMATE FOR IMPROVEMENT & 6. PROGRESS OF WORK');
-    this.drawLICRow('5.', 'Estimated Value of Property after improvements', this.getF('estimatedValueAfterImprovements', 'NA'));
+    this.drawLICRow('5.', 'Estimated Value of Property after improvements', this.getF('estimatedValueAfterImprovements', '-'));
     this.drawLICRow('8.', 'Remarks if any', this.getF('technicalRemarks'));
 
     this.advanceCursor(4);
@@ -239,7 +239,7 @@ export class PDFLICPVR3Renderer extends PDFBankRenderer {
     // 9. CERTIFICATE
     // ==========================================
     this.drawSectionHeader('9. CERTIFICATE');
-    const certText = `I declare that I am not associated with the builder or with any of his associate companies or with the borrower directly or indirectly in the past or in the present and this report has been prepared by me with highest professional integrity.\n\nI further declare that I have personally inspected the site and building on ${this.getF('inspectionDate', '') || 'NA'}.\n\nI further declare that all the above particulars and information given in this report are true to the best of my knowledge and belief.`;
+    const certText = `I declare that I am not associated with the builder or with any of his associate companies or with the borrower directly or indirectly in the past or in the present and this report has been prepared by me with highest professional integrity.\n\nI further declare that I have personally inspected the site and building on ${this.getF('inspectionDate', '') || '-'}.\n\nI further declare that all the above particulars and information given in this report are true to the best of my knowledge and belief.`;
     this.drawKeyValueRow([
       { label: '', value: certText, labelWidth: 0, valueWidth: CONTENT_W },
     ]);

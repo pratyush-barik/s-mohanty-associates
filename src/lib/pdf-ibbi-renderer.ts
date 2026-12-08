@@ -5,6 +5,7 @@
 
 import { PDFDocument, PDFPage, PDFFont, PDFImage, PDFEmbeddedPage, StandardFonts, rgb } from 'pdf-lib';
 import { hexToRgb } from './pdf-general-renderer';
+import { formatEmptyAsDash } from './unit-input-formatters';
 
 // ─── Constants ──────────────────────────────────────────────────────
 const PAGE_W = 595.28;   // A4 width in points
@@ -366,16 +367,35 @@ export class PDFIBBIRenderer {
     }
   }
 
+  /** Split text on newlines and track paragraph ends so intermediate paragraphs justify cleanly. */
+  private wrapTextWithParagraphs(
+    text: string,
+    maxWidth: number,
+    fontSize: number,
+    bold?: boolean,
+    italic?: boolean
+  ): { line: string; isParaEnd: boolean }[] {
+    const paragraphs = String(text || '').split(/\r?\n/);
+    const out: { line: string; isParaEnd: boolean }[] = [];
+    for (const para of paragraphs) {
+      const pLines = this.wrapText(para, maxWidth, fontSize, bold, italic);
+      for (let i = 0; i < pLines.length; i++) {
+        out.push({ line: pLines[i], isParaEnd: i === pLines.length - 1 });
+      }
+    }
+    if (out.length === 0) out.push({ line: '', isParaEnd: true });
+    return out;
+  }
+
   /** Draw wrapped text at absolute coordinates, returns total height consumed */
   private drawWrappedTextAt(text: string, x: number, topY: number, maxWidth: number, opts?: DrawTextOptions): number {
     const fontSize = opts?.fontSize || FONT_SIZE;
     const lineH = fontSize * LINE_HEIGHT;
-    const lines = this.wrapText(String(text || ''), maxWidth, fontSize, opts?.bold, opts?.italic);
+    const items = this.wrapTextWithParagraphs(String(text || ''), maxWidth, fontSize, opts?.bold, opts?.italic);
 
-    for (let i = 0; i < lines.length; i++) {
-      const isLastLine = i === lines.length - 1;
-      if (opts?.align === 'justify' && !isLastLine) {
-        const line = lines[i];
+    for (let i = 0; i < items.length; i++) {
+      const { line, isParaEnd } = items[i];
+      if (opts?.align === 'justify' && !isParaEnd) {
         const font = this.getFont(opts?.bold, opts?.italic);
         const baselineOffset = fontSize * 0.8;
         const pY = this.pdfY(topY + i * lineH) - baselineOffset;
@@ -403,9 +423,9 @@ export class PDFIBBIRenderer {
           }
         }
       }
-      this.drawTextAt(lines[i], x, topY + i * lineH, { ...opts, align: opts?.align === 'justify' ? 'left' : opts?.align, maxWidth });
+      this.drawTextAt(line, x, topY + i * lineH, { ...opts, align: opts?.align === 'justify' ? 'left' : opts?.align, maxWidth });
     }
-    return lines.length * lineH;
+    return items.length * lineH;
   }
 
   /** Draw rich text segments (mixed bold/regular) on a single conceptual line, with wrapping & justification */
@@ -518,8 +538,8 @@ export class PDFIBBIRenderer {
 
     // Text
     const textW = w - CELL_PAD_X * 2;
-    const lines = this.wrapText(text, textW, fontSize, opts?.bold, opts?.italic);
-    const textH = lines.length * fontSize * LINE_HEIGHT;
+    const items = this.wrapTextWithParagraphs(text, textW, fontSize, opts?.bold, opts?.italic);
+    const textH = items.length * fontSize * LINE_HEIGHT;
 
     let textTopY = topY + CELL_PAD_Y;
     if (opts?.vAlign === 'middle') {
@@ -527,10 +547,9 @@ export class PDFIBBIRenderer {
       if (textTopY < topY + CELL_PAD_Y) textTopY = topY + CELL_PAD_Y;
     }
 
-    for (let i = 0; i < lines.length; i++) {
-      const isLastLine = i === lines.length - 1;
-      if (opts?.align === 'justify' && !isLastLine) {
-        const line = lines[i];
+    for (let i = 0; i < items.length; i++) {
+      const { line, isParaEnd } = items[i];
+      if (opts?.align === 'justify' && !isParaEnd) {
         const font = this.getFont(opts?.bold, opts?.italic);
         const baselineOffset = fontSize * 0.8;
         const pY = this.pdfY(textTopY + i * fontSize * LINE_HEIGHT) - baselineOffset;
@@ -559,7 +578,7 @@ export class PDFIBBIRenderer {
         }
       }
 
-      this.drawTextAt(lines[i], x + CELL_PAD_X, textTopY + i * fontSize * LINE_HEIGHT, {
+      this.drawTextAt(line, x + CELL_PAD_X, textTopY + i * fontSize * LINE_HEIGHT, {
         bold: opts?.bold, italic: opts?.italic, fontSize, align: opts?.align === 'justify' ? 'left' : opts?.align, maxWidth: textW, textColor: opts?.textColor
       });
     }
@@ -636,8 +655,9 @@ export class PDFIBBIRenderer {
     const w3 = CONTENT_W - w1 - w2;
 
     const rowHeights = subRows.map(sr => {
+      const valDisplay = formatEmptyAsDash(sr.value, true);
       const hL = this.cellHeight(sr.label, w2, { bold: true });
-      const hV = this.cellHeight(sr.value || 'N/A', w3, { bold: false });
+      const hV = this.cellHeight(valDisplay, w3, { bold: false });
       return Math.max(hL, hV);
     });
     const totalH = rowHeights.reduce((sum, h) => sum + h, 0);
@@ -651,8 +671,9 @@ export class PDFIBBIRenderer {
     for (let i = 0; i < subRows.length; i++) {
       const sr = subRows[i];
       const h = rowHeights[i];
+      const valDisplay = formatEmptyAsDash(sr.value, true);
       this.drawCell(MARGIN_L + w1, currentY, w2, h, sr.label, { fillColor: LBL_BG, bgOpacity: 0.5, bold: true, vAlign: 'middle' });
-      this.drawCell(MARGIN_L + w1 + w2, currentY, w3, h, sr.value || 'N/A', { bold: false, vAlign: 'middle' });
+      this.drawCell(MARGIN_L + w1 + w2, currentY, w3, h, valDisplay, { bold: false, vAlign: 'middle', align: valDisplay.length > 60 ? 'justify' : 'left' });
       currentY += h;
     }
 
@@ -676,8 +697,9 @@ export class PDFIBBIRenderer {
     // For simplicity and perfect rendering, let's just draw it as a block. 4.8 fits on a page usually.
     
     const rowHeights = subRows.map(sr => {
+      const valDisplay = formatEmptyAsDash(sr.value, true);
       const hL = this.cellHeight(sr.label, w3, { bold: false });
-      const hV = this.cellHeight(sr.value || 'N/A', w4, { bold: false });
+      const hV = this.cellHeight(valDisplay, w4, { bold: false });
       return Math.max(hL, hV);
     });
     
@@ -702,8 +724,9 @@ export class PDFIBBIRenderer {
     for (let i = 0; i < subRows.length; i++) {
       const sr = subRows[i];
       const h = rowHeights[i];
+      const valDisplay = formatEmptyAsDash(sr.value, true);
       this.drawCell(MARGIN_L + w1 + w2, currentY, w3, h, sr.label, { fillColor: LBL_BG, bgOpacity: 0.5, bold: false, vAlign: 'middle' });
-      this.drawCell(MARGIN_L + w1 + w2 + w3, currentY, w4, h, sr.value || 'N/A', { bold: false, vAlign: 'middle' });
+      this.drawCell(MARGIN_L + w1 + w2 + w3, currentY, w4, h, valDisplay, { bold: false, vAlign: 'middle', align: valDisplay.length > 60 ? 'justify' : 'left' });
       currentY += h;
     }
 
@@ -760,15 +783,16 @@ export class PDFIBBIRenderer {
     const w2 = Math.round(CONTENT_W * 0.45);
     const w3 = CONTENT_W - w1 - w2;
 
+    const valDisplay = formatEmptyAsDash(value, true);
     const hL = this.cellHeight(label, w2, { bold: true });
-    const hV = this.cellHeight(value || 'N/A', w3, { bold: boldValue });
+    const hV = this.cellHeight(valDisplay, w3, { bold: boldValue });
     const h = Math.max(hL, hV, this.cellHeight(col1, w1, {bold:false}));
 
     this.checkPageBreak(h);
 
     this.drawCell(MARGIN_L, this.cursorY, w1, h, col1, { fillColor: LBL_BG, bgOpacity: 0.5, bold: false, vAlign: 'middle' });
     this.drawCell(MARGIN_L + w1, this.cursorY, w2, h, label, { fillColor: LBL_BG, bgOpacity: 0.5, bold: true, vAlign: 'middle' });
-    this.drawCell(MARGIN_L + w1 + w2, this.cursorY, w3, h, value || 'N/A', { bold: boldValue, vAlign: 'middle' });
+    this.drawCell(MARGIN_L + w1 + w2, this.cursorY, w3, h, valDisplay, { bold: boldValue, vAlign: 'middle', align: valDisplay.length > 60 ? 'justify' : 'left' });
 
     this.cursorY += h;
   }
@@ -780,30 +804,33 @@ export class PDFIBBIRenderer {
     const w4 = Math.round(CONTENT_W * 0.15);
     const w5 = CONTENT_W - w1 - w2 - w3 - w4;
 
+    const c3Display = formatEmptyAsDash(col3, true);
+    const c5Display = formatEmptyAsDash(col5, true);
     const h1 = this.cellHeight(col1, w1, { bold: false });
     const h2 = this.cellHeight(col2, w2, { bold: true });
-    const h3 = this.cellHeight(col3 || 'N/A', w3, { bold: true });
+    const h3 = this.cellHeight(c3Display, w3, { bold: true });
     const h4 = this.cellHeight(col4, w4, { bold: true });
-    const h5 = this.cellHeight(col5 || 'N/A', w5, { bold: true });
+    const h5 = this.cellHeight(c5Display, w5, { bold: true });
     const h = Math.max(h1, h2, h3, h4, h5);
 
     this.checkPageBreak(h);
 
     this.drawCell(MARGIN_L, this.cursorY, w1, h, col1, { fillColor: LBL_BG, bgOpacity: 0.5, bold: false, vAlign: 'middle' });
     this.drawCell(MARGIN_L + w1, this.cursorY, w2, h, col2, { fillColor: LBL_BG, bgOpacity: 0.5, bold: true, vAlign: 'middle' });
-    this.drawCell(MARGIN_L + w1 + w2, this.cursorY, w3, h, col3 || 'N/A', { bold: true, vAlign: 'middle' });
+    this.drawCell(MARGIN_L + w1 + w2, this.cursorY, w3, h, c3Display, { bold: true, vAlign: 'middle', align: c3Display.length > 60 ? 'justify' : 'left' });
     this.drawCell(MARGIN_L + w1 + w2 + w3, this.cursorY, w4, h, col4, { fillColor: LBL_BG, bgOpacity: 0.5, bold: true, vAlign: 'middle' });
-    this.drawCell(MARGIN_L + w1 + w2 + w3 + w4, this.cursorY, w5, h, col5 || 'N/A', { bold: true, vAlign: 'middle' });
+    this.drawCell(MARGIN_L + w1 + w2 + w3 + w4, this.cursorY, w5, h, c5Display, { bold: true, vAlign: 'middle', align: c5Display.length > 60 ? 'justify' : 'left' });
 
     this.cursorY += h;
   }
 
   drawSimpleRow(label: string, value: string): void {    const labelW = Math.round(CONTENT_W * 0.40);  // 40% for label
     const valueW = CONTENT_W - labelW;             // 60% for value
+    const valDisplay = formatEmptyAsDash(value, true);
 
     // Measure both sides to get max height
     const labelH = this.cellHeight(label, labelW, { bold: false });
-    const valueH = this.cellHeight(value || 'N/A', valueW, { bold: true });
+    const valueH = this.cellHeight(valDisplay, valueW, { bold: true });
     const h = Math.max(labelH, valueH);
 
     this.checkPageBreak(h);
@@ -813,9 +840,9 @@ export class PDFIBBIRenderer {
       fillColor: LBL_BG, bgOpacity: 0.5, bold: false, vAlign: 'middle',
     });
 
-    // Right cell: bold value on white
-    this.drawCell(MARGIN_L + labelW, this.cursorY, valueW, h, value || 'N/A', {
-      bold: true, vAlign: 'middle',
+    // Right cell: bold value on white (auto-justify narrative values > 60 chars)
+    this.drawCell(MARGIN_L + labelW, this.cursorY, valueW, h, valDisplay, {
+      bold: true, vAlign: 'middle', align: valDisplay.length > 60 ? 'justify' : 'left',
     });
 
     this.cursorY += h;
@@ -1757,7 +1784,7 @@ export class PDFIBBIRenderer {
           let cellText = row[c] || '';
           let colspan = 1;
           let bold = false;
-          let align: 'left' | 'center' | 'right' = 'left';
+          let align: 'left' | 'center' | 'right' | 'justify' = 'left';
 
           if (cellText.startsWith('!!SPAN:')) {
             const match = cellText.match(/^!!SPAN:(\d+)!!(.*)/);
@@ -1770,6 +1797,7 @@ export class PDFIBBIRenderer {
           while (cellText.startsWith('!!')) {
             if (cellText.startsWith('!!RIGHT!!')) { align = 'right'; cellText = cellText.substring(9); }
             else if (cellText.startsWith('!!CENTER!!')) { align = 'center'; cellText = cellText.substring(10); }
+            else if (cellText.startsWith('!!JUSTIFY!!')) { align = 'justify'; cellText = cellText.substring(11); }
             else if (cellText.startsWith('!!BOLD!!')) { bold = true; cellText = cellText.substring(8); }
             else break;
           }
@@ -1780,6 +1808,9 @@ export class PDFIBBIRenderer {
           let cellW = 0;
           for (let i = 0; i < colspan && c + i < numCols; i++) {
             cellW += finalWidths[c + i];
+          }
+          if (align === 'left' && cellW >= 150 && cellText.length > 60 && !/^[0-9.,Rs\s/-]+$/i.test(cellText)) {
+            align = 'justify';
           }
           
           this.drawCell(x, this.cursorY, cellW, rowH, cellText, { fontSize: cellFs2, bold, align });

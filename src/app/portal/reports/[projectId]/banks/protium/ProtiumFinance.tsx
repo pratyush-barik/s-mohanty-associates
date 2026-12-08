@@ -87,53 +87,53 @@ export default function ProtiumFinance({
       propertyAddressSite: raw.propertyAddressSite || raw.propertyAddress || prefill?.propertyAddress || '',
       legalAddress: raw.legalAddress || raw.propertyAddress || prefill?.propertyAddress || '',
       ownerContactNo: raw.ownerContactNo || prefill?.contactPhone || '',
-      tenantIfApplicable: raw.tenantIfApplicable || 'NA',
+      tenantIfApplicable: raw.tenantIfApplicable || '',
       landmark: raw.landmark || '',
       latitude: raw.latitude || raw.propertyLatitude || '',
       longitude: raw.longitude || raw.propertyLongitude || '',
       dateOfTechnicalVisit: visitDate,
       propertyUsage: raw.propertyUsage || 'Commercial',
-      propertyUsageDoc: raw.propertyUsageDoc || 'NA',
+      propertyUsageDoc: raw.propertyUsageDoc || '',
       occupancy: raw.occupancy || 'Self-Occupied',
       marketability: raw.marketability || 'Good',
       frontRoadWidth: raw.frontRoadWidth || '',
 
       // Section B: Surrounding Locality Details
-      wardMunicipalNo: raw.wardMunicipalNo || 'NA',
+      wardMunicipalNo: raw.wardMunicipalNo || '',
       typeOfLocality: raw.typeOfLocality || 'Commercial',
       distanceBusStop: raw.distanceBusStop || '',
       distanceHospital: raw.distanceHospital || '',
       distanceRailway: raw.distanceRailway || '',
-      siteAccess: raw.siteAccess || 'NA',
+      siteAccess: raw.siteAccess || '',
       planProvidedStatus: raw.planProvidedStatus || '',
-      corporationLimit: raw.corporationLimit || 'NA',
+      corporationLimit: raw.corporationLimit || '',
       municipalityLimit: raw.municipalityLimit || '',
-      panchayatUnion: raw.panchayatUnion || 'NA',
+      panchayatUnion: raw.panchayatUnion || '',
       approachRoadCondition: raw.approachRoadCondition || 'Good',
       approachRoadWidth: raw.approachRoadWidth || '',
 
       // Section C: Property Details
       noOfFloors: raw.noOfFloors || '',
-      floorWiseUsage: raw.floorWiseUsage || 'NA',
+      floorWiseUsage: raw.floorWiseUsage || '',
       ageOfProperty: raw.ageOfProperty || '',
       residualAge: raw.residualAge || '',
 
       // Boundaries (4 directions)
       boundaryNorthDoc: raw.boundaryNorthDoc || '',
       boundaryNorthSite: raw.boundaryNorthSite || '',
-      boundaryNorthPlan: raw.boundaryNorthPlan || 'NA',
+      boundaryNorthPlan: raw.boundaryNorthPlan || '',
 
       boundarySouthDoc: raw.boundarySouthDoc || '',
       boundarySouthSite: raw.boundarySouthSite || '',
-      boundarySouthPlan: raw.boundarySouthPlan || 'NA',
+      boundarySouthPlan: raw.boundarySouthPlan || '',
 
       boundaryEastDoc: raw.boundaryEastDoc || '',
       boundaryEastSite: raw.boundaryEastSite || '',
-      boundaryEastPlan: raw.boundaryEastPlan || 'NA',
+      boundaryEastPlan: raw.boundaryEastPlan || '',
 
       boundaryWestDoc: raw.boundaryWestDoc || '',
       boundaryWestSite: raw.boundaryWestSite || '',
-      boundaryWestPlan: raw.boundaryWestPlan || 'NA',
+      boundaryWestPlan: raw.boundaryWestPlan || '',
 
       boundariesMatching: raw.boundariesMatching || '',
       propertyIdentifiedThrough: raw.propertyIdentifiedThrough || 'Shown by Applicant',
@@ -151,7 +151,7 @@ export default function ProtiumFinance({
       netTotalArea: raw.netTotalArea || '',
       landPlotAreaPlan: raw.landPlotAreaPlan || 'NA',
       landPlotAreaSite: raw.landPlotAreaSite || '',
-      builtUpAreaPlan: raw.builtUpAreaPlan || 'NA',
+      builtUpAreaPlan: raw.builtUpAreaPlan || '',
 
       // BUA detailed item list
       buaItems: raw.buaItems || [],
@@ -163,11 +163,11 @@ export default function ProtiumFinance({
       // Section D: Structural Details
       typeOfStructure: raw.typeOfStructure || '',
       structuralFloorsSummary: raw.structuralFloorsSummary || '',
-      noOfWings: raw.noOfWings || 'NA',
-      noOfUnitsPerFloor: raw.noOfUnitsPerFloor || 'NA',
+      noOfWings: raw.noOfWings || '',
+      noOfUnitsPerFloor: raw.noOfUnitsPerFloor || '',
       qualityOfConstruction: raw.qualityOfConstruction || 'Good',
-      structuralObservation: raw.structuralObservation || 'NA',
-      configuration: raw.configuration || 'NA',
+      structuralObservation: raw.structuralObservation || '',
+      configuration: raw.configuration || '',
 
       // Section E: Interiors
       flooringFinishing: raw.flooringFinishing || '',
@@ -177,16 +177,16 @@ export default function ProtiumFinance({
 
       // Section F: Plan Approval Details
       constructionAsPerApprovedPlan: raw.constructionAsPerApprovedPlan || '',
-      detailsOfApprovedPlan: raw.detailsOfApprovedPlan || 'NA',
-      constructionPermissionNoDate: raw.constructionPermissionNoDate || 'NA',
-      violationsRiskOfDemolition: raw.violationsRiskOfDemolition || 'NA',
-      structureConfirmingToLocal: raw.structureConfirmingToLocal || 'NA',
+      detailsOfApprovedPlan: raw.detailsOfApprovedPlan || '',
+      constructionPermissionNoDate: raw.constructionPermissionNoDate || '',
+      violationsRiskOfDemolition: raw.violationsRiskOfDemolition || '',
+      structureConfirmingToLocal: raw.structureConfirmingToLocal || '',
 
       // Section G: Deviation Details
       deviationRows: raw.deviationRows || [],
 
       // Section H: Self Construction Case
-      architectEstimateAvailable: raw.architectEstimateAvailable || 'NA',
+      architectEstimateAvailable: raw.architectEstimateAvailable || '',
       constructionAmountCertified: raw.constructionAmountCertified || 'NA',
       selfConstructionOthers: raw.selfConstructionOthers || 'NA',
 
@@ -505,7 +505,7 @@ export default function ProtiumFinance({
                 value={fields.tenantIfApplicable || ''}
                 onChange={e => handleChange('tenantIfApplicable', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -626,7 +626,7 @@ export default function ProtiumFinance({
                 value={fields.wardMunicipalNo || ''}
                 onChange={e => handleChange('wardMunicipalNo', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -709,7 +709,7 @@ export default function ProtiumFinance({
                 value={fields.corporationLimit || ''}
                 onChange={e => handleChange('corporationLimit', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -731,7 +731,7 @@ export default function ProtiumFinance({
                 value={fields.panchayatUnion || ''}
                 onChange={e => handleChange('panchayatUnion', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -782,7 +782,7 @@ export default function ProtiumFinance({
                   value={fields.floorWiseUsage || ''}
                   onChange={e => handleChange('floorWiseUsage', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="NA"
+                  placeholder="-"
                 />
               </Field>
 
@@ -1003,20 +1003,22 @@ export default function ProtiumFinance({
                 Land &amp; Plot Area Matrix
               </h4>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Field label="Land/Plot Area (Doc) [SqFt]">
+                <Field label="Land/Plot Area (Doc) (Sq.ft.)">
                   <UnitInput
                     suffix="Sq.ft."
                     value={fields.landPlotAreaDoc}
                     onChange={v => handleChange('landPlotAreaDoc', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="Land/Plot Area (Site) [SqFt]">
+                <Field label="Land/Plot Area (Site) (Sq.ft.)">
                   <UnitInput
                     suffix="Sq.ft."
                     value={fields.landPlotAreaSite}
                     onChange={v => handleChange('landPlotAreaSite', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
                 <Field label="Land/Plot Area (Plan)">
@@ -1028,12 +1030,13 @@ export default function ProtiumFinance({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="Total Plot Area [SqFt]">
+                <Field label="Total Plot Area (Sq.ft.)">
                   <UnitInput
                     suffix="Sq.ft."
                     value={fields.totalPlotArea}
                     onChange={v => handleChange('totalPlotArea', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
               </div>
@@ -1110,7 +1113,7 @@ export default function ProtiumFinance({
                     <tr>
                       <th className="p-2.5 text-left font-bold">Structure / Building Description</th>
                       <th className="p-2.5 text-left font-bold">Formula / Dimension Breakdown</th>
-                      <th className="p-2.5 text-left font-bold w-28">BUA (SqFt)</th>
+                      <th className="p-2.5 text-left font-bold w-28">BUA (Sq.ft.)</th>
                       <th className="p-2.5 text-left font-bold w-32">Type</th>
                       {!isReadOnly && <th className="p-2.5 text-center font-bold w-12">Action</th>}
                     </tr>
@@ -1200,13 +1203,14 @@ export default function ProtiumFinance({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Field label="Total Measured BUA (Actual) [SqFt]">
+              <Field label="Total Measured BUA (Actual) (Sq.ft.)">
                 <UnitInput
                   suffix="Sq.ft."
                   className="bg-amber-50"
                   inputClassName="font-bold"
                   value={fields.totalMeasuredBua}
                   onChange={v => handleChange('totalMeasuredBua', v)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1280,7 +1284,7 @@ export default function ProtiumFinance({
                 value={fields.noOfWings || ''}
                 onChange={e => handleChange('noOfWings', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -1291,7 +1295,7 @@ export default function ProtiumFinance({
                 value={fields.noOfUnitsPerFloor || ''}
                 onChange={e => handleChange('noOfUnitsPerFloor', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -1327,7 +1331,7 @@ export default function ProtiumFinance({
                   value={fields.configuration || ''}
                   onChange={e => handleChange('configuration', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="NA"
+                  placeholder="-"
                 />
               </Field>
             </div>
@@ -1406,7 +1410,7 @@ export default function ProtiumFinance({
                 value={fields.detailsOfApprovedPlan || ''}
                 onChange={e => handleChange('detailsOfApprovedPlan', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -1417,7 +1421,7 @@ export default function ProtiumFinance({
                 value={fields.constructionPermissionNoDate || ''}
                 onChange={e => handleChange('constructionPermissionNoDate', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -1428,7 +1432,7 @@ export default function ProtiumFinance({
                 value={fields.violationsRiskOfDemolition || ''}
                 onChange={e => handleChange('violationsRiskOfDemolition', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -1440,7 +1444,7 @@ export default function ProtiumFinance({
                   value={fields.structureConfirmingToLocal || ''}
                   onChange={e => handleChange('structureConfirmingToLocal', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="NA"
+                  placeholder="-"
                 />
               </Field>
             </div>
@@ -1460,7 +1464,7 @@ export default function ProtiumFinance({
                     <th className="p-2.5 text-left font-bold">Floor Details</th>
                     <th className="p-2.5 text-left font-bold">As per Approval Plan</th>
                     <th className="p-2.5 text-left font-bold">At Site</th>
-                    <th className="p-2.5 text-left font-bold">Deviation in SqFt</th>
+                    <th className="p-2.5 text-left font-bold">Deviation in Sq.ft.</th>
                     <th className="p-2.5 text-left font-bold">Deviation in %</th>
                   </tr>
                 </thead>
@@ -1550,7 +1554,7 @@ export default function ProtiumFinance({
                 value={fields.architectEstimateAvailable || ''}
                 onChange={e => handleChange('architectEstimateAvailable', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -1571,7 +1575,7 @@ export default function ProtiumFinance({
                 value={fields.selfConstructionOthers || ''}
                 onChange={e => handleChange('selfConstructionOthers', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
           </div>
@@ -1597,22 +1601,24 @@ export default function ProtiumFinance({
                 1. Land Valuation
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Land Area Considered (SqFt)">
+                <Field label="Land Area Considered (Sq.ft.)">
                   <UnitInput
                     suffix="Sq.ft."
                     value={fields.landAreaSqft}
                     onChange={v => handleChange('landAreaSqft', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
 
-                <Field label="Land Rate (Rs. per SqFt)">
+                <Field label="Land Rate (Rs./Sq.ft.)">
                   <UnitInput
                     prefix="Rs."
                     suffix="/Sq.ft."
                     value={fields.landRatePerSqft}
                     onChange={v => handleChange('landRatePerSqft', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
 

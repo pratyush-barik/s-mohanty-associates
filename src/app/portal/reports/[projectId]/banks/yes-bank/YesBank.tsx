@@ -88,7 +88,7 @@ export default function YesBank({
 
     // Meta Header
     if (!d.branchName) d.branchName = p.branch || p.bankBranch || '';
-    if (!d.typeOfCase) d.typeOfCase = 'NA';
+    if (!d.typeOfCase) d.typeOfCase = '';
     if (!d.valuerName) d.valuerName = 'S MOHANTY ASSOCIATES';
     if (!d.visitingEnggName) d.visitingEnggName = earliestVisit?.engineerName || p.firstFieldAgentName || p.fieldEmployees?.[0]?.name || 'S MOHANTY ASSOCIATES';
     if (!d.timeOfVisit) d.timeOfVisit = '';
@@ -122,7 +122,7 @@ export default function YesBank({
 
     // 3. Property Details
     if (!d.briefDescription) d.briefDescription = '';
-    if (!d.internalVisitDone) d.internalVisitDone = 'NA';
+    if (!d.internalVisitDone) d.internalVisitDone = '';
     if (!d.occupantStatus) d.occupantStatus = '';
     if (!d.occupantName) d.occupantName = '';
     if (!d.occupantRelation) d.occupantRelation = 'Self';
@@ -131,13 +131,13 @@ export default function YesBank({
     if (!d.propertyIdentifiedThrough) d.propertyIdentifiedThrough = '';
     if (!d.structureType) d.structureType = '';
     if (!d.landPlotAreaDesc) d.landPlotAreaDesc = '';
-    if (!d.noOfBlocks) d.noOfBlocks = 'NA';
+    if (!d.noOfBlocks) d.noOfBlocks = '';
     if (!d.noOfFloors) d.noOfFloors = '';
-    if (!d.noOfUnitsPerFloor) d.noOfUnitsPerFloor = 'NA';
-    if (!d.noOfLifts) d.noOfLifts = 'NA';
+    if (!d.noOfUnitsPerFloor) d.noOfUnitsPerFloor = '';
+    if (!d.noOfLifts) d.noOfLifts = '';
     if (!d.amenitiesDesc) d.amenitiesDesc = '';
 
-    if (!d.unitFloorNo) d.unitFloorNo = 'NA';
+    if (!d.unitFloorNo) d.unitFloorNo = '';
     if (!d.unitRooms) d.unitRooms = '';
     if (!d.remarksView) d.remarksView = 'No';
 
@@ -161,43 +161,43 @@ export default function YesBank({
 
     // 4. Sanctions & Documents
     if (!d.sanctionApprovalNo) d.sanctionApprovalNo = '';
-    if (!d.commencementCert) d.commencementCert = 'NA';
+    if (!d.commencementCert) d.commencementCert = '';
     if (!d.ownershipType) d.ownershipType = '';
     if (!d.documentsVerified) d.documentsVerified = '';
     if (!d.municipalLimits) d.municipalLimits = '';
-    if (!d.permissibleUsageMasterPlan) d.permissibleUsageMasterPlan = 'NA';
+    if (!d.permissibleUsageMasterPlan) d.permissibleUsageMasterPlan = '';
 
     // Setbacks
-    if (!d.setbackFrontPlan) d.setbackFrontPlan = 'NA';
-    if (!d.setbackFrontBye) d.setbackFrontBye = 'NA';
-    if (!d.setbackFrontSite) d.setbackFrontSite = 'NA';
-    if (!d.setbackFrontDev) d.setbackFrontDev = 'NA';
+    if (!d.setbackFrontPlan) d.setbackFrontPlan = '';
+    if (!d.setbackFrontBye) d.setbackFrontBye = '';
+    if (!d.setbackFrontSite) d.setbackFrontSite = '';
+    if (!d.setbackFrontDev) d.setbackFrontDev = '';
 
-    if (!d.setbackSide1Plan) d.setbackSide1Plan = 'NA';
-    if (!d.setbackSide1Bye) d.setbackSide1Bye = 'NA';
-    if (!d.setbackSide1Site) d.setbackSide1Site = 'NA';
-    if (!d.setbackSide1Dev) d.setbackSide1Dev = 'NA';
+    if (!d.setbackSide1Plan) d.setbackSide1Plan = '';
+    if (!d.setbackSide1Bye) d.setbackSide1Bye = '';
+    if (!d.setbackSide1Site) d.setbackSide1Site = '';
+    if (!d.setbackSide1Dev) d.setbackSide1Dev = '';
 
-    if (!d.setbackSide2Plan) d.setbackSide2Plan = 'NA';
-    if (!d.setbackSide2Bye) d.setbackSide2Bye = 'NA';
-    if (!d.setbackSide2Site) d.setbackSide2Site = 'NA';
-    if (!d.setbackSide2Dev) d.setbackSide2Dev = 'NA';
+    if (!d.setbackSide2Plan) d.setbackSide2Plan = '';
+    if (!d.setbackSide2Bye) d.setbackSide2Bye = '';
+    if (!d.setbackSide2Site) d.setbackSide2Site = '';
+    if (!d.setbackSide2Dev) d.setbackSide2Dev = '';
 
-    if (!d.setbackRearPlan) d.setbackRearPlan = 'NA';
-    if (!d.setbackRearBye) d.setbackRearBye = 'NA';
-    if (!d.setbackRearSite) d.setbackRearSite = 'NA';
-    if (!d.setbackRearDev) d.setbackRearDev = 'NA';
+    if (!d.setbackRearPlan) d.setbackRearPlan = '';
+    if (!d.setbackRearBye) d.setbackRearBye = '';
+    if (!d.setbackRearSite) d.setbackRearSite = '';
+    if (!d.setbackRearDev) d.setbackRearDev = '';
 
-    if (!d.deviations) d.deviations = 'NA';
+    if (!d.deviations) d.deviations = '';
     if (!d.demolitionRisk) d.demolitionRisk = 'Low';
 
     // 5. Valuation (Area & Rates)
-    if (!d.areaDeedCarpet) d.areaDeedCarpet = 'NA';
-    if (!d.areaDeedSft) d.areaDeedSft = 'Sft';
-    if (!d.areaPlanCarpet) d.areaPlanCarpet = 'NA';
-    if (!d.areaPlanSft) d.areaPlanSft = 'NA';
+    if (!d.areaDeedCarpet) d.areaDeedCarpet = '';
+    if (!d.areaDeedSft) d.areaDeedSft = 'Sq.ft.';
+    if (!d.areaPlanCarpet) d.areaPlanCarpet = '';
+    if (!d.areaPlanSft) d.areaPlanSft = '';
     if (!d.areaMeasureCarpet) d.areaMeasureCarpet = '';
-    if (!d.areaMeasureSft) d.areaMeasureSft = 'NA';
+    if (!d.areaMeasureSft) d.areaMeasureSft = '';
 
     if (!d.landAreaSqft) d.landAreaSqft = '';
     if (!d.landRateSqft) d.landRateSqft = '';
@@ -207,23 +207,23 @@ export default function YesBank({
     if (!d.constructionRateSqft) d.constructionRateSqft = '';
     if (!d.constructionValuationVal) d.constructionValuationVal = '';
 
-    if (!d.comparisonCarpetArea) d.comparisonCarpetArea = 'NA';
-    if (!d.comparisonLoading) d.comparisonLoading = 'NA';
-    if (!d.comparisonSaleableArea) d.comparisonSaleableArea = 'NA';
-    if (!d.comparisonRateSft) d.comparisonRateSft = 'NA';
-    if (!d.realizableComparison) d.realizableComparison = 'NA';
+    if (!d.comparisonCarpetArea) d.comparisonCarpetArea = '';
+    if (!d.comparisonLoading) d.comparisonLoading = '';
+    if (!d.comparisonSaleableArea) d.comparisonSaleableArea = '';
+    if (!d.comparisonRateSft) d.comparisonRateSft = '';
+    if (!d.realizableComparison) d.realizableComparison = '';
 
-    if (!d.noOfCarParks) d.noOfCarParks = 'NA';
-    if (!d.rateCarParking) d.rateCarParking = 'NA';
-    if (!d.valCarPark) d.valCarPark = 'NA';
-    if (!d.totalAmenitiesB) d.totalAmenitiesB = 'NA';
+    if (!d.noOfCarParks) d.noOfCarParks = '';
+    if (!d.rateCarParking) d.rateCarParking = '';
+    if (!d.valCarPark) d.valCarPark = '';
+    if (!d.totalAmenitiesB) d.totalAmenitiesB = '';
 
     if (!d.totalRealizableValue) d.totalRealizableValue = '';
     if (!d.forcedSaleValue) d.forcedSaleValue = '';
     if (!d.readyReckonerRate) d.readyReckonerRate = '';
     if (!d.readyReckonerTotal) d.readyReckonerTotal = '';
-    if (!d.insuranceValue) d.insuranceValue = 'NA';
-    if (!d.approxRentals) d.approxRentals = 'NA';
+    if (!d.insuranceValue) d.insuranceValue = '';
+    if (!d.approxRentals) d.approxRentals = '';
     if (!d.fmvReckonerDiffExplanation) d.fmvReckonerDiffExplanation = '';
 
     // 6-8. Market Comparison, Stage & Remarks
@@ -242,7 +242,7 @@ export default function YesBank({
     if (!d.positiveRemarks) d.positiveRemarks = '';
     if (!d.latitude) d.latitude = p.latitude || '';
     if (!d.longitude) d.longitude = p.longitude || '';
-    if (!d.tentativeCompletion) d.tentativeCompletion = 'NA';
+    if (!d.tentativeCompletion) d.tentativeCompletion = '';
     if (!d.place) d.place = 'Bhubaneswar';
 
     // Attachments
@@ -270,6 +270,9 @@ export default function YesBank({
     setFields(prev => {
       const next = { ...prev, [field]: val };
 
+      const fPctNum = parseFloat(String(next.forcedSalePct ?? '75').trim());
+      const effectiveFPct = !isNaN(fPctNum) ? fPctNum : 75;
+
       // Auto compute valuation
       if (['landAreaSqft', 'landRateSqft'].includes(field)) {
         const area = Number(field === 'landAreaSqft' ? val : next.landAreaSqft) || 0;
@@ -279,7 +282,7 @@ export default function YesBank({
         const cVal = Number(next.constructionValuationVal) || 0;
         const tot = landVal + cVal;
         next.totalRealizableValue = tot;
-        next.forcedSaleValue = Math.round(tot * 0.75);
+        next.forcedSaleValue = Math.round(tot * (effectiveFPct / 100));
       }
 
       if (['constructionAreaSqft', 'constructionRateSqft'].includes(field)) {
@@ -290,7 +293,12 @@ export default function YesBank({
         const lVal = Number(next.landValuationVal) || 0;
         const tot = lVal + cVal;
         next.totalRealizableValue = tot;
-        next.forcedSaleValue = Math.round(tot * 0.75);
+        next.forcedSaleValue = Math.round(tot * (effectiveFPct / 100));
+      }
+
+      if (field === 'forcedSalePct') {
+        const tot = Number(next.totalRealizableValue) || 0;
+        next.forcedSaleValue = Math.round(tot * (effectiveFPct / 100));
       }
 
       return next;
@@ -565,7 +573,7 @@ export default function YesBank({
               <Field label="Property / Site Address">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.addressAtSite || ''}
                   onChange={e => handleFieldChange('addressAtSite', e.target.value)}
                   disabled={isReadOnly}
@@ -574,7 +582,7 @@ export default function YesBank({
               <Field label="Address as per Docs">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.addressAsPerDoc || ''}
                   onChange={e => handleFieldChange('addressAsPerDoc', e.target.value)}
                   disabled={isReadOnly}
@@ -690,7 +698,7 @@ export default function YesBank({
             <Field label="Brief description of the property">
               <textarea
                 rows={4}
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 value={fields.briefDescription || ''}
                 onChange={e => handleFieldChange('briefDescription', e.target.value)}
                 disabled={isReadOnly}
@@ -1051,21 +1059,23 @@ export default function YesBank({
                   A1 : Land + Construction Method (Applicable for Villa / Bunglow / Row House / Industrial)
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Field label="Land Area (Sq.ft)">
+                  <Field label="Land Area (Sq.ft.)">
                     <UnitInput
                       suffix="Sq.ft."
                       value={fields.landAreaSqft}
                       onChange={v => handleFieldChange('landAreaSqft', v)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                     />
                   </Field>
-                  <Field label="Rate per Sq.ft (Rs.)">
+                  <Field label="Rate per Sq.ft. (Rs.)">
                     <UnitInput
                       prefix="Rs."
                       suffix="/Sq.ft."
                       value={fields.landRateSqft}
                       onChange={v => handleFieldChange('landRateSqft', v)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                     />
                   </Field>
                   <Field label="Realizable Land Value (Rs.)">
@@ -1079,21 +1089,23 @@ export default function YesBank({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t">
-                  <Field label="Construction Area (RCC G+2) (Sq.ft)">
+                  <Field label="Construction Area (RCC G+2) (Sq.ft.)">
                     <UnitInput
                       suffix="Sq.ft."
                       value={fields.constructionAreaSqft}
                       onChange={v => handleFieldChange('constructionAreaSqft', v)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                     />
                   </Field>
-                  <Field label="Rate per Sq.ft (Rs.)">
+                  <Field label="Rate per Sq.ft. (Rs.)">
                     <UnitInput
                       prefix="Rs."
                       suffix="/Sq.ft."
                       value={fields.constructionRateSqft}
                       onChange={v => handleFieldChange('constructionRateSqft', v)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                     />
                   </Field>
                   <Field label="Realizable Construction Value (Rs.)">
@@ -1118,22 +1130,36 @@ export default function YesBank({
                       {rupeesInWords(Number(fields.totalRealizableValue) || 0)}
                     </p>
                   </Field>
-                  <Field label="Forced Sale / Distress Value (75%)">
-                    <div className="text-lg font-bold text-slate-800">
-                      Rs. {formatIndianCurrency(Number(fields.forcedSaleValue) || 0)}/-
+                  <Field label={`Forced Sale / Distress Value (${String(fields.forcedSalePct ?? '75').trim() || '0'}%)`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-lg font-bold text-slate-800">
+                        Rs. {formatIndianCurrency(Number(fields.forcedSaleValue) || 0)}/-
+                      </div>
+                      <div className="flex items-center gap-1 bg-white border border-slate-300 rounded px-1.5 py-0.5">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={fields.forcedSalePct ?? '75'}
+                          onChange={(e) => handleFieldChange('forcedSalePct', e.target.value)}
+                          disabled={isReadOnly}
+                          className="w-10 text-right text-xs font-semibold text-slate-800 outline-none bg-transparent"
+                          title="Forced Sale Percentage"
+                        />
+                        <span className="text-[11px] font-semibold text-slate-600">%</span>
+                      </div>
                     </div>
                   </Field>
                   <Field label="Property Value as per Ready Reckoner">
                     <div className="text-lg font-semibold text-slate-700">
                       Rs. {formatIndianCurrency(Number(fields.readyReckonerTotal) || 0)}/-
                     </div>
-                    <p className="text-xs text-slate-500 mt-1">{fields.readyReckonerRate || 'Rs. 362/sqft'}</p>
+                    <p className="text-xs text-slate-500 mt-1">{fields.readyReckonerRate || 'Rs. 362/Sq.ft.'}</p>
                   </Field>
                 </div>
                 <Field label="Supporting explanation in case difference between FMV and Reckoner Rate is >20%">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={fields.fmvReckonerDiffExplanation || ''}
                     onChange={e => handleFieldChange('fmvReckonerDiffExplanation', e.target.value)}
                     disabled={isReadOnly}

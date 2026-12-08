@@ -55,27 +55,27 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
       ['Residential', 'Commercial', 'Residential cum Commercial', 'Industrial', 'Institutional', 'Vacant Plot', 'Other'],
       effectivePropType
     );
-    this.drawSimpleRow('Name of the Customer(s)', `"${f.ownerName || 'N/A'}"`);
-    this.drawSimpleRow('Name of Document Holder', f.documentHolderName || f.ownerName || 'N/A');
+    this.drawSimpleRow('Name of the Customer(s)', `"${f.ownerName || '-'}"`);
+    this.drawSimpleRow('Name of Document Holder', f.documentHolderName || f.ownerName || '-');
 
     // Property Address
     if (f.annexureEnabled && !f.annexureRefShowAlso) {
       this.drawSimpleRow('Property Address (Site)', 'Refer to Annexure Schedule');
     } else {
       const fullAddr = [f.ownerAddress, f.city, f.state, f.pincode].filter(Boolean).join(', ');
-      this.drawSimpleRow('Property Address (Site)', fullAddr || 'N/A');
+      this.drawSimpleRow('Property Address (Site)', fullAddr || '-');
     }
-    this.drawSimpleRow('Prominent Landmark', f.landmark || 'N/A');
+    this.drawSimpleRow('Prominent Landmark', f.landmark || '-');
 
     // Loan details
     const appLabel = f.loanApplicationType ? `${f.loanApplicationType} Application No` : 'Loan Application No';
-    this.drawSimpleRow(appLabel, f.loanApplicationNo || 'N/A');
+    this.drawSimpleRow(appLabel, f.loanApplicationNo || '-');
 
     // Legal Address
     if (f.legalAnnexureEnabled && !f.legalAnnexureRefShowAlso) {
       this.drawSimpleRow('Legal Address (Khata / Survey / Plot / Mouza)', 'Refer to Annexure Schedule');
     } else {
-      this.drawSimpleRow('Legal Address (Khata / Survey / Plot / Mouza)', f.legalAddress || 'N/A');
+      this.drawSimpleRow('Legal Address (Khata / Survey / Plot / Mouza)', f.legalAddress || '-');
     }
 
     this.drawSimpleRow('Date of Inspection', fmtDate(f.dateOfInspection));
@@ -86,10 +86,10 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
 
     // ── 2. Surrounding Locality Details ──────────────────────────────────────
     this.drawSectionHeader('2. SURROUNDING LOCALITY DETAILS');
-    this.drawSimpleRow('Ward No / Municipal Corporation', f.wardNo || 'N/A');
+    this.drawSimpleRow('Ward No / Municipal Corporation', f.wardNo || '-');
     this.drawOptionRow('Vicinity / Surroundings', ['Residential', 'Commercial', 'Mixed / Semi-Commercial', 'Industrial', 'Agricultural'], f.vicinity);
     this.drawOptionRow('Class of Locality', ['High / Posh Class', 'Upper Middle Class', 'Middle Class', 'Lower Middle Class', 'Underdeveloped / Slum'], f.classOfLocality);
-    this.drawSimpleRow('Approach Road Width (Actual)', f.approachRoadWidthActual || f.approachRoadWidth || 'N/A');
+    this.drawSimpleRow('Approach Road Width (Actual)', f.approachRoadWidthActual || f.approachRoadWidth || '-');
     this.drawOptionRow('Approach Road Category', ['>=60 Feet Road', '60-40 Feet Road', '40-20 Feet Road', '<20 Feet Road'], f.approachRoadWidth);
     this.drawOptionRow('Plot Demarcated on Site', ['Yes', 'No', 'Partially Demarcated'], f.plotDemarcated);
 
@@ -102,7 +102,7 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
 
     this.drawOptionRow('Property Identification', ['Easy to Identify', 'Moderate Identification', 'Difficult to Identify'], f.propertyIdentification);
     this.drawOptionRow('Proximity to Basic Facilities', ['< 1 Km', '1-3 Kms', '3-5 Kms', '> 5 Kms'], f.proximityToFacilities);
-    this.drawSimpleRow('Nearest Landmark Description', f.landmarkNearest || 'N/A');
+    this.drawSimpleRow('Nearest Landmark Description', f.landmarkNearest || '-');
     this.advanceCursor(8);
 
     // ── 3. Property Details ──────────────────────────────────────────────────
@@ -120,18 +120,18 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
 
     // Land Boundaries Table
     this.drawTextBlock('Plot / Land Physical Boundaries:', { bold: true });
-    this.drawSimpleRow('North Boundary', f.boundaryNorth || 'N/A');
-    this.drawSimpleRow('South Boundary', f.boundarySouth || 'N/A');
-    this.drawSimpleRow('East Boundary', f.boundaryEast || 'N/A');
-    this.drawSimpleRow('West Boundary', f.boundaryWest || 'N/A');
+    this.drawSimpleRow('North Boundary', f.boundaryNorth || '-');
+    this.drawSimpleRow('South Boundary', f.boundarySouth || '-');
+    this.drawSimpleRow('East Boundary', f.boundaryEast || '-');
+    this.drawSimpleRow('West Boundary', f.boundaryWest || '-');
 
     // Building Boundaries Table
     this.advanceCursor(4);
     this.drawTextBlock('Building Physical Boundaries:', { bold: true });
-    this.drawSimpleRow('North Boundary', f.buildingBoundaryNorth || 'N/A');
-    this.drawSimpleRow('South Boundary', f.buildingBoundarySouth || 'N/A');
-    this.drawSimpleRow('East Boundary', f.buildingBoundaryEast || 'N/A');
-    this.drawSimpleRow('West Boundary', f.buildingBoundaryWest || 'N/A');
+    this.drawSimpleRow('North Boundary', f.buildingBoundaryNorth || '-');
+    this.drawSimpleRow('South Boundary', f.buildingBoundarySouth || '-');
+    this.drawSimpleRow('East Boundary', f.buildingBoundaryEast || '-');
+    this.drawSimpleRow('West Boundary', f.buildingBoundaryWest || '-');
     this.advanceCursor(8);
 
     // ── 5. Structural Details ────────────────────────────────────────────────
@@ -156,7 +156,7 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
     // ── 6. Plan Approvals & Compliance ───────────────────────────────────────
     this.drawSectionHeader('6. PLAN APPROVALS & COMPLIANCE');
     this.drawOptionRow('Construction Approved by Authority', ['Yes', 'No', 'Gram Panchayat / Not Applicable'], f.constructionApproved);
-    this.drawSimpleRow('Approval Letter No / Date', f.approvalDetails || 'N/A');
+    this.drawSimpleRow('Approval Letter No / Date', f.approvalDetails || '-');
     this.drawOptionRow('Violations / Deviations Observed', ['Nil', 'Low', 'Moderate', 'Significant Deviation'], f.violationsObserved);
     this.advanceCursor(8);
 
@@ -164,11 +164,13 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
     this.drawSectionHeader('7. LAND & BUILDING VALUATION');
 
     // Land Valuation
-    const landVal = calculateTotalLandValue(f.landArea, f.landAreaUnit || 'Sqft', f.landRatePerUnit);
+    const rawLandUnit = f.landAreaUnit || 'Sqft';
+    const dispLandUnit = /^sqft$/i.test(rawLandUnit) ? 'Sq.ft.' : /^sqmt$/i.test(rawLandUnit) ? 'Sq.m.' : rawLandUnit;
+    const landVal = calculateTotalLandValue(f.landArea, rawLandUnit, f.landRatePerUnit);
     this.drawTextBlock('Part A: Land Valuation', { bold: true });
-    this.drawSimpleRow('Land Area Measured', f.landArea ? `${f.landArea} ${f.landAreaUnit || 'Sqft'}` : 'N/A');
-    this.drawSimpleRow('Adopted Market Land Rate', f.landRatePerUnit ? `Rs. ${f.landRatePerUnit} per ${f.landAreaUnit || 'Sqft'}` : 'N/A');
-    this.drawSimpleRow('Govt Guideline Land Rate', f.govtLandRate ? `Rs. ${f.govtLandRate} per ${f.landAreaUnit || 'Sqft'}` : 'N/A');
+    this.drawSimpleRow('Land Area Measured', f.landArea ? `${f.landArea} ${dispLandUnit}` : '-');
+    this.drawSimpleRow('Adopted Market Land Rate', f.landRatePerUnit ? `Rs. ${f.landRatePerUnit} per ${dispLandUnit}` : '-');
+    this.drawSimpleRow('Govt Guideline Land Rate', f.govtLandRate ? `Rs. ${f.govtLandRate} per ${dispLandUnit}` : '-');
     this.drawSimpleRow('Calculated Land Value (Part A)', landVal > 0 ? formatIndianCurrency(landVal) : 'Rs. 0');
     this.advanceCursor(6);
 
@@ -183,7 +185,7 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
       totalBldgVal += net;
       return [
         fl.name || 'Floor',
-        fl.area ? `${fl.area} Sqft` : '-',
+        fl.area ? `${fl.area} Sq.ft.` : '-',
         fl.rate ? `Rs. ${fl.rate}` : '-',
         fl.ageYears ? `${fl.ageYears} Yrs` : '-',
         fl.depreciationPct ? `${fl.depreciationPct}%` : '0%',
@@ -192,7 +194,7 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
     });
 
     this.drawDataTable(
-      ['Floor Level', 'BUA (Sqft)', 'Rate (Rs/Sqft)', 'Age', 'Depr %', 'Net Value'],
+      ['Floor Level', 'BUA (Sq.ft.)', 'Rate (Rs/Sq.ft.)', 'Age', 'Depr %', 'Net Value'],
       floorRows
     );
     this.advanceCursor(4);
@@ -229,7 +231,7 @@ export class PDFHDFCBankRenderer extends PDFBankRenderer {
     this.drawSectionHeader('9. REMARKS & DECLARATION');
     this.drawOptionRow('Demarcation Status', ['Clear', 'Not Demarcated', 'Partially Demarcated'], f.demarcation);
     this.drawOptionRow('Possession Status', ['With Owner', 'With Tenant', 'Vacant Possession'], f.possession);
-    this.drawSimpleRow('Inspecting Representative Name', f.representativeName || 'N/A');
+    this.drawSimpleRow('Inspecting Representative Name', f.representativeName || '-');
     if (f.representativeFatherName) {
       this.drawSimpleRow("Representative Father's Name", f.representativeFatherName);
     }

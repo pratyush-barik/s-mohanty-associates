@@ -188,7 +188,7 @@ export class PDFHDBFinancialRenderer extends PDFBankRenderer {
 
     this.drawFullRow(
       '5.a PROPERTY ADDRESS DESCRIPTION',
-      this.getTextOrNA('hdbPropertyAddressDescription', 'hdbPropertyAddressDescriptionNA', '-')
+      this.getTextOrNA('hdbPropertyAddressDescription', undefined, '-')
     );
     this.drawPairRow(
       '5.b PLOT NO. & SUB PLOT NO.',
@@ -436,7 +436,7 @@ export class PDFHDBFinancialRenderer extends PDFBankRenderer {
       'PRESENT OCCUPANCY',
       this.getCustomSelect('hdbPresentOccupancy', 'hdbPresentOccupancyCustom', 'Self Occupied'),
       'IF NOT OCCUPIED BY OWNER',
-      this.getTextOrNA('hdbIfNotOccupiedByOwner', 'hdbIfNotOccupiedByOwnerNA', '-'),
+      this.getTextOrNA('hdbIfNotOccupiedByOwner', undefined, '-'),
       { labelW1: 120, labelW2: 135 }
     );
     this.drawFullRow('1 (OCCUPANT INFO 1)', this.getTextOrNA('hdbOccupantInfo1', 'hdbOccupantInfo1NA', '-'));
@@ -561,7 +561,10 @@ export class PDFHDBFinancialRenderer extends PDFBankRenderer {
       : (f.hdbFairMarketValueBuilding || autoFmvBuilding);
 
     const fmvBldgNum = parseSafeFloat(effectiveFmvBuilding, 0);
-    const autoDistressBuilding = fmvBldgNum > 0 ? String(Math.round(fmvBldgNum * 0.85)) : '';
+    const dPctBldgRaw = String(f.hdbDistressValueBuildingPct ?? '85').trim() || '85';
+    const dPctBldgNum = parseFloat(dPctBldgRaw);
+    const effectiveDPctBldg = !isNaN(dPctBldgNum) ? dPctBldgNum : 85;
+    const autoDistressBuilding = fmvBldgNum > 0 ? String(Math.round(fmvBldgNum * (effectiveDPctBldg / 100))) : '';
     const effectiveDistressBuilding = f.hdbDistressValueBuildingNA
       ? 'NA'
       : f.hdbDistressValueBuildingEditOn
@@ -616,7 +619,7 @@ export class PDFHDBFinancialRenderer extends PDFBankRenderer {
       '9.b.6 COMPLETION / OCCUPANCY DATE',
       completionDateDisplay,
       '9.b.7 RESIDUAL AGE',
-      f.hdbResidualAgeNA ? 'NA' : formatYearsValue(effectiveResidualAge, 'NA'),
+      f.hdbResidualAgeNA ? 'NA' : formatYearsValue(effectiveResidualAge, '-'),
       { labelW1: 145, labelW2: 120 }
     );
     this.drawPairRow(
@@ -661,7 +664,7 @@ export class PDFHDBFinancialRenderer extends PDFBankRenderer {
     this.drawPairRow(
       '9.b.19 FAIR MARKET VALUE (BLDG)',
       formatRupeesValue(effectiveFmvBuilding, '-'),
-      '9.b.20 DISTRESS VALUE (RS.)',
+      `9.b.20 DISTRESS VALUE (${dPctBldgRaw}% RS.)`,
       f.hdbDistressValueBuildingNA ? 'NA' : formatRupeesValue(effectiveDistressBuilding, '-'),
       { labelW1: 145, labelW2: 135, h1: true, b1: true }
     );
@@ -679,7 +682,7 @@ export class PDFHDBFinancialRenderer extends PDFBankRenderer {
     this.drawFullRow('9.b.23 VIOLATION OBSERVED', violationDisplay);
     this.drawFullRow(
       '9.b.25 REMARKS ON LAST 3 YEARS AVERAGE PRICE OF PROPERTY',
-      this.getTextOrNA('hdbRemarksLast3YearsPrice', 'hdbRemarksLast3YearsPriceNA', '-')
+      this.getTextOrNA('hdbRemarksLast3YearsPrice', undefined, '-')
     );
     this.drawFullRow(
       '9.b.26 INSURABLE VALUE OF PROPERTY (RS.)',
@@ -783,7 +786,7 @@ export class PDFHDBFinancialRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════════════════
     this.drawSectionHeader('DECLARATION & VALUATION CERTIFICATE');
 
-    const addrDesc = this.getTextOrNA('hdbPropertyAddressDescription', 'hdbPropertyAddressDescriptionNA', '');
+    const addrDesc = this.getTextOrNA('hdbPropertyAddressDescription', undefined, '');
     const sysAddr = this.getTextOrNA('hdbSystemPropertyAddress', undefined, '');
     const certAddress = (addrDesc && addrDesc !== 'NA') ? addrDesc : (sysAddr || addrDesc || '-');
 

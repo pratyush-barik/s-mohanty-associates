@@ -80,7 +80,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     return val;
   }
 
-  private getStr(key: string, defaultVal = 'NA'): string {
+  private getStr(key: string, defaultVal = '-'): string {
     const val = this.fields[key];
     if (val === undefined || val === null) return defaultVal;
     const str = String(val).trim();
@@ -92,7 +92,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     return this.getStr(key, defaultVal);
   }
 
-  private getCustomField(baseKey: string, customKey: string, defaultVal = 'NA'): string {
+  private getCustomField(baseKey: string, customKey: string, defaultVal = '-'): string {
     const val = this.getStr(baseKey, '');
     if (!val) return defaultVal;
     if (val.toLowerCase() === 'custom') {
@@ -192,7 +192,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     // ─── SECTION 1: REPORT OF VALUATION OF IMMOVABLE PROPERTY (Cover / Header) ───
     this.drawMainHeader('REPORT OF VALUATION OF IMMOVABLE PROPERTY');
 
-    const ownerValue = this.getStr('gicOwnerOfTheProperty', this.getStr('ownerName', 'NA'));
+    const ownerValue = this.getStr('gicOwnerOfTheProperty', this.getStr('ownerName', '-'));
     const autoCalculatedValue =
       f.gicTotalValueBeforeRenovation ||
       (!f.gicValuationHouseNA ? effectiveTotalBeforeRenovation : '') ||
@@ -216,7 +216,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
         : this.getStr('gicValueOfPropertyWords', 'Zero Rupees Only');
 
     const effectivePreparedBy = f.gicPreparedByEditOn
-      ? this.getStr('gicPreparedBy', 'NA')
+      ? this.getStr('gicPreparedBy', '-')
       : (f.gicPreparedBy ? String(f.gicPreparedBy) : DEFAULT_PREPARED_BY);
 
     const effectiveRefNo = f.gicRefNoNA
@@ -226,7 +226,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     const rawReportDate = f.gicDateEditOn
       ? (f.gicDate ?? '')
       : (f.gicDate || todayStr);
-    const effectiveDate = rawReportDate ? formatReportDate(rawReportDate, 'NA') : 'NA';
+    const effectiveDate = rawReportDate ? formatReportDate(rawReportDate, '-') : 'NA';
 
     const effectiveTo = f.gicTo !== undefined && f.gicTo !== null && String(f.gicTo).trim() !== ''
       ? String(f.gicTo)
@@ -244,7 +244,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     }
 
     const effectiveSubject = f.gicSubjectEditOn
-      ? this.getStr('gicSubject', 'NA')
+      ? this.getStr('gicSubject', '-')
       : (f.gicSubject ? String(f.gicSubject) : autoSubject);
 
     this.drawKeyValueRow([
@@ -261,7 +261,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
       {
         label: 'VALUE OF THE PROPERTY',
         value: effectivePropertyValue
-          ? `${formatRupeesValue(effectivePropertyValue, 'NA')} (${effectivePropertyValueWords})`
+          ? `${formatRupeesValue(effectivePropertyValue, '-')} (${effectivePropertyValueWords})`
           : 'NA',
         labelWidth: 160,
         valueWidth: CONTENT_W - 160,
@@ -283,15 +283,15 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
       : (f.gicFileNo ? String(f.gicFileNo).trim() : (this.projectCode || 'NA'));
 
     const effectivePanelValuer = f.gicNameOfPanelValuerEditOn
-      ? this.getStr('gicNameOfPanelValuer', 'NA')
+      ? this.getStr('gicNameOfPanelValuer', '-')
       : (f.gicNameOfPanelValuer ? String(f.gicNameOfPanelValuer) : DEFAULT_PANEL_VALUER);
 
     const effectiveCodeNo = f.gicCodeNoEditOn
-      ? this.getStr('gicCodeNo', 'NA')
+      ? this.getStr('gicCodeNo', '-')
       : (f.gicCodeNo ? String(f.gicCodeNo) : DEFAULT_VALUER_CODE);
 
     const effectiveDateOfInspection = f.gicDateOfInspection
-      ? formatReportDate(f.gicDateOfInspection, 'NA')
+      ? formatReportDate(f.gicDateOfInspection, '-')
       : 'NA';
 
     this.drawKeyValueRow([
@@ -306,7 +306,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     // ─── SECTION 3: PROPERTY DETAILS ────────────────────────────────────────────
     this.drawSectionHeader('3. PROPERTY DETAILS');
 
-    const applicantName = this.getStr('gicApplicantName', this.getStr('ownerName', 'NA'));
+    const applicantName = this.getStr('gicApplicantName', this.getStr('ownerName', '-'));
     const docsVerified = Array.isArray(f.gicDocsVerified) && f.gicDocsVerified.length > 0
       ? f.gicDocsVerified.join(', ')
       : 'NA';
@@ -445,8 +445,8 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
       { label: 'QUALITY OF CONSTRUCTION', value: this.getCustomField('gicQualityOfConstruction', 'gicQualityOfConstructionCustom'), labelWidth: 130, valueWidth: halfW - 130 },
     ]);
     this.drawKeyValueRow([
-      { label: 'AGE OF THE BUILDING', value: formatYearsValue(rawAge, 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'FUTURE RESIDUAL LIFE EXPECTED', value: formatYearsValue(rawResidual, 'NA'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'AGE OF THE BUILDING', value: formatYearsValue(rawAge, '-'), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'FUTURE RESIDUAL LIFE EXPECTED', value: formatYearsValue(rawResidual, '-'), labelWidth: 140, valueWidth: halfW - 140 },
     ]);
     this.drawKeyValueRow([
       { label: 'FLOOR SPACE INDEX', value: this.getNAField('gicFloorSpaceIndex', 'gicFloorSpaceIndexNA'), labelWidth: 140, valueWidth: halfW - 140 },
@@ -506,7 +506,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         {
           label: 'TOTAL VALUE BEFORE RENOVATION',
-          value: formatRupeesValue(effectiveTotalBeforeRenovation, 'NA'),
+          value: formatRupeesValue(effectiveTotalBeforeRenovation, '-'),
           labelWidth: 220,
           valueWidth: CONTENT_W - 220,
           labelBold: true,
@@ -532,19 +532,19 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     if (!f.gicValuationFlatNA) {
       this.drawKeyValueRow([
         { label: 'FLAT NO', value: this.getNAField('gicFlatNo', 'gicFlatNoNA'), labelWidth: 140, valueWidth: halfW - 140 },
-        { label: 'CARPET AREA', value: formatAreaValue(f.gicFlatCarpetArea, 'Sq.ft.', 'NA'), labelWidth: 120, valueWidth: halfW - 120 },
+        { label: 'CARPET AREA', value: formatAreaValue(f.gicFlatCarpetArea, 'Sq.ft.', '-'), labelWidth: 120, valueWidth: halfW - 120 },
       ]);
       this.drawKeyValueRow([
-        { label: '1. UNDIVIDED SHARE OF LAND (UDS)', value: formatAreaValue(f.gicFlatUdsArea, 'Sq.ft.', 'NA'), labelWidth: 160, valueWidth: halfW - 160 },
-        { label: '2. BUILT UP AREA OF THE FLAT', value: formatAreaValue(f.gicFlatBua, 'Sq.ft.', 'NA'), labelWidth: 150, valueWidth: halfW - 150 },
+        { label: '1. UNDIVIDED SHARE OF LAND (UDS)', value: formatAreaValue(f.gicFlatUdsArea, 'Sq.ft.', '-'), labelWidth: 160, valueWidth: halfW - 160 },
+        { label: '2. BUILT UP AREA OF THE FLAT', value: formatAreaValue(f.gicFlatBua, 'Sq.ft.', '-'), labelWidth: 150, valueWidth: halfW - 150 },
       ]);
       this.drawKeyValueRow([
-        { label: '3. ADOPTED UNIT COMPOSITE RATE', value: formatRatePerUnitValue(f.gicFlatAdoptedRate, 'Sq.ft.', 'NA'), labelWidth: 180, valueWidth: halfW - 180 },
-        { label: '4. ESTIMATED / MARKET VALUE', value: formatRupeesValue(effectiveFlatMarketVal, 'NA'), labelWidth: 150, valueWidth: halfW - 150, highlight: true, valueBold: true },
+        { label: '3. ADOPTED UNIT COMPOSITE RATE', value: formatRatePerUnitValue(f.gicFlatAdoptedRate, 'Sq.ft.', '-'), labelWidth: 180, valueWidth: halfW - 180 },
+        { label: '4. ESTIMATED / MARKET VALUE', value: formatRupeesValue(effectiveFlatMarketVal, '-'), labelWidth: 150, valueWidth: halfW - 150, highlight: true, valueBold: true },
       ]);
       this.drawKeyValueRow([
-        { label: 'GUIDELINE UNIT RATE', value: formatRatePerUnitValue(f.gicFlatGuidelineRate, 'Sq.ft.', 'NA'), labelWidth: 180, valueWidth: halfW - 180 },
-        { label: 'GUIDELINE VALUE', value: formatRupeesValue(effectiveFlatGuidelineVal, 'NA'), labelWidth: 150, valueWidth: halfW - 150, valueBold: true },
+        { label: 'GUIDELINE UNIT RATE', value: formatRatePerUnitValue(f.gicFlatGuidelineRate, 'Sq.ft.', '-'), labelWidth: 180, valueWidth: halfW - 180 },
+        { label: 'GUIDELINE VALUE', value: formatRupeesValue(effectiveFlatGuidelineVal, '-'), labelWidth: 150, valueWidth: halfW - 150, valueBold: true },
       ]);
       this.drawKeyValueRow([
         {
@@ -581,7 +581,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: '2. AMOUNT ESTIMATED BY THE APPLICANT',
-        value: f.gicRepairEstimateApplicantNA ? 'NA' : formatRupeesValue(f.gicRepairEstimateApplicant, 'NA'),
+        value: f.gicRepairEstimateApplicantNA ? 'NA' : formatRupeesValue(f.gicRepairEstimateApplicant, '-'),
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,
       },
@@ -597,7 +597,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: 'IF NOT, WHAT WOULD BE THE REASONABLE ESTIMATE',
-        value: f.gicReasonableEstimateAmountNA ? 'NA' : formatRupeesValue(f.gicReasonableEstimateAmount, 'NA'),
+        value: f.gicReasonableEstimateAmountNA ? 'NA' : formatRupeesValue(f.gicReasonableEstimateAmount, '-'),
         labelWidth: 260,
         valueWidth: CONTENT_W - 260,
       },
@@ -609,7 +609,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: '1. VALUE OF REPAIR WORK COMPLETED',
-        value: f.gicValueOfRepairWorkCompletedNA ? 'NA' : formatRupeesValue(f.gicValueOfRepairWorkCompleted, 'NA'),
+        value: f.gicValueOfRepairWorkCompletedNA ? 'NA' : formatRupeesValue(f.gicValueOfRepairWorkCompleted, '-'),
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,
       },
@@ -628,8 +628,8 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     const wpTableRows = workProgressRows.map((r, idx) => [
       r.slNoEditOn ? (r.slNo || String(idx + 1)) : String(idx + 1),
       r.descriptionNA ? 'NA' : (r.description || 'NA'),
-      formatRupeesValue(r.amountIncurred, 'NA'),
-      r.valuersOpinion || 'NA',
+      formatRupeesValue(r.amountIncurred, '-'),
+      r.valuersOpinion || '-',
     ]);
 
     this.drawTable(
@@ -649,7 +649,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         {
           label: 'TOTAL INCURRED AMOUNT',
-          value: formatRupeesValue(sumAmountIncurred, 'NA'),
+          value: formatRupeesValue(sumAmountIncurred, '-'),
           labelWidth: 220,
           valueWidth: CONTENT_W - 220,
           labelBold: true,
@@ -677,7 +677,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: 'PROPERTY VALUE AS ON DATE',
-        value: formatRupeesValue(effectivePropertyValueAsOnDate, 'NA'),
+        value: formatRupeesValue(effectivePropertyValueAsOnDate, '-'),
         labelWidth: 220,
         valueWidth: CONTENT_W - 220,
         labelBold: true,
@@ -728,18 +728,26 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     }
 
     const effectiveEquationString = f.gicTotalValueLandBuildingEditOn
-      ? this.getStr('gicTotalValueLandBuilding', 'NA')
-      : (autoEquationString || this.getStr('gicTotalValueLandBuilding', 'NA'));
+      ? this.getStr('gicTotalValueLandBuilding', '-')
+      : (autoEquationString || this.getStr('gicTotalValueLandBuilding', '-'));
 
     const numericTotalForFactors =
       totalAfterRenov > 0 ? totalAfterRenov : this.parseNum(f.gicTotalValueLandBuilding);
 
-    const autoRealisableVal = numericTotalForFactors > 0 ? Math.round(numericTotalForFactors * 0.90) : 0;
+    const realisablePctRaw = String(f.gicRealisablePct ?? '90').trim() || '90';
+    const realisablePctNum = parseFloat(realisablePctRaw);
+    const effectiveRealisablePct = !isNaN(realisablePctNum) ? realisablePctNum : 90;
+
+    const distressPctRaw = String(f.gicDistressPct ?? '80').trim() || '80';
+    const distressPctNum = parseFloat(distressPctRaw);
+    const effectiveDistressPct = !isNaN(distressPctNum) ? distressPctNum : 80;
+
+    const autoRealisableVal = numericTotalForFactors > 0 ? Math.round(numericTotalForFactors * (effectiveRealisablePct / 100)) : 0;
     const effectiveRealisableVal = f.gicRealisableValue90EditOn
       ? String(f.gicRealisableValue90 ?? '')
       : (autoRealisableVal > 0 ? String(autoRealisableVal) : String(f.gicRealisableValue90 || ''));
 
-    const autoDistressVal = numericTotalForFactors > 0 ? Math.round(numericTotalForFactors * 0.80) : 0;
+    const autoDistressVal = numericTotalForFactors > 0 ? Math.round(numericTotalForFactors * (effectiveDistressPct / 100)) : 0;
     const effectiveDistressVal = f.gicDistressValue80EditOn
       ? String(f.gicDistressValue80 ?? '')
       : (autoDistressVal > 0 ? String(autoDistressVal) : String(f.gicDistressValue80 || ''));
@@ -757,8 +765,8 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       {
-        label: 'REALISABLE VALUE (90%)',
-        value: formatRupeesValue(effectiveRealisableVal, 'NA'),
+        label: `REALISABLE VALUE (${realisablePctRaw}%)`,
+        value: formatRupeesValue(effectiveRealisableVal, '-'),
         labelWidth: 160,
         valueWidth: halfW - 160,
         labelBold: true,
@@ -766,8 +774,8 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
         valueBold: true,
       },
       {
-        label: 'DISTRESS VALUE (80%)',
-        value: formatRupeesValue(effectiveDistressVal, 'NA'),
+        label: `DISTRESS VALUE (${distressPctRaw}%)`,
+        value: formatRupeesValue(effectiveDistressVal, '-'),
         labelWidth: 150,
         valueWidth: halfW - 150,
         labelBold: true,
@@ -784,11 +792,10 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
         ? String(f.gicRemarks)
         : DEFAULT_GIC_REMARKS;
 
-    const effectiveNote = f.gicNoteNA
-      ? 'NA'
-      : (f.gicNote !== undefined && f.gicNote !== null && String(f.gicNote).trim() !== ''
-          ? String(f.gicNote)
-          : DEFAULT_GIC_NOTE);
+    const effectiveNote =
+      f.gicNote !== undefined && f.gicNote !== null && String(f.gicNote).trim() !== ''
+        ? String(f.gicNote)
+        : DEFAULT_GIC_NOTE;
 
     this.drawRemarksBox('8. REMARKS', effectiveRemarks, false);
     this.drawRemarksBox('NOTE-', effectiveNote, true);
@@ -803,7 +810,7 @@ export class PDFGICHousingRenderer extends PDFBankRenderer {
     const rawCertDate = f.gicCertificateDateEditOn
       ? (f.gicCertificateDate ?? '')
       : (f.gicCertificateDate || todayStr);
-    const certDate = rawCertDate ? formatReportDate(rawCertDate, 'NA') : 'NA';
+    const certDate = rawCertDate ? formatReportDate(rawCertDate, '-') : 'NA';
 
     const sigBlockW = 190;
     const sigBlockX = MARGIN_L + CONTENT_W - sigBlockW;

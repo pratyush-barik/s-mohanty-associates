@@ -129,8 +129,10 @@ export default function KotakHLLAPLandAndBuilding({
 
     // Total Market Value
     const fmv = landVal + netStructVal + amenitiesTotal;
-    const dist = Math.round(fmv * 0.8);
-    const real = Math.round(fmv * 0.9);
+    const dPctNum = parseFloat(String(fields.distressedPct ?? '80').trim());
+    const rPctNum = parseFloat(String(fields.realizablePct ?? '90').trim());
+    const dist = Math.round(fmv * ((!isNaN(dPctNum) ? dPctNum : 80) / 100));
+    const real = Math.round(fmv * ((!isNaN(rPctNum) ? rPctNum : 90) / 100));
 
     setFields((prev) => ({
       ...prev,
@@ -291,7 +293,7 @@ export default function KotakHLLAPLandAndBuilding({
             </span>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-              <Field label="Land Area (in sqyd / sqmt / sqft)">
+              <Field label="Land Area (in Sq.yd. / Sq.m. / Sq.ft.)">
                 <input
                   type="text"
                   className={`${inputCls} font-semibold`}
@@ -314,7 +316,7 @@ export default function KotakHLLAPLandAndBuilding({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <Field label="Adopted Land Rate (in Rs. per Sq.Ft)">
+              <Field label="Adopted Land Rate (in Rs. per Sq.ft.)">
                 <input
                   type="text"
                   className={`${inputCls} font-semibold`}
@@ -469,7 +471,7 @@ export default function KotakHLLAPLandAndBuilding({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-              <Field label="Super BUA (SuBA) (in Sq.Ft)">
+              <Field label="Super BUA (SuBA) (in Sq.ft.)">
                 <input
                   type="text"
                   className={inputCls}
@@ -494,7 +496,7 @@ export default function KotakHLLAPLandAndBuilding({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-              <Field label="Adopted Structure Area (in Sq.Ft)">
+              <Field label="Adopted Structure Area (in Sq.ft.)">
                 <input
                   type="text"
                   className={`${inputCls} font-semibold`}
@@ -504,7 +506,7 @@ export default function KotakHLLAPLandAndBuilding({
                 />
               </Field>
 
-              <Field label="Final Adopted Rate (in Rs. per Sq.Ft)">
+              <Field label="Final Adopted Rate (in Rs. per Sq.ft.)">
                 <input
                   type="text"
                   className={`${inputCls} font-semibold`}

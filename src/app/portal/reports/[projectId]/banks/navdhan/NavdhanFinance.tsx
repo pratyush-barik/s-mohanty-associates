@@ -127,12 +127,12 @@ export default function NavdhanFinance({
     if (!d.propertyIdentifiedThrough) d.propertyIdentifiedThrough = '';
     if (!d.structureType) d.structureType = '';
     if (!d.landPlotAreaDesc) d.landPlotAreaDesc = '';
-    if (!d.noOfBlocks) d.noOfBlocks = 'NA';
-    if (!d.noOfUnits) d.noOfUnits = 'NA';
+    if (!d.noOfBlocks) d.noOfBlocks = '';
+    if (!d.noOfUnits) d.noOfUnits = '';
     if (!d.noOfFloors) d.noOfFloors = '';
     if (!d.noOfLifts) d.noOfLifts = 'Nil';
 
-    if (!d.unitFloorNo) d.unitFloorNo = 'NA';
+    if (!d.unitFloorNo) d.unitFloorNo = '';
     if (!d.unitRooms) d.unitRooms = '';
     if (!d.unitBuaMeasured) d.unitBuaMeasured = '';
     if (!d.unitCarpetArea) d.unitCarpetArea = '';
@@ -148,43 +148,43 @@ export default function NavdhanFinance({
     if (!d.ownershipType) d.ownershipType = '';
     if (!d.documentsVerified) d.documentsVerified = '';
     if (!d.municipalLimits) d.municipalLimits = '';
-    if (!d.permissibleUsageMasterPlan) d.permissibleUsageMasterPlan = 'NA';
+    if (!d.permissibleUsageMasterPlan) d.permissibleUsageMasterPlan = '';
 
     // Setbacks
-    if (!d.setbackFrontPlan) d.setbackFrontPlan = 'NA';
-    if (!d.setbackFrontSite) d.setbackFrontSite = 'NA';
-    if (!d.setbackFrontDev) d.setbackFrontDev = 'NA';
-    if (!d.setbackFrontRem) d.setbackFrontRem = 'NA';
+    if (!d.setbackFrontPlan) d.setbackFrontPlan = '';
+    if (!d.setbackFrontSite) d.setbackFrontSite = '';
+    if (!d.setbackFrontDev) d.setbackFrontDev = '';
+    if (!d.setbackFrontRem) d.setbackFrontRem = '';
 
-    if (!d.setbackSide1Plan) d.setbackSide1Plan = 'NA';
-    if (!d.setbackSide1Site) d.setbackSide1Site = 'NA';
-    if (!d.setbackSide1Dev) d.setbackSide1Dev = 'NA';
-    if (!d.setbackSide1Rem) d.setbackSide1Rem = 'NA';
+    if (!d.setbackSide1Plan) d.setbackSide1Plan = '';
+    if (!d.setbackSide1Site) d.setbackSide1Site = '';
+    if (!d.setbackSide1Dev) d.setbackSide1Dev = '';
+    if (!d.setbackSide1Rem) d.setbackSide1Rem = '';
 
-    if (!d.setbackSide2Plan) d.setbackSide2Plan = 'NA';
-    if (!d.setbackSide2Site) d.setbackSide2Site = 'NA';
-    if (!d.setbackSide2Dev) d.setbackSide2Dev = 'NA';
-    if (!d.setbackSide2Rem) d.setbackSide2Rem = 'NA';
+    if (!d.setbackSide2Plan) d.setbackSide2Plan = '';
+    if (!d.setbackSide2Site) d.setbackSide2Site = '';
+    if (!d.setbackSide2Dev) d.setbackSide2Dev = '';
+    if (!d.setbackSide2Rem) d.setbackSide2Rem = '';
 
-    if (!d.setbackRearPlan) d.setbackRearPlan = 'NA';
-    if (!d.setbackRearSite) d.setbackRearSite = 'NA';
-    if (!d.setbackRearDev) d.setbackRearDev = 'NA';
-    if (!d.setbackRearRem) d.setbackRearRem = 'NA';
+    if (!d.setbackRearPlan) d.setbackRearPlan = '';
+    if (!d.setbackRearSite) d.setbackRearSite = '';
+    if (!d.setbackRearDev) d.setbackRearDev = '';
+    if (!d.setbackRearRem) d.setbackRearRem = '';
 
     // Floor Wise Area
-    if (!d.permBasement) d.permBasement = 'NA';
+    if (!d.permBasement) d.permBasement = '';
     if (!d.permGround) d.permGround = '';
-    if (!d.permFirst) d.permFirst = 'NA';
-    if (!d.permSecond) d.permSecond = 'NA';
-    if (!d.permThird) d.permThird = 'NA';
+    if (!d.permFirst) d.permFirst = '';
+    if (!d.permSecond) d.permSecond = '';
+    if (!d.permThird) d.permThird = '';
     if (!d.permFourth) d.permFourth = 'Nil';
 
-    if (!d.constBasement) d.constBasement = 'NA';
+    if (!d.constBasement) d.constBasement = '';
     if (!d.constGround) d.constGround = '';
-    if (!d.constFirst) d.constFirst = 'NA';
-    if (!d.constSecond) d.constSecond = 'NA';
-    if (!d.constThird) d.constThird = 'NA';
-    if (!d.constFourth) d.constFourth = 'NA';
+    if (!d.constFirst) d.constFirst = '';
+    if (!d.constSecond) d.constSecond = '';
+    if (!d.constThird) d.constThird = '';
+    if (!d.constFourth) d.constFourth = '';
 
     // 21 Valuation
     if (!d.landAreaSqft) d.landAreaSqft = '';
@@ -197,12 +197,12 @@ export default function NavdhanFinance({
     if (!d.constructionValuationVal) d.constructionValuationVal = '';
     if (!d.stageOfConstruction) d.stageOfConstruction = '100%';
 
-    if (!d.amenityCarParking) d.amenityCarParking = 'NA';
-    if (!d.amenityPlc) d.amenityPlc = 'NA';
-    if (!d.amenityIdc) d.amenityIdc = 'NA';
-    if (!d.amenityEdc) d.amenityEdc = 'NA';
-    if (!d.amenityPowerBackup) d.amenityPowerBackup = 'NA';
-    if (!d.amenityOther) d.amenityOther = 'NA';
+    if (!d.amenityCarParking) d.amenityCarParking = '';
+    if (!d.amenityPlc) d.amenityPlc = '';
+    if (!d.amenityIdc) d.amenityIdc = '';
+    if (!d.amenityEdc) d.amenityEdc = '';
+    if (!d.amenityPowerBackup) d.amenityPowerBackup = '';
+    if (!d.amenityOther) d.amenityOther = '';
     if (!d.totalAmenitiesCharges) d.totalAmenitiesCharges = 'NA';
 
     if (!d.totalMarketValue) d.totalMarketValue = '';
@@ -526,7 +526,7 @@ export default function NavdhanFinance({
               <Field label="3. Address at site">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.addressAtSite || ''}
                   onChange={e => handleFieldChange('addressAtSite', e.target.value)}
                   disabled={isReadOnly}
@@ -535,7 +535,7 @@ export default function NavdhanFinance({
               <Field label="Address as per document">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.addressAsPerDoc || ''}
                   onChange={e => handleFieldChange('addressAsPerDoc', e.target.value)}
                   disabled={isReadOnly}
@@ -959,7 +959,7 @@ export default function NavdhanFinance({
 
             {/* 20. Floor Wise Area (In Sft.) */}
             <div className="mt-6">
-              <h4 className="font-semibold text-slate-800 text-sm mb-3">20. Floor Wise Area (In Sft.)</h4>
+              <h4 className="font-semibold text-slate-800 text-sm mb-3">20. Floor Wise Area (In Sq.ft.)</h4>
               <div className="overflow-x-auto border border-slate-200 rounded-lg">
                 <table className="w-full text-sm text-left">
                   <thead className="bg-slate-100 text-slate-700 font-semibold border-b">
@@ -1017,11 +1017,11 @@ export default function NavdhanFinance({
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
                 <h4 className="font-semibold text-slate-800 text-sm">Land Valuation (A)</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Field label="Land Area (Sq.ft)">
-                    <UnitInput suffix="Sq.ft." value={fields.landAreaSqft} onChange={v => handleFieldChange('landAreaSqft', v)} disabled={isReadOnly} />
+                  <Field label="Land Area (Sq.ft.)">
+                    <UnitInput suffix="Sq.ft." value={fields.landAreaSqft} onChange={v => handleFieldChange('landAreaSqft', v)} naToggle disabled={isReadOnly} />
                   </Field>
-                  <Field label="Rate per Sq.ft (Rs.)">
-                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.landRateSqft} onChange={v => handleFieldChange('landRateSqft', v)} disabled={isReadOnly} />
+                  <Field label="Rate per Sq.ft. (Rs.)">
+                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.landRateSqft} onChange={v => handleFieldChange('landRateSqft', v)} naToggle disabled={isReadOnly} />
                   </Field>
                   <Field label="Land Amount (Rs.)">
                     <input
@@ -1047,11 +1047,11 @@ export default function NavdhanFinance({
                   />
                 </Field>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <Field label="BUA (Sq.ft)">
-                    <UnitInput suffix="Sq.ft." value={fields.constructionAreaSqft} onChange={v => handleFieldChange('constructionAreaSqft', v)} disabled={isReadOnly} />
+                  <Field label="BUA (Sq.ft.)">
+                    <UnitInput suffix="Sq.ft." value={fields.constructionAreaSqft} onChange={v => handleFieldChange('constructionAreaSqft', v)} naToggle disabled={isReadOnly} />
                   </Field>
-                  <Field label="Rate per Sq.ft (Rs.)">
-                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.constructionRateSqft} onChange={v => handleFieldChange('constructionRateSqft', v)} disabled={isReadOnly} />
+                  <Field label="Rate per Sq.ft. (Rs.)">
+                    <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.constructionRateSqft} onChange={v => handleFieldChange('constructionRateSqft', v)} naToggle disabled={isReadOnly} />
                   </Field>
                   <Field label="Present Stage of Construction">
                     <input
@@ -1249,7 +1249,7 @@ export default function NavdhanFinance({
               <Field label="Remarks:- (Detailed Valuation & Boundary Access Narrative)">
                 <textarea
                   rows={6}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.remarks || ''}
                   onChange={e => handleFieldChange('remarks', e.target.value)}
                   disabled={isReadOnly}

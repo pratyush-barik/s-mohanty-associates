@@ -18,6 +18,7 @@ import {
   Field,
   inputCls,
   selectCls,
+  textareaCls,
   FloatingNavigator,
   ReportActionBar,
   NavItem,
@@ -42,6 +43,7 @@ import {
   resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatYearsValue } from '@/lib/bank-input-constraints';
+import { formatAreaValue, formatEmptyAsDash } from '@/lib/unit-input-formatters';
 import { reorderAndLabelAnnexures, AnnexureItem, decodeHtmlEntitiesDeep } from '@/lib/bank-fields';
 
 export interface AdityaBirlaCapitalSTSLProps {
@@ -69,8 +71,8 @@ interface AccomRow {
 }
 
 const DEFAULT_BUA_ROWS: BuaRow[] = [
-  { floor: 'Ground Floor', asPerSite: '', asPerPlan: 'NA', deviations: 'No', remarks: '' },
-  { floor: 'Total', asPerSite: '', asPerPlan: 'NA', deviations: 'No', remarks: '' },
+  { floor: 'Ground Floor', asPerSite: '', asPerPlan: '', deviations: 'No', remarks: '' },
+  { floor: 'Total', asPerSite: '', asPerPlan: '', deviations: 'No', remarks: '' },
 ];
 
 const isLegacyMockBua = (rows?: BuaRow[]) => {
@@ -369,19 +371,19 @@ export default function AdityaBirlaCapitalSTSL({
     docSaleDeedStatus: normalizeOption(initialFields?.docSaleDeedStatus, STSL_OPTIONS.docStatus, 'Fully Available'),
     docSaleDeedDetails: initialFields?.docSaleDeedDetails || '',
     docSanctionPlanStatus: normalizeOption(initialFields?.docSanctionPlanStatus, STSL_OPTIONS.docStatus, 'Not Available'),
-    docSanctionPlanDetails: initialFields?.docSanctionPlanDetails || 'NA',
+    docSanctionPlanDetails: initialFields?.docSanctionPlanDetails || '',
     docCCOCStatus: normalizeOption(initialFields?.docCCOCStatus, STSL_OPTIONS.docStatus, 'Not Available'),
-    docCCOCDetails: initialFields?.docCCOCDetails || 'NA',
+    docCCOCDetails: initialFields?.docCCOCDetails || '',
     docAgreementSaleStatus: normalizeOption(initialFields?.docAgreementSaleStatus, STSL_OPTIONS.docStatus, 'Not Available'),
-    docAgreementSaleDetails: initialFields?.docAgreementSaleDetails || 'NA',
+    docAgreementSaleDetails: initialFields?.docAgreementSaleDetails || '',
     docMutationStatus: normalizeOption(initialFields?.docMutationStatus, STSL_OPTIONS.docStatus, 'Not Available'),
-    docMutationDetails: initialFields?.docMutationDetails || 'NA',
+    docMutationDetails: initialFields?.docMutationDetails || '',
     docTaxReceiptStatus: normalizeOption(initialFields?.docTaxReceiptStatus, STSL_OPTIONS.docStatus, 'Not Available'),
-    docTaxReceiptDetails: initialFields?.docTaxReceiptDetails || 'NA',
+    docTaxReceiptDetails: initialFields?.docTaxReceiptDetails || '',
     docElectricityBillStatus: normalizeOption(initialFields?.docElectricityBillStatus, STSL_OPTIONS.docStatus, 'Not Available'),
-    docElectricityBillDetails: initialFields?.docElectricityBillDetails || 'NA',
+    docElectricityBillDetails: initialFields?.docElectricityBillDetails || '',
     docConversionStatus: normalizeOption(initialFields?.docConversionStatus, STSL_OPTIONS.docStatus, 'Not Available'),
-    docConversionDetails: initialFields?.docConversionDetails || 'NA',
+    docConversionDetails: initialFields?.docConversionDetails || '',
 
     // Built-Up Area
     buaRows: (initialFields?.buaRows && !isLegacyMockBua(initialFields.buaRows)) ? initialFields.buaRows : DEFAULT_BUA_ROWS,
@@ -767,7 +769,7 @@ export default function AdityaBirlaCapitalSTSL({
     const nonTotalRows = current.filter(r => !r.floor.toLowerCase().includes('total'));
     const totalRow = current.find(r => r.floor.toLowerCase().includes('total'));
     const nextFloorName = floorNames[nonTotalRows.length] || `Floor ${nonTotalRows.length + 1}`;
-    const newRow: BuaRow = { floor: nextFloorName, asPerSite: '', asPerPlan: 'NA', deviations: 'No', remarks: '' };
+    const newRow: BuaRow = { floor: nextFloorName, asPerSite: '', asPerPlan: '', deviations: 'No', remarks: '' };
 
     if (totalRow) {
       handleChange('buaRows', [...nonTotalRows, newRow, totalRow]);
@@ -839,7 +841,7 @@ export default function AdityaBirlaCapitalSTSL({
     await r.embedSignatureStampImages(fields);
 
     const fmtDate = (d: string) => {
-      if (!d || !d.trim()) return 'NA';
+      if (!d || !d.trim()) return '-';
       const t = d.trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(t)) {
         const [y, m, dd] = t.split('-');
@@ -861,7 +863,7 @@ export default function AdityaBirlaCapitalSTSL({
       { label: 'Name of the Valuer', value: fields.valuerName || 'Er. Satyajit Mohanty', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL },
     ]);
     r.drawKeyValueRow([
-      { label: 'Name of the Client', value: fields.clientName || fields.ownerName || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Name of the Client', value: formatEmptyAsDash(fields.clientName || fields.ownerName), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
       { label: 'Initiation Date', value: fmtDate(fields.initiationDate || ''), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
@@ -869,17 +871,17 @@ export default function AdityaBirlaCapitalSTSL({
       { label: 'Visit Date', value: fmtDate(fields.dateOfInspection || ''), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
-      { label: 'Case Reference Number', value: fields.caseReferenceNumber || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Case Reference Number', value: formatEmptyAsDash(fields.caseReferenceNumber), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
       { label: 'Report Date', value: fmtDate(fields.dateOfValuation || ''), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
-      { label: 'Name of the Property Owner', value: fields.propertyOwnerName || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL },
+      { label: 'Name of the Property Owner', value: formatEmptyAsDash(fields.propertyOwnerName), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL },
     ]);
 
     // Location Details
     r.drawSectionHeader('Location Details');
 
-    let trfAddressText = fields.propertyAddressAsTRF || 'N/A';
+    let trfAddressText = formatEmptyAsDash(fields.propertyAddressAsTRF);
     if (fields.annexureEnabled && fields.annexures && fields.annexures.length > 0) {
       const linked = fields.annexures.find(a => a.id === fields.annexureRef) || fields.annexures[0];
       const annTitle = linked ? (linked.title || `Annexure ${linked.label}`) : 'Annexure';
@@ -890,28 +892,28 @@ export default function AdityaBirlaCapitalSTSL({
       }
     }
     r.drawKeyValueRow([{ label: 'Property Address as Per TRF', value: trfAddressText, labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Property Address as Per Visit', value: fields.propertyAddressAsVisit || trfAddressText, labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Property Address as Per "Docs"', value: fields.propertyAddressAsDocs || trfAddressText, labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Property Address as Per Visit', value: fields.propertyAddressAsVisit ? formatEmptyAsDash(fields.propertyAddressAsVisit) : trfAddressText, labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Property Address as Per "Docs"', value: fields.propertyAddressAsDocs ? formatEmptyAsDash(fields.propertyAddressAsDocs) : trfAddressText, labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
 
     r.drawKeyValueRow([
-      { label: 'Main Locality', value: fields.mainLocality || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
-      { label: 'Sub Locality', value: fields.subLocality || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Main Locality', value: formatEmptyAsDash(fields.mainLocality), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Sub Locality', value: formatEmptyAsDash(fields.subLocality), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
-      { label: 'Micro Location', value: fields.microLocation || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
-      { label: 'Landmark', value: fields.landmark || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Micro Location', value: formatEmptyAsDash(fields.microLocation), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Landmark', value: formatEmptyAsDash(fields.landmark), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
-      { label: 'Latitude', value: fields.latitude || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
-      { label: 'Longitude', value: fields.longitude || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Latitude', value: formatEmptyAsDash(fields.latitude), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Longitude', value: formatEmptyAsDash(fields.longitude), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
       { label: 'Type of Property', value: fields.typeOfProperty || fields.propertyType || 'Residential', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
       { label: 'Current Usage', value: fields.currentUsage || 'Residential', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     const whenVal = fields.valuedBefore === 'Yes'
-      ? (fmtDate(fields.valuedBeforeDate || '') || 'NA')
-      : 'NA';
+      ? (fields.valuedBeforeDate ? fmtDate(fields.valuedBeforeDate) : '-')
+      : '-';
     const valuedBeforeVal = fields.valuedBefore === 'Yes' ? 'Yes' : 'No';
     r.drawKeyValueRow([
       { label: 'Has the Valuator Done Valuation for this property before?', value: valuedBeforeVal, labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
@@ -929,17 +931,17 @@ export default function AdityaBirlaCapitalSTSL({
     r.drawSlashOptionRow('Occupancy Level of the Surrounding', ['Densely Populated', 'Moderately Populated', 'Low Population density'], fields.surroundingOccupancy || 'Densely Populated', W_LABEL_2COL, W_VAL_2COL);
     r.drawSlashOptionRow('Condition of the Site of the Property', ['Well Developed', 'Developing', 'Under Developed'], fields.conditionOfSite || 'Developing', W_LABEL_2COL, W_VAL_2COL);
 
-    r.drawKeyValueRow([{ label: 'Distance to Railway/Metro Station', value: fields.distanceRailwayStation || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
-    r.drawKeyValueRow([{ label: 'Distance to Bus Stop', value: fields.distanceBusStop || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
+    r.drawKeyValueRow([{ label: 'Distance to Railway/Metro Station', value: formatEmptyAsDash(fields.distanceRailwayStation), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
+    r.drawKeyValueRow([{ label: 'Distance to Bus Stop', value: formatEmptyAsDash(fields.distanceBusStop), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
     r.drawSlashOptionRow('Distance of Plot from Main Road', ['Not Applicable (Prop on Concrete Road)', 'Less than 200 m', '200 to 500 m', 'above 500 m'], fields.distanceFromMainRoad || 'Not Applicable (Prop on Concrete Road)', W_LABEL_2COL, W_VAL_2COL);
-    r.drawKeyValueRow([{ label: 'Distance from City Centre', value: fields.distanceFromCityCenter || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
-    r.drawKeyValueRow([{ label: 'Distance from ABCL Branch', value: fields.distanceFromBranch || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
+    r.drawKeyValueRow([{ label: 'Distance from City Centre', value: formatEmptyAsDash(fields.distanceFromCityCenter), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
+    r.drawKeyValueRow([{ label: 'Distance from ABCL Branch', value: formatEmptyAsDash(fields.distanceFromBranch), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
 
     // ═══ PAGE 2: PROPERTY DETAILS, ACCOMMODATION & DOCUMENTATION ═══
     r.drawSlashOptionRow('Width of the Approach Road', ['Width', 'Width is >40 ft.', 'Width 20 to 40 ft.', 'Clear width<15ft', 'Concrete Road', 'Illegal Road (Without document)'], fields.approachRoadWidth || 'Concrete Road', W_LABEL_2COL, W_VAL_2COL);
     r.drawKeyValueRow([
-      { label: 'Dimensions of the Property (Width)', value: fields.dimensionWidth || 'NA', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
-      { label: 'Depth in Feet', value: fields.dimensionDepth || 'NA', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
+      { label: 'Dimensions of the Property (Width)', value: formatEmptyAsDash(fields.dimensionWidth), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
+      { label: 'Depth in Feet', value: formatEmptyAsDash(fields.dimensionDepth), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
     ]);
     r.drawTwoSlashOptionRows(
       { label: 'Physical Approach to the Property', options: ['Clear', 'Partially Clear', 'Not Clear'], selected: fields.physicalApproach || 'Clear', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
@@ -954,28 +956,28 @@ export default function AdityaBirlaCapitalSTSL({
       { label: 'Occupied By', value: fields.occupiedByText || fields.occupiedBy || 'Self-occupied', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
     ]);
     r.drawKeyValueRow([
-      { label: 'Occupied Since', value: fields.occupiedSince || 'NA', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: false },
-      { label: 'Name of the Occupant', value: fields.occupantName || 'NA', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
+      { label: 'Occupied Since', value: formatEmptyAsDash(fields.occupiedSince), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: false },
+      { label: 'Name of the Occupant', value: formatEmptyAsDash(fields.occupantName), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
     ]);
     r.drawTwoSlashOptionRows(
       { label: 'Property Demarcated', options: ['Yes', 'Partially', 'No'], selected: fields.plotDemarcated || 'Yes', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
       { label: 'Property Identification', options: ['Yes', 'No'], selected: (fields.propertyIdentification?.toLowerCase() === 'no' || fields.propertyIdentification === 'Difficult to identify') ? 'No' : 'Yes', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL }
     );
-    r.drawKeyValueRow([{ label: 'Identification through', value: fields.identificationThrough || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
+    r.drawKeyValueRow([{ label: 'Identification through', value: formatEmptyAsDash(fields.identificationThrough), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
     r.drawTwoSlashOptionRows(
       { label: 'Project Category', options: ['A', 'B', 'C', 'D', 'A+', 'Not Applicable'], selected: fields.projectCategory || 'Not Applicable', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
       { label: 'Flat Type', options: ['Normal', 'Duplex', 'Not applicable'], selected: fields.flatType || 'Not applicable', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL }
     );
     r.drawKVAndSlashRow(
-      { label: 'Flat Configuration', value: fields.flatConfiguration || 'NA', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
+      { label: 'Flat Configuration', value: formatEmptyAsDash(fields.flatConfiguration), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
       { label: 'Property Holding', options: ['Freehold', 'Leasehold'], selected: fields.propertyHolding || 'Freehold', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL }
     );
     r.drawKeyValueRow([
       { label: 'Type of Structure', value: fields.structureType || 'RCC', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
-      { label: 'Area of Flat', value: fields.areaOfFlat || 'NA', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
+      { label: 'Area of Flat', value: formatAreaValue(fields.areaOfFlat, 'Sq.ft.', '-'), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
     ]);
     r.drawKVAndSlashRow(
-      { label: 'Total No of Floors', value: fields.totalNoOfFloors || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
+      { label: 'Total No of Floors', value: formatEmptyAsDash(fields.totalNoOfFloors), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
       { label: 'Lift Facility', options: ['No', 'Yes'], selected: fields.liftFacility || 'No', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL }
     );
     r.drawTwoSlashOptionRows(
@@ -999,10 +1001,10 @@ export default function AdityaBirlaCapitalSTSL({
       { label: 'Interiors of the Property', options: ['Average', 'Poor', 'Excellent', 'Good', 'Low'], selected: fields.interiors || 'Average', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL }
     );
     r.drawKeyValueRow([
-      { label: 'Age of the Property', value: formatYearsValue(fields.ageOfPropertyActual, 'NA'), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
-      { label: 'Residual Age', value: formatYearsValue(fields.estimatedFutureLife, 'NA'), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
+      { label: 'Age of the Property', value: formatYearsValue(fields.ageOfPropertyActual, '-'), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
+      { label: 'Residual Age', value: formatYearsValue(fields.estimatedFutureLife, '-'), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, bold: true },
     ]);
-    r.drawKeyValueRow([{ label: 'Source of age of Property', value: fields.sourceOfAge || 'NA', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
+    r.drawKeyValueRow([{ label: 'Source of age of Property', value: formatEmptyAsDash(fields.sourceOfAge), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, bold: true }]);
     r.drawTwoSlashOptionRows(
       { label: 'Maintenance of the Property', options: ['Average', 'Excellent', 'Good', 'Low'], selected: fields.maintenanceCondition || 'Good', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
       { label: 'Cautious Location', options: ['No', 'Yes'], selected: fields.cautiousLocations || 'No', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL }
@@ -1017,13 +1019,13 @@ export default function AdityaBirlaCapitalSTSL({
     r.drawSectionHeader('Documentation Details');
     const docItems = [
       { name: 'Sale deed/\nAllotment letter', status: fields.docSaleDeedStatus || 'Fully Available', details: fields.docSaleDeedDetails || 'Copy of Sale deed, ROR' },
-      { name: 'Sanctioned Plan', status: fields.docSanctionPlanStatus || 'Not Available', details: fields.docSanctionPlanDetails || 'NA' },
-      { name: 'CC/OC', status: fields.docCCOCStatus || 'Not Available', details: fields.docCCOCDetails || 'NA' },
-      { name: 'Agreement to Sale', status: fields.docAgreementSaleStatus || 'Not Available', details: fields.docAgreementSaleDetails || 'NA' },
-      { name: 'Mutation/\nPossession Letter', status: fields.docMutationStatus || 'Not Available', details: fields.docMutationDetails || 'NA' },
-      { name: 'Tax Receipt', status: fields.docTaxReceiptStatus || 'Not Available', details: fields.docTaxReceiptDetails || 'NA' },
-      { name: 'Electricity Bill', status: fields.docElectricityBillStatus || 'Not Available', details: fields.docElectricityBillDetails || 'NA' },
-      { name: 'Conversion', status: fields.docConversionStatus || 'Not Available', details: fields.docConversionDetails || 'NA' },
+      { name: 'Sanctioned Plan', status: fields.docSanctionPlanStatus || 'Not Available', details: formatEmptyAsDash(fields.docSanctionPlanDetails) },
+      { name: 'CC/OC', status: fields.docCCOCStatus || 'Not Available', details: formatEmptyAsDash(fields.docCCOCDetails) },
+      { name: 'Agreement to Sale', status: fields.docAgreementSaleStatus || 'Not Available', details: formatEmptyAsDash(fields.docAgreementSaleDetails) },
+      { name: 'Mutation/\nPossession Letter', status: fields.docMutationStatus || 'Not Available', details: formatEmptyAsDash(fields.docMutationDetails) },
+      { name: 'Tax Receipt', status: fields.docTaxReceiptStatus || 'Not Available', details: formatEmptyAsDash(fields.docTaxReceiptDetails) },
+      { name: 'Electricity Bill', status: fields.docElectricityBillStatus || 'Not Available', details: formatEmptyAsDash(fields.docElectricityBillDetails) },
+      { name: 'Conversion', status: fields.docConversionStatus || 'Not Available', details: formatEmptyAsDash(fields.docConversionDetails) },
     ];
     r.drawDocChecklistTable(docItems);
 
@@ -1039,7 +1041,7 @@ export default function AdityaBirlaCapitalSTSL({
       const s = String(val).trim();
       if (s.toUpperCase() === 'NA') return 'NA';
       if (s === '-' || s === '') return '';
-      return s.toLowerCase().endsWith('sqft') ? s : `${s}sqft`;
+      return formatAreaValue(s, 'Sq.ft.', '');
     };
     const buaFullLabel = fields.buaStructureSuffix && fields.buaStructureSuffix.trim()
       ? `Built Up Area (as per measurement) ${fields.buaStructureSuffix.trim().startsWith('(') ? fields.buaStructureSuffix.trim() : `(${fields.buaStructureSuffix.trim()})`}`
@@ -1056,7 +1058,7 @@ export default function AdityaBirlaCapitalSTSL({
     };
 
     r.drawTable(
-      ['Detailing', 'Area in Sqft', 'Rate per Sqft', 'Value'],
+      ['Detailing', 'Area in Sq.ft.', 'Rate per Sq.ft.', 'Value'],
       [
         ['Plot Area (in Deed)', fmtArea(fields.plotAreaDocs), fmtRate(fields.plotAreaDocsRate, fields.plotAreaDocs === 'NA'), fmtVal(plotDeedVal, fields.plotAreaDocs === 'NA')],
         ['Plot Area (as per physical)', fmtArea(fields.plotAreaPhysical), fmtRate(fields.plotAreaPhysicalRate, fields.plotAreaPhysical === 'NA'), fmtVal(plotPhysicalVal, fields.plotAreaPhysical === 'NA')],
@@ -1103,12 +1105,12 @@ export default function AdityaBirlaCapitalSTSL({
       ? (valItemsBreakdown.length > 1
           ? `${valItemsBreakdown.join(' + ')} = Rs.${formatIndianCurrency(totalCalculatedVal)}/-`
           : `Rs.${formatIndianCurrency(totalCalculatedVal)}/-`)
-      : 'NA';
+      : '-';
     const distressPctStr = (fields.distressPct !== '' && fields.distressPct != null) ? fields.distressPct : '0';
     r.drawKeyValueRow([{ label: 'Total Value', value: formulaText, labelWidth: 140, valueWidth: CONTENT_W - 140 }]);
-    r.drawKeyValueRow([{ label: `Distress Value (${distressPctStr}%)`, value: distressVal > 0 ? `Rs.${formatIndianCurrency(distressVal)}/-` : 'NA', labelWidth: 140, valueWidth: CONTENT_W - 140 }]);
-    r.drawKeyValueRow([{ label: 'Insurance Value', value: totalCalculatedVal > 0 ? `Rs.${formatIndianCurrency(totalCalculatedVal)}/-` : 'NA', labelWidth: 140, valueWidth: CONTENT_W - 140 }]);
-    r.drawKeyValueRow([{ label: 'Government Value', value: fields.govtLandRate ? `Rs.${fields.govtLandRate}/-` : 'NA', labelWidth: 140, valueWidth: CONTENT_W - 140 }]);
+    r.drawKeyValueRow([{ label: `Distress Value (${distressPctStr}%)`, value: distressVal > 0 ? `Rs.${formatIndianCurrency(distressVal)}/-` : '-', labelWidth: 140, valueWidth: CONTENT_W - 140 }]);
+    r.drawKeyValueRow([{ label: 'Insurance Value', value: totalCalculatedVal > 0 ? `Rs.${formatIndianCurrency(totalCalculatedVal)}/-` : '-', labelWidth: 140, valueWidth: CONTENT_W - 140 }]);
+    r.drawKeyValueRow([{ label: 'Government Value', value: fields.govtLandRate ? `Rs.${fields.govtLandRate}/-` : '-', labelWidth: 140, valueWidth: CONTENT_W - 140 }]);
     const W_PCT_LABEL = 140;
     const W_PCT_VAL = (CONTENT_W / 2) - W_PCT_LABEL; // 103.64
     r.drawKeyValueRow([
@@ -1457,13 +1459,13 @@ export default function AdityaBirlaCapitalSTSL({
               {(!fields.annexureEnabled || fields.annexureRefShowAlso) && (
                 <div className="space-y-3">
                   <Field label="Property Address as Per TRF">
-                    <textarea rows={2} value={fields.propertyAddressAsTRF || ''} onChange={e => handleChange('propertyAddressAsTRF', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="Khata No, Plot No, Mouza, Tahasil, Dist, Pin..." />
+                    <textarea rows={2} value={fields.propertyAddressAsTRF || ''} onChange={e => handleChange('propertyAddressAsTRF', e.target.value)} disabled={isReadOnly} className={textareaCls} placeholder="Khata No, Plot No, Mouza, Tahasil, Dist, Pin..." />
                   </Field>
                   <Field label="Property Address as Per Visit (Physical Site Inspection)">
-                    <textarea rows={2} value={fields.propertyAddressAsVisit || ''} onChange={e => handleChange('propertyAddressAsVisit', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="As verified on ground..." />
+                    <textarea rows={2} value={fields.propertyAddressAsVisit || ''} onChange={e => handleChange('propertyAddressAsVisit', e.target.value)} disabled={isReadOnly} className={textareaCls} placeholder="As verified on ground..." />
                   </Field>
                   <Field label='Property Address as Per "Docs" (Title Deeds)'>
-                    <textarea rows={2} value={fields.propertyAddressAsDocs || ''} onChange={e => handleChange('propertyAddressAsDocs', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="As written in registered deed..." />
+                    <textarea rows={2} value={fields.propertyAddressAsDocs || ''} onChange={e => handleChange('propertyAddressAsDocs', e.target.value)} disabled={isReadOnly} className={textareaCls} placeholder="As written in registered deed..." />
                   </Field>
                 </div>
               )}
@@ -1868,6 +1870,7 @@ export default function AdityaBirlaCapitalSTSL({
                     disabled={isReadOnly}
                     className={inputCls}
                     suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
               </div>
@@ -2030,7 +2033,7 @@ export default function AdityaBirlaCapitalSTSL({
               </div>
               <div className="grid md:grid-cols-3 gap-4">
                 <Field label="Source of Age of Property">
-                  <input type="text" value={fields.sourceOfAge || 'NA'} onChange={e => handleChange('sourceOfAge', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. NA / Customer / Document" />
+                  <input type="text" value={fields.sourceOfAge || ''} onChange={e => handleChange('sourceOfAge', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Customer / Document" />
                 </Field>
                 <Field label="Maintenance of the Property">
                   <select value={fields.maintenanceCondition || 'Good'} onChange={e => handleChange('maintenanceCondition', e.target.value)} disabled={isReadOnly} className={selectCls}>
@@ -2095,7 +2098,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Details">
-                  <input type="text" value={fields.docSanctionPlanDetails || 'NA'} onChange={e => handleChange('docSanctionPlanDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. NA / Sanction Plan Number" />
+                  <input type="text" value={fields.docSanctionPlanDetails || ''} onChange={e => handleChange('docSanctionPlanDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="-" />
                 </Field>
               </div>
             </div>
@@ -2112,7 +2115,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Details">
-                  <input type="text" value={fields.docCCOCDetails || 'NA'} onChange={e => handleChange('docCCOCDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. NA / Certificate Details" />
+                  <input type="text" value={fields.docCCOCDetails || ''} onChange={e => handleChange('docCCOCDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="-" />
                 </Field>
               </div>
             </div>
@@ -2129,7 +2132,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Details">
-                  <input type="text" value={fields.docAgreementSaleDetails || 'NA'} onChange={e => handleChange('docAgreementSaleDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. NA / Agreement Details" />
+                  <input type="text" value={fields.docAgreementSaleDetails || ''} onChange={e => handleChange('docAgreementSaleDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="-" />
                 </Field>
               </div>
             </div>
@@ -2146,7 +2149,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Details">
-                  <input type="text" value={fields.docMutationDetails || 'NA'} onChange={e => handleChange('docMutationDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. NA / Mutation Details" />
+                  <input type="text" value={fields.docMutationDetails || ''} onChange={e => handleChange('docMutationDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="-" />
                 </Field>
               </div>
             </div>
@@ -2163,7 +2166,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Details">
-                  <input type="text" value={fields.docTaxReceiptDetails || 'NA'} onChange={e => handleChange('docTaxReceiptDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. NA / Holding Tax Details" />
+                  <input type="text" value={fields.docTaxReceiptDetails || ''} onChange={e => handleChange('docTaxReceiptDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="-" />
                 </Field>
               </div>
             </div>
@@ -2180,7 +2183,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Details">
-                  <input type="text" value={fields.docElectricityBillDetails || 'NA'} onChange={e => handleChange('docElectricityBillDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. NA / Consumer No" />
+                  <input type="text" value={fields.docElectricityBillDetails || ''} onChange={e => handleChange('docElectricityBillDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="-" />
                 </Field>
               </div>
             </div>
@@ -2197,7 +2200,7 @@ export default function AdityaBirlaCapitalSTSL({
                   </select>
                 </Field>
                 <Field label="Details">
-                  <input type="text" value={fields.docConversionDetails || 'NA'} onChange={e => handleChange('docConversionDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. NA / Order No" />
+                  <input type="text" value={fields.docConversionDetails || ''} onChange={e => handleChange('docConversionDetails', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="-" />
                 </Field>
               </div>
             </div>
@@ -2255,7 +2258,7 @@ export default function AdityaBirlaCapitalSTSL({
                               handleChange('buaRows', updated);
                             }}
                             className={inputCls + ' !py-1.5 text-xs text-right'}
-                            placeholder="NA"
+                            placeholder="-"
                           />
                         </td>
                         <td className="px-2 py-1.5 border-b border-[#e9ecef]">
@@ -2329,8 +2332,8 @@ export default function AdityaBirlaCapitalSTSL({
                 <thead>
                   <tr className="bg-[#0a1628] text-white">
                     <th className="px-3 py-2.5 text-left font-semibold text-xs uppercase tracking-wider">Detailing</th>
-                    <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Area in Sqft</th>
-                    <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Rate per Sqft</th>
+                    <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Area in Sq.ft.</th>
+                    <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Rate / Sq.ft.</th>
                     <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Value</th>
                   </tr>
                 </thead>
@@ -2668,7 +2671,7 @@ export default function AdityaBirlaCapitalSTSL({
                         value={fields.setbackUsageDeviation ?? ''}
                         onChange={e => handleChange('setbackUsageDeviation', e.target.value)}
                         disabled={isReadOnly}
-                        className={inputCls + ' !py-1.5 text-xs resize-none text-center font-medium'}
+                        className={textareaCls + ' !py-1.5 text-xs resize-none font-medium'}
                         placeholder="Usage Deviation"
                       />
                     </td>
@@ -2678,7 +2681,7 @@ export default function AdityaBirlaCapitalSTSL({
                         value={fields.setbackRemarks ?? ''}
                         onChange={e => handleChange('setbackRemarks', e.target.value)}
                         disabled={isReadOnly}
-                        className={inputCls + ' !py-1.5 text-xs resize-none font-medium'}
+                        className={textareaCls + ' !py-1.5 text-xs resize-none font-medium'}
                         placeholder="Plan not provided"
                       />
                     </td>
@@ -2931,7 +2934,7 @@ export default function AdityaBirlaCapitalSTSL({
         <Section title="Remarks & Sign-off" number={9}>
           <div className="space-y-4">
             <Field label="General Remarks / Valuer Observations">
-              <textarea rows={5} value={fields.remarks || ''} onChange={e => handleChange('remarks', e.target.value)} disabled={isReadOnly} className={inputCls} />
+              <textarea rows={5} value={fields.remarks || ''} onChange={e => handleChange('remarks', e.target.value)} disabled={isReadOnly} className={textareaCls} />
             </Field>
             <Field label="Name of the Engineer Visited">
               <input type="text" value={fields.engineerVisitedName || ''} onChange={e => handleChange('engineerVisitedName', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="e.g. Dinesh Das" />

@@ -106,7 +106,7 @@ export default function LICPVR2({
       // Section C: Drawing Approval
       planningPermitNoDate: saved.planningPermitNoDate || '',
       validityUpto: saved.validityUpto || '',
-      validityExpiredRenewed: saved.validityExpiredRenewed || 'NA',
+      validityExpiredRenewed: saved.validityExpiredRenewed || '',
       isPlanForResidential: saved.isPlanForResidential || '',
       approvalAuthority: saved.approvalAuthority || '',
 
@@ -117,16 +117,16 @@ export default function LICPVR2({
       noOfFloorsActual: saved.noOfFloorsActual || '',
       totalBuiltUpAreaApproved: saved.totalBuiltUpAreaApproved || '',
       totalBuiltUpAreaActual: saved.totalBuiltUpAreaActual || '',
-      totalCarpetAreaApproved: saved.totalCarpetAreaApproved || 'NA',
-      totalCarpetAreaActual: saved.totalCarpetAreaActual || 'NA',
+      totalCarpetAreaApproved: saved.totalCarpetAreaApproved || '',
+      totalCarpetAreaActual: saved.totalCarpetAreaActual || '',
       noOfDwellingUnitsApproved: saved.noOfDwellingUnitsApproved || '',
       noOfDwellingUnitsActual: saved.noOfDwellingUnitsActual || '',
       plotCoverageApproved: saved.plotCoverageApproved || '',
       plotCoverageActual: saved.plotCoverageActual || '',
       fsiApproved: saved.fsiApproved || '',
       fsiActual: saved.fsiActual || '',
-      tdrApproved: saved.tdrApproved || 'NA',
-      tdrActual: saved.tdrActual || 'NA',
+      tdrApproved: saved.tdrApproved || '',
+      tdrActual: saved.tdrActual || '',
 
       qualityOfConstruction: saved.qualityOfConstruction || '',
       costOfLandUnitRate: saved.costOfLandUnitRate || '',
@@ -150,8 +150,8 @@ export default function LICPVR2({
       dateOfCommencement: saved.dateOfCommencement || '',
       proposedDateOfCompletion: saved.proposedDateOfCompletion || '',
       isConstructionAsPerApprovedPlan: saved.isConstructionAsPerApprovedPlan || '',
-      deviationBetweenDrawingAndActual: saved.deviationBetweenDrawingAndActual || 'NA',
-      deviationMinorMajorNature: saved.deviationMinorMajorNature || 'NA',
+      deviationBetweenDrawingAndActual: saved.deviationBetweenDrawingAndActual || '',
+      deviationMinorMajorNature: saved.deviationMinorMajorNature || '',
       deviationRevisedApprovalReqd: saved.deviationRevisedApprovalReqd || '',
       progressEntireProject: saved.progressEntireProject || '',
       progressBlockFloorWise: saved.progressBlockFloorWise || '',
@@ -159,10 +159,10 @@ export default function LICPVR2({
       highTensionLinePassing: saved.highTensionLinePassing || '',
 
       // Section E: Flat Under Construction
-      udsAsPerSaleDeed: saved.udsAsPerSaleDeed || 'NA',
-      valueOfUds: saved.valueOfUds || 'NA',
-      isUdsInProportionToBuiltUp: saved.isUdsInProportionToBuiltUp || 'NA',
-      correctUdsIfNotProportion: saved.correctUdsIfNotProportion || 'NA',
+      udsAsPerSaleDeed: saved.udsAsPerSaleDeed || '',
+      valueOfUds: saved.valueOfUds || '',
+      isUdsInProportionToBuiltUp: saved.isUdsInProportionToBuiltUp || '',
+      correctUdsIfNotProportion: saved.correctUdsIfNotProportion || '',
       specRoof: saved.specRoof || '',
       specFlooring: saved.specFlooring || '',
       superBuiltUpAreaFlat: saved.superBuiltUpAreaFlat || '',
@@ -171,13 +171,13 @@ export default function LICPVR2({
       totalCostOfFlatTotal: saved.totalCostOfFlatTotal || '',
       compositeRatePerSqft: saved.compositeRatePerSqft || '',
       isRateGenuine: saved.isRateGenuine || '',
-      genuineRateIfNot: saved.genuineRateIfNot || 'NA',
+      genuineRateIfNot: saved.genuineRateIfNot || '',
       marketabilityOfProperty: saved.marketabilityOfProperty || '',
 
       // Section F: Valuation
       valStageWorksPct: saved.valStageWorksPct || '',
       valStageWorksValue: saved.valStageWorksValue || '',
-      valUdsAsPerSaleDeed: saved.valUdsAsPerSaleDeed || 'NA',
+      valUdsAsPerSaleDeed: saved.valUdsAsPerSaleDeed || '',
       valTotalStageValueOfFlat: saved.valTotalStageValueOfFlat || '',
       valUsageOfBuilding: saved.valUsageOfBuilding || '',
 
@@ -410,7 +410,7 @@ export default function LICPVR2({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label="1. Total extent of land as per actual"><UnitInput className={inputCls} value={fields.totalExtentLandSqft} onChange={(val) => handleChange('totalExtentLandSqft', val)} disabled={isReadOnly} suffix="Sq.ft." /></Field>
+          <Field label="1. Total extent of land as per actual"><UnitInput className={inputCls} value={fields.totalExtentLandSqft} onChange={(val) => handleChange('totalExtentLandSqft', val)} naToggle disabled={isReadOnly} suffix="Sq.ft." /></Field>
           <Field label="3. Land dimensions tally with approved plan?"><input className={inputCls} value={fields.landDimensionsTallyPlan} onChange={(e) => handleChange('landDimensionsTallyPlan', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="3. Land dimensions tally with sale deed?"><input className={inputCls} value={fields.landDimensionsTallyDeed} onChange={(e) => handleChange('landDimensionsTallyDeed', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="4. Whether N.A. Permission obtained"><input className={inputCls} value={fields.naPermissionObtained} onChange={(e) => handleChange('naPermissionObtained', e.target.value)} disabled={isReadOnly} /></Field>
@@ -458,7 +458,7 @@ export default function LICPVR2({
                 <td className="p-3"><input className={`${inputCls} text-center`} value={fields.noOfFloorsActual} onChange={(e) => handleChange('noOfFloorsActual', e.target.value)} disabled={isReadOnly} /></td>
               </tr>
               <tr>
-                <td className="p-3 font-semibold text-slate-700">iii) Total built up area (sq.ft)</td>
+                <td className="p-3 font-semibold text-slate-700">iii) Total built up area (Sq.ft.)</td>
                 <td className="p-3"><input className={`${inputCls} text-center`} value={fields.totalBuiltUpAreaApproved} onChange={(e) => handleChange('totalBuiltUpAreaApproved', e.target.value)} disabled={isReadOnly} /></td>
                 <td className="p-3"><input className={`${inputCls} text-center`} value={fields.totalBuiltUpAreaActual} onChange={(e) => handleChange('totalBuiltUpAreaActual', e.target.value)} disabled={isReadOnly} /></td>
               </tr>
@@ -493,17 +493,17 @@ export default function LICPVR2({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="2. Overall Quality of Construction"><input className={inputCls} value={fields.qualityOfConstruction} onChange={(e) => handleChange('qualityOfConstruction', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="5. Construction Cost of Project"><UnitInput className={inputCls} value={fields.constructionCostOfProject} onChange={(val) => handleChange('constructionCostOfProject', val)} disabled={isReadOnly} prefix="Rs." /></Field>
-          <Field label="6(i). Unit Rate for Flat (Market)"><UnitInput className={inputCls} value={fields.unitRateForFlatMarket} onChange={(val) => handleChange('unitRateForFlatMarket', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
-          <Field label="6(ii). Market Value of Flat"><UnitInput className={`${inputCls} font-bold`} value={fields.marketValueOfFlat} onChange={(val) => handleChange('marketValueOfFlat', val)} disabled={isReadOnly} prefix="Rs." /></Field>
-          <Field label="6(iii). Guideline Rate of Flat"><UnitInput className={inputCls} value={fields.guidelineRateForFlat} onChange={(val) => handleChange('guidelineRateForFlat', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
-          <Field label="6(iv). Guideline Value of Flat"><UnitInput className={`${inputCls} font-bold`} value={fields.guidelineValueOfFlat} onChange={(val) => handleChange('guidelineValueOfFlat', val)} disabled={isReadOnly} prefix="Rs." /></Field>
-          <Field label="8. Rate per sqft for Construction"><UnitInput className={inputCls} value={fields.ratePerSqftForConstruction} onChange={(val) => handleChange('ratePerSqftForConstruction', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
+          <Field label="5. Construction Cost of Project"><UnitInput className={inputCls} value={fields.constructionCostOfProject} onChange={(val) => handleChange('constructionCostOfProject', val)} naToggle disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="6(i). Unit Rate for Flat (Market)"><UnitInput className={inputCls} value={fields.unitRateForFlatMarket} onChange={(val) => handleChange('unitRateForFlatMarket', val)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
+          <Field label="6(ii). Market Value of Flat"><UnitInput className={`${inputCls} font-bold`} value={fields.marketValueOfFlat} onChange={(val) => handleChange('marketValueOfFlat', val)} naToggle disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="6(iii). Guideline Rate of Flat"><UnitInput className={inputCls} value={fields.guidelineRateForFlat} onChange={(val) => handleChange('guidelineRateForFlat', val)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
+          <Field label="6(iv). Guideline Value of Flat"><UnitInput className={`${inputCls} font-bold`} value={fields.guidelineValueOfFlat} onChange={(val) => handleChange('guidelineValueOfFlat', val)} naToggle disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="8. Rate per Sq.ft. for Construction"><UnitInput className={inputCls} value={fields.ratePerSqftForConstruction} onChange={(val) => handleChange('ratePerSqftForConstruction', val)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
           <Field label="12. No. of Lifts"><input className={inputCls} value={fields.noOfLifts} onChange={(e) => handleChange('noOfLifts', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="13. Date of Commencement"><input className={inputCls} value={fields.dateOfCommencement} onChange={(e) => handleChange('dateOfCommencement', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="14. Proposed Date of Completion"><input className={inputCls} value={fields.proposedDateOfCompletion} onChange={(e) => handleChange('proposedDateOfCompletion', e.target.value)} disabled={isReadOnly} /></Field>
           <div className="md:col-span-2">
-            <Field label="17. Progress of Work (Entire Project)"><textarea className={`${inputCls} h-16`} value={fields.progressEntireProject} onChange={(e) => handleChange('progressEntireProject', e.target.value)} disabled={isReadOnly} /></Field>
+            <Field label="17. Progress of Work (Entire Project)"><textarea className={`${inputCls} text-justify h-16`} value={fields.progressEntireProject} onChange={(e) => handleChange('progressEntireProject', e.target.value)} disabled={isReadOnly} /></Field>
           </div>
         </div>
       </Section>
@@ -513,11 +513,11 @@ export default function LICPVR2({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Specification: Roof"><input className={inputCls} value={fields.specRoof} onChange={(e) => handleChange('specRoof', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="Specification: Flooring"><input className={inputCls} value={fields.specFlooring} onChange={(e) => handleChange('specFlooring', e.target.value)} disabled={isReadOnly} /></Field>
-          <Field label="Super Built-up Area of Flat"><UnitInput className={inputCls} value={fields.superBuiltUpAreaFlat} onChange={(val) => handleChange('superBuiltUpAreaFlat', val)} disabled={isReadOnly} suffix="Sq.ft." /></Field>
-          <Field label="Carpet Area of Flat"><UnitInput className={inputCls} value={fields.carpetAreaFlat} onChange={(val) => handleChange('carpetAreaFlat', val)} disabled={isReadOnly} suffix="Sq.ft." /></Field>
-          <Field label="Cost of Flat as per Agreement"><UnitInput className={inputCls} value={fields.costOfFlatAgreement} onChange={(val) => handleChange('costOfFlatAgreement', val)} disabled={isReadOnly} prefix="Rs." /></Field>
-          <Field label="Total Cost of Flat Total"><UnitInput className={`${inputCls} font-bold`} value={fields.totalCostOfFlatTotal} onChange={(val) => handleChange('totalCostOfFlatTotal', val)} disabled={isReadOnly} prefix="Rs." /></Field>
-          <Field label="Composite Rate per Sft"><UnitInput className={`${inputCls} font-bold`} value={fields.compositeRatePerSqft} onChange={(val) => handleChange('compositeRatePerSqft', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
+          <Field label="Super Built-up Area of Flat"><UnitInput className={inputCls} value={fields.superBuiltUpAreaFlat} onChange={(val) => handleChange('superBuiltUpAreaFlat', val)} naToggle disabled={isReadOnly} suffix="Sq.ft." /></Field>
+          <Field label="Carpet Area of Flat"><UnitInput className={inputCls} value={fields.carpetAreaFlat} onChange={(val) => handleChange('carpetAreaFlat', val)} naToggle disabled={isReadOnly} suffix="Sq.ft." /></Field>
+          <Field label="Cost of Flat as per Agreement"><UnitInput className={inputCls} value={fields.costOfFlatAgreement} onChange={(val) => handleChange('costOfFlatAgreement', val)} naToggle disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="Total Cost of Flat Total"><UnitInput className={`${inputCls} font-bold`} value={fields.totalCostOfFlatTotal} onChange={(val) => handleChange('totalCostOfFlatTotal', val)} naToggle disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="Composite Rate per Sq.ft."><UnitInput className={`${inputCls} font-bold`} value={fields.compositeRatePerSqft} onChange={(val) => handleChange('compositeRatePerSqft', val)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." /></Field>
           <Field label="Marketability of Property"><input className={inputCls} value={fields.marketabilityOfProperty} onChange={(e) => handleChange('marketabilityOfProperty', e.target.value)} disabled={isReadOnly} /></Field>
         </div>
       </Section>
@@ -526,8 +526,8 @@ export default function LICPVR2({
       <Section id="sec-f-g" title="F & G. VALUATION & RECOMMENDATION" number={7} defaultOpen={true}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="Stage of Works Completed"><UnitInput className={inputCls} value={fields.valStageWorksPct} onChange={(val) => handleChange('valStageWorksPct', val)} disabled={isReadOnly} suffix="%" /></Field>
-          <Field label="Stage Works Value"><UnitInput className={`${inputCls} font-bold`} value={fields.valStageWorksValue} onChange={(val) => handleChange('valStageWorksValue', val)} disabled={isReadOnly} prefix="Rs." /></Field>
-          <Field label="Total Stage Value as on Date"><UnitInput className={`${inputCls} font-bold text-emerald-900 bg-emerald-50/50`} value={fields.valTotalStageValueOfFlat} onChange={(val) => handleChange('valTotalStageValueOfFlat', val)} disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="Stage Works Value"><UnitInput className={`${inputCls} font-bold`} value={fields.valStageWorksValue} onChange={(val) => handleChange('valStageWorksValue', val)} naToggle disabled={isReadOnly} prefix="Rs." /></Field>
+          <Field label="Total Stage Value as on Date"><UnitInput className={`${inputCls} font-bold text-emerald-900 bg-emerald-50/50`} value={fields.valTotalStageValueOfFlat} onChange={(val) => handleChange('valTotalStageValueOfFlat', val)} naToggle disabled={isReadOnly} prefix="Rs." /></Field>
           <div className="md:col-span-2">
             <Field label="Recommendation: Stage of Construction"><input className={inputCls} value={fields.recStageOfConstruction} onChange={(e) => handleChange('recStageOfConstruction', e.target.value)} disabled={isReadOnly} /></Field>
           </div>
@@ -538,7 +538,7 @@ export default function LICPVR2({
       {/* ── Section H & 9: Narratives & Certificate ── */}
       <Section id="sec-narratives" title="H. Narratives & 9. Certificate" number={8} defaultOpen={true}>
         <div className="space-y-4">
-          <Field label="Background Information of Asset"><textarea className={`${inputCls} h-16`} value={fields.narrativeBackground} onChange={(e) => handleChange('narrativeBackground', e.target.value)} disabled={isReadOnly} /></Field>
+          <Field label="Background Information of Asset"><textarea className={`${inputCls} text-justify h-16`} value={fields.narrativeBackground} onChange={(e) => handleChange('narrativeBackground', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="Sources of Information"><input className={inputCls} value={fields.narrativeSources} onChange={(e) => handleChange('narrativeSources', e.target.value)} disabled={isReadOnly} /></Field>
           <Field label="Procedures Adopted"><input className={inputCls} value={fields.narrativeProcedures} onChange={(e) => handleChange('narrativeProcedures', e.target.value)} disabled={isReadOnly} /></Field>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -73,7 +73,7 @@ export class PDFKotakHLLAPResiCommRenderer extends PDFKotakHLLAPBaseRenderer {
       { label: 'Adopted Area as per', value: this.cleanStr(this.getF('adoptedAreaBasis'), 'Built Up Area As per Legal Doc'), labelWidth: 130, valueWidth: CONTENT_W - 430 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Adopted Area (in Sq.Ft)', value: this.cleanStr(this.getF('adoptedAreaSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
+      { label: 'Adopted Area (in Sq.ft.)', value: this.cleanStr(this.getF('adoptedAreaSqFt')), labelWidth: 180, valueWidth: 120, valueBold: true },
       { label: 'Final Adopted Rate (in Rs.)', value: this.cleanStr(this.getF('finalAdoptedRatePerSqFt')), labelWidth: 140, valueWidth: CONTENT_W - 440, valueBold: true },
     ]);
     this.drawKeyValueRow([

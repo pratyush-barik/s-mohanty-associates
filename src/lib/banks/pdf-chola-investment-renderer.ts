@@ -305,10 +305,10 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
       ],
       [
         'AS PER SKETCH MAP',
-        this.getF('boundNorthSketch', 'NA'),
-        this.getF('boundSouthSketch', 'NA'),
-        this.getF('boundEastSketch', 'NA'),
-        this.getF('boundWestSketch', 'NA'),
+        this.getF('boundNorthSketch', '-'),
+        this.getF('boundSouthSketch', '-'),
+        this.getF('boundEastSketch', '-'),
+        this.getF('boundWestSketch', '-'),
       ],
     ];
     const bColW = [CONTENT_W * 0.24, CONTENT_W * 0.19, CONTENT_W * 0.19, CONTENT_W * 0.19, CONTENT_W * 0.19];
@@ -371,9 +371,9 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     this.drawSectionHeader('LAND AND CONSTRUCTION DETAILS:-', false);
     const cHeaders = [
       'DESCRIPTION',
-      'AREA AS PER PLAN/DOC (SQFT)',
-      'AREA AS PER ACTUAL (SQFT)',
-      'RATE PER SQFT',
+      'AREA AS PER PLAN/DOC (SQ.FT.)',
+      'AREA AS PER ACTUAL (SQ.FT.)',
+      'RATE PER SQ.FT.',
       'AMOUNT AS PER PLAN',
       'AMOUNT AS PER ACTUAL',
     ];
@@ -480,7 +480,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     // Valuation Summary Callouts
     this.draw2Col(
       'TOTAL VALUE OF THE PROPERTY AS PER THE APPROVED AREA:',
-      formatRupeesValue(this.getF('totalValueApprovedArea', 'NA')),
+      formatRupeesValue(this.getF('totalValueApprovedArea', '-')),
       false,
       300
     );
@@ -522,7 +522,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
       'VISITED TIME',
       this.getF('visitDateTime'),
       'DISCREPANCIES / MISMATCH',
-      this.getF('visitDiscrepancies', 'NA')
+      this.getF('visitDiscrepancies', '-')
     );
 
     // ══════════════════════════════════════════════════════════════
@@ -530,7 +530,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('ELECTRICITY CONNECTION DETAILS:-');
     this.draw2Col('CONNECTION IN THE NAME OF', this.getF('electricityConnectionName'), false, 180);
-    this.draw4Col('REFERENCE NUMBER', this.getF('electricityReferenceNo', 'NA'), 'LATEST BILL DATE AVAILABLE', this.getF('electricityLatestBillDate', 'NA'));
+    this.draw4Col('REFERENCE NUMBER', this.getF('electricityReferenceNo', '-'), 'LATEST BILL DATE AVAILABLE', this.getF('electricityLatestBillDate', '-'));
 
     // ══════════════════════════════════════════════════════════════
     // 10. RISK OF DEMOLITION & BENCHMARK VALUE - PAGE 3
@@ -539,7 +539,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     this.drawSectionHeader('RISK OF DEMOLITION:-', false);
     this.draw4Col('RISK OF DEMOLITION', this.getF('demolitionRisk', 'LOW'), 'REMARK', this.getF('demolitionRemark'), true);
     this.drawSectionHeader('BENCHMARK VALUE', true);
-    this.draw2Col('GOVT. BENCHMARK / GUIDELINE VALUE OF LAND PER SQFT.', formatRatePerUnitValue(this.getF('govtBenchmarkValue'), 'Sq.ft.'), true, 260);
+    this.draw2Col('GOVT. BENCHMARK / GUIDELINE VALUE OF LAND PER SQ.FT.', formatRatePerUnitValue(this.getF('govtBenchmarkValue'), 'Sq.ft.'), true, 260);
 
     // ══════════════════════════════════════════════════════════════
     // 11. CHECKLIST
@@ -558,7 +558,7 @@ export class PDFCholaInvestmentRenderer extends PDFBankRenderer {
     const chkData = this.f.checklist && this.f.checklist.length > 0 ? this.f.checklist : defaultChecklist;
     const chkRows = chkData.map(c => [String(c.slNo), c.item, c.status, c.remarks]);
     const chkColW = [CONTENT_W * 0.08, CONTENT_W * 0.52, CONTENT_W * 0.18, CONTENT_W * 0.22];
-    this.drawTable(chkHeaders, chkRows, chkColW, [], [1], [], [], [], ['center', 'left', 'center', 'left']);
+    this.drawTable(chkHeaders, chkRows, chkColW, [], [1], [], [], [], ['center', 'left', 'center', 'justify'], ['center', 'left', 'center', 'left']);
 
     // ══════════════════════════════════════════════════════════════
     // 12. REMARKS

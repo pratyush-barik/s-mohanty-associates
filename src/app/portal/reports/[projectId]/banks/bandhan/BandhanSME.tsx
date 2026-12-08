@@ -23,6 +23,7 @@ import {
   NavItem,
   inputCls,
   selectCls,
+  textareaCls,
   UnitInput,
   SelectWithCustom,
   resolveReportService,
@@ -227,7 +228,7 @@ const formatGovtGuidelineStatement = (areaSqft: number, ratePerSqft: number): st
   const areaFmt = areaSqft.toFixed(2);
   const rateFmt = ratePerSqft % 1 === 0 ? formatCurrencyINR(ratePerSqft) : ratePerSqft.toFixed(2);
   const totalFmt = formatCurrencyINR(total);
-  return `Guideline Value of Land= ${areaFmt} Sft x Rs.${rateFmt}/- Per Sft = Rs.${totalFmt}/-`;
+  return `Guideline Value of Land= ${areaFmt} Sq.ft. x Rs.${rateFmt}/- Per Sq.ft. = Rs.${totalFmt}/-`;
 };
 
 const formatMarketValueStatement = (areaSqft: number, ratePerSqft: number): string => {
@@ -236,7 +237,7 @@ const formatMarketValueStatement = (areaSqft: number, ratePerSqft: number): stri
   const areaFmt = areaSqft.toFixed(2);
   const rateFmt = ratePerSqft % 1 === 0 ? formatCurrencyINR(ratePerSqft) : ratePerSqft.toFixed(2);
   const totalFmt = formatCurrencyINR(total);
-  return `Total Market Value of Land: ${areaFmt} Sft x Rs.${rateFmt}/- Per Sft = Rs.${totalFmt}/-`;
+  return `Total Market Value of Land: ${areaFmt} Sq.ft. x Rs.${rateFmt}/- Per Sq.ft. = Rs.${totalFmt}/-`;
 };
 
 const renderSelect = (
@@ -316,7 +317,7 @@ function AreaOfLandField({
       case 'DECIMAL':
         return 'Area in Decimal:';
       case 'SQFT':
-        return 'Area in Sq.Ft:';
+        return 'Area in Sq.ft.:';
       case 'SQYD':
         return 'Area in Sq.Yards:';
       case 'SQMT':
@@ -343,7 +344,7 @@ function AreaOfLandField({
           >
             <option value="ACRE_DEC">Acre (Ac. ... Dec)</option>
             <option value="DECIMAL">Decimal (Dec)</option>
-            <option value="SQFT">Sq.Ft (Sft)</option>
+            <option value="SQFT">Sq.Ft (Sq.ft.)</option>
             <option value="SQYD">Sq.Yards (Sq.Yds)</option>
             <option value="SQMT">Sq.Meters (Sq.Mtr)</option>
             <option value="GUNTHA">Guntha</option>
@@ -423,7 +424,7 @@ function ExtentOfLandField({
       case 'DECIMAL':
         return 'Area in Decimal:';
       case 'SQFT':
-        return 'Area in Sq.Ft:';
+        return 'Area in Sq.ft.:';
       case 'SQYD':
         return 'Area in Sq.Yards:';
       case 'SQMT':
@@ -438,7 +439,7 @@ function ExtentOfLandField({
   const convertedSqftDisplay = useMemo(() => {
     if (!numVal || !numVal.trim()) return '';
     const res = formatAreaOfLandStatement(activeUnit, numVal);
-    return res.sqftStr || (res.sqft > 0 ? `${res.sqft} Sft` : '');
+    return res.sqftStr || (res.sqft > 0 ? `${res.sqft} Sq.ft.` : '');
   }, [activeUnit, numVal]);
 
   return (
@@ -459,7 +460,7 @@ function ExtentOfLandField({
           />
         </div>
         <div>
-          <span className="text-[11px] font-medium text-slate-600 block mb-1">Converted Value (Sq.Ft):</span>
+          <span className="text-[11px] font-medium text-slate-600 block mb-1">Converted Value (Sq.ft.):</span>
           <input
             type="text"
             className={inputCls + ' bg-slate-100/90 text-slate-800 font-medium cursor-default select-all'}
@@ -1325,7 +1326,7 @@ export default function BandhanSME({
           next.extentConsideredValuation = formatted;
           next.landAreaTotal = formatted;
           if (sqft > 0) {
-            next.landAreaSqft = `${sqft} Sft`;
+            next.landAreaSqft = `${sqft} Sq.ft.`;
           }
         }
         return next;
@@ -3752,7 +3753,7 @@ export default function BandhanSME({
               <Field label="a. Give instances of sales of immovable property in the locality, if available, indicating the name and address of the property, registration no., sale price and area of the land sold:">
                 <textarea
                   rows={2}
-                  className={inputCls}
+                  className={textareaCls}
                   value={fields.salesInstancesInLocality || ''}
                   onChange={(e) => handleChange('salesInstancesInLocality', e.target.value)}
                   disabled={isReadOnly}
@@ -3761,7 +3762,7 @@ export default function BandhanSME({
               <Field label="b. If sale instances are not available or not relied upon, please furnish the basis of arriving at the land rate:">
                 <textarea
                   rows={2}
-                  className={inputCls}
+                  className={textareaCls}
                   value={fields.salesBasisArrivingLandRate || ''}
                   onChange={(e) => handleChange('salesBasisArrivingLandRate', e.target.value)}
                   disabled={isReadOnly}
@@ -3770,7 +3771,7 @@ export default function BandhanSME({
               <Field label="c. Land Rate Adopted in this Valuation:">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={textareaCls}
                   value={fields.adoptedLandRateRationale || ''}
                   onChange={(e) => handleChange('adoptedLandRateRationale', e.target.value)}
                   disabled={isReadOnly}
@@ -3808,7 +3809,7 @@ export default function BandhanSME({
                 <Field label="Approach in Valuation of the Property:">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={textareaCls}
                     value={fields.presentValuationApproachDetails || ''}
                     onChange={(e) => handleChange('presentValuationApproachDetails', e.target.value)}
                     disabled={isReadOnly}
@@ -3841,7 +3842,7 @@ export default function BandhanSME({
                 <div className="space-y-2">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={textareaCls}
                     value={fields.landAreaTotal !== undefined ? fields.landAreaTotal : (fields.areaLandDoc || '')}
                     onChange={(e) => handleChange('landAreaTotal', e.target.value)}
                     disabled={isReadOnly}
@@ -3882,11 +3883,11 @@ export default function BandhanSME({
                       />
                     </div>
                     <div>
-                      <span className="text-[11px] text-blue-800/80 block mb-0.5 font-medium">Calculated Area in Sq.Ft (Read-Only):</span>
+                      <span className="text-[11px] text-blue-800/80 block mb-0.5 font-medium">Calculated Area in Sq.ft. (Read-Only):</span>
                       <input
                         type="text"
                         className={inputCls + ' text-slate-800 font-bold cursor-not-allowed select-all'}
-                        value={`${parseSqftFromArea(fields.landAreaTotal || fields.areaLandDoc || fields.extentOfSite, fields.landAreaUnit, fields.landAreaValue).toFixed(2)} Sft`}
+                        value={`${parseSqftFromArea(fields.landAreaTotal || fields.areaLandDoc || fields.extentOfSite, fields.landAreaUnit, fields.landAreaValue).toFixed(2)} Sq.ft.`}
                         readOnly
                         tabIndex={-1}
                         disabled={isReadOnly}
@@ -3956,14 +3957,15 @@ export default function BandhanSME({
                             landGovtValueTotal: derivedStmt,
                           }));
                         }}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                       />
                     </Field>
                   </div>
 
                   <div className="sm:col-span-4">
-                    <Field label="Govt. Benchmark Land Rate (Rs./Sq.ft):">
+                    <Field label="Govt. Benchmark Land Rate (Rs./Sq.ft.):">
                       <input
                         type="text"
                         className={inputCls + ' text-slate-800 font-medium cursor-not-allowed select-all'}
@@ -3979,7 +3981,7 @@ export default function BandhanSME({
                 <Field label="Guideline Value Statement:">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={textareaCls}
                     value={fields.landGovtValueTotal !== undefined ? fields.landGovtValueTotal : ''}
                     onChange={(e) => handleChange('landGovtValueTotal', e.target.value)}
                     disabled={isReadOnly}
@@ -4017,11 +4019,11 @@ export default function BandhanSME({
                       />
                     </div>
                     <div>
-                      <span className="text-[11px] text-emerald-800/80 block mb-0.5 font-medium">Calculated Area in Sq.Ft (Read-Only):</span>
+                      <span className="text-[11px] text-emerald-800/80 block mb-0.5 font-medium">Calculated Area in Sq.ft. (Read-Only):</span>
                       <input
                         type="text"
                         className={inputCls + ' text-slate-800 font-bold cursor-not-allowed select-all'}
-                        value={`${parseSqftFromArea(fields.landAreaTotal || fields.areaLandDoc || fields.extentOfSite, fields.landAreaUnit, fields.landAreaValue).toFixed(2)} Sft`}
+                        value={`${parseSqftFromArea(fields.landAreaTotal || fields.areaLandDoc || fields.extentOfSite, fields.landAreaUnit, fields.landAreaValue).toFixed(2)} Sq.ft.`}
                         readOnly
                         tabIndex={-1}
                         disabled={isReadOnly}
@@ -4087,14 +4089,15 @@ export default function BandhanSME({
                             landMarketValueTotal: derivedStmt,
                           }));
                         }}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                       />
                     </Field>
                   </div>
 
                   <div className="sm:col-span-4">
-                    <Field label="Adopted Market Land Rate (Rs./Sq.ft):">
+                    <Field label="Adopted Market Land Rate (Rs./Sq.ft.):">
                       <input
                         type="text"
                         className={inputCls + ' text-slate-800 font-medium cursor-not-allowed select-all'}
@@ -4110,7 +4113,7 @@ export default function BandhanSME({
                 <Field label="Market Value:">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={textareaCls}
                     value={fields.landMarketValueTotal !== undefined ? fields.landMarketValueTotal : ''}
                     onChange={(e) => handleChange('landMarketValueTotal', e.target.value)}
                     disabled={isReadOnly}
@@ -4273,7 +4276,8 @@ export default function BandhanSME({
                 className={inputCls}
                 value={fields.estimatedFutureLife || ''}
                 onChange={(val) => handleChange('estimatedFutureLife', val.slice(0, 3))}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 suffix="Years"
                 allowDecimal={false}
               />
@@ -4349,8 +4353,9 @@ export default function BandhanSME({
                               builtUpAreaAssessmentHolding: stmt,
                             }));
                           }}
-                          disabled={isReadOnly}
-                          suffix="Sft"
+                          naToggle
+                  disabled={isReadOnly}
+                          suffix="Sq.ft."
                         />
                       </div>
                       <div>
@@ -4366,8 +4371,9 @@ export default function BandhanSME({
                               builtUpAreaAssessmentHolding: stmt,
                             }));
                           }}
-                          disabled={isReadOnly}
-                          suffix="Sft"
+                          naToggle
+                  disabled={isReadOnly}
+                          suffix="Sq.ft."
                         />
                       </div>
                     </div>
@@ -4415,8 +4421,9 @@ export default function BandhanSME({
                                     };
                                   });
                                 }}
-                                disabled={isReadOnly}
-                                suffix="Sft"
+                                naToggle
+                  disabled={isReadOnly}
+                                suffix="Sq.ft."
                               />
                             </div>
                           );
@@ -4449,8 +4456,9 @@ export default function BandhanSME({
                         carpetAreaTotal: stmt,
                       }));
                     }}
-                    disabled={isReadOnly}
-                    suffix="Sft"
+                    naToggle
+                  disabled={isReadOnly}
+                    suffix="Sq.ft."
                   />
                 </div>
 
@@ -4474,8 +4482,9 @@ export default function BandhanSME({
                         saleableAreaTotal: stmt,
                       }));
                     }}
-                    disabled={isReadOnly}
-                    suffix="Sft"
+                    naToggle
+                  disabled={isReadOnly}
+                    suffix="Sq.ft."
                   />
                 </div>
               </div>
@@ -4862,7 +4871,7 @@ export default function BandhanSME({
                       <span className="font-bold text-xs text-purple-900 block">
                         {['i)', 'ii)', 'iii)', 'iv)', 'v)', 'vi)', 'vii)', 'viii)', 'ix)', 'x)'][idx] || `${idx + 1})`} {fl.floorName}
                       </span>
-                      <Field label="Plinth Area (Sft):">
+                      <Field label="Plinth Area (Sq.ft.):">
                         <input
                           type="text"
                           className={inputCls}
@@ -5413,10 +5422,10 @@ export default function BandhanSME({
                 <thead className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
                   <tr>
                     <th className="p-2.5 text-left min-w-[220px]">Description of Items</th>
-                    <th className="p-2.5 text-left min-w-[120px]">Plinth Area (Sq.Ft.)</th>
+                    <th className="p-2.5 text-left min-w-[120px]">Plinth Area (Sq.ft.)</th>
                     <th className="p-2.5 text-left min-w-[90px]">Height</th>
                     <th className="p-2.5 text-left min-w-[100px]">Age of Building (Years)</th>
-                    <th className="p-2.5 text-left min-w-[140px]">Replacement Rate (Rs./Sq.Ft.)</th>
+                    <th className="p-2.5 text-left min-w-[140px]">Replacement Rate (Rs./Sq.ft.)</th>
                     <th className="p-2.5 text-left min-w-[140px]">Replacement Cost (Rs.)</th>
                     <th className="p-2.5 text-left min-w-[140px]">Depreciation Amount (Rs.)</th>
                     <th className="p-2.5 text-left min-w-[150px]">Value After Depreciation (Rs.)</th>
@@ -5774,7 +5783,7 @@ export default function BandhanSME({
             <Field label="REMARKS:-">
               <textarea
                 rows={3}
-                className={inputCls}
+                className={textareaCls}
                 value={fields.valuationRemarksBox || ''}
                 onChange={(e) => handleChange('valuationRemarksBox', e.target.value)}
                 disabled={isReadOnly}
@@ -5828,7 +5837,7 @@ export default function BandhanSME({
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
                 📄 Certificate of Valuation Statement Live Preview
               </span>
-              <p className="leading-relaxed italic">
+              <p className="leading-relaxed italic text-justify">
                 &ldquo;As a result of my appraisal and analysis, it is my considered opinion that the present Fair Market Value of the above property in the prevailing condition with aforesaid specifications is <strong className="text-slate-900 not-italic">{fields.fairMarketValue || fields.abstractMarketSay || 'Rs. 0/-'}</strong> (<span className="font-semibold text-slate-800 not-italic">{fields.fairMarketValueWords || 'Rupees Zero Only'}</span>). The Realizable Value is <strong className="text-slate-900 not-italic">{fields.realisableValue || fields.abstractRealSay || 'Rs. 0/-'}</strong> (<span className="font-semibold text-slate-800 not-italic">{fields.realisableValueWords || 'Rupees Zero Only'}</span>). The book value of the above property as of Land is <strong className="text-slate-900 not-italic">{fields.bookValueOfLand || fields.abstractGovtSay || 'Rs. 0/-'}</strong> (<span className="font-semibold text-slate-800 not-italic">{fields.bookValueOfLandWords || 'Rupees Zero Only'}</span>) and the Distress Value <strong className="text-slate-900 not-italic">{fields.distressValue || fields.abstractDistressSay || 'Rs. 0/-'}</strong> (<span className="font-semibold text-slate-800 not-italic">{fields.distressValueWords || 'Rupees Zero Only'}</span>) And Insurable Value of the Property is <strong className="text-slate-900 not-italic">{fields.insurableValueOfProperty || 'Rs. 0/-'}</strong>.&rdquo;
               </p>
             </div>

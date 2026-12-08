@@ -54,7 +54,7 @@ const PrefillField = ({ label, value, onChange, tooltip, isReadOnly, type = 'tex
       <div className="relative mt-1">
         {type === 'textarea' ? (
            <textarea
-             className={`${inputCls} pr-8 ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
+             className={`${inputCls} pr-8 text-justify ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
              value={displayValue}
              onChange={e => onChange(e.target.value)}
              disabled={isReadOnly || !isEdit}
@@ -205,7 +205,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
 
             <Field label="a. Purpose of Valuation">
               <textarea
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 rows={3}
                 value={fields.kotakBbgPurpose ?? ''}
                 onChange={(e) => handleChange('kotakBbgPurpose', e.target.value)}
@@ -233,23 +233,18 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             </Field>
 
             {(() => {
-              const siteEngineerPrefillVal = fields.kotakBbgSiteEngineerNA
-                ? 'NA'
-                : (fields.kotakBbgSiteEngineer != null && fields.kotakBbgSiteEngineer !== undefined ? fields.kotakBbgSiteEngineer : (fields.nameOfEngineerVisitingProperty || ''));
+              const siteEngineerPrefillVal = (fields.kotakBbgSiteEngineer != null && fields.kotakBbgSiteEngineer !== undefined ? fields.kotakBbgSiteEngineer : (fields.nameOfEngineerVisitingProperty || ''));
               return (
                 <PrefillField
                   label={
                     <div className="flex items-center justify-between w-full">
                       <span className="flex-1 pr-4">d. Name of the qualified/ experienced Site engineer inspecting the property</span>
-                      <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity font-normal normal-case shrink-0">
-                        <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500" checked={!!fields.kotakBbgSiteEngineerNA} onChange={e => handleChange('kotakBbgSiteEngineerNA', e.target.checked)} disabled={isReadOnly} />
-                        <span className="text-[10px] font-bold text-gray-500 tracking-wider">NA</span>
-                      </label>
+                      
                     </div>
                   }
                   value={siteEngineerPrefillVal}
                   onChange={(val: string) => handleChange('kotakBbgSiteEngineer', val)}
-                  isReadOnly={isReadOnly || !!fields.kotakBbgSiteEngineerNA}
+                  isReadOnly={isReadOnly}
                   tooltip="Auto-filled from the Field Agent assigned to this project — toggle Edit to override"
                   fallbackValue={fields.nameOfEngineerVisitingProperty || ''}
                 />
@@ -268,7 +263,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
 
             <Field label="f. Name of the property owner/owners as per legal docs">
               <textarea 
-                className={inputCls + ' resize-y w-full'} 
+                className={inputCls + ' resize-y w-full text-justify'} 
                 rows={2} 
                 
                 value={fields.kotakBbgOwnerName !== undefined ? fields.kotakBbgOwnerName : borrowerName} 
@@ -297,10 +292,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                 <div className="flex flex-col space-y-2">
                   <div className="flex items-center justify-between w-full">
                     <span className="text-sm font-semibold text-gray-700">Phone Number</span>
-                    <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity font-normal normal-case">
-                      <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500" checked={!!fields.kotakBbgPersonMetContactNA} onChange={e => handleChange('kotakBbgPersonMetContactNA', e.target.checked)} disabled={isReadOnly} />
-                      <span className="text-[10px] font-bold text-gray-500 tracking-wider">NA</span>
-                    </label>
+                    
                   </div>
                   {!fields.kotakBbgPersonMetContactNA && (
                     <input type="text" maxLength={10} className={inputCls} value={fields.kotakBbgPersonMetContact || ''} onChange={e => {
@@ -332,7 +324,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
           <div style={{ backgroundColor: '#e3f2fd', padding: '16px', borderRadius: '8px' }} className="space-y-4">
             <Field label="a. Technical Address of the Property (Please be descriptive mentioning landmark, road, post code etc)">
               <textarea 
-                className={inputCls + ' resize-y w-full'} 
+                className={inputCls + ' resize-y w-full text-justify'} 
                 rows={4} 
                 
                 value={fields.kotakBbgTechnicalAddress || ''} 
@@ -405,14 +397,11 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             <Field label={
               <div className="flex items-center justify-between w-full">
                 <span>f. If leasehold please stipulate important lease terms</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity font-normal normal-case" title={isFreehold ? "Auto-checked because Tenure is Freehold" : ""}>
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={leaseTermsNA} onChange={e => handleChange('kotakBbgLeaseTermsNA', e.target.checked)} disabled={isReadOnly || isFreehold} />
-                  <span className="text-[10px] font-bold text-gray-500 tracking-wider">NA</span>
-                </label>
+                
               </div>
             }>
               {!leaseTermsNA ? (
-                <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgLeaseTerms || ''} onChange={e => handleChange('kotakBbgLeaseTerms', e.target.value)} disabled={isReadOnly} />
+                <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgLeaseTerms || ''} onChange={e => handleChange('kotakBbgLeaseTerms', e.target.value)} disabled={isReadOnly} />
               ) : (
                 <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed'} value="NA" disabled />
               )}
@@ -421,10 +410,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             <Field label={
               <div className="flex items-center justify-between w-full">
                 <span>g. Are the leasehold rights transferable?</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity font-normal normal-case" title={isFreehold ? "Auto-checked because Tenure is Freehold" : ""}>
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={leaseTransferableNA} onChange={e => handleChange('kotakBbgLeaseTransferableNA', e.target.checked)} disabled={isReadOnly || isFreehold} />
-                  <span className="text-[10px] font-bold text-gray-500 tracking-wider">NA</span>
-                </label>
+                
               </div>
             }>
               {!leaseTransferableNA ? (
@@ -444,32 +430,20 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               )}
             </Field>
 
-            <Field label={
-              <div className="flex items-center justify-between w-full">
-                <span>h. Occupancy details (Details if rented)</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity font-normal normal-case">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500" checked={!!fields.kotakBbgOccupancyNA} onChange={e => handleChange('kotakBbgOccupancyNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 tracking-wider">NA</span>
-                </label>
+            <Field label="h. Occupancy details (Details if rented)">
+              <div className="space-y-2">
+                <select className={inputCls} value={fields.kotakBbgOccupancy || ''} onChange={e => handleChange('kotakBbgOccupancy', e.target.value)} disabled={isReadOnly}>
+                  <option value="">Select Occupancy</option>
+                  <option value="Self Occupied">Self Occupied</option>
+                  <option value="Tenanted">Tenanted</option>
+                  <option value="Vacant Land">Vacant Land</option>
+                  <option value="Under Construction">Under Construction</option>
+                  <option value="Custom">Custom</option>
+                </select>
+                {fields.kotakBbgOccupancy === 'Custom' && (
+                  <input type="text" className={inputCls} value={fields.kotakBbgOccupancyCustom || ''} onChange={e => handleChange('kotakBbgOccupancyCustom', e.target.value)} disabled={isReadOnly} />
+                )}
               </div>
-            }>
-              {!fields.kotakBbgOccupancyNA ? (
-                <div className="space-y-2">
-                  <select className={inputCls} value={fields.kotakBbgOccupancy || ''} onChange={e => handleChange('kotakBbgOccupancy', e.target.value)} disabled={isReadOnly}>
-                    <option value="">Select Occupancy</option>
-                    <option value="Self Occupied">Self Occupied</option>
-                    <option value="Tenanted">Tenanted</option>
-                    <option value="Vacant Land">Vacant Land</option>
-                    <option value="Under Construction">Under Construction</option>
-                    <option value="Custom">Custom</option>
-                  </select>
-                  {fields.kotakBbgOccupancy === 'Custom' && (
-                    <input type="text" className={inputCls} value={fields.kotakBbgOccupancyCustom || ''} onChange={e => handleChange('kotakBbgOccupancyCustom', e.target.value)} disabled={isReadOnly} />
-                  )}
-                </div>
-              ) : (
-                <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed'} value="NA" disabled />
-              )}
             </Field>
 
           </div>
@@ -562,7 +536,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               </div>
             }>
               {!isDiscrepancyNA ? (
-                <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgBoundariesDiscrepancy || ''} onChange={e => handleChange('kotakBbgBoundariesDiscrepancy', e.target.value)} disabled={isReadOnly} />
+                <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgBoundariesDiscrepancy || ''} onChange={e => handleChange('kotakBbgBoundariesDiscrepancy', e.target.value)} disabled={isReadOnly} />
               ) : (
                 <div title={matchingVal === 'Yes' ? "Auto calculating from field b (Yes)" : ""} className="relative group flex items-center cursor-help">
                   <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed pr-8 text-gray-500'} value="NA" disabled />
@@ -573,54 +547,30 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
 
             {/* d. Documents basis which property is identified */}
             <Field label="d. Documents basis which property is identified">
-              <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgDocumentsIdentified || ''} onChange={e => handleChange('kotakBbgDocumentsIdentified', e.target.value)} disabled={isReadOnly} />
+              <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgDocumentsIdentified || ''} onChange={e => handleChange('kotakBbgDocumentsIdentified', e.target.value)} disabled={isReadOnly} />
             </Field>
 
             {/* e. Confirmation from the valuer that the correct property is identified */}
-            <Field label={
-              <div className="flex items-center justify-between w-full">
-                <span>e. Confirmation from the valuer that the correct property is identified</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgValuerConfirmationNA} onChange={e => handleChange('kotakBbgValuerConfirmationNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
-              </div>
-            }>
-              {!fields.kotakBbgValuerConfirmationNA ? (
-                <select className={inputCls} value={fields.kotakBbgValuerConfirmation || ''} onChange={e => handleChange('kotakBbgValuerConfirmation', e.target.value)} disabled={isReadOnly}>
-                  <option value="">Select Option</option>
-                  <option value="Yes">Yes</option>
-                  <option value="No">No</option>
-                </select>
-              ) : (
-                <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
-              )}
+            <Field label="e. Confirmation from the valuer that the correct property is identified">
+              <select className={inputCls} value={fields.kotakBbgValuerConfirmation || ''} onChange={e => handleChange('kotakBbgValuerConfirmation', e.target.value)} disabled={isReadOnly}>
+                <option value="">Select Option</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
             </Field>
 
             {/* f. Plot/ Property Demarcated at Site */}
-            <Field label={
-              <div className="flex items-center justify-between w-full">
-                <span>f. Plot/ Property Demarcated at Site</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgDemarcatedNA} onChange={e => handleChange('kotakBbgDemarcatedNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
-              </div>
-            }>
-              {!fields.kotakBbgDemarcatedNA ? (
-                <select className={inputCls} value={fields.kotakBbgDemarcated || ''} onChange={e => handleChange('kotakBbgDemarcated', e.target.value)} disabled={isReadOnly}>
-                  <option value="">Select Option</option>
-                  <option value="Yes">Yes</option>
-                  <option value="No">No</option>
-                </select>
-              ) : (
-                <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
-              )}
+            <Field label="f. Plot/ Property Demarcated at Site">
+              <select className={inputCls} value={fields.kotakBbgDemarcated || ''} onChange={e => handleChange('kotakBbgDemarcated', e.target.value)} disabled={isReadOnly}>
+                <option value="">Select Option</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
             </Field>
 
             {/* g. Type, Condition, Classification of the Locality */}
             <Field label="g. Type, Condition, Classification of the Locality">
-              <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgLocalityClassification || ''} onChange={e => handleChange('kotakBbgLocalityClassification', e.target.value)} disabled={isReadOnly} />
+              <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgLocalityClassification || ''} onChange={e => handleChange('kotakBbgLocalityClassification', e.target.value)} disabled={isReadOnly} />
             </Field>
 
             {/* h. Development of surrounding areas */}
@@ -672,7 +622,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
 
             {/* k. Proximity to civic amenities */}
             <Field label="k. Proximity to civic amenities like schools, hospitals, offices, markets, cinemas, etc.">
-              <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgCivicAmenities || ''} onChange={e => handleChange('kotakBbgCivicAmenities', e.target.value)} disabled={isReadOnly} />
+              <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgCivicAmenities || ''} onChange={e => handleChange('kotakBbgCivicAmenities', e.target.value)} disabled={isReadOnly} />
             </Field>
           </div>
         );
@@ -691,61 +641,37 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
         return (
           <div style={{ backgroundColor: '#fff9c4', padding: '16px', borderRadius: '8px' }} className="space-y-4">
             {/* a. Land Non Agricultural/ conversion permission */}
-            <Field label={
-              <div className="flex items-center justify-between w-full">
-                <span>a. Land Non Agricultural/ conversion permission</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgLandConversionNA} onChange={e => handleChange('kotakBbgLandConversionNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
+            <Field label="a. Land Non Agricultural/ conversion permission">
+              <div className="space-y-2">
+                <select className={inputCls} value={fields.kotakBbgLandConversion || ''} onChange={e => handleChange('kotakBbgLandConversion', e.target.value)} disabled={isReadOnly}>
+                  <option value="">Select Option</option>
+                  <option value="Non Agricultural / Homestead in Nature">Non Agricultural / Homestead in Nature</option>
+                  <option value="Agricultural">Agricultural</option>
+                  <option value="Commercial">Commercial</option>
+                  <option value="Industrial">Industrial</option>
+                  <option value="Custom">Custom</option>
+                </select>
+                {fields.kotakBbgLandConversion === 'Custom' && (
+                  <input type="text" className={inputCls} value={fields.kotakBbgLandConversionCustom || ''} onChange={e => handleChange('kotakBbgLandConversionCustom', e.target.value)} disabled={isReadOnly} />
+                )}
               </div>
-            }>
-              {!fields.kotakBbgLandConversionNA ? (
-                <div className="space-y-2">
-                  <select className={inputCls} value={fields.kotakBbgLandConversion || ''} onChange={e => handleChange('kotakBbgLandConversion', e.target.value)} disabled={isReadOnly}>
-                    <option value="">Select Option</option>
-                    <option value="Non Agricultural / Homestead in Nature">Non Agricultural / Homestead in Nature</option>
-                    <option value="Agricultural">Agricultural</option>
-                    <option value="Commercial">Commercial</option>
-                    <option value="Industrial">Industrial</option>
-                    <option value="Custom">Custom</option>
-                  </select>
-                  {fields.kotakBbgLandConversion === 'Custom' && (
-                    <input type="text" className={inputCls} value={fields.kotakBbgLandConversionCustom || ''} onChange={e => handleChange('kotakBbgLandConversionCustom', e.target.value)} disabled={isReadOnly} />
-                  )}
-                </div>
-              ) : (
-                <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
-              )}
             </Field>
 
             {/* b. Land Zoning/ Restrictions (if any) */}
-            <Field label={
-              <div className="flex items-center justify-between w-full">
-                <span>b. Land Zoning/ Restrictions (if any)</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgLandZoningNA} onChange={e => handleChange('kotakBbgLandZoningNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
+            <Field label="b. Land Zoning/ Restrictions (if any)">
+              <div className="space-y-2">
+                <select className={inputCls} value={fields.kotakBbgLandZoning || ''} onChange={e => handleChange('kotakBbgLandZoning', e.target.value)} disabled={isReadOnly}>
+                  <option value="">Select Option</option>
+                  <option value="Not Applicable (GP Limit)">Not Applicable (GP Limit)</option>
+                  <option value="Residential Zone">Residential Zone</option>
+                  <option value="Commercial Zone">Commercial Zone</option>
+                  <option value="Green Belt">Green Belt</option>
+                  <option value="Custom">Custom</option>
+                </select>
+                {fields.kotakBbgLandZoning === 'Custom' && (
+                  <input type="text" className={inputCls} value={fields.kotakBbgLandZoningCustom || ''} onChange={e => handleChange('kotakBbgLandZoningCustom', e.target.value)} disabled={isReadOnly} />
+                )}
               </div>
-            }>
-              {!fields.kotakBbgLandZoningNA ? (
-                <div className="space-y-2">
-                  <select className={inputCls} value={fields.kotakBbgLandZoning || ''} onChange={e => handleChange('kotakBbgLandZoning', e.target.value)} disabled={isReadOnly}>
-                    <option value="">Select Option</option>
-                    <option value="Not Applicable (GP Limit)">Not Applicable (GP Limit)</option>
-                    <option value="Residential Zone">Residential Zone</option>
-                    <option value="Commercial Zone">Commercial Zone</option>
-                    <option value="Green Belt">Green Belt</option>
-                    <option value="Custom">Custom</option>
-                  </select>
-                  {fields.kotakBbgLandZoning === 'Custom' && (
-                    <input type="text" className={inputCls} value={fields.kotakBbgLandZoningCustom || ''} onChange={e => handleChange('kotakBbgLandZoningCustom', e.target.value)} disabled={isReadOnly} />
-                  )}
-                </div>
-              ) : (
-                <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
-              )}
             </Field>
 
             {/* c. Approved plans Details */}
@@ -768,39 +694,27 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                       <Lock size={14} className="absolute right-3 text-gray-400 group-hover:text-gray-600" />
                     </div>
                   ) : (
-                    <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgApprovedPlanDetails || ''} onChange={e => handleChange('kotakBbgApprovedPlanDetails', e.target.value)} disabled={isReadOnly} />
+                    <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgApprovedPlanDetails || ''} onChange={e => handleChange('kotakBbgApprovedPlanDetails', e.target.value)} disabled={isReadOnly} />
                   )}
                 </div>
               </div>
             </Field>
 
             {/* d. Name of the Authority granting approvals */}
-            <Field label={
-              <div className="flex items-center justify-between w-full">
-                <span>d. Name of the Authority granting approvals</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgAuthorityApprovalsNA} onChange={e => handleChange('kotakBbgAuthorityApprovalsNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
+            <Field label="d. Name of the Authority granting approvals">
+              <div className="space-y-2">
+                <select className={inputCls} value={fields.kotakBbgAuthorityApprovals || ''} onChange={e => handleChange('kotakBbgAuthorityApprovals', e.target.value)} disabled={isReadOnly}>
+                  <option value="">Select Option</option>
+                  <option value="Gram Panchayat">Gram Panchayat</option>
+                  <option value="Municipal Corporation">Municipal Corporation</option>
+                  <option value="Development Authority">Development Authority</option>
+                  <option value="Town Planning">Town Planning</option>
+                  <option value="Custom">Custom</option>
+                </select>
+                {fields.kotakBbgAuthorityApprovals === 'Custom' && (
+                  <input type="text" className={inputCls} value={fields.kotakBbgAuthorityApprovalsCustom || ''} onChange={e => handleChange('kotakBbgAuthorityApprovalsCustom', e.target.value)} disabled={isReadOnly} />
+                )}
               </div>
-            }>
-              {!fields.kotakBbgAuthorityApprovalsNA ? (
-                <div className="space-y-2">
-                  <select className={inputCls} value={fields.kotakBbgAuthorityApprovals || ''} onChange={e => handleChange('kotakBbgAuthorityApprovals', e.target.value)} disabled={isReadOnly}>
-                    <option value="">Select Option</option>
-                    <option value="Gram Panchayat">Gram Panchayat</option>
-                    <option value="Municipal Corporation">Municipal Corporation</option>
-                    <option value="Development Authority">Development Authority</option>
-                    <option value="Town Planning">Town Planning</option>
-                    <option value="Custom">Custom</option>
-                  </select>
-                  {fields.kotakBbgAuthorityApprovals === 'Custom' && (
-                    <input type="text" className={inputCls} value={fields.kotakBbgAuthorityApprovalsCustom || ''} onChange={e => handleChange('kotakBbgAuthorityApprovalsCustom', e.target.value)} disabled={isReadOnly} />
-                  )}
-                </div>
-              ) : (
-                <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
-              )}
             </Field>
 
             {/* e. Are the plans approved from competent authority? */}
@@ -886,10 +800,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                 <div className="flex flex-col space-y-1.5">
                   <div className="flex items-center justify-between w-full">
                     <span className="text-sm font-medium text-gray-700">Document Type</span>
-                    <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                      <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgDeedTypeNA} onChange={e => handleChange('kotakBbgDeedTypeNA', e.target.checked)} disabled={isReadOnly} />
-                      <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                    </label>
+                    
                   </div>
                   {!fields.kotakBbgDeedTypeNA ? (
                     <div className="space-y-2">
@@ -913,10 +824,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                 <div className="flex flex-col space-y-1.5">
                   <div className="flex items-center justify-between w-full">
                     <span className="text-sm font-medium text-gray-700">Registration / Document Number</span>
-                    <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                      <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgDeedNoNA} onChange={e => handleChange('kotakBbgDeedNoNA', e.target.checked)} disabled={isReadOnly} />
-                      <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                    </label>
+                    
                   </div>
                   {!fields.kotakBbgDeedNoNA ? (
                     <input type="text" className={inputCls} value={fields.kotakBbgDeedNo || ''} onChange={e => handleChange('kotakBbgDeedNo', e.target.value)} disabled={isReadOnly} />
@@ -927,10 +835,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                 <div className="flex flex-col space-y-1.5">
                   <div className="flex items-center justify-between w-full">
                     <span className="text-sm font-medium text-gray-700">Date</span>
-                    <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                      <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgDeedDateNA} onChange={e => handleChange('kotakBbgDeedDateNA', e.target.checked)} disabled={isReadOnly} />
-                      <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                    </label>
+                    
                   </div>
                   {!fields.kotakBbgDeedDateNA ? (
                     <BaseDateInput value={fields.kotakBbgDeedDate || ''} onChange={(val) => handleChange('kotakBbgDeedDate', val)} disabled={isReadOnly} />
@@ -959,10 +864,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             <Field label={
               <div className="flex items-center justify-between w-full">
                 <span>i. Details of other documents perused (pl list)</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgOtherDocsNA} onChange={e => handleChange('kotakBbgOtherDocsNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
+                
               </div>
             }>
               {!fields.kotakBbgOtherDocsNA ? (
@@ -986,7 +888,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                     Other / Custom
                   </label>
                   {fields.kotakBbgOtherDocsCustomChecked && (
-                    <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgOtherDocsCustom || ''} onChange={e => handleChange('kotakBbgOtherDocsCustom', e.target.value)} disabled={isReadOnly} />
+                    <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgOtherDocsCustom || ''} onChange={e => handleChange('kotakBbgOtherDocsCustom', e.target.value)} disabled={isReadOnly} />
                   )}
                 </div>
               ) : (
@@ -1060,10 +962,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                   <div className="flex flex-col space-y-1.5">
                     <div className="flex items-center justify-between w-full">
                       <span className="text-sm font-medium text-gray-700">Type of Construction</span>
-                      <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                        <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgConstructionTypeNA} onChange={e => handleChange('kotakBbgConstructionTypeNA', e.target.checked)} disabled={isReadOnly} />
-                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                      </label>
+                      
                     </div>
                     {!fields.kotakBbgConstructionTypeNA ? (
                       <SelectWithCustom
@@ -1087,10 +986,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                   <div className="flex flex-col space-y-1.5">
                     <div className="flex items-center justify-between w-full">
                       <span className="text-sm font-medium text-gray-700">Roofing</span>
-                      <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                        <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgRoofingSystemNA} onChange={e => handleChange('kotakBbgRoofingSystemNA', e.target.checked)} disabled={isReadOnly} />
-                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                      </label>
+                      
                     </div>
                     {!fields.kotakBbgRoofingSystemNA ? (
                       <div className="space-y-2">
@@ -1112,18 +1008,8 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                   </div>
                 </div>
                 <div className="flex flex-col space-y-1.5">
-                  <div className="flex items-center justify-between w-full">
-                    <span className="text-sm font-medium text-gray-700">Special Architectural Features</span>
-                    <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                      <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgSpecialFeaturesNA} onChange={e => handleChange('kotakBbgSpecialFeaturesNA', e.target.checked)} disabled={isReadOnly} />
-                      <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                    </label>
-                  </div>
-                  {!fields.kotakBbgSpecialFeaturesNA ? (
-                    <input type="text" className={inputCls} value={fields.kotakBbgSpecialFeatures || ''} onChange={e => handleChange('kotakBbgSpecialFeatures', e.target.value)} disabled={isReadOnly} />
-                  ) : (
-                    <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
-                  )}
+                  <span className="text-sm font-medium text-gray-700">Special Architectural Features</span>
+                  <input type="text" className={inputCls} value={fields.kotakBbgSpecialFeatures || ''} onChange={e => handleChange('kotakBbgSpecialFeatures', e.target.value)} disabled={isReadOnly} />
                 </div>
               </div>
             </Field>
@@ -1182,10 +1068,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             <Field label={
               <div className="flex items-center justify-between w-full">
                 <span>f. Quality of The Construction</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgQualityOfConstructionNA} onChange={e => handleChange('kotakBbgQualityOfConstructionNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
+                
               </div>
             }>
               {!fields.kotakBbgQualityOfConstructionNA ? (
@@ -1210,40 +1093,28 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
 
             {/* g. Technical details (Finishing, interiors) */}
             <Field label="g. Technical details (Finishing, interiors)">
-              <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgTechnicalDetails || ''} onChange={e => handleChange('kotakBbgTechnicalDetails', e.target.value)} disabled={isReadOnly} />
+              <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgTechnicalDetails || ''} onChange={e => handleChange('kotakBbgTechnicalDetails', e.target.value)} disabled={isReadOnly} />
             </Field>
 
             {/* h. Amenities provided in building/ Complex (lifts, parking etc) */}
-            <Field label={
-              <div className="flex items-center justify-between w-full">
-                <span>h. Amenities provided in building/ Complex (lifts, parking etc)</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgAmenitiesNA} onChange={e => handleChange('kotakBbgAmenitiesNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
-              </div>
-            }>
-              {!fields.kotakBbgAmenitiesNA ? (
-                <div className="space-y-3">
-                  <div className="flex flex-wrap gap-4">
-                    {['Parking', 'Lifts', 'Firefighting Arrangement', 'Boundary wall with MS gate', 'Power Backup', 'Security'].map(type => (
-                      <label key={type} className="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer">
-                        <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" checked={amenities.includes(type)} onChange={() => toggleAmenity(type)} disabled={isReadOnly} />
-                        <span>{type}</span>
-                      </label>
-                    ))}
-                    <label className="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer">
-                      <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" checked={!!fields.kotakBbgAmenitiesCustomChecked} onChange={e => handleChange('kotakBbgAmenitiesCustomChecked', e.target.checked)} disabled={isReadOnly} />
-                      <span>Custom</span>
+            <Field label="h. Amenities provided in building/ Complex (lifts, parking etc)">
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-4">
+                  {['Parking', 'Lifts', 'Firefighting Arrangement', 'Boundary wall with MS gate', 'Power Backup', 'Security'].map(type => (
+                    <label key={type} className="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer">
+                      <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" checked={amenities.includes(type)} onChange={() => toggleAmenity(type)} disabled={isReadOnly} />
+                      <span>{type}</span>
                     </label>
-                  </div>
-                  {fields.kotakBbgAmenitiesCustomChecked && (
-                    <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgAmenitiesCustom || ''} onChange={e => handleChange('kotakBbgAmenitiesCustom', e.target.value)} disabled={isReadOnly} />
-                  )}
+                  ))}
+                  <label className="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer">
+                    <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" checked={!!fields.kotakBbgAmenitiesCustomChecked} onChange={e => handleChange('kotakBbgAmenitiesCustomChecked', e.target.checked)} disabled={isReadOnly} />
+                    <span>Custom</span>
+                  </label>
                 </div>
-              ) : (
-                <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
-              )}
+                {fields.kotakBbgAmenitiesCustomChecked && (
+                  <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgAmenitiesCustom || ''} onChange={e => handleChange('kotakBbgAmenitiesCustom', e.target.value)} disabled={isReadOnly} />
+                )}
+              </div>
             </Field>
 
             {/* i. Usage of the property */}
@@ -1300,14 +1171,14 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                 
                 <div className="flex flex-col space-y-1.5">
                   <div className="flex items-center justify-between w-full">
-                    <span className="text-sm font-medium text-gray-700">Land Area (Sq.Ft) & Descriptive Details</span>
+                    <span className="text-sm font-medium text-gray-700">Land Area (Sq.ft.) & Descriptive Details</span>
                     <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
                       <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgLandAreaDescriptiveDetailsNA} onChange={e => handleChange('kotakBbgLandAreaDescriptiveDetailsNA', e.target.checked)} disabled={isReadOnly} />
                       <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
                     </label>
                   </div>
                   {!fields.kotakBbgLandAreaDescriptiveDetailsNA ? (
-                    <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgLandAreaDescriptiveDetails || ''} onChange={e => handleChange('kotakBbgLandAreaDescriptiveDetails', e.target.value)} disabled={isReadOnly} />
+                    <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgLandAreaDescriptiveDetails || ''} onChange={e => handleChange('kotakBbgLandAreaDescriptiveDetails', e.target.value)} disabled={isReadOnly} />
                   ) : (
                     <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
                   )}
@@ -1317,7 +1188,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                   <span className="text-sm font-medium text-gray-700">Auto-Converted Land Area (Acres/Decs)</span>
                   <div className="relative">
                     <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-700 pr-8'} value={calculatedAcres} disabled />
-                    <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="Auto calculating from [Sq.Ft / 43,560]">
+                    <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title="Auto calculating from [Sq.ft. / 43,560]">
                       <Lock className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
                     </div>
                   </div>
@@ -1337,39 +1208,27 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               </div>
             }>
               {!(fields.kotakBbgBuildingAreaDetailsNA || isVacantLand) ? (
-                <textarea className={inputCls + ' resize-y'} rows={4} value={fields.kotakBbgBuildingAreaDetails || ''} onChange={e => handleChange('kotakBbgBuildingAreaDetails', e.target.value)} disabled={isReadOnly} />
+                <textarea className={inputCls + ' resize-y text-justify'} rows={4} value={fields.kotakBbgBuildingAreaDetails || ''} onChange={e => handleChange('kotakBbgBuildingAreaDetails', e.target.value)} disabled={isReadOnly} />
               ) : (
                 <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
               )}
             </Field>
 
             {/* c. Deviations/ violations (if any, please elaborate) */}
-            <Field label={
-              <div className="flex items-center justify-between w-full">
-                <span>c. Deviations/ violations (if any, please elaborate)</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgDeviationsNA} onChange={e => handleChange('kotakBbgDeviationsNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
+            <Field label="c. Deviations/ violations (if any, please elaborate)">
+              <div className="space-y-2">
+                <select className={inputCls} value={fields.kotakBbgDeviations || ''} onChange={e => handleChange('kotakBbgDeviations', e.target.value)} disabled={isReadOnly}>
+                  <option value="">Select Option</option>
+                  <option value="Approved Plan not Available">Approved Plan not Available</option>
+                  <option value="No Deviations">No Deviations</option>
+                  <option value="Minor Deviations">Minor Deviations</option>
+                  <option value="Major Deviations">Major Deviations</option>
+                  <option value="Custom">Custom</option>
+                </select>
+                {fields.kotakBbgDeviations === 'Custom' && (
+                  <textarea className={inputCls + ' resize-y text-justify'} rows={3} value={fields.kotakBbgDeviationsCustom || ''} onChange={e => handleChange('kotakBbgDeviationsCustom', e.target.value)} disabled={isReadOnly} />
+                )}
               </div>
-            }>
-              {!fields.kotakBbgDeviationsNA ? (
-                <div className="space-y-2">
-                  <select className={inputCls} value={fields.kotakBbgDeviations || ''} onChange={e => handleChange('kotakBbgDeviations', e.target.value)} disabled={isReadOnly}>
-                    <option value="">Select Option</option>
-                    <option value="Approved Plan not Available">Approved Plan not Available</option>
-                    <option value="No Deviations">No Deviations</option>
-                    <option value="Minor Deviations">Minor Deviations</option>
-                    <option value="Major Deviations">Major Deviations</option>
-                    <option value="Custom">Custom</option>
-                  </select>
-                  {fields.kotakBbgDeviations === 'Custom' && (
-                    <textarea className={inputCls + ' resize-y'} rows={3} value={fields.kotakBbgDeviationsCustom || ''} onChange={e => handleChange('kotakBbgDeviationsCustom', e.target.value)} disabled={isReadOnly} />
-                  )}
-                </div>
-              ) : (
-                <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
-              )}
             </Field>
           </div>
         );
@@ -1407,7 +1266,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
         const totalValuation = calculatedLandValue + (fields.kotakBbgBuildingValueNA || isVacantLand ? 0 : buildingValue);
 
         // f. Generated calculation summary
-        const calcSummary = `Land = ${extractedSqFt.toLocaleString('en-IN')}sqft @ Rs.${landRate.toLocaleString('en-IN')}/- per Sqft = Rs.${calculatedLandValue.toLocaleString('en-IN')}/-...........(i)\nBuilding=Rs.${(fields.kotakBbgBuildingValueNA || isVacantLand ? 0 : buildingValue).toLocaleString('en-IN')}/-...........(ii)\nTotal(i+ii)=Rs.${totalValuation.toLocaleString('en-IN')}/-`;
+        const calcSummary = `Land = ${extractedSqFt.toLocaleString('en-IN')}Sq.ft. @ Rs.${landRate.toLocaleString('en-IN')}/- per Sq.ft. = Rs.${calculatedLandValue.toLocaleString('en-IN')}/-...........(i)\nBuilding=Rs.${(fields.kotakBbgBuildingValueNA || isVacantLand ? 0 : buildingValue).toLocaleString('en-IN')}/-...........(ii)\nTotal(i+ii)=Rs.${totalValuation.toLocaleString('en-IN')}/-`;
 
         // g. Guideline Rate
         let guidelineRate = 0;
@@ -1418,7 +1277,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
           }
         }
         const calculatedGuidelineValuation = extractedSqFt * guidelineRate;
-        const guidelineSummary = `Land = ${extractedSqFt.toLocaleString('en-IN')}sqft @ Rs.${guidelineRate.toLocaleString('en-IN')}/- per Sqft = Rs.${calculatedGuidelineValuation.toLocaleString('en-IN')}/-`;
+        const guidelineSummary = `Land = ${extractedSqFt.toLocaleString('en-IN')}Sq.ft. @ Rs.${guidelineRate.toLocaleString('en-IN')}/- per Sq.ft. = Rs.${calculatedGuidelineValuation.toLocaleString('en-IN')}/-`;
 
         return (
           <div style={{ backgroundColor: '#f3e5f5', padding: '16px', borderRadius: '8px' }} className="space-y-4">
@@ -1426,7 +1285,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             {/* a. Details of Valuation methodology */}
             <Field label="a. Details of Valuation methodology and reason for the same">
               <textarea
-                className={`${inputCls} resize-y bg-white`}
+                className={`${inputCls} resize-y bg-white text-justify`}
                 rows={4}
                 value={fields.kotakBbgValuationMethodology || ''}
                
@@ -1436,43 +1295,19 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             </Field>
 
             {/* b. Comparables relied upon (Minimum three) */}
-            <Field label={
-              <div className="flex items-center justify-between w-full">
-                <span>b. Comparables relied upon (Minimum three)</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity font-normal normal-case">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgComparablesReliedNA} onChange={e => handleChange('kotakBbgComparablesReliedNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
-              </div>
-            }>
-              {!fields.kotakBbgComparablesReliedNA ? (
-                <textarea className={inputCls + ' resize-y'} rows={4} value={fields.kotakBbgComparablesRelied || ''} onChange={e => handleChange('kotakBbgComparablesRelied', e.target.value)} disabled={isReadOnly} />
-              ) : (
-                <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
-              )}
+            <Field label="b. Comparables relied upon (Minimum three)">
+              <textarea className={inputCls + ' resize-y text-justify'} rows={4} value={fields.kotakBbgComparablesRelied || ''} onChange={e => handleChange('kotakBbgComparablesRelied', e.target.value)} disabled={isReadOnly} />
             </Field>
 
             {/* c. Analysis of comparables */}
-            <Field label={
-              <div className="flex items-center justify-between w-full">
-                <span>c. Analysis of comparables and basis for adopting a particular rate (Please exhaustively elaborate)</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity font-normal normal-case">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgAnalysisComparablesNA} onChange={e => handleChange('kotakBbgAnalysisComparablesNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
-                </label>
-              </div>
-            }>
-              {!fields.kotakBbgAnalysisComparablesNA ? (
-                <textarea className={inputCls + ' resize-y'} rows={4} value={fields.kotakBbgAnalysisComparables || ''} onChange={e => handleChange('kotakBbgAnalysisComparables', e.target.value)} disabled={isReadOnly} />
-              ) : (
-                <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
-              )}
+            <Field label="c. Analysis of comparables and basis for adopting a particular rate (Please exhaustively elaborate)">
+              <textarea className={inputCls + ' resize-y text-justify'} rows={4} value={fields.kotakBbgAnalysisComparables || ''} onChange={e => handleChange('kotakBbgAnalysisComparables', e.target.value)} disabled={isReadOnly} />
             </Field>
 
             {/* d. Land Rate Adopted */}
             <Field label={
               <div className="flex items-center justify-between w-full">
-                <span>d. Land Rate Adopted (if applicable) (INR per Sq.Ft)</span>
+                <span>d. Land Rate Adopted (if applicable) (INR per Sq.ft.)</span>
                 <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity font-normal normal-case">
                   <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgAdoptedLandRateNA} onChange={e => handleChange('kotakBbgAdoptedLandRateNA', e.target.checked)} disabled={isReadOnly} />
                   <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
@@ -1480,7 +1315,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               </div>
             }>
               {!fields.kotakBbgAdoptedLandRateNA ? (
-                <UnitInput className={inputCls} value={fields.kotakBbgAdoptedLandRate || ''} onChange={val => handleChange('kotakBbgAdoptedLandRate', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
+                <UnitInput className={inputCls} value={fields.kotakBbgAdoptedLandRate || ''} onChange={val => handleChange('kotakBbgAdoptedLandRate', val)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
               ) : (
                 <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
               )}
@@ -1497,7 +1332,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               </div>
             }>
               {!(fields.kotakBbgAdoptedBuildingRateNA || isVacantLand) ? (
-                <textarea className={inputCls + ' resize-y'} rows={4} value={fields.kotakBbgAdoptedBuildingRateDetails || ''} onChange={e => handleChange('kotakBbgAdoptedBuildingRateDetails', e.target.value)} disabled={isReadOnly} />
+                <textarea className={inputCls + ' resize-y text-justify'} rows={4} value={fields.kotakBbgAdoptedBuildingRateDetails || ''} onChange={e => handleChange('kotakBbgAdoptedBuildingRateDetails', e.target.value)} disabled={isReadOnly} />
               ) : (
                 <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
               )}
@@ -1507,12 +1342,12 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             <Field label="f. Valuation calculations">
               <div className="space-y-4 p-4 border border-purple-200 rounded-lg bg-white/80 shadow-sm">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Land Area (Sq.Ft) - locked from Section 6a */}
+                  {/* Land Area (Sq.ft.) - locked from Section 6a */}
                   <div className="flex flex-col space-y-1.5">
-                    <span className="text-sm font-medium text-gray-700">Land Area (Sq.Ft)</span>
+                    <span className="text-sm font-medium text-gray-700">Land Area (Sq.ft.)</span>
                     <div className="relative">
-                      <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-700 pr-8'} value={extractedSqFt ? extractedSqFt.toLocaleString('en-IN') : ''} disabled title='Prefill from section 6, "a. Area of land (Sq.Ft)"' />
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefill from section 6, "a. Area of land (Sq.Ft)"'>
+                      <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-700 pr-8'} value={extractedSqFt ? extractedSqFt.toLocaleString('en-IN') : ''} disabled title='Prefill from section 6, "a. Area of land (Sq.ft.)"' />
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefill from section 6, "a. Area of land (Sq.ft.)"'>
                         <Lock className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
                       </div>
                     </div>
@@ -1541,7 +1376,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
                       </label>
                     </div>
                     {!(fields.kotakBbgBuildingValueNA || isVacantLand) ? (
-                      <UnitInput className={inputCls} value={fields.kotakBbgBuildingValue || ''} onChange={val => handleChange('kotakBbgBuildingValue', val)} disabled={isReadOnly} prefix="Rs." />
+                      <UnitInput className={inputCls} value={fields.kotakBbgBuildingValue || ''} onChange={val => handleChange('kotakBbgBuildingValue', val)} naToggle disabled={isReadOnly} prefix="Rs." />
                     ) : (
                       <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
                     )}
@@ -1578,7 +1413,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
             {/* g. Guideline/ Circle/ Ready Reckoner Rate */}
             <Field label={
               <div className="flex items-center justify-between w-full">
-                <span>g. Guideline/ Circle/ Ready Reckoner Rate (INR per Sq.Ft)</span>
+                <span>g. Guideline/ Circle/ Ready Reckoner Rate (INR per Sq.ft.)</span>
                 <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity font-normal normal-case">
                   <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-50" checked={!!fields.kotakBbgGuidelineRateNA} onChange={e => handleChange('kotakBbgGuidelineRateNA', e.target.checked)} disabled={isReadOnly} />
                   <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">NA</span>
@@ -1586,7 +1421,7 @@ export const KOTAK_BBG_CONFIG: BankConfig = {
               </div>
             }>
               {!fields.kotakBbgGuidelineRateNA ? (
-                <UnitInput className={inputCls} value={fields.kotakBbgGuidelineRate || ''} onChange={val => handleChange('kotakBbgGuidelineRate', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
+                <UnitInput className={inputCls} value={fields.kotakBbgGuidelineRate || ''} onChange={val => handleChange('kotakBbgGuidelineRate', val)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
               ) : (
                 <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
               )}
@@ -1888,14 +1723,11 @@ The valuation has been carried out for both the land and the measured built-up a
             <Field label={
               <div className="flex items-center justify-between w-full">
                 <span>Important Notes</span>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity font-normal normal-case">
-                  <input type="checkbox" className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500" checked={!!fields.kotakBbgSpecificRiskFactorsNA} onChange={e => handleChange('kotakBbgSpecificRiskFactorsNA', e.target.checked)} disabled={isReadOnly} />
-                  <span className="text-[10px] font-bold text-gray-500 tracking-wider">NA</span>
-                </label>
+                
               </div>
             }>
               {!fields.kotakBbgSpecificRiskFactorsNA ? (
-                <textarea className={inputCls + ' resize-y'} rows={6} value={fields.kotakBbgSpecificRiskFactors || ''} onChange={e => handleChange('kotakBbgSpecificRiskFactors', e.target.value)} disabled={isReadOnly} />
+                <textarea className={inputCls + ' resize-y text-justify'} rows={6} value={fields.kotakBbgSpecificRiskFactors || ''} onChange={e => handleChange('kotakBbgSpecificRiskFactors', e.target.value)} disabled={isReadOnly} />
               ) : (
                 <input type="text" className={inputCls + ' bg-gray-100 cursor-not-allowed text-gray-500'} value="NA" disabled />
               )}

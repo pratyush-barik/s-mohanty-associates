@@ -1330,7 +1330,7 @@ export default function BankReportBuilder({
       if (!isSectionHidden('section-1')) {
         r.drawSectionHeader(getSectionTitle('section-1', 'GENERAL DETAILS').toUpperCase());
         r.drawOptionRow('Type of property', ['Residential', 'Commercial', 'Residential cum Commercial', 'Industrial', 'Vacant Plot'], fields.propertyType);
-        r.drawSimpleRow(config?.fieldLabels?.ownerName || 'Name of the Customer(s)', `"${fields.ownerName || 'N/A'}"`);
+        r.drawSimpleRow(config?.fieldLabels?.ownerName || 'Name of the Customer(s)', fields.ownerName ? `"${fields.ownerName}"` : '-');
         
         if (fields.annexureEnabled && fields.annexures.length > 0 && !fields.annexureRefShowAlso) {
           const linkedAnn = fields.annexureRef
@@ -1360,8 +1360,8 @@ export default function BankReportBuilder({
         r.drawSimpleRow('Date of Valuation Report', fmtDate(fields.dateOfValuation));
         
         const fullBankText = fields.organisationSubTemplate ? `${fields.bankName || fields.organisationTemplate} (${fields.organisationSubTemplate})` : (fields.bankName || fields.organisationTemplate);
-        r.drawSimpleRow('Name of Bank / Institution', fullBankText || 'N/A');
-        r.drawSimpleRow('Branch Name', fields.branchName || 'N/A');
+        r.drawSimpleRow('Name of Bank / Institution', fullBankText || '-');
+        r.drawSimpleRow('Branch Name', fields.branchName || '-');
         drawExtraPDFFields('section-1');
         r.advanceCursor(8);
       }
@@ -1414,7 +1414,7 @@ export default function BankReportBuilder({
       if (!isSectionHidden('section-3')) {
         r.drawSectionHeader(getSectionTitle('section-3', 'PROPERTY DETAILS').toUpperCase());
         r.drawSimpleRow('Type of Usage of Entire Property', fields.usageType);
-        r.drawSimpleRow('Additional Amenities', fields.additionalAmenities || 'N/A');
+        r.drawSimpleRow('Additional Amenities', fields.additionalAmenities || '-');
         r.drawOptionRow('Legal Status of Property', ['Freehold', 'Lease hold >30 yrs.', 'Lease hold 15-30 yrs.', 'Lease hold <15 yrs.'], fields.legalStatus);
         drawExtraPDFFields('section-3');
         r.advanceCursor(8);
@@ -1470,14 +1470,16 @@ export default function BankReportBuilder({
       }
 
       // ── Land Valuation ──
+      const dispLandU = !fields.landAreaUnit || /^(sqft|sft)$/i.test(fields.landAreaUnit) ? 'Sq.ft.' : /^sqmt$/i.test(fields.landAreaUnit) ? 'Sq.m.' : fields.landAreaUnit;
+      const dispFloorU = (!fields.floorAreaUnit && !fields.landAreaUnit) || /^(sqft|sft)$/i.test(fields.floorAreaUnit || fields.landAreaUnit) ? 'Sq.ft.' : /^sqmt$/i.test(fields.floorAreaUnit || fields.landAreaUnit) ? 'Sq.m.' : (fields.floorAreaUnit || fields.landAreaUnit);
       if (!isApartmentFlat && !isSectionHidden('section-7b')) {
         r.drawCenteredTitle('VALUATION - LAND');
         r.advanceCursor(4);
-        r.drawSimpleRow('Land Area', `${fields.landArea || '0'} ${fields.landAreaUnit}`);
-        r.drawSimpleRow('Current Govt. Approved Rates for Land', fields.govtLandRate || fields.guidelineValue ? formatRatePerUnitValue(fields.govtLandRate || fields.guidelineValue, fields.landAreaUnit, 'N/A') : `Rs.N/A/- Per ${fields.landAreaUnit}`);
-        r.drawSimpleRow('Recommended Rate & Basis', `${fields.landRatePerUnit ? formatRatePerUnitValue(fields.landRatePerUnit, fields.landAreaUnit, 'N/A') : `Rs.N/A/- Per ${fields.landAreaUnit}`} ${fields.recommendedRateBasis ? '(' + fields.recommendedRateBasis + ')' : ''}`);
-        r.drawSimpleRow('Land Value', `${fields.landArea || '0'} ${fields.landAreaUnit} \u00D7 ${formatRupeesValue(fields.landRatePerUnit || '0', 'Rs.0/-')} = Rs.${formatIndianCurrency(landValue)}/-`);
-        r.drawSimpleRow('Actual BUA of Premises', `${formatIndianCurrency(totalPlinthArea)} ${fields.floorAreaUnit || 'Sqft'}`);
+        r.drawSimpleRow('Land Area', `${fields.landArea || '0'} ${dispLandU}`);
+        r.drawSimpleRow('Current Govt. Approved Rates for Land', fields.govtLandRate || fields.guidelineValue ? formatRatePerUnitValue(fields.govtLandRate || fields.guidelineValue, dispLandU, '-') : '-');
+        r.drawSimpleRow('Recommended Rate & Basis', `${fields.landRatePerUnit ? formatRatePerUnitValue(fields.landRatePerUnit, dispLandU, '-') : '-'} ${fields.recommendedRateBasis ? '(' + fields.recommendedRateBasis + ')' : ''}`.trim());
+        r.drawSimpleRow('Land Value', `${fields.landArea || '0'} ${dispLandU} \u00D7 ${formatRupeesValue(fields.landRatePerUnit || '0', 'Rs.0/-')} = Rs.${formatIndianCurrency(landValue)}/-`);
+        r.drawSimpleRow('Actual BUA of Premises', `${formatIndianCurrency(totalPlinthArea)} ${dispFloorU}`);
         if (fields.buaAsPerApprovals) r.drawSimpleRow('BUA as per Approvals', fields.buaAsPerApprovals);
         drawExtraPDFFields('section-8');
         r.advanceCursor(8);
@@ -1487,7 +1489,7 @@ export default function BankReportBuilder({
       if (!isSectionHidden('section-7')) {
         r.drawCenteredTitle(isApartmentFlat ? 'VALUATION - APARTMENT/FLAT' : 'VALUATION - BUILDING');
         r.advanceCursor(4);
-        const unit = fields.floorAreaUnit || fields.landAreaUnit || 'Sqft';
+        const unit = dispFloorU;
         r.drawFloorTable(
           ['Floor', `Area (${unit})`, `Rate (Rs./${unit})`, 'Estimated (Rs.)', 'Life (Yr)', 'Age (Yr)', 'Dep%', 'Net Value (Rs.)'],
           floorValuations.map(f => ({
@@ -1527,7 +1529,7 @@ export default function BankReportBuilder({
         r.drawSimpleRow(`Forced Sale / Distress Value (${fields.distressPct || '80'}%)`, `Rs.${formatIndianCurrency(distressValue)}/- (${rupeesInWords(distressValue)})`);
         r.drawOptionRow('Marketability', ['Excellent', 'Very Good', 'Good', 'Difficult'], fields.marketability);
         r.drawOptionRow('Valuation Result', ['Positive', 'Negative'], fields.valuationResult);
-        r.drawSimpleRow('Replacement Cost / Insurance Value', fields.replacementCost ? `Rs.${formatIndianCurrency(fields.replacementCost)}/-` : 'N/A');
+        r.drawSimpleRow('Replacement Cost / Insurance Value', fields.replacementCost ? `Rs.${formatIndianCurrency(fields.replacementCost)}/-` : '-');
         r.drawSimpleRow('Deviations in Property', fields.deviations);
         if (fields.guidelineValue) r.drawSimpleRow('Govt./Guideline Value', `Rs.${formatIndianCurrency(fields.guidelineValue)}/-`);
         drawExtraPDFFields('section-9');
@@ -2136,7 +2138,7 @@ export default function BankReportBuilder({
       <Field key={ef.key} label={ef.label} span={ef.span || 1}>
         {ef.type === 'textarea' ? (
           <textarea
-            className={inputCls}
+            className={`${inputCls} text-justify`}
             rows={3}
             value={val}
             onChange={e => handleChange(ef.key, e.target.value)}
@@ -2191,11 +2193,12 @@ export default function BankReportBuilder({
             return (
               <select
                 className={selectCls}
-                value={val || ef.default || 'NA'}
+                value={val || ef.default || ''}
                 onChange={e => handleChange(ef.key, e.target.value)}
                 disabled={isReadOnly || ef.readOnly}
                 style={{ maxHeight: '200px' }}
               >
+                <option value="">Select</option>
                 <option value="NA">NA</option>
                 {yearOptions.map(yr => (
                   <option key={yr} value={yr}>{yr}</option>
@@ -2409,7 +2412,7 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
                     </div>
                     {(!fields.annexureEnabled || fields.annexureRefShowAlso) && (
                       <Field label={getLabel('ownerAddress', 'Property Address')} span={2}>
-                        <textarea className={inputCls} rows={2} value={fields.ownerAddress} onChange={e => handleChange('ownerAddress', e.target.value)} disabled={isReadOnly} placeholder="Detailed property address..." />
+                        <textarea className={`${inputCls} text-justify`} rows={2} value={fields.ownerAddress} onChange={e => handleChange('ownerAddress', e.target.value)} disabled={isReadOnly} placeholder="Detailed property address..." />
                       </Field>
                     )}
                   </div>
@@ -2478,7 +2481,7 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
                     </div>
                     {(!fields.legalAnnexureEnabled || fields.legalAnnexureRefShowAlso) && (
                       <Field label="Legal Address (Hissa / Survey / Khasra No)" span={2}>
-                        <textarea className={inputCls} rows={2} value={fields.legalAddress} onChange={e => handleChange('legalAddress', e.target.value)} disabled={isReadOnly} placeholder="Hissa / Survey / Khasra No..." />
+                        <textarea className={`${inputCls} text-justify`} rows={2} value={fields.legalAddress} onChange={e => handleChange('legalAddress', e.target.value)} disabled={isReadOnly} placeholder="Hissa / Survey / Khasra No..." />
                       </Field>
                     )}
                   </div>
@@ -2686,12 +2689,12 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
               )}
               {!isFieldHidden('ageOfPropertyActual') && (
                 <Field label="Age of Property">
-                  <UnitInput className={inputCls} value={fields.ageOfPropertyActual} onChange={val => handleChange('ageOfPropertyActual', val)} disabled={isReadOnly} suffix="Years" />
+                  <UnitInput className={inputCls} value={fields.ageOfPropertyActual} onChange={val => handleChange('ageOfPropertyActual', val)} naToggle disabled={isReadOnly} suffix="Years" />
                 </Field>
               )}
               {!isFieldHidden('estimatedFutureLife') && (
                 <Field label="Estimated Future Life">
-                  <UnitInput className={inputCls} value={fields.estimatedFutureLife} onChange={val => handleChange('estimatedFutureLife', val)} disabled={isReadOnly} suffix="Years" />
+                  <UnitInput className={inputCls} value={fields.estimatedFutureLife} onChange={val => handleChange('estimatedFutureLife', val)} naToggle disabled={isReadOnly} suffix="Years" />
                 </Field>
               )}
               {!isFieldHidden('qualityOfConstruction') && (
@@ -2767,8 +2770,8 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
                   <thead>
                     <tr className="bg-[#0a1628] text-white">
                       <th className="px-3 py-2.5 text-left font-semibold text-xs uppercase tracking-wider">Floor</th>
-                      <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Area (Sqft)</th>
-                      <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Rate (Rs/Sqft)</th>
+                      <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Area (Sq.ft.)</th>
+                      <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Rate (Rs./Sq.ft.)</th>
                       <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Est. Cost (Rs)</th>
                       <th className="px-3 py-2.5 text-center font-semibold text-xs uppercase tracking-wider">Life (Yrs)</th>
                       <th className="px-3 py-2.5 text-center font-semibold text-xs uppercase tracking-wider">Age (Yrs)</th>
@@ -2845,22 +2848,22 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
           <Section id="section-7b" title={getSectionTitle("section-7b", "Land Valuation")} number={getSectionNumber("section-7b", 8)}>
             <div className="grid md:grid-cols-2 gap-4">
               <Field label="Land Area">
-                <UnitInput className={inputCls} value={fields.landArea} onChange={val => handleChange('landArea', val)} disabled={isReadOnly} suffix={fields.landAreaUnit || 'Sqft'} />
+                <UnitInput className={inputCls} value={fields.landArea} onChange={val => handleChange('landArea', val)} naToggle disabled={isReadOnly} suffix={!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit} />
               </Field>
               <Field label="Land Area Unit">
                 <select className={selectCls} value={fields.landAreaUnit} onChange={e => handleChange('landAreaUnit', e.target.value)} disabled={isReadOnly}>
-                  <option value="Sqft">Sqft</option>
+                  <option value="Sqft">Sq.ft.</option>
                   <option value="Dec">Dec (Decimal)</option>
                   <option value="Acre">Acre</option>
-                  <option value="Sqmt">Sqmt</option>
+                  <option value="Sqmt">Sq.m.</option>
                   <option value="Guntha">Guntha</option>
                 </select>
               </Field>
               <Field label="Land Rate">
-                <UnitInput className={inputCls} value={fields.landRatePerUnit} onChange={val => handleChange('landRatePerUnit', val)} disabled={isReadOnly} prefix="Rs." suffix={`/${fields.landAreaUnit || 'Sqft'}`} />
+                <UnitInput className={inputCls} value={fields.landRatePerUnit} onChange={val => handleChange('landRatePerUnit', val)} naToggle disabled={isReadOnly} prefix="Rs." suffix={`/${!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}`} />
               </Field>
               <Field label="Govt / Guideline Rate">
-                <UnitInput className={inputCls} value={fields.govtLandRate} onChange={val => handleChange('govtLandRate', val)} disabled={isReadOnly} prefix="Rs." suffix={`/${fields.landAreaUnit || 'Sqft'}`} />
+                <UnitInput className={inputCls} value={fields.govtLandRate} onChange={val => handleChange('govtLandRate', val)} naToggle disabled={isReadOnly} prefix="Rs." suffix={`/${!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}`} />
               </Field>
               <div className="md:col-span-2 p-3 bg-amber-50 rounded-lg border border-amber-200 flex justify-between items-center">
                 <span className="text-xs font-bold text-slate-700">Calculated Land Value:</span>
@@ -2923,7 +2926,7 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
               )}
               {!isFieldHidden('remarks') && (
                 <Field label="Remarks / Observations" span={2}>
-                  <textarea className={inputCls} rows={3} value={fields.remarks} onChange={e => handleChange('remarks', e.target.value)} disabled={isReadOnly} placeholder="General observations..." />
+                  <textarea className={`${inputCls} text-justify`} rows={3} value={fields.remarks} onChange={e => handleChange('remarks', e.target.value)} disabled={isReadOnly} placeholder="General observations..." />
                 </Field>
               )}
             </div>
@@ -3264,7 +3267,7 @@ const isSectionHidden = (sectionId: string) => config?.hiddenSections?.includes(
                 value={reworkComment}
                 onChange={(e) => setReworkComment(e.target.value)}
                 placeholder="List the changes required..."
-                className="w-full min-h-37.5 p-4 text-sm rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 resize-y"
+                className="w-full min-h-37.5 p-4 text-sm text-justify rounded-xl border border-[#dee2e6] bg-[#f8f9fa] focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500 resize-y"
                 autoFocus
               />
             </div>

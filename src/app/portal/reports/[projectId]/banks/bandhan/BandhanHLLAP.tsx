@@ -14,6 +14,7 @@ import {
   Field,
   inputCls,
   selectCls,
+  textareaCls,
   FloatingNavigator,
   ReportActionBar,
   NavItem,
@@ -448,7 +449,7 @@ export default function BandhanHLLAP({
       buildingPlanExpiryDate: raw.buildingPlanExpiryDate ? formatReportDate(raw.buildingPlanExpiryDate) : '',
       sanctionedPlanProvided: raw.sanctionedPlanProvided || '',
       planApprovedBy: raw.planApprovedBy || '',
-      deedProvided: raw.deedProvided || 'NA',
+      deedProvided: raw.deedProvided || '',
       comments: raw.comments || '',
       constructionDetails: raw.constructionDetails || getConstructionDetailsForStructure(raw.typeOfStructure || 'RCC'),
 
@@ -478,12 +479,12 @@ export default function BandhanHLLAP({
       remarksOnConstruction: raw.remarksOnConstruction || '',
       complianceWithPlan: raw.complianceWithPlan || '',
       qualityOfConstruction: raw.qualityOfConstruction || '',
-      constructionAsPerPlan: raw.constructionAsPerPlan || 'NA',
+      constructionAsPerPlan: raw.constructionAsPerPlan || '',
       setbackFront: raw.setbackFront || '',
       setbackBack: raw.setbackBack || '',
       setbackSide1: raw.setbackSide1 || '',
       setbackSide2: raw.setbackSide2 || '',
-      noOfFlatsPerFloor: raw.noOfFlatsPerFloor || 'NA',
+      noOfFlatsPerFloor: raw.noOfFlatsPerFloor || '',
       maintenanceOfProperty: raw.maintenanceOfProperty || '',
       presentLife: raw.presentLife || '',
       residualLife: raw.residualLife || '',
@@ -555,7 +556,7 @@ export default function BandhanHLLAP({
       areaOfLandDecimals: raw.areaOfLandDecimals || '',
       areaOfLandLocked: raw.areaOfLandLocked !== undefined ? raw.areaOfLandLocked : true,
       expectedCostOfProject: raw.expectedCostOfProject !== undefined ? raw.expectedCostOfProject : 'NA',
-      expectedCostOfProjectRef: raw.expectedCostOfProjectRef || 'NA',
+      expectedCostOfProjectRef: raw.expectedCostOfProjectRef || '',
       expectedCostOfProjectLocked: raw.expectedCostOfProjectLocked !== undefined ? raw.expectedCostOfProjectLocked : true,
 
       // 8. Progress of Work (34)
@@ -572,21 +573,21 @@ export default function BandhanHLLAP({
       progressRecommendationPct: raw.progressRecommendationPct || '100%',
 
       // 9. NDMA Parameters (41)
-      ndmaConcreteGrade: raw.ndmaConcreteGrade !== undefined ? raw.ndmaConcreteGrade : 'NA',
-      ndmaHorizontalFloorType: raw.ndmaHorizontalFloorType !== undefined ? raw.ndmaHorizontalFloorType : 'NA',
-      ndmaSeismicZone: raw.ndmaSeismicZone !== undefined ? raw.ndmaSeismicZone : 'NA',
-      ndmaSteelGrade: raw.ndmaSteelGrade !== undefined ? raw.ndmaSteelGrade : 'NA',
-      ndmaFloodProne: raw.ndmaFloodProne !== undefined ? raw.ndmaFloodProne : 'NA',
-      ndmaUrbanFloods: raw.ndmaUrbanFloods !== undefined ? raw.ndmaUrbanFloods : 'NA',
-      ndmaEnvironmentExposure: raw.ndmaEnvironmentExposure !== undefined ? raw.ndmaEnvironmentExposure : 'NA',
-      ndmaSoilSlopeLandslide: raw.ndmaSoilSlopeLandslide !== undefined ? raw.ndmaSoilSlopeLandslide : 'NA',
-      ndmaWindCyclones: raw.ndmaWindCyclones !== undefined ? raw.ndmaWindCyclones : 'NA',
-      ndmaTsunami: raw.ndmaTsunami !== undefined ? raw.ndmaTsunami : 'NA',
-      ndmaHeightAboveGround: raw.ndmaHeightAboveGround !== undefined ? raw.ndmaHeightAboveGround : 'NA',
-      ndmaCRZ: raw.ndmaCRZ !== undefined ? raw.ndmaCRZ : 'NA',
-      ndmaNatureOfBuilding: raw.ndmaNatureOfBuilding !== undefined ? raw.ndmaNatureOfBuilding : 'NA',
+      ndmaConcreteGrade: raw.ndmaConcreteGrade !== undefined ? raw.ndmaConcreteGrade : '',
+      ndmaHorizontalFloorType: raw.ndmaHorizontalFloorType !== undefined ? raw.ndmaHorizontalFloorType : '',
+      ndmaSeismicZone: raw.ndmaSeismicZone !== undefined ? raw.ndmaSeismicZone : '',
+      ndmaSteelGrade: raw.ndmaSteelGrade !== undefined ? raw.ndmaSteelGrade : '',
+      ndmaFloodProne: raw.ndmaFloodProne !== undefined ? raw.ndmaFloodProne : '',
+      ndmaUrbanFloods: raw.ndmaUrbanFloods !== undefined ? raw.ndmaUrbanFloods : '',
+      ndmaEnvironmentExposure: raw.ndmaEnvironmentExposure !== undefined ? raw.ndmaEnvironmentExposure : '',
+      ndmaSoilSlopeLandslide: raw.ndmaSoilSlopeLandslide !== undefined ? raw.ndmaSoilSlopeLandslide : '',
+      ndmaWindCyclones: raw.ndmaWindCyclones !== undefined ? raw.ndmaWindCyclones : '',
+      ndmaTsunami: raw.ndmaTsunami !== undefined ? raw.ndmaTsunami : '',
+      ndmaHeightAboveGround: raw.ndmaHeightAboveGround !== undefined ? raw.ndmaHeightAboveGround : '',
+      ndmaCRZ: raw.ndmaCRZ !== undefined ? raw.ndmaCRZ : '',
+      ndmaNatureOfBuilding: raw.ndmaNatureOfBuilding !== undefined ? raw.ndmaNatureOfBuilding : '',
       ndmaFunctionOfUse: raw.ndmaFunctionOfUse !== undefined ? raw.ndmaFunctionOfUse : (raw.actualUsage || raw.approvedUsage || ''),
-      ndmaFoundationType: raw.ndmaFoundationType !== undefined ? raw.ndmaFoundationType : 'NA',
+      ndmaFoundationType: raw.ndmaFoundationType !== undefined ? raw.ndmaFoundationType : '',
       ndmaStructureType: raw.ndmaStructureType !== undefined ? raw.ndmaStructureType : (raw.typeOfStructure ? getNdmaStructureTypeForStructure(raw.typeOfStructure) : 'RCC Framed Structure'),
 
       // 10. Annexure-A
@@ -854,7 +855,7 @@ export default function BandhanHLLAP({
     const totalBUA = totalFloorSanctioned > 0 ? totalFloorSanctioned : totalFloorMeasured;
     const validFloors = (fields.floors || []).filter(f => parseNum(f.sanctionedArea) > 0 || parseNum(f.measuredArea) > 0);
     const floorPrefix = validFloors.length > 1 ? `G+${validFloors.length - 1} ` : (validFloors.length === 1 ? 'GF ' : '');
-    const calculatedBUAStr = totalBUA > 0 ? `${floorPrefix}Total BUA = ${totalBUA}sqft.` : '';
+    const calculatedBUAStr = totalBUA > 0 ? `${floorPrefix}Total BUA = ${totalBUA}Sq.ft.` : '';
 
     // 4. Compute Dynamic Valuation Breakdown & Recommended Value
     const valCalc = computeBandhanValuation(
@@ -887,7 +888,7 @@ export default function BandhanHLLAP({
         }
         const landSqft = parseSqftFromArea(fields.propertyArea || fields.areaOfLand, fields.propertyAreaUnit, fields.propertyAreaValue);
         const calcFormula = landSqft > 0 && pRate > 0
-          ? `Rs.${fields.plotRate || pRate}/- * ${formatCurrencyINR(landSqft)} sqft = Rs.${landFmt}/-`
+          ? `Rs.${fields.plotRate || pRate}/- * ${formatCurrencyINR(landSqft)} Sq.ft. = Rs.${landFmt}/-`
           : '';
         if (calcFormula && prev.plotValueBreakdown !== calcFormula) {
           next.plotValueBreakdown = calcFormula;
@@ -1433,7 +1434,7 @@ export default function BandhanHLLAP({
                   <Field label="6. Complete Property Address:">
                     <textarea
                       rows={2}
-                      className={inputCls}
+                      className={textareaCls}
                       value={fields.propertyAddress || ''}
                       onChange={(e) => handleChange('propertyAddress', e.target.value)}
                       disabled={isReadOnly}
@@ -1453,7 +1454,7 @@ export default function BandhanHLLAP({
                   <Field label="8. Legal Address:">
                     <textarea
                       rows={2}
-                      className={inputCls}
+                      className={textareaCls}
                       value={fields.legalAddress || ''}
                       onChange={(e) => handleChange('legalAddress', e.target.value)}
                       disabled={isReadOnly}
@@ -1761,7 +1762,7 @@ export default function BandhanHLLAP({
                   <Field label="23. Unit Details (Rooms, Hall, Kitchen, Toilet breakdown):">
                     <textarea
                       rows={3}
-                      className={inputCls}
+                      className={textareaCls}
                       value={fields.unitDetails || ''}
                       onChange={(e) => handleChange('unitDetails', e.target.value)}
                       placeholder="e.g. 2 BHK: 2 Bedrooms, 1 Living Hall, 1 Kitchen, 2 Toilets, 1 Balcony"
@@ -1981,7 +1982,7 @@ export default function BandhanHLLAP({
                           : fields.propertyAreaUnit === 'DECIMAL'
                           ? 'Land Area (Decimal):'
                           : fields.propertyAreaUnit === 'SQFT'
-                          ? 'Land Area (Sq.Ft):'
+                          ? 'Land Area (Sq.ft.):'
                           : fields.propertyAreaUnit === 'SQYD'
                           ? 'Land Area (Sq.Yards):'
                           : fields.propertyAreaUnit === 'SQMT'
@@ -2010,7 +2011,7 @@ export default function BandhanHLLAP({
                     </Field>
 
                     {/* Converted Readonly Sqft Box */}
-                    <Field label="Land Area in sqft (Read-only):">
+                    <Field label="Land Area in Sq.ft. (Read-only):">
                       <input
                         type="text"
                         className={`${inputCls} bg-slate-100/90 text-slate-800 font-semibold cursor-not-allowed border-slate-300`}
@@ -2032,9 +2033,9 @@ export default function BandhanHLLAP({
                     <thead className="bg-slate-100 text-slate-700">
                       <tr>
                         <th className="p-2 text-left">Floor Level</th>
-                        <th className="p-2 text-left">As Measured (sqft)</th>
-                        <th className="p-2 text-left">Sanctioned (sqft)</th>
-                        <th className="p-2 text-left">Sale Deed (sqft)</th>
+                        <th className="p-2 text-left">As Measured (Sq.ft.)</th>
+                        <th className="p-2 text-left">Sanctioned (Sq.ft.)</th>
+                        <th className="p-2 text-left">Sale Deed (Sq.ft.)</th>
                         <th className="p-2 text-left">Current Usage</th>
                         <th className="p-2 text-left">Approved Usage</th>
                         {!isReadOnly && <th className="p-2 w-12 text-center">Action</th>}
@@ -2158,7 +2159,8 @@ export default function BandhanHLLAP({
                         className={inputCls}
                         value={fields.carpetAreaTotal || ''}
                         onChange={(val) => handleChange('carpetAreaTotal', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         suffix="Sq.ft."
                       />
                     </Field>
@@ -2172,7 +2174,7 @@ export default function BandhanHLLAP({
                           value={fields.builtUpAreaTotal || ''}
                           readOnly
                           disabled
-                          placeholder="Auto-calculated from 'Sanctioned (sqft)' / 'Measured (sqft)' column"
+                          placeholder="Auto-calculated from 'Sanctioned (Sq.ft.)' / 'Measured (Sq.ft.)' column"
                         />
                         <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
                           <span className="text-[10px] font-semibold bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Auto: Sanctioned / Measured</span>
@@ -2366,7 +2368,7 @@ export default function BandhanHLLAP({
                       <input
                         type="text"
                         className={inputCls}
-                        value={fields.noOfFlatsPerFloor || 'NA'}
+                        value={fields.noOfFlatsPerFloor || ''}
                         onChange={(e) => handleChange('noOfFlatsPerFloor', e.target.value)}
                         disabled={isReadOnly}
                       />
@@ -2399,7 +2401,8 @@ export default function BandhanHLLAP({
                           className={inputCls}
                           value={fields.presentLife || ''}
                           onChange={(val) => handleChange('presentLife', val.slice(0, 3))}
-                          disabled={isReadOnly}
+                          naToggle
+                  disabled={isReadOnly}
                           suffix="Years"
                           allowDecimal={false}
                         />
@@ -2409,7 +2412,8 @@ export default function BandhanHLLAP({
                           className={inputCls}
                           value={fields.residualLife || ''}
                           onChange={(val) => handleChange('residualLife', val.slice(0, 3))}
-                          disabled={isReadOnly}
+                          naToggle
+                  disabled={isReadOnly}
                           suffix="Years"
                           allowDecimal={false}
                         />
@@ -2430,7 +2434,7 @@ export default function BandhanHLLAP({
                       30. Recommended Valuation of the Property
                     </span>
                     <span className="text-[10.5px] font-medium bg-white/90 text-indigo-800 px-2.5 py-0.5 rounded border border-indigo-200">
-                      ⚡ Rate × Land Area (sqft) = Final Value
+                      ⚡ Rate × Land Area (Sq.ft.) = Final Value
                     </span>
                   </div>
 
@@ -2444,7 +2448,7 @@ export default function BandhanHLLAP({
                         {/* 1. Input Rate */}
                         <div className="space-y-1">
                           <label className="block text-xs font-semibold text-slate-700">
-                            Rate of Plot (₹ / sqft):
+                            Rate of Plot (Rs./Sq.ft.):
                           </label>
                           <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-medium">₹</span>
@@ -2457,7 +2461,7 @@ export default function BandhanHLLAP({
                                 const newRateNum = parseNum(newRate);
                                 const newCalcVal = (landSqft > 0 && newRateNum > 0) ? Math.round(((landSqft * newRateNum) + Number.EPSILON) * 100) / 100 : 0;
                                 const cleanFormula = (newRateNum > 0 && landSqft > 0 && newCalcVal > 0)
-                                  ? `Rs.${newRate}/- * ${formatCurrencyINR(landSqft)} sqft = Rs.${formatCurrencyINR(newCalcVal)}/-`
+                                  ? `Rs.${newRate}/- * ${formatCurrencyINR(landSqft)} Sq.ft. = Rs.${formatCurrencyINR(newCalcVal)}/-`
                                   : '';
                                 setFields(prev => ({
                                   ...prev,
@@ -2479,7 +2483,7 @@ export default function BandhanHLLAP({
                         <div className="space-y-1">
                           <div className="flex items-center justify-between">
                             <label className="block text-xs font-semibold text-slate-700">
-                              Land Area (sqft):
+                              Land Area (Sq.ft.):
                             </label>
                             <span className="text-[10px] text-slate-500 font-medium">
                               (Referenced from Pt 26)
@@ -2488,7 +2492,7 @@ export default function BandhanHLLAP({
                           <input
                             type="text"
                             className={`${inputCls} bg-slate-100/90 text-slate-800 font-semibold font-mono cursor-not-allowed border-slate-300`}
-                            value={landSqft > 0 ? `${formatCurrencyINR(landSqft)} sqft` : (fields.propertyArea || fields.areaOfLand || '0 sqft')}
+                            value={landSqft > 0 ? `${formatCurrencyINR(landSqft)} Sq.ft.` : (fields.propertyArea || fields.areaOfLand || '0 Sq.ft.')}
                             readOnly
                             disabled
                           />
@@ -2548,7 +2552,8 @@ export default function BandhanHLLAP({
                         className={inputCls}
                         value={fields.plotRate || ''}
                         onChange={(val) => handleChange('plotRate', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                         suffix="/Sq.ft."
                       />
@@ -2557,7 +2562,7 @@ export default function BandhanHLLAP({
                       <Field label="Recommended Value of the Plot:">
                         <textarea
                           rows={2}
-                          className={inputCls}
+                          className={textareaCls}
                           value={fields.plotValueBreakdown || ''}
                           onChange={(e) => handleChange('plotValueBreakdown', e.target.value)}
                           disabled={isReadOnly}
@@ -2583,13 +2588,13 @@ export default function BandhanHLLAP({
                       if (minNum > 0 && maxNum > 0 && minNum !== maxNum) {
                         return (
                           <span className="text-[11px] font-semibold text-amber-900 bg-white/90 px-2.5 py-0.5 rounded border border-amber-200 shadow-2xs">
-                            ₹{formatCurrencyINR(minNum)} – ₹{formatCurrencyINR(maxNum)} / sq.ft.
+                            ₹{formatCurrencyINR(minNum)} – ₹{formatCurrencyINR(maxNum)} /Sq.ft.
                           </span>
                         );
                       } else if (minNum > 0 || maxNum > 0) {
                         return (
                           <span className="text-[11px] font-semibold text-amber-900 bg-white/90 px-2.5 py-0.5 rounded border border-amber-200 shadow-2xs">
-                            ₹{formatCurrencyINR(minNum || maxNum)} / sq.ft.
+                            ₹{formatCurrencyINR(minNum || maxNum)} /Sq.ft.
                           </span>
                         );
                       }
@@ -2608,9 +2613,9 @@ export default function BandhanHLLAP({
                           const maxNum = parseNum(currentMax);
                           let formattedRange = '';
                           if (minNum > 0 && maxNum > 0 && minNum !== maxNum) {
-                            formattedRange = `Rs.${formatCurrencyINR(minNum)}/- to Rs.${formatCurrencyINR(maxNum)}/- per sqft`;
+                            formattedRange = `Rs.${formatCurrencyINR(minNum)}/- to Rs.${formatCurrencyINR(maxNum)}/- per Sq.ft.`;
                           } else if (minNum > 0 || maxNum > 0) {
-                            formattedRange = `Rs.${formatCurrencyINR(minNum || maxNum)}/- per sqft`;
+                            formattedRange = `Rs.${formatCurrencyINR(minNum || maxNum)}/- per Sq.ft.`;
                           }
                           setFields(prev => ({
                             ...prev,
@@ -2618,7 +2623,8 @@ export default function BandhanHLLAP({
                             rateOfCostOfConstruction: formattedRange,
                           }));
                         }}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                         suffix="/Sq.ft."
                       />
@@ -2634,9 +2640,9 @@ export default function BandhanHLLAP({
                           const maxNum = parseNum(newMax);
                           let formattedRange = '';
                           if (minNum > 0 && maxNum > 0 && minNum !== maxNum) {
-                            formattedRange = `Rs.${formatCurrencyINR(minNum)}/- to Rs.${formatCurrencyINR(maxNum)}/- per sqft`;
+                            formattedRange = `Rs.${formatCurrencyINR(minNum)}/- to Rs.${formatCurrencyINR(maxNum)}/- per Sq.ft.`;
                           } else if (minNum > 0 || maxNum > 0) {
-                            formattedRange = `Rs.${formatCurrencyINR(minNum || maxNum)}/- per sqft`;
+                            formattedRange = `Rs.${formatCurrencyINR(minNum || maxNum)}/- per Sq.ft.`;
                           }
                           setFields(prev => ({
                             ...prev,
@@ -2644,7 +2650,8 @@ export default function BandhanHLLAP({
                             rateOfCostOfConstruction: formattedRange,
                           }));
                         }}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                         suffix="/Sq.ft."
                       />
@@ -2677,7 +2684,8 @@ export default function BandhanHLLAP({
                         className={inputCls}
                         value={fields.depreciationOfConstruction || ''}
                         onChange={(val) => handleChange('depreciationOfConstruction', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                       />
                       <p className="text-[11px] text-slate-500">
@@ -2709,7 +2717,8 @@ export default function BandhanHLLAP({
                                   netValueOfProperty: total > 0 ? `Rs.${formatCurrencyINR(total)}/-` : '',
                                 }));
                               }}
-                              disabled={isReadOnly}
+                              naToggle
+                  disabled={isReadOnly}
                               prefix="Rs."
                             />
                           </div>
@@ -2735,7 +2744,8 @@ export default function BandhanHLLAP({
                                   netValueOfProperty: total > 0 ? `Rs.${formatCurrencyINR(total)}/-` : '',
                                 }));
                               }}
-                              disabled={isReadOnly}
+                              naToggle
+                  disabled={isReadOnly}
                               prefix="Rs."
                             />
                           </div>
@@ -2775,7 +2785,8 @@ export default function BandhanHLLAP({
                         className={inputCls}
                         value={fields.rateOfFlat || ''}
                         onChange={(val) => handleChange('rateOfFlat', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                         suffix="/Sq.ft."
                       />
@@ -2785,7 +2796,8 @@ export default function BandhanHLLAP({
                         className={inputCls}
                         value={fields.areaOfFlat || ''}
                         onChange={(val) => handleChange('areaOfFlat', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         suffix="Sq.ft."
                       />
                     </Field>
@@ -2845,7 +2857,7 @@ export default function BandhanHLLAP({
                                     • <strong>Net Property (Land + Bldg):</strong> Rs.{formatCurrencyINR(valCalc.land)} + Rs.{formatCurrencyINR(valCalc.bldg)} = <span className="font-semibold text-emerald-950">Rs.{formatCurrencyINR(valCalc.netLandBldg)}/-</span>
                                   </div>
                                   <div>
-                                    • <strong>Flat Component:</strong> {valCalc.flatVal > 0 ? `Rs.${fields.rateOfFlat}/sqft × ${fields.areaOfFlat} sqft = ` : ''}<span className={valCalc.flatVal > 0 ? 'font-semibold text-emerald-950' : 'text-slate-500'}>{valCalc.flatVal > 0 ? `Rs.${formatCurrencyINR(valCalc.flatVal)}/-` : 'Nil (Rs. 0)'}</span>
+                                    • <strong>Flat Component:</strong> {valCalc.flatVal > 0 ? `Rs.${fields.rateOfFlat}/Sq.ft. × ${fields.areaOfFlat} Sq.ft. = ` : ''}<span className={valCalc.flatVal > 0 ? 'font-semibold text-emerald-950' : 'text-slate-500'}>{valCalc.flatVal > 0 ? `Rs.${formatCurrencyINR(valCalc.flatVal)}/-` : 'Nil (Rs. 0)'}</span>
                                   </div>
                                   <div>
                                     • <strong>Depreciation:</strong> {valCalc.depAmount > 0 ? <span className="text-rose-700 font-semibold">- Rs.{formatCurrencyINR(valCalc.depAmount)}/-</span> : <span className="text-slate-500">Nil (Rs. 0)</span>}
@@ -3152,10 +3164,10 @@ export default function BandhanHLLAP({
                   {/* Horizontal Formula Row: [Rate] * [Referenced Area] = [Govt Valuation] */}
                   <div className="rounded-lg border border-sky-200/90 bg-white/80 p-3.5 sm:p-4 space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3 items-center">
-                      {/* Box 1: Govt. Land Rate (Rs./sqft) */}
+                      {/* Box 1: Govt. Land Rate (Rs./Sq.ft.) */}
                       <div className="sm:col-span-3 space-y-1">
                         <label className="block text-[11px] font-semibold text-slate-700">
-                          Govt. Land Rate (Rs./sqft):
+                          Govt. Land Rate (Rs./Sq.ft.):
                         </label>
                         <input
                           type="text"
@@ -3177,7 +3189,7 @@ export default function BandhanHLLAP({
                           disabled={isReadOnly}
                         />
                         <p className="text-[10.5px] text-slate-500">
-                          Govt. benchmark / guideline rate per sqft.
+                          Govt. benchmark / guideline rate per Sq.ft.
                         </p>
                       </div>
 
@@ -3190,7 +3202,7 @@ export default function BandhanHLLAP({
                       <div className="sm:col-span-4 space-y-1">
                         <div className="flex items-center justify-between">
                           <label className="block text-[11px] font-semibold text-slate-700">
-                            Referenced Land Area (sqft):
+                            Referenced Land Area (Sq.ft.):
                           </label>
                           <span className="text-[9.5px] font-semibold bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded border border-sky-200">
                             ⚡ Referenced from Pt 26
@@ -3203,7 +3215,7 @@ export default function BandhanHLLAP({
                             const areaStr = fields.propertyArea || fields.areaOfLand || fields.govtLandArea || '';
                             const areaNum = parseSqftFromArea(areaStr, fields.propertyAreaUnit, fields.propertyAreaValue);
                             if (areaNum > 0) {
-                              return `${formatCurrencyINR(areaNum)} sqft.`;
+                              return `${formatCurrencyINR(areaNum)} Sq.ft.`;
                             }
                             return areaStr || 'NA';
                           })()}
@@ -3293,7 +3305,7 @@ export default function BandhanHLLAP({
                     <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-sky-100 gap-2">
                       <span>
                         {fields.valuationGovtRateLocked !== false
-                          ? 'Auto-computed formula: Govt. Land Rate (Rs./sqft) * Referenced Area (sqft) = Govt. Valuation'
+                          ? 'Auto-computed formula: Govt. Land Rate (Rs./Sq.ft.) * Referenced Area (Sq.ft.) = Govt. Valuation'
                           : 'Unlocked: Type any custom govt. valuation statement directly.'}
                       </span>
                       {(() => {
@@ -3466,7 +3478,7 @@ export default function BandhanHLLAP({
                             ...prev,
                             projectCommencementDate: '',
                             expectedCompletionDate: '',
-                            dateCommencementCompletion: 'NA',
+                            dateCommencementCompletion: '',
                           }));
                         }}
                         className="text-xs text-slate-500 hover:text-rose-600 font-medium flex items-center gap-1 bg-white hover:bg-rose-50 px-2 py-0.5 rounded border border-emerald-200/80 transition-colors cursor-pointer"
@@ -3563,21 +3575,21 @@ export default function BandhanHLLAP({
                       onClick={() => {
                         setFields(prev => ({
                           ...prev,
-                          ndmaConcreteGrade: 'NA',
-                          ndmaHorizontalFloorType: 'NA',
-                          ndmaSeismicZone: 'NA',
-                          ndmaSteelGrade: 'NA',
-                          ndmaFloodProne: 'NA',
-                          ndmaUrbanFloods: 'NA',
-                          ndmaEnvironmentExposure: 'NA',
-                          ndmaSoilSlopeLandslide: 'NA',
-                          ndmaWindCyclones: 'NA',
-                          ndmaTsunami: 'NA',
-                          ndmaHeightAboveGround: 'NA',
-                          ndmaCRZ: 'NA',
-                          ndmaNatureOfBuilding: 'NA',
+                          ndmaConcreteGrade: '',
+                          ndmaHorizontalFloorType: '',
+                          ndmaSeismicZone: '',
+                          ndmaSteelGrade: '',
+                          ndmaFloodProne: '',
+                          ndmaUrbanFloods: '',
+                          ndmaEnvironmentExposure: '',
+                          ndmaSoilSlopeLandslide: '',
+                          ndmaWindCyclones: '',
+                          ndmaTsunami: '',
+                          ndmaHeightAboveGround: '',
+                          ndmaCRZ: '',
+                          ndmaNatureOfBuilding: '',
                           ndmaFunctionOfUse: prev.actualUsage || prev.approvedUsage || 'NA',
-                          ndmaFoundationType: 'NA',
+                          ndmaFoundationType: '',
                           ndmaStructureType: prev.typeOfStructure ? getNdmaStructureTypeForStructure(prev.typeOfStructure) : 'NA',
                         }));
                       }}
@@ -4193,7 +4205,7 @@ export default function BandhanHLLAP({
                   </div>
                   <textarea
                     rows={3}
-                    className={inputCls}
+                    className={textareaCls}
                     value={fields.annexureIntro || `Pursuant to the instructions received from Bandhan Bank, ${fields.branchDetails || (fields.branchName ? fields.branchName.replace(/^The\s+Bandhan\s+Bank,?\s*|^Bandhan\s+Bank,?\s*/i, '').trim() : 'Bhubaneswar Branch')}, to ascertain 'MARKET VALUE' (MV) of the above property, in favour of ${fields.customerName || 'Loan Applicant'} (Applicant Name), the site and its neighbourhood area had been inspected on ${fields.dateOfVisit || ''} in presence of the owner and the property had been identified by us with the help of available documents.`}
                     onChange={(e) => handleChange('annexureIntro', e.target.value)}
                     placeholder="Enter custom introduction or leave blank for auto-generated text"
@@ -4213,7 +4225,7 @@ export default function BandhanHLLAP({
                   </div>
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={textareaCls}
                     value={fields.annexurePropertyDesc !== undefined && fields.annexurePropertyDesc !== '' ? fields.annexurePropertyDesc : (fields.propertyAddress || '')}
                     onChange={(e) => handleChange('annexurePropertyDesc', e.target.value)}
                     placeholder="Enter description of property or leave blank to use Property Address"
@@ -4308,11 +4320,11 @@ export default function BandhanHLLAP({
                               onChange={(e) => {
                                 const val = sanitizePositiveFloat(e.target.value);
                                 handleChange('annexureGovtGuidelineRate', val);
-                                handleChange('annexureGovtGuideline', `Rs.${val}/- per sqft (As per IGR, Odisha Govt. Website)`);
+                                handleChange('annexureGovtGuideline', `Rs.${val}/- per Sq.ft. (As per IGR, Odisha Govt. Website)`);
                               }}
                               disabled={isReadOnly}
                             />
-                            <span>/- per sqft (As per IGR, Odisha Govt. Website)</span>
+                            <span>/- per Sq.ft. (As per IGR, Odisha Govt. Website)</span>
                           </div>
                         </div>
 
@@ -4339,7 +4351,7 @@ export default function BandhanHLLAP({
                               value={minMkt}
                               onChange={(e) => {
                                 const newMin = sanitizePositiveFloat(e.target.value);
-                                const newText = `From local enquiry and market investigation it reveals that the rate for vacant, developed BASTU land in-and-around the site varies between @Rs. ${newMin} per sqft to @ Rs. ${maxMkt} per sqft, depending upon, location, sites, width of the abutting road, shape, size, neighbourhood area and other factors. Thus @Rs. ${fields.plotRate || '1800'} per sqft decimal reasonably be taken as land value for the above stated case for the purpose of valuation.`;
+                                const newText = `From local enquiry and market investigation it reveals that the rate for vacant, developed BASTU land in-and-around the site varies between @Rs. ${newMin} per Sq.ft. to @ Rs. ${maxMkt} per Sq.ft., depending upon, location, sites, width of the abutting road, shape, size, neighbourhood area and other factors. Thus @Rs. ${fields.plotRate || '1800'} per Sq.ft. decimal reasonably be taken as land value for the above stated case for the purpose of valuation.`;
                                 setFields(prev => ({
                                   ...prev,
                                   annexureMarketEnquiryMinRate: newMin,
@@ -4355,7 +4367,7 @@ export default function BandhanHLLAP({
                               value={maxMkt}
                               onChange={(e) => {
                                 const newMax = sanitizePositiveFloat(e.target.value);
-                                const newText = `From local enquiry and market investigation it reveals that the rate for vacant, developed BASTU land in-and-around the site varies between @Rs. ${minMkt} per sqft to @ Rs. ${newMax} per sqft, depending upon, location, sites, width of the abutting road, shape, size, neighbourhood area and other factors. Thus @Rs. ${fields.plotRate || '1800'} per sqft decimal reasonably be taken as land value for the above stated case for the purpose of valuation.`;
+                                const newText = `From local enquiry and market investigation it reveals that the rate for vacant, developed BASTU land in-and-around the site varies between @Rs. ${minMkt} per Sq.ft. to @ Rs. ${newMax} per Sq.ft., depending upon, location, sites, width of the abutting road, shape, size, neighbourhood area and other factors. Thus @Rs. ${fields.plotRate || '1800'} per Sq.ft. decimal reasonably be taken as land value for the above stated case for the purpose of valuation.`;
                                 setFields(prev => ({
                                   ...prev,
                                   annexureMarketEnquiryMaxRate: newMax,
@@ -4383,7 +4395,7 @@ export default function BandhanHLLAP({
                                 ⚡ Pt 21: {fields.typeOfStructure || 'RCC'}
                               </span>
                               <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold bg-amber-50 text-amber-800 px-2 py-0.5 rounded border border-amber-200 shadow-2xs">
-                                ⚡ Pt 32: {fields.rateOfCostOfConstruction || 'Rs.1,800/- per sqft'}
+                                ⚡ Pt 32: {fields.rateOfCostOfConstruction || 'Rs.1,800/- per Sq.ft.'}
                               </span>
                             </div>
                           </div>
@@ -4396,7 +4408,7 @@ export default function BandhanHLLAP({
                               onChange={(e) => {
                                 const newBase = e.target.value;
                                 handleChange('annexureCpwdBaseRateNum', newBase);
-                                const newText = `The base rate of construction has been considered at ₹${newBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional ₹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
+                                const newText = `The base rate of construction has been considered at ₹${newBase} per Sq.ft. for ${structPhrase} for the ${locCity} location. An additional ₹${extraAmenities} per Sq.ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || '1,800'} per Sq.ft. of Super built-up area (SBUA).`;
                                 handleChange('annexureCpwdBaseRate', newText);
                               }}
                               disabled={isReadOnly}
@@ -4409,7 +4421,7 @@ export default function BandhanHLLAP({
                               onChange={(e) => {
                                 const newCity = e.target.value;
                                 handleChange('annexureLocationCity', newCity);
-                                const newText = `The base rate of construction has been considered at ₹${cpwdBase} per sq. ft. for ${structPhrase} for the ${newCity} location. An additional ₹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
+                                const newText = `The base rate of construction has been considered at ₹${cpwdBase} per Sq.ft. for ${structPhrase} for the ${newCity} location. An additional ₹${extraAmenities} per Sq.ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || '1,800'} per Sq.ft. of Super built-up area (SBUA).`;
                                 handleChange('annexureCpwdBaseRate', newText);
                               }}
                               placeholder="Bhubaneswar"
@@ -4423,7 +4435,7 @@ export default function BandhanHLLAP({
                               onChange={(e) => {
                                 const newExt = sanitizePositiveFloat(e.target.value);
                                 handleChange('annexureExtraAmenitiesRate', newExt);
-                                const newText = `The base rate of construction has been considered at ₹${cpwdBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional ₹${newExt} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || '1,800'} per sq. ft. of Super built-up area (SBUA).`;
+                                const newText = `The base rate of construction has been considered at ₹${cpwdBase} per Sq.ft. for ${structPhrase} for the ${locCity} location. An additional ₹${newExt} per Sq.ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || '1,800'} per Sq.ft. of Super built-up area (SBUA).`;
                                 handleChange('annexureCpwdBaseRate', newText);
                               }}
                               disabled={isReadOnly}
@@ -4433,7 +4445,7 @@ export default function BandhanHLLAP({
                               {(() => {
                                 const raw = (fields.rateOfCostOfConstruction || '1,800').trim();
                                 if (raw.includes('sqft') || raw.includes('sq. ft') || raw.includes('per')) return raw;
-                                return `₹${raw} per sq. ft.`;
+                                return `₹${raw} per Sq.ft.`;
                               })()}
                             </span>{' '}
                             of Super built-up area (SBUA).
@@ -4460,7 +4472,7 @@ export default function BandhanHLLAP({
                               if (/^Rs\./i.test(rawRate) || rawRate.includes('per sqft') || rawRate.includes('/-')) {
                                 defaultCost = rawRate;
                               } else {
-                                defaultCost = `Rs.${rawRate}/- per sqft.`;
+                                defaultCost = `Rs.${rawRate}/- per Sq.ft.`;
                               }
                             }
                             const rows = (fields.annexureAdoptedStructures && fields.annexureAdoptedStructures.length > 0)
@@ -4473,7 +4485,7 @@ export default function BandhanHLLAP({
                                   <thead className="bg-slate-100 text-slate-700 font-semibold">
                                     <tr>
                                       <th className="p-2 text-left w-1/2">Structures</th>
-                                      <th className="p-2 text-left w-1/2">Adopted Cost of Construction Rs. /Sqft. of BUA</th>
+                                      <th className="p-2 text-left w-1/2">Adopted Cost of Construction Rs. /Sq.ft. of BUA</th>
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-slate-200">
@@ -4538,7 +4550,7 @@ export default function BandhanHLLAP({
 
                   {/* Read-Only Guidance Text Container */}
                   <div className="p-3.5 bg-white rounded-xl border border-sky-200/70 text-xs text-slate-700 leading-relaxed shadow-2xs">
-                    <p className="italic text-slate-700">
+                    <p className="italic text-slate-700 text-justify">
                       Here, the approved valuer should discuss in detail the approach to valuation of the property and indicate how the value has been arrived at, supported by necessary calculations. Also, such aspects as: (i) Saleability, (ii) Likely rental values in future, and (iii) Any likely income it may generate may be discussed.
                     </p>
                   </div>
@@ -4697,8 +4709,8 @@ export default function BandhanHLLAP({
                       {(() => {
                         const landSqft = parseSqftFromArea(fields.propertyArea || fields.areaOfLand, fields.propertyAreaUnit, fields.propertyAreaValue);
                         const cleanAreaStr = landSqft > 0
-                          ? `${formatCurrencyINR(landSqft)} sqft.`
-                          : (fields.propertyArea ? (fields.propertyArea.includes('i.e.') ? fields.propertyArea.split('i.e.')[1].trim() : fields.propertyArea) : '10,890 sqft.');
+                          ? `${formatCurrencyINR(landSqft)} Sq.ft.`
+                          : (fields.propertyArea ? (fields.propertyArea.includes('i.e.') ? fields.propertyArea.split('i.e.')[1].trim() : fields.propertyArea) : '10,890 Sq.ft.');
                         const rateStr = fields.plotRate || '1800';
                         const rateNum = parseNum(rateStr);
                         const landVal = (landSqft > 0 && rateNum > 0) ? landSqft * rateNum : parseNum(fields.netValueLand);
@@ -4732,7 +4744,7 @@ export default function BandhanHLLAP({
                           <thead className="bg-slate-100 text-slate-700">
                             <tr>
                               <th className="p-2 text-left">Particulars</th>
-                              <th className="p-2 text-left">Area (sqft)</th>
+                              <th className="p-2 text-left">Area (Sq.ft.)</th>
                               <th className="p-2 text-left">Year</th>
                               <th className="p-2 text-left">Life (Yrs)</th>
                               <th className="p-2 text-left">Cost (Rs.)</th>
@@ -4882,7 +4894,8 @@ export default function BandhanHLLAP({
                                 drcServicesValue: valNum > 0 ? `Rs.${formatCurrencyINR(valNum)}/-` : 'Rs.0/-',
                               }));
                             }}
-                            disabled={isReadOnly}
+                            naToggle
+                  disabled={isReadOnly}
                             prefix="Rs."
                           />
                         </Field>

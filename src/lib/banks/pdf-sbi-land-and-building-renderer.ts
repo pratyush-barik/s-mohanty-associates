@@ -293,7 +293,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // ── SECTION 2: Property Details ──
     this.drawBrownSectionHeader('2', 'Property Details');
-    this.draw2ColRowCustom(120, 'Address', d.propertyAddress || 'NA');
+    this.draw2ColRowCustom(120, 'Address', d.propertyAddress || '-');
     const lm = d.nearbyLandmark || '';
     const coords = d.coordinatesText || (d.latitude && d.longitude ? `Latitude: ${d.latitude}, Longitude: ${d.longitude}` : '');
     const fullLm = coords ? `${lm}\n\n${coords}` : lm;
@@ -318,8 +318,8 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     this.drawBrownSectionHeader('5', 'Tenure/ Occupancy Details');
     this.draw3ColRow(
       { label: 'Status of tenure', val: d.statusOfTenure || 'Owned/ Rented (Under Construction)' },
-      { label: 'Number of years of occupancy', val: formatYearsValue(d.numberOfYearsOccupancy, 'NA') },
-      { label: 'Relationship of tenant to owner', val: d.relationshipTenantOwner || 'NA' }
+      { label: 'Number of years of occupancy', val: formatYearsValue(d.numberOfYearsOccupancy, '-') },
+      { label: 'Relationship of tenant to owner', val: d.relationshipTenantOwner || '-' }
     );
 
     // ── SECTION 6: Stage of construction ──
@@ -328,7 +328,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // ── SECTION 7: Violations, if any, observed ──
     this.drawBrownSectionHeader('7', 'Violations, if any, observed');
-    this.draw2ColRowCustom(140, 'Nature and extent of violations', d.natureExtentViolations || '');
+    this.draw2ColRowCustom(140, 'Nature and extent of violations', d.natureExtentViolations || '', false, 'justify');
 
     // ── SECTION 8: Area details of the property ──
     this.drawBrownSectionHeader('8', 'Area details of the property');
@@ -352,15 +352,15 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // ── SECTION 13: List of documents enclosed ──
     this.drawBrownSectionHeader('13', 'List of documents enclosed');
-    this.drawTextBlockRow(d.listDocumentsEnclosed || '');
+    this.drawTextBlockRow(d.listDocumentsEnclosed || '', 'left');
 
     // ── SECTION 14: List of photos enclosed ──
     this.drawBrownSectionHeader('14', 'List of photos enclosed');
-    this.drawTextBlockRow(d.listPhotosEnclosed || '');
+    this.drawTextBlockRow(d.listPhotosEnclosed || '', 'left');
 
     // ── SECTION 15: Marketability of the property ──
     this.drawBrownSectionHeader('15', 'Marketability of the property');
-    this.drawTextBlockRow(d.marketabilityNarrative || '');
+    this.drawTextBlockRow(d.marketabilityNarrative || '', 'justify');
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -377,7 +377,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     // Row 1: Name of the Owner & Appl. No.
     this.drawCell(MARGIN_L, this.cursorY, wLbl1, rowH, 'Name of the Owner', { bold: true });
-    this.drawCell(MARGIN_L + wLbl1, this.cursorY, wVal1, rowH, d.ownerNameAndAddress || 'NA');
+    this.drawCell(MARGIN_L + wLbl1, this.cursorY, wVal1, rowH, d.ownerNameAndAddress || '-');
     this.drawCell(MARGIN_L + wLbl1 + wVal1, this.cursorY, wLbl2, rowH, 'Appl. No.', { bold: true });
     this.drawCell(MARGIN_L + wLbl1 + wVal1 + wLbl2, this.cursorY, wVal2, rowH, d.applicationNo || '');
     this.cursorY += rowH;
@@ -386,7 +386,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L, this.cursorY, wLbl1, rowH, 'Case Type', { bold: true });
     this.drawCell(MARGIN_L + wLbl1, this.cursorY, wVal1, rowH, d.caseType || 'Fresh Valuation');
     this.drawCell(MARGIN_L + wLbl1 + wVal1, this.cursorY, wLbl2, rowH, 'Identified by & Mob No:', { bold: true, fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + wLbl1 + wVal1 + wLbl2, this.cursorY, wVal2, rowH, d.identifiedByAndMobNo || 'NA', { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + wLbl1 + wVal1 + wLbl2, this.cursorY, wVal2, rowH, d.identifiedByAndMobNo || '-', { fontSize: FONT_SIZE_CAPTION });
     this.cursorY += rowH;
   }
 
@@ -599,7 +599,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     const headers = [
       'PARTICULARS OF ITEMS',
-      'PLINTH AREA IN SQFT',
+      'PLINTH AREA IN SQ.FT.',
       'ROOF HEIGHT',
       'AGE OF THE BUILDING IN YEARS',
       'REPLACEMENT RATE OF CONSTRUCTION',
@@ -714,11 +714,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     const opP = `As a result of my appraisal and analysis, it is my considered opinion that the present Fair Market Value of the above property in the prevailing condition with aforesaid specifications is ${mVal} (Rupees ${mWords}). The Realizable Value of the above Property is ${rVal} (Rupees ${rWords}). The book value of the above property as of Land is ${gVal} (Rupees ${gWords}) and the distress value ${dVal} (Rupees ${dWords}).`;
 
-    const lines = this.wrapText(opP, CONTENT_W, FONT_SIZE_SMALL);
-    for (const l of lines) {
-      this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_SMALL });
-      this.cursorY += 12;
-    }
+    this.cursorY += this.drawJustifiedLines(opP, MARGIN_L, this.cursorY, CONTENT_W, FONT_SIZE_SMALL, 12);
     this.cursorY += 24;
 
     const valuerSig = 'Signature of the Approved Valuer and Seal';
@@ -788,11 +784,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     for (let i = 0; i < 13; i++) {
       const c = clauses[i];
       this.drawTextAt(c.id, MARGIN_L, y1, { bold: true, fontSize: FONT_SIZE_CAPTION });
-      const lines = this.wrapText(c.text, colW - 14, FONT_SIZE_CAPTION);
-      for (const l of lines) {
-        this.drawTextAt(l, MARGIN_L + 14, y1, { fontSize: FONT_SIZE_CAPTION });
-        y1 += 9.5;
-      }
+      y1 += this.drawJustifiedLines(c.text, MARGIN_L + 14, y1, colW - 14, FONT_SIZE_CAPTION, 9.5);
       y1 += 4;
     }
 
@@ -801,11 +793,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     for (let i = 13; i < clauses.length; i++) {
       const c = clauses[i];
       this.drawTextAt(c.id, col2X, y2, { bold: true, fontSize: FONT_SIZE_CAPTION });
-      const lines = this.wrapText(c.text, colW - 14, FONT_SIZE_CAPTION);
-      for (const l of lines) {
-        this.drawTextAt(l, col2X + 14, y2, { fontSize: FONT_SIZE_CAPTION });
-        y2 += 9.5;
-      }
+      y2 += this.drawJustifiedLines(c.text, col2X + 14, y2, colW - 14, FONT_SIZE_CAPTION, 9.5);
       y2 += 4;
     }
 
@@ -890,11 +878,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
         y1 += 12;
       }
       for (const it of sec.items) {
-        const lines = this.wrapText(it, colW, FONT_SIZE_CAPTION);
-        for (const l of lines) {
-          this.drawTextAt(l, MARGIN_L, y1, { fontSize: FONT_SIZE_CAPTION });
-          y1 += 9.5;
-        }
+        y1 += this.drawJustifiedLines(it, MARGIN_L, y1, colW, FONT_SIZE_CAPTION, 9.5);
         y1 += 4;
       }
       y1 += 4;
@@ -908,11 +892,7 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
         y2 += 12;
       }
       for (const it of sec.items) {
-        const lines = this.wrapText(it, colW, FONT_SIZE_CAPTION);
-        for (const l of lines) {
-          this.drawTextAt(l, col2X, y2, { fontSize: FONT_SIZE_CAPTION });
-          y2 += 9.5;
-        }
+        y2 += this.drawJustifiedLines(it, col2X, y2, colW, FONT_SIZE_CAPTION, 9.5);
         y2 += 4;
       }
       y2 += 4;
@@ -966,12 +946,8 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
 
     const bodyParagraphs = defaultBody.split('\n\n');
     for (const para of bodyParagraphs) {
-      const pLines = this.wrapText(para, CONTENT_W, FONT_SIZE_SMALL);
-      for (const l of pLines) {
-        this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_SMALL });
-        this.cursorY += 13;
-      }
-      this.cursorY += 10;
+      const h = this.drawWrappedTextAt(para, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE_SMALL, align: 'justify' });
+      this.cursorY += h + 10;
     }
 
     this.cursorY += 30;
@@ -1070,16 +1046,37 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     this.cursorY += rowH;
   }
 
-  private draw2ColRowCustom(wTitle: number, title: string, value: string, boldTitle = false): void {
+  private drawJustifiedLines(
+    text: string,
+    x: number,
+    topY: number,
+    maxWidth: number,
+    fontSize: number,
+    lineStep: number
+  ): number {
+    const items = this.wrapTextWithParagraphs(String(text || ''), maxWidth, fontSize);
+    for (let i = 0; i < items.length; i++) {
+      const { line, isParaEnd } = items[i];
+      const lineY = topY + i * lineStep;
+      if (!isParaEnd) {
+        this.drawJustifiedTextLine(line, x, lineY, maxWidth, { fontSize });
+      } else {
+        this.drawTextAt(line, x, lineY, { fontSize, align: 'left', maxWidth });
+      }
+    }
+    return items.length * lineStep;
+  }
+
+  private draw2ColRowCustom(wTitle: number, title: string, value: string, boldTitle = false, valueAlign?: 'left' | 'justify'): void {
     const wVal = CONTENT_W - wTitle;
     const titleLines = this.wrapText(title, wTitle - 8, FONT_SIZE_CAPTION);
-    const valLines = this.wrapText(value || 'NA', wVal - 8, FONT_SIZE_CAPTION);
+    const valLines = this.wrapText(value || '-', wVal - 8, FONT_SIZE_CAPTION);
     const maxL = Math.max(titleLines.length, valLines.length);
     const rowH = Math.max(18, maxL * FONT_SIZE_CAPTION * LINE_HEIGHT + 6);
 
     this.checkPageBreak(rowH);
     this.drawCell(MARGIN_L, this.cursorY, wTitle, rowH, title, { bold: boldTitle, fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + wTitle, this.cursorY, wVal, rowH, value || 'NA');
+    this.drawCell(MARGIN_L + wTitle, this.cursorY, wVal, rowH, value || 'NA', valueAlign ? { align: valueAlign } : undefined);
     this.cursorY += rowH;
   }
 
@@ -1106,12 +1103,12 @@ export class PDFSBILandAndBuildingRenderer extends PDFBankRenderer {
     this.cursorY += rowH;
   }
 
-  private drawTextBlockRow(text: string): void {
-    const lines = this.wrapText(text, CONTENT_W - 12, FONT_SIZE_CAPTION);
-    const rowH = Math.max(22, lines.length * FONT_SIZE_CAPTION * LINE_HEIGHT + 8);
+  private drawTextBlockRow(text: string, align: 'left' | 'justify' = 'justify'): void {
+    const items = this.wrapTextWithParagraphs(text, CONTENT_W - 12, FONT_SIZE_CAPTION);
+    const rowH = Math.max(22, items.length * FONT_SIZE_CAPTION * LINE_HEIGHT + 8);
     this.checkPageBreak(rowH + 6);
 
-    this.drawCell(MARGIN_L, this.cursorY, CONTENT_W, rowH, text, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L, this.cursorY, CONTENT_W, rowH, text, { fontSize: FONT_SIZE_CAPTION, align });
     this.cursorY += rowH;
   }
 

@@ -45,13 +45,13 @@ export const DCB_HL_LAP_SME_CONFIG: BankConfig = {
   defaultValues: {
     valuationRequestedBy: '',
     typeOfLoan: '',
-    suburbName: 'NA',
-    projectName: 'NA',
+    suburbName: '',
+    projectName: '',
     classificationOfLocality: '',
     modeOfTransport: '',
     landTenure: 'Freehold',
     jurisdictionAuthority: '',
-    unauthorizedPropertyList: 'NA',
+    unauthorizedPropertyList: '',
     propertyIdentifiable: '',
     propertyIdentifiedOnOwn: '',
     accompaniedBy: '',
@@ -66,28 +66,28 @@ export const DCB_HL_LAP_SME_CONFIG: BankConfig = {
     actualUse: '',
     noOfFloors: '',
     noOfLifts: '',
-    tanksPumps: 'NA',
-    openSpaceFlooring: 'NA',
-    compoundWallGate: 'NA',
+    tanksPumps: '',
+    openSpaceFlooring: '',
+    compoundWallGate: '',
     buildingElevation: '',
-    otherAmenities: 'NA',
-    generalComments: 'NA',
-    noOfFlatsEachFloor: 'NA',
+    otherAmenities: '',
+    generalComments: '',
+    noOfFlatsEachFloor: '',
     accGroundFloor: '',
     accFirstFloor: '',
-    balconies: 'NA',
+    balconies: '',
     wallsPlasterPaint: '',
-    doorsWindows: 'NA',
+    doorsWindows: '',
     typeOfFlooring: '',
     toiletFlooringDado: '',
     kitchenPlatformSink: '',
     toiletsPlumbingFittings: '',
     electricalInstallation: '',
     riskOfDemolition: 'Low',
-    mixedUseArea: 'NA',
-    mixedUsePermitted: 'NA',
+    mixedUseArea: '',
+    mixedUsePermitted: '',
     occupiedBy: '',
-    selfOccupiedSince: 'NA',
+    selfOccupiedSince: '',
     landArea: '',
     landRate: '',
     bua100Desc: '',
@@ -229,7 +229,11 @@ export default function DCBHLLAPSME({
   const computedBuaActualValue = useMemo(() => buaPermissibleAreaNum * buaActualRateNum, [buaPermissibleAreaNum, buaActualRateNum]);
 
   const totalFairMarketValue = useMemo(() => computedLandValue + computedBuaActualValue, [computedLandValue, computedBuaActualValue]);
-  const forcedDistressValue = useMemo(() => Math.round(totalFairMarketValue * 0.8), [totalFairMarketValue]);
+  const forcedDistressPctNum = useMemo(() => {
+    const raw = String(fields.forcedDistressPct ?? '80').replace(/[^0-9.]/g, '').trim();
+    return raw === '' ? 80 : Math.min(100, parseFloat(raw) || 0);
+  }, [fields.forcedDistressPct]);
+  const forcedDistressValue = useMemo(() => Math.round(totalFairMarketValue * (forcedDistressPctNum / 100)), [totalFairMarketValue, forcedDistressPctNum]);
   const isAllLBNA = isLandNA && isBuaNA;
 
   // Keep derived values in fields
@@ -758,7 +762,7 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.unauthorizedPropertyList || 'NA'}
+                    value={fields.unauthorizedPropertyList || ''}
                     onChange={(e) => handleChange('unauthorizedPropertyList', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -831,7 +835,8 @@ export default function DCBHLLAPSME({
                     className={inputCls}
                     value={fields.yearOfConstruction || ''}
                     onChange={(val) => handleChange('yearOfConstruction', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Years"
                   />
                 </Field>
@@ -920,7 +925,7 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.tanksPumps || 'NA'}
+                    value={fields.tanksPumps || ''}
                     onChange={(e) => handleChange('tanksPumps', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -929,7 +934,7 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.openSpaceFlooring || 'NA'}
+                    value={fields.openSpaceFlooring || ''}
                     onChange={(e) => handleChange('openSpaceFlooring', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -939,7 +944,7 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.compoundWallGate || 'NA'}
+                    value={fields.compoundWallGate || ''}
                     onChange={(e) => handleChange('compoundWallGate', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -956,7 +961,7 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.otherAmenities || 'NA'}
+                    value={fields.otherAmenities || ''}
                     onChange={(e) => handleChange('otherAmenities', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -994,7 +999,7 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.balconies || 'NA'}
+                    value={fields.balconies || ''}
                     onChange={(e) => handleChange('balconies', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1011,7 +1016,7 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.doorsWindows || 'NA'}
+                    value={fields.doorsWindows || ''}
                     onChange={(e) => handleChange('doorsWindows', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1083,7 +1088,7 @@ export default function DCBHLLAPSME({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.selfOccupiedSince || 'NA'}
+                    value={fields.selfOccupiedSince || ''}
                     onChange={(e) => handleChange('selfOccupiedSince', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1105,12 +1110,13 @@ export default function DCBHLLAPSME({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="2. Plot Area (Sq. ft.)">
+                <Field label="2. Plot Area (Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={fields.landArea || ''}
                     onChange={(val) => handleChange('landArea', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Sq.ft."
                   />
                 </Field>
@@ -1142,8 +1148,8 @@ export default function DCBHLLAPSME({
                       <thead className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
                         <tr>
                           <th className="p-2.5">Floor Level</th>
-                          <th className="p-2.5">Actual Area (approx.) (Sq. ft.)</th>
-                          <th className="p-2.5">Permissible Area (as per byelaws/plan) (Sq. ft.)</th>
+                          <th className="p-2.5">Actual Area (approx.) (Sq.ft.)</th>
+                          <th className="p-2.5">Permissible Area (as per byelaws/plan) (Sq.ft.)</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 bg-white">
@@ -1222,7 +1228,7 @@ export default function DCBHLLAPSME({
                   </h4>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <Field label="Land Area (Sq. ft.)">
+                    <Field label="Land Area (Sq.ft.)">
                       <UnitInput
                         className={inputCls}
                         value={fields.landArea ?? ''}
@@ -1232,7 +1238,7 @@ export default function DCBHLLAPSME({
                         naToggle
                       />
                     </Field>
-                    <Field label="Land Rate Adopted (₹/sq.ft)">
+                    <Field label="Land Rate Adopted (₹/Sq.ft.)">
                       <UnitInput
                         className={inputCls}
                         value={fields.landRate ?? ''}
@@ -1249,7 +1255,7 @@ export default function DCBHLLAPSME({
                       </div>
                     </Field>
 
-                    <Field label="BUA @ 100% Rate (₹/sq.ft)">
+                    <Field label="BUA @ 100% Rate (₹/Sq.ft.)">
                       <UnitInput
                         className={inputCls}
                         value={fields.bua100Rate ?? ''}
@@ -1260,7 +1266,7 @@ export default function DCBHLLAPSME({
                         naToggle
                       />
                     </Field>
-                    <Field label={buaPermissibleAreaNum > 0 ? `Value of BUA @ 100% (${formatIndianCurrency(buaPermissibleAreaNum)} sq.ft)` : 'Value of BUA @ 100%'}>
+                    <Field label={buaPermissibleAreaNum > 0 ? `Value of BUA @ 100% (${formatIndianCurrency(buaPermissibleAreaNum)} Sq.ft.)` : 'Value of BUA @ 100%'}>
                       <div className="p-2 bg-white rounded border border-slate-300 font-semibold text-slate-700 text-sm">
                         {isBuaNA ? 'NA' : `₹ ${formatIndianCurrency(computedBua100Value)}/-`}
                       </div>
@@ -1288,7 +1294,7 @@ export default function DCBHLLAPSME({
 
                     <Field label="BUA Adopted Rate as on date">
                       <div className="p-2 bg-white rounded border border-slate-300 font-semibold text-slate-700 text-sm">
-                        {isBuaNA ? 'NA' : `₹ ${formatIndianCurrency(buaActualRateNum)}/- per sq. ft.`}
+                        {isBuaNA ? 'NA' : `₹ ${formatIndianCurrency(buaActualRateNum)}/- per Sq.ft.`}
                       </div>
                     </Field>
                     <Field label="Building Value as on date (C)" span={2}>
@@ -1312,9 +1318,23 @@ export default function DCBHLLAPSME({
                       </div>
                     </div>
 
-                    <div className="p-4 bg-amber-50 rounded-xl border border-amber-200">
-                      <div className="text-xs uppercase tracking-wider font-bold text-amber-800">
-                        Forced / Distress Sale Value (80%)
+                    <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 space-y-2">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="text-xs uppercase tracking-wider font-bold text-amber-800">
+                          Forced / Distress Sale Value ({forcedDistressPctNum}%)
+                        </div>
+                        {!isReadOnly && (
+                          <div className="flex items-center gap-1 text-xs">
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              className="w-12 px-1.5 py-0.5 border border-amber-300 rounded text-center font-bold bg-white text-amber-900"
+                              value={fields.forcedDistressPct ?? '80'}
+                              onChange={(e) => handleChange('forcedDistressPct', e.target.value.replace(/[^0-9.]/g, ''))}
+                            />
+                            <span className="font-semibold text-amber-800">%</span>
+                          </div>
+                        )}
                       </div>
                       <div className="text-2xl font-black text-amber-900 mt-1">
                         {isAllLBNA ? 'NA' : `₹ ${formatIndianCurrency(forcedDistressValue)}/-`}

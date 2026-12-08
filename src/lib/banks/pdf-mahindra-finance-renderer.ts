@@ -50,7 +50,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
       },
       {
         label: label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: false,
@@ -144,7 +144,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         { label: idx === 0 ? '5' : '', value: '', labelWidth: locNumW, valueWidth: 0, labelBold: true },
         { label: idx === 0 ? 'Location' : '', value: '', labelWidth: locCatW, valueWidth: 0, labelBold: idx === 0 },
-        { label: r.label, value: r.val || 'NA', labelWidth: locSubW, valueWidth: locValW },
+        { label: r.label, value: r.val || '-', labelWidth: locSubW, valueWidth: locValW },
       ]);
     });
 
@@ -174,7 +174,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         { label: idx === 0 ? '9' : '', value: '', labelWidth: pNumW, valueWidth: 0, labelBold: true },
         { label: idx === 0 ? 'Occupant' : '', value: '', labelWidth: pCatW, valueWidth: 0, labelBold: idx === 0 },
-        { label: r.label, value: r.val || 'NA', labelWidth: pSubW, valueWidth: pValW },
+        { label: r.label, value: r.val || '-', labelWidth: pSubW, valueWidth: pValW },
       ]);
     });
 
@@ -184,32 +184,32 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
       { label: 'Property Identified through', val: this.getF('propertyIdentifiedThrough', '') },
       { label: 'Type of structure', val: this.getF('structureType', 'Load Bearing structure') },
       { label: 'Land/Plot Area', val: this.getF('landPlotAreaDesc', '') },
-      { label: 'No of Blocks', val: this.getF('noOfBlocks', 'NA') },
-      { label: 'No of Units', val: this.getF('noOfUnits', 'NA') },
+      { label: 'No of Blocks', val: this.getF('noOfBlocks', '-') },
+      { label: 'No of Units', val: this.getF('noOfUnits', '-') },
       { label: 'No. of Floors', val: this.getF('noOfFloors', '') },
-      { label: 'No. of Lifts', val: this.getF('noOfLifts', 'NA') },
+      { label: 'No. of Lifts', val: this.getF('noOfLifts', '-') },
     ];
     bldRows.forEach((r, idx) => {
       this.drawKeyValueRow([
         { label: idx === 0 ? '10' : '', value: '', labelWidth: pNumW, valueWidth: 0, labelBold: true },
         { label: idx === 0 ? 'Building details' : '', value: '', labelWidth: pCatW, valueWidth: 0, labelBold: idx === 0 },
-        { label: r.label, value: r.val || 'NA', labelWidth: pSubW, valueWidth: pValW },
+        { label: r.label, value: r.val || '-', labelWidth: pSubW, valueWidth: pValW },
       ]);
     });
 
     // 11. Unit details
     const unitRows = [
-      { label: 'Located on Floor No.', val: this.getF('unitFloorNo', 'NA') },
-      { label: 'No. of rooms', val: this.getF('unitRooms', 'NA') },
-      { label: 'Built up area Measured', val: formatAreaValue(this.getF('unitBuaMeasured', ''), 'Sq.ft.', 'NA') },
-      { label: 'Carpet area', val: formatAreaValue(this.getF('unitCarpetArea', ''), 'Sq.ft.', 'NA') },
-      { label: 'Remarks on view from property', val: this.getF('unitRemarksView', 'NA') },
+      { label: 'Located on Floor No.', val: this.getF('unitFloorNo', '-') },
+      { label: 'No. of rooms', val: this.getF('unitRooms', '-') },
+      { label: 'Built up area Measured', val: formatAreaValue(this.getF('unitBuaMeasured', ''), 'Sq.ft.', '-') },
+      { label: 'Carpet area', val: formatAreaValue(this.getF('unitCarpetArea', ''), 'Sq.ft.', '-') },
+      { label: 'Remarks on view from property', val: this.getF('unitRemarksView', '-') },
     ];
     unitRows.forEach((r, idx) => {
       this.drawKeyValueRow([
         { label: idx === 0 ? '11' : '', value: '', labelWidth: pNumW, valueWidth: 0, labelBold: true },
         { label: idx === 0 ? 'Unit details' : '', value: '', labelWidth: pCatW, valueWidth: 0, labelBold: idx === 0 },
-        { label: r.label, value: r.val || 'NA', labelWidth: pSubW, valueWidth: pValW },
+        { label: r.label, value: r.val || '-', labelWidth: pSubW, valueWidth: pValW },
       ]);
     });
 
@@ -217,7 +217,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawMahindraRow('12', 'Quality of construction (Good /Avg./ Bad)', `Exteriors: ${this.getF('qualityExteriors')} | Interiors: ${this.getF('qualityInteriors')}`);
 
     // 13. Age of property & Residual life
-    this.drawMahindraRow('13', 'Age of the property / Residual life', `Age: ${formatYearsValue(this.getF('ageOfProperty', ''), 'NA')} | Residual: ${formatYearsValue(this.getF('residualLife', ''), 'NA')}`);
+    this.drawMahindraRow('13', 'Age of the property / Residual life', `Age: ${formatYearsValue(this.getF('ageOfProperty', ''), '-')} | Residual: ${formatYearsValue(this.getF('residualLife', ''), '-')}`);
 
     this.advanceCursor(4);
 
@@ -232,7 +232,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawMahindraRow('15', 'Ownership type (Leasehold/ Freehold)', this.getF('ownershipType', 'Freehold'));
     this.drawMahindraRow('16', 'Property documents verified', this.getF('documentsVerified'));
     this.drawMahindraRow('17', 'Is the property within Municipal Limits', this.getF('municipalLimits'));
-    this.drawMahindraRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsageMasterPlan', 'NA'));
+    this.drawMahindraRow('18', 'Permissible usage allow as per master plan', this.getF('permissibleUsageMasterPlan', '-'));
 
     // 19. Setbacks Table
     this.drawKeyValueRow([
@@ -245,10 +245,10 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     ]);
 
     const setbackSides = [
-      { name: 'Front', plan: this.getF('setbackFrontPlan', 'NA'), site: this.getF('setbackFrontSite', 'NA'), dev: this.getF('setbackFrontDev', 'NA'), rem: this.getF('setbackFrontRem', 'NA') },
-      { name: 'Side1(Left)', plan: this.getF('setbackSide1Plan', 'NA'), site: this.getF('setbackSide1Site', 'NA'), dev: this.getF('setbackSide1Dev', 'NA'), rem: this.getF('setbackSide1Rem', 'NA') },
-      { name: 'Side2(Right)', plan: this.getF('setbackSide2Plan', 'NA'), site: this.getF('setbackSide2Site', 'NA'), dev: this.getF('setbackSide2Dev', 'NA'), rem: this.getF('setbackSide2Rem', 'NA') },
-      { name: 'Rear', plan: this.getF('setbackRearPlan', 'NA'), site: this.getF('setbackRearSite', 'NA'), dev: this.getF('setbackRearDev', 'NA'), rem: this.getF('setbackRearRem', 'NA') },
+      { name: 'Front', plan: this.getF('setbackFrontPlan', '-'), site: this.getF('setbackFrontSite', '-'), dev: this.getF('setbackFrontDev', '-'), rem: this.getF('setbackFrontRem', '-') },
+      { name: 'Side1(Left)', plan: this.getF('setbackSide1Plan', '-'), site: this.getF('setbackSide1Site', '-'), dev: this.getF('setbackSide1Dev', '-'), rem: this.getF('setbackSide1Rem', '-') },
+      { name: 'Side2(Right)', plan: this.getF('setbackSide2Plan', '-'), site: this.getF('setbackSide2Site', '-'), dev: this.getF('setbackSide2Dev', '-'), rem: this.getF('setbackSide2Rem', '-') },
+      { name: 'Rear', plan: this.getF('setbackRearPlan', '-'), site: this.getF('setbackRearSite', '-'), dev: this.getF('setbackRearDev', '-'), rem: this.getF('setbackRearRem', '-') },
     ];
     setbackSides.forEach(s => {
       this.drawKeyValueRow([
@@ -264,7 +264,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     // 20. Floor Wise Area (In Sft.)
     this.drawKeyValueRow([
       { label: '20', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
-      { label: 'Floor Wise Area (In Sft.)', value: '', labelWidth: 150, valueWidth: 0, labelBold: true },
+      { label: 'Floor Wise Area (In Sq.ft.)', value: '', labelWidth: 150, valueWidth: 0, labelBold: true },
       { label: 'Basement', value: '', labelWidth: 50, valueWidth: 0, highlight: true },
       { label: 'Stilt', value: '', labelWidth: 50, valueWidth: 0, highlight: true },
       { label: 'Ground', value: '', labelWidth: 60, valueWidth: 0, highlight: true },
@@ -275,22 +275,22 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Permissible area', value: '', labelWidth: 150, valueWidth: 0 },
-      { label: '', value: this.getF('permBasement', 'NA'), labelWidth: 0, valueWidth: 50 },
-      { label: '', value: this.getF('permStilt', 'NA'), labelWidth: 0, valueWidth: 50 },
-      { label: '', value: this.getF('permGround', 'NA'), labelWidth: 0, valueWidth: 60 },
-      { label: '', value: this.getF('permFirst', 'NA'), labelWidth: 0, valueWidth: 60 },
-      { label: '', value: this.getF('permSecond', 'NA'), labelWidth: 0, valueWidth: 55 },
-      { label: '', value: this.getF('permThird', 'NA'), labelWidth: 0, valueWidth: CONTENT_W - 399 },
+      { label: '', value: this.getF('permBasement', '-'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('permStilt', '-'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('permGround', '-'), labelWidth: 0, valueWidth: 60 },
+      { label: '', value: this.getF('permFirst', '-'), labelWidth: 0, valueWidth: 60 },
+      { label: '', value: this.getF('permSecond', '-'), labelWidth: 0, valueWidth: 55 },
+      { label: '', value: this.getF('permThird', '-'), labelWidth: 0, valueWidth: CONTENT_W - 399 },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Total Constructed', value: '', labelWidth: 150, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('constBasement', 'NA'), labelWidth: 0, valueWidth: 50 },
-      { label: '', value: this.getF('constStilt', 'NA'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('constBasement', '-'), labelWidth: 0, valueWidth: 50 },
+      { label: '', value: this.getF('constStilt', '-'), labelWidth: 0, valueWidth: 50 },
       { label: '', value: this.getF('constGround', ''), labelWidth: 0, valueWidth: 60 },
       { label: '', value: this.getF('constFirst', ''), labelWidth: 0, valueWidth: 60 },
-      { label: '', value: this.getF('constSecond', 'NA'), labelWidth: 0, valueWidth: 55 },
-      { label: '', value: this.getF('constThird', 'NA'), labelWidth: 0, valueWidth: CONTENT_W - 399 },
+      { label: '', value: this.getF('constSecond', '-'), labelWidth: 0, valueWidth: 55 },
+      { label: '', value: this.getF('constThird', '-'), labelWidth: 0, valueWidth: CONTENT_W - 399 },
     ]);
 
     this.advanceCursor(4);
@@ -303,8 +303,8 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '21', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
       { label: '(A) Description of Constructed Area and Rates', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
-      { label: 'Area (Sft.)', value: '', labelWidth: 70, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Rate (Sft.)', value: '', labelWidth: 75, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Area (Sq.ft.)', value: '', labelWidth: 70, valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Rate (Sq.ft.)', value: '', labelWidth: 75, valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Amount', value: '', labelWidth: CONTENT_W - 389, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
@@ -315,7 +315,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Land', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
-      { label: '', value: landArea ? `${landArea} sq.ft` : '', labelWidth: 0, valueWidth: 70 },
+      { label: '', value: landArea ? `${landArea} Sq.ft.` : '', labelWidth: 0, valueWidth: 70 },
       { label: '', value: landRate ? `Rs. ${formatIndianCurrency(Number(landRate))}/-` : '', labelWidth: 0, valueWidth: 75 },
       { label: '', value: landVal ? `Rs. ${formatIndianCurrency(landVal)}/- (A)` : '', labelWidth: 0, valueWidth: CONTENT_W - 389, valueBold: true },
     ]);
@@ -328,7 +328,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: constrDesc, value: '', labelWidth: 220, valueWidth: 0 },
-      { label: '', value: constrArea ? `${constrArea} sqft` : '', labelWidth: 0, valueWidth: 70 },
+      { label: '', value: constrArea ? `${constrArea} Sq.ft.` : '', labelWidth: 0, valueWidth: 70 },
       { label: '', value: constrRate ? `Rs. ${formatIndianCurrency(Number(constrRate))}/-` : '', labelWidth: 0, valueWidth: 75 },
       { label: '', value: constrVal ? `Rs. ${formatIndianCurrency(constrVal)}/-` : '', labelWidth: 0, valueWidth: CONTENT_W - 389 },
     ]);
@@ -366,12 +366,12 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: '', value: this.getF('amenityCarParking', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityPlc', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityIdc', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityEdc', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityPowerBackup', 'NA'), labelWidth: 0, valueWidth: amColW },
-      { label: '', value: this.getF('amenityOther', 'NA'), labelWidth: 0, valueWidth: CONTENT_W - 24 - 5 * amColW },
+      { label: '', value: this.getF('amenityCarParking', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityPlc', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityIdc', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityEdc', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityPowerBackup', '-'), labelWidth: 0, valueWidth: amColW },
+      { label: '', value: this.getF('amenityOther', '-'), labelWidth: 0, valueWidth: CONTENT_W - 24 - 5 * amColW },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
@@ -398,7 +398,7 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Approx. Rentals in case of 100% complete property', value: '', labelWidth: 270, valueWidth: 0 },
-      { label: '', value: approxRentals || 'NA', labelWidth: 0, valueWidth: CONTENT_W - 294 },
+      { label: '', value: approxRentals || '-', labelWidth: 0, valueWidth: CONTENT_W - 294 },
     ]);
 
     this.advanceCursor(4);
@@ -442,10 +442,10 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'At site', value: '', labelWidth: 110, valueWidth: 0 },
-      { label: '', value: bSite[0] || 'NA', labelWidth: 0, valueWidth: bColW },
-      { label: '', value: bSite[1] || 'NA', labelWidth: 0, valueWidth: bColW },
-      { label: '', value: bSite[2] || 'NA', labelWidth: 0, valueWidth: bColW },
-      { label: '', value: bSite[3] || 'NA', labelWidth: 0, valueWidth: CONTENT_W - 24 - 110 - 3 * bColW },
+      { label: '', value: bSite[0] || '-', labelWidth: 0, valueWidth: bColW },
+      { label: '', value: bSite[1] || '-', labelWidth: 0, valueWidth: bColW },
+      { label: '', value: bSite[2] || '-', labelWidth: 0, valueWidth: bColW },
+      { label: '', value: bSite[3] || '-', labelWidth: 0, valueWidth: CONTENT_W - 24 - 110 - 3 * bColW },
     ]);
 
     const bSketch = [
@@ -457,10 +457,10 @@ export class PDFMahindraFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'As per sketch map', value: '', labelWidth: 110, valueWidth: 0 },
-      { label: '', value: bSketch[0] || 'NA', labelWidth: 0, valueWidth: bColW },
-      { label: '', value: bSketch[1] || 'NA', labelWidth: 0, valueWidth: bColW },
-      { label: '', value: bSketch[2] || 'NA', labelWidth: 0, valueWidth: bColW },
-      { label: '', value: bSketch[3] || 'NA', labelWidth: 0, valueWidth: CONTENT_W - 24 - 110 - 3 * bColW },
+      { label: '', value: bSketch[0] || '-', labelWidth: 0, valueWidth: bColW },
+      { label: '', value: bSketch[1] || '-', labelWidth: 0, valueWidth: bColW },
+      { label: '', value: bSketch[2] || '-', labelWidth: 0, valueWidth: bColW },
+      { label: '', value: bSketch[3] || '-', labelWidth: 0, valueWidth: CONTENT_W - 24 - 110 - 3 * bColW },
     ]);
 
     this.drawMahindraRow(

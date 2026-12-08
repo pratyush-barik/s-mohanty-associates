@@ -118,7 +118,7 @@ export class PDFDcbDesktopRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: customLabelW,
         valueWidth: valW,
         labelBold: true,
@@ -174,21 +174,21 @@ export class PDFDcbDesktopRenderer extends PDFBankRenderer {
     ]);
 
     // Rows 2 - 7: Customer & Property Info
-    this.draw2Col('Name of the Customer', this.dcb.customerName || 'NA', true, false, labelW);
-    this.draw2Col('Property owner name', this.dcb.propertyOwnerName || 'NA', true, false, labelW);
-    this.draw2Col('Date of Valuation', this.dcb.valuationDate || this.dcb.reportDate || 'NA', false, false, labelW);
+    this.draw2Col('Name of the Customer', this.dcb.customerName || '-', true, false, labelW);
+    this.draw2Col('Property owner name', this.dcb.propertyOwnerName || '-', true, false, labelW);
+    this.draw2Col('Date of Valuation', this.dcb.valuationDate || this.dcb.reportDate || '-', false, false, labelW);
     this.draw2Col('Valuation Initiated by', this.dcb.valuationInitiatedBy || 'DCB Bank Limited', false, false, labelW);
-    this.draw2Col('Loan Reference Number', this.dcb.loanReferenceNumber || 'NA', true, false, labelW);
+    this.draw2Col('Loan Reference Number', this.dcb.loanReferenceNumber || '-', true, false, labelW);
     this.draw2Col(
       'Property Address being valued',
-      this.dcb.propertyAddress || 'NA',
+      this.dcb.propertyAddress || '-',
       false,
       false,
       labelW
     );
 
     // Row 8: Land Area / Built Up Area
-    const landAreaDisplay = this.dcb.landAreaDesc || (landSqft > 0 ? `${formatIndianCurrency(landSqft)} sqft` : 'NA');
+    const landAreaDisplay = this.dcb.landAreaDesc || (landSqft > 0 ? `${formatIndianCurrency(landSqft)} Sq.ft.` : 'NA');
     this.draw2Col('Land Area/Built Up Area', landAreaDisplay, false, false, labelW);
 
     // Row 9: Type of Property
@@ -197,13 +197,13 @@ export class PDFDcbDesktopRenderer extends PDFBankRenderer {
 
     // Row 10: Market Rate for Similar Property in Nearby Area
     const marketRateText =
-      `Land Value-${formatIndianCurrency(landSqft)}sqft @ Rs.${formatIndianCurrency(landRate)}/- = Rs.${formatIndianCurrency(computedLandVal)}/-\n` +
-      `Building value-${formatIndianCurrency(buaSqft)}sqft @ Rs.${formatIndianCurrency(buaRate)}/- = Rs.${formatIndianCurrency(computedBuaVal)}/-`;
+      `Land Value-${formatIndianCurrency(landSqft)}Sq.ft. @ Rs.${formatIndianCurrency(landRate)}/- = Rs.${formatIndianCurrency(computedLandVal)}/-\n` +
+      `Building value-${formatIndianCurrency(buaSqft)}Sq.ft. @ Rs.${formatIndianCurrency(buaRate)}/- = Rs.${formatIndianCurrency(computedBuaVal)}/-`;
     this.draw2Col('Market Rate for Similar Property in the Near by Area', marketRateText, false, false, labelW);
 
     // Rows 11 - 12: Age & Life
-    this.draw2Col('Age of the Property', formatYearsValue(this.dcb.ageOfProperty || 'NA'), false, false, labelW);
-    this.draw2Col('Estimate Future life', formatYearsValue(this.dcb.estimatedFutureLife || 'NA'), false, false, labelW);
+    this.draw2Col('Age of the Property', formatYearsValue(this.dcb.ageOfProperty), false, false, labelW);
+    this.draw2Col('Estimate Future life', formatYearsValue(this.dcb.estimatedFutureLife), false, false, labelW);
 
     // Rows 13 - 15: Values
     const fmvFormula = `Rs.${formatIndianCurrency(computedLandVal)}/- + Rs.${formatIndianCurrency(computedBuaVal)}/- = Rs.${formatIndianCurrency(computedTotalVal)}/-`;

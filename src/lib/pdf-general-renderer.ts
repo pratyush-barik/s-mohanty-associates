@@ -4,6 +4,7 @@
  */
 
 import { PDFDocument, PDFPage, PDFFont, PDFImage, PDFEmbeddedPage, StandardFonts, rgb } from 'pdf-lib';
+import { formatEmptyAsDash } from './unit-input-formatters';
 
 // ─── Date formatting helper ─────────────────────────────────────────
 export function formatReportDate(d?: string | null | Date, fallback = '________'): string {
@@ -17,6 +18,7 @@ export function formatReportDate(d?: string | null | Date, fallback = '________'
   }
   const t = String(d).trim();
   if (!t) return fallback;
+  if (/^-{2,}$/.test(t) || /^-\s+-$/.test(t)) return '-';
 
   // Already DD/MM/YYYY
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(t)) return t;
@@ -330,7 +332,7 @@ export class PDFGeneralRenderer {
       .replace(/&#039;/g, "'")
       .replace(/&#39;/g, "'");
 
-    return clean
+    clean = clean
       .replace(/[\r\n\t]/g, ' ')          // newlines/tabs -> space
       .replace(/[\u2018\u2019]/g, "'")     // smart single quotes
       .replace(/[\u201C\u201D]/g, '"')     // smart double quotes
@@ -341,6 +343,9 @@ export class PDFGeneralRenderer {
       .replace(/\u00D7/g, 'x')             // multiplication sign
       .replace(/\u00B0/g, ' deg')          // degree sign
       .replace(/[^\x20-\x7E\u2022]/g, '');       // allow ASCII + bullet •
+    const trimmed = clean.trim();
+    if (/^-{2,3}$/.test(trimmed) || /^-\s+-$/.test(trimmed)) return '-';
+    return clean;
   }
 
   // ─── Text Measurement ──────────────────────────────────────────
@@ -520,46 +525,80 @@ export class PDFGeneralRenderer {
     });
   }
 
+  /** Draw one line justified across maxWidth when spacing is natural, else fallback left. */
+  protected drawJustifiedTextLine(
+    line: string,
+    x: number,
+    topY: number,
+    maxWidth: number,
+    opts?: DrawTextOptions & { textColor?: string },
+    maxSpaceW: number = 14
+  ): void {
+    const fontSize = opts?.fontSize || FONT_SIZE;
+    const font = this.getFont(opts?.bold, opts?.italic);
+    const baselineOffset = fontSize * 0.8;
+    const pY = this.pdfY(topY) - baselineOffset;
+    const words = this.sanitizeText(line).trim().split(/\s+/);
+    if (words.length > 1) {
+      let wordsW = 0;
+      for (const word of words) {
+        wordsW += font.widthOfTextAtSize(word, fontSize);
+      }
+      const spaceW = (maxWidth - wordsW) / (words.length - 1);
+      if (spaceW >= 0 && spaceW <= maxSpaceW) {
+        let curWordX = x;
+        for (const word of words) {
+          this.page.drawText(word, {
+            x: curWordX,
+            y: pY,
+            size: fontSize,
+            font,
+            color: opts?.textColor ? hexToRgb(opts.textColor) : rgb(0, 0, 0),
+          });
+          curWordX += font.widthOfTextAtSize(word, fontSize) + spaceW;
+        }
+        return;
+      }
+    }
+    this.drawTextAt(line, x, topY, { ...opts, align: 'left', maxWidth });
+  }
+
+  /** Split text into paragraphs and wrap each while preserving whether each line ends its paragraph. */
+  protected wrapTextWithParagraphs(
+    text: string,
+    maxWidth: number,
+    fontSize: number,
+    bold?: boolean,
+    italic?: boolean
+  ): { line: string; isParaEnd: boolean }[] {
+    const paragraphs = String(text || '').split(/\r?\n/);
+    const out: { line: string; isParaEnd: boolean }[] = [];
+    for (const para of paragraphs) {
+      const pLines = this.wrapText(para, maxWidth, fontSize, bold, italic);
+      for (let i = 0; i < pLines.length; i++) {
+        out.push({ line: pLines[i], isParaEnd: i === pLines.length - 1 });
+      }
+    }
+    if (out.length === 0) out.push({ line: '', isParaEnd: true });
+    return out;
+  }
+
   /** Draw wrapped text at absolute coordinates, returns total height consumed */
   protected drawWrappedTextAt(text: string, x: number, topY: number, maxWidth: number, opts?: DrawTextOptions & { textColor?: string }): number {
     const fontSize = opts?.fontSize || FONT_SIZE;
     const lineH = fontSize * LINE_HEIGHT;
-    const lines = this.wrapText(String(text || ''), maxWidth, fontSize, opts?.bold, opts?.italic);
+    const align = opts?.align ?? 'justify';
+    const items = this.wrapTextWithParagraphs(String(text || ''), maxWidth, fontSize, opts?.bold, opts?.italic);
 
-    for (let i = 0; i < lines.length; i++) {
-      const isLastLine = i === lines.length - 1;
-      if (opts?.align === 'justify' && !isLastLine) {
-        const line = lines[i];
-        const font = this.getFont(opts?.bold, opts?.italic);
-        const baselineOffset = fontSize * 0.8;
-        const pY = this.pdfY(topY + i * lineH) - baselineOffset;
-        const words = this.sanitizeText(line).trim().split(/\s+/);
-        if (words.length > 1) {
-          let wordsW = 0;
-          for (const word of words) {
-            wordsW += font.widthOfTextAtSize(word, fontSize);
-          }
-          const availableSpace = maxWidth - wordsW;
-          const spaceW = availableSpace / (words.length - 1);
-          if (spaceW >= 0 && spaceW <= 14) {
-            let curWordX = x;
-            for (const word of words) {
-              this.page.drawText(word, {
-                x: curWordX,
-                y: pY,
-                size: fontSize,
-                font,
-                color: opts?.textColor ? hexToRgb(opts.textColor) : rgb(0, 0, 0),
-              });
-              curWordX += font.widthOfTextAtSize(word, fontSize) + spaceW;
-            }
-            continue;
-          }
-        }
+    for (let i = 0; i < items.length; i++) {
+      const { line, isParaEnd } = items[i];
+      if (align === 'justify' && !isParaEnd) {
+        this.drawJustifiedTextLine(line, x, topY + i * lineH, maxWidth, opts);
+        continue;
       }
-      this.drawTextAt(lines[i], x, topY + i * lineH, { ...opts, align: opts?.align === 'justify' ? 'left' : opts?.align, maxWidth });
+      this.drawTextAt(line, x, topY + i * lineH, { ...opts, align: align === 'justify' ? 'left' : align, maxWidth });
     }
-    return lines.length * lineH;
+    return items.length * lineH;
   }
 
   /** Draw rich text segments (mixed bold/regular) on a single conceptual line, with wrapping & optional justification */
@@ -681,8 +720,8 @@ export class PDFGeneralRenderer {
 
     // Text
     const textW = w - CELL_PAD_X * 2;
-    const lines = this.wrapText(text, textW, fontSize, opts?.bold, opts?.italic);
-    const textH = lines.length * fontSize * LINE_HEIGHT;
+    const items = this.wrapTextWithParagraphs(text, textW, fontSize, opts?.bold, opts?.italic);
+    const textH = items.length * fontSize * LINE_HEIGHT;
 
     let textTopY = topY + CELL_PAD_Y;
     if (opts?.vAlign === 'middle') {
@@ -690,40 +729,14 @@ export class PDFGeneralRenderer {
       if (textTopY < topY + CELL_PAD_Y) textTopY = topY + CELL_PAD_Y;
     }
 
-    for (let i = 0; i < lines.length; i++) {
-      const isLastLine = i === lines.length - 1;
-      if (opts?.align === 'justify' && !isLastLine) {
-        const line = lines[i];
-        const font = this.getFont(opts?.bold, opts?.italic);
-        const baselineOffset = fontSize * 0.8;
-        const pY = this.pdfY(textTopY + i * fontSize * LINE_HEIGHT) - baselineOffset;
-        const words = this.sanitizeText(line).trim().split(/\s+/);
-        if (words.length > 1) {
-          let wordsW = 0;
-          for (const word of words) {
-            wordsW += font.widthOfTextAtSize(word, fontSize);
-          }
-          const availableSpace = textW - wordsW;
-          const spaceW = availableSpace / (words.length - 1);
-          // Only justify if the gap per space is reasonable (max 14pt) to avoid sparse stretching
-          if (spaceW >= 0 && spaceW <= 14) {
-            let curWordX = x + CELL_PAD_X;
-            for (const word of words) {
-              this.page.drawText(word, {
-                x: curWordX,
-                y: pY,
-                size: fontSize,
-                font,
-                color: opts?.textColor ? hexToRgb(opts.textColor) : rgb(0, 0, 0),
-              });
-              curWordX += font.widthOfTextAtSize(word, fontSize) + spaceW;
-            }
-            continue;
-          }
-        }
+    for (let i = 0; i < items.length; i++) {
+      const { line, isParaEnd } = items[i];
+      if (opts?.align === 'justify' && !isParaEnd) {
+        this.drawJustifiedTextLine(line, x + CELL_PAD_X, textTopY + i * fontSize * LINE_HEIGHT, textW, opts);
+        continue;
       }
 
-      this.drawTextAt(lines[i], x + CELL_PAD_X, textTopY + i * fontSize * LINE_HEIGHT, {
+      this.drawTextAt(line, x + CELL_PAD_X, textTopY + i * fontSize * LINE_HEIGHT, {
         bold: opts?.bold, italic: opts?.italic, fontSize, align: opts?.align === 'justify' ? 'left' : opts?.align, maxWidth: textW, textColor: opts?.textColor
       });
     }
@@ -763,11 +776,12 @@ export class PDFGeneralRenderer {
   drawSimpleRow(label: string, value: string, justifyValue = false): void {
     const labelW = Math.round(CONTENT_W * 0.40);  // 40% for label
     const valueW = CONTENT_W - labelW;             // 60% for value
+    const displayVal = formatEmptyAsDash(value, true);
 
-    const isLongText = (value || '').length > 60 || justifyValue;
+    const isLongText = displayVal.length > 60 || justifyValue;
     // Measure both sides to get max height
     const labelH = this.cellHeight(label, labelW, { bold: false });
-    const valueH = this.cellHeight(value || 'N/A', valueW, { bold: true });
+    const valueH = this.cellHeight(displayVal, valueW, { bold: true });
     const h = Math.max(labelH, valueH);
 
     this.checkPageBreak(h);
@@ -778,7 +792,7 @@ export class PDFGeneralRenderer {
     });
 
     // Right cell: bold value on white
-    this.drawCell(MARGIN_L + labelW, this.cursorY, valueW, h, value || 'N/A', {
+    this.drawCell(MARGIN_L + labelW, this.cursorY, valueW, h, displayVal, {
       bold: true, vAlign: 'middle', align: isLongText ? 'justify' : 'left',
     });
 
@@ -837,7 +851,7 @@ export class PDFGeneralRenderer {
 
     // Format Col 3 display: if comma-separated multiple values, display line by line, comma separated, center aligned
     const selectedItems = selectedValue ? selectedValue.split(',').map(s => s.trim()).filter(Boolean) : [];
-    let col3Display = selectedValue || 'N/A';
+    let col3Display = formatEmptyAsDash(selectedValue, true);
     if (selectedItems.length > 1) {
       const sortedSelected = [...selectedItems].sort((a, b) => {
         const idxA = options.findIndex(o => o.toLowerCase() === a.toLowerCase());

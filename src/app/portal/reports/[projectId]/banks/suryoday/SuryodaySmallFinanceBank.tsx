@@ -153,9 +153,9 @@ export default function SuryodaySmallFinanceBank({
       // Section D: Structural details
       typeOfStructure: f.typeOfStructure || '',
       noOfFloorsSiteAndPlan: f.noOfFloorsSiteAndPlan || '',
-      noOfWings: f.noOfWings || 'NA',
-      noOfFlatsPerFloor: f.noOfFlatsPerFloor || 'NA',
-      noOfLifts: f.noOfLifts || 'NA',
+      noOfWings: f.noOfWings || '',
+      noOfFlatsPerFloor: f.noOfFlatsPerFloor || '',
+      noOfLifts: f.noOfLifts || '',
       constructionProgress: f.constructionProgress || '',
       constructionRecommend: f.constructionRecommend || '',
       ageOfProperty: f.ageOfProperty || '',
@@ -165,7 +165,7 @@ export default function SuryodaySmallFinanceBank({
       // Section E: Document details
       saleDeedDetails: f.saleDeedDetails || '',
       constructionPermission: f.constructionPermission || '',
-      completionCertificate: f.completionCertificate || 'NA',
+      completionCertificate: f.completionCertificate || '',
       approvedBuildingPlan: f.approvedBuildingPlan || '',
       landTenure: f.landTenure || 'Freehold',
       otherDocuments: f.otherDocuments || f.documentsProduced || 'NA',
@@ -189,13 +189,13 @@ export default function SuryodaySmallFinanceBank({
       riskOfDemolition: f.riskOfDemolition || 'Low',
       landMeasurementRemark: f.landMeasurementRemark || '',
 
-      carpetAreaPlan: f.carpetAreaPlan || 'NA',
+      carpetAreaPlan: f.carpetAreaPlan || '',
       carpetAreaSite: f.carpetAreaSite || '',
-      builtUpAreaPlan: f.builtUpAreaPlan || 'NA',
+      builtUpAreaPlan: f.builtUpAreaPlan || '',
       builtUpAreaSite: f.builtUpAreaSite || '',
-      superBuiltUpAreaPlan: f.superBuiltUpAreaPlan || 'NA',
-      superBuiltUpAreaSite: f.superBuiltUpAreaSite || 'NA',
-      areaDeviation: f.areaDeviation || 'NA',
+      superBuiltUpAreaPlan: f.superBuiltUpAreaPlan || '',
+      superBuiltUpAreaSite: f.superBuiltUpAreaSite || '',
+      areaDeviation: f.areaDeviation || '',
 
       // Section H: Valuation Details (Land & Building Method)
       landArea: f.landArea !== undefined ? String(f.landArea) : (p.plotArea || ''),
@@ -206,14 +206,14 @@ export default function SuryodaySmallFinanceBank({
         { id: '1', floor: 'GF', area: '', rate: '', stage: '100' },
       ],
 
-      constructionEstimateCustomer: f.constructionEstimateCustomer || 'NA',
+      constructionEstimateCustomer: f.constructionEstimateCustomer || '',
 
       // Section I: Flat / Shop Area Details
       flatAreaApprovedPlan: f.flatAreaApprovedPlan || '',
-      flatAreaSiteMeasurement: f.flatAreaSiteMeasurement || 'NA',
-      flatAreaDocument: f.flatAreaDocument || 'NA',
-      flatSuperBuiltUpArea: f.flatSuperBuiltUpArea || 'NA',
-      flatDeviation: f.flatDeviation || 'NA',
+      flatAreaSiteMeasurement: f.flatAreaSiteMeasurement || '',
+      flatAreaDocument: f.flatAreaDocument || '',
+      flatSuperBuiltUpArea: f.flatSuperBuiltUpArea || '',
+      flatDeviation: f.flatDeviation || '',
       flatRiskDemolition: f.flatRiskDemolition || 'No',
 
       // Section J: Valuation - By Sales Comparison Approach
@@ -303,7 +303,10 @@ export default function SuryodaySmallFinanceBank({
   const isLBAllNA = isLandNA && allBuildingRowsNA;
   const presentFMV = useMemo(() => sumDecimals([landValue, totalBuildingValue]), [landValue, totalBuildingValue]);
   const completedFMV = useMemo(() => sumDecimals([landValue, totalCompletedBuildingValue]), [landValue, totalCompletedBuildingValue]);
-  const distressValue = useMemo(() => calculatePercentageValue(presentFMV, 80), [presentFMV]); // 80%
+  const distressPctRaw = String(form.distressPct ?? '80').trim() || '80';
+  const distressPctNum = parseFloat(distressPctRaw);
+  const effectiveDistressPct = !isNaN(distressPctNum) ? distressPctNum : 80;
+  const distressValue = useMemo(() => calculatePercentageValue(presentFMV, effectiveDistressPct), [presentFMV, effectiveDistressPct]);
   const replacementInsuranceValue = totalCompletedBuildingValue;
 
   // ═══════════════════════════════════════════════
@@ -550,7 +553,7 @@ export default function SuryodaySmallFinanceBank({
                 <Field label="Property Address (as per docs)">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={form.propertyAddressDocs}
                     onChange={e => updateField('propertyAddressDocs', e.target.value)}
                     disabled={isReadOnly}
@@ -559,7 +562,7 @@ export default function SuryodaySmallFinanceBank({
                 <Field label="Property Address (on inspection) with Pin code">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={form.propertyAddressInspection}
                     onChange={e => updateField('propertyAddressInspection', e.target.value)}
                     disabled={isReadOnly}
@@ -962,7 +965,7 @@ export default function SuryodaySmallFinanceBank({
                 <Field label="Sale Deed / Agreement Details (Regd. No., Dated, SRO, Amount)" span={2}>
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={form.saleDeedDetails}
                     onChange={e => updateField('saleDeedDetails', e.target.value)}
                     disabled={isReadOnly}
@@ -1011,7 +1014,7 @@ export default function SuryodaySmallFinanceBank({
               <Field label="Other Documents if any / Documents produced for perusal">
                 <textarea
                   rows={2}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={form.otherDocuments}
                   onChange={e => {
                     updateField('otherDocuments', e.target.value);
@@ -1069,22 +1072,24 @@ export default function SuryodaySmallFinanceBank({
           <div id="sec-valuation-market">
             <Section title="Valuation & Market Rates" number={6} defaultOpen={true}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Market Rate of Land (Rs/Sqft)">
+                <Field label="Market Rate of Land (Rs./Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.marketRateLand}
                     onChange={val => updateField('marketRateLand', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     prefix="Rs."
                     suffix="/Sq.ft."
                   />
                 </Field>
-                <Field label="Ready Reckoner / Guideline Rate of Land (Rs/Sqft)">
+                <Field label="Ready Reckoner / Guideline Rate of Land (Rs./Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.guidelineRateLand}
                     onChange={val => updateField('guidelineRateLand', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     prefix="Rs."
                     suffix="/Sq.ft."
                   />
@@ -1115,39 +1120,43 @@ export default function SuryodaySmallFinanceBank({
           <div id="sec-area-details">
             <Section title="Area Details (Land & Building)" number={7} defaultOpen={true}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Land Area & BUA as per Approved Plan (Sq. ft.)">
+                <Field label="Land Area & BUA as per Approved Plan (Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.areaApprovedPlan}
                     onChange={val => updateField('areaApprovedPlan', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Sq.ft."
                   />
                 </Field>
-                <Field label="Land Area as per Deed (Sq. ft.)">
+                <Field label="Land Area as per Deed (Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.deedArea}
                     onChange={val => updateField('deedArea', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Sq.ft."
                   />
                 </Field>
-                <Field label="Land Area as per Actual Site (Sq. ft.)">
+                <Field label="Land Area as per Actual Site (Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.actualArea}
                     onChange={val => updateField('actualArea', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Sq.ft."
                   />
                 </Field>
-                <Field label="Land Area Considered for Valuation (Sq. ft.)">
+                <Field label="Land Area Considered for Valuation (Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.consideredArea}
                     onChange={val => updateField('consideredArea', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Sq.ft."
                   />
                 </Field>
@@ -1173,8 +1182,8 @@ export default function SuryodaySmallFinanceBank({
                     <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                       <tr>
                         <th className="px-4 py-2.5">Area Type</th>
-                        <th className="px-4 py-2.5">As per Plan (Sq. ft.)</th>
-                        <th className="px-4 py-2.5">As per Site (Sq. ft.)</th>
+                        <th className="px-4 py-2.5">As per Plan (Sq.ft.)</th>
+                        <th className="px-4 py-2.5">As per Site (Sq.ft.)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -1288,7 +1297,7 @@ export default function SuryodaySmallFinanceBank({
                   Land Valuation
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Field label="Considered Land Area (Sq. ft.)">
+                  <Field label="Considered Land Area (Sq.ft.)">
                     <UnitInput
                       className={inputCls}
                       value={form.landArea}
@@ -1298,7 +1307,7 @@ export default function SuryodaySmallFinanceBank({
                       naToggle
                     />
                   </Field>
-                  <Field label="Adopted Rate per Sq. ft. (Rs)">
+                  <Field label="Adopted Rate per Sq.ft. (Rs)">
                     <UnitInput
                       className={inputCls}
                       value={form.landRate}
@@ -1352,8 +1361,8 @@ export default function SuryodaySmallFinanceBank({
                     <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                       <tr>
                         <th className="px-4 py-2.5">Floor</th>
-                        <th className="px-4 py-2.5">Area (Sq.ft)</th>
-                        <th className="px-4 py-2.5">Rate (Rs/Sq.ft)</th>
+                        <th className="px-4 py-2.5">Area (Sq.ft.)</th>
+                        <th className="px-4 py-2.5">Rate (Rs/Sq.ft.)</th>
                         <th className="px-4 py-2.5">Stage (%)</th>
                         <th className="px-4 py-2.5">Present Value (Rs)</th>
                         {!isReadOnly && <th className="px-4 py-2.5 w-12 text-center">Action</th>}
@@ -1447,11 +1456,25 @@ export default function SuryodaySmallFinanceBank({
                 </div>
 
                 <div className="p-4 bg-amber-50/50 rounded-xl border border-amber-200">
-                  <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Distress Value (80%)</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Distress Value ({distressPctRaw}%)</span>
+                    <div className="flex items-center gap-1 bg-white border border-amber-300 rounded px-1.5 py-0.5">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={form.distressPct ?? '80'}
+                        onChange={e => updateField('distressPct', e.target.value)}
+                        disabled={isReadOnly}
+                        className="w-10 text-right text-xs font-semibold text-amber-900 outline-none bg-transparent"
+                        title="Distress Percentage"
+                      />
+                      <span className="text-[11px] font-semibold text-amber-700">%</span>
+                    </div>
+                  </div>
                   <div className="text-xl font-bold text-amber-900 mt-1 font-mono">
                     {isLBAllNA ? 'NA' : `₹ ${formatIndianCurrency(distressValue)}`}
                   </div>
-                  <span className="text-[11px] text-amber-600">80% of Present FMV</span>
+                  <span className="text-[11px] text-amber-600">{distressPctRaw}% of Present FMV</span>
                 </div>
 
                 <div className="p-4 bg-purple-50/50 rounded-xl border border-purple-200">
@@ -1473,7 +1496,7 @@ export default function SuryodaySmallFinanceBank({
           <div id="sec-flat-area-details">
             <Section title="Flat / Shop Area Details" number={9} defaultOpen={true}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Approved Plan Area (Sq. ft.)">
+                <Field label="Approved Plan Area (Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.flatAreaApprovedPlan}
@@ -1483,7 +1506,7 @@ export default function SuryodaySmallFinanceBank({
                     naToggle
                   />
                 </Field>
-                <Field label="Site Measurement Area (Sq. ft.)">
+                <Field label="Site Measurement Area (Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.flatAreaSiteMeasurement}
@@ -1493,7 +1516,7 @@ export default function SuryodaySmallFinanceBank({
                     naToggle
                   />
                 </Field>
-                <Field label="Document Area (Sq. ft.)">
+                <Field label="Document Area (Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.flatAreaDocument}
@@ -1506,7 +1529,7 @@ export default function SuryodaySmallFinanceBank({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Super Built-Up Area (Sq. ft.)">
+                <Field label="Super Built-Up Area (Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.flatSuperBuiltUpArea}
@@ -1544,7 +1567,7 @@ export default function SuryodaySmallFinanceBank({
           <div id="sec-sales-comparison">
             <Section title="Sales Comparison Valuation" number={10} defaultOpen={true}>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="SBUA Area (Sq. ft.)">
+                <Field label="SBUA Area (Sq.ft.)">
                   <UnitInput
                     className={inputCls}
                     value={form.salesSbua}
@@ -1554,7 +1577,7 @@ export default function SuryodaySmallFinanceBank({
                     naToggle
                   />
                 </Field>
-                <Field label="Adopted Rate per Sq. ft. (Rs)">
+                <Field label="Adopted Rate per Sq.ft. (Rs)">
                   <UnitInput
                     className={inputCls}
                     value={form.salesRate}
@@ -1628,7 +1651,7 @@ export default function SuryodaySmallFinanceBank({
               <Field label="Specific Observations">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={form.observations}
                   onChange={e => updateField('observations', e.target.value)}
                   disabled={isReadOnly}
@@ -1638,7 +1661,7 @@ export default function SuryodaySmallFinanceBank({
               <Field label="Comprehensive Remarks & Valuer Opinion">
                 <textarea
                   rows={6}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={form.remarks}
                   onChange={e => updateField('remarks', e.target.value)}
                   disabled={isReadOnly}

@@ -87,7 +87,7 @@ const PrefillField = ({
       <div className="relative mt-1">
         {type === 'textarea' ? (
           <textarea
-            className={`${inputCls} pr-8 ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
+            className={`${inputCls} text-justify pr-8 ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
             value={displayValue}
             onChange={e => onChange(e.target.value)}
             disabled={isReadOnly || !isEdit}
@@ -253,7 +253,7 @@ export default function StateBankOfIndiaLandAndBuilding({
       // 5. Tenure / Occupancy
       statusOfTenure: saved.statusOfTenure !== undefined ? saved.statusOfTenure : 'Owned/ Rented (Under Construction)',
       numberOfYearsOccupancy: saved.numberOfYearsOccupancy !== undefined ? saved.numberOfYearsOccupancy : 'NA',
-      relationshipTenantOwner: saved.relationshipTenantOwner !== undefined ? saved.relationshipTenantOwner : 'NA',
+      relationshipTenantOwner: saved.relationshipTenantOwner !== undefined ? saved.relationshipTenantOwner : '',
 
       // 6. Stage of construction
       stageOfConstruction: saved.stageOfConstruction !== undefined ? saved.stageOfConstruction : '',
@@ -594,14 +594,18 @@ export default function StateBankOfIndiaLandAndBuilding({
   }, [totalMarketVal]);
 
   const realizableValueStr = useMemo(() => {
-    const rVal = Math.round(totalMarketVal * 0.95);
+    const rPct = parseFloat(String(fields.abstractRealizablePct ?? '95').trim());
+    const effectiveRPct = !isNaN(rPct) ? rPct : 95;
+    const rVal = Math.round(totalMarketVal * (effectiveRPct / 100));
     return `Rs. ${formatIndianCurrency(rVal)}/-`;
-  }, [totalMarketVal]);
+  }, [totalMarketVal, fields.abstractRealizablePct]);
 
   const forcedSaleValueStr = useMemo(() => {
-    const fVal = Math.round(totalMarketVal * 0.85);
+    const dPct = parseFloat(String(fields.abstractDistressPct ?? '85').trim());
+    const effectiveDPct = !isNaN(dPct) ? dPct : 85;
+    const fVal = Math.round(totalMarketVal * (effectiveDPct / 100));
     return `Rs. ${formatIndianCurrency(fVal)}/-`;
-  }, [totalMarketVal]);
+  }, [totalMarketVal, fields.abstractDistressPct]);
 
   const approxAgeStr = useMemo(() => {
     const occYear = parseInt(String(fields.yearOfOccupancy || '').replace(/[^0-9]/g, ''), 10);
@@ -938,7 +942,7 @@ export default function StateBankOfIndiaLandAndBuilding({
             {/* STATE BANK OF INDIA, [Branch Address Details] */}
             <Field label="STATE BANK OF INDIA, [Branch Address Details]">
               <textarea
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 rows={2}
                 value={fields.branchAddressDetails || ''}
                 onChange={e => {
@@ -990,7 +994,7 @@ export default function StateBankOfIndiaLandAndBuilding({
             {/* VALUATION OF LAND & BUILDING BEARING KHATA NO: */}
             <Field label="VALUATION OF LAND & BUILDING BEARING KHATA NO:">
               <textarea
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 rows={3}
                 value={fields.valuationPropertyDesc || ''}
                 onChange={e => {
@@ -998,7 +1002,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                   handleChange('propertyAddress', e.target.value);
                 }}
                 disabled={isReadOnly}
-                placeholder="e.g. Khata No: 311/2959, Plot No: 765/2546, Sub Plot No: 1151 & 1152, Total Area: Ac.0.055 Dec i.e. 2400.00 Sft..."
+                placeholder="e.g. Khata No: 311/2959, Plot No: 765/2546, Sub Plot No: 1151 & 1152, Total Area: Ac.0.055 Dec i.e. 2400.00 Sq.ft...."
               />
             </Field>
 
@@ -1041,7 +1045,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                 value={fields.realizableValue}
                 onChange={(val: string) => handleChange('realizableValue', val)}
                 isReadOnly={isReadOnly}
-                tooltip=">>Auto calculating from [PRESENT MARKET VALUE * 0.95]<<"
+                tooltip={`>>Auto calculating from [PRESENT MARKET VALUE * ${(parseFloat(String(fields.abstractRealizablePct ?? '95').trim()) || 95) / 100}]<<`}
                 fallbackValue={realizableValueStr}
               />
 
@@ -1050,7 +1054,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                 value={fields.forcedSaleValue}
                 onChange={(val: string) => handleChange('forcedSaleValue', val)}
                 isReadOnly={isReadOnly}
-                tooltip=">>Auto calculating from [PRESENT MARKET VALUE * 0.85]<<"
+                tooltip={`>>Auto calculating from [PRESENT MARKET VALUE * ${(parseFloat(String(fields.abstractDistressPct ?? '85').trim()) || 85) / 100}]<<`}
                 fallbackValue={forcedSaleValueStr}
               />
             </div>
@@ -1061,7 +1065,8 @@ export default function StateBankOfIndiaLandAndBuilding({
                 className={inputCls}
                 value={fields.govtValue || ''}
                 onChange={val => handleChange('govtValue', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 prefix="Rs."
               />
             </Field>
@@ -1139,7 +1144,7 @@ export default function StateBankOfIndiaLandAndBuilding({
           {/* Address */}
           <Field label="Address">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={3}
               value={fields.propertyAddress || ''}
               onChange={e => {
@@ -1147,14 +1152,14 @@ export default function StateBankOfIndiaLandAndBuilding({
                 handleChange('valuationPropertyDesc', e.target.value);
               }}
               disabled={isReadOnly}
-              placeholder="Khata No: 311/2959, Plot No: 765/2546, Sub Plot No: 1151 & 1152, Total Area: Ac.0.055 Dec i.e. 2400.00 Sft, Kissam: Gharabari in Mz: Kantilo, Ps: Airfield No-53, Ts: Jatani No-196, Dist: Khurda, Odisha. Pin-751002"
+              placeholder="Khata No: 311/2959, Plot No: 765/2546, Sub Plot No: 1151 & 1152, Total Area: Ac.0.055 Dec i.e. 2400.00 Sq.ft., Kissam: Gharabari in Mz: Kantilo, Ps: Airfield No-53, Ts: Jatani No-196, Dist: Khurda, Odisha. Pin-751002"
             />
           </Field>
 
           {/* Nearby Landmark/Google Map Independent access to the property */}
           <Field label="Nearby Landmark/Google Map Independent access to the property">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={3}
               value={fields.nearbyLandmark || ''}
               onChange={e => handleChange('nearbyLandmark', e.target.value)}
@@ -1382,7 +1387,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                   <div className="col-span-5">
                     <textarea
                       rows={2}
-                      className={inputCls + ' text-xs'}
+                      className={inputCls + ' text-xs text-justify'}
                       value={fields[dKey] || ''}
                       onChange={e => handleChange(dKey, e.target.value)}
                       disabled={isReadOnly}
@@ -1392,7 +1397,7 @@ export default function StateBankOfIndiaLandAndBuilding({
                   <div className="col-span-5">
                     <textarea
                       rows={2}
-                      className={inputCls + ' text-xs'}
+                      className={inputCls + ' text-xs text-justify'}
                       value={fields[vKey] || ''}
                       onChange={e => handleChange(vKey, e.target.value)}
                       disabled={isReadOnly}
@@ -1564,7 +1569,8 @@ export default function StateBankOfIndiaLandAndBuilding({
                 className={inputCls}
                 value={fields.residualLifeProperty || ''}
                 onChange={val => handleChange('residualLifeProperty', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 suffix="Years"
                 allowDecimal={false}
               />
@@ -1706,7 +1712,7 @@ export default function StateBankOfIndiaLandAndBuilding({
           {/* Nature and extent of violations */}
           <Field label="Nature and extent of violations">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={3}
               value={fields.natureExtentViolations || ''}
               onChange={e => handleChange('natureExtentViolations', e.target.value)}
@@ -1737,7 +1743,8 @@ export default function StateBankOfIndiaLandAndBuilding({
                 className={inputCls}
                 value={fields.siteAreaText || ''}
                 onChange={val => handleChange('siteAreaText', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 suffix="Sq.ft."
               />
             </Field>
@@ -1748,7 +1755,8 @@ export default function StateBankOfIndiaLandAndBuilding({
                 className={inputCls}
                 value={fields.carpetAreaText || ''}
                 onChange={val => handleChange('carpetAreaText', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 suffix="Sq.ft."
               />
             </Field>
@@ -1759,7 +1767,8 @@ export default function StateBankOfIndiaLandAndBuilding({
                 className={inputCls}
                 value={fields.saleableAreaText || ''}
                 onChange={val => handleChange('saleableAreaText', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 suffix="Sq.ft."
               />
             </Field>
@@ -1769,24 +1778,24 @@ export default function StateBankOfIndiaLandAndBuilding({
             {/* Plinth Area (As per Approval) */}
             <Field label="Plinth Area (As per Approval)">
               <textarea
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 rows={3}
                 value={fields.plinthAreaApprovalText || ''}
                 onChange={e => handleChange('plinthAreaApprovalText', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. Block-1: Ground: 746.00 Sft, First: 746.00 Sft, Second: 746.00 Sft"
+                placeholder="e.g. Block-1: Ground: 746.00 Sq.ft., First: 746.00 Sq.ft., Second: 746.00 Sq.ft."
               />
             </Field>
 
             {/* Plinth Area (As per Actual) */}
             <Field label="Plinth Area (As per Actual)">
               <textarea
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 rows={3}
                 value={fields.plinthAreaActualText || ''}
                 onChange={e => handleChange('plinthAreaActualText', e.target.value)}
                 disabled={isReadOnly}
-                placeholder="e.g. Block-1: Ground: 1440.00 Sft, First: 1440.00 Sft, Total: 2880.00 Sft"
+                placeholder="e.g. Block-1: Ground: 1440.00 Sq.ft., First: 1440.00 Sq.ft., Total: 2880.00 Sq.ft."
               />
             </Field>
           </div>
@@ -1809,7 +1818,7 @@ export default function StateBankOfIndiaLandAndBuilding({
           {/* THE LAND RATE ADOPTED IN THIS VALUATION */}
           <Field label="THE LAND RATE ADOPTED IN THIS VALUATION">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={5}
               value={fields.landRateAdoptedText || ''}
               onChange={e => handleChange('landRateAdoptedText', e.target.value)}
@@ -1821,7 +1830,7 @@ export default function StateBankOfIndiaLandAndBuilding({
           {/* i) Qualifications in TIR/Mitigation suggested, if any */}
           <Field label="i) Qualifications in TIR/Mitigation suggested, if any">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={3}
               value={fields.tirQualificationsMitigation || ''}
               onChange={e => handleChange('tirQualificationsMitigation', e.target.value)}
@@ -1890,7 +1899,7 @@ export default function StateBankOfIndiaLandAndBuilding({
           {/* v) Details of last two transactions in the locality/area... */}
           <Field label="v) Details of last two transactions in the locality/area...">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={3}
               value={fields.lastTwoTransactionsDetails || ''}
               onChange={e => handleChange('lastTwoTransactionsDetails', e.target.value)}
@@ -1902,7 +1911,7 @@ export default function StateBankOfIndiaLandAndBuilding({
           {/* vi) In case of variation of 20% or more... justification... */}
           <Field label="vi) In case of variation of 20% or more... justification...">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={3}
               value={fields.variationJustification20Pct || ''}
               onChange={e => handleChange('variationJustification20Pct', e.target.value)}
@@ -1914,7 +1923,7 @@ export default function StateBankOfIndiaLandAndBuilding({
           {/* vii) Any other aspect which has relevance... */}
           <Field label="vii) Any other aspect which has relevance...">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={3}
               value={fields.otherRelevantAspects || ''}
               onChange={e => handleChange('otherRelevantAspects', e.target.value)}
@@ -1926,7 +1935,7 @@ export default function StateBankOfIndiaLandAndBuilding({
           {/* REMARKS */}
           <Field label="REMARKS">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={4}
               value={fields.generalRemarksText || ''}
               onChange={e => handleChange('generalRemarksText', e.target.value)}
@@ -2071,8 +2080,8 @@ export default function StateBankOfIndiaLandAndBuilding({
                     <tr className="border-b border-purple-200 text-purple-900 bg-purple-50/70">
                       <th className="p-2.5 font-bold">Sl.</th>
                       <th className="p-2.5 font-bold">Particulars / Plot No / Block</th>
-                      <th className="p-2.5 font-bold text-right">Plinth Area (Sft)</th>
-                      <th className="p-2.5 font-bold text-right">Rate (Rs./Sft)</th>
+                      <th className="p-2.5 font-bold text-right">Plinth Area (Sq.ft.)</th>
+                      <th className="p-2.5 font-bold text-right">Rate (Rs./Sq.ft.)</th>
                       <th className="p-2.5 font-bold text-right">Total Value (Rs.)</th>
                       <th className="p-2.5 font-bold text-center w-16">Action</th>
                     </tr>
@@ -2742,7 +2751,7 @@ export default function StateBankOfIndiaLandAndBuilding({
             {/* Justification Statements (Govt. Value vs Market Value rationale & Locality features) */}
             <Field label="Justification Statements (Govt. Value vs Market Value rationale & Locality features)">
               <textarea
-                className={inputCls + ' min-h-24 bg-white'}
+                className={inputCls + ' text-justify min-h-24 bg-white'}
                 rows={4}
                 value={fields.justificationLetterBody !== undefined ? fields.justificationLetterBody : defaultJustificationTemplate}
                 onChange={e => handleChange('justificationLetterBody', e.target.value)}

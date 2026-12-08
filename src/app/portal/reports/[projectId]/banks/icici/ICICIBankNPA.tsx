@@ -48,7 +48,7 @@ const PrefillField = ({ label, value, onChange, tooltip, isReadOnly, type = 'tex
       <div className="relative mt-1">
         {type === 'textarea' ? (
            <textarea
-             className={`${inputCls} pr-8 ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
+             className={`${inputCls} pr-8 text-justify ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
              value={displayValue}
              onChange={e => onChange(e.target.value)}
              disabled={isReadOnly || !isEdit}
@@ -387,8 +387,10 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
         const roundOffTotal = Number(fields.icicinpaRoundOffTotal || autoTotal) || 0;
 
         const presentMarketValue = roundOffTotal;
-        const distressSaleValue = Number(fields.icicinpaDistressValue) || Math.round(presentMarketValue * 0.80);
-        const realizableValue = Number(fields.icicinpaRealizeValue) || Math.round(presentMarketValue * 0.85);
+        const coverDistressPct = fields.icicinpaDistressPct !== undefined && fields.icicinpaDistressPct !== '' ? Number(fields.icicinpaDistressPct) : 80;
+        const coverRealizePct = fields.icicinpaRealizePct !== undefined && fields.icicinpaRealizePct !== '' ? Number(fields.icicinpaRealizePct) : 85;
+        const distressSaleValue = Number(fields.icicinpaDistressValue) || Math.round(presentMarketValue * (coverDistressPct / 100));
+        const realizableValue = Number(fields.icicinpaRealizeValue) || Math.round(presentMarketValue * (coverRealizePct / 100));
 
         return (
         <div className="animate-fade-in space-y-6">
@@ -471,7 +473,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
           </div>
           <div className="mt-4 mb-4">
             <Field label={<span>ADDRESS OF THE PROPERTY <span className="text-red-500">*</span></span>}>
-              <textarea className={inputCls} rows={3} value={fields.icicinpaCoverAddressOfTheProperty || ''} onChange={e => handleChange('icicinpaCoverAddressOfTheProperty', e.target.value)} disabled={isReadOnly} required />
+              <textarea className={`${inputCls} text-justify`} rows={3} value={fields.icicinpaCoverAddressOfTheProperty || ''} onChange={e => handleChange('icicinpaCoverAddressOfTheProperty', e.target.value)} disabled={isReadOnly} required />
             </Field>
           </div>
           <div className="border border-red-200 bg-[#fff5f5] rounded-xl p-4 mb-4 relative">
@@ -525,7 +527,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                       disabled={isReadOnly || !fields.icicinpaCoverEnableValueEdit} 
                     />
                     {!fields.icicinpaCoverEnableValueEdit && (
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefilled from Section 7 "Distress Value (80%)"'>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title={`Prefilled from Section 7 "Distress Value (${coverDistressPct}%)"`}>
                         <Lock className="w-5 h-5 text-emerald-800 group-hover:text-emerald-900" />
                       </div>
                     )}
@@ -545,7 +547,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                       disabled={isReadOnly || !fields.icicinpaCoverEnableValueEdit} 
                     />
                     {!fields.icicinpaCoverEnableValueEdit && (
-                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title='Prefilled from Section 7 "Realizable Value (85%)"'>
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help" title={`Prefilled from Section 7 "Realizable Value (${coverRealizePct}%)"`}>
                         <Lock className="w-5 h-5 text-emerald-800 group-hover:text-emerald-900" />
                       </div>
                     )}
@@ -557,7 +559,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
               <textarea
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 rows={3}
                 placeholder="Enter purpose of valuation..."
                 value={fields.icicinpaCoverPurposeOfValuation ?? ''}
@@ -918,7 +920,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
             {/* Property Address */}
             <Field label="Property Address">
               <textarea
-                className={`${inputCls} resize-y`}
+                className={`${inputCls} resize-y text-justify`}
                 rows={3}
                 value={fields.icicinpaPropertyAddress || ''}
                 onChange={e => handleChange('icicinpaPropertyAddress', e.target.value)}
@@ -1368,6 +1370,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                   className={inputCls}
                   value={fields.icicinpaPlotArea || ''}
                   onChange={val => handleChange('icicinpaPlotArea', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -1614,6 +1617,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                   className={inputCls}
                   value={fields.icicinpaCostOfConstruction || ''}
                   onChange={val => handleChange('icicinpaCostOfConstruction', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                 />
@@ -1636,6 +1640,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                   className={inputCls}
                   value={fields.icicinpaCarpetAreaMeasured || ''}
                   onChange={val => handleChange('icicinpaCarpetAreaMeasured', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -1646,7 +1651,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
             <Field label="Property Area(BUA)RCC G+1">
               <textarea
                 rows={3}
-                className={`${inputCls} resize-y`}
+                className={`${inputCls} resize-y text-justify`}
                 value={fields.icicinpaPropertyAreaBua || ''}
                 onChange={e => handleChange('icicinpaPropertyAreaBua', e.target.value)}
                 disabled={isReadOnly}
@@ -1991,7 +1996,8 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                     className={inputCls}
                     value={fields.icicinpaApproxAgeOfProperty || ''}
                     onChange={val => handleChange('icicinpaApproxAgeOfProperty', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Years"
                   />
                 </Field>
@@ -2243,7 +2249,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                       {/* Area (In Sqft) — Prefill from Plot Area / BUA */}
                       <div className="w-full md:w-36">
                         <label className="block text-xs font-semibold text-gray-600 mb-1" title="Prefill/Auto-calculates from Section 7">
-                          Area (In Sqft)
+                          Area (In Sq.ft.)
                         </label>
                         <input
                           type="number"
@@ -2258,7 +2264,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                       {/* Rate per Sqft(INR) */}
                       <div className="w-full md:w-36">
                         <label className="block text-xs font-semibold text-gray-600 mb-1">
-                          Rate per Sqft (INR)
+                          Rate per Sq.ft. (INR)
                         </label>
                         <input
                           type="number"
@@ -2406,9 +2412,9 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
               </h4>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Land Area/Built Up Area/(Sq.Ft.) */}
+                {/* Land Area/Built Up Area/(Sq.ft.) */}
                 <PrefillField
-                  label="Land Area/Built Up Area/(Sq.Ft.)"
+                  label="Land Area/Built Up Area/(Sq.ft.)"
                   type="number"
                   value={fields.icicinpaGovtLandArea}
                   onChange={(val: string) => handleChange('icicinpaGovtLandArea', val)}
@@ -2418,7 +2424,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                 />
 
                 {/* Area Rate (Per Sq. Ft.) */}
-                <Field label="Area Rate (Per Sq. Ft.)">
+                <Field label="Area Rate (Per Sq.ft.)">
                   <input
                     type="number"
                     className={inputCls}
@@ -2430,7 +2436,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
 
                 {/* Constructed Area(BUA) */}
                 <PrefillField
-                  label="Constructed Area(BUA) (Sq.Ft.)"
+                  label="Constructed Area(BUA) (Sq.ft.)"
                   type="number"
                   value={fields.icicinpaGovtConstructedArea}
                   onChange={(val: string) => handleChange('icicinpaGovtConstructedArea', val)}
@@ -2441,7 +2447,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
 
                 {/* Constructed Rate (Per Sq. Ft.) */}
                 <PrefillField
-                  label="Constructed Rate (Per Sq. Ft.)"
+                  label="Constructed Rate (Per Sq.ft.)"
                   type="number"
                   value={fields.icicinpaGovtConstructedRate}
                   onChange={(val: string) => handleChange('icicinpaGovtConstructedRate', val)}
@@ -2504,7 +2510,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                     <input
                       type="text"
                       className={`${inputCls} bg-gray-100 cursor-not-allowed text-gray-700 pr-8`}
-                      value={fields.icicinpaRequestId || 'NA'}
+                      value={fields.icicinpaRequestId || ''}
                       disabled
                       title="Prefill from Request ID (Section 2)"
                     />
@@ -2704,7 +2710,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                   <textarea
                     rows={3}
                     placeholder="Enter violations if any, e.g. No violations observed / Construction as per approved norms..."
-                    className={`${inputCls} resize-y`}
+                    className={`${inputCls} resize-y text-justify`}
                     value={fields.icicinpaViolationsObserved || ''}
                     onChange={e => handleChange('icicinpaViolationsObserved', e.target.value)}
                     disabled={isReadOnly}
@@ -2740,7 +2746,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                 <textarea
                   rows={5}
                   placeholder="Enter evaluator notes, observations, detailed property condition..."
-                  className={`${inputCls} resize-y`}
+                  className={`${inputCls} resize-y text-justify`}
                   value={fields.icicinpaRemarks || ''}
                   onChange={e => handleChange('icicinpaRemarks', e.target.value)}
                   disabled={isReadOnly}
@@ -2878,7 +2884,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                 <textarea
                   rows={2}
                   placeholder="e.g. Valuation recommended and approved as per bank norms..."
-                  className={`${inputCls} resize-y`}
+                  className={`${inputCls} resize-y text-justify`}
                   value={fields.icicinpaApproverRemarks || ''}
                   onChange={e => handleChange('icicinpaApproverRemarks', e.target.value)}
                   disabled={isReadOnly}
@@ -2927,7 +2933,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                     <input
                       type="text"
                       className={`${inputCls} bg-gray-100 cursor-not-allowed text-gray-700 pr-8`}
-                      value={fields.icicinpaApplicationNo || 'NA'}
+                      value={fields.icicinpaApplicationNo || ''}
                       disabled
                       title="Prefill from Section 2"
                     />
@@ -2942,7 +2948,7 @@ export const ICICI_BANK_NPA_CONFIG: BankConfig = {
                     <input
                       type="text"
                       className={`${inputCls} bg-gray-100 cursor-not-allowed text-gray-700 pr-8`}
-                      value={fields.icicinpaCustomerName || 'NA'}
+                      value={fields.icicinpaCustomerName || ''}
                       disabled
                       title="Prefill from Section 2"
                     />

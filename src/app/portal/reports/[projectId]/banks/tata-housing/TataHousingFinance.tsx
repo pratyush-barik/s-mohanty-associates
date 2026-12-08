@@ -98,7 +98,7 @@ export default function TataHousingFinance({
     if (!d.caseType) d.caseType = 'Valuation Report - Self Construction/HEL/HIL';
     if (!d.reportDate) d.reportDate = earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date());
     if (!d.customerName) d.customerName = p.applicantName || p.contactName || '';
-    if (!d.coOwners) d.coOwners = 'NA';
+    if (!d.coOwners) d.coOwners = '';
     if (!d.propertyAddress) {
       d.propertyAddress = p.propertyAddress || '';
     }
@@ -110,7 +110,7 @@ export default function TataHousingFinance({
     if (!d.classOfLocality) d.classOfLocality = 'Middle';
     if (!d.occupancyDetails) d.occupancyDetails = 'Vacant';
     if (!d.monthlyRentals) d.monthlyRentals = 'Rs.(NA) Under construction';
-    if (!d.nameOfLease) d.nameOfLease = 'NA';
+    if (!d.nameOfLease) d.nameOfLease = '';
     if (!d.typeOfProperty) d.typeOfProperty = 'Bungalow';
     if (!d.statusOfProperty) d.statusOfProperty = 'Free Hold';
     if (!d.actualUsage) d.actualUsage = 'Residential (Under-construction)';
@@ -128,7 +128,7 @@ export default function TataHousingFinance({
     if (!d.boundActSouth) d.boundActSouth = '';
 
     if (!d.roadWidth1) d.roadWidth1 = "12'-0\"";
-    if (!d.roadWidth2) d.roadWidth2 = 'NA';
+    if (!d.roadWidth2) d.roadWidth2 = '';
     if (!d.latitude) d.latitude = p.latitude || '';
     if (!d.longitude) d.longitude = p.longitude || '';
     if (!d.urbanRuralClassification) d.urbanRuralClassification = 'Rural';
@@ -137,10 +137,10 @@ export default function TataHousingFinance({
     if (!d.approvalDetailsText) d.approvalDetailsText = '';
     if (!d.approvalPlanDate) d.approvalPlanDate = '';
     if (!d.approvalNo) d.approvalNo = 'Not Mentioned';
-    if (!d.commencementCertDate) d.commencementCertDate = 'NA';
-    if (!d.commencementCertNo) d.commencementCertNo = 'NA';
-    if (!d.occupancyCertDate) d.occupancyCertDate = 'NA';
-    if (!d.occupancyCertNo) d.occupancyCertNo = 'NA';
+    if (!d.commencementCertDate) d.commencementCertDate = '';
+    if (!d.commencementCertNo) d.commencementCertNo = '';
+    if (!d.occupancyCertDate) d.occupancyCertDate = '';
+    if (!d.occupancyCertNo) d.occupancyCertNo = '';
     if (!d.dateStartingConstruction) d.dateStartingConstruction = 'Under-construction';
     if (!d.expectedLifeOfStructure) d.expectedLifeOfStructure = '60-Years';
     if (!d.typeOfStructure) d.typeOfStructure = 'RCC';
@@ -151,8 +151,8 @@ export default function TataHousingFinance({
     // BUA
     if (!d.buaGfApp) d.buaGfApp = '';
     if (!d.buaGfAct) d.buaGfAct = '';
-    if (!d.buaFfApp) d.buaFfApp = 'NA';
-    if (!d.buaFfAct) d.buaFfAct = 'NA';
+    if (!d.buaFfApp) d.buaFfApp = '';
+    if (!d.buaFfAct) d.buaFfAct = '';
     if (!d.buaTotalApp) d.buaTotalApp = '';
     if (!d.buaTotalAct) d.buaTotalAct = '';
 
@@ -634,7 +634,7 @@ export default function TataHousingFinance({
                 <textarea
                   rows={3}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.propertyAddress || ''}
                   onChange={e => handleFieldChange('propertyAddress', e.target.value)}
                 />
@@ -867,8 +867,9 @@ export default function TataHousingFinance({
                 />
               </Field>
 
-              <Field label="Plot Area (Sqft)">
+              <Field label="Plot Area (Sq.ft.)">
                 <UnitInput
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.plotAreaSqft || ''}
@@ -902,8 +903,8 @@ export default function TataHousingFinance({
                 <thead className="bg-slate-900/40 text-slate-300 font-medium border-b border-slate-800">
                   <tr>
                     <th className="p-3">Floor Level</th>
-                    <th className="p-3">Approved BUA (Sqft)</th>
-                    <th className="p-3">Actual BUA (Sqft)</th>
+                    <th className="p-3">Approved BUA (Sq.ft.)</th>
+                    <th className="p-3">Actual BUA (Sq.ft.)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
@@ -1054,9 +1055,10 @@ export default function TataHousingFinance({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Land Area Considered (Sqft)">
+                <Field label="Land Area Considered (Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.landAreaSqft || ''}
                     onChange={val => handleFieldChange('landAreaSqft', val)}
@@ -1064,9 +1066,10 @@ export default function TataHousingFinance({
                   />
                 </Field>
 
-                <Field label="Adopted Land Rate (₹/Sqft)">
+                <Field label="Adopted Land Rate (Rs./Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.landMarketRate || ''}
                     onChange={val => handleFieldChange('landMarketRate', val)}
@@ -1093,9 +1096,10 @@ export default function TataHousingFinance({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Least BUA Considered (Sqft)">
+                <Field label="Least BUA Considered (Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.leastBuaConsidered || ''}
                     onChange={val => handleFieldChange('leastBuaConsidered', val)}
@@ -1103,9 +1107,10 @@ export default function TataHousingFinance({
                   />
                 </Field>
 
-                <Field label="Recommended Construction Rate (₹/Sqft)">
+                <Field label="Recommended Construction Rate (Rs./Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.recommendedConstructionRate || ''}
                     onChange={val => handleFieldChange('recommendedConstructionRate', val)}
@@ -1164,9 +1169,10 @@ export default function TataHousingFinance({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Govt. Land Rate (₹/Sqft)">
+                <Field label="Govt. Land Rate (Rs./Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.govtLandRatePerSqft || ''}
                     onChange={val => handleFieldChange('govtLandRatePerSqft', val)}
@@ -1175,9 +1181,10 @@ export default function TataHousingFinance({
                   />
                 </Field>
 
-                <Field label="Govt. Construction Rate (₹/Sqft)">
+                <Field label="Govt. Construction Rate (Rs./Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.govtConstructionRate || ''}
                     onChange={val => handleFieldChange('govtConstructionRate', val)}
@@ -1197,7 +1204,7 @@ export default function TataHousingFinance({
               <textarea
                 rows={4}
                 disabled={isReadOnly}
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 value={fields.synthesisRemarks || ''}
                 onChange={e => handleFieldChange('synthesisRemarks', e.target.value)}
               />

@@ -112,13 +112,13 @@ export class PDFLICNPARenderer extends PDFBankRenderer {
     const wVal = CONTENT_W - wLabel;
 
     // Row 1: Loan Account No.
-    this.draw2ColRow(wLabel, 'Loan Account No.', d.loanAccountNo || 'NA', true);
+    this.draw2ColRow(wLabel, 'Loan Account No.', d.loanAccountNo || '-', true);
 
     // Row 2: Name of the borrower/s
-    this.draw2ColRow(wLabel, 'Name of the borrower/s', d.borrowerName || 'NA');
+    this.draw2ColRow(wLabel, 'Name of the borrower/s', d.borrowerName || '-');
 
     // Row 3: Property Address
-    this.draw2ColRow(wLabel, 'Property Address', d.propertyAddress || 'NA');
+    this.draw2ColRow(wLabel, 'Property Address', d.propertyAddress || '-');
 
     // Row 4: Carpet/Built-up area of the flat/house
     this.drawBuaBreakdownRow(wLabel);
@@ -126,7 +126,7 @@ export class PDFLICNPARenderer extends PDFBankRenderer {
     // Row 5: Is the property complete in all respect?
     const completeAnswer = d.isPropertyComplete || 'Yes';
     const completeFull = d.propertyCompleteDetails ? `${completeAnswer}\n${d.propertyCompleteDetails}` : completeAnswer;
-    this.draw2ColRow(wLabel, 'Is the property complete in all respect?\nIf not, provide details.', completeFull);
+    this.draw2ColRow(wLabel, 'Is the property complete in all respect?\nIf not, provide details.', completeFull, false, true);
 
     // Row 6: Is the flat/house well maintained? Is it structurally sound?
     this.draw2ColRow(wLabel, 'Is the flat/house well maintained?\nIs it structurally sound?', d.isWellMaintainedAndStructurallySound || 'Yes');
@@ -138,18 +138,15 @@ export class PDFLICNPARenderer extends PDFBankRenderer {
     this.draw2ColRow(wLabel, 'Marketability of the property', d.marketability || 'Good/Fair/Poor');
 
     // Row 9: Any other information
-    this.draw2ColRow(wLabel, 'Any other information which is important and\nmaterial for the case', d.otherImportantInfo || 'NA');
+    this.draw2ColRow(wLabel, 'Any other information which is important and\nmaterial for the case', d.otherImportantInfo || '-', false, true);
 
     this.cursorY += 24;
 
     // Certification statement
     const visitDate = d.visitDate || d.reportDate || '';
     const certText = `I hereby certify that I have visited the above site on dated ${visitDate} personally and have verified details given above.`;
-    const cLines = this.wrapText(certText, CONTENT_W, FONT_SIZE);
-    for (const l of cLines) {
-      this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE });
-      this.cursorY += 14;
-    }
+    const certH = this.drawWrappedTextAt(certText, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE, align: 'justify' });
+    this.cursorY += certH;
 
     this.cursorY += 40;
 
@@ -254,7 +251,7 @@ export class PDFLICNPARenderer extends PDFBankRenderer {
     this.cursorY += rowH;
   }
 
-  private draw2ColRow(wLabel: number, label: string, val: string, isBoldVal = false): void {
+  private draw2ColRow(wLabel: number, label: string, val: string, isBoldVal = false, justifyValue = false): void {
     const wVal = CONTENT_W - wLabel;
     const lLines = this.wrapText(label, wLabel - 8, FONT_SIZE_CAPTION);
     const vLines = this.wrapText(val, wVal - 8, FONT_SIZE_CAPTION);
@@ -263,7 +260,11 @@ export class PDFLICNPARenderer extends PDFBankRenderer {
 
     this.checkPageBreak(rowH);
     this.drawCell(MARGIN_L, this.cursorY, wLabel, rowH, label, { fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + wLabel, this.cursorY, wVal, rowH, val, { bold: isBoldVal, fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + wLabel, this.cursorY, wVal, rowH, val, {
+      bold: isBoldVal,
+      fontSize: FONT_SIZE_CAPTION,
+      align: justifyValue ? 'justify' : 'left',
+    });
     this.cursorY += rowH;
   }
 

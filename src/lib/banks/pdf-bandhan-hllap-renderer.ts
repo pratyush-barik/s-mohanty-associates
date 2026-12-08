@@ -158,7 +158,7 @@ export function convertAreaToSqft(
     : rounded.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return {
     sqft: rounded,
-    sqftStr: `${formatted} sqft.`,
+    sqftStr: `${formatted} Sq.ft.`,
   };
 }
 
@@ -202,9 +202,9 @@ export function formatAreaOfLandStatement(
     if (pNum > 0) {
       const rounded = Math.round((pNum + Number.EPSILON) * 100) / 100;
       const f = rounded % 1 === 0 ? formatCurrencyINR(rounded) : rounded.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      return { statement: `${f} sqft.`, sqft: rounded, sqftStr: `${f} sqft.` };
+      return { statement: `${f} Sq.ft.`, sqft: rounded, sqftStr: `${f} Sq.ft.` };
     }
-    return { statement: primaryVal ? `${primaryVal} sqft.` : (rawResult || ''), sqft: 0, sqftStr: '' };
+    return { statement: primaryVal ? `${primaryVal} Sq.ft.` : (rawResult || ''), sqft: 0, sqftStr: '' };
   }
 
   if (unit === 'ACRE_DEC') {
@@ -220,9 +220,9 @@ export function formatAreaOfLandStatement(
       const f = sqft % 1 === 0 ? formatCurrencyINR(sqft) : sqft.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const decsStr = totalAcres.toFixed(3);
       return {
-        statement: `(AC.${decsStr}Decs) i.e. ${f} sqft.`,
+        statement: `(AC.${decsStr}Decs) i.e. ${f} Sq.ft.`,
         sqft,
-        sqftStr: `${f} sqft.`,
+        sqftStr: `${f} Sq.ft.`,
       };
     }
     return { statement: rawResult || '', sqft: 0, sqftStr: '' };
@@ -233,9 +233,9 @@ export function formatAreaOfLandStatement(
       const sqft = Math.round(((pNum * 435.6) + Number.EPSILON) * 100) / 100;
       const f = sqft % 1 === 0 ? formatCurrencyINR(sqft) : sqft.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return {
-        statement: `(${pNum} Decs) i.e. ${f} sqft.`,
+        statement: `(${pNum} Decs) i.e. ${f} Sq.ft.`,
         sqft,
-        sqftStr: `${f} sqft.`,
+        sqftStr: `${f} Sq.ft.`,
       };
     }
     return { statement: rawResult || '', sqft: 0, sqftStr: '' };
@@ -247,9 +247,9 @@ export function formatAreaOfLandStatement(
       const f = sqft % 1 === 0 ? formatCurrencyINR(sqft) : sqft.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const fNum = pNum % 1 === 0 ? formatCurrencyINR(pNum) : pNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return {
-        statement: `(${fNum} Sq.Yds) i.e. ${f} sqft.`,
+        statement: `(${fNum} Sq.yd.) i.e. ${f} Sq.ft.`,
         sqft,
-        sqftStr: `${f} sqft.`,
+        sqftStr: `${f} Sq.ft.`,
       };
     }
     return { statement: rawResult || '', sqft: 0, sqftStr: '' };
@@ -261,9 +261,9 @@ export function formatAreaOfLandStatement(
       const f = sqft % 1 === 0 ? formatCurrencyINR(sqft) : sqft.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const fNum = pNum % 1 === 0 ? formatCurrencyINR(pNum) : pNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return {
-        statement: `(${fNum} Sq.Mtr) i.e. ${f} sqft.`,
+        statement: `(${fNum} Sq.m.) i.e. ${f} Sq.ft.`,
         sqft,
-        sqftStr: `${f} sqft.`,
+        sqftStr: `${f} Sq.ft.`,
       };
     }
     return { statement: rawResult || '', sqft: 0, sqftStr: '' };
@@ -274,9 +274,9 @@ export function formatAreaOfLandStatement(
       const sqft = Math.round(((pNum * 1089) + Number.EPSILON) * 100) / 100;
       const f = sqft % 1 === 0 ? formatCurrencyINR(sqft) : sqft.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return {
-        statement: `(${pNum} Guntha) i.e. ${f} sqft.`,
+        statement: `(${pNum} Guntha) i.e. ${f} Sq.ft.`,
         sqft,
-        sqftStr: `${f} sqft.`,
+        sqftStr: `${f} Sq.ft.`,
       };
     }
     return { statement: rawResult || '', sqft: 0, sqftStr: '' };
@@ -430,7 +430,7 @@ export interface BandhanHLLAPReportFields {
   expectedCompletionDate?: string;
   dateCommencementCompletion?: string;
   areaOfLand?: string;
-  areaOfLandUnit?: 'ACRE_DEC' | 'DECIMAL' | 'SQFT' | 'SQYD' | 'SQMT' | 'GUNTHA';
+  areaOfLandUnit?: 'ACRE_DEC' | 'DECIMAL' | 'SQ.FT.' | 'SQYD' | 'SQMT' | 'GUNTHA';
   areaOfLandValue?: string;
   areaOfLandSqft?: string;
   areaOfLandAcres?: string;
@@ -591,7 +591,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L + this.colSl, this.cursorY, this.colPts, rowH, points, {
       bold: isBoldPts,
       fontSize,
-      align: 'left',
+      align: 'justify',
       vAlign: 'top',
     });
 
@@ -599,7 +599,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L + this.colSl + this.colPts, this.cursorY, this.colRem, rowH, remText, {
       bold: isBoldRem,
       fontSize,
-      align: 'left',
+      align: 'justify',
       vAlign: 'top',
     });
 
@@ -757,13 +757,13 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
       this.drawCell(MARGIN_L + this.colSl, this.cursorY, this.colPts, rowH, item.pts, {
         bold: isBoldPts,
         fontSize: fs,
-        align: 'left',
+        align: 'justify',
         vAlign: 'middle',
       });
       this.drawCell(MARGIN_L + this.colSl + this.colPts, this.cursorY, this.colRem, rowH, item.rem ?? '', {
         bold: isBoldRem,
         fontSize: fs,
-        align: 'left',
+        align: 'justify',
         vAlign: 'middle',
       });
       this.cursorY += rowH;
@@ -870,7 +870,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     if (fields.recommendedValuationFormulaLocked !== false || !val30) {
       if (landArea30 > 0 && rate30 > 0 && calcVal30 > 0) {
-        val30 = `Rs.${fields.plotRate || rate30}/- * ${formatCurrencyINR(landArea30)} sqft = Rs.${formatCurrencyINR(calcVal30)}/-`;
+        val30 = `Rs.${fields.plotRate || rate30}/- * ${formatCurrencyINR(landArea30)} Sq.ft. = Rs.${formatCurrencyINR(calcVal30)}/-`;
       } else if (calcVal30 > 0) {
         val30 = `Rs.${formatCurrencyINR(calcVal30)}/-`;
       } else if (fields.recommendedValueOfProperty) {
@@ -882,7 +882,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     // 31. Recommended rate & value of plot (unified Sl. No.)
     const cleanPlotValue31 = (landArea30 > 0 && rate30 > 0 && calcVal30 > 0)
-      ? `Rs.${fields.plotRate || rate30}/- * ${formatCurrencyINR(landArea30)} sqft = Rs.${formatCurrencyINR(calcVal30)}/-`
+      ? `Rs.${fields.plotRate || rate30}/- * ${formatCurrencyINR(landArea30)} Sq.ft. = Rs.${formatCurrencyINR(calcVal30)}/-`
       : (fields.plotValueBreakdown || '');
 
     this.drawMultiRowQuestion('31.', [
@@ -896,9 +896,9 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
       const minNum = parseNum(fields.rateOfCostOfConstructionMin || fields.annexureMarketEnquiryMinRate || '');
       const maxNum = parseNum(fields.rateOfCostOfConstructionMax || fields.annexureMarketEnquiryMaxRate || '');
       if (minNum > 0 && maxNum > 0 && minNum !== maxNum) {
-        val32 = `Rs.${formatCurrencyINR(minNum)}/- to Rs.${formatCurrencyINR(maxNum)}/- per sqft`;
+        val32 = `Rs.${formatCurrencyINR(minNum)}/- to Rs.${formatCurrencyINR(maxNum)}/- per Sq.ft.`;
       } else if (minNum > 0 || maxNum > 0) {
-        val32 = `Rs.${formatCurrencyINR(minNum || maxNum)}/- per sqft`;
+        val32 = `Rs.${formatCurrencyINR(minNum || maxNum)}/- per Sq.ft.`;
       }
     }
     this.drawBandhanRow('32.', 'Recommended rate of cost of construction', val32);
@@ -970,7 +970,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     if (fields.valuationGovtRateLocked !== false || !val36) {
       if (rateGovtNum > 0 && areaGovtNum > 0 && calcGovtVal > 0) {
-        val36 = `Rs.${formatCurrencyINR(rateGovtNum)}/- Per sqft * ${formatCurrencyINR(areaGovtNum)}sqft. = Rs.${formatCurrencyINR(calcGovtVal)}/-`;
+        val36 = `Rs.${formatCurrencyINR(rateGovtNum)}/- Per Sq.ft. * ${formatCurrencyINR(areaGovtNum)}Sq.ft. = Rs.${formatCurrencyINR(calcGovtVal)}/-`;
       }
     }
     this.drawBandhanRow('36.', 'Valuation according to Govt. rate', val36 || '');
@@ -1017,7 +1017,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
           fields.propertyArea || ''
         ).statement;
       } else if (fields.propertyArea) {
-        val39 = `${fields.propertyArea} sqft.`;
+        val39 = `${fields.propertyArea} Sq.ft.`;
       }
     }
     this.drawBandhanRow('39.', 'Area of land', val39 || '');
@@ -1033,7 +1033,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
         val40 = `Rs.${formatCurrencyINR(num40)}/-`;
       }
     }
-    this.drawBandhanRow('40.', 'Expected cost of the project', val40 || 'NA');
+    this.drawBandhanRow('40.', 'Expected cost of the project', val40 || '-');
   }
 
   /**
@@ -1151,9 +1151,9 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const colW4 = colW2;
 
     const rows = [
-      { l1: 'Layout approval No.', v1: fields.layoutApprovalNo || 'NA', l2: 'Building plan approval No.', v2: fields.buildingPlanApprovalNo || 'NA' },
-      { l1: 'Date of approval', v1: fields.layoutApprovalDate || 'NA', l2: 'Date of approval', v2: fields.buildingPlanApprovalDate || 'NA' },
-      { l1: 'Expiry date', v1: fields.layoutExpiryDate || 'NA', l2: 'Expiry date', v2: fields.buildingPlanExpiryDate || 'NA' },
+      { l1: 'Layout approval No.', v1: fields.layoutApprovalNo || '-', l2: 'Building plan approval No.', v2: fields.buildingPlanApprovalNo || '-' },
+      { l1: 'Date of approval', v1: fields.layoutApprovalDate || '-', l2: 'Date of approval', v2: fields.buildingPlanApprovalDate || '-' },
+      { l1: 'Expiry date', v1: fields.layoutExpiryDate || '-', l2: 'Expiry date', v2: fields.buildingPlanExpiryDate || '-' },
     ];
 
     const rowHeights: number[] = [];
@@ -1214,7 +1214,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const items = [
       { pts: 'Copy of sanctioned plan provided. Plan No:', rem: fields.sanctionedPlanProvided || '' },
       { pts: 'And approved by', rem: fields.planApprovedBy || fields.approvalAuthority || '' },
-      { pts: 'Copy of deed provided. Deed No:', rem: fields.deedProvided || 'NA' },
+      { pts: 'Copy of deed provided. Deed No:', rem: fields.deedProvided || '-' },
       { pts: 'Comments, if any:', rem: fields.comments || '' },
       { pts: 'Construction details:', rem: fields.constructionDetails || defaultConstDetails },
     ];
@@ -1258,9 +1258,9 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     // Calculate dynamic header height to prevent text overflow
     const h1 = this.cellHeight('Floor level', colW1, { bold: true, fontSize: FONT_SIZE_SMALL });
-    const h2 = this.cellHeight('As measured\n(In sqft.)', colW2, { bold: true, fontSize: FONT_SIZE_SMALL });
-    const h3 = this.cellHeight('Built-up area\nAs per sanctioned\nplan (in sqft)', colW3, { bold: true, fontSize: FONT_SIZE_SMALL });
-    const h4 = this.cellHeight('Built-up area\nAs per sale deed\n(In sqft.)', colW4, { bold: true, fontSize: FONT_SIZE_SMALL });
+    const h2 = this.cellHeight('As measured\n(In Sq.ft.)', colW2, { bold: true, fontSize: FONT_SIZE_SMALL });
+    const h3 = this.cellHeight('Built-up area\nAs per sanctioned\nplan (in Sq.ft.)', colW3, { bold: true, fontSize: FONT_SIZE_SMALL });
+    const h4 = this.cellHeight('Built-up area\nAs per sale deed\n(In Sq.ft.)', colW4, { bold: true, fontSize: FONT_SIZE_SMALL });
     const h5 = this.cellHeight('Current\nusage', colW5, { bold: true, fontSize: FONT_SIZE_SMALL });
     const h6 = this.cellHeight('Approved\nusage', colW6, { bold: true, fontSize: FONT_SIZE_SMALL });
     const headerH = Math.max(34, h1, h2, h3, h4, h5, h6);
@@ -1301,7 +1301,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
       const validFloors = fields.floors.filter(f => (parseFloat(String(f.sanctionedArea).replace(/[^0-9.-]/g, '')) || 0) > 0 || (parseFloat(String(f.measuredArea).replace(/[^0-9.-]/g, '')) || 0) > 0);
       const prefix = validFloors.length > 1 ? `G+${validFloors.length - 1} ` : (validFloors.length === 1 ? 'GF ' : '');
       if (bVal > 0) {
-        buaDisplay = `${prefix}Total BUA = ${bVal}sqft.`;
+        buaDisplay = `${prefix}Total BUA = ${bVal}Sq.ft.`;
       }
     }
 
@@ -1311,7 +1311,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
       { l: 'Remarks on construction:(Good / Bad)', v: fields.remarksOnConstruction || '' },
       { l: 'Compliances with sanction plan:(Yes / No)', v: fields.complianceWithPlan || '' },
       { l: 'Quality of construction:(Good/ Bad)', v: fields.qualityOfConstruction || 'Good' },
-      { l: 'Construction has been made as per Plan', v: fields.constructionAsPerPlan || 'NA' },
+      { l: 'Construction has been made as per Plan', v: fields.constructionAsPerPlan || '-' },
     ];
 
     const suppHeights: number[] = [];
@@ -1352,9 +1352,9 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     // 6-col header
     this.drawCell(MARGIN_L + colSl, this.cursorY, colW1, headerH, 'Floor level', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
-    this.drawCell(MARGIN_L + colSl + colW1, this.cursorY, colW2, headerH, 'As measured\n(In sqft.)', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
-    this.drawCell(MARGIN_L + colSl + colW1 + colW2, this.cursorY, colW3, headerH, 'Built-up area\nAs per sanctioned\nplan (in sqft)', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
-    this.drawCell(MARGIN_L + colSl + colW1 + colW2 + colW3, this.cursorY, colW4, headerH, 'Built-up area\nAs per sale deed\n(In sqft.)', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
+    this.drawCell(MARGIN_L + colSl + colW1, this.cursorY, colW2, headerH, 'As measured\n(In Sq.ft.)', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
+    this.drawCell(MARGIN_L + colSl + colW1 + colW2, this.cursorY, colW3, headerH, 'Built-up area\nAs per sanctioned\nplan (in Sq.ft.)', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
+    this.drawCell(MARGIN_L + colSl + colW1 + colW2 + colW3, this.cursorY, colW4, headerH, 'Built-up area\nAs per sale deed\n(In Sq.ft.)', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
     this.drawCell(MARGIN_L + colSl + colW1 + colW2 + colW3 + colW4, this.cursorY, colW5, headerH, 'Current\nusage', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
     this.drawCell(MARGIN_L + colSl + colW1 + colW2 + colW3 + colW4 + colW5, this.cursorY, colW6, headerH, 'Approved\nusage', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
     this.cursorY += headerH;
@@ -1406,7 +1406,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const valH2 = this.cellHeight(fields.setbackBack || '', colW2, { fontSize: TABLE_FONT_SIZE });
     const valH3 = this.cellHeight(fields.setbackSide1 || '', colW3, { fontSize: TABLE_FONT_SIZE });
     const valH4 = this.cellHeight(fields.setbackSide2 || '', colW4, { fontSize: TABLE_FONT_SIZE });
-    const valH5 = this.cellHeight(fields.noOfFlatsPerFloor || 'NA', colW5, { fontSize: TABLE_FONT_SIZE });
+    const valH5 = this.cellHeight(fields.noOfFlatsPerFloor || '-', colW5, { fontSize: TABLE_FONT_SIZE });
     const dataRowH = Math.max(TABLE_MIN_ROW_H, valH1, valH2, valH3, valH4, valH5);
 
     const totalH = hHeader + subHeaderH + dataRowH;
@@ -1442,7 +1442,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L + colSl + colW1, this.cursorY, colW2, dataRowH, fields.setbackBack || '', { bold: false, fontSize: TABLE_FONT_SIZE, align: 'center', vAlign: 'middle' });
     this.drawCell(MARGIN_L + colSl + colW1 * 2, this.cursorY, colW3, dataRowH, fields.setbackSide1 || '', { bold: false, fontSize: TABLE_FONT_SIZE, align: 'center', vAlign: 'middle' });
     this.drawCell(MARGIN_L + colSl + colW1 * 3, this.cursorY, colW4, dataRowH, fields.setbackSide2 || '', { bold: false, fontSize: TABLE_FONT_SIZE, align: 'center', vAlign: 'middle' });
-    this.drawCell(MARGIN_L + colSl + colW1 * 4, this.cursorY, colW5, dataRowH, fields.noOfFlatsPerFloor || 'NA', { bold: false, fontSize: TABLE_FONT_SIZE, align: 'center', vAlign: 'middle' });
+    this.drawCell(MARGIN_L + colSl + colW1 * 4, this.cursorY, colW5, dataRowH, fields.noOfFlatsPerFloor || '-', { bold: false, fontSize: TABLE_FONT_SIZE, align: 'center', vAlign: 'middle' });
     this.cursorY += dataRowH;
   }
 
@@ -1560,14 +1560,14 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     const defaultNdmaStructure = fields.typeOfStructure ? getNdmaStructureTypeForStructure(fields.typeOfStructure) : 'NA';
     const ndmaRows = [
-      { l1: 'Concrete Grade', v1: fields.ndmaConcreteGrade || 'NA', l2: 'Horizontal floor type', v2: fields.ndmaHorizontalFloorType || 'NA' },
-      { l1: 'Seismic Zone', v1: fields.ndmaSeismicZone || 'NA', l2: 'Steel Grade', v2: fields.ndmaSteelGrade || 'NA' },
-      { l1: 'Flood Prone Area', v1: fields.ndmaFloodProne || 'NA', l2: 'Urban Floods', v2: fields.ndmaUrbanFloods || 'NA' },
-      { l1: 'Environment Exposure\nCondition', v1: fields.ndmaEnvironmentExposure || 'NA', l2: 'Soil Slope vulnerable to\nlandslide', v2: fields.ndmaSoilSlopeLandslide || 'NA' },
-      { l1: 'Wind / Cyclones', v1: fields.ndmaWindCyclones || 'NA', l2: 'Tsunami', v2: fields.ndmaTsunami || 'NA' },
-      { l1: 'Height of building above\nground level', v1: fields.ndmaHeightAboveGround || 'NA', l2: 'Coastal Regulatory Zone\n(CRZ)', v2: fields.ndmaCRZ || 'NA' },
-      { l1: 'Nature of Building\n/Wing/Tower', v1: fields.ndmaNatureOfBuilding || 'NA', l2: 'Function of use', v2: fields.ndmaFunctionOfUse || fields.actualUsage || fields.approvedUsage || 'Residential' },
-      { l1: 'Type of Foundation', v1: fields.ndmaFoundationType || 'NA', l2: 'Type of Structure', v2: fields.ndmaStructureType || defaultNdmaStructure },
+      { l1: 'Concrete Grade', v1: fields.ndmaConcreteGrade || '-', l2: 'Horizontal floor type', v2: fields.ndmaHorizontalFloorType || '-' },
+      { l1: 'Seismic Zone', v1: fields.ndmaSeismicZone || '-', l2: 'Steel Grade', v2: fields.ndmaSteelGrade || '-' },
+      { l1: 'Flood Prone Area', v1: fields.ndmaFloodProne || '-', l2: 'Urban Floods', v2: fields.ndmaUrbanFloods || '-' },
+      { l1: 'Environment Exposure\nCondition', v1: fields.ndmaEnvironmentExposure || '-', l2: 'Soil Slope vulnerable to\nlandslide', v2: fields.ndmaSoilSlopeLandslide || '-' },
+      { l1: 'Wind / Cyclones', v1: fields.ndmaWindCyclones || '-', l2: 'Tsunami', v2: fields.ndmaTsunami || '-' },
+      { l1: 'Height of building above\nground level', v1: fields.ndmaHeightAboveGround || '-', l2: 'Coastal Regulatory Zone\n(CRZ)', v2: fields.ndmaCRZ || '-' },
+      { l1: 'Nature of Building\n/Wing/Tower', v1: fields.ndmaNatureOfBuilding || '-', l2: 'Function of use', v2: fields.ndmaFunctionOfUse || fields.actualUsage || fields.approvedUsage || 'Residential' },
+      { l1: 'Type of Foundation', v1: fields.ndmaFoundationType || '-', l2: 'Type of Structure', v2: fields.ndmaStructureType || defaultNdmaStructure },
     ];
 
     for (const r of ndmaRows) {
@@ -1639,9 +1639,9 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     const relPoints = [
       { prefix: 'i) PURPOSE OF VALUATION: ', text: fields.annexurePurpose ?? fields.purpose ?? '' },
-      { prefix: 'ii) Govt. guideline value of land: ', text: fields.annexureGovtGuideline || `Rs.${gRate}/- per sqft (As per IGR, Odisha Govt. Website)` },
-      { prefix: 'iii) ', text: fields.annexureMarketEnquiry || `From local enquiry and market investigation it reveals that the rate for vacant, developed BASTU land in-and-around the site varies between @Rs. ${minMkt} per sqft to @ Rs. ${maxMkt} per sqft, depending upon, location, sites, width of the abutting road, shape, size, neighbourhood area and other factors. Thus @Rs. ${fields.plotRate || ''} per sqft decimal reasonably be taken as land value for the above stated case for the purpose of valuation.` },
-      { prefix: 'iv) ', text: fields.annexureCpwdBaseRate || `The base rate of construction has been considered at ₹${cpwdBase} per sq. ft. for ${structPhrase} for the ${locCity} location. An additional ₹${extraAmenities} per sq. ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || ''} per sq. ft. of Super built-up area (SBUA).` },
+      { prefix: 'ii) Govt. guideline value of land: ', text: fields.annexureGovtGuideline || `Rs.${gRate}/- per Sq.ft. (As per IGR, Odisha Govt. Website)` },
+      { prefix: 'iii) ', text: fields.annexureMarketEnquiry || `From local enquiry and market investigation it reveals that the rate for vacant, developed BASTU land in-and-around the site varies between @Rs. ${minMkt} per Sq.ft. to @ Rs. ${maxMkt} per Sq.ft., depending upon, location, sites, width of the abutting road, shape, size, neighbourhood area and other factors. Thus @Rs. ${fields.plotRate || ''} per Sq.ft. decimal reasonably be taken as land value for the above stated case for the purpose of valuation.` },
+      { prefix: 'iv) ', text: fields.annexureCpwdBaseRate || `The base rate of construction has been considered at ₹${cpwdBase} per Sq.ft. for ${structPhrase} for the ${locCity} location. An additional ₹${extraAmenities} per Sq.ft. has been accounted for towards extra amenities such as interior improvement works, fixed furniture, false ceiling, cupboards, modular kitchen, and premium quality electrical, sanitary fittings, and fixtures. Accordingly, the overall cost of the building is assessed at ₹${fields.rateOfCostOfConstruction || ''} per Sq.ft. of Super built-up area (SBUA).` },
       { prefix: 'v) ', text: 'Considering the above CPWD rate, CPWD specification and the specification of the house under consideration, cost of construction for the above building may reasonably be taken as under: -' },
     ];
 
@@ -1655,12 +1655,12 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const colStruc = CONTENT_W / 2;
     const colCost = CONTENT_W / 2;
     const h1 = this.cellHeight('Structures', colStruc, { bold: true, fontSize: TABLE_FONT_SIZE });
-    const h2 = this.cellHeight('Adopted Cost of Construction Rs. /Sqft. of BUA', colCost, { bold: true, fontSize: TABLE_FONT_SIZE });
+    const h2 = this.cellHeight('Adopted Cost of Construction Rs. /Sq.ft. of BUA', colCost, { bold: true, fontSize: TABLE_FONT_SIZE });
     const headerH = Math.max(TABLE_MIN_ROW_H, h1, h2);
 
     this.checkPageBreak(headerH + TABLE_MIN_ROW_H * 2);
     this.drawCell(MARGIN_L, this.cursorY, colStruc, headerH, 'Structures', { bold: true, fontSize: TABLE_FONT_SIZE, align: 'center', vAlign: 'middle' });
-    this.drawCell(MARGIN_L + colStruc, this.cursorY, colCost, headerH, 'Adopted Cost of Construction Rs. /Sqft. of BUA', { bold: true, fontSize: TABLE_FONT_SIZE, align: 'center', vAlign: 'middle' });
+    this.drawCell(MARGIN_L + colStruc, this.cursorY, colCost, headerH, 'Adopted Cost of Construction Rs. /Sq.ft. of BUA', { bold: true, fontSize: TABLE_FONT_SIZE, align: 'center', vAlign: 'middle' });
     this.cursorY += headerH;
 
     const rawRate = (fields.rateOfCostOfConstruction || '').trim();
@@ -1669,7 +1669,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
       if (/^Rs\./i.test(rawRate) || rawRate.includes('per sqft') || rawRate.includes('/-')) {
         defaultCost = rawRate;
       } else {
-        defaultCost = `Rs.${rawRate}/- per sqft.`;
+        defaultCost = `Rs.${rawRate}/- per Sq.ft.`;
       }
     }
     const defaultStruct = `${structName} Roofing ${fields.floors && fields.floors.length > 1 ? 'All Floors' : 'Ground Floor'}`;
@@ -1681,7 +1681,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     for (const a of adopted) {
       const sText = a.structure || defaultStruct;
       let cText = a.cost || defaultCost;
-      cText = cText.replace(/^Rs\.Rs\./i, 'Rs.').replace(/\/-\s*per\s*sqft\/?-\s*per\s*sqft\.?/i, '/- per sqft.');
+      cText = cText.replace(/^Rs\.Rs\./i, 'Rs.').replace(/\/-\s*per\s*sqft\/?-\s*per\s*sqft\.?/i, '/- per Sq.ft.');
 
       const rh1 = this.cellHeight(sText, colStruc, { fontSize: TABLE_FONT_SIZE });
       const rh2 = this.cellHeight(cText, colCost, { fontSize: TABLE_FONT_SIZE });
@@ -1774,8 +1774,8 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const rawLandArea = fields.annexureLandArea || fields.propertyArea || fields.areaOfLand || '';
     const parsedSqft = parseSqftFromArea(rawLandArea, fields.propertyAreaUnit, fields.propertyAreaValue);
     const cleanAreaStr = parsedSqft > 0
-      ? `${formatCurrencyINR(parsedSqft)} sqft.`
-      : (rawLandArea ? (rawLandArea.includes('i.e.') ? rawLandArea.split('i.e.')[1].trim() : rawLandArea) : '10,890 sqft.');
+      ? `${formatCurrencyINR(parsedSqft)} Sq.ft.`
+      : (rawLandArea ? (rawLandArea.includes('i.e.') ? rawLandArea.split('i.e.')[1].trim() : rawLandArea) : '10,890 Sq.ft.');
 
     const rateNum = parseNum(adoptedRate);
     const calcValNum = (parsedSqft > 0 && rateNum > 0) ? Math.round(parsedSqft * rateNum) : parseNum(fields.annexureLandValue || fields.netValueLand);
@@ -1802,7 +1802,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
     const drcW8 = CONTENT_W - drcW1 - drcW2 - drcW3 - drcW4 - drcW5 - drcW6 - drcW7; // ~100.28 pt Value
 
     const drcH1 = this.cellHeight('Particulars', drcW1, { bold: true, fontSize: FONT_SIZE_SMALL });
-    const drcH2 = this.cellHeight('Area\nin Sqft.', drcW2, { bold: true, fontSize: FONT_SIZE_SMALL });
+    const drcH2 = this.cellHeight('Area\nin Sq.ft.', drcW2, { bold: true, fontSize: FONT_SIZE_SMALL });
     const drcH3 = this.cellHeight('Year\nof\nConst.', drcW3, { bold: true, fontSize: FONT_SIZE_SMALL });
     const drcH4 = this.cellHeight('Life\nin\nYrs.', drcW4, { bold: true, fontSize: FONT_SIZE_SMALL });
     const drcH5 = this.cellHeight('Cost of\nconstructi\non', drcW5, { bold: true, fontSize: FONT_SIZE_SMALL });
@@ -1813,7 +1813,7 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
 
     this.checkPageBreak(drcHeaderH + TABLE_MIN_ROW_H * 3);
     this.drawCell(MARGIN_L, this.cursorY, drcW1, drcHeaderH, 'Particulars', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
-    this.drawCell(MARGIN_L + drcW1, this.cursorY, drcW2, drcHeaderH, 'Area\nin Sqft.', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
+    this.drawCell(MARGIN_L + drcW1, this.cursorY, drcW2, drcHeaderH, 'Area\nin Sq.ft.', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
     this.drawCell(MARGIN_L + drcW1 + drcW2, this.cursorY, drcW3, drcHeaderH, 'Year\nof\nConst.', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
     this.drawCell(MARGIN_L + drcW1 + drcW2 + drcW3, this.cursorY, drcW4, drcHeaderH, 'Life\nin\nYrs.', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
     this.drawCell(MARGIN_L + drcW1 + drcW2 + drcW3 + drcW4, this.cursorY, drcW5, drcHeaderH, 'Cost of\nconstructi\non', { bold: true, fontSize: FONT_SIZE_SMALL, align: 'center', vAlign: 'middle' });
@@ -2214,20 +2214,26 @@ export class PDFBandhanHLLAPRenderer extends PDFBankRenderer {
    */
   private drawParagraph(
     text: string,
-    options: { bold?: boolean; fontSize?: number; align?: 'left' | 'center' | 'right' } = {}
+    options: { bold?: boolean; fontSize?: number; align?: 'left' | 'center' | 'right' | 'justify' } = {}
   ): void {
     const fontSize = options.fontSize || TABLE_FONT_SIZE;
     const isBold = options.bold || false;
+    const align = options.align ?? 'justify';
     const lineH = Math.round(fontSize * 1.35);
-    const lines = this.wrapText(text, CONTENT_W, fontSize, isBold);
+    const items = this.wrapTextWithParagraphs(text, CONTENT_W, fontSize, isBold);
 
-    for (const line of lines) {
+    for (const { line, isParaEnd } of items) {
       this.checkPageBreak(lineH);
+      if (align === 'justify' && !isParaEnd) {
+        this.drawJustifiedTextLine(line, MARGIN_L, this.cursorY, CONTENT_W, { fontSize, bold: isBold });
+        this.cursorY += lineH;
+        continue;
+      }
       let x = MARGIN_L;
-      if (options.align === 'center') {
+      if (align === 'center') {
         const textW = (isBold ? this.fontBold : this.fontRegular).widthOfTextAtSize(this.sanitizeText(line), fontSize);
         x = MARGIN_L + (CONTENT_W - textW) / 2;
-      } else if (options.align === 'right') {
+      } else if (align === 'right') {
         const textW = (isBold ? this.fontBold : this.fontRegular).widthOfTextAtSize(this.sanitizeText(line), fontSize);
         x = MARGIN_L + CONTENT_W - textW;
       }

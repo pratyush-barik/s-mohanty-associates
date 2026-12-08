@@ -1,11 +1,11 @@
 'use client';
-import { parseSafeFloat } from '@/lib/bank-input-constraints';
+import { parseSafeFloat, sanitizePercentage } from '@/lib/bank-input-constraints';
 import React, { useState, ReactNode } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig, resolveInitialPurposeValue } from '@/lib/bank-fields';
 import { PDFCanaraBankRenderer } from '@/lib/banks/pdf-canara-bank-renderer';
 import * as XLSX from 'xlsx';
-import { Field, UnitInput, SelectWithCustom, inputCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
+import { Field, UnitInput, SelectWithCustom, inputCls, textareaCls, BaseDateInput, SignatureStampControl, DocumentsProvidedCheckboxGroup } from '../BaseBankReportComponents';
 import { Lock } from 'lucide-react';
 import { rupeesInWords } from '@/lib/numberToWords';
 
@@ -207,6 +207,7 @@ function AutoCalcField({ label, fieldKey, fields, handleChange, isReadOnly, calc
           value={fields[fieldKey]}
           onChange={val => handleChange(fieldKey, val)}
           suffix={suffix}
+          naToggle
           disabled={isReadOnly}
         />
       ) : (
@@ -458,6 +459,8 @@ export const CANARA_BANK_CONFIG: BankConfig = {
     canaraRealizableValue: '',
     canaraForcedSaleValue: '',
     canaraGovtValue: '',
+    canaraRealizablePct: '95',
+    canaraDistressPct: '85',
     canaraBankBranchDetails: 'CANARA BANK, BARAMUNDA BRANCH, BHUBANESWAR, DIST: KHURDA, ODISHA', canaraBankBranchDetailsEditOn: false,
     canaraAsOnDate: '2026-02-20', canaraAsOnDateEditOn: false,
     canaraAddressee: 'TO, THE BRANCH MANAGER,', canaraAddresseeEditOn: false,
@@ -563,10 +566,17 @@ export const CANARA_BANK_CONFIG: BankConfig = {
         const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseSafeFloat(fields[`canaraMisc_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
         const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseSafeFloat(fields[`canaraService_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
 
+        const realizablePctRaw = fields.canaraRealizablePct !== undefined ? String(fields.canaraRealizablePct) : '95';
+        const distressPctRaw = fields.canaraDistressPct !== undefined ? String(fields.canaraDistressPct) : '85';
+        const realizablePct = realizablePctRaw === '' ? 0 : Math.min(100, parseSafeFloat(realizablePctRaw) || 0);
+        const distressPct = distressPctRaw === '' ? 0 : Math.min(100, parseSafeFloat(distressPctRaw) || 0);
+        const realizablePctLabel = realizablePctRaw !== '' ? realizablePctRaw : '0';
+        const distressPctLabel = distressPctRaw !== '' ? distressPctRaw : '0';
+
         const calcTotalGovt = landGovtValue;
         const calcTotalMarket = landMarketValue + buildingMarketValue + amenitiesMarketValue + miscMarketValue + servicesMarketValue;
-        const calcTotalRealizable = calcTotalMarket * 0.95;
-        const calcTotalDistress = calcTotalMarket * 0.85;
+        const calcTotalRealizable = calcTotalMarket * (realizablePct / 100);
+        const calcTotalDistress = calcTotalMarket * (distressPct / 100);
 
         const presentMarketValue = Math.round(calcTotalMarket / 1000) * 1000;
         const realizableValue = Math.round(calcTotalRealizable / 1000) * 1000;
@@ -582,7 +592,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
           <div className="rounded-xl p-5 space-y-4 border border-blue-200" style={{ backgroundColor: '#e6f2ff' }}>
             <h3 className="font-bold text-gray-700 border-b border-blue-200 pb-2">BANK & REPORT HEADER</h3>
             <Field label="BANK & BRANCH DETAILS">
-              <textarea className={inputCls} rows={2} value={fields.canaraBankBranchDetails || ''} onChange={e => handleChange('canaraBankBranchDetails', e.target.value)} disabled={isReadOnly} placeholder="e.g., CANARA BANK, BARAMUNDA BRANCH, BHUBANESWAR, DIST: KHURDA, ODISHA" />
+              <textarea className={textareaCls} rows={2} value={fields.canaraBankBranchDetails || ''} onChange={e => handleChange('canaraBankBranchDetails', e.target.value)} disabled={isReadOnly} placeholder="e.g., CANARA BANK, BARAMUNDA BRANCH, BHUBANESWAR, DIST: KHURDA, ODISHA" />
             </Field>
             <Field label="AS ON DATE">
               <BaseDateInput
@@ -598,7 +608,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
             <h3 className="font-bold text-gray-700 border-b border-red-200 pb-2">VALUATION OF LAND & PROPERTY SUMMARY</h3>
             <Field label="FULL LEGAL PROPERTY DESCRIPTION">
               <textarea
-                className={inputCls} rows={3}
+                className={textareaCls} rows={3}
                 value={fields.canaraFullLegalPropertyDescription || ''}
                 onChange={e => handleChange('canaraFullLegalPropertyDescription', e.target.value)}
                 disabled={isReadOnly}
@@ -689,7 +699,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
           {/* Container 3: Address of the Property */}
           <div className="rounded-xl p-5 space-y-4 border border-yellow-200" style={{ backgroundColor: '#ffffe6' }}>
             <Field label={<span>ADDRESS OF THE PROPERTY <span className="text-red-500">*</span></span>}>
-              <textarea className={inputCls} rows={3} value={fields.canaraAddressOfTheProperty || ''} onChange={e => handleChange('canaraAddressOfTheProperty', e.target.value)} disabled={isReadOnly} required placeholder="e.g., Plot No: 2306/8048 & 2305/8047, Pratap Sasan..." />
+              <textarea className={textareaCls} rows={3} value={fields.canaraAddressOfTheProperty || ''} onChange={e => handleChange('canaraAddressOfTheProperty', e.target.value)} disabled={isReadOnly} required placeholder="e.g., Plot No: 2306/8048 & 2305/8047, Pratap Sasan..." />
             </Field>
           </div>
 
@@ -727,7 +737,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                   <span className="text-sm font-medium text-gray-700">REALIZABLE VALUE</span>
                 </div>
                 <div className="w-1/2 md:w-[60%] p-2 flex flex-col justify-center">
-                  <div className="relative mt-1" title={!fields.canaraEnableCoverPageValueEdit ? '>>Auto-calculated from TOTAL ABSTRACT (OR SAY row) - REALIZABLE VALUE (95%)<<' : undefined}>
+                  <div className="relative mt-1" title={!fields.canaraEnableCoverPageValueEdit ? `>>Auto-calculated from TOTAL ABSTRACT (OR SAY row) - REALIZABLE VALUE (${realizablePctLabel}%)<<` : undefined}>
                     <span className={`absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-bold ${!fields.canaraEnableCoverPageValueEdit ? 'text-gray-500' : 'text-gray-500'}`}>RS.</span>
                     <input
                       type="text"
@@ -749,7 +759,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                   <span className="text-sm font-medium text-gray-700">FORCED SALE VALUE</span>
                 </div>
                 <div className="w-1/2 md:w-[60%] p-2 flex flex-col justify-center">
-                  <div className="relative mt-1" title={!fields.canaraEnableCoverPageValueEdit ? '>>Auto-calculated from TOTAL ABSTRACT (OR SAY row) - DISTRESS VALUE (85%)<<' : undefined}>
+                  <div className="relative mt-1" title={!fields.canaraEnableCoverPageValueEdit ? `>>Auto-calculated from TOTAL ABSTRACT (OR SAY row) - DISTRESS VALUE (${distressPctLabel}%)<<` : undefined}>
                     <span className={`absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-bold ${!fields.canaraEnableCoverPageValueEdit ? 'text-gray-500' : 'text-gray-500'}`}>RS.</span>
                     <input
                       type="text"
@@ -796,7 +806,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
             <h3 className="font-bold text-gray-700 border-b border-teal-200 pb-2">PURPOSE OF VALUATION</h3>
             <Field label="PURPOSE OF VALUATION">
               <textarea
-                className={inputCls}
+                className={textareaCls}
                 rows={2}
                 placeholder="Enter purpose of valuation..."
                 value={fields.canaraPurposeOfValuation ?? ''}
@@ -813,23 +823,23 @@ export const CANARA_BANK_CONFIG: BankConfig = {
               <Field label={<><span>VALUER NAME & QUALIFICATION</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.canaraPreparedByValuerNameNA || false} onChange={e => { handleChange('canaraPreparedByValuerNameNA', e.target.checked); if (e.target.checked) handleChange('canaraPreparedByValuerName', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
                 <input className={inputCls} value={fields.canaraPreparedByValuerName || ''} onChange={e => handleChange('canaraPreparedByValuerName', e.target.value)} disabled={isReadOnly || fields.canaraPreparedByValuerNameNA} placeholder="e.g. Er. Satyajit Mohanty, (B.E, Civil) FIV" />
               </Field>
-              <Field label={<><span>GOVERNMENT REGISTRATION / CATEGORY</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.canaraPreparedByGovtRegNA || false} onChange={e => { handleChange('canaraPreparedByGovtRegNA', e.target.checked); if (e.target.checked) handleChange('canaraPreparedByGovtReg', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <textarea className={inputCls} rows={2} value={fields.canaraPreparedByGovtReg || ''} onChange={e => handleChange('canaraPreparedByGovtReg', e.target.value)} disabled={isReadOnly || fields.canaraPreparedByGovtRegNA} placeholder="e.g. Registered Valuer, Govt. of India..." />
+              <Field label={<><span>GOVERNMENT REGISTRATION / CATEGORY</span></>}>
+                <textarea className={textareaCls} rows={2} value={fields.canaraPreparedByGovtReg || ''} onChange={e => handleChange('canaraPreparedByGovtReg', e.target.value)} disabled={isReadOnly} placeholder="e.g. Registered Valuer, Govt. of India..." />
               </Field>
-              <Field label={<><span>ACADEMIC & PROFESSIONAL DEGREES</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.canaraPreparedByAcademicDegreesNA || false} onChange={e => { handleChange('canaraPreparedByAcademicDegreesNA', e.target.checked); if (e.target.checked) handleChange('canaraPreparedByAcademicDegrees', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <textarea className={inputCls} rows={2} value={fields.canaraPreparedByAcademicDegrees || ''} onChange={e => handleChange('canaraPreparedByAcademicDegrees', e.target.value)} disabled={isReadOnly || fields.canaraPreparedByAcademicDegreesNA} placeholder="e.g. B.E.(Civil) Utkal, M. Tech(Civil)..." />
+              <Field label={<><span>ACADEMIC & PROFESSIONAL DEGREES</span></>}>
+                <textarea className={textareaCls} rows={2} value={fields.canaraPreparedByAcademicDegrees || ''} onChange={e => handleChange('canaraPreparedByAcademicDegrees', e.target.value)} disabled={isReadOnly} placeholder="e.g. B.E.(Civil) Utkal, M. Tech(Civil)..." />
               </Field>
-              <Field label={<><span>INSTITUTION OF VALUERS MEMBERSHIP</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.canaraPreparedByIoVMembershipNA || false} onChange={e => { handleChange('canaraPreparedByIoVMembershipNA', e.target.checked); if (e.target.checked) handleChange('canaraPreparedByIoVMembership', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <textarea className={inputCls} rows={2} value={fields.canaraPreparedByIoVMembership || ''} onChange={e => handleChange('canaraPreparedByIoVMembership', e.target.value)} disabled={isReadOnly || fields.canaraPreparedByIoVMembershipNA} placeholder="e.g. Life, Fellow & Approved Valuer..." />
+              <Field label={<><span>INSTITUTION OF VALUERS MEMBERSHIP</span></>}>
+                <textarea className={textareaCls} rows={2} value={fields.canaraPreparedByIoVMembership || ''} onChange={e => handleChange('canaraPreparedByIoVMembership', e.target.value)} disabled={isReadOnly} placeholder="e.g. Life, Fellow & Approved Valuer..." />
               </Field>
-              <Field label={<><span>INSTITUTION OF ENGINEERS MEMBERSHIP</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.canaraPreparedByIoEMembershipNA || false} onChange={e => { handleChange('canaraPreparedByIoEMembershipNA', e.target.checked); if (e.target.checked) handleChange('canaraPreparedByIoEMembership', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <textarea className={inputCls} rows={2} value={fields.canaraPreparedByIoEMembership || ''} onChange={e => handleChange('canaraPreparedByIoEMembership', e.target.value)} disabled={isReadOnly || fields.canaraPreparedByIoEMembershipNA} placeholder="e.g. Member in Institution of Engineer (India)" />
+              <Field label={<><span>INSTITUTION OF ENGINEERS MEMBERSHIP</span></>}>
+                <textarea className={textareaCls} rows={2} value={fields.canaraPreparedByIoEMembership || ''} onChange={e => handleChange('canaraPreparedByIoEMembership', e.target.value)} disabled={isReadOnly} placeholder="e.g. Member in Institution of Engineer (India)" />
               </Field>
-              <Field label={<><span>CHARTERED ENGINEER REGISTRATION NO.</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.canaraPreparedByCharteredEngNA || false} onChange={e => { handleChange('canaraPreparedByCharteredEngNA', e.target.checked); if (e.target.checked) handleChange('canaraPreparedByCharteredEng', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <input className={inputCls} value={fields.canaraPreparedByCharteredEng || ''} onChange={e => handleChange('canaraPreparedByCharteredEng', e.target.value)} disabled={isReadOnly || fields.canaraPreparedByCharteredEngNA} placeholder="e.g. Chartered Engineer (Regd. No.-M-156096-9)" />
+              <Field label={<><span>CHARTERED ENGINEER REGISTRATION NO.</span></>}>
+                <input className={inputCls} value={fields.canaraPreparedByCharteredEng || ''} onChange={e => handleChange('canaraPreparedByCharteredEng', e.target.value)} disabled={isReadOnly} placeholder="e.g. Chartered Engineer (Regd. No.-M-156096-9)" />
               </Field>
-              <Field label={<><span>BANK EMPANELMENT DETAILS</span><label className="flex items-center gap-1.5 cursor-pointer select-none font-normal normal-case tracking-normal shrink-0"><input type="checkbox" checked={fields.canaraPreparedByBankEmpanelmentNA || false} onChange={e => { handleChange('canaraPreparedByBankEmpanelmentNA', e.target.checked); if (e.target.checked) handleChange('canaraPreparedByBankEmpanelment', 'NA'); }} disabled={isReadOnly} className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" /><span className="text-[10px] text-gray-500 font-medium">N/A</span></label></>}>
-                <input className={inputCls} value={fields.canaraPreparedByBankEmpanelment || ''} onChange={e => handleChange('canaraPreparedByBankEmpanelment', e.target.value)} disabled={isReadOnly || fields.canaraPreparedByBankEmpanelmentNA} placeholder="e.g. Empanelled Valuer of Canara Bank" />
+              <Field label={<><span>BANK EMPANELMENT DETAILS</span></>}>
+                <input className={inputCls} value={fields.canaraPreparedByBankEmpanelment || ''} onChange={e => handleChange('canaraPreparedByBankEmpanelment', e.target.value)} disabled={isReadOnly} placeholder="e.g. Empanelled Valuer of Canara Bank" />
               </Field>
             </div>
 
@@ -863,9 +873,9 @@ export const CANARA_BANK_CONFIG: BankConfig = {
           + (parseSafeFloat(dimensions.actualSouth || '0') || 0);
         const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
         const sftValue = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minArea * 43560);
-        const calcExtent = minArea > 0 
-          ? `Total Area: Ac. ${minArea} Dec i.e. ${sftValue} Sft` 
-          : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sft';
+        const calcExtent = minArea > 0
+          ? `Total Area: Ac. ${minArea} Dec i.e. ${sftValue} Sq.ft.`
+          : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sq.ft.';
 
         return (
           <div className="animate-fade-in space-y-6">
@@ -877,7 +887,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
               <Field label={<div className="flex items-center justify-between w-full"><span>ADDRESSEE</span><EditSwitch checked={fields.canaraAddresseeEditOn} onChange={v => { handleChange('canaraAddresseeEditOn', v); if (v) handleChange('canaraAddressee', ''); }} disabled={isReadOnly} /></div>}>
                 <div className="relative">
                     <textarea
-                      className={`${inputCls} ${!fields.canaraAddresseeEditOn ? 'bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold' : ''}`}
+                      className={`${textareaCls} ${!fields.canaraAddresseeEditOn ? 'bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold' : ''}`}
                       rows={2}
                       value={fields.canaraAddresseeEditOn ? (fields.canaraAddressee || '') : 'TO, THE BRANCH MANAGER,'}
                       onChange={e => handleChange('canaraAddressee', e.target.value)}
@@ -894,7 +904,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
               <Field label="BANK & BRANCH DETAILS">
                 <div className="relative" title='>>Prefills from Section 1 (Cover Page)<<.'>
                   <textarea
-                    className={`${inputCls} bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold`}
+                    className={`${textareaCls} bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold`}
                     rows={2}
                     value={fields.canaraBankBranchDetails || ''}
                     readOnly
@@ -908,7 +918,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
               <Field label={<div className="flex items-center justify-between w-full"><span>REPORT TITLE</span><EditSwitch checked={fields.canaraReportTitleEditOn} onChange={v => { handleChange('canaraReportTitleEditOn', v); if (v) handleChange('canaraReportTitle', ''); }} disabled={isReadOnly} /></div>}>
                 <div className="relative">
                     <textarea
-                      className={`${inputCls} ${!fields.canaraReportTitleEditOn ? 'bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold' : ''}`}
+                      className={`${textareaCls} ${!fields.canaraReportTitleEditOn ? 'bg-[#f8f9fa] cursor-not-allowed text-[#475569] font-bold' : ''}`}
                       rows={2}
                       value={fields.canaraReportTitleEditOn ? (fields.canaraReportTitle || '') : 'VALUATION REPORT (IN RESPECT OF LAND / SITE AND BUILDING)'}
                       onChange={e => handleChange('canaraReportTitle', e.target.value)}
@@ -955,7 +965,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
               <h3 className="font-bold text-gray-700 border-b border-blue-200 pb-2">Inspection Details</h3>
               <Field label="1. Purpose for which the valuation is made">
                 <textarea
-                  className={inputCls}
+                  className={textareaCls}
                   rows={3}
                   value={fields.canaraPurposeForValuation !== undefined && (fields.canaraEnablePurposeEdit !== false || fields.canaraPurposeForValuation !== '') ? fields.canaraPurposeForValuation : (fields.canaraPurposeOfValuation ?? '')}
                   onChange={e => {
@@ -1031,7 +1041,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
               <Field label={<div className="flex items-center justify-between w-full"><span>4. NAME OF THE OWNER(S) AND HIS / THEIR ADDRESS(ES) WITH PHONE NO. (DETAILS OF SHARE OF EACH OWNER IN CASE OF JOINT OWNERSHIP)</span><EditSwitch checked={fields.canaraEnableOwnerAddressEdit} onChange={v => handleChange('canaraEnableOwnerAddressEdit', v)} disabled={isReadOnly} /></div>}>
                 <div className="relative" title={!fields.canaraEnableOwnerAddressEdit ? '>>Prefill from section 1 (Cover Page)<<.' : undefined}>
                   <textarea
-                    className={`${inputCls} ${!fields.canaraEnableOwnerAddressEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
+                    className={`${textareaCls} ${!fields.canaraEnableOwnerAddressEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
                     rows={3}
                     value={fields.canaraEnableOwnerAddressEdit ? (fields.canaraOwnerNamesAddresses || '') : (() => {
                       const ownersList = (fields.canaraPropertyOwners || []).map((o: any) => {
@@ -1056,7 +1066,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
               <Field label={<div className="flex items-center justify-between w-full"><span>5. Brief description of the property (Including leasehold / freehold etc)</span><EditSwitch checked={fields.canaraEnableLegalDescEdit} onChange={v => handleChange('canaraEnableLegalDescEdit', v)} disabled={isReadOnly} /></div>}>
                 <div className="relative" title={!fields.canaraEnableLegalDescEdit ? '>>Prefill from section 1, field "FULL LEGAL PROPERTY DESCRIPTION"<<.' : undefined}>
                     <textarea
-                      className={`${inputCls} ${!fields.canaraEnableLegalDescEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
+                      className={`${textareaCls} ${!fields.canaraEnableLegalDescEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
                       rows={3}
                       value={fields.canaraEnableLegalDescEdit ? (fields.canaraBriefDescription || '') : (fields.canaraFullLegalPropertyDescription || '')}
                       onChange={e => handleChange('canaraBriefDescription', e.target.value)}
@@ -1083,19 +1093,10 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                 <Field label={
   <div className="flex items-center gap-3">
     <span>b) Door No.</span>
-    <label className="flex items-center gap-1.5 cursor-pointer select-none">
-      <input
-        type="checkbox"
-        checked={fields.canaraDoorNoNA || false}
-        onChange={e => { handleChange('canaraDoorNoNA', e.target.checked); if (e.target.checked) handleChange('canaraDoorNo', 'NA'); else handleChange('canaraDoorNo', ''); }}
-        disabled={isReadOnly}
-        className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-      />
-      <span className="text-[10px] font-bold uppercase text-gray-500 tracking-wider">NA</span>
-    </label>
+    
   </div>
 }>
-  <input className={`${inputCls} flex-1`} value={fields.canaraDoorNo || ''} onChange={e => handleChange('canaraDoorNo', e.target.value)} disabled={isReadOnly || fields.canaraDoorNoNA} />
+  <input className={`${inputCls} flex-1`} value={fields.canaraDoorNo || ''} onChange={e => handleChange('canaraDoorNo', e.target.value)} disabled={isReadOnly} />
 </Field>
                 <Field label="c) T. S. No. / Village">
                   <input className={inputCls} value={fields.canaraTSNoVillage || ''} onChange={e => handleChange('canaraTSNoVillage', e.target.value)} disabled={isReadOnly} />
@@ -1111,7 +1112,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                 <div className="flex flex-col gap-3">
                   <div className="relative" title={!fields.canaraEnablePostalAddressEdit ? '>>Prefills from "ADDRESS OF THE PROPERTY" of section 1 cover page<<.' : undefined}>
                     <textarea
-                      className={`${inputCls} ${!fields.canaraEnablePostalAddressEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
+                      className={`${textareaCls} ${!fields.canaraEnablePostalAddressEdit ? 'bg-gray-100 cursor-not-allowed text-gray-600' : ''}`}
                       rows={3}
                       value={fields.canaraEnablePostalAddressEdit ? (fields.canaraPostalAddress || '') : (fields.canaraAddressOfTheProperty || '')}
                       onChange={e => handleChange('canaraPostalAddress', e.target.value)}
@@ -1376,7 +1377,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
               <Field label="16. Extent of the site considered for valuation (least of 14 A & 14 B)">
                 <div className="relative" title=">>Auto-calculated minimum area from Field 14.1 (As per Deed vs Actual)<<">
                   <textarea
-                    className={`${inputCls} pr-10 bg-gray-100 cursor-not-allowed text-gray-600`}
+                    className={`${textareaCls} pr-10 bg-gray-100 cursor-not-allowed text-gray-600`}
                     rows={2}
                     value={calcExtent}
                     readOnly
@@ -1397,7 +1398,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                 />
                 {fields.canaraOccupancyDropdown === 'Occupied by Tenant' && (
                   <div className="mt-2 pl-4">
-                    <textarea className={inputCls} rows={2}
+                    <textarea className={textareaCls} rows={2}
                       value={fields.canaraOccupancyDetails || ''}
                       onChange={e => handleChange('canaraOccupancyDetails', e.target.value)}
                       disabled={isReadOnly}
@@ -1431,7 +1432,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                 options={['Developed', 'Developing', 'Underdeveloped']}
                 fields={fields} handleChange={handleChange} isReadOnly={isReadOnly} naKey="canaraClassificationOfLocalityNA" />
               <Field label="2. Development of surrounding areas">
-                <textarea className={inputCls} rows={2} value={fields.canaraDevelopmentOfSurrounding || ''} onChange={e => handleChange('canaraDevelopmentOfSurrounding', e.target.value)} disabled={isReadOnly} placeholder="Describe surrounding development..." />
+                <textarea className={textareaCls} rows={2} value={fields.canaraDevelopmentOfSurrounding || ''} onChange={e => handleChange('canaraDevelopmentOfSurrounding', e.target.value)} disabled={isReadOnly} placeholder="Describe surrounding development..." />
               </Field>
               <DropdownWithCustom label="3. Possibility of frequent flooding / sub-merging" fieldKey="canaraFloodingPossibility"
                 options={['Yes', 'No']}
@@ -1511,18 +1512,13 @@ export const CANARA_BANK_CONFIG: BankConfig = {
             <div className="rounded-xl p-5 space-y-4" style={{ backgroundColor: '#f9e6ff' }}>
               <h3 className="font-bold text-gray-700 border-b border-purple-200 pb-2">Remarks</h3>
               <Field label="18. Advantage of the site">
-                <textarea className={inputCls} rows={3} value={fields.canaraAdvantageOfSite || ''} onChange={e => handleChange('canaraAdvantageOfSite', e.target.value)} disabled={isReadOnly} placeholder="Describe advantages..." />
+                <textarea className={textareaCls} rows={3} value={fields.canaraAdvantageOfSite || ''} onChange={e => handleChange('canaraAdvantageOfSite', e.target.value)} disabled={isReadOnly} placeholder="Describe advantages..." />
               </Field>
               <Field label="19. Special remarks, if any, like threat of acquisition of land for public service purposes, road widening or applicability of CRZ provisions etc. (Distance from sea-coast / tidal level must be incorporated)">
                 <div className="flex gap-2 items-start">
-                  <textarea className={`${inputCls} flex-1`} rows={3} value={fields.canaraSpecialRemarks || ''} onChange={e => handleChange('canaraSpecialRemarks', e.target.value)}
-                    disabled={isReadOnly || fields.canaraSpecialRemarksNA} placeholder="Enter special remarks..." />
-                  <label className="flex items-center gap-1.5 mt-2 cursor-pointer select-none shrink-0">
-                    <input type="checkbox" checked={fields.canaraSpecialRemarksNA || false}
-                      onChange={e => { handleChange('canaraSpecialRemarksNA', e.target.checked); if (e.target.checked) handleChange('canaraSpecialRemarks', 'NA'); }}
-                      disabled={isReadOnly} className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" />
-                    <span className="text-xs text-gray-500 font-medium">N/A</span>
-                  </label>
+                  <textarea className={`${textareaCls} flex-1`} rows={3} value={fields.canaraSpecialRemarks || ''} onChange={e => handleChange('canaraSpecialRemarks', e.target.value)}
+                    disabled={isReadOnly} placeholder="Enter special remarks..." />
+
                 </div>
               </Field>
             </div>
@@ -1565,8 +1561,8 @@ export const CANARA_BANK_CONFIG: BankConfig = {
         const areaSft = minArea * 43560;
         const areaSftFormatted = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(areaSft);
         const calcTotalExtent = minArea > 0
-          ? `Total Area: Ac. ${minArea} Dec i.e. ${areaSftFormatted} Sft`
-          : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sft';
+          ? `Total Area: Ac. ${minArea} Dec i.e. ${areaSftFormatted} Sq.ft.`
+          : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sq.ft.';
 
         // ── Field 4: Guideline rate calculation ──
         const acreValue = parseSafeFloat(fields.canaraGovtBenchmarkPerAcre || '0') || 0;
@@ -1574,11 +1570,11 @@ export const CANARA_BANK_CONFIG: BankConfig = {
         const totalGuideline = areaSft > 0 && sftRate > 0 ? Math.round(areaSft * sftRate) : 0;
         const fmtINR = (v: number) => new Intl.NumberFormat('en-IN').format(v);
         const guidelineStr1 = acreValue > 0
-          ? `Govt. Benchmark Value: Rs.${fmtINR(acreValue)}/- Per Acre i.e. Rs.${fmtINR(sftRate)}/- Per Sft`
-          : 'Govt. Benchmark Value: Rs.00.00/- Per Acre i.e. Rs.00.00/- Per Sft';
+          ? `Govt. Benchmark Value: Rs.${fmtINR(acreValue)}/- Per Acre i.e. Rs.${fmtINR(sftRate)}/- Per Sq.ft.`
+          : 'Govt. Benchmark Value: Rs.00.00/- Per Acre i.e. Rs.00.00/- Per Sq.ft.';
         const guidelineStr2 = totalGuideline > 0
-          ? `Guideline Value of Land= ${areaSftFormatted} Sft X Rs.${fmtINR(sftRate)}/- Per Sft = Rs.${fmtINR(totalGuideline)}/-`
-          : 'Guideline Value of Land= 00.00 Sft X Rs.00.00/- Per Sft = Rs.00.00/-';
+          ? `Guideline Value of Land= ${areaSftFormatted} Sq.ft. X Rs.${fmtINR(sftRate)}/- Per Sq.ft. = Rs.${fmtINR(totalGuideline)}/-`
+          : 'Guideline Value of Land= 00.00 Sq.ft. X Rs.00.00/- Per Sq.ft. = Rs.00.00/-';
 
         // ── Field 5: Validation — parse min/max from Field 3 ──
         const marketRateText = fields.canaraPrevailingMarketRate || '';
@@ -1608,8 +1604,8 @@ export const CANARA_BANK_CONFIG: BankConfig = {
         // ── Field 6: Estimated value of land ──
         const estimatedValue = areaSft > 0 && adoptedRate > 0 ? Math.round(areaSft * adoptedRate) : 0;
         const calcEstimatedStr = estimatedValue > 0
-          ? `Total Market Value of Land: ${areaSftFormatted} Sft X Rs.${fmtINR(adoptedRate)}/- Per Sft = Rs.${fmtINR(estimatedValue)}/-`
-          : 'Total Market Value of Land: 0.00 Sft X Rs.0/- Per Sft = Rs.0/-';
+          ? `Total Market Value of Land: ${areaSftFormatted} Sq.ft. X Rs.${fmtINR(adoptedRate)}/- Per Sq.ft. = Rs.${fmtINR(estimatedValue)}/-`
+          : 'Total Market Value of Land: 0.00 Sq.ft. X Rs.0/- Per Sq.ft. = Rs.0/-';
 
         return (
           <div className="animate-fade-in space-y-6">
@@ -1670,7 +1666,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
 
               {/* ── Field 3: Prevailing market rate ── */}
               <Field label="3. Prevailing market rate (Along with details /reference of at least two latest deals/ transactions with respect to adjacent properties in the areas)">
-                <textarea className={inputCls} rows={3} value={fields.canaraPrevailingMarketRate || ''} onChange={e => handleChange('canaraPrevailingMarketRate', e.target.value)} disabled={isReadOnly} placeholder="Enter market rate details with references..." />
+                <textarea className={textareaCls} rows={3} value={fields.canaraPrevailingMarketRate || ''} onChange={e => handleChange('canaraPrevailingMarketRate', e.target.value)} disabled={isReadOnly} placeholder="Enter market rate details with references..." />
               </Field>
 
               {/* ── Field 4: Guideline rate — structured calculation ── */}
@@ -1681,6 +1677,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                     <UnitInput
                       prefix="Rs."
                       suffix="/Acre"
+                      naToggle
                       value={fields.canaraGovtBenchmarkPerAcre}
                       onChange={v => handleChange('canaraGovtBenchmarkPerAcre', v)}
                       disabled={isReadOnly}
@@ -1688,7 +1685,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                   </Field>
                   <div className="relative" title=">>Auto-calculated from Benchmark Value / 43560<<">
                     <textarea
-                      className={`${inputCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed`}
+                      className={`${textareaCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed`}
                       rows={2}
                       value={guidelineStr1}
                       readOnly
@@ -1698,13 +1695,13 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                       <Lock className="w-4 h-4 text-emerald-800 group-hover:text-emerald-900" />
                     </div>
                   </div>
-                  <div className="relative" title=">>Auto-calculated: Area (Sft) x Rate Per Sft<<">
+                  <div className="relative" title=">>Auto-calculated: Area (Sq.ft.) x Rate Per Sq.ft.<<">
                     <textarea
-                      className={`${inputCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed`}
+                      className={`${textareaCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed`}
                       rows={2}
                       value={guidelineStr2}
                       readOnly
-                      title=">>Auto-calculated: Area (Sft) x Rate Per Sft<<"
+                      title=">>Auto-calculated: Area (Sq.ft.) x Rate Per Sq.ft.<<"
                     />
                     <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help">
                       <Lock className="w-4 h-4 text-emerald-800 group-hover:text-emerald-900" />
@@ -1718,6 +1715,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
+                  naToggle
                   className={!adoptedRateValid ? '!border-red-500 !ring-2 !ring-red-200' : ''}
                   value={fields.canaraAdoptedRate}
                   onChange={v => {
@@ -1735,13 +1733,13 @@ export const CANARA_BANK_CONFIG: BankConfig = {
 
               {/* ── Field 6: Estimated value of land (strict read-only) ── */}
               <Field label="6. Estimated value of land">
-                <div className="relative" title=">>Auto-calculated: Area (Sft) x Adopted Rate<<">
+                <div className="relative" title=">>Auto-calculated: Area (Sq.ft.) x Adopted Rate<<">
                   <textarea
-                    className={`${inputCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed`}
+                    className={`${textareaCls} pr-10 bg-gray-100 text-gray-700 cursor-not-allowed`}
                     rows={2}
                     value={calcEstimatedStr}
                     readOnly
-                    title=">>Auto-calculated: Area (Sft) x Adopted Rate<<"
+                    title=">>Auto-calculated: Area (Sq.ft.) x Adopted Rate<<"
                   />
                   <div className="absolute inset-y-0 right-0 flex items-center pr-3 group cursor-help">
                     <Lock className="w-4 h-4 text-emerald-800 group-hover:text-emerald-900" />
@@ -1814,19 +1812,19 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                   />
                 </Field>
                 <Field label="c) Year of construction">
-                  <textarea className={inputCls} rows={2} value={fields.canaraYearOfConstruction || ''} onChange={e => handleChange('canaraYearOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="" />
+                  <textarea className={textareaCls} rows={2} value={fields.canaraYearOfConstruction || ''} onChange={e => handleChange('canaraYearOfConstruction', e.target.value)} disabled={isReadOnly} placeholder="" />
                 </Field>
                 <Field label="d) Number of floors and height of each floor including basement, if any">
-                  <textarea className={inputCls} rows={2} value={fields.canaraFloorsDescription || ''} onChange={e => handleChange('canaraFloorsDescription', e.target.value)} disabled={isReadOnly} placeholder="" />
+                  <textarea className={textareaCls} rows={2} value={fields.canaraFloorsDescription || ''} onChange={e => handleChange('canaraFloorsDescription', e.target.value)} disabled={isReadOnly} placeholder="" />
                 </Field>
                 <div>
                   <span className="text-sm font-medium text-gray-700">e) Plinth area floor-wise</span>
                   <div className="pl-4 mt-2 space-y-3">
                     <Field label="As Per Approval">
-                      <textarea className={inputCls} rows={2} value={fields.canaraPlinthAreaApproval || ''} onChange={e => handleChange('canaraPlinthAreaApproval', e.target.value)} disabled={isReadOnly} placeholder="" />
+                      <textarea className={textareaCls} rows={2} value={fields.canaraPlinthAreaApproval || ''} onChange={e => handleChange('canaraPlinthAreaApproval', e.target.value)} disabled={isReadOnly} placeholder="" />
                     </Field>
                     <Field label="As Per Actual">
-                      <textarea className={inputCls} rows={2} value={fields.canaraPlinthAreaActual || ''} onChange={e => handleChange('canaraPlinthAreaActual', e.target.value)} disabled={isReadOnly} placeholder="" />
+                      <textarea className={textareaCls} rows={2} value={fields.canaraPlinthAreaActual || ''} onChange={e => handleChange('canaraPlinthAreaActual', e.target.value)} disabled={isReadOnly} placeholder="" />
                     </Field>
                   </div>
                 </div>
@@ -1861,19 +1859,10 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                 <Field label={
   <div className="flex items-center gap-3">
     <span>h) Approved map / plan issuing authority</span>
-    <label className="flex items-center gap-1.5 cursor-pointer select-none">
-      <input
-        type="checkbox"
-        checked={fields.canaraApprovedMapAuthorityNA || false}
-        onChange={e => { handleChange('canaraApprovedMapAuthorityNA', e.target.checked); if (e.target.checked) handleChange('canaraApprovedMapAuthority', 'NA'); else handleChange('canaraApprovedMapAuthority', ''); }}
-        disabled={isReadOnly}
-        className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-      />
-      <span className="text-[10px] font-bold uppercase text-gray-500 tracking-wider">NA</span>
-    </label>
+    
   </div>
 }>
-  <textarea className={`${inputCls} flex-1`} rows={2} value={fields.canaraApprovedMapAuthority || ''} onChange={e => handleChange('canaraApprovedMapAuthority', e.target.value)} disabled={isReadOnly || fields.canaraApprovedMapAuthorityNA} />
+  <textarea className={`${textareaCls} flex-1`} rows={2} value={fields.canaraApprovedMapAuthority || ''} onChange={e => handleChange('canaraApprovedMapAuthority', e.target.value)} disabled={isReadOnly} />
 </Field>
                 <DropdownWithCustom label="i) Whether genuineness or authenticity of approved map / plan is verified" fieldKey="canaraApprovedMapVerified"
                   options={['Yes, Verified', 'No, Not Verified']}
@@ -1923,7 +1912,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                         <td className="border border-gray-300 px-3 py-2 font-medium bg-white text-xs">{row.label}</td>
                         <td className="border border-gray-300 px-1 py-1">
                           {row.isTextarea ? (
-                            <textarea className={inputCls} rows={2}
+                            <textarea className={textareaCls} rows={2}
                               value={structural[`${row.key}_ground`] || ''}
                               onChange={e => updateStructural(row.key, 'ground', e.target.value)}
                               disabled={isReadOnly} placeholder="Enter details..." />
@@ -1966,7 +1955,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                         </td>
                         <td className="border border-gray-300 px-1 py-1">
                           {row.isTextarea ? (
-                            <textarea className={inputCls} rows={2}
+                            <textarea className={textareaCls} rows={2}
                               value={structural[`${row.key}_other`] || ''}
                               onChange={e => updateStructural(row.key, 'other', e.target.value)}
                               disabled={isReadOnly || fields.canaraOtherFloorsNA} placeholder="Enter details..." />
@@ -2178,11 +2167,11 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                   <thead>
                     <tr className="bg-gray-100">
                       <th className="border border-gray-300 px-2 py-2 w-[16%]">PARTICULARS OF ITEMS</th>
-                      <th className="border border-gray-300 px-2 py-2 w-[10%]">PLINTH AREA IN SQFT</th>
+                      <th className="border border-gray-300 px-2 py-2 w-[10%]">PLINTH AREA IN Sq.ft.</th>
                       <th className="border border-gray-300 px-2 py-2 w-[8%]">ROOF HEIGHT</th>
                       <th className="border border-gray-300 px-2 py-2 w-[8%]" title=">>Prefill from section 5, field 'Age of the Building'<<.">AGE OF THE BUILDING IN YEARS</th>
                       <th className="border border-gray-300 px-2 py-2 w-[10%]">REPLACEMENT RATE OF CONSTRUCTION</th>
-                      <th className="border border-gray-300 px-2 py-2 w-[13%]" title=">>Auto calculates from [PLINTH AREA (SQFT)] * [REPLACEMENT RATE]<<.">ESTIMATED REPLACEMENT COST OF CONSTRUCTION</th>
+                      <th className="border border-gray-300 px-2 py-2 w-[13%]" title=">>Auto calculates from [PLINTH AREA (Sq.ft.)] * [REPLACEMENT RATE]<<.">ESTIMATED REPLACEMENT COST OF CONSTRUCTION</th>
                       <th className="border border-gray-300 px-2 py-2 w-[13%]" title=">>Auto calculates from [EST. COST] * 0.01 * [AGE (YRS)]<<.">DEPRECIATION AMOUNT IN RS. (1% per Anm)</th>
                       <th className="border border-gray-300 px-2 py-2 w-[13%]" title=">>Auto calculates from [EST. COST] - [DEPRECIATION]<<.">NET VALUE AFTER DEPRECIATION</th>
                       <th className="border border-gray-300 px-2 py-2 w-[5%]"></th>
@@ -2249,17 +2238,17 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                               onChange={e => updateRow('replacementRate', e.target.value)} disabled={isReadOnly} />
                           </td>
                           <td className="border border-gray-300 px-1 py-1">
-                            <div className="relative" title=">>Auto calculates from [PLINTH AREA (SQFT)] * [REPLACEMENT RATE]<<.">
+                            <div className="relative" title=">>Auto calculates from [PLINTH AREA (Sq.ft.)] * [REPLACEMENT RATE]<<.">
                               <input className={`${inputCls} pr-14 ${!row.estCostEditOn ? 'bg-gray-100 text-gray-700' : ''}`}
                                 value={row.estCostEditOn ? (row.estCost || '') : calcs.estCost.toFixed(2)}
                                 onChange={e => updateRow('estCost', e.target.value)}
                                 readOnly={isReadOnly || !row.estCostEditOn}
-                                title=">>Auto calculates from [PLINTH AREA (SQFT)] * [REPLACEMENT RATE]<<." />
-                              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5" title=">>Auto calculates from [PLINTH AREA (SQFT)] * [REPLACEMENT RATE]<<.">
+                                title=">>Auto calculates from [PLINTH AREA (Sq.ft.)] * [REPLACEMENT RATE]<<." />
+                              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5" title=">>Auto calculates from [PLINTH AREA (Sq.ft.)] * [REPLACEMENT RATE]<<.">
                                 {!row.estCostEditOn && <Lock className="w-3 h-3 text-emerald-800" />}
                                 <button type="button" onClick={() => updateRow('estCostEditOn', !row.estCostEditOn)} disabled={isReadOnly}
                                   className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${row.estCostEditOn ? 'bg-emerald-500' : 'bg-gray-300'}`}
-                                  title=">>Auto calculates from [PLINTH AREA (SQFT)] * [REPLACEMENT RATE]<<.">
+                                  title=">>Auto calculates from [PLINTH AREA (Sq.ft.)] * [REPLACEMENT RATE]<<.">
                                   <span className={`inline-block h-2.5 w-2.5 rounded-full bg-white transition-transform ${row.estCostEditOn ? 'translate-x-3.5' : 'translate-x-0.5'}`} />
                                 </button>
                               </div>
@@ -2484,6 +2473,13 @@ export const CANARA_BANK_CONFIG: BankConfig = {
         const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseSafeFloat(fields[`canaraMisc_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
         const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseSafeFloat(fields[`canaraService_${i}`] || '0') || 0).reduce((a, b) => a + b, 0);
 
+        const realizablePctRaw = fields.canaraRealizablePct !== undefined ? String(fields.canaraRealizablePct) : '95';
+        const distressPctRaw = fields.canaraDistressPct !== undefined ? String(fields.canaraDistressPct) : '85';
+        const realizablePct = realizablePctRaw === '' ? 0 : Math.min(100, parseSafeFloat(realizablePctRaw) || 0);
+        const distressPct = distressPctRaw === '' ? 0 : Math.min(100, parseSafeFloat(distressPctRaw) || 0);
+        const realizablePctLabel = realizablePctRaw !== '' ? realizablePctRaw : '0';
+        const distressPctLabel = distressPctRaw !== '' ? distressPctRaw : '0';
+
         const abstractRows = [
           { 
             label: 'LAND', 
@@ -2535,10 +2531,10 @@ export const CANARA_BANK_CONFIG: BankConfig = {
           },
         ].map(row => ({
           ...row,
-          realizableVal: row.marketVal * 0.95,
-          distressVal: row.marketVal * 0.85,
-          realizableHover: '>>Auto-calculated: Market Value x 0.95<<',
-          distressHover: '>>Auto-calculated: Market Value x 0.85<<'
+          realizableVal: row.marketVal * (realizablePct / 100),
+          distressVal: row.marketVal * (distressPct / 100),
+          realizableHover: `>>Auto-calculated: Market Value x ${realizablePctLabel}%<<`,
+          distressHover: `>>Auto-calculated: Market Value x ${distressPctLabel}%<<`
         }));
 
         const calcTotalGovt = abstractRows.reduce((sum, r) => sum + r.govtVal, 0);
@@ -2600,8 +2596,40 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                       <th className="border border-gray-300 px-3 py-2 text-left">PERTICULARS</th>
                       <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">GOVT. VALUE</th>
                       <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">MARKET VALUE</th>
-                      <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">REALIZABLE VALUE (95%)</th>
-                      <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">DISTRESS VALUE (85%)</th>
+                      <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">
+                        <div className="flex items-center justify-between gap-1 flex-wrap">
+                          <span>REALIZABLE VALUE ({realizablePctLabel}%)</span>
+                          {!isReadOnly && (
+                            <div className="flex items-center gap-0.5 text-[11px] font-normal">
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                className="w-12 px-1 py-0.5 border border-gray-300 rounded text-xs text-center font-bold bg-white text-gray-800"
+                                value={fields.canaraRealizablePct !== undefined ? fields.canaraRealizablePct : '95'}
+                                onChange={e => handleChange('canaraRealizablePct', sanitizePercentage(e.target.value).replace(/[^0-9.]/g, ''))}
+                              />
+                              <span>%</span>
+                            </div>
+                          )}
+                        </div>
+                      </th>
+                      <th className="border border-gray-300 px-3 py-2 text-left w-[18%]">
+                        <div className="flex items-center justify-between gap-1 flex-wrap">
+                          <span>DISTRESS VALUE ({distressPctLabel}%)</span>
+                          {!isReadOnly && (
+                            <div className="flex items-center gap-0.5 text-[11px] font-normal">
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                className="w-12 px-1 py-0.5 border border-gray-300 rounded text-xs text-center font-bold bg-white text-gray-800"
+                                value={fields.canaraDistressPct !== undefined ? fields.canaraDistressPct : '85'}
+                                onChange={e => handleChange('canaraDistressPct', sanitizePercentage(e.target.value).replace(/[^0-9.]/g, ''))}
+                              />
+                              <span>%</span>
+                            </div>
+                          )}
+                        </div>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2641,7 +2669,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
               <h3 className="font-bold text-gray-700 border-b border-red-200 pb-2">Remarks</h3>
               
               <Field label="PROPERTY & LEGAL REMARKS">
-                <textarea className={inputCls} rows={4} value={fields.canaraPropertyLegalRemarks || ''} onChange={e => handleChange('canaraPropertyLegalRemarks', e.target.value)} disabled={isReadOnly} placeholder="Enter location details, municipal limits, civic amenities, legal observations, etc." />
+                <textarea className={textareaCls} rows={4} value={fields.canaraPropertyLegalRemarks || ''} onChange={e => handleChange('canaraPropertyLegalRemarks', e.target.value)} disabled={isReadOnly} placeholder="Enter location details, municipal limits, civic amenities, legal observations, etc." />
               </Field>
 
               <div>
@@ -2658,7 +2686,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                 </div>
                 <div className="relative group cursor-help" title={!fields.canaraValuationConclusionEditOn ? '>>Auto-populated from TOTAL ABSTRACT (OR SAY row) calculations<<' : undefined}>
                   <textarea 
-                    className={`${inputCls} ${!fields.canaraValuationConclusionEditOn ? 'bg-gray-50 cursor-not-allowed text-gray-700' : ''}`} 
+                    className={`${textareaCls} ${!fields.canaraValuationConclusionEditOn ? 'bg-gray-50 cursor-not-allowed text-gray-700' : ''}`} 
                     rows={5} 
                     value={fields.canaraValuationConclusionEditOn ? (fields.canaraValuationConclusion || '') : defaultValuationConclusion} 
                     onChange={e => handleChange('canaraValuationConclusion', e.target.value)} 
@@ -2706,7 +2734,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                 </div>
                 <div className="relative group cursor-help" title={!fields.canaraBankEndorsementEditOn ? '>>Auto-populated: Date from Cover Page | Market Value from Total Abstract (OR SAY row)<<' : undefined}>
                   <textarea 
-                    className={`${inputCls} ${!fields.canaraBankEndorsementEditOn ? 'bg-gray-50 cursor-not-allowed text-gray-700' : ''}`} 
+                    className={`${textareaCls} ${!fields.canaraBankEndorsementEditOn ? 'bg-gray-50 cursor-not-allowed text-gray-700' : ''}`} 
                     rows={4} 
                     value={fields.canaraBankEndorsementEditOn ? (fields.canaraBankEndorsement || '') : defaultEndorsement} 
                     onChange={e => handleChange('canaraBankEndorsement', e.target.value)} 
@@ -2841,7 +2869,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
 
               {affirmChecks.z && (
                 <div className="mt-2">
-                  <textarea className={inputCls} rows={3} value={fields.canaraAffirmationAdditionalInfo || ''} onChange={e => handleChange('canaraAffirmationAdditionalInfo', e.target.value)} disabled={isReadOnly || fields.canaraAffirmation_z_NA} placeholder="Enter additional information..." />
+                  <textarea className={textareaCls} rows={3} value={fields.canaraAffirmationAdditionalInfo || ''} onChange={e => handleChange('canaraAffirmationAdditionalInfo', e.target.value)} disabled={isReadOnly || fields.canaraAffirmation_z_NA} placeholder="Enter additional information..." />
                 </div>
               )}
 
@@ -2950,7 +2978,7 @@ export const CANARA_BANK_CONFIG: BankConfig = {
                         <td className="border border-gray-300 px-3 py-2 bg-white">{idx + 1}</td>
                         <td className="border border-gray-300 px-3 py-2 bg-white text-xs">{item}</td>
                         <td className="border border-gray-300 px-1 py-1">
-                          <textarea className={inputCls} rows={idx === 4 ? 3 : 2}
+                          <textarea className={textareaCls} rows={idx === 4 ? 3 : 2}
                             value={getDisplayValue(idx)}
                             onChange={e => {
                               const arr = [...qAnswers];

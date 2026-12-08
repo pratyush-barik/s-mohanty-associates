@@ -226,7 +226,7 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
       { label: '* Code No.', val: `: ${d.codeNo || ''}` },
       { label: '*Appointing Authority:', val: `: ${d.appointingAuthority || ''}` },
       { label: '*Date of Valuation', val: `: ${d.dateOfValuation || ''}` },
-      { label: '*RERA No.(For Flats)', val: `: ${d.reraNo || 'NA'}` },
+      { label: '*RERA No.(For Flats)', val: `: ${d.reraNo || '-'}` },
     ];
 
     for (const r of metaRows) {
@@ -281,10 +281,10 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     const d = this.reportFields;
 
     this.draw3CellHeader(wDir, 'Directions', wBound, 'Boundaries', wDim, 'Dimensions');
-    this.draw3CellRow(wDir, 'North/Front', wBound, d.boundaryNorth || '', wDim, d.boundaryNorthDim || 'NA');
-    this.draw3CellRow(wDir, 'South/Rear', wBound, d.boundarySouth || '', wDim, d.boundarySouthDim || 'NA');
-    this.draw3CellRow(wDir, 'East/Left (side 1)', wBound, d.boundaryEast || '', wDim, d.boundaryEastDim || 'NA');
-    this.draw3CellRow(wDir, 'West/Right (Side 2)', wBound, d.boundaryWest || '', wDim, d.boundaryWestDim || 'NA');
+    this.draw3CellRow(wDir, 'North/Front', wBound, d.boundaryNorth || '', wDim, d.boundaryNorthDim || '-');
+    this.draw3CellRow(wDir, 'South/Rear', wBound, d.boundarySouth || '', wDim, d.boundarySouthDim || '-');
+    this.draw3CellRow(wDir, 'East/Left (side 1)', wBound, d.boundaryEast || '', wDim, d.boundaryEastDim || '-');
+    this.draw3CellRow(wDir, 'West/Right (Side 2)', wBound, d.boundaryWest || '', wDim, d.boundaryWestDim || '-');
 
     // Extent of land row
     const rowH = 18;
@@ -315,8 +315,8 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     const wBldgVal = CONTENT_W - wRom - wBldgLbl;
 
     this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'i)', 'Layout planning approval No./ Planning permit No./\nBuilding permission No.', d.buildingPlanApprovalNoDate || '');
-    this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'ii)', 'Period of validity', d.buildingPlanValidity || 'NA');
-    this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'iii)', 'If validity is expired, whether it is renewed', d.buildingPlanRenewal || 'NA');
+    this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'ii)', 'Period of validity', d.buildingPlanValidity || '-');
+    this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'iii)', 'If validity is expired, whether it is renewed', d.buildingPlanRenewal || '-');
     this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'iv)', 'Approval was given by (authority)', d.buildingPlanApprovalAuthority || '');
 
     // 2. Plinth/Built Up Area
@@ -327,8 +327,8 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     // 3. Estimate
     this.drawSubHeaderBox('3. Estimate');
     this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'i)', "Cost as per Estimate provided by the Applicant (Rs.)", d.estimateCostApplicant || '');
-    this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'ii)', "Cost per Sqft as per Applicant's estimate (Rs. per sqft.)", d.estimateCostPerSqft || '');
-    this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'iii)', 'Is estimate reasonable, if not give remarks', d.isEstimateReasonable || '');
+    this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'ii)', "Cost per Sq.ft. as per Applicant's estimate (Rs. per Sq.ft.)", d.estimateCostPerSqft || '');
+    this.draw3ColTableRow(wRom, wBldgLbl, wBldgVal, 'iii)', 'Is estimate reasonable, if not give remarks', d.isEstimateReasonable || '', true);
 
     // 4. Marketability
     this.drawSimple2ColRow('4. Marketability of the Property\nExcellent/Good/Average/Poor', d.marketabilityOfProperty || 'Good');
@@ -362,9 +362,9 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     const wRom = 24;
     const wDevLbl = 200;
     const wDevVal = CONTENT_W - wRom - wDevLbl;
-    this.draw3ColTableRow(wRom, wDevLbl, wDevVal, 'i)', 'What are the deviations between approved\ndrawing & actual?', d.deviationBetweenDrawingAndActual || 'NA');
-    this.draw3ColTableRow(wRom, wDevLbl, wDevVal, 'ii)', 'Whether deviation are minor/ major nature', d.deviationMinorMajorNature || 'NA');
-    this.draw3ColTableRow(wRom, wDevLbl, wDevVal, 'iii)', 'Whether revised approval is necessary', d.deviationRevisedApprovalNecessary || 'NA');
+    this.draw3ColTableRow(wRom, wDevLbl, wDevVal, 'i)', 'What are the deviations between approved\ndrawing & actual?', d.deviationBetweenDrawingAndActual || 'NA', true);
+    this.draw3ColTableRow(wRom, wDevLbl, wDevVal, 'ii)', 'Whether deviation are minor/ major nature', d.deviationMinorMajorNature || '-');
+    this.draw3ColTableRow(wRom, wDevLbl, wDevVal, 'iii)', 'Whether revised approval is necessary', d.deviationRevisedApprovalNecessary || '-');
 
     // 4. Total works completed
     const wLbl4 = 180;
@@ -426,7 +426,7 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     }
 
     // 5. Source for arriving at Market Value
-    this.drawSimple2ColRow('5. State the source for arriving at Market Value', d.sourceForArrivingAtMarketValue || '');
+    this.drawSimple2ColRow('5. State the source for arriving at Market Value', d.sourceForArrivingAtMarketValue || '', true);
 
     // 6. Usage of building
     this.drawSimple2ColRow('6. Usage of building- Residential/ Commercial. If commercial, ratio of B/U area (commercial to residential )', d.usageOfBuilding || '');
@@ -460,11 +460,8 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     // G. CERTIFICATE Title
     this.drawLeftSectionTitle('G.CERTIFICATE');
     const certText = `I declare that I am not associated with the builder or with any of his associate companies or with the borrower directly or indirectly in the past or in the present and this report has been prepared by me with highest professional integrity.\n\nI further declare that I have personally inspected the site and building on ${d.certificateDate || ''}\n\nI further declare that all the above particulars and information given in this report are true to the best of my knowledge and belief.`;
-    const cLines = this.wrapText(certText, CONTENT_W, FONT_SIZE_CAPTION);
-    for (const l of cLines) {
-      this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
-      this.cursorY += 12;
-    }
+    const certH = this.drawWrappedTextAt(certText, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE_CAPTION, align: 'justify' });
+    this.cursorY += certH;
   }
 
   private drawAnnexure(): void {
@@ -526,7 +523,7 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     this.drawCell(MARGIN_L + wDesc + wArea, this.cursorY, wRateMkt, rowH, '', { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt, this.cursorY, wValMkt, rowH, d.annexureAmenitiesMarketValue || '', { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt + wValMkt, this.cursorY, wRateG, rowH, '', { align: 'center', fontSize: FONT_SIZE_CAPTION });
-    this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt + wValMkt + wRateG, this.cursorY, wValG, rowH, d.annexureAmenitiesGuidelineValue || '---', { align: 'center', fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + wDesc + wArea + wRateMkt + wValMkt + wRateG, this.cursorY, wValG, rowH, d.annexureAmenitiesGuidelineValue || '-', { align: 'center', fontSize: FONT_SIZE_CAPTION });
     this.cursorY += rowH;
 
     // Total Value row
@@ -650,7 +647,7 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     this.cursorY += rowH;
   }
 
-  private draw3ColTableRow(wNum: number, wTitle: number, wVal: number, n: string, t: string, v: string): void {
+  private draw3ColTableRow(wNum: number, wTitle: number, wVal: number, n: string, t: string, v: string, justifyValue = false): void {
     const tLines = this.wrapText(t, wTitle - 8, FONT_SIZE_CAPTION);
     const vLines = this.wrapText(v, wVal - 8, FONT_SIZE_CAPTION);
     const maxLines = Math.max(tLines.length, vLines.length, 1);
@@ -659,11 +656,14 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
     this.checkPageBreak(rowH);
     this.drawCell(MARGIN_L, this.cursorY, wNum, rowH, n, { fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
     this.drawCell(MARGIN_L + wNum, this.cursorY, wTitle, rowH, t, { fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + wNum + wTitle, this.cursorY, wVal, rowH, v, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + wNum + wTitle, this.cursorY, wVal, rowH, v, {
+      fontSize: FONT_SIZE_CAPTION,
+      align: justifyValue ? 'justify' : 'left',
+    });
     this.cursorY += rowH;
   }
 
-  private drawSimple2ColRow(label: string, val: string): void {
+  private drawSimple2ColRow(label: string, val: string, justifyValue = false): void {
     const wLabel = 220;
     const wVal = CONTENT_W - wLabel;
     const lLines = this.wrapText(label, wLabel - 8, FONT_SIZE_CAPTION);
@@ -673,7 +673,10 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
 
     this.checkPageBreak(rowH);
     this.drawCell(MARGIN_L, this.cursorY, wLabel, rowH, label, { fontSize: FONT_SIZE_CAPTION, fillColor: LBL_BG });
-    this.drawCell(MARGIN_L + wLabel, this.cursorY, wVal, rowH, val, { fontSize: FONT_SIZE_CAPTION });
+    this.drawCell(MARGIN_L + wLabel, this.cursorY, wVal, rowH, val, {
+      fontSize: FONT_SIZE_CAPTION,
+      align: justifyValue ? 'justify' : 'left',
+    });
     this.cursorY += rowH;
   }
 
@@ -697,11 +700,8 @@ export class PDFLICPVR1Renderer extends PDFBankRenderer {
 
   private drawBulletPoint(title: string, body: string): void {
     const full = `•  ${title} ${body}`;
-    const lines = this.wrapText(full, CONTENT_W, FONT_SIZE_CAPTION);
-    for (const l of lines) {
-      this.drawTextAt(l, MARGIN_L, this.cursorY, { fontSize: FONT_SIZE_CAPTION });
-      this.cursorY += 12;
-    }
+    const h = this.drawWrappedTextAt(full, MARGIN_L, this.cursorY, CONTENT_W, { fontSize: FONT_SIZE_CAPTION, align: 'justify' });
+    this.cursorY += h;
   }
 
   private drawCenteredReportTitle(text: string, size = FONT_SIZE, isBold = true, isUnderline = false): void {

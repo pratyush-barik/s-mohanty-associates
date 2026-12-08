@@ -142,7 +142,7 @@ export default function IndusIndBBG({
       indusBBGAcc_FF: raw.indusBBGAcc_FF || '',
       indusBBGAcc_SF: raw.indusBBGAcc_SF || '',
       indusBBGAdditionalAmenities: raw.indusBBGAdditionalAmenities || '',
-      indusBBGAreaActual: raw.indusBBGAreaActual || (prefill?.property?.plotArea ? `${prefill.property.plotArea} sqft` : ''),
+      indusBBGAreaActual: raw.indusBBGAreaActual || (prefill?.property?.plotArea ? `${prefill.property.plotArea} Sq.ft.` : ''),
       indusBBGCarpetArea: raw.indusBBGCarpetArea || '',
       indusBBGBuiltUpSaleableArea: raw.indusBBGBuiltUpSaleableArea || '',
 
@@ -152,7 +152,7 @@ export default function IndusIndBBG({
       indusBBGPerm_SF: raw.indusBBGPerm_SF || '',
       indusBBGPerm_TF: raw.indusBBGPerm_TF || '',
 
-      indusBBGAreaSaleDeed: raw.indusBBGAreaSaleDeed || (prefill?.property?.plotArea ? `${prefill.property.plotArea} sqft` : ''),
+      indusBBGAreaSaleDeed: raw.indusBBGAreaSaleDeed || (prefill?.property?.plotArea ? `${prefill.property.plotArea} Sq.ft.` : ''),
       indusBBGAdherenceSanctionPlan: raw.indusBBGAdherenceSanctionPlan || '',
 
       indusBBGDeviationRows: raw.indusBBGDeviationRows || [
@@ -169,17 +169,17 @@ export default function IndusIndBBG({
       // Section D: Subject Property
       indusBBGLandTenure: raw.indusBBGLandTenure || '',
       indusBBGDrawingApprovals: raw.indusBBGDrawingApprovals || '',
-      indusBBGSocietyName: raw.indusBBGSocietyName || 'NA',
-      indusBBGSocietyRegNo: raw.indusBBGSocietyRegNo || 'NA',
-      indusBBGSharesCertificateNo: raw.indusBBGSharesCertificateNo || 'NA',
-      indusBBGOutgoesPerMonth: raw.indusBBGOutgoesPerMonth || 'NA',
+      indusBBGSocietyName: raw.indusBBGSocietyName || '',
+      indusBBGSocietyRegNo: raw.indusBBGSocietyRegNo || '',
+      indusBBGSharesCertificateNo: raw.indusBBGSharesCertificateNo || '',
+      indusBBGOutgoesPerMonth: raw.indusBBGOutgoesPerMonth || '',
 
       // Section E: Structural
       indusBBGStructureType: raw.indusBBGStructureType || '',
       indusBBGNoOfFloors: raw.indusBBGNoOfFloors || '',
       indusBBGNoOfWings: raw.indusBBGNoOfWings || '1',
       indusBBGFlatsPerFloor: raw.indusBBGFlatsPerFloor || '2',
-      indusBBGLiftsPerWing: raw.indusBBGLiftsPerWing || 'NA',
+      indusBBGLiftsPerWing: raw.indusBBGLiftsPerWing || '',
       indusBBGAgeOfProperty: raw.indusBBGAgeOfProperty || '',
       indusBBGFutureLife: raw.indusBBGFutureLife || '',
       indusBBGBeamColumn: raw.indusBBGBeamColumn || '',
@@ -202,7 +202,7 @@ export default function IndusIndBBG({
 
       // Section G: Valuation
       indusBBGValDrawingsApprovals: raw.indusBBGValDrawingsApprovals || '',
-      indusBBGValAreaConsidered: raw.indusBBGValAreaConsidered || (prefill?.property?.plotArea ? `${prefill.property.plotArea} sqft` : ''),
+      indusBBGValAreaConsidered: raw.indusBBGValAreaConsidered || (prefill?.property?.plotArea ? `${prefill.property.plotArea} Sq.ft.` : ''),
       indusBBGAgeYrs: raw.indusBBGAgeYrs || '',
       indusBBGFutureLifeYrs: raw.indusBBGFutureLifeYrs || '',
       indusBBGPresentCondition: raw.indusBBGPresentCondition || '',
@@ -224,7 +224,7 @@ export default function IndusIndBBG({
       indusBBGFlatRate: raw.indusBBGFlatRate ?? '',
 
       // Other Valuation Items
-      indusBBGConstructionEstimate: raw.indusBBGConstructionEstimate || 'NA',
+      indusBBGConstructionEstimate: raw.indusBBGConstructionEstimate || '',
       indusBBGEstimateValid: raw.indusBBGEstimateValid || '',
       indusBBGMortgageValue: raw.indusBBGMortgageValue || '',
       indusBBGDistressValue: raw.indusBBGDistressValue || '',
@@ -291,7 +291,9 @@ export default function IndusIndBBG({
       const bldgStr = isBldgNA ? 'NA' : String(calculatedBldgValue);
       const totStr = isBothLBNA ? 'NA' : String(totalLBValue);
       const flatStr = isFlatNA ? 'NA' : String(calculatedFlatValue);
-      const defaultDistress = isBothLBNA ? 'NA' : String(Math.round(totalLBValue * 0.85));
+      const dPctNum = parseFloat(String(prev.indusBBGDistressPct ?? '85').trim());
+      const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 85;
+      const defaultDistress = isBothLBNA ? 'NA' : String(Math.round(totalLBValue * (effectiveDPct / 100)));
       const defaultInsurance = isBldgNA ? 'NA' : String(calculatedBldgValue);
 
       if (
@@ -517,7 +519,7 @@ export default function IndusIndBBG({
                 <Field label="4. Property Address (as per request)">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={fields.indusBBGAddressRequest}
                     onChange={(e) => updateField('indusBBGAddressRequest', e.target.value)}
                   />
@@ -525,7 +527,7 @@ export default function IndusIndBBG({
                 <Field label="5. Property Address (on-site inspection)">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={fields.indusBBGAddressSite}
                     onChange={(e) => updateField('indusBBGAddressSite', e.target.value)}
                   />
@@ -533,7 +535,7 @@ export default function IndusIndBBG({
                 <Field label="6. Property Legal Address (as per docs)">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={fields.indusBBGAddressLegal}
                     onChange={(e) => updateField('indusBBGAddressLegal', e.target.value)}
                   />
@@ -742,9 +744,9 @@ export default function IndusIndBBG({
                     <thead className="bg-slate-100 border-b">
                       <tr>
                         <th className="p-2 text-center w-14">Floor</th>
-                        <th className="p-2 text-right">Actual Area (sqft)</th>
+                        <th className="p-2 text-right">Actual Area (Sq.ft.)</th>
                         <th className="p-2 text-right w-20">%</th>
-                        <th className="p-2 text-right">Permissible (sqft)</th>
+                        <th className="p-2 text-right">Permissible (Sq.ft.)</th>
                         <th className="p-2 text-right w-20">%</th>
                         <th className="p-2 text-right">Excess Coverage</th>
                         <th className="p-2 text-right w-20">%</th>
@@ -802,7 +804,7 @@ export default function IndusIndBBG({
 
               {/* Land Component */}
               <div className="border border-emerald-300 bg-white p-4 rounded-lg grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="A. Land Area (Sqft)">
+                <Field label="A. Land Area (Sq.ft.)">
                   <UnitInput
                     className={`${inputCls} font-mono`}
                     value={fields.indusBBGLandAreaSqft}
@@ -811,7 +813,7 @@ export default function IndusIndBBG({
                     naToggle
                   />
                 </Field>
-                <Field label="Adopted Rate (Rs./sqft)">
+                <Field label="Adopted Rate (Rs./Sq.ft.)">
                   <UnitInput
                     className={`${inputCls} font-mono`}
                     value={fields.indusBBGLandRate}
@@ -833,7 +835,7 @@ export default function IndusIndBBG({
 
               {/* Building Component */}
               <div className="border border-emerald-300 bg-white p-4 rounded-lg grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Field label="B. Built Up Area (Sqft)">
+                <Field label="B. Built Up Area (Sq.ft.)">
                   <UnitInput
                     className={`${inputCls} font-mono`}
                     value={fields.indusBBGBuiltUpAreaSqft}
@@ -892,7 +894,7 @@ export default function IndusIndBBG({
                   (II) For Flat / Shop / Floor
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Field label="Built Up Area (Sqft)">
+                  <Field label="Built Up Area (Sq.ft.)">
                     <UnitInput
                       className={`${inputCls} font-mono`}
                       value={fields.indusBBGFlatBUA}
@@ -933,14 +935,33 @@ export default function IndusIndBBG({
                     naToggle
                   />
                 </Field>
-                <Field label="14. Forced / Distress Sale Value">
-                  <UnitInput
-                    className={`${inputCls} font-mono font-bold`}
-                    value={fields.indusBBGDistressValue}
-                    onChange={(val) => updateField('indusBBGDistressValue', val)}
-                    prefix="Rs."
-                    naToggle
-                  />
+                <Field label={`14. Forced / Distress Sale Value (${String(fields.indusBBGDistressPct ?? '85').trim() || '0'}%)`}>
+                  <div className="flex gap-2 items-center">
+                    <div className="w-24 shrink-0">
+                      <UnitInput
+                        className={inputCls}
+                        value={fields.indusBBGDistressPct ?? '85'}
+                        onChange={(pctVal) => {
+                          updateField('indusBBGDistressPct', pctVal);
+                          const pct = parseFloat(pctVal);
+                          if (!isBothLBNA && totalLBValue > 0 && !isNaN(pct) && fields.indusBBGDistressValue !== 'NA') {
+                            updateField('indusBBGDistressValue', String(Math.round(totalLBValue * (pct / 100))));
+                          }
+                        }}
+                        disabled={isReadOnly}
+                        suffix="%"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <UnitInput
+                        className={`${inputCls} font-mono font-bold`}
+                        value={fields.indusBBGDistressValue}
+                        onChange={(val) => updateField('indusBBGDistressValue', val)}
+                        prefix="Rs."
+                        naToggle
+                      />
+                    </div>
+                  </div>
                 </Field>
                 <Field label="15. Replacement Value (Insurance)">
                   <UnitInput

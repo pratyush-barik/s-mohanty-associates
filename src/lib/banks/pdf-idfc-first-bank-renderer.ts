@@ -59,7 +59,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
       },
       {
         label: '',
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: 0,
         valueWidth: valW,
         valueBold: boldVal,
@@ -132,7 +132,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     this.drawIDFCRow('', 'Class of Locality', this.getF('class_of_locality', 'Middle'));
     this.drawIDFCRow('', 'Site Status (Dev./Under Dev.)', this.getF('site_status'));
     this.drawIDFCRow('', 'Proximity to civic amenities/public transport', this.getF('proximity_civic_amenities'));
-    this.drawIDFCRow('', 'Railway Station / Bus Stop', `Railway: ${this.getF('proximity_railway', 'NA')} | Bus: ${this.getF('proximity_bus', 'NA')}`);
+    this.drawIDFCRow('', 'Railway Station / Bus Stop', `Railway: ${this.getF('proximity_railway', '-')} | Bus: ${this.getF('proximity_bus', '-')}`);
     this.drawIDFCRow('6', 'Close Vicinity / Landmark', this.getF('landmark', ''));
     this.drawIDFCRow('7', 'Distance from City Centre', this.getF('distance_city_centre', ''));
     this.drawIDFCRow('8', 'Condition and width of approach road', `${this.getF('approach_road_width', '')} wide ${this.getF('approach_road_condition', '')}`);
@@ -144,21 +144,21 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     // ==========================================
     this.drawIDFCSectionHeader('PROPERTY DETAILS');
     this.drawIDFCRow('9', 'Occupant', this.getF('occupant_status'));
-    this.drawIDFCRow('10', 'Building Details - Name of Occupant', this.getF('occupant_name', 'NA'));
-    this.drawIDFCRow('', 'Relation with applicant', this.getF('relation_with_applicant', 'NA'));
+    this.drawIDFCRow('10', 'Building Details - Name of Occupant', this.getF('occupant_name', '-'));
+    this.drawIDFCRow('', 'Relation with applicant', this.getF('relation_with_applicant', '-'));
     this.drawIDFCRow('', 'Property Demarcation', this.getF('property_demarcation', 'Yes'));
     this.drawIDFCRow('', 'Property Identified through', this.getF('property_identified_through'));
     this.drawIDFCRow('', 'Type of Structure', this.getF('type_of_structure'));
-    this.drawIDFCRow('', 'Land / Plot Area', `${this.getF('land_area_sqft', '')} sqft (${this.getF('land_area_unit', '')}) [As per documents]`);
-    this.drawIDFCRow('', 'No of Blocks / Wings / Units per floor', `Wings: ${this.getF('no_of_wings', 'NA')} | Units/Floor: ${this.getF('units_per_floor', 'NA')}`);
-    this.drawIDFCRow('', 'No. of Floors / No. of Lifts', `Floors: ${this.getF('no_of_floors')} | Lifts: ${this.getF('no_of_lifts', 'NA')}`);
+    this.drawIDFCRow('', 'Land / Plot Area', `${this.getF('land_area_sqft', '')} Sq.ft. (${this.getF('land_area_unit', '')}) [As per documents]`);
+    this.drawIDFCRow('', 'No of Blocks / Wings / Units per floor', `Wings: ${this.getF('no_of_wings', '-')} | Units/Floor: ${this.getF('units_per_floor', '-')}`);
+    this.drawIDFCRow('', 'No. of Floors / No. of Lifts', `Floors: ${this.getF('no_of_floors')} | Lifts: ${this.getF('no_of_lifts', '-')}`);
 
     this.drawIDFCRow('11', 'Unit Details - Located on Floor No.', this.getF('unit_floor_no', 'GF'));
     this.drawIDFCRow('', 'No. of rooms / Road Facing', `Rooms: ${this.getF('no_of_rooms', '')} | Facing: ${this.getF('road_facing')}`);
     this.drawIDFCRow('', 'Carpet Area / Built-up Area', `Carpet: ${formatAreaValue(this.getF('carpet_area_measured', ''), 'Sq.ft.')} | Built-up: ${formatAreaValue(this.getF('builtup_area_measured', ''), 'Sq.ft.')}`);
 
     this.drawIDFCRow('12', 'Quality of Construction', `Exteriors: ${this.getF('quality_exteriors')} | Interiors: ${this.getF('quality_interiors')}`);
-    this.drawIDFCRow('13', 'Age of the property / Residual life', `Age: ${formatYearsValue(this.getF('age_of_property'), 'NA')} | Residual: ${formatYearsValue(this.getF('residual_life'), 'NA')}`);
+    this.drawIDFCRow('13', 'Age of the property / Residual life', `Age: ${formatYearsValue(this.getF('age_of_property'), '-')} | Residual: ${formatYearsValue(this.getF('residual_life'), '-')}`);
 
     this.advanceCursor(4);
 
@@ -168,8 +168,8 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     this.drawIDFCSectionHeader('SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS');
     this.drawIDFCRow('14', 'Sanctioned plans verified with approval no', this.getF('sanctioned_plan_approval_no', ''));
     this.drawIDFCRow('14A', 'Construction as per approved plan', this.getF('construction_as_per_plan', 'Yes'));
-    this.drawIDFCRow('14B', 'Construction permission', this.getF('construction_permission', 'NA'));
-    this.drawIDFCRow('14C', 'Number and Date', this.getF('permission_number_date', 'NA'));
+    this.drawIDFCRow('14B', 'Construction permission', this.getF('construction_permission', '-'));
+    this.drawIDFCRow('14C', 'Number and Date', this.getF('permission_number_date', '-'));
     this.drawIDFCRow('14D', 'Nature of the Land as per online records', this.getF('nature_of_land'));
     this.drawIDFCRow('14E', 'Checked measurement & ownership online', this.getF('checked_online_records', 'Yes'));
     this.drawIDFCRow('15', 'Ownership type', this.getF('ownership_type'));
@@ -203,7 +203,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
         { label: s.name, value: '', labelWidth: setbackColW[0], valueWidth: 0 },
         { label: '', value: s.plan, labelWidth: 0, valueWidth: setbackColW[1] },
         { label: '', value: s.site, labelWidth: 0, valueWidth: setbackColW[2] },
-        { label: '', value: idx === 0 ? this.getF('setback_remarks', 'NA') : '', labelWidth: 0, valueWidth: setbackColW[3] },
+        { label: '', value: idx === 0 ? this.getF('setback_remarks', '-') : '', labelWidth: 0, valueWidth: setbackColW[3] },
       ]);
     });
 
@@ -214,14 +214,14 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     // ==========================================
     // 19B. FLOOR WISE AREA
     // ==========================================
-    this.drawIDFCSectionHeader('19B. FLOOR WISE AREA (In Sqft / Sqmtrs.)');
+    this.drawIDFCSectionHeader('19B. FLOOR WISE AREA (In Sq.ft. / Sqmtrs.)');
     const flrColW = [60, 95, 95, 95, 95, CONTENT_W - 440];
     this.drawKeyValueRow([
       { label: 'Floor No', value: '', labelWidth: flrColW[0], valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'As plan Sqft', value: '', labelWidth: flrColW[1], valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'As plan SqMt', value: '', labelWidth: flrColW[2], valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Actual Sqft', value: '', labelWidth: flrColW[3], valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Actual SqMt', value: '', labelWidth: flrColW[4], valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'As plan Sq.ft.', value: '', labelWidth: flrColW[1], valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'As plan Sq.m.', value: '', labelWidth: flrColW[2], valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Actual Sq.ft.', value: '', labelWidth: flrColW[3], valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Actual Sq.m.', value: '', labelWidth: flrColW[4], valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Deviation (%)', value: '', labelWidth: flrColW[5], valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
@@ -232,14 +232,14 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
         planSqmt: this.getF('floor_gf_plan_sqmt', ''),
         siteSqft: this.getF('floor_gf_site_sqft', ''),
         siteSqmt: this.getF('floor_gf_site_sqmt', ''),
-        dev: this.getF('floor_gf_deviation', 'NA'),
+        dev: this.getF('floor_gf_deviation', '-'),
       },
       {
         flr: 'FF',
-        planSqft: this.getF('floor_ff_plan_sqft', 'NA'),
-        planSqmt: this.getF('floor_ff_plan_sqmt', 'NA'),
-        siteSqft: this.getF('floor_ff_site_sqft', 'NA'),
-        siteSqmt: this.getF('floor_ff_site_sqmt', 'NA'),
+        planSqft: this.getF('floor_ff_plan_sqft', '-'),
+        planSqmt: this.getF('floor_ff_plan_sqmt', '-'),
+        siteSqft: this.getF('floor_ff_site_sqft', '-'),
+        siteSqmt: this.getF('floor_ff_site_sqmt', '-'),
         dev: 'NA',
       },
     ];
@@ -256,7 +256,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     });
 
     this.drawIDFCRow('20', 'Carpet Area As Measured', formatAreaValue(this.getF('carpet_area_measured', ''), 'Sq.ft.'));
-    this.drawIDFCRow('', 'Carpet Area as per Agreement / Plan', `Agreement: ${this.getF('carpet_area_agreement', 'NA')} | Plan: ${formatAreaValue(this.getF('carpet_area_plan', ''), 'Sq.ft.')}`);
+    this.drawIDFCRow('', 'Carpet Area as per Agreement / Plan', `Agreement: ${this.getF('carpet_area_agreement', '-')} | Plan: ${formatAreaValue(this.getF('carpet_area_plan', ''), 'Sq.ft.')}`);
     this.drawIDFCRow('', 'Area Considered For Valuation', formatAreaValue(this.getF('area_considered_valuation', ''), 'Sq.ft.'));
     this.drawIDFCRow('20A', 'Ready Reckoner Rate (Govt. approved)', `${formatRatePerUnitValue(this.getF('ready_reckoner_rate', ''), 'Sq.ft.')} (in IGR)`);
 
@@ -270,9 +270,9 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     const valGridW = [210, 80, 80, 85, CONTENT_W - 455];
     this.drawKeyValueRow([
       { label: 'Description', value: '', labelWidth: valGridW[0], valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Area (Sft)', value: '', labelWidth: valGridW[1], valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Area (Sqmt)', value: '', labelWidth: valGridW[2], valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Rate (Sft)', value: '', labelWidth: valGridW[3], valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Area (Sq.ft.)', value: '', labelWidth: valGridW[1], valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Area (Sq.m.)', value: '', labelWidth: valGridW[2], valueWidth: 0, labelBold: true, highlight: true },
+      { label: 'Rate (/Sq.ft.)', value: '', labelWidth: valGridW[3], valueWidth: 0, labelBold: true, highlight: true },
       { label: 'Amount (in Rs.)', value: '', labelWidth: valGridW[4], valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
@@ -291,7 +291,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     // Land row
     this.drawKeyValueRow([
       { label: 'Land', value: '', labelWidth: valGridW[0], valueWidth: 0, labelBold: true },
-      { label: '', value: landArea ? `${landArea} sft` : '', labelWidth: 0, valueWidth: valGridW[1] },
+      { label: '', value: landArea ? `${landArea} Sq.ft.` : '', labelWidth: 0, valueWidth: valGridW[1] },
       { label: '', value: landArea ? `${(landArea * 0.0929).toFixed(2)} sqmt` : '', labelWidth: 0, valueWidth: valGridW[2] },
       { label: '', value: landRate ? `Rs.${formatIndianCurrency(landRate)}/-` : '', labelWidth: 0, valueWidth: valGridW[3] },
       { label: '', value: landAmount ? `Rs.${formatIndianCurrency(landAmount)}/-` : '', labelWidth: 0, valueWidth: valGridW[4], valueBold: true },
@@ -300,7 +300,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     // 100% completion row
     this.drawKeyValueRow([
       { label: 'Construction Area on 100% completion', value: '', labelWidth: valGridW[0], valueWidth: 0 },
-      { label: '', value: buaArea ? `${buaArea} sft` : '', labelWidth: 0, valueWidth: valGridW[1] },
+      { label: '', value: buaArea ? `${buaArea} Sq.ft.` : '', labelWidth: 0, valueWidth: valGridW[1] },
       { label: '', value: buaArea ? `${(buaArea * 0.0929).toFixed(2)} sqmt` : '', labelWidth: 0, valueWidth: valGridW[2] },
       { label: '', value: constRate100 ? `Rs.${formatIndianCurrency(constRate100)}/-` : '', labelWidth: 0, valueWidth: valGridW[3] },
       { label: '', value: constAmount100 ? `Rs.${formatIndianCurrency(constAmount100)}/-` : '', labelWidth: 0, valueWidth: valGridW[4] },
@@ -309,7 +309,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     // As on date stage row
     this.drawKeyValueRow([
       { label: `As on date ${stagePct}% completion`, value: '', labelWidth: valGridW[0], valueWidth: 0, labelBold: true },
-      { label: '', value: buaArea ? `${buaArea} sft` : '', labelWidth: 0, valueWidth: valGridW[1] },
+      { label: '', value: buaArea ? `${buaArea} Sq.ft.` : '', labelWidth: 0, valueWidth: valGridW[1] },
       { label: '', value: buaArea ? `${(buaArea * 0.0929).toFixed(2)} sqmt` : '', labelWidth: 0, valueWidth: valGridW[2] },
       { label: '', value: stageRate ? `Rs.${formatIndianCurrency(stageRate)}/-` : '', labelWidth: 0, valueWidth: valGridW[3] },
       { label: '', value: stageAmount ? `Rs.${formatIndianCurrency(stageAmount)}/-` : '', labelWidth: 0, valueWidth: valGridW[4], valueBold: true },
@@ -317,7 +317,9 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
 
     const total100 = landAmount + constAmount100;
     const totalCurrent = landAmount + stageAmount;
-    const forcedSaleVal = parseSafeFloat(this.getF('forced_sale_value', '0')) || (totalCurrent * 0.8);
+    const forcedPctRaw = String(this.getF('forced_sale_ratio_pct', '80') || '80').trim();
+    const forcedPct = parseSafeFloat(forcedPctRaw) || 80;
+    const forcedSaleVal = parseSafeFloat(this.getF('forced_sale_value', '0')) || Math.round(totalCurrent * (forcedPct / 100));
     const insuranceCost = parseSafeFloat(this.getF('reconstruction_cost_insurance', '0')) || (buaArea * (parseSafeFloat(this.getF('reconstruction_rate_sqft', '0')) || 0));
 
     this.drawKeyValueRow([
@@ -356,7 +358,7 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Forced Sale Value (80%):', value: `Rs.${formatIndianCurrency(forcedSaleVal)}/-`, labelWidth: 160, valueWidth: halfW - 160, valueBold: true },
+      { label: `Forced Sale Value (${forcedPctRaw}%):`, value: `Rs.${formatIndianCurrency(forcedSaleVal)}/-`, labelWidth: 160, valueWidth: halfW - 160, valueBold: true },
       { label: 'Re-construction Cost (Insurance):', value: `Rs.${formatIndianCurrency(insuranceCost)}/-`, labelWidth: 170, valueWidth: halfW - 170, valueBold: true },
     ]);
 
@@ -378,26 +380,26 @@ export class PDFIDFCFirstBankRenderer extends PDFBankRenderer {
 
     this.drawKeyValueRow([
       { label: 'As per Sale deed', value: '', labelWidth: bndColW[0], valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('boundary_east_deed', 'NA'), labelWidth: 0, valueWidth: bndColW[1] },
-      { label: '', value: this.getF('boundary_west_deed', 'NA'), labelWidth: 0, valueWidth: bndColW[2] },
-      { label: '', value: this.getF('boundary_north_deed', 'NA'), labelWidth: 0, valueWidth: bndColW[3] },
-      { label: '', value: this.getF('boundary_south_deed', 'NA'), labelWidth: 0, valueWidth: bndColW[4] },
+      { label: '', value: this.getF('boundary_east_deed', '-'), labelWidth: 0, valueWidth: bndColW[1] },
+      { label: '', value: this.getF('boundary_west_deed', '-'), labelWidth: 0, valueWidth: bndColW[2] },
+      { label: '', value: this.getF('boundary_north_deed', '-'), labelWidth: 0, valueWidth: bndColW[3] },
+      { label: '', value: this.getF('boundary_south_deed', '-'), labelWidth: 0, valueWidth: bndColW[4] },
     ]);
 
     this.drawKeyValueRow([
       { label: 'As per Sketch map', value: '', labelWidth: bndColW[0], valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('boundary_east_map', 'NA'), labelWidth: 0, valueWidth: bndColW[1] },
-      { label: '', value: this.getF('boundary_west_map', 'NA'), labelWidth: 0, valueWidth: bndColW[2] },
-      { label: '', value: this.getF('boundary_north_map', 'NA'), labelWidth: 0, valueWidth: bndColW[3] },
-      { label: '', value: this.getF('boundary_south_map', 'NA'), labelWidth: 0, valueWidth: bndColW[4] },
+      { label: '', value: this.getF('boundary_east_map', '-'), labelWidth: 0, valueWidth: bndColW[1] },
+      { label: '', value: this.getF('boundary_west_map', '-'), labelWidth: 0, valueWidth: bndColW[2] },
+      { label: '', value: this.getF('boundary_north_map', '-'), labelWidth: 0, valueWidth: bndColW[3] },
+      { label: '', value: this.getF('boundary_south_map', '-'), labelWidth: 0, valueWidth: bndColW[4] },
     ]);
 
     this.drawKeyValueRow([
       { label: 'At site', value: '', labelWidth: bndColW[0], valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('boundary_east_site', 'NA'), labelWidth: 0, valueWidth: bndColW[1] },
-      { label: '', value: this.getF('boundary_west_site', 'NA'), labelWidth: 0, valueWidth: bndColW[2] },
-      { label: '', value: this.getF('boundary_north_site', 'NA'), labelWidth: 0, valueWidth: bndColW[3] },
-      { label: '', value: this.getF('boundary_south_site', 'NA'), labelWidth: 0, valueWidth: bndColW[4] },
+      { label: '', value: this.getF('boundary_east_site', '-'), labelWidth: 0, valueWidth: bndColW[1] },
+      { label: '', value: this.getF('boundary_west_site', '-'), labelWidth: 0, valueWidth: bndColW[2] },
+      { label: '', value: this.getF('boundary_north_site', '-'), labelWidth: 0, valueWidth: bndColW[3] },
+      { label: '', value: this.getF('boundary_south_site', '-'), labelWidth: 0, valueWidth: bndColW[4] },
     ]);
 
     this.drawIDFCRow('', 'Boundaries Matching', this.getF('boundaries_matching'));

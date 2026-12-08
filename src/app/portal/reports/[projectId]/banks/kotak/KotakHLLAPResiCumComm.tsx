@@ -98,8 +98,10 @@ export default function KotakHLLAPResiCumComm({
     const amenitiesTotal = parkVal + otherVal;
 
     const fmv = unitVal + amenitiesTotal;
-    const dist = Math.round(fmv * 0.8);
-    const real = Math.round(fmv * 0.9);
+    const dPctNum = parseFloat(String(fields.distressedPct ?? '80').trim());
+    const rPctNum = parseFloat(String(fields.realizablePct ?? '90').trim());
+    const dist = Math.round(fmv * ((!isNaN(dPctNum) ? dPctNum : 80) / 100));
+    const real = Math.round(fmv * ((!isNaN(rPctNum) ? rPctNum : 90) / 100));
 
     setFields((prev) => ({
       ...prev,
@@ -115,6 +117,8 @@ export default function KotakHLLAPResiCumComm({
     fields.finalAdoptedRatePerSqFt,
     fields.valueOfParking,
     fields.valueOfOtherAmenities,
+    fields.distressedPct,
+    fields.realizablePct,
   ]);
 
   const handleSaveDraft = async () => {
@@ -251,7 +255,7 @@ export default function KotakHLLAPResiCumComm({
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-800 block mb-2">
               A. Land Extent / Share
             </span>
-            <Field label="Undivided share of land (UDS) (in Acres / Decs / Sq.Ft)">
+            <Field label="Undivided share of land (UDS) (in Acres / Decs / Sq.ft.)">
               <input
                 type="text"
                 className={inputCls}
@@ -265,7 +269,7 @@ export default function KotakHLLAPResiCumComm({
           {/* Unit Measurement & Verification */}
           <div className="mt-4 p-4 rounded-xl border border-slate-200 bg-white shadow-xs">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-800 block mb-3">
-              B. Residential cum Commercial Unit Measurement & Area Verification (in Sq.Ft)
+              B. Residential cum Commercial Unit Measurement & Area Verification (in Sq.ft.)
             </span>
 
             {/* Carpet Area */}
@@ -331,7 +335,7 @@ export default function KotakHLLAPResiCumComm({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-              <Field label="Super BUA (SuBA) (in Sq.Ft)">
+              <Field label="Super BUA (SuBA) (in Sq.ft.)">
                 <input
                   type="text"
                   className={inputCls}
@@ -357,7 +361,7 @@ export default function KotakHLLAPResiCumComm({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Field label="Adopted Area (in Sq.Ft)">
+              <Field label="Adopted Area (in Sq.ft.)">
                 <input
                   type="text"
                   className={`${inputCls} font-semibold`}
@@ -367,7 +371,7 @@ export default function KotakHLLAPResiCumComm({
                 />
               </Field>
 
-              <Field label="Final Adopted Rate (in Rs. per Sq.Ft)">
+              <Field label="Final Adopted Rate (in Rs. per Sq.ft.)">
                 <input
                   type="text"
                   className={`${inputCls} font-semibold`}

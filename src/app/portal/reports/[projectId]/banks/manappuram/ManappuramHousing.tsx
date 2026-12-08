@@ -135,16 +135,16 @@ export default function ManappuramHousing({
       propertyDetailsSummary: raw.propertyDetailsSummary || p.propertyAddress || '',
       ownerName: raw.ownerName || p.contactName || '',
       typeOfProperty: raw.typeOfProperty ?? 'Residential',
-      approvedUsageOfProperty: raw.approvedUsageOfProperty ?? 'NA',
+      approvedUsageOfProperty: raw.approvedUsageOfProperty ?? '',
       actualUseOfProperty: raw.actualUseOfProperty ?? '',
       propertyOccupancyDetails: raw.propertyOccupancyDetails ?? 'Self Occupied',
       withinMunicipalGpLimit: raw.withinMunicipalGpLimit ?? '',
       occupantName: raw.occupantName ?? '',
-      tenantNameAndRent: raw.tenantNameAndRent ?? 'NA',
-      rentReceived: raw.rentReceived ?? 'NA',
+      tenantNameAndRent: raw.tenantNameAndRent ?? '',
+      rentReceived: raw.rentReceived ?? '',
       occupantRelationship: raw.occupantRelationship ?? '',
       personMetSiteDetails: raw.personMetSiteDetails || p.applicantName || '',
-      houseDoorSocietyBoard: raw.houseDoorSocietyBoard ?? 'NA',
+      houseDoorSocietyBoard: raw.houseDoorSocietyBoard ?? '',
 
       // Proximities
       proximitySchool: raw.proximitySchool ?? '',
@@ -159,35 +159,35 @@ export default function ManappuramHousing({
 
       // Documents checklist
       documentsProvidedForValuation: raw.documentsProvidedForValuation ?? '',
-      docTitleDeedWithSro: raw.docTitleDeedWithSro ?? 'NA',
-      docLandTaxReceipt: raw.docLandTaxReceipt ?? 'NA',
-      docPossessionCertificate: raw.docPossessionCertificate ?? 'NA',
-      docEncumbranceCertificate: raw.docEncumbranceCertificate ?? 'NA',
-      docBuildingTaxReceipt: raw.docBuildingTaxReceipt ?? 'NA',
-      docLocationSketch: raw.docLocationSketch ?? 'NA',
+      docTitleDeedWithSro: raw.docTitleDeedWithSro ?? '',
+      docLandTaxReceipt: raw.docLandTaxReceipt ?? '',
+      docPossessionCertificate: raw.docPossessionCertificate ?? '',
+      docEncumbranceCertificate: raw.docEncumbranceCertificate ?? '',
+      docBuildingTaxReceipt: raw.docBuildingTaxReceipt ?? '',
+      docLocationSketch: raw.docLocationSketch ?? '',
 
       // 3. Others (How to reach)
       locationHowToReach: raw.locationHowToReach ?? '',
       plotSurveyNo: raw.plotSurveyNo ?? '',
-      reSurveyNo: raw.reSurveyNo ?? 'NA',
-      doorNo: raw.doorNo ?? 'NA',
+      reSurveyNo: raw.reSurveyNo ?? '',
+      doorNo: raw.doorNo ?? '',
       villageTsNo: raw.villageTsNo ?? '',
       wardTaluka: raw.wardTaluka ?? '',
       mandalDistrict: raw.mandalDistrict ?? '',
 
       // 4. Land and Building Approval Details
       approvedPlanProvided: raw.approvedPlanProvided ?? 'No',
-      approvedPlanNoAndDate: raw.approvedPlanNoAndDate ?? 'NA',
+      approvedPlanNoAndDate: raw.approvedPlanNoAndDate ?? '',
       commencementCertProvided: raw.commencementCertProvided ?? 'No',
-      commencementCertNoAndDate: raw.commencementCertNoAndDate ?? 'NA',
+      commencementCertNoAndDate: raw.commencementCertNoAndDate ?? '',
       occupancyCertAvailable: raw.occupancyCertAvailable ?? 'No',
-      occupancyCertNoAndDate: raw.occupancyCertNoAndDate ?? 'NA',
-      approvingAuthorityName: raw.approvingAuthorityName ?? 'NA',
+      occupancyCertNoAndDate: raw.occupancyCertNoAndDate ?? '',
+      approvingAuthorityName: raw.approvingAuthorityName ?? '',
       layoutPlanApproved: raw.layoutPlanApproved ?? 'No',
       authorityAuthorizedUnderTpAct: raw.authorityAuthorizedUnderTpAct ?? 'No',
       propertyNonAgricultural: raw.propertyNonAgricultural ?? '',
-      nonAgriPermissionGivenBy: raw.nonAgriPermissionGivenBy ?? 'NA',
-      docsCollectedForNonAgriPermission: raw.docsCollectedForNonAgriPermission ?? 'NA',
+      nonAgriPermissionGivenBy: raw.nonAgriPermissionGivenBy ?? '',
+      docsCollectedForNonAgriPermission: raw.docsCollectedForNonAgriPermission ?? '',
 
       // Boundaries Sale Deed
       boundNorthSaleDeed: raw.boundNorthSaleDeed || p.boundaryNorth || '',
@@ -209,9 +209,9 @@ export default function ManappuramHousing({
 
       // Approval details continued
       dateAndValidityOfApprovedPlan: raw.dateAndValidityOfApprovedPlan ?? '',
-      approvedPlanIssuingAuthority: raw.approvedPlanIssuingAuthority ?? 'NA',
-      planGenuinenessVerified: raw.planGenuinenessVerified ?? 'NA',
-      commentsOnAuthenticOfPlan: raw.commentsOnAuthenticOfPlan ?? 'NA',
+      approvedPlanIssuingAuthority: raw.approvedPlanIssuingAuthority ?? '',
+      planGenuinenessVerified: raw.planGenuinenessVerified ?? '',
+      commentsOnAuthenticOfPlan: raw.commentsOnAuthenticOfPlan ?? '',
       stageOfConstruction: raw.stageOfConstruction ?? '',
       stageOfConstructionRecommended: raw.stageOfConstructionRecommended ?? '',
 
@@ -230,11 +230,11 @@ export default function ManappuramHousing({
       sizeOfPlotShape: raw.sizeOfPlotShape ?? '',
       sizeOfPlotSqft: raw.sizeOfPlotSqft ?? '',
       sizeNorthSouth: raw.sizeNorthSouth ?? 'NA',
-      sizeEastWest: raw.sizeEastWest ?? 'NA',
+      sizeEastWest: raw.sizeEastWest ?? '',
       totalExtentOfPlot: raw.totalExtentOfPlot ?? '',
-      prevailingMarketRateDetails: raw.prevailingMarketRateDetails ?? 'NA',
-      guidelineRateFromRegistrar: raw.guidelineRateFromRegistrar ?? 'NA',
-      glrComparisonJustification: raw.glrComparisonJustification ?? 'NA',
+      prevailingMarketRateDetails: raw.prevailingMarketRateDetails ?? '',
+      guidelineRateFromRegistrar: raw.guidelineRateFromRegistrar ?? '',
+      glrComparisonJustification: raw.glrComparisonJustification ?? '',
       assessedAdoptedRateLand: raw.assessedAdoptedRateLand ?? '',
       estimatedValueOfLand: raw.estimatedValueOfLand ?? '',
 
@@ -287,13 +287,13 @@ export default function ManappuramHousing({
       // Class of fittings
       specClassOfFittingsGF: raw.specClassOfFittingsGF ?? '',
       specClassOfFittingsOther: raw.specClassOfFittingsOther ?? '',
-      specLightPointsGF: raw.specLightPointsGF ?? 'NA',
+      specLightPointsGF: raw.specLightPointsGF ?? '',
       specLightPointsOther: raw.specLightPointsOther ?? '',
-      specFanPointsGF: raw.specFanPointsGF ?? 'NA',
+      specFanPointsGF: raw.specFanPointsGF ?? '',
       specFanPointsOther: raw.specFanPointsOther ?? '',
       specSparePlugPointsGF: raw.specSparePlugPointsGF ?? '',
       specSparePlugPointsOther: raw.specSparePlugPointsOther ?? '',
-      specAnyOtherElectricalGF: raw.specAnyOtherElectricalGF ?? 'NA',
+      specAnyOtherElectricalGF: raw.specAnyOtherElectricalGF ?? '',
       specAnyOtherElectricalOther: raw.specAnyOtherElectricalOther ?? '',
 
       // Plumbing installation
@@ -307,7 +307,7 @@ export default function ManappuramHousing({
       specBathTubsOther: raw.specBathTubsOther ?? '',
       specWaterMeterTapsGF: raw.specWaterMeterTapsGF ?? '',
       specWaterMeterTapsOther: raw.specWaterMeterTapsOther ?? '',
-      specAnyOtherPlumbingGF: raw.specAnyOtherPlumbingGF ?? 'NA',
+      specAnyOtherPlumbingGF: raw.specAnyOtherPlumbingGF ?? '',
       specAnyOtherPlumbingOther: raw.specAnyOtherPlumbingOther ?? '',
 
       // Building Valuation Items
@@ -315,39 +315,39 @@ export default function ManappuramHousing({
       totalBuildingValuationCost: raw.totalBuildingValuationCost ?? '',
 
       // Part C - Extra Items
-      partCPortico: raw.partCPortico ?? 'NA',
-      partCOrnamentalDoor: raw.partCOrnamentalDoor ?? 'NA',
-      partCVerandah: raw.partCVerandah ?? 'NA',
-      partCOverheadWaterTank: raw.partCOverheadWaterTank ?? 'NA',
-      partCCollapsibleGates: raw.partCCollapsibleGates ?? 'NA',
+      partCPortico: raw.partCPortico ?? '',
+      partCOrnamentalDoor: raw.partCOrnamentalDoor ?? '',
+      partCVerandah: raw.partCVerandah ?? '',
+      partCOverheadWaterTank: raw.partCOverheadWaterTank ?? '',
+      partCCollapsibleGates: raw.partCCollapsibleGates ?? '',
       partCTotal: raw.partCTotal ?? '',
 
       // Part D - Amenities
-      partDWardrobes: raw.partDWardrobes ?? 'NA',
-      partDGlazedTiles: raw.partDGlazedTiles ?? 'NA',
+      partDWardrobes: raw.partDWardrobes ?? '',
+      partDGlazedTiles: raw.partDGlazedTiles ?? '',
       partDExtraSinksBathTub: raw.partDExtraSinksBathTub ?? '',
-      partDMarbleCeramicFlooring: raw.partDMarbleCeramicFlooring ?? 'NA',
-      partDInteriorDecorations: raw.partDInteriorDecorations ?? 'NA',
-      partDElevationWorks: raw.partDElevationWorks ?? 'NA',
-      partDPanelingWorks: raw.partDPanelingWorks ?? 'NA',
-      partDAluminumWorks: raw.partDAluminumWorks ?? 'NA',
-      partDAluminumHandRails: raw.partDAluminumHandRails ?? 'NA',
-      partDFalseCeiling: raw.partDFalseCeiling ?? 'NA',
+      partDMarbleCeramicFlooring: raw.partDMarbleCeramicFlooring ?? '',
+      partDInteriorDecorations: raw.partDInteriorDecorations ?? '',
+      partDElevationWorks: raw.partDElevationWorks ?? '',
+      partDPanelingWorks: raw.partDPanelingWorks ?? '',
+      partDAluminumWorks: raw.partDAluminumWorks ?? '',
+      partDAluminumHandRails: raw.partDAluminumHandRails ?? '',
+      partDFalseCeiling: raw.partDFalseCeiling ?? '',
       partDTotal: raw.partDTotal ?? '',
 
       // Part E - Miscellaneous
-      partESeparateToilet: raw.partESeparateToilet ?? 'NA',
-      partELumberRoom: raw.partELumberRoom ?? 'NA',
-      partEWaterTankSump: raw.partEWaterTankSump ?? 'NA',
-      partETreesGardening: raw.partETreesGardening ?? 'NA',
+      partESeparateToilet: raw.partESeparateToilet ?? '',
+      partELumberRoom: raw.partELumberRoom ?? '',
+      partEWaterTankSump: raw.partEWaterTankSump ?? '',
+      partETreesGardening: raw.partETreesGardening ?? '',
       partETotal: raw.partETotal ?? '',
 
       // Part F - Services
-      partFWaterSupply: raw.partFWaterSupply ?? 'NA',
-      partFDrainage: raw.partFDrainage ?? 'NA',
-      partFCompoundWall: raw.partFCompoundWall ?? 'NA',
-      partFCbDeposits: raw.partFCbDeposits ?? 'NA',
-      partFPavement: raw.partFPavement ?? 'NA',
+      partFWaterSupply: raw.partFWaterSupply ?? '',
+      partFDrainage: raw.partFDrainage ?? '',
+      partFCompoundWall: raw.partFCompoundWall ?? '',
+      partFCbDeposits: raw.partFCbDeposits ?? '',
+      partFPavement: raw.partFPavement ?? '',
       partFTotal: raw.partFTotal ?? '',
 
       // Total Abstract & Summaries
@@ -359,7 +359,7 @@ export default function ManappuramHousing({
       distressValue: raw.distressValue ?? '',
 
       // NDMA Parameters
-      ndmaSeismicZone: raw.ndmaSeismicZone ?? 'NA',
+      ndmaSeismicZone: raw.ndmaSeismicZone ?? '',
       ndmaStructureType: raw.ndmaStructureType ?? '',
       ndmaFoundationType: raw.ndmaFoundationType ?? '',
       ndmaRoofType: raw.ndmaRoofType ?? '',
@@ -377,7 +377,7 @@ export default function ManappuramHousing({
       addlMinRoadWidthRequirement: raw.addlMinRoadWidthRequirement ?? '',
       addlTypeOfRoadAvailable: raw.addlTypeOfRoadAvailable ?? '',
       addlLandLocked: raw.addlLandLocked ?? '',
-      addlSpecialRemarks: raw.addlSpecialRemarks ?? 'NA',
+      addlSpecialRemarks: raw.addlSpecialRemarks ?? '',
 
       // Acknowledgment
       ackStageOfConstruction: raw.ackStageOfConstruction ?? '',
@@ -391,7 +391,7 @@ export default function ManappuramHousing({
         'Subject property is a single storied residential building, having land extend of 4356sqft, (As per ROR), having measured built up area 1276sqft. Approved plan is not provided. It is accessible with 10-feet wide passage road & surrounding areas are residential in nature. Property is near about 62-Kms Kendrapara market area & all civic amenities are present within 1-2 kms. Property is coming under Khamarsahi GP limit. Age of the building about 07-years. Entire building is occupied by customer for own residence. Valuation has been done for land & measured BUA of single storied residential building as per internal policy to Manappuram Finance to consider the BUA or not. As approved plan is not provided it is upto sole discretion of Manappuram Finance to consider the BUA value or not.',
       note1:
         raw.note1 ??
-        'As per the sale deed, the total land area is AC 0.750 decimals (32,670 sq. ft.). However, as per the latest ROR, the land comprises three plots: Plot No. 442/935, measuring AC 0.100 decimals (Homestead); Plot No. 442, measuring AC 0.610 decimals (Sarad-1), recorded in the name of Mr. Jhadeswar Mandala, S/o Mr. Kangali Charana Mandala; and Plot No. 442/825, measuring AC 0.040 decimals (Sarad-1), recorded in the name of Shree Shree Sitala Devi Bije (Marfatdar: Mr. Jhadeswar Mandala, S/o Mr. Kangali Charana Mandala). Hence, a discrepancy is observed between the sale deed and ROR records, which requires clarification.',
+        'As per the sale deed, the total land area is AC 0.750 decimals (32,670 Sq.ft.). However, as per the latest ROR, the land comprises three plots: Plot No. 442/935, measuring AC 0.100 decimals (Homestead); Plot No. 442, measuring AC 0.610 decimals (Sarad-1), recorded in the name of Mr. Jhadeswar Mandala, S/o Mr. Kangali Charana Mandala; and Plot No. 442/825, measuring AC 0.040 decimals (Sarad-1), recorded in the name of Shree Shree Sitala Devi Bije (Marfatdar: Mr. Jhadeswar Mandala, S/o Mr. Kangali Charana Mandala). Hence, a discrepancy is observed between the sale deed and ROR records, which requires clarification.',
       note2:
         raw.note2 ??
         'The sale deed does not specify any access road in the boundary details. As per the cadastral map, the building is constructed over both plots. The customer has submitted an Amin sketch map for property identification, and the report has been released based on the said Amin sketch map. The Bank/Credit/Tech team shall kindly verify the authenticity and accuracy of the Amin sketch map before proceeding further. The subject property is not demarcated at the site, in view of the above discrepancies and limitations, acceptance of the property for mortgage and consideration of the valuation report shall be at the sole discretion of Manappuram Finance, subject to its internal policies and verification requirements. Credit/Tech Team shall kindly note the above observations and take an appropriate decision before proceeding with the case.',
@@ -482,9 +482,14 @@ export default function ManappuramHousing({
     const eVal = parseCurrencyString(fields.partETotal);
     const fVal = parseCurrencyString(fields.partFTotal);
 
+    const rPctNum = parseFloat(String(fields.realizablePct ?? '90').trim());
+    const rPct = !isNaN(rPctNum) ? rPctNum : 90;
+    const dPctNum = parseFloat(String(fields.distressPct ?? '80').trim());
+    const dPct = !isNaN(dPctNum) ? dPctNum : 80;
+
     const totalFMV = landVal + totalBldgNet + cVal + dVal + eVal + fVal;
-    const realizable = Math.round(totalFMV * 0.9);
-    const distress = Math.round(totalFMV * 0.8);
+    const realizable = Math.round(totalFMV * (rPct / 100));
+    const distress = Math.round(totalFMV * (dPct / 100));
     const words = totalFMV > 0 ? rupeesInWords(totalFMV) : 'Zero Rupees';
 
     return {
@@ -504,6 +509,8 @@ export default function ManappuramHousing({
     fields.partDTotal,
     fields.partETotal,
     fields.partFTotal,
+    fields.realizablePct,
+    fields.distressPct,
   ]);
 
   // Sync inspection date from bucket
@@ -1236,7 +1243,7 @@ export default function ManappuramHousing({
                   onChange={(e) => handleChange('sizeOfPlotShape', e.target.value)}
                   className={inputCls} placeholder="Rectangular" />
               </Field>
-              <Field label="Plot Size (Sq. ft.)">
+              <Field label="Plot Size (Sq.ft.)">
                 <UnitInput
                   value={fields.sizeOfPlotSqft || ''}
                   onChange={(val) => handleChange('sizeOfPlotSqft', val)}
@@ -1257,7 +1264,7 @@ export default function ManappuramHousing({
               <Field label="East & West Dimension">
                 <input
                   type="text"
-                  value={fields.sizeEastWest || 'NA'}
+                  value={fields.sizeEastWest || ''}
                   onChange={(e) => handleChange('sizeEastWest', e.target.value)}
                   className={inputCls}
                 />
@@ -1274,7 +1281,7 @@ export default function ManappuramHousing({
               <Field label="3. Prevailing Market Rate (with 2 deals details)" span={2}>
                 <input
                   type="text"
-                  value={fields.prevailingMarketRateDetails || 'NA'}
+                  value={fields.prevailingMarketRateDetails || ''}
                   onChange={(e) => handleChange('prevailingMarketRateDetails', e.target.value)}
                   className={inputCls}
                 />
@@ -1282,7 +1289,7 @@ export default function ManappuramHousing({
               <Field label="4. Guideline Rate from Registrar's Office">
                 <input
                   type="text"
-                  value={fields.guidelineRateFromRegistrar || 'NA'}
+                  value={fields.guidelineRateFromRegistrar || ''}
                   onChange={(e) => handleChange('guidelineRateFromRegistrar', e.target.value)}
                   className={inputCls}
                 />
@@ -1290,12 +1297,12 @@ export default function ManappuramHousing({
               <Field label="4 a. 20% GLR Variation Justification">
                 <input
                   type="text"
-                  value={fields.glrComparisonJustification || 'NA'}
+                  value={fields.glrComparisonJustification || ''}
                   onChange={(e) => handleChange('glrComparisonJustification', e.target.value)}
                   className={inputCls}
                 />
               </Field>
-              <Field label="5. Assessed / Adopted Rate of Valuation (Rs./sqft)">
+              <Field label="5. Assessed / Adopted Rate of Valuation (Rs./Sq.ft.)">
                 <UnitInput
                   value={fields.assessedAdoptedRateLand || ''}
                   onChange={(val) => handleChange('assessedAdoptedRateLand', val)}
@@ -1347,6 +1354,7 @@ export default function ManappuramHousing({
                   value={fields.bldgYearOfConstruction ?? ''}
                   onChange={(val) => handleChange('bldgYearOfConstruction', val)}
                   className={inputCls}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Years"
                 />
@@ -1421,10 +1429,10 @@ export default function ManappuramHousing({
                   <thead className="bg-slate-100 font-bold">
                     <tr>
                       <th className="p-2 border">Item</th>
-                      <th className="p-2 border">Plinth Area (Sqft)</th>
+                      <th className="p-2 border">Plinth Area (Sq.ft.)</th>
                       <th className="p-2 border">Roof Ht</th>
                       <th className="p-2 border">Age</th>
-                      <th className="p-2 border">Rate (Rs./sqft)</th>
+                      <th className="p-2 border">Rate (Rs./Sq.ft.)</th>
                       <th className="p-2 border">Depreciation</th>
                       <th className="p-2 border">Net Value</th>
                       <th className="p-2 border w-10"></th>
@@ -1587,11 +1595,11 @@ export default function ManappuramHousing({
                   <span>Rs. {formatIndianCurrency(autoCalculations.totalFMV)}/-</span>
                 </div>
                 <div className="flex justify-between text-xs py-1 border-b border-slate-100 text-blue-900">
-                  <span>90% Realizable Value:</span>
+                  <span>{String(fields.realizablePct ?? '90').trim() || '0'}% Realizable Value:</span>
                   <span className="font-bold">Rs. {formatIndianCurrency(autoCalculations.realizable)}/-</span>
                 </div>
                 <div className="flex justify-between text-xs py-1 text-amber-900">
-                  <span>80% Distress Value:</span>
+                  <span>{String(fields.distressPct ?? '80').trim() || '0'}% Distress Value:</span>
                   <span className="font-bold">Rs. {formatIndianCurrency(autoCalculations.distress)}/-</span>
                 </div>
                 <div className="text-[11px] text-slate-500 italic pt-1">{autoCalculations.words}</div>
@@ -1636,25 +1644,63 @@ export default function ManappuramHousing({
                       />
                     </Field>
                   </div>
-                  <Field label="Realizable Value (90%)">
-                    <UnitInput
-                      value={fields.realizableValue || ''}
-                      onChange={(val) => handleChange('realizableValue', val)}
-                      className={`${inputCls} font-bold text-blue-900 bg-blue-50/40`}
-                      disabled={isReadOnly}
-                      prefix="Rs."
-                      naToggle
-                    />
+                  <Field label={`Realizable Value (${String(fields.realizablePct ?? '90').trim() || '0'}%)`}>
+                    <div className="flex gap-2 items-center">
+                      <div className="w-24 shrink-0">
+                        <UnitInput
+                          value={fields.realizablePct ?? '90'}
+                          onChange={(pctVal) => {
+                            handleChange('realizablePct', pctVal);
+                            const pct = parseFloat(pctVal);
+                            if (autoCalculations.totalFMV > 0 && !isNaN(pct) && fields.realizableValue && fields.realizableValue !== 'NA') {
+                              handleChange('realizableValue', `Rs.${formatIndianCurrency(Math.round(autoCalculations.totalFMV * (pct / 100)))}/-`);
+                            }
+                          }}
+                          className={inputCls}
+                          disabled={isReadOnly}
+                          suffix="%"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <UnitInput
+                          value={fields.realizableValue || ''}
+                          onChange={(val) => handleChange('realizableValue', val)}
+                          className={`${inputCls} font-bold text-blue-900 bg-blue-50/40`}
+                          disabled={isReadOnly}
+                          prefix="Rs."
+                          naToggle
+                        />
+                      </div>
+                    </div>
                   </Field>
-                  <Field label="Distress Value (80%)">
-                    <UnitInput
-                      value={fields.distressValue || ''}
-                      onChange={(val) => handleChange('distressValue', val)}
-                      className={`${inputCls} font-bold text-amber-900 bg-amber-50/40`}
-                      disabled={isReadOnly}
-                      prefix="Rs."
-                      naToggle
-                    />
+                  <Field label={`Distress Value (${String(fields.distressPct ?? '80').trim() || '0'}%)`}>
+                    <div className="flex gap-2 items-center">
+                      <div className="w-24 shrink-0">
+                        <UnitInput
+                          value={fields.distressPct ?? '80'}
+                          onChange={(pctVal) => {
+                            handleChange('distressPct', pctVal);
+                            const pct = parseFloat(pctVal);
+                            if (autoCalculations.totalFMV > 0 && !isNaN(pct) && fields.distressValue && fields.distressValue !== 'NA') {
+                              handleChange('distressValue', `Rs.${formatIndianCurrency(Math.round(autoCalculations.totalFMV * (pct / 100)))}/-`);
+                            }
+                          }}
+                          className={inputCls}
+                          disabled={isReadOnly}
+                          suffix="%"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <UnitInput
+                          value={fields.distressValue || ''}
+                          onChange={(val) => handleChange('distressValue', val)}
+                          className={`${inputCls} font-bold text-amber-900 bg-amber-50/40`}
+                          disabled={isReadOnly}
+                          prefix="Rs."
+                          naToggle
+                        />
+                      </div>
+                    </div>
                   </Field>
                   <div className="sm:col-span-2">
                     <Field label="Govt Guideline Value">
@@ -1679,7 +1725,7 @@ export default function ManappuramHousing({
               <Field label="1. Seismic Zone Details">
                 <input
                   type="text"
-                  value={fields.ndmaSeismicZone || 'NA'}
+                  value={fields.ndmaSeismicZone || ''}
                   onChange={(e) => handleChange('ndmaSeismicZone', e.target.value)}
                   className={inputCls}
                 />
@@ -1794,7 +1840,7 @@ export default function ManappuramHousing({
               <Field label="10. Special Remarks (threat of acquisition, CRZ, HT lines)" span={2}>
                 <input
                   type="text"
-                  value={fields.addlSpecialRemarks || 'NA'}
+                  value={fields.addlSpecialRemarks || ''}
                   onChange={(e) => handleChange('addlSpecialRemarks', e.target.value)}
                   className={inputCls}
                 />

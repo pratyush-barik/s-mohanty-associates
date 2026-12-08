@@ -5,6 +5,7 @@ import {
   FONT_SIZE_HEADER,
   FONT_SIZE_TITLE,
   BORDER_W,
+  formatEmptyAsDash,
 } from '../pdf-bank-renderer';
 import { rgb } from 'pdf-lib';
 import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
@@ -60,7 +61,7 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label,
-        value: val || 'N.A.',
+        value: formatEmptyAsDash(val),
         labelWidth: labelW,
         valueWidth: CONTENT_W - labelW,
       },
@@ -105,26 +106,26 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
 
     this.checkPageBreak(20);
     this.drawKeyValueRow([
-      { label: 'Type of Property', value: this.getF('propertyType', ''), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Basement:', value: this.getF('basement', ''), labelWidth: 90, valueWidth: halfW - 90 },
+      { label: 'Type of Property', value: formatEmptyAsDash(this.getF('propertyType', '')), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Basement:', value: formatEmptyAsDash(this.getF('basement', '')), labelWidth: 90, valueWidth: halfW - 90 },
     ]);
 
     this.checkPageBreak(20);
     this.drawKeyValueRow([
-      { label: 'No. of Stories', value: this.getF('noOfStories', ''), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Property located on:', value: this.getF('propertyLocatedOn', ''), labelWidth: 110, valueWidth: halfW - 110 },
+      { label: 'No. of Stories', value: formatEmptyAsDash(this.getF('noOfStories', '')), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Property located on:', value: formatEmptyAsDash(this.getF('propertyLocatedOn', '')), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
 
     this.checkPageBreak(20);
     this.drawKeyValueRow([
-      { label: 'Total no of units', value: this.getF('totalNoOfUnits', ''), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'Lift:', value: this.getF('lift', ''), labelWidth: 90, valueWidth: halfW - 90 },
+      { label: 'Total no of units', value: formatEmptyAsDash(this.getF('totalNoOfUnits', '')), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'Lift:', value: formatEmptyAsDash(this.getF('lift', '')), labelWidth: 90, valueWidth: halfW - 90 },
     ]);
 
     this.checkPageBreak(28);
     this.drawKeyValueRow([
-      { label: 'Property Configuration', value: this.getF('propertyConfiguration', ''), labelWidth: 140, valueWidth: halfW - 140 },
-      { label: 'No of Bathrooms:', value: this.getF('noOfBathrooms', ''), labelWidth: 110, valueWidth: halfW - 110 },
+      { label: 'Property Configuration', value: formatEmptyAsDash(this.getF('propertyConfiguration', '')), labelWidth: 140, valueWidth: halfW - 140 },
+      { label: 'No of Bathrooms:', value: formatEmptyAsDash(this.getF('noOfBathrooms', '')), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
 
     this.checkPageBreak(20);
@@ -177,10 +178,10 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     ]);
 
     const boundDirections = [
-      { label: 'North', site: this.getF('boundNorthSite', ''), plan: this.getF('boundNorthPlan', '') },
-      { label: 'South', site: this.getF('boundSouthSite', ''), plan: this.getF('boundSouthPlan', '') },
-      { label: 'East', site: this.getF('boundEastSite', ''), plan: this.getF('boundEastPlan', '') },
-      { label: 'West', site: this.getF('boundWestSite', ''), plan: this.getF('boundWestPlan', '') },
+      { label: 'North', site: formatEmptyAsDash(this.getF('boundNorthSite', '')), plan: formatEmptyAsDash(this.getF('boundNorthPlan', '')) },
+      { label: 'South', site: formatEmptyAsDash(this.getF('boundSouthSite', '')), plan: formatEmptyAsDash(this.getF('boundSouthPlan', '')) },
+      { label: 'East', site: formatEmptyAsDash(this.getF('boundEastSite', '')), plan: formatEmptyAsDash(this.getF('boundEastPlan', '')) },
+      { label: 'West', site: formatEmptyAsDash(this.getF('boundWestSite', '')), plan: formatEmptyAsDash(this.getF('boundWestPlan', '')) },
     ];
 
     boundDirections.forEach(b => {
@@ -207,8 +208,8 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
 
     this.checkPageBreak(22);
     this.drawKeyValueRow([
-      { label: 'Completion Stage of construction in %', value: this.getF('completionStagePct', ''), labelWidth: 190, valueWidth: 70, labelBold: true },
-      { label: 'Recommended stage of construction in %', value: this.getF('recommendedStagePct', ''), labelWidth: 190, valueWidth: CONTENT_W - 190 - 70 - 190, labelBold: true },
+      { label: 'Completion Stage of construction in %', value: formatEmptyAsDash(this.getF('completionStagePct', '')), labelWidth: 190, valueWidth: 70, labelBold: true },
+      { label: 'Recommended stage of construction in %', value: formatEmptyAsDash(this.getF('recommendedStagePct', '')), labelWidth: 190, valueWidth: CONTENT_W - 190 - 70 - 190, labelBold: true },
     ]);
 
     // ═══════════════════════════════════════════════
@@ -241,8 +242,8 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Land', value: this.getF('landAreaSite', ''), labelWidth: 120, valueWidth: colW, labelBold: true },
-      { label: this.getF('landAreaPlan', ''), value: this.getF('landAreaDocs', ''), labelWidth: colW, valueWidth: colW },
+      { label: 'Land', value: formatEmptyAsDash(this.getF('landAreaSite', '')), labelWidth: 120, valueWidth: colW, labelBold: true },
+      { label: formatEmptyAsDash(this.getF('landAreaPlan', '')), value: formatEmptyAsDash(this.getF('landAreaDocs', '')), labelWidth: colW, valueWidth: colW },
     ]);
 
     this.advanceCursor(4);
@@ -254,13 +255,13 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Shed area', value: this.getF('shedAreaSite', ''), labelWidth: 120, valueWidth: colW, labelBold: true },
-      { label: this.getF('shedAreaPlan', ''), value: this.getF('shedAreaDocs', ''), labelWidth: colW, valueWidth: colW },
+      { label: 'Shed area', value: formatEmptyAsDash(this.getF('shedAreaSite', '')), labelWidth: 120, valueWidth: colW, labelBold: true },
+      { label: formatEmptyAsDash(this.getF('shedAreaPlan', '')), value: formatEmptyAsDash(this.getF('shedAreaDocs', '')), labelWidth: colW, valueWidth: colW },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'RCC area', value: this.getF('rccAreaSite', ''), labelWidth: 120, valueWidth: colW, labelBold: true },
-      { label: this.getF('rccAreaPlan', ''), value: this.getF('rccAreaDocs', ''), labelWidth: colW, valueWidth: colW },
+      { label: 'RCC area', value: formatEmptyAsDash(this.getF('rccAreaSite', '')), labelWidth: 120, valueWidth: colW, labelBold: true },
+      { label: formatEmptyAsDash(this.getF('rccAreaPlan', '')), value: formatEmptyAsDash(this.getF('rccAreaDocs', '')), labelWidth: colW, valueWidth: colW },
     ]);
 
     this.drawKVBRow('Violation Details if any', this.getF('violationDetails', ''), 120);
@@ -294,18 +295,18 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Land', value: landAreaVal ? `${landAreaVal} Sq. ft.` : '', labelWidth: 140, valueWidth: 100, labelBold: true },
-      { label: landRateVal ? `${formatIndianCurrency(landRateVal)}/ Sq. ft.` : '', value: landVal ? formatIndianCurrency(landVal) : '', labelWidth: 130, valueWidth: CONTENT_W - 140 - 100 - 130 },
+      { label: 'Land', value: landAreaVal ? `${landAreaVal} Sq.ft.` : '-', labelWidth: 140, valueWidth: 100, labelBold: true },
+      { label: landRateVal ? `${formatIndianCurrency(landRateVal)}/Sq.ft.` : '-', value: landVal ? formatIndianCurrency(landVal) : '-', labelWidth: 130, valueWidth: CONTENT_W - 140 - 100 - 130 },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Construction-Shed', value: shedAreaVal ? `${shedAreaVal} Sq. ft.` : '', labelWidth: 140, valueWidth: 100, labelBold: true },
-      { label: shedRateVal ? `${formatIndianCurrency(shedRateVal)}/ Sq. ft.` : '', value: shedVal ? formatIndianCurrency(shedVal) : '', labelWidth: 130, valueWidth: CONTENT_W - 140 - 100 - 130 },
+      { label: 'Construction-Shed', value: shedAreaVal ? `${shedAreaVal} Sq.ft.` : '-', labelWidth: 140, valueWidth: 100, labelBold: true },
+      { label: shedRateVal ? `${formatIndianCurrency(shedRateVal)}/Sq.ft.` : '-', value: shedVal ? formatIndianCurrency(shedVal) : '-', labelWidth: 130, valueWidth: CONTENT_W - 140 - 100 - 130 },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Construction-RCC', value: rccAreaVal ? `${rccAreaVal} Sq.ft.` : '', labelWidth: 140, valueWidth: 100, labelBold: true },
-      { label: rccRateVal ? `${formatIndianCurrency(rccRateVal)}/ Sq.ft.` : '', value: rccVal ? formatIndianCurrency(rccVal) : '', labelWidth: 130, valueWidth: CONTENT_W - 140 - 100 - 130 },
+      { label: 'Construction-RCC', value: rccAreaVal ? `${rccAreaVal} Sq.ft.` : '-', labelWidth: 140, valueWidth: 100, labelBold: true },
+      { label: rccRateVal ? `${formatIndianCurrency(rccRateVal)}/Sq.ft.` : '-', value: rccVal ? formatIndianCurrency(rccVal) : '-', labelWidth: 130, valueWidth: CONTENT_W - 140 - 100 - 130 },
     ]);
 
     this.drawKeyValueRow([
@@ -330,12 +331,12 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Govt. Assessed Value (Land)', value: formatAreaValue(this.getF('govtLandArea', landAreaVal), 'Sq. ft.'), labelWidth: 160, valueWidth: 90 },
+      { label: 'Govt. Assessed Value (Land)', value: formatAreaValue(this.getF('govtLandArea', landAreaVal), 'Sq.ft.'), labelWidth: 160, valueWidth: 90 },
       { label: formatRupeesValue(this.getF('govtLandRate', '')), value: formatRupeesValue(this.getF('govtLandVal', '')), labelWidth: 140, valueWidth: CONTENT_W - 160 - 90 - 140 },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Govt. Assessed Value (Construction)', value: formatAreaValue(this.getF('govtConstArea', ''), 'Sq. ft.'), labelWidth: 160, valueWidth: 90 },
+      { label: 'Govt. Assessed Value (Construction)', value: formatAreaValue(this.getF('govtConstArea', ''), 'Sq.ft.'), labelWidth: 160, valueWidth: 90 },
       { label: formatRupeesValue(this.getF('govtConstRate', '')), value: formatRupeesValue(this.getF('govtConstVal', '')), labelWidth: 140, valueWidth: CONTENT_W - 160 - 90 - 140 },
     ]);
 
@@ -350,29 +351,31 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     this.drawKVBSectionHeader('9', 'FINAL VALUATION');
 
     const fmv = sayTotalNum;
-    const realizableVal = fmv ? calculatePercentageValue(fmv, 90) : 0; // 90%
-    const distressVal = fmv ? calculatePercentageValue(fmv, 80) : 0; // 80%
+    const realizablePct = parseSafeFloat(this.getF('realizablePct', '90'), 90);
+    const distressPct = parseSafeFloat(this.getF('distressPct', '80'), 80);
+    const realizableVal = fmv ? calculatePercentageValue(fmv, realizablePct) : 0;
+    const distressVal = fmv ? calculatePercentageValue(fmv, distressPct) : 0;
     const insurableVal = sumDecimals([shedVal, rccVal]);
 
     this.checkPageBreak(80);
     this.drawKeyValueRow([
-      { label: 'Total Fair Market Value (FMV)', value: fmv ? `Rs. ${formatIndianCurrency(fmv)}` : '', labelWidth: 160, valueWidth: 110, labelBold: true, highlight: true },
-      { label: fmv ? rupeesInWords(fmv) : '', value: '', labelWidth: CONTENT_W - 160 - 110, valueWidth: 0, labelBold: true },
+      { label: 'Total Fair Market Value (FMV)', value: fmv ? `Rs. ${formatIndianCurrency(fmv)}` : '-', labelWidth: 160, valueWidth: 110, labelBold: true, highlight: true },
+      { label: fmv ? rupeesInWords(fmv) : '-', value: '', labelWidth: CONTENT_W - 160 - 110, valueWidth: 0, labelBold: true },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Total Realizable Value', value: realizableVal ? `Rs. ${formatIndianCurrency(realizableVal)}` : '', labelWidth: 160, valueWidth: 110, labelBold: true },
-      { label: realizableVal ? rupeesInWords(realizableVal) : '', value: '', labelWidth: CONTENT_W - 160 - 110, valueWidth: 0 },
+      { label: `Total Realizable Value (${realizablePct}%)`, value: realizableVal ? `Rs. ${formatIndianCurrency(realizableVal)}` : '-', labelWidth: 160, valueWidth: 110, labelBold: true },
+      { label: realizableVal ? rupeesInWords(realizableVal) : '-', value: '', labelWidth: CONTENT_W - 160 - 110, valueWidth: 0 },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Distress Value/ Force sale Value', value: distressVal ? `Rs. ${formatIndianCurrency(distressVal)}` : '', labelWidth: 160, valueWidth: 110, labelBold: true, highlight: true },
-      { label: distressVal ? rupeesInWords(distressVal) : '', value: '', labelWidth: CONTENT_W - 160 - 110, valueWidth: 0 },
+      { label: `Distress Value/ Force sale Value (${distressPct}%)`, value: distressVal ? `Rs. ${formatIndianCurrency(distressVal)}` : '-', labelWidth: 160, valueWidth: 110, labelBold: true, highlight: true },
+      { label: distressVal ? rupeesInWords(distressVal) : '-', value: '', labelWidth: CONTENT_W - 160 - 110, valueWidth: 0 },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'Insurable Value of Building', value: insurableVal ? `Rs. ${formatIndianCurrency(insurableVal)}` : '', labelWidth: 160, valueWidth: 110, labelBold: true },
-      { label: insurableVal ? rupeesInWords(insurableVal) : '', value: '', labelWidth: CONTENT_W - 160 - 110, valueWidth: 0 },
+      { label: 'Insurable Value of Building', value: insurableVal ? `Rs. ${formatIndianCurrency(insurableVal)}` : '-', labelWidth: 160, valueWidth: 110, labelBold: true },
+      { label: insurableVal ? rupeesInWords(insurableVal) : '-', value: '', labelWidth: CONTENT_W - 160 - 110, valueWidth: 0 },
     ]);
 
     // ═══════════════════════════════════════════════
@@ -441,7 +444,7 @@ export class PDFKarurVysyaRenderer extends PDFBankRenderer {
     this.checkPageBreak(60);
     this.advanceCursor(6);
     this.drawKeyValueRow([
-      { label: 'Visited Person Name', value: visitedPerson, labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Visited Person Name', value: formatEmptyAsDash(visitedPerson), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
       { label: 'Authorized Signatory (Name and Signature)\n\n\nS MOHANTY ASSOCIATES\nEmpanelled Valuer & Chartered Engineer', value: '', labelWidth: halfW, valueWidth: 0, labelBold: true },
     ]);
 

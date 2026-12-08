@@ -170,7 +170,7 @@ export default function LICNPA({
     const sfApp = parseNum(fields.approvedBuaSf);
     const totalApp = gfApp + ffApp + sfApp;
     if (totalApp > 0) {
-      handleChange('approvedBuaTotal', `${totalApp}sqft`);
+      handleChange('approvedBuaTotal', `${totalApp}Sq.ft.`);
     }
 
     const gfMeas = parseNum(fields.measuredBuaGf);
@@ -178,7 +178,7 @@ export default function LICNPA({
     const sfMeas = parseNum(fields.measuredBuaSf);
     const totalMeas = gfMeas + ffMeas + sfMeas;
     if (totalMeas > 0) {
-      handleChange('measuredBuaTotal', `${totalMeas}sqft`);
+      handleChange('measuredBuaTotal', `${totalMeas}Sq.ft.`);
     }
   }, [
     fields.approvedBuaGf,
@@ -311,7 +311,7 @@ export default function LICNPA({
           <div className="md:col-span-2">
             <Field label="Property Address">
               <textarea
-                className={`${inputCls} h-20`}
+                className={`${inputCls} text-justify h-20`}
                 value={fields.propertyAddress}
                 onChange={(e) => handleChange('propertyAddress', e.target.value)}
                 disabled={isReadOnly}
@@ -333,6 +333,7 @@ export default function LICNPA({
                   className={inputCls}
                   value={fields.approvedBuaGf}
                   onChange={(val) => handleChange('approvedBuaGf', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -342,6 +343,7 @@ export default function LICNPA({
                   className={inputCls}
                   value={fields.approvedBuaFf}
                   onChange={(val) => handleChange('approvedBuaFf', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -351,6 +353,7 @@ export default function LICNPA({
                   className={inputCls}
                   value={fields.approvedBuaSf}
                   onChange={(val) => handleChange('approvedBuaSf', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -361,7 +364,8 @@ export default function LICNPA({
                 className={`${inputCls} font-bold text-slate-800 bg-white`}
                 value={fields.approvedBuaTotal}
                 onChange={(val) => handleChange('approvedBuaTotal', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 suffix="Sq.ft."
               />
             </Field>
@@ -376,6 +380,7 @@ export default function LICNPA({
                   className={inputCls}
                   value={fields.measuredBuaGf}
                   onChange={(val) => handleChange('measuredBuaGf', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -385,6 +390,7 @@ export default function LICNPA({
                   className={inputCls}
                   value={fields.measuredBuaFf}
                   onChange={(val) => handleChange('measuredBuaFf', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -394,6 +400,7 @@ export default function LICNPA({
                   className={inputCls}
                   value={fields.measuredBuaSf}
                   onChange={(val) => handleChange('measuredBuaSf', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -404,7 +411,8 @@ export default function LICNPA({
                 className={`${inputCls} font-bold text-slate-800 bg-white`}
                 value={fields.measuredBuaTotal}
                 onChange={(val) => handleChange('measuredBuaTotal', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 suffix="Sq.ft."
               />
             </Field>
@@ -538,11 +546,12 @@ export default function LICNPA({
               className={`${inputCls} font-bold text-slate-900 bg-white`}
               value={fields.totalMarketValue}
               onChange={(val) => handleChange('totalMarketValue', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               prefix="Rs."
             />
           </Field>
-          <Field label="Realizable Value (90%)">
+          <Field label={`Realizable Value (${fields.realizableValuePct || '90'}%)`}>
             <div className="flex gap-2">
               <div className="w-24 shrink-0">
                 <UnitInput
@@ -557,12 +566,13 @@ export default function LICNPA({
                 className={`${inputCls} font-semibold flex-1 bg-white`}
                 value={fields.realizableValue}
                 onChange={(val) => handleChange('realizableValue', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 prefix="Rs."
               />
             </div>
           </Field>
-          <Field label="Distress Value (80%)">
+          <Field label={`Distress Value (${fields.distressValuePct || '80'}%)`}>
             <div className="flex gap-2">
               <div className="w-24 shrink-0">
                 <UnitInput
@@ -577,7 +587,8 @@ export default function LICNPA({
                 className={`${inputCls} font-semibold flex-1 bg-white`}
                 value={fields.distressValue}
                 onChange={(val) => handleChange('distressValue', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 prefix="Rs."
               />
             </div>
@@ -587,7 +598,7 @@ export default function LICNPA({
         <div className="mt-4">
           <Field label="Any other information which is important and material for the case">
             <textarea
-              className={`${inputCls} h-20`}
+              className={`${inputCls} text-justify h-20`}
               value={fields.otherImportantInfo}
               onChange={(e) => handleChange('otherImportantInfo', e.target.value)}
               disabled={isReadOnly}
@@ -626,7 +637,7 @@ export default function LICNPA({
             />
           </Field>
         </div>
-        <div className="mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+        <div className="mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium text-justify">
           <strong>Mandatory Notice:</strong> "Note:- We have referred previous valuation report copy for land & approved built-up area." is automatically embedded below the primary photograph on Page 2.
         </div>
       

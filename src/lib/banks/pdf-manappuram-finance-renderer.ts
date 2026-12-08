@@ -276,8 +276,10 @@ export interface ManappuramFinanceFields {
   partATotal?: string;
   partBTotal?: string;
   totalMarketValue?: string;
+  realizablePct?: string;
   realizableValue?: string;
   govtGuidelineValue?: string;
+  distressPct?: string;
   distressValue?: string;
 
   // NDMA Parameters
@@ -444,15 +446,15 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('Documents Provided for Valuation & Location Identification');
     this.draw2Col('18. Documents provided for valuation', this.getF('documentsProvidedForValuation'));
-    this.draw4Col('Title Deed with SRO', this.getF('docTitleDeedWithSro', 'NA'), 'Land Tax receipt', this.getF('docLandTaxReceipt', 'NA'));
-    this.draw4Col('Possession certificate', this.getF('docPossessionCertificate', 'NA'), 'Encumbrance certificate', this.getF('docEncumbranceCertificate', 'NA'));
-    this.draw4Col('Building Tax Receipt', this.getF('docBuildingTaxReceipt', 'NA'), 'Location sketch', this.getF('docLocationSketch', 'NA'));
+    this.draw4Col('Title Deed with SRO', this.getF('docTitleDeedWithSro', '-'), 'Land Tax receipt', this.getF('docLandTaxReceipt', '-'));
+    this.draw4Col('Possession certificate', this.getF('docPossessionCertificate', '-'), 'Encumbrance certificate', this.getF('docEncumbranceCertificate', '-'));
+    this.draw4Col('Building Tax Receipt', this.getF('docBuildingTaxReceipt', '-'), 'Location sketch', this.getF('docLocationSketch', '-'));
 
     this.advanceCursor(4);
     this.drawSectionHeader('Others — Location of Property (How to reach)');
     this.draw2Col('19. Location of property (How to reach)', this.getF('locationHowToReach'));
-    this.draw4Col('a) Plot No. / Survey No.', this.getF('plotSurveyNo'), 'b) Re. Sy. No.', this.getF('reSurveyNo', 'NA'));
-    this.draw4Col('c) Door No.', this.getF('doorNo', 'NA'), 'd) T. S. No. / Village', this.getF('villageTsNo'));
+    this.draw4Col('a) Plot No. / Survey No.', this.getF('plotSurveyNo'), 'b) Re. Sy. No.', this.getF('reSurveyNo', '-'));
+    this.draw4Col('c) Door No.', this.getF('doorNo', '-'), 'd) T. S. No. / Village', this.getF('villageTsNo'));
     this.draw4Col('e) Ward / Taluka', this.getF('wardTaluka'), 'f) Mandal / District', this.getF('mandalDistrict'));
     this.advanceCursor(6);
 
@@ -460,13 +462,13 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // 3. LAND AND BUILDING APPROVAL DETAILS & BOUNDARIES
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('Land and Building Approval Details');
-    this.draw4Col('1. Approved plan provided Y/N', this.getF('approvedPlanProvided', 'No'), '2. Approved plan number & Date', this.getF('approvedPlanNoAndDate', 'NA'));
-    this.draw4Col('3. Commencement Cert. provided', this.getF('commencementCertProvided', 'No'), '4. Commencement Cert. number & Date', this.getF('commencementCertNoAndDate', 'NA'));
-    this.draw4Col('5. Occupancy Cert. available', this.getF('occupancyCertAvailable', 'No'), '6. Occupancy Cert. number & Date', this.getF('occupancyCertNoAndDate', 'NA'));
-    this.draw2Col('7. Approving Authority Name', this.getF('approvingAuthorityName', 'NA'));
+    this.draw4Col('1. Approved plan provided Y/N', this.getF('approvedPlanProvided', 'No'), '2. Approved plan number & Date', this.getF('approvedPlanNoAndDate', '-'));
+    this.draw4Col('3. Commencement Cert. provided', this.getF('commencementCertProvided', 'No'), '4. Commencement Cert. number & Date', this.getF('commencementCertNoAndDate', '-'));
+    this.draw4Col('5. Occupancy Cert. available', this.getF('occupancyCertAvailable', 'No'), '6. Occupancy Cert. number & Date', this.getF('occupancyCertNoAndDate', '-'));
+    this.draw2Col('7. Approving Authority Name', this.getF('approvingAuthorityName', '-'));
     this.draw4Col('8. Whether layout plan approved', this.getF('layoutPlanApproved', 'No'), '9. Authority authorized under TP Act', this.getF('authorityAuthorizedUnderTpAct', 'No'));
     this.draw2Col('10. Whether property is non-Agricultural land', this.getF('propertyNonAgricultural'));
-    this.draw4Col('11. Non-Agri permission given by', this.getF('nonAgriPermissionGivenBy', 'NA'), '12. Docs for Non-Agri Permission', this.getF('docsCollectedForNonAgriPermission', 'NA'));
+    this.draw4Col('11. Non-Agri permission given by', this.getF('nonAgriPermissionGivenBy', '-'), '12. Docs for Non-Agri Permission', this.getF('docsCollectedForNonAgriPermission', '-'));
 
     this.advanceCursor(4);
     this.drawSectionHeader('Boundaries Comparison');
@@ -481,8 +483,8 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
 
     this.advanceCursor(6);
     this.drawSectionHeader('Approval Details (Continued) & Work Stage');
-    this.draw4Col('g) Date of issue & validity of layout', this.getF('dateAndValidityOfApprovedPlan'), 'h) Approved plan issuing authority', this.getF('approvedPlanIssuingAuthority', 'NA'));
-    this.draw4Col('i) Genuineness verified', this.getF('planGenuinenessVerified', 'NA'), 'j) Valuer comments on authenticity', this.getF('commentsOnAuthenticOfPlan', 'NA'));
+    this.draw4Col('g) Date of issue & validity of layout', this.getF('dateAndValidityOfApprovedPlan'), 'h) Approved plan issuing authority', this.getF('approvedPlanIssuingAuthority', '-'));
+    this.draw4Col('i) Genuineness verified', this.getF('planGenuinenessVerified', '-'), 'j) Valuer comments on authenticity', this.getF('commentsOnAuthenticOfPlan', '-'));
     this.draw4Col('k) Stage of Construction', this.getF('stageOfConstruction', '100%'), 'l) Stage of Construction - Recommended', this.getF('stageOfConstructionRecommended'), true);
     this.advanceCursor(6);
 
@@ -505,12 +507,12 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // 5. PART - A (VALUATION OF LAND)
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('Part - A (Valuation of Land)');
-    this.draw4Col('1. Shape of plot', this.getF('sizeOfPlotShape'), 'Size of plot (Sqft)', formatAreaValue(this.getF('sizeOfPlotSqft'), 'Sq.ft.'));
-    this.draw4Col('North & South', this.getF('sizeNorthSouth', 'NA'), 'East & West', this.getF('sizeEastWest', 'NA'));
+    this.draw4Col('1. Shape of plot', this.getF('sizeOfPlotShape'), 'Size of plot (Sq.ft.)', formatAreaValue(this.getF('sizeOfPlotSqft'), 'Sq.ft.'));
+    this.draw4Col('North & South', this.getF('sizeNorthSouth', '-'), 'East & West', this.getF('sizeEastWest', '-'));
     this.draw2Col('2. Total extent of the plot', this.getF('totalExtentOfPlot'));
-    this.draw2Col('3. Prevailing market rate (details of 2 latest deals in area)', this.getF('prevailingMarketRateDetails', 'NA'));
-    this.draw2Col('4. Guideline rate obtained from Registrar’s Office', this.getF('guidelineRateFromRegistrar', 'NA'));
-    this.draw2Col('4 a. Variation 20% or more justification with GLR', this.getF('glrComparisonJustification', 'NA'));
+    this.draw2Col('3. Prevailing market rate (details of 2 latest deals in area)', this.getF('prevailingMarketRateDetails', '-'));
+    this.draw2Col('4. Guideline rate obtained from Registrar’s Office', this.getF('guidelineRateFromRegistrar', '-'));
+    this.draw2Col('4 a. Variation 20% or more justification with GLR', this.getF('glrComparisonJustification', '-'));
     this.draw2Col('5. Assessed / adopted rate of valuation', formatRatePerUnitValue(this.getF('assessedAdoptedRateLand'), 'Sq.ft.'), true);
     this.draw2Col('6. Estimated value of land', formatRupeesValue(this.getF('estimatedValueOfLand')), true);
     this.advanceCursor(6);
@@ -546,7 +548,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     this.drawSectionHeader('Compound Wall & Electrical / Plumbing Installation');
     this.draw4Col('Compound wall', this.getF('specCompoundWallGF'), 'Height & Length', `${this.getF('specCompoundWallHeightGF')}, ${this.getF('specCompoundWallLengthGF', '-')}`);
     this.draw4Col('Type of construction', this.getF('specCompoundWallTypeGF'), 'Type of wiring', this.getF('specTypeOfWiringGF'));
-    this.draw4Col('Class of fittings', this.getF('specClassOfFittingsGF'), 'Light & Fan points', `Light: ${this.getF('specLightPointsGF', 'NA')}, Fan: ${this.getF('specFanPointsGF', 'NA')}`);
+    this.draw4Col('Class of fittings', this.getF('specClassOfFittingsGF'), 'Light & Fan points', `Light: ${this.getF('specLightPointsGF', '-')}, Fan: ${this.getF('specFanPointsGF', '-')}`);
     this.draw4Col('Water closets & type', this.getF('specWaterClosetsGF'), 'Wash basins & Urinals', `Basins: ${this.getF('specWashBasinsGF')}, Urinals: ${this.getF('specUrinalsGF')}`);
     this.draw4Col('Bath tubs', this.getF('specBathTubsGF'), 'Water meter, taps etc.', this.getF('specWaterMeterTapsGF'));
     this.advanceCursor(6);
@@ -555,7 +557,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // 7. DETAILS OF VALUATION (AFTER 100% COMPLETION)
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('Details of Valuation: (After 100% completion of building)');
-    const bldgValHeaders = ['Sl.', 'Item', 'Plinth (Sqft)', 'Roof Ht', 'Age', 'Rate Rs./sqft', 'Replacement Cost', 'Deprec.', 'Net Value'];
+    const bldgValHeaders = ['Sl.', 'Item', 'Plinth (Sq.ft.)', 'Roof Ht', 'Age', 'Rate Rs./Sq.ft.', 'Replacement Cost', 'Deprec.', 'Net Value'];
     const rows = (this.f.buildingValuationRows && this.f.buildingValuationRows.length > 0)
       ? this.f.buildingValuationRows.map((r, i) => [
           String(i + 1),
@@ -591,9 +593,9 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     const absRows = [
       ['Part- A', 'Land value', formatRupeesValue(this.getF('partATotal'))],
       ['Part- B', 'Value of building (On 100% completion)', formatRupeesValue(this.getF('partBTotal'))],
-      ['Part- C', 'Extra Items', this.getF('partCTotal', 'NA')],
-      ['Part- D', 'Amenities', this.getF('partDTotal', 'NA')],
-      ['Part- E', 'Miscellaneous', this.getF('partETotal', 'NA')],
+      ['Part- C', 'Extra Items', this.getF('partCTotal', '-')],
+      ['Part- D', 'Amenities', this.getF('partDTotal', '-')],
+      ['Part- E', 'Miscellaneous', this.getF('partETotal', '-')],
       ['Part- F', 'Services', this.getF('partFTotal')],
       ['Total', 'Total Market Value', formatRupeesValue(this.getF('totalMarketValue'))],
     ];
@@ -602,11 +604,19 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     this.advanceCursor(4);
     this.drawSectionHeader('Valuation Summary');
     const valSumHeaders = ['Sl. No.', 'Description', 'Total Value'];
+    const rPctRaw = String(this.getF('realizablePct', '90') || '90').trim();
+    const dPctRaw = String(this.getF('distressPct', '80') || '80').trim();
+    const fmvRaw = this.getF('totalMarketValue');
+    const fmvNum = parseFloat(String(fmvRaw || '0').replace(/[^0-9.]/g, '')) || 0;
+    const rPctNum = parseFloat(rPctRaw);
+    const dPctNum = parseFloat(dPctRaw);
+    const rValStr = this.getF('realizableValue') || (fmvNum > 0 && !isNaN(rPctNum) ? String(Math.round(fmvNum * (rPctNum / 100))) : '');
+    const dValStr = this.getF('distressValue') || (fmvNum > 0 && !isNaN(dPctNum) ? String(Math.round(fmvNum * (dPctNum / 100))) : '');
     const valSumRows = [
-      ['1', 'Market Value', formatRupeesValue(this.getF('totalMarketValue'))],
-      ['2', 'Realizable Value', formatRupeesValue(this.getF('realizableValue'))],
+      ['1', 'Market Value', formatRupeesValue(fmvRaw)],
+      ['2', `Realizable Value (${rPctRaw}%)`, formatRupeesValue(rValStr)],
       ['3', 'Govt Guideline Value', this.getF('govtGuidelineValue')],
-      ['4', 'Distress Value', formatRupeesValue(this.getF('distressValue'))],
+      ['4', `Distress Value (${dPctRaw}%)`, formatRupeesValue(dValStr)],
     ];
     this.drawTable(valSumHeaders, valSumRows, [45, 290, 160]);
     this.advanceCursor(6);
@@ -615,7 +625,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     // 10. NDMA PARAMETERS & ADDITIONAL DETAILS
     // ══════════════════════════════════════════════════════════════
     this.drawSectionHeader('NDMA (National Disaster Management Authority) Parameters');
-    this.draw2Col('1. Seismic Zone Details', this.getF('ndmaSeismicZone', 'NA'));
+    this.draw2Col('1. Seismic Zone Details', this.getF('ndmaSeismicZone', '-'));
     this.draw2Col('2. Structure Type with flooring', this.getF('ndmaStructureType'));
     this.draw4Col('3. Foundation Type', this.getF('ndmaFoundationType'), '4. Roof Type', this.getF('ndmaRoofType'));
     this.draw4Col('5. Type of Masonry', this.getF('ndmaMasonryType'), '6. Soil Type', this.getF('ndmaSoilType'));
@@ -627,7 +637,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
     this.draw4Col('3. Construction work stopped', this.getF('addlConstructionWorkStopped'), '4. Fencing of Plot done', this.getF('addlProperFencingDone'));
     this.draw4Col('5. Separate entrance available', this.getF('addlSeparateEntranceAvailable'), '6. Minimum road width 10 ft', this.getF('addlMinRoadWidthRequirement'));
     this.draw4Col('7. Type of Road at present', this.getF('addlTypeOfRoadAvailable'), '8. Is it land-locked land?', this.getF('addlLandLocked'));
-    this.draw2Col('9. Special remarks (acquisition / CRZ / HT line)', this.getF('addlSpecialRemarks', 'NA'));
+    this.draw2Col('9. Special remarks (acquisition / CRZ / HT line)', this.getF('addlSpecialRemarks', '-'));
     this.advanceCursor(6);
 
     // ══════════════════════════════════════════════════════════════
@@ -646,7 +656,7 @@ export class PDFManappuramFinanceRenderer extends PDFBankRenderer {
         ];
     this.drawTable(remWorkHeaders, remWorkRows, [50, 315, 130]);
     this.advanceCursor(4);
-    this.drawWrappedTextAt('Accordingly the total cost of construction is estimated and finalized.', MARGIN_L, this.cursorY, CONTENT_W, { align: 'left', italic: true });
+    this.drawWrappedTextAt('Accordingly the total cost of construction is estimated and finalized.', MARGIN_L, this.cursorY, CONTENT_W, { align: 'justify', italic: true });
     this.advanceCursor(16);
 
     // ══════════════════════════════════════════════════════════════

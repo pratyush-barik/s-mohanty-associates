@@ -88,7 +88,7 @@ export default function MahindraFinance({
 
     // Meta Header
     if (!d.branchName) d.branchName = p.branch || 'Bhubaneswar';
-    if (!d.typeOfCase) d.typeOfCase = 'NA';
+    if (!d.typeOfCase) d.typeOfCase = '';
     if (!d.valuerName) d.valuerName = 'Er. Satyajit Mohanty';
     if (!d.dateOfVisit) d.dateOfVisit = earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date().toISOString());
     if (!d.reportDate) d.reportDate = formatReportDate(new Date().toISOString());
@@ -125,15 +125,15 @@ export default function MahindraFinance({
     if (!d.propertyDemarcation) d.propertyDemarcation = 'Yes';
     if (!d.propertyIdentifiedThrough) d.propertyIdentifiedThrough = p.applicantName || p.contactName || '';
     if (!d.structureType) d.structureType = 'RCC framed structure';
-    if (!d.landPlotAreaDesc) d.landPlotAreaDesc = p.landArea ? `${p.landArea} sq.ft` : '';
+    if (!d.landPlotAreaDesc) d.landPlotAreaDesc = p.landArea ? `${p.landArea} Sq.ft.` : '';
     if (!d.noOfBlocks) d.noOfBlocks = '1';
     if (!d.noOfUnits) d.noOfUnits = '1';
     if (!d.noOfFloors) d.noOfFloors = 'GF';
-    if (!d.noOfLifts) d.noOfLifts = 'NA';
+    if (!d.noOfLifts) d.noOfLifts = '';
 
-    if (!d.unitFloorNo) d.unitFloorNo = 'NA';
-    if (!d.unitRooms) d.unitRooms = 'NA';
-    if (!d.unitBuaMeasured) d.unitBuaMeasured = p.builtUpArea ? `${p.builtUpArea} sq.ft` : '';
+    if (!d.unitFloorNo) d.unitFloorNo = '';
+    if (!d.unitRooms) d.unitRooms = '';
+    if (!d.unitBuaMeasured) d.unitBuaMeasured = p.builtUpArea ? `${p.builtUpArea} Sq.ft.` : '';
     if (!d.unitCarpetArea) d.unitCarpetArea = '';
     if (!d.unitRemarksView) d.unitRemarksView = 'NA';
 
@@ -147,61 +147,61 @@ export default function MahindraFinance({
     if (!d.ownershipType) d.ownershipType = 'Freehold';
     if (!d.documentsVerified) d.documentsVerified = 'Copy of Sale deed, ROR';
     if (!d.municipalLimits) d.municipalLimits = '';
-    if (!d.permissibleUsageMasterPlan) d.permissibleUsageMasterPlan = 'NA';
+    if (!d.permissibleUsageMasterPlan) d.permissibleUsageMasterPlan = '';
 
     // Setbacks
-    if (!d.setbackFrontPlan) d.setbackFrontPlan = 'NA';
-    if (!d.setbackFrontSite) d.setbackFrontSite = 'NA';
-    if (!d.setbackFrontDev) d.setbackFrontDev = 'NA';
-    if (!d.setbackFrontRem) d.setbackFrontRem = 'NA';
+    if (!d.setbackFrontPlan) d.setbackFrontPlan = '';
+    if (!d.setbackFrontSite) d.setbackFrontSite = '';
+    if (!d.setbackFrontDev) d.setbackFrontDev = '';
+    if (!d.setbackFrontRem) d.setbackFrontRem = '';
 
-    if (!d.setbackSide1Plan) d.setbackSide1Plan = 'NA';
-    if (!d.setbackSide1Site) d.setbackSide1Site = 'NA';
-    if (!d.setbackSide1Dev) d.setbackSide1Dev = 'NA';
-    if (!d.setbackSide1Rem) d.setbackSide1Rem = 'NA';
+    if (!d.setbackSide1Plan) d.setbackSide1Plan = '';
+    if (!d.setbackSide1Site) d.setbackSide1Site = '';
+    if (!d.setbackSide1Dev) d.setbackSide1Dev = '';
+    if (!d.setbackSide1Rem) d.setbackSide1Rem = '';
 
-    if (!d.setbackSide2Plan) d.setbackSide2Plan = 'NA';
-    if (!d.setbackSide2Site) d.setbackSide2Site = 'NA';
-    if (!d.setbackSide2Dev) d.setbackSide2Dev = 'NA';
-    if (!d.setbackSide2Rem) d.setbackSide2Rem = 'NA';
+    if (!d.setbackSide2Plan) d.setbackSide2Plan = '';
+    if (!d.setbackSide2Site) d.setbackSide2Site = '';
+    if (!d.setbackSide2Dev) d.setbackSide2Dev = '';
+    if (!d.setbackSide2Rem) d.setbackSide2Rem = '';
 
-    if (!d.setbackRearPlan) d.setbackRearPlan = 'NA';
-    if (!d.setbackRearSite) d.setbackRearSite = 'NA';
-    if (!d.setbackRearDev) d.setbackRearDev = 'NA';
-    if (!d.setbackRearRem) d.setbackRearRem = 'NA';
+    if (!d.setbackRearPlan) d.setbackRearPlan = '';
+    if (!d.setbackRearSite) d.setbackRearSite = '';
+    if (!d.setbackRearDev) d.setbackRearDev = '';
+    if (!d.setbackRearRem) d.setbackRearRem = '';
 
     // Floor Wise Area
-    if (!d.permBasement) d.permBasement = 'NA';
-    if (!d.permStilt) d.permStilt = 'NA';
-    if (!d.permGround) d.permGround = 'NA';
-    if (!d.permFirst) d.permFirst = 'NA';
-    if (!d.permSecond) d.permSecond = 'NA';
-    if (!d.permThird) d.permThird = 'NA';
+    if (!d.permBasement) d.permBasement = '';
+    if (!d.permStilt) d.permStilt = '';
+    if (!d.permGround) d.permGround = '';
+    if (!d.permFirst) d.permFirst = '';
+    if (!d.permSecond) d.permSecond = '';
+    if (!d.permThird) d.permThird = '';
 
-    if (!d.constBasement) d.constBasement = 'NA';
-    if (!d.constStilt) d.constStilt = 'NA';
+    if (!d.constBasement) d.constBasement = '';
+    if (!d.constStilt) d.constStilt = '';
     if (!d.constGround) d.constGround = '';
     if (!d.constFirst) d.constFirst = '';
-    if (!d.constSecond) d.constSecond = 'NA';
-    if (!d.constThird) d.constThird = 'NA';
+    if (!d.constSecond) d.constSecond = '';
+    if (!d.constThird) d.constThird = '';
 
     // 21 Valuation
     if (!d.landAreaSqft) d.landAreaSqft = p.landArea || 0;
     if (!d.landRateSqft) d.landRateSqft = 0;
     if (!d.landValuationVal) d.landValuationVal = 0;
 
-    if (!d.constructionDesc) d.constructionDesc = p.builtUpArea ? `Construction (${p.builtUpArea} sq.ft)` : 'Construction';
+    if (!d.constructionDesc) d.constructionDesc = p.builtUpArea ? `Construction (${p.builtUpArea} Sq.ft.)` : 'Construction';
     if (!d.constructionAreaSqft) d.constructionAreaSqft = p.builtUpArea || 0;
     if (!d.constructionRateSqft) d.constructionRateSqft = 0;
     if (!d.constructionValuationVal) d.constructionValuationVal = 0;
     if (!d.stageOfConstruction) d.stageOfConstruction = '100%';
 
-    if (!d.amenityCarParking) d.amenityCarParking = 'NA';
-    if (!d.amenityPlc) d.amenityPlc = 'NA';
-    if (!d.amenityIdc) d.amenityIdc = 'NA';
-    if (!d.amenityEdc) d.amenityEdc = 'NA';
-    if (!d.amenityPowerBackup) d.amenityPowerBackup = 'NA';
-    if (!d.amenityOther) d.amenityOther = 'NA';
+    if (!d.amenityCarParking) d.amenityCarParking = '';
+    if (!d.amenityPlc) d.amenityPlc = '';
+    if (!d.amenityIdc) d.amenityIdc = '';
+    if (!d.amenityEdc) d.amenityEdc = '';
+    if (!d.amenityPowerBackup) d.amenityPowerBackup = '';
+    if (!d.amenityOther) d.amenityOther = '';
     if (!d.totalAmenitiesCharges) d.totalAmenitiesCharges = 'Nil';
 
     if (!d.totalMarketValue) d.totalMarketValue = 0;
@@ -525,7 +525,7 @@ export default function MahindraFinance({
               <Field label="3. Address at site">
                 <textarea
                   rows={2}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.addressAtSite || ''}
                   onChange={e => handleFieldChange('addressAtSite', e.target.value)}
                   disabled={isReadOnly}
@@ -534,7 +534,7 @@ export default function MahindraFinance({
               <Field label="Address as per document">
                 <textarea
                   rows={2}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.addressAsPerDoc || ''}
                   onChange={e => handleFieldChange('addressAsPerDoc', e.target.value)}
                   disabled={isReadOnly}
@@ -975,7 +975,7 @@ export default function MahindraFinance({
 
             {/* 20. Floor Wise Area (In Sft.) */}
             <div className="mt-6">
-              <h4 className="font-semibold text-slate-800 text-sm mb-3">20. Floor Wise Area (In Sft.)</h4>
+              <h4 className="font-semibold text-slate-800 text-sm mb-3">20. Floor Wise Area (In Sq.ft.)</h4>
               <div className="overflow-x-auto border border-slate-200 rounded-lg">
                 <table className="w-full text-sm text-left">
                   <thead className="bg-slate-100 text-slate-700 font-semibold border-b">
@@ -1033,21 +1033,23 @@ export default function MahindraFinance({
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
                 <h4 className="font-semibold text-slate-800 text-sm">Land Valuation (A)</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Field label="Land Area (Sq.ft)">
+                  <Field label="Land Area (Sq.ft.)">
                     <UnitInput
                       suffix="Sq.ft."
                       value={fields.landAreaSqft}
                       onChange={v => handleFieldChange('landAreaSqft', v)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                     />
                   </Field>
-                  <Field label="Rate per Sq.ft (Rs.)">
+                  <Field label="Rate per Sq.ft. (Rs.)">
                     <UnitInput
                       prefix="Rs."
                       suffix="/Sq.ft."
                       value={fields.landRateSqft}
                       onChange={v => handleFieldChange('landRateSqft', v)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                     />
                   </Field>
                   <Field label="Land Amount (Rs.)">
@@ -1074,21 +1076,23 @@ export default function MahindraFinance({
                   />
                 </Field>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <Field label="BUA (Sq.ft)">
+                  <Field label="BUA (Sq.ft.)">
                     <UnitInput
                       suffix="Sq.ft."
                       value={fields.constructionAreaSqft}
                       onChange={v => handleFieldChange('constructionAreaSqft', v)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                     />
                   </Field>
-                  <Field label="Rate per Sq.ft (Rs.)">
+                  <Field label="Rate per Sq.ft. (Rs.)">
                     <UnitInput
                       prefix="Rs."
                       suffix="/Sq.ft."
                       value={fields.constructionRateSqft}
                       onChange={v => handleFieldChange('constructionRateSqft', v)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                     />
                   </Field>
                   <Field label="Stage of Construction">
@@ -1300,7 +1304,7 @@ export default function MahindraFinance({
               <Field label="Remarks:- (Detailed Valuation & Amalgamation Narrative)">
                 <textarea
                   rows={6}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.remarks || ''}
                   onChange={e => handleFieldChange('remarks', e.target.value)}
                   disabled={isReadOnly}

@@ -86,7 +86,7 @@ export default function LICPVR4({
       codeNo: raw.codeNo || 'BH-AOV0078',
       appointingAuthority: raw.appointingAuthority || '',
       dateOfValuation: raw.dateOfValuation || formatReportDate(new Date().toISOString()),
-      reraNo: raw.reraNo || 'NA',
+      reraNo: raw.reraNo || '',
       areaOffice: raw.areaOffice || 'Bhubaneswar',
 
       // A. General
@@ -127,7 +127,7 @@ export default function LICPVR4({
       // Valuation
       unitRateMV: raw.unitRateMV || ((prefill as any)?.property?.marketRate ? String((prefill as any).property.marketRate) : '0'),
       unitRateGV: raw.unitRateGV || '0',
-      acceptableMortgageValue: raw.acceptableMortgageValue || 'NA',
+      acceptableMortgageValue: raw.acceptableMortgageValue || '',
       marketValueSource: raw.marketValueSource || '',
       otherRemarks: raw.otherRemarks || '',
 
@@ -417,7 +417,7 @@ export default function LICPVR4({
               <input type="text" className={inputCls} value={formData.isCornerPlot} onChange={(e) => handleChange('isCornerPlot', e.target.value)} />
             </Field>
             <Field label="Plot Area">
-              <UnitInput className={inputCls} value={formData.plotAreaSqft} onChange={(val) => handleChange('plotAreaSqft', val)} disabled={isReadOnly} suffix="Sq.ft." />
+              <UnitInput className={inputCls} value={formData.plotAreaSqft} onChange={(val) => handleChange('plotAreaSqft', val)} naToggle disabled={isReadOnly} suffix="Sq.ft." />
             </Field>
           </div>
         </div>
@@ -432,10 +432,10 @@ export default function LICPVR4({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="Unit Rate (Market Value)">
-              <UnitInput className={inputCls} value={formData.unitRateMV} onChange={(val) => handleChange('unitRateMV', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
+              <UnitInput className={inputCls} value={formData.unitRateMV} onChange={(val) => handleChange('unitRateMV', val)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
             </Field>
             <Field label="Guideline Rate">
-              <UnitInput className={inputCls} value={formData.unitRateGV} onChange={(val) => handleChange('unitRateGV', val)} disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
+              <UnitInput className={inputCls} value={formData.unitRateGV} onChange={(val) => handleChange('unitRateGV', val)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
             </Field>
           </div>
 
@@ -459,7 +459,7 @@ export default function LICPVR4({
             <h2 className="text-base font-semibold text-slate-200">6. Remarks & Methodology</h2>
           </div>
           <Field label="Other Remarks">
-            <textarea rows={2} className={inputCls} value={formData.otherRemarks} onChange={(e) => handleChange('otherRemarks', e.target.value)} />
+            <textarea rows={2} className={`${inputCls} text-justify`} value={formData.otherRemarks} onChange={(e) => handleChange('otherRemarks', e.target.value)} />
           </Field>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             <Field label="Methodology Adopted">

@@ -56,7 +56,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
       },
       {
         label: label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: false,
@@ -188,7 +188,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
     drawCenteredBold(
-      fvMultiline('coverPurposeOfValuation', '') || 'NA',
+      fvMultiline('coverPurposeOfValuation', '') || '-',
       FONT_SIZE,
       40
     );
@@ -265,7 +265,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
       { label: 'Date of Visit', value: this.getF('dateOfVisit', ''), labelWidth: 90, valueWidth: colHalf - 90, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Case Ref. No', value: this.getF('refNo', this.projectCode || 'NA'), labelWidth: 90, valueWidth: colHalf - 90, labelBold: true },
+      { label: 'Case Ref. No', value: this.getF('refNo', this.projectCode || '-'), labelWidth: 90, valueWidth: colHalf - 90, labelBold: true },
       { label: 'Date of Report', value: this.getF('dateOfReport', ''), labelWidth: 90, valueWidth: colHalf - 90, labelBold: true },
     ]);
     this.drawKeyValueRow([
@@ -322,7 +322,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     this.drawShriramRow('', 'Property Identified through', this.getF('propertyIdentifiedThrough', ''));
 
     this.drawShriramRow('10', 'Type of structure', this.getF('structureType', ''));
-    this.drawShriramRow('', 'Land/Plot Area(UDS)', this.getF('plotAreaUds', 'NA'));
+    this.drawShriramRow('', 'Land/Plot Area(UDS)', this.getF('plotAreaUds', '-'));
     this.drawShriramRow('', 'No of Blocks', this.getF('noOfBlocks', ''));
     this.drawShriramRow('', 'No of Units', this.getF('noOfUnits', ''));
     this.drawShriramRow('', 'No. of Floors', this.getF('noOfFloors', ''));
@@ -332,7 +332,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     this.drawShriramRow('', 'No. of rooms', this.getF('noOfRooms', ''));
     this.drawShriramRow('', 'Built up area (SBUA)', this.getF('builtUpAreaSbua', ''), true);
     this.drawShriramRow('', 'Carpet area (approx.)', this.getF('carpetArea', ''));
-    this.drawShriramRow('', 'Remarks on view from property', this.getF('viewRemarks', 'NA'));
+    this.drawShriramRow('', 'Remarks on view from property', this.getF('viewRemarks', '-'));
 
     this.drawKeyValueRow([
       { label: '12', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
@@ -377,7 +377,7 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     });
 
     // Floor Wise Area Table
-    this.drawShriramSectionHeader('20. Floor Wise Area (In Sft.)');
+    this.drawShriramSectionHeader('20. Floor Wise Area (In Sq.ft.)');
     const colFloorW = CONTENT_W / 7;
     this.drawKeyValueRow([
       { label: "Area's", value: 'Basement', labelWidth: colFloorW, valueWidth: colFloorW, labelBold: true, bold: true },
@@ -386,16 +386,16 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
       { label: '7th Floor', value: '', labelWidth: colFloorW, valueWidth: 0, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Permissible SBUA', value: this.getF('permBasement', 'NA'), labelWidth: colFloorW, valueWidth: colFloorW },
-      { label: this.getF('permGround', 'NA'), value: this.getF('permFirst', 'NA'), labelWidth: colFloorW, valueWidth: colFloorW },
-      { label: this.getF('permSecond', 'NA'), value: this.getF('perm4th'), labelWidth: colFloorW, valueWidth: colFloorW },
-      { label: this.getF('perm7th', 'NA'), value: '', labelWidth: colFloorW, valueWidth: 0 },
+      { label: 'Permissible SBUA', value: this.getF('permBasement', '-'), labelWidth: colFloorW, valueWidth: colFloorW },
+      { label: this.getF('permGround', '-'), value: this.getF('permFirst', '-'), labelWidth: colFloorW, valueWidth: colFloorW },
+      { label: this.getF('permSecond', '-'), value: this.getF('perm4th'), labelWidth: colFloorW, valueWidth: colFloorW },
+      { label: this.getF('perm7th', '-'), value: '', labelWidth: colFloorW, valueWidth: 0 },
     ]);
     this.drawKeyValueRow([
-      { label: 'Constructed SBUA', value: this.getF('constBasement', 'NA'), labelWidth: colFloorW, valueWidth: colFloorW },
-      { label: this.getF('constGround', 'NA'), value: this.getF('constFirst', 'NA'), labelWidth: colFloorW, valueWidth: colFloorW },
-      { label: this.getF('constSecond', 'NA'), value: this.getF('const4th'), labelWidth: colFloorW, valueWidth: colFloorW },
-      { label: this.getF('const7th', 'NA'), value: '', labelWidth: colFloorW, valueWidth: 0 },
+      { label: 'Constructed SBUA', value: this.getF('constBasement', '-'), labelWidth: colFloorW, valueWidth: colFloorW },
+      { label: this.getF('constGround', '-'), value: this.getF('constFirst', '-'), labelWidth: colFloorW, valueWidth: colFloorW },
+      { label: this.getF('constSecond', '-'), value: this.getF('const4th'), labelWidth: colFloorW, valueWidth: colFloorW },
+      { label: this.getF('const7th', '-'), value: '', labelWidth: colFloorW, valueWidth: 0 },
     ]);
 
     // ══════════════════════════════════════════
@@ -406,12 +406,12 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
 
     const colValW = CONTENT_W / 4;
     this.drawKeyValueRow([
-      { label: 'Description', value: 'Area (Sft.)', labelWidth: colValW, valueWidth: colValW, labelBold: true, bold: true },
-      { label: 'Rate (Rs/Sft.)', value: 'Amount (Rs.)', labelWidth: colValW, valueWidth: colValW, labelBold: true, bold: true },
+      { label: 'Description', value: 'Area (Sq.ft.)', labelWidth: colValW, valueWidth: colValW, labelBold: true, bold: true },
+      { label: 'Rate (Rs./Sq.ft.)', value: 'Amount (Rs.)', labelWidth: colValW, valueWidth: colValW, labelBold: true, bold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Land', value: this.getF('landArea', 'NA'), labelWidth: colValW, valueWidth: colValW },
-      { label: this.getF('landRate', 'NA'), value: this.getF('landAmount', 'NA'), labelWidth: colValW, valueWidth: colValW },
+      { label: 'Land', value: this.getF('landArea', '-'), labelWidth: colValW, valueWidth: colValW },
+      { label: this.getF('landRate', '-'), value: this.getF('landAmount', '-'), labelWidth: colValW, valueWidth: colValW },
     ]);
     this.drawKeyValueRow([
       { label: '21. Construction on 100% completion', value: this.getF('area100', ''), labelWidth: colValW, valueWidth: colValW, bold: true },
@@ -425,10 +425,10 @@ export class PDFShriramFinanceRenderer extends PDFBankRenderer {
     this.drawShriramSectionHeader('(B) Value of Extra Amenities if applicable');
     this.drawKeyValueRow([
       { label: 'Car Parking', value: this.getF('amenityCarParking'), labelWidth: 90, valueWidth: 80 },
-      { label: 'PLC', value: this.getF('amenityPLC', 'NA'), labelWidth: 40, valueWidth: 50 },
-      { label: 'IDC', value: this.getF('amenityIDC', 'NA'), labelWidth: 40, valueWidth: 50 },
-      { label: 'EDC', value: this.getF('amenityEDC', 'NA'), labelWidth: 40, valueWidth: 50 },
-      { label: 'Power Backup', value: this.getF('amenityPowerBackup', 'NA'), labelWidth: 80, valueWidth: CONTENT_W - 430 },
+      { label: 'PLC', value: this.getF('amenityPLC', '-'), labelWidth: 40, valueWidth: 50 },
+      { label: 'IDC', value: this.getF('amenityIDC', '-'), labelWidth: 40, valueWidth: 50 },
+      { label: 'EDC', value: this.getF('amenityEDC', '-'), labelWidth: 40, valueWidth: 50 },
+      { label: 'Power Backup', value: this.getF('amenityPowerBackup', '-'), labelWidth: 80, valueWidth: CONTENT_W - 430 },
     ]);
     this.drawKeyValueRow([
       { label: 'Total Amenities charges', value: this.getF('totalAmenitiesCharges'), labelWidth: 200, valueWidth: CONTENT_W - 200, labelBold: true, bold: true },

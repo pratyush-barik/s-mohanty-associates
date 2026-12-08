@@ -147,13 +147,13 @@ export default function UjjivanSmallFinanceBank({
     if (!d.boundActSouth) d.boundActSouth = '';
     if (!d.boundRemarksSouth) d.boundRemarksSouth = '';
 
-    if (!d.boundAminEast) d.boundAminEast = 'NA';
-    if (!d.boundAminWest) d.boundAminWest = 'NA';
-    if (!d.boundAminNorth) d.boundAminNorth = 'NA';
-    if (!d.boundAminSouth) d.boundAminSouth = 'NA';
+    if (!d.boundAminEast) d.boundAminEast = '';
+    if (!d.boundAminWest) d.boundAminWest = '';
+    if (!d.boundAminNorth) d.boundAminNorth = '';
+    if (!d.boundAminSouth) d.boundAminSouth = '';
 
-    if (!d.dimAminEW) d.dimAminEW = 'NA';
-    if (!d.dimAminNS) d.dimAminNS = 'NA';
+    if (!d.dimAminEW) d.dimAminEW = '';
+    if (!d.dimAminNS) d.dimAminNS = '';
     if (!d.dimActEW) d.dimActEW = '';
     if (!d.dimActNS) d.dimActNS = '';
 
@@ -175,32 +175,32 @@ export default function UjjivanSmallFinanceBank({
 
     // SECTION 5: Statutory & Floor Areas
     if (!d.siteAreaSchedule) d.siteAreaSchedule = '';
-    if (!d.siteAreaPlan) d.siteAreaPlan = 'NA';
+    if (!d.siteAreaPlan) d.siteAreaPlan = '';
     if (!d.siteAreaActual) d.siteAreaActual = '';
     if (!d.statutoryApprovalDetails) d.statutoryApprovalDetails = '';
-    if (!d.approvalNumberAndDate) d.approvalNumberAndDate = 'NA';
-    if (!d.fsiFarPermitted) d.fsiFarPermitted = 'NA';
-    if (!d.permittedUse) d.permittedUse = 'NA';
+    if (!d.approvalNumberAndDate) d.approvalNumberAndDate = '';
+    if (!d.fsiFarPermitted) d.fsiFarPermitted = '';
+    if (!d.permittedUse) d.permittedUse = '';
     if (!d.actualUse) d.actualUse = '';
-    if (!d.approvedFloors) d.approvedFloors = 'NA';
+    if (!d.approvedFloors) d.approvedFloors = '';
     if (!d.asBuiltFloors) d.asBuiltFloors = '';
     if (!d.adheresToNbcBis) d.adheresToNbcBis = 'Yes';
     if (!d.adheresToNdma) d.adheresToNdma = 'Yes';
 
     // Floorwise BUA
-    if (!d.buaGfPerm) d.buaGfPerm = 'NA';
+    if (!d.buaGfPerm) d.buaGfPerm = '';
     if (!d.buaGfAct) d.buaGfAct = '';
-    if (!d.buaFfPerm) d.buaFfPerm = 'NA';
+    if (!d.buaFfPerm) d.buaFfPerm = '';
     if (!d.buaFfAct) d.buaFfAct = '';
-    if (!d.buaSfPerm) d.buaSfPerm = 'NA';
+    if (!d.buaSfPerm) d.buaSfPerm = '';
     if (!d.buaSfAct) d.buaSfAct = '';
-    if (!d.buaTfPerm) d.buaTfPerm = 'NA';
+    if (!d.buaTfPerm) d.buaTfPerm = '';
     if (!d.buaTfAct) d.buaTfAct = '';
     if (!d.carpetArea) d.carpetArea = '';
-    if (!d.adherenceSanctionPlan) d.adherenceSanctionPlan = 'NA';
-    if (!d.devHorizontal) d.devHorizontal = 'NA';
-    if (!d.devVertical) d.devVertical = 'NA';
-    if (!d.devSetback) d.devSetback = 'NA';
+    if (!d.adherenceSanctionPlan) d.adherenceSanctionPlan = '';
+    if (!d.devHorizontal) d.devHorizontal = '';
+    if (!d.devVertical) d.devVertical = '';
+    if (!d.devSetback) d.devSetback = '';
     if (!d.riskOfDemolition) d.riskOfDemolition = 'LOW';
     if (!d.propertyTenure) d.propertyTenure = 'Free Hold';
     if (!d.internalComposition) d.internalComposition = 'Good';
@@ -210,7 +210,7 @@ export default function UjjivanSmallFinanceBank({
     if (!d.vicinityMarketRateMin) d.vicinityMarketRateMin = '';
     if (!d.vicinityMarketRateMax) d.vicinityMarketRateMax = '';
     if (!d.adoptedSalesRate) d.adoptedSalesRate = '';
-    if (!d.constructionEstimateCustomer) d.constructionEstimateCustomer = 'NA';
+    if (!d.constructionEstimateCustomer) d.constructionEstimateCustomer = '';
     if (!d.landAreaSqft) d.landAreaSqft = '';
     if (!d.buaFar100) d.buaFar100 = '';
     if (!d.rateFar100) d.rateFar100 = '';
@@ -286,7 +286,9 @@ export default function UjjivanSmallFinanceBank({
     const netConstructionValue = grossConstructionValue; // Less depreciation @ 0
 
     const presentValue = sumDecimals([landValue, netConstructionValue]);
-    const forcedSaleValue = Math.round(presentValue * 0.8);
+    const fPctNum = parseFloat(String(fields.forcedSalePct ?? '80').trim());
+    const effectiveFPct = !isNaN(fPctNum) ? fPctNum : 80;
+    const forcedSaleValue = Math.round(presentValue * (effectiveFPct / 100));
     const afterCompletionValue = sumDecimals([landValue, val100]);
 
     return {
@@ -315,6 +317,7 @@ export default function UjjivanSmallFinanceBank({
     fields.valOthers,
     fields.valElevation,
     fields.valInteriors,
+    fields.forcedSalePct,
   ]);
 
   // Sync stage cost when 100% cost or stage % changes
@@ -700,7 +703,7 @@ export default function UjjivanSmallFinanceBank({
                 <textarea
                   rows={3}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.propertyAddressDoc || ''}
                   onChange={e => handleFieldChange('propertyAddressDoc', e.target.value)}
                 />
@@ -710,7 +713,7 @@ export default function UjjivanSmallFinanceBank({
                 <textarea
                   rows={3}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.propertyAddressActual || ''}
                   onChange={e => handleFieldChange('propertyAddressActual', e.target.value)}
                 />
@@ -1133,6 +1136,7 @@ export default function UjjivanSmallFinanceBank({
 
               <Field label="Year of Construction">
                 <UnitInput
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.yearOfConstruction || ''}
@@ -1143,6 +1147,7 @@ export default function UjjivanSmallFinanceBank({
 
               <Field label="Age of Building (Years)">
                 <UnitInput
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.ageOfBuilding || ''}
@@ -1153,6 +1158,7 @@ export default function UjjivanSmallFinanceBank({
 
               <Field label="Future Life (RCC Structure)">
                 <UnitInput
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.futureLifeRcc || ''}
@@ -1163,6 +1169,7 @@ export default function UjjivanSmallFinanceBank({
 
               <Field label="Future Life (AC Sheet)">
                 <UnitInput
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.futureLifeAcSheet || ''}
@@ -1306,14 +1313,14 @@ export default function UjjivanSmallFinanceBank({
             {/* Floorwise BUA Table */}
             <div className="mt-6 border border-slate-800 rounded-xl overflow-x-auto">
               <div className="bg-slate-900/80 px-4 py-3 text-sm font-semibold text-slate-200 border-b border-slate-800">
-                Floorwise Built-up Area Breakdown (Sft)
+                Floorwise Built-up Area Breakdown (Sq.ft.)
               </div>
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-900/40 text-slate-300 font-medium border-b border-slate-800">
                   <tr>
                     <th className="p-3">Floor Level</th>
-                    <th className="p-3">Permissible BUA (Sft)</th>
-                    <th className="p-3">Actual Gross BUA (Sft)</th>
+                    <th className="p-3">Permissible BUA (Sq.ft.)</th>
+                    <th className="p-3">Actual Gross BUA (Sq.ft.)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
@@ -1407,16 +1414,17 @@ export default function UjjivanSmallFinanceBank({
                   </tr>
                   <tr className="bg-slate-900/60 font-semibold text-emerald-400">
                     <td className="p-3">Total Built-up Area</td>
-                    <td className="p-3">{totalPermBua !== null ? `${totalPermBua.toLocaleString('en-IN')} Sft` : 'NA'}</td>
-                    <td className="p-3">{totalActualBua.toLocaleString('en-IN')} Sft</td>
+                    <td className="p-3">{totalPermBua !== null ? `${totalPermBua.toLocaleString('en-IN')} Sq.ft.` : 'NA'}</td>
+                    <td className="p-3">{totalActualBua.toLocaleString('en-IN')} Sq.ft.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-              <Field label="Carpet Area (Sft)">
+              <Field label="Carpet Area (Sq.ft.)">
                 <UnitInput
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.carpetArea || ''}
@@ -1499,9 +1507,23 @@ export default function UjjivanSmallFinanceBank({
               </div>
 
               <div className="p-4 rounded-xl bg-gradient-to-br from-sky-950/60 to-slate-900 border border-sky-500/40 shadow-lg">
-                <span className="text-xs font-semibold text-sky-400 uppercase tracking-wider block">
-                  Forced Sale Value (80% of Present Value)
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-sky-400 uppercase tracking-wider block">
+                    Forced Sale Value ({String(fields.forcedSalePct ?? '80').trim() || '0'}% of Present Value)
+                  </span>
+                  <div className="flex items-center gap-1 bg-slate-950/80 border border-sky-500/40 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.forcedSalePct ?? '80'}
+                      onChange={e => handleFieldChange('forcedSalePct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-sky-300 outline-none bg-transparent"
+                      title="Forced Sale Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-sky-400">%</span>
+                  </div>
+                </div>
                 <span className="text-2xl font-bold text-white mt-1 block">
                   ₹ {formatIndianCurrency(calculations.forcedSaleValue)}
                 </span>
@@ -1525,8 +1547,9 @@ export default function UjjivanSmallFinanceBank({
 
             {/* Vicinity Market Rates */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <Field label="Vicinity Market Rate Min (₹/Sft)">
+              <Field label="Vicinity Market Rate Min (Rs./Sq.ft.)">
                 <UnitInput
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.vicinityMarketRateMin || ''}
@@ -1536,8 +1559,9 @@ export default function UjjivanSmallFinanceBank({
                 />
               </Field>
 
-              <Field label="Vicinity Market Rate Max (₹/Sft)">
+              <Field label="Vicinity Market Rate Max (Rs./Sq.ft.)">
                 <UnitInput
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.vicinityMarketRateMax || ''}
@@ -1547,8 +1571,9 @@ export default function UjjivanSmallFinanceBank({
                 />
               </Field>
 
-              <Field label="Sales / Adopted Land Rate (₹/Sft)">
+              <Field label="Sales / Adopted Land Rate (Rs./Sq.ft.)">
                 <UnitInput
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.adoptedSalesRate || ''}
@@ -1567,9 +1592,10 @@ export default function UjjivanSmallFinanceBank({
 
               {/* Land Component */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Land Area Considered (Sft)">
+                <Field label="Land Area Considered (Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.landAreaSqft || ''}
                     onChange={val => handleFieldChange('landAreaSqft', val)}
@@ -1577,9 +1603,10 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="Land Rate (₹/Sft)">
+                <Field label="Land Rate (Rs./Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.adoptedSalesRate || ''}
                     onChange={val => handleFieldChange('adoptedSalesRate', val)}
@@ -1600,9 +1627,10 @@ export default function UjjivanSmallFinanceBank({
 
               {/* 100% Construction Component */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Measured BUA FAR 1.5 (100% Completion) (Sft)">
+                <Field label="Measured BUA FAR 1.5 (100% Completion) (Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.buaFar100 || ''}
                     onChange={val => handleFieldChange('buaFar100', val)}
@@ -1610,9 +1638,10 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="100% Construction Rate (₹/Sft)">
+                <Field label="100% Construction Rate (Rs./Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.rateFar100 || ''}
                     onChange={val => handleFieldChange('rateFar100', val)}
@@ -1633,9 +1662,10 @@ export default function UjjivanSmallFinanceBank({
 
               {/* Stage Construction Component */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Field label="Measured BUA FAR 1.5 (Stage) (Sft)">
+                <Field label="Measured BUA FAR 1.5 (Stage) (Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.buaFarStage || ''}
                     onChange={val => handleFieldChange('buaFarStage', val)}
@@ -1653,9 +1683,10 @@ export default function UjjivanSmallFinanceBank({
                   />
                 </Field>
 
-                <Field label="Stage Construction Rate (₹/Sft)">
+                <Field label="Stage Construction Rate (Rs./Sq.ft.)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.rateFarStage || ''}
                     onChange={val => handleFieldChange('rateFarStage', val)}
@@ -1678,7 +1709,8 @@ export default function UjjivanSmallFinanceBank({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="e. Others (Sump, Parapet, OHT) (₹)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.valOthers || ''}
                     onChange={val => handleFieldChange('valOthers', val)}
@@ -1688,7 +1720,8 @@ export default function UjjivanSmallFinanceBank({
 
                 <Field label="f. Elevation Treatment (₹)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.valElevation || ''}
                     onChange={val => handleFieldChange('valElevation', val)}
@@ -1698,7 +1731,8 @@ export default function UjjivanSmallFinanceBank({
 
                 <Field label="g. Interiors (₹)">
                   <UnitInput
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     className={inputCls}
                     value={fields.valInteriors || ''}
                     onChange={val => handleFieldChange('valInteriors', val)}
@@ -1819,7 +1853,7 @@ export default function UjjivanSmallFinanceBank({
               <textarea
                 rows={5}
                 disabled={isReadOnly}
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 value={fields.synthesisRemarks || ''}
                 onChange={e => handleFieldChange('synthesisRemarks', e.target.value)}
               />

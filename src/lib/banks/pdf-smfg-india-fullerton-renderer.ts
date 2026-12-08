@@ -35,7 +35,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         {
           label: label,
-          value: value || 'NA',
+          value: value || '-',
           labelWidth: 200,
           valueWidth: CONTENT_W - 200,
           labelBold: false,
@@ -59,7 +59,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
       },
       {
         label: label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: false,
@@ -91,7 +91,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     const colMetaL = 78;
     const colMetaV = thirdW - colMetaL;
     this.drawKeyValueRow([
-      { label: 'Vertical', value: this.getF('vertical', 'NA'), labelWidth: colMetaL, valueWidth: colMetaV, labelBold: true },
+      { label: 'Vertical', value: this.getF('vertical', '-'), labelWidth: colMetaL, valueWidth: colMetaV, labelBold: true },
       { label: 'Branch Name', value: this.getF('branchName', ''), labelWidth: colMetaL, valueWidth: colMetaV, labelBold: true },
       { label: 'Type of Case', value: this.getF('typeOfCase', 'Mass LAP'), labelWidth: colMetaL, valueWidth: colMetaV, labelBold: true },
     ]);
@@ -151,9 +151,9 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
       { label: this.getF('boundarySouthDoc', ''), value: '', labelWidth: colBndW, valueWidth: 0 },
     ]);
     this.drawKeyValueRow([
-      { label: 'As per Sketch map', value: this.getF('boundaryEastSketch', 'NA'), labelWidth: 120, valueWidth: colBndW },
-      { label: this.getF('boundaryWestSketch', 'NA'), value: this.getF('boundaryNorthSketch', 'NA'), labelWidth: colBndW, valueWidth: colBndW },
-      { label: this.getF('boundarySouthSketch', 'NA'), value: '', labelWidth: colBndW, valueWidth: 0 },
+      { label: 'As per Sketch map', value: this.getF('boundaryEastSketch', '-'), labelWidth: 120, valueWidth: colBndW },
+      { label: this.getF('boundaryWestSketch', '-'), value: this.getF('boundaryNorthSketch', '-'), labelWidth: colBndW, valueWidth: colBndW },
+      { label: this.getF('boundarySouthSketch', '-'), value: '', labelWidth: colBndW, valueWidth: 0 },
     ]);
     this.drawKeyValueRow([
       { label: 'At site', value: this.getF('boundaryEastSite', ''), labelWidth: 120, valueWidth: colBndW },
@@ -183,7 +183,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
       { label: 'Type of structure', value: this.getF('structureType', 'RCC'), labelWidth: 110, valueWidth: halfW - 134 },
-      { label: 'Plot Area', value: this.getF('plotArea', '') ? `${this.getF('plotArea', '')} sqft` : '', labelWidth: 110, valueWidth: halfW - 110, bold: true },
+      { label: 'Plot Area', value: this.getF('plotArea', '') ? `${this.getF('plotArea', '')} Sq.ft.` : '', labelWidth: 110, valueWidth: halfW - 110, bold: true },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
@@ -194,14 +194,14 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     // 14. Unit details
     this.drawKeyValueRow([
       { label: '14.', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
-      { label: 'No of unit per floor', value: this.getF('unitsPerFloor', 'NA'), labelWidth: 110, valueWidth: halfW - 134 },
+      { label: 'No of unit per floor', value: this.getF('unitsPerFloor', '-'), labelWidth: 110, valueWidth: halfW - 134 },
       { label: 'No. of lifts', value: this.getF('liftsCount', 'Nil'), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
     this.drawSMFGRow('', 'No. of rooms', this.getF('unitRooms', ''));
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: 24, valueWidth: 0 },
-      { label: 'Super Built-up area (Permissible)', value: this.getF('sbuaPermissible', 'NA'), labelWidth: 145, valueWidth: halfW - 169 },
-      { label: 'Carpet area (Actual Measured)', value: this.getF('carpetArea', '') ? `${this.getF('carpetArea', '')} sqft` : '', labelWidth: 145, valueWidth: halfW - 145, bold: true },
+      { label: 'Super Built-up area (Permissible)', value: this.getF('sbuaPermissible', '-'), labelWidth: 145, valueWidth: halfW - 169 },
+      { label: 'Carpet area (Actual Measured)', value: this.getF('carpetArea', '') ? `${this.getF('carpetArea', '')} Sq.ft.` : '', labelWidth: 145, valueWidth: halfW - 145, bold: true },
     ]);
 
     // ── End of Page 1 ──
@@ -214,7 +214,7 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: '15.', value: '', labelWidth: 24, valueWidth: 0, labelBold: true },
       { label: 'Quality of construction', value: this.getF('constructionQuality', 'Good'), labelWidth: 110, valueWidth: halfW - 134 },
-      { label: 'Remarks on view', value: this.getF('viewRemarks', 'NA'), labelWidth: 110, valueWidth: halfW - 110 },
+      { label: 'Remarks on view', value: this.getF('viewRemarks', '-'), labelWidth: 110, valueWidth: halfW - 110 },
     ]);
 
     // 16. Age & Locality
@@ -255,38 +255,38 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     ]);
 
     // 21. Floor Wise Area (In Sqft.) Table
-    this.drawSMFGHeader('21. Floor Wise Area (In Sqft.)');
+    this.drawSMFGHeader('21. Floor Wise Area (In Sq.ft.)');
     const colFloorW = CONTENT_W / 7;
-    const actualGF = this.getF('actualBuaGround', '') || (this.getF('constArea', '') ? `${this.getF('constArea', '')} sqft` : '');
+    const actualGF = this.getF('actualBuaGround', '') || (this.getF('constArea', '') ? `${this.getF('constArea', '')} Sq.ft.` : '');
     this.drawTable(
       ["Area's", 'Base.', 'Stilt', 'Ground', 'First', 'Second', 'Third/above'],
       [
         [
           'Actual BUA',
-          this.getF('actualBuaBase', 'NA'),
-          this.getF('actualBuaStilt', 'NA'),
+          this.getF('actualBuaBase', '-'),
+          this.getF('actualBuaStilt', '-'),
           actualGF,
-          this.getF('actualBuaFirst', 'NA'),
-          this.getF('actualBuaSecond', 'NA'),
-          this.getF('actualBuaThird', 'NA'),
+          this.getF('actualBuaFirst', '-'),
+          this.getF('actualBuaSecond', '-'),
+          this.getF('actualBuaThird', '-'),
         ],
         [
           'Permissible',
-          this.getF('permissibleBuaBase', 'NA'),
-          this.getF('permissibleBuaStilt', 'NA'),
-          this.getF('permissibleBuaGround', 'NA'),
-          this.getF('permissibleBuaFirst', 'NA'),
-          this.getF('permissibleBuaSecond', 'NA'),
+          this.getF('permissibleBuaBase', '-'),
+          this.getF('permissibleBuaStilt', '-'),
+          this.getF('permissibleBuaGround', '-'),
+          this.getF('permissibleBuaFirst', '-'),
+          this.getF('permissibleBuaSecond', '-'),
           this.getF('permissibleBuaThird', 'Nil'),
         ],
         [
           'Extra Coverage (%)',
-          this.getF('extraCoverageBase', 'NA'),
-          this.getF('extraCoverageStilt', 'NA'),
-          this.getF('extraCoverageGround', 'NA'),
-          this.getF('extraCoverageFirst', 'NA'),
-          this.getF('extraCoverageSecond', 'NA'),
-          this.getF('extraCoverageThird', 'NA'),
+          this.getF('extraCoverageBase', '-'),
+          this.getF('extraCoverageStilt', '-'),
+          this.getF('extraCoverageGround', '-'),
+          this.getF('extraCoverageFirst', '-'),
+          this.getF('extraCoverageSecond', '-'),
+          this.getF('extraCoverageThird', '-'),
         ],
       ],
       [colFloorW * 1.3, colFloorW * 0.95, colFloorW * 0.95, colFloorW * 0.95, colFloorW * 0.95, colFloorW * 0.95, colFloorW * 0.95],
@@ -296,12 +296,12 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     );
 
     this.drawKeyValueRow([
-      { label: 'Total Actual (In Sqft):', value: this.getF('totalActualBua', actualGF), labelWidth: 125, valueWidth: halfW - 125, labelBold: true, bold: true },
-      { label: 'Total Permissible (In Sqft):', value: this.getF('totalPermissibleBua', 'NA'), labelWidth: 135, valueWidth: halfW - 135, labelBold: true },
+      { label: 'Total Actual (In Sq.ft.):', value: this.getF('totalActualBua', actualGF), labelWidth: 125, valueWidth: halfW - 125, labelBold: true, bold: true },
+      { label: 'Total Permissible (In Sq.ft.):', value: this.getF('totalPermissibleBua', '-'), labelWidth: 135, valueWidth: halfW - 135, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Saleable (In Sqft):', value: this.getF('saleableArea', 'NA'), labelWidth: 125, valueWidth: halfW - 125, labelBold: true },
-      { label: "Composite Extra Coverage's:", value: this.getF('compositeExtraCoverage', 'NA'), labelWidth: 135, valueWidth: halfW - 135, labelBold: true },
+      { label: 'Saleable (In Sq.ft.):', value: this.getF('saleableArea', '-'), labelWidth: 125, valueWidth: halfW - 125, labelBold: true },
+      { label: "Composite Extra Coverage's:", value: this.getF('compositeExtraCoverage', '-'), labelWidth: 135, valueWidth: halfW - 135, labelBold: true },
     ]);
 
     // 22. Valuation & Rates
@@ -312,13 +312,13 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
       [
         [
           'Land (sqyds)...../(As per Sale deed)',
-          this.getF('landArea', '') ? `${this.getF('landArea', '')} sqft` : '',
+          this.getF('landArea', '') ? `${this.getF('landArea', '')} Sq.ft.` : '',
           this.getF('landRate', '') ? `Rs. ${this.getF('landRate', '')}/-` : '',
           this.getF('landValue', '') ? `Rs. ${formatIndianCurrency(this.getF('landValue', ''))}/-` : '',
         ],
         [
-          'Construction /Composite Rate (sqft) - Measured BUA .....(A) (RCC GF)',
-          this.getF('constArea', '') ? `${this.getF('constArea', '')} sqft` : '',
+          'Construction /Composite Rate (Sq.ft.) - Measured BUA .....(A) (RCC GF)',
+          this.getF('constArea', '') ? `${this.getF('constArea', '')} Sq.ft.` : '',
           this.getF('constRate', '') ? `Rs. ${this.getF('constRate', '')}/-` : '',
           this.getF('buildingValue', '') ? `Rs. ${formatIndianCurrency(this.getF('buildingValue', ''))}/-` : '',
         ],
@@ -343,13 +343,13 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
       ['Car Parking', 'PLC', 'IDC', 'EDC', 'Power Backup', 'Club Membership', 'Other'],
       [
         [
-          this.getF('amenityCarParking', 'NA'),
-          this.getF('amenityPlc', 'NA'),
-          this.getF('amenityIdc', 'NA'),
-          this.getF('amenityEdc', 'NA'),
-          this.getF('amenityPowerBackup', 'NA'),
-          this.getF('amenityClub', 'NA'),
-          this.getF('amenityOther', 'NA'),
+          this.getF('amenityCarParking', '-'),
+          this.getF('amenityPlc', '-'),
+          this.getF('amenityIdc', '-'),
+          this.getF('amenityEdc', '-'),
+          this.getF('amenityPowerBackup', '-'),
+          this.getF('amenityClub', '-'),
+          this.getF('amenityOther', '-'),
         ],
       ],
       [colAmenW, colAmenW, colAmenW, colAmenW, colAmenW, colAmenW, colAmenW],
@@ -362,8 +362,9 @@ export class PDFSMFGIndiaFullertonRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: 'Market Value of Property as on date of Valuation (in Rs.) (I+II):', value: this.getF('marketValue', '') ? `Rs. ${formatIndianCurrency(this.getF('marketValue', ''))}/-` : '', labelWidth: 320, valueWidth: CONTENT_W - 320, labelBold: true, bold: true },
     ]);
+    const dPctRaw = String(this.getF('distressPct', '80') || '80').trim();
     this.drawKeyValueRow([
-      { label: 'Forced Sale Value (80%):', value: this.getF('distressValue', '') ? `Rs. ${formatIndianCurrency(this.getF('distressValue', ''))}/-` : '', labelWidth: 320, valueWidth: CONTENT_W - 320, labelBold: true, bold: true },
+      { label: `Forced Sale Value (${dPctRaw}%):`, value: this.getF('distressValue', '') ? `Rs. ${formatIndianCurrency(this.getF('distressValue', ''))}/-` : '', labelWidth: 320, valueWidth: CONTENT_W - 320, labelBold: true, bold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'Circle Rate (in Rs.):', value: this.getF('circleRate', '') ? `Rs. ${this.getF('circleRate', '')}/-` : '', labelWidth: 320, valueWidth: CONTENT_W - 320, labelBold: true },

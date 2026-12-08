@@ -23,6 +23,7 @@ import {
   STANDARD_ROOF_OPTIONS,
   inputCls,
   selectCls,
+  textareaCls,
   FloatingNavigator,
   ReportActionBar,
   NavItem,
@@ -127,7 +128,7 @@ export default function AnnapurnaMicroFinance({
       longitude: raw.longitude || '',
       propertyAddressLegal: raw.propertyAddressLegal || raw.addressAsPerLegal || raw.legalAddress || '',
       addressAsPerLegal: raw.propertyAddressLegal || raw.addressAsPerLegal || raw.legalAddress || '',
-      floorNo: raw.floorNo || 'NA',
+      floorNo: raw.floorNo || '',
       propertyState: raw.propertyState || raw.state || 'Odisha',
       propertyCity: raw.propertyCity || raw.city || '',
       propertyPincode: raw.propertyPincode || raw.pincode || '',
@@ -159,25 +160,25 @@ export default function AnnapurnaMicroFinance({
       approachRoadSize: raw.approachRoadSize || '',
 
       // Section 4: NDMA Parameters
-      natureOfBuilding: raw.natureOfBuilding || 'NA',
-      planAspectRatio: raw.planAspectRatio || 'NA',
-      structureType: raw.structureType || 'NA',
-      projectedParts: raw.projectedParts || 'NA',
-      masonryType: raw.masonryType || 'NA',
-      expansionJoints: raw.expansionJoints || 'NA',
-      roofType: raw.roofType || 'NA',
-      steelGrade: raw.steelGrade || 'NA',
-      mortarType: raw.mortarType || 'NA',
-      concreteGrade: raw.concreteGrade || 'NA',
-      environmentExposure: raw.environmentExposure || 'NA',
-      footingType: raw.footingType || 'NA',
-      seismicZone: raw.seismicZone || 'NA',
-      soilLiquefiable: raw.soilLiquefiable || 'NA',
-      coastalRegulatoryZone: raw.coastalRegulatoryZone || 'NA',
-      soilSlopeVulnerable: raw.soilSlopeVulnerable || 'NA',
-      floodProneArea: raw.floodProneArea || 'NA',
-      groundSlopeMoreThan20: raw.groundSlopeMoreThan20 || 'NA',
-      fireExit: raw.fireExit || 'NA',
+      natureOfBuilding: raw.natureOfBuilding || '',
+      planAspectRatio: raw.planAspectRatio || '',
+      structureType: raw.structureType || '',
+      projectedParts: raw.projectedParts || '',
+      masonryType: raw.masonryType || '',
+      expansionJoints: raw.expansionJoints || '',
+      roofType: raw.roofType || '',
+      steelGrade: raw.steelGrade || '',
+      mortarType: raw.mortarType || '',
+      concreteGrade: raw.concreteGrade || '',
+      environmentExposure: raw.environmentExposure || '',
+      footingType: raw.footingType || '',
+      seismicZone: raw.seismicZone || '',
+      soilLiquefiable: raw.soilLiquefiable || '',
+      coastalRegulatoryZone: raw.coastalRegulatoryZone || '',
+      soilSlopeVulnerable: raw.soilSlopeVulnerable || '',
+      floodProneArea: raw.floodProneArea || '',
+      groundSlopeMoreThan20: raw.groundSlopeMoreThan20 || '',
+      fireExit: raw.fireExit || '',
 
       // Section 5: Approved Plan Details
       sanctionedPlanProvided: raw.sanctionedPlanProvided || 'NO',
@@ -187,7 +188,7 @@ export default function AnnapurnaMicroFinance({
       planValidity: raw.planValidity || 'NA',
       approvingAuthority: raw.approvingAuthority || 'NA',
       approvedUsages: raw.approvedUsages || 'NA',
-      numberOfFloorsInBuilding: raw.numberOfFloorsInBuilding || 'NA',
+      numberOfFloorsInBuilding: raw.numberOfFloorsInBuilding || '',
 
       // Section 6: Technical Details
       currentOccupant: raw.currentOccupant || 'Owner',
@@ -195,18 +196,18 @@ export default function AnnapurnaMicroFinance({
       accommodationDetails: raw.accommodationDetails || '',
 
       // Plot Area Details
-      eastDocs: raw.eastDocs || 'NA',
-      eastSiteMeas: raw.eastSiteMeas || 'NA',
-      eastPlan: raw.eastPlan || 'NA',
-      westDocs: raw.westDocs || 'NA',
-      westSiteMeas: raw.westSiteMeas || 'NA',
-      westPlan: raw.westPlan || 'NA',
-      northDocs: raw.northDocs || 'NA',
-      northSiteMeas: raw.northSiteMeas || 'NA',
-      northPlan: raw.northPlan || 'NA',
-      southDocs: raw.southDocs || 'NA',
-      southSiteMeas: raw.southSiteMeas || 'NA',
-      southPlan: raw.southPlan || 'NA',
+      eastDocs: raw.eastDocs || '',
+      eastSiteMeas: raw.eastSiteMeas || '',
+      eastPlan: raw.eastPlan || '',
+      westDocs: raw.westDocs || '',
+      westSiteMeas: raw.westSiteMeas || '',
+      westPlan: raw.westPlan || '',
+      northDocs: raw.northDocs || '',
+      northSiteMeas: raw.northSiteMeas || '',
+      northPlan: raw.northPlan || '',
+      southDocs: raw.southDocs || '',
+      southSiteMeas: raw.southSiteMeas || '',
+      southPlan: raw.southPlan || '',
       landAreaDocs: raw.landAreaDocs || '',
       landAreaSite: raw.landAreaSite || '',
       landAreaPlan: raw.landAreaPlan || '',
@@ -221,7 +222,7 @@ export default function AnnapurnaMicroFinance({
       permissibleAreaPlan: raw.permissibleAreaPlan || 'NA',
       landComponent: raw.landComponent || 'NA',
       permissibleFsi: raw.permissibleFsi || 'NA',
-      permissibleConstructionFsi: raw.permissibleConstructionFsi || 'NA',
+      permissibleConstructionFsi: raw.permissibleConstructionFsi || '',
       actualConstructionBua: raw.actualConstructionBua || 'NA',
       considerConstructionBua: raw.considerConstructionBua || 'NA',
       riskOfDemolition: raw.riskOfDemolition || 'LOW',
@@ -497,7 +498,7 @@ export default function AnnapurnaMicroFinance({
         rooms: '',
         kitchens: '',
         bathrooms: '',
-        sanctionedUsage: 'NA',
+        sanctionedUsage: '',
         actualUsage: 'Commercial',
       },
     ];
@@ -868,7 +869,7 @@ export default function AnnapurnaMicroFinance({
           <div className="grid md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
               <Field label="Address as per Site">
-                <textarea rows={2} className={inputCls} value={fields.propertyAddressSite || ''} onChange={e => handleChange('propertyAddressSite', e.target.value)} disabled={isReadOnly} placeholder="Complete property address as per site" />
+                <textarea rows={2} className={textareaCls} value={fields.propertyAddressSite || ''} onChange={e => handleChange('propertyAddressSite', e.target.value)} disabled={isReadOnly} placeholder="Complete property address as per site" />
               </Field>
             </div>
             <Field label="Locality">
@@ -894,7 +895,7 @@ export default function AnnapurnaMicroFinance({
             </div>
             <div className="md:col-span-2">
               <Field label="Legal Address of the Property (As per Title Deed)">
-                <textarea rows={2} className={inputCls} value={fields.propertyAddressLegal || ''} onChange={e => handleChange('propertyAddressLegal', e.target.value)} disabled={isReadOnly} placeholder="Address as per registered deed" />
+                <textarea rows={2} className={textareaCls} value={fields.propertyAddressLegal || ''} onChange={e => handleChange('propertyAddressLegal', e.target.value)} disabled={isReadOnly} placeholder="Address as per registered deed" />
               </Field>
             </div>
             <Field label="Floor No. of Property">
@@ -1021,74 +1022,74 @@ export default function AnnapurnaMicroFinance({
         <Section title="NDMA Parameters" number={3} id="sec-3" defaultOpen={false}>
           <div className="grid md:grid-cols-3 gap-4">
             <Field label="Nature of Building/Wing">
-              <input className={inputCls} value={fields.natureOfBuilding || 'NA'} onChange={e => handleChange('natureOfBuilding', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.natureOfBuilding || ''} onChange={e => handleChange('natureOfBuilding', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Plan Aspect Ratio">
-              <input className={inputCls} value={fields.planAspectRatio || 'NA'} onChange={e => handleChange('planAspectRatio', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.planAspectRatio || ''} onChange={e => handleChange('planAspectRatio', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Structure Type">
               <SelectWithCustom
                 multiple
                 options={STANDARD_STRUCTURE_OPTIONS}
                 includeNA
-                value={fields.structureType || 'NA'}
+                value={fields.structureType || ''}
                 onChange={val => handleChange('structureType', val)}
                 disabled={isReadOnly}
               />
             </Field>
             <Field label="Projected Parts Available">
-              <input className={inputCls} value={fields.projectedParts || 'NA'} onChange={e => handleChange('projectedParts', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.projectedParts || ''} onChange={e => handleChange('projectedParts', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Type of Masonry">
-              <input className={inputCls} value={fields.masonryType || 'NA'} onChange={e => handleChange('masonryType', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.masonryType || ''} onChange={e => handleChange('masonryType', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Expansion Joints Available">
-              <input className={inputCls} value={fields.expansionJoints || 'NA'} onChange={e => handleChange('expansionJoints', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.expansionJoints || ''} onChange={e => handleChange('expansionJoints', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Roof Type">
               <SelectWithCustom
                 options={STANDARD_ROOF_OPTIONS}
                 includeNA
-                value={fields.roofType || 'NA'}
+                value={fields.roofType || ''}
                 onChange={val => handleChange('roofType', val)}
                 disabled={isReadOnly}
               />
             </Field>
             <Field label="Steel Grade">
-              <input className={inputCls} value={fields.steelGrade || 'NA'} onChange={e => handleChange('steelGrade', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.steelGrade || ''} onChange={e => handleChange('steelGrade', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Mortar Type">
-              <input className={inputCls} value={fields.mortarType || 'NA'} onChange={e => handleChange('mortarType', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.mortarType || ''} onChange={e => handleChange('mortarType', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Concrete Grade">
-              <input className={inputCls} value={fields.concreteGrade || 'NA'} onChange={e => handleChange('concreteGrade', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.concreteGrade || ''} onChange={e => handleChange('concreteGrade', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Environment Exposure">
-              <input className={inputCls} value={fields.environmentExposure || 'NA'} onChange={e => handleChange('environmentExposure', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.environmentExposure || ''} onChange={e => handleChange('environmentExposure', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Footing Type">
-              <input className={inputCls} value={fields.footingType || 'NA'} onChange={e => handleChange('footingType', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.footingType || ''} onChange={e => handleChange('footingType', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Seismic Zone">
-              <input className={inputCls} value={fields.seismicZone || 'NA'} onChange={e => handleChange('seismicZone', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.seismicZone || ''} onChange={e => handleChange('seismicZone', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Soil Liquefiable">
-              <input className={inputCls} value={fields.soilLiquefiable || 'NA'} onChange={e => handleChange('soilLiquefiable', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.soilLiquefiable || ''} onChange={e => handleChange('soilLiquefiable', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Coastal Regulatory Zone">
-              <input className={inputCls} value={fields.coastalRegulatoryZone || 'NA'} onChange={e => handleChange('coastalRegulatoryZone', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.coastalRegulatoryZone || ''} onChange={e => handleChange('coastalRegulatoryZone', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Soil Slope Vulnerable to Landslide">
-              <input className={inputCls} value={fields.soilSlopeVulnerable || 'NA'} onChange={e => handleChange('soilSlopeVulnerable', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.soilSlopeVulnerable || ''} onChange={e => handleChange('soilSlopeVulnerable', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Flood Prone Area">
-              <input className={inputCls} value={fields.floodProneArea || 'NA'} onChange={e => handleChange('floodProneArea', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.floodProneArea || ''} onChange={e => handleChange('floodProneArea', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Ground Slope More than 20%">
-              <input className={inputCls} value={fields.groundSlopeMoreThan20 || 'NA'} onChange={e => handleChange('groundSlopeMoreThan20', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.groundSlopeMoreThan20 || ''} onChange={e => handleChange('groundSlopeMoreThan20', e.target.value)} disabled={isReadOnly} />
             </Field>
             <Field label="Fire Exit">
-              <input className={inputCls} value={fields.fireExit || 'NA'} onChange={e => handleChange('fireExit', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.fireExit || ''} onChange={e => handleChange('fireExit', e.target.value)} disabled={isReadOnly} />
             </Field>
           </div>
         </Section>
@@ -1136,7 +1137,7 @@ export default function AnnapurnaMicroFinance({
               </select>
             </Field>
             <Field label="Number of Floors in Building">
-              <input className={inputCls} value={fields.numberOfFloorsInBuilding || 'NA'} onChange={e => handleChange('numberOfFloorsInBuilding', e.target.value)} disabled={isReadOnly} />
+              <input className={inputCls} value={fields.numberOfFloorsInBuilding || ''} onChange={e => handleChange('numberOfFloorsInBuilding', e.target.value)} disabled={isReadOnly} />
             </Field>
           </div>
         </Section>
@@ -1171,7 +1172,7 @@ export default function AnnapurnaMicroFinance({
                 </select>
               </Field>
               <Field label="Accommodation Details">
-                <input className={inputCls} value={fields.accommodationDetails || ''} onChange={e => handleChange('accommodationDetails', e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                <input className={inputCls} value={fields.accommodationDetails || ''} onChange={e => handleChange('accommodationDetails', e.target.value)} disabled={isReadOnly} placeholder="-" />
               </Field>
             </div>
 
@@ -1197,19 +1198,19 @@ export default function AnnapurnaMicroFinance({
                         <tr key={side}>
                           <td className="p-2 font-bold text-slate-700 bg-slate-50 border-r border-[#dee2e6]">{side}</td>
                           <td className="p-1.5 border-r border-[#dee2e6]">
-                            <input className="w-full p-1 border rounded text-xs" value={fields[dKey] || ''} onChange={e => handleChange(dKey, e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                            <input className="w-full p-1 border rounded text-xs" value={fields[dKey] || ''} onChange={e => handleChange(dKey, e.target.value)} disabled={isReadOnly} placeholder="-" />
                           </td>
                           <td className="p-1.5 border-r border-[#dee2e6]">
-                            <input className="w-full p-1 border rounded text-xs" value={fields[sKey] || ''} onChange={e => handleChange(sKey, e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                            <input className="w-full p-1 border rounded text-xs" value={fields[sKey] || ''} onChange={e => handleChange(sKey, e.target.value)} disabled={isReadOnly} placeholder="-" />
                           </td>
                           <td className="p-1.5">
-                            <input className="w-full p-1 border rounded text-xs" value={fields[pKey] || ''} onChange={e => handleChange(pKey, e.target.value)} disabled={isReadOnly} placeholder="NA" />
+                            <input className="w-full p-1 border rounded text-xs" value={fields[pKey] || ''} onChange={e => handleChange(pKey, e.target.value)} disabled={isReadOnly} placeholder="-" />
                           </td>
                         </tr>
                       );
                     })}
                     <tr className="bg-amber-50/60 font-semibold">
-                      <td className="p-2 text-slate-800 border-r border-[#dee2e6]">Land Area (In Sqft.)</td>
+                      <td className="p-2 text-slate-800 border-r border-[#dee2e6]">Land Area (In Sq.ft.)</td>
                       <td className="p-1.5 border-r border-[#dee2e6]">
                         <input inputMode="decimal" className="w-full p-1 border rounded text-xs font-bold" value={fields.landAreaDocs || ''} onChange={e => handleChange('landAreaDocs', sanitizePositiveFloatWithNA(e.target.value))} disabled={isReadOnly} />
                       </td>
@@ -1278,7 +1279,7 @@ export default function AnnapurnaMicroFinance({
                               handleChange('bauFloors', updated);
                             }}
                             disabled={isReadOnly}
-                            placeholder="NA"
+                            placeholder="-"
                           />
                         </td>
                         <td className="p-1.5 border-r border-[#dee2e6] w-24">
@@ -1291,7 +1292,7 @@ export default function AnnapurnaMicroFinance({
                               handleChange('bauFloors', updated);
                             }}
                             disabled={isReadOnly}
-                            placeholder="NA"
+                            placeholder="-"
                           />
                         </td>
                         <td className="p-1.5 border-r border-[#dee2e6] w-24">
@@ -1304,7 +1305,7 @@ export default function AnnapurnaMicroFinance({
                               handleChange('bauFloors', updated);
                             }}
                             disabled={isReadOnly}
-                            placeholder="NA"
+                            placeholder="-"
                           />
                         </td>
                         <td className="p-1.5 border-r border-[#dee2e6] min-w-[130px]">
@@ -1317,7 +1318,7 @@ export default function AnnapurnaMicroFinance({
                               handleChange('bauFloors', updated);
                             }}
                             disabled={isReadOnly}
-                            placeholder="NA"
+                            placeholder="-"
                           />
                         </td>
                         <td className="p-1.5 min-w-[140px]">
@@ -1366,19 +1367,19 @@ export default function AnnapurnaMicroFinance({
                 Items
               </h4>
               <div className="grid md:grid-cols-3 gap-4">
-                <Field label="Permissible Area as per Plan (Sq.Ft)">
+                <Field label="Permissible Area as per Plan (Sq.ft.)">
                   <UnitInput className={inputCls} value={fields.permissibleAreaPlan || ''} onChange={val => handleChange('permissibleAreaPlan', val)} disabled={isReadOnly} suffix="Sq.ft." naToggle />
                 </Field>
-                <Field label="Land Component (Sq.Ft)">
+                <Field label="Land Component (Sq.ft.)">
                   <UnitInput className={inputCls} value={fields.landComponent || ''} onChange={val => handleChange('landComponent', val)} disabled={isReadOnly} suffix="Sq.ft." naToggle />
                 </Field>
                 <Field label="Permissible FSI">
                   <input className={inputCls} value={fields.permissibleFsi || 'NA'} onChange={e => handleChange('permissibleFsi', e.target.value)} disabled={isReadOnly} />
                 </Field>
-                <Field label="Actual Construction (BUA) (Sq.Ft)">
+                <Field label="Actual Construction (BUA) (Sq.ft.)">
                   <UnitInput className={inputCls} value={fields.actualConstructionBua || ''} onChange={val => handleChange('actualConstructionBua', val)} disabled={isReadOnly} suffix="Sq.ft." naToggle />
                 </Field>
-                <Field label="Consider Construction (BUA) (Sq.Ft)">
+                <Field label="Consider Construction (BUA) (Sq.ft.)">
                   <UnitInput className={inputCls} value={fields.considerConstructionBua || ''} onChange={val => handleChange('considerConstructionBua', val)} disabled={isReadOnly} suffix="Sq.ft." naToggle />
                 </Field>
               </div>
@@ -1452,8 +1453,8 @@ export default function AnnapurnaMicroFinance({
                 <thead className="bg-[#1a3a5c] text-white font-bold">
                   <tr>
                     <th className="p-3 text-left w-[32%] border-r border-[#2a4d70]">Items</th>
-                    <th className="p-3 text-center w-[22%] border-r border-[#2a4d70]">Area Details in Sq. Ft.</th>
-                    <th className="p-3 text-center w-[22%] border-r border-[#2a4d70]">Rate per Sq. Ft.</th>
+                    <th className="p-3 text-center w-[22%] border-r border-[#2a4d70]">Area Details in Sq.ft.</th>
+                    <th className="p-3 text-center w-[22%] border-r border-[#2a4d70]">Rate per Sq.ft.</th>
                     <th className="p-3 text-center w-[24%]">Total Values in Rupees</th>
                   </tr>
                 </thead>
@@ -1464,31 +1465,25 @@ export default function AnnapurnaMicroFinance({
                       Land Value
                     </td>
                     <td className="p-2 border-r border-[#dee2e6]">
-                      <div className="flex items-center gap-1.5">
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
-                          value={fields.landAreaSqft || ''}
-                          onChange={e => handleChange('landAreaSqft', sanitizePositiveFloatWithNA(e.target.value))}
-                          disabled={isReadOnly}
-                        />
-                        <span className="text-[10px] font-bold text-slate-500 shrink-0">SQFT</span>
-                      </div>
+                      <UnitInput
+                        className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
+                        value={fields.landAreaSqft || ''}
+                        onChange={v => handleChange('landAreaSqft', v)}
+                        disabled={isReadOnly}
+                        suffix="Sq.ft."
+                        naToggle
+                      />
                     </td>
                     <td className="p-2 border-r border-[#dee2e6]">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold text-slate-500 shrink-0">Rs.</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
-                          value={fields.landRateSqft || ''}
-                          onChange={e => handleChange('landRateSqft', sanitizePositiveFloatWithNA(e.target.value))}
-                          disabled={isReadOnly}
-                        />
-                        <span className="text-[10px] font-bold text-slate-500 shrink-0">/-</span>
-                      </div>
+                      <UnitInput
+                        className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
+                        value={fields.landRateSqft || ''}
+                        onChange={v => handleChange('landRateSqft', v)}
+                        disabled={isReadOnly}
+                        prefix="Rs."
+                        suffix="/Sq.ft."
+                        naToggle
+                      />
                     </td>
                     <td className="p-2 text-center font-extrabold text-blue-900 bg-blue-50/30">
                       {fields.landTotalValue ? `Rs. ${formatIndianCurrency(parseNum(fields.landTotalValue))}/-` : 'Rs. 0/-'}
@@ -1501,31 +1496,25 @@ export default function AnnapurnaMicroFinance({
                       BUA Value RCC GF
                     </td>
                     <td className="p-2 border-r border-[#dee2e6]">
-                      <div className="flex items-center gap-1.5">
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
-                          value={fields.buaAreaSqft || ''}
-                          onChange={e => handleChange('buaAreaSqft', sanitizePositiveFloatWithNA(e.target.value))}
-                          disabled={isReadOnly}
-                        />
-                        <span className="text-[10px] font-bold text-slate-500 shrink-0">SQFT</span>
-                      </div>
+                      <UnitInput
+                        className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
+                        value={fields.buaAreaSqft || ''}
+                        onChange={v => handleChange('buaAreaSqft', v)}
+                        disabled={isReadOnly}
+                        suffix="Sq.ft."
+                        naToggle
+                      />
                     </td>
                     <td className="p-2 border-r border-[#dee2e6]">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-bold text-slate-500 shrink-0">Rs.</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
-                          value={fields.buaRateSqft || ''}
-                          onChange={e => handleChange('buaRateSqft', sanitizePositiveFloatWithNA(e.target.value))}
-                          disabled={isReadOnly}
-                        />
-                        <span className="text-[10px] font-bold text-slate-500 shrink-0">/-</span>
-                      </div>
+                      <UnitInput
+                        className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
+                        value={fields.buaRateSqft || ''}
+                        onChange={v => handleChange('buaRateSqft', v)}
+                        disabled={isReadOnly}
+                        prefix="Rs."
+                        suffix="/Sq.ft."
+                        naToggle
+                      />
                     </td>
                     <td className="p-2 text-center font-extrabold text-blue-900 bg-blue-50/30">
                       {fields.buaTotalValue ? `Rs. ${formatIndianCurrency(parseNum(fields.buaTotalValue))}/-` : 'Rs. 0/-'}
@@ -1575,18 +1564,15 @@ export default function AnnapurnaMicroFinance({
                       Government/Circle Rate Value
                     </td>
                     <td className="p-2">
-                      <div className="flex items-center justify-center gap-1.5">
-                        <span className="text-[10px] font-bold text-slate-500 shrink-0">Rs.</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          className="w-24 p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
-                          value={fields.govtRate || ''}
-                          onChange={e => handleChange('govtRate', sanitizePositiveFloatWithNA(e.target.value))}
-                          disabled={isReadOnly}
-                        />
-                        <span className="text-[10px] font-bold text-slate-500 shrink-0">/- PER SQFT</span>
-                      </div>
+                      <UnitInput
+                        className="w-full p-1.5 border border-slate-300 rounded text-xs text-center font-bold"
+                        value={fields.govtRate || ''}
+                        onChange={v => handleChange('govtRate', v)}
+                        disabled={isReadOnly}
+                        prefix="Rs."
+                        suffix="/Sq.ft."
+                        naToggle
+                      />
                     </td>
                   </tr>
                 </tbody>
@@ -1609,7 +1595,7 @@ export default function AnnapurnaMicroFinance({
             </div>
 
             <Field label="Valuation Remarks">
-              <textarea rows={4} className={inputCls} value={fields.remarks || ''} onChange={e => handleChange('remarks', e.target.value)} disabled={isReadOnly} placeholder="Detailed valuation remarks and observations" />
+              <textarea rows={4} className={textareaCls} value={fields.remarks || ''} onChange={e => handleChange('remarks', e.target.value)} disabled={isReadOnly} placeholder="Detailed valuation remarks and observations" />
             </Field>
           </div>
         </Section>

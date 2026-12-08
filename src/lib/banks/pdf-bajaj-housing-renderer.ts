@@ -47,7 +47,7 @@ export class PDFBajajHousingRenderer extends PDFBankRenderer {
     const valueW = CONTENT_W - labelW;
     super.drawKeyValueRow([{ 
       label, 
-      value: value || 'NA', 
+      value: value || '-', 
       labelWidth: labelW, 
       valueWidth: valueW, 
       highlight, 
@@ -90,7 +90,7 @@ export class PDFBajajHousingRenderer extends PDFBankRenderer {
   }
 
   // Helper to get field value with a default
-  private fv(key: string, def = 'NA'): string {
+  private fv(key: string, def = '-'): string {
     const val = this.fields[key];
     if (this.fields[`${key}_isCustom`]) {
       return String(val || def);
@@ -107,7 +107,7 @@ export class PDFBajajHousingRenderer extends PDFBankRenderer {
       if (this.fields.bajajContactPerson_isNA) return 'NA';
       const name = this.fields.bajajContactPersonName || '';
       const phone = this.fields.bajajContactPersonPhone ? `+91 ${this.fields.bajajContactPersonPhone}` : '';
-      return [name, phone].filter(Boolean).join(' - ') || 'NA';
+      return [name, phone].filter(Boolean).join(' - ') || '-';
     };
 
     const getLoanType = () => {
@@ -123,7 +123,7 @@ export class PDFBajajHousingRenderer extends PDFBankRenderer {
       const relName = this.fields.bajajPropertyOwnerRelative || '';
       
       const relClause = rel && relName ? `${rel} ${relName}` : '';
-      return [name, relClause].filter(Boolean).join(', ') || 'NA';
+      return [name, relClause].filter(Boolean).join(', ') || '-';
     };
 
     this.drawKeyValueRow([
@@ -305,7 +305,7 @@ export class PDFBajajHousingRenderer extends PDFBankRenderer {
     const paRows = [
       ['East to West', fv('bajajPlotEWDoc'), fv('bajajPlotEWPlan'), fv('bajajPlotEWSite')],
       ['North to South', fv('bajajPlotNSDoc'), fv('bajajPlotNSPlan'), fv('bajajPlotNSSite')],
-      ['Land Area (In Sq. Ft.)', fv('bajajLandAreaDoc'), fv('bajajLandAreaPlan'), fv('bajajLandAreaSite')]
+      ['Land Area (In Sq.ft.)', fv('bajajLandAreaDoc'), fv('bajajLandAreaPlan'), fv('bajajLandAreaSite')]
     ];
     this.drawTable(paHeaders, paRows, [cw * 0.25, cw * 0.25, cw * 0.25, cw * 0.25], [], [0]);
 
@@ -332,19 +332,19 @@ export class PDFBajajHousingRenderer extends PDFBankRenderer {
     // 3. Items (FSI & Construction Area)
     this.drawSectionSubtitle('Items (FSI & Construction Area)');
     this.drawKeyValueRow([
-      { label: 'Permissible area as per plan (In Sq. Ft)', value: fv('bajajPermissiblePlan') },
-      { label: 'Land Component (in Sq. Ft)', value: fv('bajajLandComponent') }
+      { label: 'Permissible area as per plan (In Sq.ft.)', value: fv('bajajPermissiblePlan') },
+      { label: 'Land Component (in Sq.ft.)', value: fv('bajajLandComponent') }
     ]);
     this.drawKeyValueRow([
       { label: 'Permissible FSI', value: fv('bajajPermissibleFSI') },
-      { label: 'Permissible construction as per FSI (In Sq. Ft)', value: fv('bajajPermissibleConstruction') }
+      { label: 'Permissible construction as per FSI (In Sq.ft.)', value: fv('bajajPermissibleConstruction') }
     ]);
     this.drawKeyValueRow([
       { label: 'Carpet Area as Per Document', value: fv('bajajCarpetAreaDoc') }
     ]);
     
     // Custom multiline draw for Actual construction (BUA) (In Sq. Ft)
-    this.drawSimpleRow('Actual construction (BUA) (In Sq. Ft)', fv('bajajActualConstruction'));
+    this.drawSimpleRow('Actual construction (BUA) (In Sq.ft.)', fv('bajajActualConstruction'));
     
     this.advanceCursor(4);
     
@@ -371,7 +371,7 @@ export class PDFBajajHousingRenderer extends PDFBankRenderer {
     const cw = CONTENT_W;
 
     this.drawSectionSubtitle('Valuation Breakdown by Items');
-    const vHeaders = ['Items', 'Area Details in Sq. Ft.', 'Rate per Sq. Ft.', 'Total Values in Rupees'];
+    const vHeaders = ['Items', 'Area Details in Sq.ft.', 'Rate per Sq.ft.', 'Total Values in Rupees'];
     
     // Calculate totals for the PDF
     const landArea = parseSafeFloat(fv('bajajValuationLandArea')) || 0;
@@ -400,9 +400,10 @@ export class PDFBajajHousingRenderer extends PDFBankRenderer {
       { label: 'Amenities/Other charges (Lumpsum)', value: fv('bajajAmenitiesOtherCharges') },
       { label: 'Realizable value as on date', value: fv('bajajRealizableValue') }
     ]);
+    const dPctRaw = String(fv('bajajDistressedPct', '80') || '80').trim();
     this.drawKeyValueRow([
       { label: 'Government Value', value: fv('bajajGovernmentValue') },
-      { label: 'Distressed/ Force Value', value: fv('bajajDistressedValue') }
+      { label: `Distressed/ Force Value (${dPctRaw}%)`, value: fv('bajajDistressedValue') }
     ]);
     
     const valuationDoneEarlier = fv('bajajValuationDoneEarlier') === 'Custom' ? fv('bajajValuationDoneEarlierCustom') : fv('bajajValuationDoneEarlier');

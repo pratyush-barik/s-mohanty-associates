@@ -3,7 +3,7 @@ import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import React, { useState } from 'react';
 import BankReportBuilder, { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BankConfig } from '@/lib/bank-fields';
-import { Field, inputCls,
+import { Field, inputCls, UnitInput,
   BaseDateInput,
 } from '../BaseBankReportComponents';
 import { Lock } from 'lucide-react';
@@ -47,7 +47,7 @@ const PrefillField = ({ label, value, onChange, tooltip, isReadOnly, type = 'tex
       <div className="relative mt-1">
         {type === 'textarea' ? (
            <textarea
-             className={`${inputCls} pr-8 ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
+             className={`${inputCls} pr-8 text-justify ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
              value={displayValue}
              onChange={e => onChange(e.target.value)}
              disabled={isReadOnly || !isEdit}
@@ -174,7 +174,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
 
             <Field label="Customer Name">
               <textarea
-                className={`${inputCls} resize-y`}
+                className={`${inputCls} resize-y text-justify`}
                 rows={2}
                 value={fields.iciciBbgCustomerName || ''}
                 onChange={e => handleChange('iciciBbgCustomerName', e.target.value)}
@@ -240,7 +240,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
           <div style={{ backgroundColor: '#e3f2fd', padding: '16px', borderRadius: '8px' }} className="space-y-4">
             <Field label="Address of Property">
               <textarea
-                className={`${inputCls} resize-y`}
+                className={`${inputCls} resize-y text-justify`}
                 rows={3}
                 value={fields.iciciBbgAddressOfProperty || ''}
                 onChange={e => handleChange('iciciBbgAddressOfProperty', e.target.value)}
@@ -368,7 +368,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
                 </div>
                 {fields.iciciBbgDocOther && (
                   <textarea
-                    className={`${inputCls} resize-y mt-2`}
+                    className={`${inputCls} resize-y mt-2 text-justify`}
                     rows={2}
                     placeholder="Enter other documents..."
                     value={fields.iciciBbgDocOtherText || ''}
@@ -438,12 +438,12 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
             />
 
             <Field label="Remarks">
-              <textarea className={`${inputCls} resize-y`} rows={2} value={fields.iciciBbgPhysRemarks || ''} onChange={e => handleChange('iciciBbgPhysRemarks', e.target.value)} disabled={isReadOnly} />
+              <textarea className={`${inputCls} resize-y text-justify`} rows={2} value={fields.iciciBbgPhysRemarks || ''} onChange={e => handleChange('iciciBbgPhysRemarks', e.target.value)} disabled={isReadOnly} />
             </Field>
 
             <div className="grid grid-cols-2 gap-4">
               <Field label="Plot Area">
-                <input type="number" className={inputCls} value={fields.iciciBbgPlotArea || ''} onChange={e => handleChange('iciciBbgPlotArea', e.target.value)} disabled={isReadOnly} />
+                <UnitInput className={inputCls} value={fields.iciciBbgPlotArea || ''} onChange={v => handleChange('iciciBbgPlotArea', v)} naToggle disabled={isReadOnly} suffix={fields.iciciBbgPlotAreaUnit === 'SQMTR' ? 'Sq.m.' : 'Sq.ft.'} />
               </Field>
               <Field label="Plot Area Unit">
                 <select className={inputCls} value={fields.iciciBbgPlotAreaUnit || ''} onChange={e => handleChange('iciciBbgPlotAreaUnit', e.target.value)} disabled={isReadOnly}>
@@ -496,7 +496,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
             </Field>
 
             <Field label="Property Location (Distance from City Centre (Km))">
-              <textarea className={`${inputCls} resize-y`} rows={2} value={fields.iciciBbgPropLocation || ''} onChange={e => handleChange('iciciBbgPropLocation', e.target.value)} disabled={isReadOnly} />
+              <textarea className={`${inputCls} resize-y text-justify`} rows={2} value={fields.iciciBbgPropLocation || ''} onChange={e => handleChange('iciciBbgPropLocation', e.target.value)} disabled={isReadOnly} />
             </Field>
 
             <Field label="Type of Property">
@@ -532,7 +532,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
                           <td className="px-4 py-2"><input type="number" className={inputCls} value={fields[`iciciBbgUnit${fKey}Rooms`] || ''} onChange={e => handleChange(`iciciBbgUnit${fKey}Rooms`, e.target.value)} disabled={isReadOnly} /></td>
                           <td className="px-4 py-2"><input type="number" className={inputCls} value={fields[`iciciBbgUnit${fKey}Kitchen`] || ''} onChange={e => handleChange(`iciciBbgUnit${fKey}Kitchen`, e.target.value)} disabled={isReadOnly} /></td>
                           <td className="px-4 py-2"><input type="number" className={inputCls} value={fields[`iciciBbgUnit${fKey}Bath`] || ''} onChange={e => handleChange(`iciciBbgUnit${fKey}Bath`, e.target.value)} disabled={isReadOnly} /></td>
-                          <td className="px-4 py-2"><textarea className={`${inputCls} resize-y`} rows={1} value={fields[`iciciBbgUnit${fKey}Others`] || ''} onChange={e => handleChange(`iciciBbgUnit${fKey}Others`, e.target.value)} disabled={isReadOnly} /></td>
+                          <td className="px-4 py-2"><textarea className={`${inputCls} resize-y text-justify`} rows={1} value={fields[`iciciBbgUnit${fKey}Others`] || ''} onChange={e => handleChange(`iciciBbgUnit${fKey}Others`, e.target.value)} disabled={isReadOnly} /></td>
                         </tr>
                       );
                     })}
@@ -580,7 +580,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
 
             <div className="grid grid-cols-2 gap-4">
               <Field label="Approx. Age of Property">
-                <input type="number" className={inputCls} value={fields.iciciBbgAge || ''} onChange={e => handleChange('iciciBbgAge', e.target.value)} disabled={isReadOnly} />
+                <UnitInput className={inputCls} value={fields.iciciBbgAge || ''} onChange={v => handleChange('iciciBbgAge', v)} naToggle disabled={isReadOnly} suffix={fields.iciciBbgAgeUnit === 'MONTHS' ? 'Months' : 'Years'} />
               </Field>
               <Field label="Age Unit">
                 <select className={inputCls} value={fields.iciciBbgAgeUnit || ''} onChange={e => handleChange('iciciBbgAgeUnit', e.target.value)} disabled={isReadOnly}>
@@ -609,7 +609,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
               value={fields.iciciBbgViolations}
               onChange={(val: string) => handleChange('iciciBbgViolations', val)}
               isReadOnly={isReadOnly}
-              fallbackValue="NA"
+              fallbackValue=""
             />
           </div>
         );
@@ -639,7 +639,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
                   <thead className="text-xs text-gray-700 uppercase bg-gray-50">
                     <tr>
                       <th className="px-4 py-2 border-r">Description</th>
-                      <th className="px-4 py-2 border-r">Area (Sqft)</th>
+                      <th className="px-4 py-2 border-r">Area (Sq.ft.)</th>
                       <th className="px-4 py-2 border-r">Rate</th>
                       <th className="px-4 py-2">Amount</th>
                     </tr>
@@ -651,7 +651,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
                         <PrefillField type="number" hideEditToggle={false} label="" value={fields.iciciBbgValLandArea} onChange={(val: string) => handleChange('iciciBbgValLandArea', val)} isReadOnly={isReadOnly} tooltip='Prefill from section 4, "Plot Area"' fallbackValue={fields.iciciBbgPlotArea} />
                       </td>
                       <td className="px-4 py-2 border-r">
-                        <input type="number" className={inputCls} value={fields.iciciBbgValLandRate || ''} onChange={e => handleChange('iciciBbgValLandRate', e.target.value)} disabled={isReadOnly} />
+                        <UnitInput className={inputCls} value={fields.iciciBbgValLandRate || ''} onChange={v => handleChange('iciciBbgValLandRate', v)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
                       </td>
                       <td className="px-4 py-2 min-w-50">
                         <PrefillField type="number" hideEditToggle={false} label="" value={fields.iciciBbgValLandAmount} onChange={(val: string) => handleChange('iciciBbgValLandAmount', val)} isReadOnly={isReadOnly} tooltip='Auto calculating from [Land Area (Area) * Land Area (Rate)]' fallbackValue={landAmount ? landAmount.toString() : undefined} />
@@ -660,10 +660,10 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
                     <tr className="border-b">
                       <td className="px-4 py-2 font-medium text-gray-900 border-r">Carpet area</td>
                       <td className="px-4 py-2 border-r">
-                        <input type="number" className={inputCls} value={fields.iciciBbgValCarpetArea || ''} onChange={e => handleChange('iciciBbgValCarpetArea', e.target.value)} disabled={isReadOnly} />
+                        <UnitInput className={inputCls} value={fields.iciciBbgValCarpetArea || ''} onChange={v => handleChange('iciciBbgValCarpetArea', v)} naToggle disabled={isReadOnly} suffix="Sq.ft." />
                       </td>
                       <td className="px-4 py-2 border-r">
-                        <input type="number" className={inputCls} value={fields.iciciBbgValCarpetRate || ''} onChange={e => handleChange('iciciBbgValCarpetRate', e.target.value)} disabled={isReadOnly} />
+                        <UnitInput className={inputCls} value={fields.iciciBbgValCarpetRate || ''} onChange={v => handleChange('iciciBbgValCarpetRate', v)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
                       </td>
                       <td className="px-4 py-2 min-w-50">
                         <PrefillField type="number" hideEditToggle={false} label="" value={fields.iciciBbgValCarpetAmount} onChange={(val: string) => handleChange('iciciBbgValCarpetAmount', val)} isReadOnly={isReadOnly} tooltip='Auto calculating from [Carpet area (Area) * Carpet area (Rate)]' fallbackValue={carpetAmount ? carpetAmount.toString() : undefined} />
@@ -672,10 +672,10 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
                     <tr className="border-b">
                       <td className="px-4 py-2 font-medium text-gray-900 border-r">Built up area</td>
                       <td className="px-4 py-2 border-r">
-                        <input type="number" className={inputCls} value={fields.iciciBbgValBuiltUpArea || ''} onChange={e => handleChange('iciciBbgValBuiltUpArea', e.target.value)} disabled={isReadOnly} />
+                        <UnitInput className={inputCls} value={fields.iciciBbgValBuiltUpArea || ''} onChange={v => handleChange('iciciBbgValBuiltUpArea', v)} naToggle disabled={isReadOnly} suffix="Sq.ft." />
                       </td>
                       <td className="px-4 py-2 border-r">
-                        <input type="number" className={inputCls} value={fields.iciciBbgValBuiltUpRate || ''} onChange={e => handleChange('iciciBbgValBuiltUpRate', e.target.value)} disabled={isReadOnly} />
+                        <UnitInput className={inputCls} value={fields.iciciBbgValBuiltUpRate || ''} onChange={v => handleChange('iciciBbgValBuiltUpRate', v)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
                       </td>
                       <td className="px-4 py-2 min-w-50">
                         <PrefillField type="number" hideEditToggle={false} label="" value={fields.iciciBbgValBuiltUpAmount} onChange={(val: string) => handleChange('iciciBbgValBuiltUpAmount', val)} isReadOnly={isReadOnly} tooltip='Auto calculating from [Built up area (Area) * Built up area (Rate)]' fallbackValue={builtUpAmount ? builtUpAmount.toString() : undefined} />
@@ -684,10 +684,10 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
                     <tr className="border-b">
                       <td className="px-4 py-2 font-medium text-gray-900 border-r">Super Built up area/ Saleable area</td>
                       <td className="px-4 py-2 border-r">
-                        <input type="number" className={inputCls} value={fields.iciciBbgValSuperArea || ''} onChange={e => handleChange('iciciBbgValSuperArea', e.target.value)} disabled={isReadOnly} />
+                        <UnitInput className={inputCls} value={fields.iciciBbgValSuperArea || ''} onChange={v => handleChange('iciciBbgValSuperArea', v)} naToggle disabled={isReadOnly} suffix="Sq.ft." />
                       </td>
                       <td className="px-4 py-2 border-r">
-                        <input type="number" className={inputCls} value={fields.iciciBbgValSuperRate || ''} onChange={e => handleChange('iciciBbgValSuperRate', e.target.value)} disabled={isReadOnly} />
+                        <UnitInput className={inputCls} value={fields.iciciBbgValSuperRate || ''} onChange={v => handleChange('iciciBbgValSuperRate', v)} naToggle disabled={isReadOnly} prefix="Rs." suffix="/Sq.ft." />
                       </td>
                       <td className="px-4 py-2 min-w-50">
                         <PrefillField type="number" hideEditToggle={false} label="" value={fields.iciciBbgValSuperAmount} onChange={(val: string) => handleChange('iciciBbgValSuperAmount', val)} isReadOnly={isReadOnly} tooltip='Auto calculating from [Super Built up area/ Saleable area (Area) * Super Built up area/ Saleable area (Rate)]' fallbackValue={superBuiltUpAmount ? superBuiltUpAmount.toString() : undefined} />
@@ -740,10 +740,10 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
                   <tbody>
                     <tr className="bg-white border-b">
                       <td className="px-4 py-2 border-r min-w-50">
-                        <textarea className={`${inputCls} resize-y`} rows={2} value={fields.iciciBbgStageConst || ''} onChange={e => handleChange('iciciBbgStageConst', e.target.value)} disabled={isReadOnly} />
+                        <textarea className={`${inputCls} resize-y text-justify`} rows={2} value={fields.iciciBbgStageConst || ''} onChange={e => handleChange('iciciBbgStageConst', e.target.value)} disabled={isReadOnly} />
                       </td>
                       <td className="px-4 py-2 border-r min-w-50">
-                        <textarea className={`${inputCls} resize-y`} rows={2} value={fields.iciciBbgStageDesc || ''} onChange={e => handleChange('iciciBbgStageDesc', e.target.value)} disabled={isReadOnly} />
+                        <textarea className={`${inputCls} resize-y text-justify`} rows={2} value={fields.iciciBbgStageDesc || ''} onChange={e => handleChange('iciciBbgStageDesc', e.target.value)} disabled={isReadOnly} />
                       </td>
                       <td className="px-4 py-2 border-r w-30">
                         <input type="number" max={100} className={inputCls} value={fields.iciciBbgStageComp || ''} onChange={e => handleChange('iciciBbgStageComp', e.target.value)} disabled={isReadOnly} />
@@ -769,7 +769,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
         return (
           <div style={{ backgroundColor: '#fce4ec', padding: '16px', borderRadius: '8px' }} className="space-y-6">
             <Field label="Floor wise Details of Usage">
-              <textarea className={`${inputCls} resize-y`} rows={3} value={fields.iciciBbgUsageDetails || ''} onChange={e => handleChange('iciciBbgUsageDetails', e.target.value)} disabled={isReadOnly} />
+              <textarea className={`${inputCls} resize-y text-justify`} rows={3} value={fields.iciciBbgUsageDetails || ''} onChange={e => handleChange('iciciBbgUsageDetails', e.target.value)} disabled={isReadOnly} />
             </Field>
 
             <Field label="GOOGLE (Latitude & Longitude)">
@@ -797,7 +797,7 @@ export const ICICI_BANK_HL_LAP_BBG_CONFIG: BankConfig = {
         return (
           <div style={{ backgroundColor: '#e0f2f1', padding: '16px', borderRadius: '8px' }} className="space-y-4">
             <Field label="Remarks">
-              <textarea className={`${inputCls} resize-y`} rows={6} value={fields.iciciBbgRemarks || ''} onChange={e => handleChange('iciciBbgRemarks', e.target.value)} disabled={isReadOnly} />
+              <textarea className={`${inputCls} resize-y text-justify`} rows={6} value={fields.iciciBbgRemarks || ''} onChange={e => handleChange('iciciBbgRemarks', e.target.value)} disabled={isReadOnly} />
             </Field>
           </div>
         );

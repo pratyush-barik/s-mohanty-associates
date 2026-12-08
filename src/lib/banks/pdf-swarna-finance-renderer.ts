@@ -59,7 +59,7 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: labelText,
-        value: val || 'NA',
+        value: val || '-',
         labelWidth: labelW,
         valueWidth: CONTENT_W - labelW,
       },
@@ -145,7 +145,7 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
     // ═══════════════════════════════════════════════
     this.drawSwarnaSectionHeader('D', 'SURROUNDING LOCALITY DETAILS');
 
-    this.drawSwarnaRow('1', 'Ward No./ Municipal Land No.', this.getF('wardNoMunicipalNo', 'NA'));
+    this.drawSwarnaRow('1', 'Ward No./ Municipal Land No.', this.getF('wardNoMunicipalNo', '-'));
     this.drawSwarnaRow('2', 'Vicinity', this.getF('vicinity', 'Mix / Residential/Commercial'));
     this.drawSwarnaRow('3', 'Type', this.getF('localityType', 'Middle Class/ Upper class'));
 
@@ -161,7 +161,7 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
 
     const occupantSummary = this.getF(
       'occupantDetailsText',
-      `Occupied Name of the Occupant: ${this.getF('occupantName')}.\nIf relative, state relationship with applicant: ${this.getF('relationshipWithApplicant', 'Owner')}\nIs property Rented? ${this.getF('isPropertyRented', 'No')}\nIf rented list of occupants: ${this.getF('rentedListOccupants', 'NA')}`
+      `Occupied Name of the Occupant: ${this.getF('occupantName')}.\nIf relative, state relationship with applicant: ${this.getF('relationshipWithApplicant', 'Owner')}\nIs property Rented? ${this.getF('isPropertyRented', 'No')}\nIf rented list of occupants: ${this.getF('rentedListOccupants', '-')}`
     );
     this.drawSwarnaRow('2', 'Occupant Details', occupantSummary);
 
@@ -172,9 +172,9 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
 
     this.drawSwarnaRow('1', 'Types of Structure', this.getF('typesOfStructure'));
     this.drawSwarnaRow('2', 'No of Floors', this.getF('noOfFloors'));
-    this.drawSwarnaRow('3', 'No of Wings', this.getF('noOfWings', 'NA'));
-    this.drawSwarnaRow('4', 'No of flats per floor', this.getF('noOfFlatsPerFloor', 'NA'));
-    this.drawSwarnaRow('5', 'No of lift in each wings', this.getF('noOfLifts', 'NA'));
+    this.drawSwarnaRow('3', 'No of Wings', this.getF('noOfWings', '-'));
+    this.drawSwarnaRow('4', 'No of flats per floor', this.getF('noOfFlatsPerFloor', '-'));
+    this.drawSwarnaRow('5', 'No of lift in each wings', this.getF('noOfLifts', '-'));
     this.drawSwarnaRow('6', 'Completeness of Property', `${this.getF('completenessProperty')}%`);
     this.drawSwarnaRow('7', 'Age of Property', formatYearsValue(this.getF('ageOfProperty'), '-'));
     this.drawSwarnaRow('8', 'Estimated further life', formatYearsValue(this.getF('estimatedFurtherLife'), '-'));
@@ -192,7 +192,7 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
     this.drawSwarnaRow('1', 'Beam & column', this.getF('beamAndColumn'));
     this.drawSwarnaRow('2', 'Appearance of the House', this.getF('appearanceOfHouse', 'Average'));
     this.drawSwarnaRow('3', 'Maintenance of the House', this.getF('maintenanceOfHouse', 'Average'));
-    this.drawSwarnaRow('4', 'Common Areas of Remark', this.getF('commonAreasRemark', 'NA'));
+    this.drawSwarnaRow('4', 'Common Areas of Remark', this.getF('commonAreasRemark', '-'));
 
     this.drawKeyValueRow([
       { label: '', value: 'Interiors', labelWidth: 32, valueWidth: 198, labelBold: true },
@@ -218,10 +218,10 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
     this.drawSwarnaRow('2', 'Internal Composition', this.getF('internalComposition'));
     this.drawSwarnaRow('3', 'Flooring', this.getF('unitFlooring'));
     this.drawSwarnaRow('4', 'Electrical installations', this.getF('electricalInstallations', 'Yes'));
-    this.drawSwarnaRow('', 'Plumbing Lines', this.getF('plumbingLines', 'NA'));
-    this.drawSwarnaRow('5', 'Kitchen Platform type', this.getF('kitchenPlatformType', 'NA'));
+    this.drawSwarnaRow('', 'Plumbing Lines', this.getF('plumbingLines', '-'));
+    this.drawSwarnaRow('5', 'Kitchen Platform type', this.getF('kitchenPlatformType', '-'));
     this.drawSwarnaRow('6', 'Door&Window', this.getF('doorsAndWindows'));
-    this.drawSwarnaRow('7', 'Additional amenities', this.getF('additionalAmenities', 'NA'));
+    this.drawSwarnaRow('7', 'Additional amenities', this.getF('additionalAmenities', '-'));
 
     // ═══════════════════════════════════════════════
     // J: VALUATION ENGINE & BOUNDARIES
@@ -237,25 +237,28 @@ export class PDFSwarnaFinanceRenderer extends PDFBankRenderer {
     const landValue = multiplyExactDecimals(landArea, landRate);
     const buildingValue = multiplyExactDecimals(bua, buildingRate);
     const fairMarketValue = sumDecimals([landValue, buildingValue]);
-    const distressValue = Math.round(fairMarketValue * 0.75);
+    const dPctRaw = String(this.getF('distressPct', '75') || '75').trim();
+    const dPctNum = parseFloat(dPctRaw);
+    const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 75;
+    const distressValue = Math.round(fairMarketValue * (effectiveDPct / 100));
 
-    this.drawSwarnaRow('1', 'Land area', `${landArea.toLocaleString('en-IN')}sqft`);
-    this.drawSwarnaRow('2', 'Carpet Area', `${carpetArea.toLocaleString('en-IN')}sqft`);
-    this.drawSwarnaRow('3', 'Loading for BUA', this.getF('loadingForBua', 'NA'));
-    this.drawSwarnaRow('4', 'Built up area', `${bua.toLocaleString('en-IN')}sqft`);
-    this.drawSwarnaRow('5', 'Land Rate', `Rs.${landRate}/- per sqft of land`);
+    this.drawSwarnaRow('1', 'Land area', `${landArea.toLocaleString('en-IN')}Sq.ft.`);
+    this.drawSwarnaRow('2', 'Carpet Area', `${carpetArea.toLocaleString('en-IN')}Sq.ft.`);
+    this.drawSwarnaRow('3', 'Loading for BUA', this.getF('loadingForBua', '-'));
+    this.drawSwarnaRow('4', 'Built up area', `${bua.toLocaleString('en-IN')}Sq.ft.`);
+    this.drawSwarnaRow('5', 'Land Rate', `Rs.${landRate}/- per Sq.ft. of land`);
 
-    const landValStr = `${landArea}sqft X Rs.${landRate}/- = Rs.${formatIndianCurrency(landValue)}/-`;
+    const landValStr = `${landArea}Sq.ft. X Rs.${landRate}/- = Rs.${formatIndianCurrency(landValue)}/-`;
     this.drawSwarnaRow('6', 'Land value', landValStr);
 
-    const bldValStr = `${bua}sqft X Rs.${buildingRate}/- = Rs.${formatIndianCurrency(buildingValue)}/-`;
+    const bldValStr = `${bua}Sq.ft. X Rs.${buildingRate}/- = Rs.${formatIndianCurrency(buildingValue)}/-`;
     this.drawSwarnaRow('7', 'Building value', bldValStr);
 
     const fmvStr = `Rs.${formatIndianCurrency(landValue)}/- + Rs.${formatIndianCurrency(buildingValue)}/- = Rs.${formatIndianCurrency(fairMarketValue)}/-`;
     this.drawSwarnaRow('8', 'Fair Market Value(Plot + Construction)', fmvStr);
 
     const distStr = `Rs.${formatIndianCurrency(distressValue)}/-`;
-    this.drawSwarnaRow('9', 'Distress Value(75%)', distStr);
+    this.drawSwarnaRow('9', `Distress Value(${dPctRaw}%)`, distStr);
 
     // Boundaries as per sale deed
     const deedBoundStr = `East-${this.getF('boundDeedEast', '')}\nWest-${this.getF('boundDeedWest', '')}\nNorth-${this.getF('boundDeedNorth', '')}\nSouth-${this.getF('boundDeedSouth', '')}`;

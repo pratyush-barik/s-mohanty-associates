@@ -19,6 +19,7 @@ import {
   SelectWithCustom,
   inputCls,
   selectCls,
+  textareaCls,
   FloatingNavigator,
   ReportActionBar,
   NavItem,
@@ -363,10 +364,12 @@ export default function ArkaFinance({
         updateField('currentValueOfTheProperty', currentVal > 0 ? `Rs. ${currentVal.toLocaleString('en-IN')}/-` : '');
       }
 
-      // 5. Distressed Valuation = Current Value * 0.80
+      // 5. Distressed Valuation = Current Value * distressPct%
       if (!next.enableEditDistressed) {
         const currentVal = extractNum(next.currentValueOfTheProperty);
-        updateField('distressedValuation', currentVal > 0 ? `Rs. ${(currentVal * 0.80).toLocaleString('en-IN')}/-` : '');
+        const dPctNum = parseFloat(String(next.distressedPct ?? '80').trim());
+        const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 80;
+        updateField('distressedValuation', currentVal > 0 ? `Rs. ${Math.round(currentVal * (effectiveDPct / 100)).toLocaleString('en-IN')}/-` : '');
       }
 
       // 6. Cover Page Values State Mirroring
@@ -391,6 +394,7 @@ export default function ArkaFinance({
     fields.depreciationValue,
     fields.currentValueOfTheProperty,
     fields.distressedValuation,
+    fields.distressedPct,
     // Edit toggle flags
     fields.enableEditValueOfPlot,
     fields.enableEditTotalCost,
@@ -743,7 +747,7 @@ export default function ArkaFinance({
           </div>
           <div className="mt-4 mb-4">
             <Field label="ADDRESS OF THE PROPERTY">
-              <textarea className={inputCls} rows={3} value={fields.arkaAddressOfTheProperty || ''} onChange={e => handleChange('arkaAddressOfTheProperty', e.target.value)} disabled={isReadOnly} />
+              <textarea className={textareaCls} rows={3} value={fields.arkaAddressOfTheProperty || ''} onChange={e => handleChange('arkaAddressOfTheProperty', e.target.value)} disabled={isReadOnly} />
             </Field>
           </div>
           <div className="border border-red-200 bg-[#fff5f5] rounded-xl p-4 mb-4 relative">
@@ -787,7 +791,7 @@ export default function ArkaFinance({
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
               <textarea
-                className={inputCls}
+                className={textareaCls}
                 rows={3}
                 placeholder="Enter purpose of valuation..."
                 value={fields.purposeOfValuation ?? ''}
@@ -862,7 +866,7 @@ export default function ArkaFinance({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Field span={3} label="Property Details (Address)">
                 <textarea 
-                  className={inputCls} 
+                  className={textareaCls} 
                   rows={3} 
                   value={fields.propertyDetailsAddress || ''} 
                   onChange={e => handleChange('propertyDetailsAddress', e.target.value)}
@@ -1211,7 +1215,7 @@ export default function ArkaFinance({
             <h3 className="font-semibold text-teal-800 mb-4 text-sm tracking-wide uppercase">Construction Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
               <Field label="Area of the Plot / Flat">
-                <UnitInput suffix="Sq.ft." value={fields.areaOfPlot} onChange={v => handleChange('areaOfPlot', v)} disabled={isReadOnly} />
+                <UnitInput suffix="Sq.ft." value={fields.areaOfPlot} onChange={v => handleChange('areaOfPlot', v)} naToggle disabled={isReadOnly} />
               </Field>
               <Field label="Demarcation at Site">
                 <select className={selectCls} value={fields.demarcationAtSite || ''} onChange={e => handleChange('demarcationAtSite', e.target.value)} disabled={isReadOnly}>
@@ -1242,8 +1246,8 @@ export default function ArkaFinance({
                 <div className="flex gap-3 items-center px-1 -mb-1">
                   <div className="flex-1"></div>
                   <div className="flex flex-1 gap-2">
-                    <span className="flex-1 text-[11px] font-semibold text-teal-800">RCC Area(sqft)</span>
-                    <span className="flex-1 text-[11px] font-semibold text-teal-800">ACC Area(sqft)</span>
+                    <span className="flex-1 text-[11px] font-semibold text-teal-800">RCC Area(Sq.ft.)</span>
+                    <span className="flex-1 text-[11px] font-semibold text-teal-800">ACC Area(Sq.ft.)</span>
                   </div>
                   {(fields.approvedBuaFloors?.length > 1) && <div className="w-5"></div>}
                 </div>
@@ -1274,8 +1278,8 @@ export default function ArkaFinance({
                 <div className="flex gap-3 items-center px-1 -mb-1">
                   <div className="flex-1"></div>
                   <div className="flex flex-1 gap-2">
-                    <span className="flex-1 text-[11px] font-semibold text-teal-800">RCC Area(sqft)</span>
-                    <span className="flex-1 text-[11px] font-semibold text-teal-800">ACC Area(sqft)</span>
+                    <span className="flex-1 text-[11px] font-semibold text-teal-800">RCC Area(Sq.ft.)</span>
+                    <span className="flex-1 text-[11px] font-semibold text-teal-800">ACC Area(Sq.ft.)</span>
                   </div>
                   {(fields.measuredBuaFloors?.length > 1) && <div className="w-5"></div>}
                 </div>
@@ -1359,7 +1363,7 @@ export default function ArkaFinance({
             <h3 className="font-semibold text-indigo-800 mb-4 text-sm tracking-wide uppercase">Recommended Valuation</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="Recommended Rate of the Plot / Flat" className="self-end">
-                <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.recommendedRateOfPlot} onChange={v => handleChange('recommendedRateOfPlot', v)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.recommendedRateOfPlot} onChange={v => handleChange('recommendedRateOfPlot', v)} naToggle disabled={isReadOnly} />
               </Field>
               <Field 
                 label={
@@ -1385,14 +1389,14 @@ export default function ArkaFinance({
                 <UnitInput prefix="Rs." naToggle value={fields.estimatedCostOfConstruction} onChange={v => handleChange('estimatedCostOfConstruction', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Construction Rate">
-                <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.constructionRate} onChange={v => handleChange('constructionRate', v)} disabled={isReadOnly} />
+                <UnitInput prefix="Rs." suffix="/Sq.ft." value={fields.constructionRate} onChange={v => handleChange('constructionRate', v)} naToggle disabled={isReadOnly} />
               </Field>
               <Field 
                 label={
                   <>
                     <div>
                       <span>Total Cost of Construction (Total Measured RCC)</span>
-                      <span className="block normal-case mt-0.5">(Total of RCC Area(sqft) column * Construction Rate)</span>
+                      <span className="block normal-case mt-0.5">(Total of RCC Area(Sq.ft.) column * Construction Rate)</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <button type="button" onClick={() => handleChange('enableEditTotalCost', !fields.enableEditTotalCost)} disabled={isReadOnly} className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${fields.enableEditTotalCost ? 'bg-emerald-500' : 'bg-gray-300'} ${isReadOnly ? 'opacity-50 cursor-not-allowed' : ''}`}>
@@ -1413,7 +1417,7 @@ export default function ArkaFinance({
                   <>
                     <div>
                       <span>Depreciation Value</span>
-                      <span className="block normal-case mt-0.5">(Total of RCC Area(sqft) column * Construction Rate)</span>
+                      <span className="block normal-case mt-0.5">(Total of RCC Area(Sq.ft.) column * Construction Rate)</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <button type="button" onClick={() => handleChange('enableEditDepreciation', !fields.enableEditDepreciation)} disabled={isReadOnly} className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${fields.enableEditDepreciation ? 'bg-emerald-500' : 'bg-gray-300'} ${isReadOnly ? 'opacity-50 cursor-not-allowed' : ''}`}>
@@ -1492,8 +1496,20 @@ export default function ArkaFinance({
                         <span className={`text-xs font-medium normal-case ${fields.enableEditDistressed ? 'text-emerald-700' : 'text-gray-500'}`}>
                           {fields.enableEditDistressed ? 'Edit On' : 'Edit Off'}
                         </span>
+                        <div className="flex items-center gap-1 bg-white border border-gray-300 rounded px-1.5 py-0.5 ml-2">
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={fields.distressedPct ?? '80'}
+                            onChange={e => handleChange('distressedPct', e.target.value)}
+                            disabled={isReadOnly}
+                            className="w-10 text-right text-xs font-semibold text-gray-800 outline-none bg-transparent"
+                            title="Distress Percentage"
+                          />
+                          <span className="text-[11px] font-semibold text-gray-600">%</span>
+                        </div>
                       </div>
-                      <span className="block normal-case mt-0.5">([CURRENT VALUE OF PROPERTY (PLOT + CONSTRUCTION)] * 0.80 (Standard 80% distress factor))</span>
+                      <span className="block normal-case mt-0.5">([CURRENT VALUE OF PROPERTY (PLOT + CONSTRUCTION)] * {String(fields.distressedPct ?? '80').trim() || '0'}%)</span>
                     </div>
                   </>
                 }
@@ -1547,7 +1563,7 @@ export default function ArkaFinance({
             <div className="grid grid-cols-1 gap-4">
               <Field label="COMMENT ON">
                 <textarea 
-                  className={inputCls} 
+                  className={textareaCls} 
                   rows={3} 
                   value={fields.commentOn ?? ''} 
                   onChange={e => handleChange('commentOn', e.target.value)} 
@@ -1557,7 +1573,7 @@ export default function ArkaFinance({
               </Field>
               <Field label="Remarks Details">
                 <textarea 
-                  className={inputCls} 
+                  className={textareaCls} 
                   rows={4} 
                   value={fields.remarksDetails ?? ''} 
                   onChange={e => handleChange('remarksDetails', e.target.value)} 
@@ -1574,7 +1590,7 @@ export default function ArkaFinance({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field label="Undertaking Details" span={2}>
                 <textarea 
-                  className={inputCls} 
+                  className={textareaCls} 
                   rows={4} 
                   value={fields.undertakingDetails ?? 'I have personally visited the property & identified the same based on the documents provided.\nI/We have no direct or Indirect Interest in the property being valued.\nThe information furnished above is true and correct to my/our knowledge.'} 
                   onChange={e => handleChange('undertakingDetails', e.target.value)} 

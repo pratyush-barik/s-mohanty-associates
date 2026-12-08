@@ -217,16 +217,18 @@ export default function PurpleFinance({
       const next = { ...prev, [key]: value };
 
       // Live auto-calculation for Purple Finance Valuation
-      if (key === 'plotArea' || key === 'plotRate' || key === 'constAreaRcc' || key === 'constRateRcc') {
+      if (key === 'plotArea' || key === 'plotRate' || key === 'constAreaRcc' || key === 'constRateRcc' || key === 'distressPct') {
         const pArea = parseFloat(String(next.plotArea).replace(/[^0-9.]/g, '')) || 0;
         const pRate = parseFloat(String(next.plotRate).replace(/[^0-9.]/g, '')) || 0;
         const cArea = parseFloat(String(next.constAreaRcc).replace(/[^0-9.]/g, '')) || 0;
         const cRate = parseFloat(String(next.constRateRcc).replace(/[^0-9.]/g, '')) || 0;
+        const dPctNum = parseFloat(String(next.distressPct ?? '80').trim());
+        const dPct = !isNaN(dPctNum) ? dPctNum : 80;
 
         const pVal = Math.round(pArea * pRate);
         const cVal = Math.round(cArea * cRate);
         const total = pVal + cVal;
-        const distress = Math.round(total * 0.80);
+        const distress = Math.round(total * (dPct / 100));
 
         next.plotValue = pVal.toString();
         next.constructionValue = cVal.toString();
@@ -431,7 +433,7 @@ export default function PurpleFinance({
             <Field label="4. Property Details (Full Description)">
               <textarea
                 rows={3}
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 value={fields.propertyDetails || ''}
                 onChange={e => handleChange('propertyDetails', e.target.value)}
                 disabled={isReadOnly}
@@ -853,6 +855,7 @@ export default function PurpleFinance({
                   inputClassName="font-bold"
                   value={fields.plotArea}
                   onChange={v => handleChange('plotArea', v)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -883,6 +886,7 @@ export default function PurpleFinance({
                   inputClassName="font-bold text-slate-900"
                   value={fields.measuredBuaTotal}
                   onChange={v => handleChange('measuredBuaTotal', v)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -993,14 +997,15 @@ export default function PurpleFinance({
                 7. Recommended Valuation Calculations
               </h4>
               <div className="grid md:grid-cols-3 gap-4">
-                <Field label="a. Recommended rate of Plot (Rs/Sqft)">
+                <Field label="a. Recommended rate of Plot (Rs./Sq.ft.)">
                   <UnitInput
                     prefix="Rs."
                     suffix="/Sq.ft."
                     inputClassName="font-bold"
                     value={fields.plotRate}
                     onChange={v => handleChange('plotRate', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
 
@@ -1014,24 +1019,26 @@ export default function PurpleFinance({
                   />
                 </Field>
 
-                <Field label="Measured RCC BUA (Sqft)">
+                <Field label="Measured RCC BUA (Sq.ft.)">
                   <UnitInput
                     suffix="Sq.ft."
                     inputClassName="font-bold"
                     value={fields.constAreaRcc}
                     onChange={v => handleChange('constAreaRcc', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
 
-                <Field label="RCC Construction Rate (Rs/Sqft)">
+                <Field label="RCC Construction Rate (Rs./Sq.ft.)">
                   <UnitInput
                     prefix="Rs."
                     suffix="/Sq.ft."
                     inputClassName="font-bold"
                     value={fields.constRateRcc}
                     onChange={v => handleChange('constRateRcc', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
 
@@ -1073,14 +1080,25 @@ export default function PurpleFinance({
                   />
                 </Field>
 
-                <Field label="9. Distressed Valuation (80%)">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold text-base bg-white text-rose-700`}
-                    value={fields.distressValue ? `₹ ${formatIndianCurrency(fields.distressValue)}` : ''}
-                    readOnly
-                    disabled
-                  />
+                <Field label={`9. Distressed Valuation (${String(fields.distressPct ?? '80').trim() || '0'}%)`}>
+                  <div className="flex gap-2 items-center">
+                    <div className="w-24 shrink-0">
+                      <UnitInput
+                        className={inputCls}
+                        value={fields.distressPct ?? '80'}
+                        onChange={(v) => handleChange('distressPct', v)}
+                        disabled={isReadOnly}
+                        suffix="%"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      className={`${inputCls} font-bold text-base bg-white text-rose-700 flex-1`}
+                      value={fields.distressValue ? `₹ ${formatIndianCurrency(fields.distressValue)}` : ''}
+                      readOnly
+                      disabled
+                    />
+                  </div>
                 </Field>
 
                 <Field label="8. Valuation as per Govt. Reckoner Rate">
@@ -1116,7 +1134,7 @@ export default function PurpleFinance({
             <Field label="12. Remarks:">
               <textarea
                 rows={4}
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 value={fields.remarks || ''}
                 onChange={e => handleChange('remarks', e.target.value)}
                 disabled={isReadOnly}

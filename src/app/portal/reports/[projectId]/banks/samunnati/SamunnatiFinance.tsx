@@ -167,7 +167,9 @@ export default function SamunnatiFinance({
       bldAreaVal: '',
       bldRateVal: '',
       totalPropertyValue: '',
+      distressPct: '80',
       forcedSaleValue: '',
+      insurancePct: '85',
       insuranceValue: '',
       marketabilitySale: '',
       marketabilityLease: '',
@@ -196,17 +198,21 @@ export default function SamunnatiFinance({
     setFields((prev) => {
       const updated = { ...prev, [name]: value };
 
-      if (['landAreaVal', 'landRateVal', 'bldAreaVal', 'bldRateVal'].includes(name)) {
+      if (['landAreaVal', 'landRateVal', 'bldAreaVal', 'bldRateVal', 'distressPct', 'insurancePct'].includes(name)) {
         const lArea = parseSafeFloat(name === 'landAreaVal' ? value : updated.landAreaVal) || 0;
         const lRate = parseSafeFloat(name === 'landRateVal' ? value : updated.landRateVal) || 0;
         const bArea = parseSafeFloat(name === 'bldAreaVal' ? value : updated.bldAreaVal) || 0;
         const bRate = parseSafeFloat(name === 'bldRateVal' ? value : updated.bldRateVal) || 0;
+        const dPctStr = String(name === 'distressPct' ? value : (updated.distressPct ?? '80')).trim();
+        const iPctStr = String(name === 'insurancePct' ? value : (updated.insurancePct ?? '85')).trim();
+        const dPct = dPctStr === '' ? 0 : (parseSafeFloat(dPctStr) || 0);
+        const iPct = iPctStr === '' ? 0 : (parseSafeFloat(iPctStr) || 0);
 
         const landTot = lArea * lRate;
         const bldTot = bArea * bRate;
         const total = landTot + bldTot;
-        const distress = Math.round(total * 0.8);
-        const insurance = Math.round(total * 0.85);
+        const distress = Math.round(total * (dPct / 100));
+        const insurance = Math.round(total * (iPct / 100));
 
         updated.totalPropertyValue = String(total);
         updated.forcedSaleValue = String(distress);
@@ -225,13 +231,23 @@ export default function SamunnatiFinance({
     return lArea * lRate + bArea * bRate;
   }, [fields.landAreaVal, fields.landRateVal, fields.bldAreaVal, fields.bldRateVal]);
 
+  const distressPctNum = useMemo(() => {
+    const str = String(fields.distressPct ?? '80').trim();
+    return str === '' ? 0 : (parseSafeFloat(str) || 0);
+  }, [fields.distressPct]);
+
+  const insurancePctNum = useMemo(() => {
+    const str = String(fields.insurancePct ?? '85').trim();
+    return str === '' ? 0 : (parseSafeFloat(str) || 0);
+  }, [fields.insurancePct]);
+
   const distressSaleValueNum = useMemo(() => {
-    return Math.round(totalMarketValueNum * 0.8);
-  }, [totalMarketValueNum]);
+    return Math.round(totalMarketValueNum * (distressPctNum / 100));
+  }, [totalMarketValueNum, distressPctNum]);
 
   const insuranceValueNum = useMemo(() => {
-    return Math.round(totalMarketValueNum * 0.85);
-  }, [totalMarketValueNum]);
+    return Math.round(totalMarketValueNum * (insurancePctNum / 100));
+  }, [totalMarketValueNum, insurancePctNum]);
 
   const handleSaveDraft = async () => {
     setSaving(true);
@@ -440,7 +456,7 @@ export default function SamunnatiFinance({
                   value={fields.propertyAddressRequest || ''}
                   onChange={(e) => updateField('propertyAddressRequest', e.target.value)}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   placeholder="Khata no, Plot no, Mouza, Tahasil/PS, District, State, PIN"
                 />
               </Field>
@@ -453,7 +469,7 @@ export default function SamunnatiFinance({
                   value={fields.propertyAddressInspection || ''}
                   onChange={(e) => updateField('propertyAddressInspection', e.target.value)}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   placeholder="Physical site address found on inspection"
                 />
               </Field>
@@ -466,7 +482,7 @@ export default function SamunnatiFinance({
                   value={fields.propertyAddressDocs || ''}
                   onChange={(e) => updateField('propertyAddressDocs', e.target.value)}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   placeholder="Address recorded in legal documents / Sale Deed"
                 />
               </Field>
@@ -738,7 +754,7 @@ export default function SamunnatiFinance({
                 onChange={(e) => updateField('accommodationDetails', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="NA / Rooms / Halls"
+                placeholder="Rooms / Halls"
               />
             </Field>
 
@@ -753,7 +769,7 @@ export default function SamunnatiFinance({
               />
             </Field>
 
-            <Field label="Actual Area at Site (Sq. ft) *">
+            <Field label="Actual Area at Site (Sq.ft.) *">
               <UnitInput
                 value={fields.actualArea || ''}
                 onChange={(val) => updateField('actualArea', val)}
@@ -764,7 +780,7 @@ export default function SamunnatiFinance({
               />
             </Field>
 
-            <Field label="Carpet Area (approx Sq. ft)">
+            <Field label="Carpet Area (approx Sq.ft.)">
               <UnitInput
                 value={fields.carpetArea || ''}
                 onChange={(val) => updateField('carpetArea', val)}
@@ -775,7 +791,7 @@ export default function SamunnatiFinance({
               />
             </Field>
 
-            <Field label="Built-up / Saleable Area (Sq. ft)">
+            <Field label="Built-up / Saleable Area (Sq.ft.)">
               <UnitInput
                 value={fields.builtUpArea || ''}
                 onChange={(val) => updateField('builtUpArea', val)}
@@ -797,7 +813,7 @@ export default function SamunnatiFinance({
               />
             </Field>
 
-            <Field label="Area as per Sale Deed (Sq. ft)">
+            <Field label="Area as per Sale Deed (Sq.ft.)">
               <UnitInput
                 value={fields.areaAsPerDeed || ''}
                 onChange={(val) => updateField('areaAsPerDeed', val)}
@@ -825,7 +841,7 @@ export default function SamunnatiFinance({
                 onChange={(e) => updateField('deviationDetails', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="Nil / NA"
+                placeholder="Nil"
               />
             </Field>
 
@@ -922,7 +938,7 @@ export default function SamunnatiFinance({
                 onChange={(e) => updateField('sharesDetails', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -933,7 +949,7 @@ export default function SamunnatiFinance({
                 onChange={(e) => updateField('monthlyOutgoes', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="Nil / NA"
+                placeholder="-"
               />
             </Field>
           </div>
@@ -963,7 +979,7 @@ export default function SamunnatiFinance({
                 onChange={(e) => updateField('floorsWings', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -974,7 +990,7 @@ export default function SamunnatiFinance({
                 onChange={(e) => updateField('flatsPerFloor', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
 
@@ -1007,7 +1023,7 @@ export default function SamunnatiFinance({
                 onChange={(e) => updateField('constructionQuality', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="Good / Average / NA"
+                placeholder="Good / Average"
               />
             </Field>
 
@@ -1018,7 +1034,7 @@ export default function SamunnatiFinance({
                 onChange={(e) => updateField('unitDetails', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="NA"
+                placeholder="-"
               />
             </Field>
           </div>
@@ -1029,7 +1045,7 @@ export default function SamunnatiFinance({
             ══════════════════════════════════════════ */}
         <Section id="sec-valuation" number={6} title="Valuation, Costing & Declarations">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Field label="Area Considered for Valuation (Sq. ft) *">
+            <Field label="Area Considered for Valuation (Sq.ft.) *">
               <UnitInput
                 value={fields.areaConsidered || ''}
                 onChange={(val) => updateField('areaConsidered', val)}
@@ -1047,7 +1063,7 @@ export default function SamunnatiFinance({
                 onChange={(e) => updateField('prevailingMarketRate', e.target.value)}
                 disabled={isReadOnly}
                 className={inputCls}
-                placeholder="Rs. 1,000/- to Rs. 1,200/- per Sq. ft"
+                placeholder="Rs. 1,000/- to Rs. 1,200/- Per Sq.ft."
               />
             </Field>
 
@@ -1072,7 +1088,7 @@ export default function SamunnatiFinance({
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
                     <th className="py-2.5 px-4 font-semibold">Component</th>
-                    <th className="py-2.5 px-4 font-semibold">Area (Sq. ft)</th>
+                    <th className="py-2.5 px-4 font-semibold">Area (Sq.ft.)</th>
                     <th className="py-2.5 px-4 font-semibold">Rate adopted (Rs.)</th>
                     <th className="py-2.5 px-4 font-semibold">Total Value (Rs.)</th>
                   </tr>
@@ -1156,22 +1172,40 @@ export default function SamunnatiFinance({
               />
             </Field>
 
-            <Field label="Forced / Distress Sale Value (80%) *">
-              <input
-                type="text"
-                value={`₹ ${formatIndianCurrency(distressSaleValueNum)}`}
-                readOnly
-                className={`${inputCls} bg-slate-100 font-bold text-amber-700`}
-              />
+            <Field label={`Forced / Distress Sale Value (${String(fields.distressPct ?? '80').trim() || '0'}%) *`}>
+              <div className="space-y-1.5">
+                <UnitInput
+                  value={fields.distressPct ?? '80'}
+                  onChange={(val) => updateField('distressPct', val)}
+                  suffix="% of FMV"
+                  disabled={isReadOnly}
+                  placeholder="80"
+                />
+                <input
+                  type="text"
+                  value={`₹ ${formatIndianCurrency(distressSaleValueNum)}`}
+                  readOnly
+                  className={`${inputCls} bg-slate-100 font-bold text-amber-700`}
+                />
+              </div>
             </Field>
 
-            <Field label="Insurance Replacement Value (Rs.)">
-              <input
-                type="text"
-                value={`₹ ${formatIndianCurrency(insuranceValueNum)}`}
-                readOnly
-                className={`${inputCls} bg-slate-100 font-bold text-cyan-700`}
-              />
+            <Field label={`Insurance Replacement Value (${String(fields.insurancePct ?? '85').trim() || '0'}%)`}>
+              <div className="space-y-1.5">
+                <UnitInput
+                  value={fields.insurancePct ?? '85'}
+                  onChange={(val) => updateField('insurancePct', val)}
+                  suffix="% of FMV"
+                  disabled={isReadOnly}
+                  placeholder="85"
+                />
+                <input
+                  type="text"
+                  value={`₹ ${formatIndianCurrency(insuranceValueNum)}`}
+                  readOnly
+                  className={`${inputCls} bg-slate-100 font-bold text-cyan-700`}
+                />
+              </div>
             </Field>
 
             <Field label="Marketability for Sale">
@@ -1213,12 +1247,12 @@ export default function SamunnatiFinance({
             <h5 className="font-semibold text-slate-800 uppercase tracking-wider">
               Disclosures & Valuer Declaration
             </h5>
-            <p>1. Statements of facts presented in this report are true and correct to the best of our knowledge.</p>
-            <p>2. We (valuer) have no direct or indirect interest in the property or transaction.</p>
-            <p>3. Valuation is independent and compensation is not contingent upon reporting a predetermined value.</p>
-            <p>4. Site inspection was carried out personally by qualified site engineer.</p>
-            <p>5. Title and legal ownership papers must be verified by the lending institution’s legal advocate.</p>
-            <p>6. Validity of this report is 45 days from the date of issue.</p>
+            <p className="text-justify">1. Statements of facts presented in this report are true and correct to the best of our knowledge.</p>
+            <p className="text-justify">2. We (valuer) have no direct or indirect interest in the property or transaction.</p>
+            <p className="text-justify">3. Valuation is independent and compensation is not contingent upon reporting a predetermined value.</p>
+            <p className="text-justify">4. Site inspection was carried out personally by qualified site engineer.</p>
+            <p className="text-justify">5. Title and legal ownership papers must be verified by the lending institution’s legal advocate.</p>
+            <p className="text-justify">6. Validity of this report is 45 days from the date of issue.</p>
           </div>
         
             <SignatureStampControl

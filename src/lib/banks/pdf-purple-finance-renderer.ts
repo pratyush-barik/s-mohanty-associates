@@ -44,7 +44,7 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
       },
       {
         label: label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: false,
@@ -121,10 +121,10 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
       { label: 'Boundaries as per Actual', value: '', labelWidth: bndColW, valueWidth: 0, labelBold: true },
     ]);
     const bndRows = [
-      { dir: 'East', deed: this.getF('boundaryEastDeed', 'NA'), actual: this.getF('boundaryEastActual', 'NA') },
-      { dir: 'West', deed: this.getF('boundaryWestDeed', 'NA'), actual: this.getF('boundaryWestActual', 'NA') },
-      { dir: 'North', deed: this.getF('boundaryNorthDeed', 'NA'), actual: this.getF('boundaryNorthActual', 'NA') },
-      { dir: 'South', deed: this.getF('boundarySouthDeed', 'NA'), actual: this.getF('boundarySouthActual', 'NA') },
+      { dir: 'East', deed: this.getF('boundaryEastDeed', '-'), actual: this.getF('boundaryEastActual', '-') },
+      { dir: 'West', deed: this.getF('boundaryWestDeed', '-'), actual: this.getF('boundaryWestActual', '-') },
+      { dir: 'North', deed: this.getF('boundaryNorthDeed', '-'), actual: this.getF('boundaryNorthActual', '-') },
+      { dir: 'South', deed: this.getF('boundarySouthDeed', '-'), actual: this.getF('boundarySouthActual', '-') },
     ];
     bndRows.forEach(r => {
       this.drawKeyValueRow([
@@ -136,7 +136,7 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
     this.drawPurpleRow('o.', 'Does the Boundaries at Site match documentation?', this.getF('boundariesMatch', 'Boundary matching as per documents'), true);
     this.drawPurpleRow('p.', 'Status of the Land/Flat: FreeHold/Leased', this.getF('statusOfLand', 'FreeHold'));
     this.drawPurpleRow('q.', 'Type of Property: Bungalow/rowhouse/flat/etc.', this.getF('typeOfProperty', 'Rowhouse'));
-    this.drawPurpleRow('r.', 'Approved usage of Property (Restrictive covenants)', this.getF('approvedUsage', 'NA'));
+    this.drawPurpleRow('r.', 'Approved usage of Property (Restrictive covenants)', this.getF('approvedUsage', '-'));
     this.drawPurpleRow('s.', 'Actual Usage of the Property', this.getF('actualUsage', 'Residential'));
     this.drawPurpleRow('t.', 'Type of Structure: LoadBearing/RCC/Aluform', this.getF('typeOfStructure', 'RCC'));
     this.drawPurpleRow('u.', 'No of Floors', this.getF('noOfFloors', ''));
@@ -144,16 +144,16 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
     this.drawPurpleRow('w.', 'Does property have Electricity/Water/Drainage', this.getF('utilitiesConnection'));
     this.drawPurpleRow('x.', 'Proximity to civic amenities', this.getF('proximityAmenities'));
     this.drawPurpleRow('y.', 'Development of surrounding area', this.getF('developmentSurrounding'));
-    this.drawPurpleRow('z.', 'Coordinates (Latitude / Longitude)', `Lat: ${this.getF('latitude', 'NA')}, Long: ${this.getF('longitude', 'NA')}`);
+    this.drawPurpleRow('z.', 'Coordinates (Latitude / Longitude)', `Lat: ${this.getF('latitude', '-')}, Long: ${this.getF('longitude', '-')}`);
 
     // 3. Approval Details
     this.drawPurpleHeader('3. APPROVAL DETAILS');
-    this.drawPurpleRow('5.a', 'Layout Approval No', this.getF('layoutApprovalNo', 'NA'));
-    this.drawPurpleRow('b.', 'Date of Approval', this.getF('layoutDateApproval', 'NA'));
-    this.drawPurpleRow('c.', 'Expiry Date', this.getF('layoutExpiryDate', 'NA'));
+    this.drawPurpleRow('5.a', 'Layout Approval No', this.getF('layoutApprovalNo', '-'));
+    this.drawPurpleRow('b.', 'Date of Approval', this.getF('layoutDateApproval', '-'));
+    this.drawPurpleRow('c.', 'Expiry Date', this.getF('layoutExpiryDate', '-'));
     this.drawPurpleRow('d.', 'Building Plan Approval No', this.getF('buildingPlanNo'));
-    this.drawPurpleRow('e.', 'Date of Approval', this.getF('buildingDateApproval', 'NA'));
-    this.drawPurpleRow('f.', 'Expiry Date', this.getF('buildingExpiryDate', 'NA'));
+    this.drawPurpleRow('e.', 'Date of Approval', this.getF('buildingDateApproval', '-'));
+    this.drawPurpleRow('f.', 'Expiry Date', this.getF('buildingExpiryDate', '-'));
     this.drawPurpleRow('g.', 'Date of Commencement of Construction', this.getF('commencementDate'));
     this.drawPurpleRow('h.', 'Expected Completion', this.getF('expectedCompletion'));
 
@@ -164,9 +164,9 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
     this.drawPurpleRow('c.', 'Approved Built up Area (Floorwise)', this.getF('approvedBua', ''));
     this.drawPurpleRow('d.', 'Measured Built up Area (Total)', formatAreaValue(this.getF('measuredBuaTotal', ''), 'Sq.ft.'), true);
     this.drawPurpleRow('', 'Measured BUA Breakup (G.F.)', this.getF('measuredBuaGf', ''));
-    this.drawPurpleRow('f.', 'Construction as per approved plan/byelaws', this.getF('constructionAsPerPlan', 'NA'));
-    this.drawPurpleRow('g.', 'Details of Extra Construction', this.getF('extraConstructionDetails', 'NA'));
-    this.drawPurpleRow('h.', 'Side Margins (Front, Right, Left, Back)', `Front: ${this.getF('marginFront', 'NA')} | Right: ${this.getF('marginRight', 'NA')} | Left: ${this.getF('marginLeft', 'NA')} | Back: ${this.getF('marginBack', 'NA')}`);
+    this.drawPurpleRow('f.', 'Construction as per approved plan/byelaws', this.getF('constructionAsPerPlan', '-'));
+    this.drawPurpleRow('g.', 'Details of Extra Construction', this.getF('extraConstructionDetails', '-'));
+    this.drawPurpleRow('h.', 'Side Margins (Front, Right, Left, Back)', `Front: ${this.getF('marginFront', '-')} | Right: ${this.getF('marginRight', '-')} | Left: ${this.getF('marginLeft', '-')} | Back: ${this.getF('marginBack', '-')}`);
     this.drawPurpleRow('i.', 'Quality of construction', this.getF('qualityOfConstruction', 'Average'));
     this.drawPurpleRow('j.', 'Maintenance of the Property', this.getF('maintenanceOfProperty', 'Average'));
     this.drawPurpleRow('k.', 'Current Life of the structure', formatYearsValue(this.getF('currentLife', ''), '-'));
@@ -183,7 +183,8 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
     this.drawPurpleRow('h.', 'Current Value of the Property (Plot + construction)', formatRupeesValue(this.getF('currentTotalValue', ''), '-'), true);
     this.drawPurpleRow('i.', 'Date of Property Visit', this.getF('dateOfVisit', ''));
     this.drawPurpleRow('8.', 'Valuation as per Government reckoner rates', formatRupeesValue(this.getF('govtReckonerRate', ''), '-'));
-    this.drawPurpleRow('9.', 'Distressed valuation of the Property', formatRupeesValue(this.getF('distressValue', ''), '-'), true);
+    const dPctRaw = String(this.getF('distressPct', '80') || '80').trim();
+    this.drawPurpleRow('9.', `Distressed valuation of the Property (${dPctRaw}%)`, formatRupeesValue(this.getF('distressValue', ''), '-'), true);
     this.drawPurpleRow('10.', 'Rental value per month', formatRupeesValue(this.getF('rentalValue'), '-'));
 
     // 6. Remarks, Undertaking & Declaration
@@ -195,7 +196,7 @@ export class PDFPurpleFinanceRenderer extends PDFBankRenderer {
     this.drawPurpleHeader('12. Remarks:');
     const remarks = this.getF('remarks', '');
     this.drawKeyValueRow([
-      { label: remarks || 'NA', value: '', labelWidth: CONTENT_W, valueWidth: 0 },
+      { label: remarks || '-', value: '', labelWidth: CONTENT_W, valueWidth: 0 },
     ]);
 
     this.advanceCursor(4);

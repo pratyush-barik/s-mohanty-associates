@@ -62,7 +62,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       {
         label: labelText,
-        value: val || 'NA',
+        value: val || '-',
         labelWidth: labelW,
         valueWidth: CONTENT_W - labelW,
       },
@@ -170,9 +170,9 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     this.drawSuryodaySectionHeader('D', 'Structural details');
     this.drawSuryodayRow('1', 'Type of structure', this.getF('typeOfStructure', 'RCC framed structure'));
     this.drawSuryodayRow('2', 'No. of floors as per site and as per Plan', this.getF('noOfFloorsSiteAndPlan'));
-    this.drawSuryodayRow('3', 'No. of wings', this.getF('noOfWings', 'NA'));
-    this.drawSuryodayRow('4', 'No. of flats on each floor & Position of Unit', this.getF('noOfFlatsPerFloor', 'NA'));
-    this.drawSuryodayRow('5', 'No. of lifts in Building', this.getF('noOfLifts', 'NA'));
+    this.drawSuryodayRow('3', 'No. of wings', this.getF('noOfWings', '-'));
+    this.drawSuryodayRow('4', 'No. of flats on each floor & Position of Unit', this.getF('noOfFlatsPerFloor', '-'));
+    this.drawSuryodayRow('5', 'No. of lifts in Building', this.getF('noOfLifts', '-'));
 
     // Stage of Construction (Progress % and Recommend %)
     const progressPct = this.getF('constructionProgress');
@@ -194,10 +194,10 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     this.drawSuryodaySectionHeader('E', 'Documents details (Complete Details is to be mentioned)');
     this.drawSuryodayRow('1', 'Sale Deed or Agreement for Sale or any other, Etc.\n( Input the details such as Agreement between, Dated,\nRegd. No., Sro No., Agreement Amount )', this.getF('saleDeedDetails'));
     this.drawSuryodayRow('2', 'Construction Permission\n(with Authority name & Sanction No.)', this.getF('constructionPermission'));
-    this.drawSuryodayRow('3', 'Completion Certificate (with Authority name & Sanction No.)', this.getF('completionCertificate', 'NA'));
+    this.drawSuryodayRow('3', 'Completion Certificate (with Authority name & Sanction No.)', this.getF('completionCertificate', '-'));
     this.drawSuryodayRow('4', 'Approved Building Plan ( with Sanction No & Date )', this.getF('approvedBuildingPlan') || this.getF('approvedPlanStatus'));
     this.drawSuryodayRow('5', 'Land freehold or leasehold', this.getF('landTenure') || this.getF('natureOfLand', 'Freehold'));
-    this.drawSuryodayRow('6', 'Other Documents if any', this.getF('otherDocuments') || this.getF('documentsProduced', 'NA'));
+    this.drawSuryodayRow('6', 'Other Documents if any', this.getF('otherDocuments') || this.getF('documentsProduced', '-'));
 
     // RERA row with sub-box
     const reraApp = this.getF('reraApplicable');
@@ -227,11 +227,11 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // G) AREA DETAILS FOR LAND & BUILDING
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('G', 'Area details for Land & Building (Min. Area to be consider for Valuation )');
-    this.drawSuryodayRow('1', 'Land Area & BUA as per Approved Plan (Sq. Ft.)', this.getF('areaApprovedPlan'));
-    this.drawSuryodayRow('2', 'Land Area & BUA as per Document. (Sq. Ft.)', this.getF('areaDocument') || this.getF('deedArea'));
-    this.drawSuryodayRow('3', 'Land Area & BUA as per Site Measurement (Sq. Ft.)', this.getF('areaSiteMeasurement') || this.getF('actualArea'));
-    this.drawSuryodayRow('4', 'Area Considered for Valuation (Sq. Ft.)as per FAR=1.5', this.getF('areaConsideredFar') || this.getF('consideredArea'));
-    this.drawSuryodayRow('5', 'Deviation from sanction plan/building byelaws (if any)', this.getF('deviationSanctionPlan') || this.getF('areaDeviation', 'NA'));
+    this.drawSuryodayRow('1', 'Land Area & BUA as per Approved Plan (Sq.ft.)', this.getF('areaApprovedPlan'));
+    this.drawSuryodayRow('2', 'Land Area & BUA as per Document. (Sq.ft.)', this.getF('areaDocument') || this.getF('deedArea'));
+    this.drawSuryodayRow('3', 'Land Area & BUA as per Site Measurement (Sq.ft.)', this.getF('areaSiteMeasurement') || this.getF('actualArea'));
+    this.drawSuryodayRow('4', 'Area Considered for Valuation (Sq.ft.)as per FAR=1.5', this.getF('areaConsideredFar') || this.getF('consideredArea'));
+    this.drawSuryodayRow('5', 'Deviation from sanction plan/building byelaws (if any)', this.getF('deviationSanctionPlan') || this.getF('areaDeviation', '-'));
     this.drawSuryodayRow('6', 'Risk of demolition (valuers views) (Nil, Low/High/Medium)', this.getF('riskOfDemolition', 'Low'));
 
     // ═══════════════════════════════════════════════
@@ -251,8 +251,8 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // Land Row Table Header
     this.checkPageBreak(50);
     this.drawKeyValueRow([
-      { label: '1', value: 'Land area (Sq. Ft.)', labelWidth: 24, valueWidth: 120, labelBold: true, highlight: true },
-      { label: 'Rate adopted / (Sq. Ft.)', value: 'Land value', labelWidth: 120, valueWidth: 110, labelBold: true, highlight: true },
+      { label: '1', value: 'Land area (Sq.ft.)', labelWidth: 24, valueWidth: 120, labelBold: true, highlight: true },
+      { label: 'Rate adopted (/Sq.ft.)', value: 'Land value', labelWidth: 120, valueWidth: 110, labelBold: true, highlight: true },
       { label: 'Remark (If any)', value: '', labelWidth: CONTENT_W - 24 - 120 - 120 - 110, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
@@ -265,8 +265,8 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // Building Rows (RCC Roofing Only)
     this.checkPageBreak(70);
     this.drawKeyValueRow([
-      { label: '2', value: 'Built up area (Sq. Ft.) RCC roofing Only', labelWidth: 24, valueWidth: 140, labelBold: true, highlight: true },
-      { label: 'Rate adopted / (Sq. Ft.)', value: 'Stage of Construction', labelWidth: 120, valueWidth: 110, labelBold: true, highlight: true },
+      { label: '2', value: 'Built up area (Sq.ft.) RCC roofing Only', labelWidth: 24, valueWidth: 140, labelBold: true, highlight: true },
+      { label: 'Rate adopted (/Sq.ft.)', value: 'Stage of Construction', labelWidth: 120, valueWidth: 110, labelBold: true, highlight: true },
       { label: 'Building value', value: '', labelWidth: CONTENT_W - 24 - 140 - 120 - 110, valueWidth: 0, labelBold: true, highlight: true },
     ]);
 
@@ -308,7 +308,10 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // Fair Market Value Present Stage (1+2)
     const presentFMV = sumDecimals([landValue, totalBuildingValue]);
     const completedFMV = sumDecimals([landValue, totalCompletedBuildingValue]);
-    const distressValue = calculatePercentageValue(presentFMV, 80); // 80%
+    const dPctRaw = String(this.getF('distressPct', '80') || '80').trim();
+    const dPctNum = parseFloat(dPctRaw);
+    const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 80;
+    const distressValue = calculatePercentageValue(presentFMV, effectiveDPct);
 
     this.drawKeyValueRow([
       { label: '3  Fair Market Value of the Property as on Present Stage of Construction (1+2)', value: isAllLBNA ? 'NA' : formatIndianCurrency(presentFMV), labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true, highlight: true },
@@ -323,7 +326,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: '6  Forced/Distress sale value (80%) on Present Fair Market Value.', value: isAllLBNA ? 'NA' : formatIndianCurrency(distressValue), labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true, highlight: true },
+      { label: `6  Forced/Distress sale value (${dPctRaw}%) on Present Fair Market Value.`, value: isAllLBNA ? 'NA' : formatIndianCurrency(distressValue), labelWidth: 340, valueWidth: CONTENT_W - 340, valueBold: true, highlight: true },
     ]);
 
     this.drawKeyValueRow([
@@ -331,7 +334,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     ]);
 
     this.drawKeyValueRow([
-      { label: 'I)  Construction estimate given by the customer', value: this.getF('constructionEstimateCustomer', 'NA'), labelWidth: 340, valueWidth: CONTENT_W - 340 },
+      { label: 'I)  Construction estimate given by the customer', value: this.getF('constructionEstimateCustomer', '-'), labelWidth: 340, valueWidth: CONTENT_W - 340 },
     ]);
 
     this.drawKeyValueRow([
@@ -342,11 +345,11 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     // I) AREA DETAILS FOR FLAT / SHOP / OFFICE / FLOOR
     // ═══════════════════════════════════════════════
     this.drawSuryodaySectionHeader('I', 'Area details for flat/shop/office/floor (Min. Area to be consider for Valuation )');
-    this.drawSuryodayRow('1', 'Area as per Approved Plan (Carpet) (Sq. Ft.)', formatAreaValue(this.getF('flatAreaApprovedPlan'), 'Sq. ft.'));
-    this.drawSuryodayRow('2', 'Area as per Site Measurement (Carpet) (Sq. Ft.)', formatAreaValue(this.getF('flatAreaSiteMeasurement', 'NA'), 'Sq. ft.'));
-    this.drawSuryodayRow('3', 'Area as per Document (Capert/BUA/SBUA) (Sq. Ft.)', formatAreaValue(this.getF('flatAreaDocument', 'NA'), 'Sq. ft.'));
-    this.drawSuryodayRow('4', 'Super Built up Area (Sq. Ft.) based on ---- (Derive the calculation)', formatAreaValue(this.getF('flatSuperBuiltUpArea', 'NA'), 'Sq. ft.'));
-    this.drawSuryodayRow('5', 'Deviation from sanction plan/building byelaws (if any)', this.getF('flatDeviation', 'NA'));
+    this.drawSuryodayRow('1', 'Area as per Approved Plan (Carpet) (Sq.ft.)', formatAreaValue(this.getF('flatAreaApprovedPlan'), 'Sq.ft.'));
+    this.drawSuryodayRow('2', 'Area as per Site Measurement (Carpet) (Sq.ft.)', formatAreaValue(this.getF('flatAreaSiteMeasurement', '-'), 'Sq.ft.'));
+    this.drawSuryodayRow('3', 'Area as per Document (Capert/BUA/SBUA) (Sq.ft.)', formatAreaValue(this.getF('flatAreaDocument', '-'), 'Sq.ft.'));
+    this.drawSuryodayRow('4', 'Super Built up Area (Sq.ft.) based on ---- (Derive the calculation)', formatAreaValue(this.getF('flatSuperBuiltUpArea', '-'), 'Sq.ft.'));
+    this.drawSuryodayRow('5', 'Deviation from sanction plan/building byelaws (if any)', this.getF('flatDeviation', '-'));
     this.drawSuryodayRow('6', 'Risk of demolition (valuers views) (Nil, Low/High/Medium)', this.getF('flatRiskDemolition', 'No'));
 
     // ═══════════════════════════════════════════════
@@ -365,12 +368,12 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
 
     this.checkPageBreak(50);
     this.drawKeyValueRow([
-      { label: 'Super Built-Up Area (Sq. Ft.)', value: 'Rate adopted', labelWidth: 140, valueWidth: 110, labelBold: true, highlight: true },
+      { label: 'Super Built-Up Area (Sq.ft.)', value: 'Rate adopted', labelWidth: 140, valueWidth: 110, labelBold: true, highlight: true },
       { label: 'Other Amenities', value: 'Present Market value', labelWidth: 120, valueWidth: CONTENT_W - 140 - 110 - 120, labelBold: true, highlight: true },
     ]);
 
     this.drawKeyValueRow([
-      { label: isNAVal(rawSalesSbua) ? 'NA' : (formatAreaValue(salesSbua, 'Sq. ft.') || `${salesSbua}`), value: isNAVal(rawSalesRate) ? 'NA' : (formatRatePerUnitValue(salesRate, 'Sq.ft.') || `Rs. ${salesRate}`), labelWidth: 140, valueWidth: 110 },
+      { label: isNAVal(rawSalesSbua) ? 'NA' : (formatAreaValue(salesSbua, 'Sq.ft.') || `${salesSbua}`), value: isNAVal(rawSalesRate) ? 'NA' : (formatRatePerUnitValue(salesRate, 'Sq.ft.') || `Rs. ${salesRate}`), labelWidth: 140, valueWidth: 110 },
       { label: isNAVal(rawSalesAmenities) ? 'NA' : (salesAmenities ? formatRupeesValue(salesAmenities) : 'Rs. -'), value: isSalesNA ? 'NA' : (salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : 'Rs. -'), labelWidth: 120, valueWidth: CONTENT_W - 140 - 110 - 120, valueBold: true },
     ]);
 
@@ -381,7 +384,7 @@ export class PDFSuryodayRenderer extends PDFBankRenderer {
     this.drawSuryodayRow('1', 'Fair Market Value of the property after 100% Completed', sFmvComp ? formatRupeesValue(sFmvComp) : (isSalesNA ? 'NA' : (salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : '')));
     this.drawSuryodayRow('2', 'Stage of Construction', this.getF('salesStage', ''));
     this.drawSuryodayRow('3', 'Fair Market Value of the Property as on Present Stage of Construction.', sFmvPres ? formatRupeesValue(sFmvPres) : (isSalesNA ? 'NA' : (salesMktVal ? `Rs. ${formatIndianCurrency(salesMktVal)}` : '')));
-    this.drawSuryodayRow('4', 'Forced/distress sale value (80%) on Present Fair Market Value.', sDistress ? formatRupeesValue(sDistress) : (isSalesNA ? 'NA' : (salesMktVal ? `Rs. ${formatIndianCurrency(calculatePercentageValue(salesMktVal, 80))}` : '')));
+    this.drawSuryodayRow('4', `Forced/distress sale value (${dPctRaw}%) on Present Fair Market Value.`, sDistress ? formatRupeesValue(sDistress) : (isSalesNA ? 'NA' : (salesMktVal ? `Rs. ${formatIndianCurrency(calculatePercentageValue(salesMktVal, effectiveDPct))}` : '')));
     this.drawSuryodayRow('5', 'Replacement value for insurance purposes', sInsur ? formatRupeesValue(sInsur) : (isSalesNA ? 'NA' : ''));
 
     // ═══════════════════════════════════════════════

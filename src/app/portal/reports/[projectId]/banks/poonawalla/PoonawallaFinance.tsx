@@ -121,7 +121,7 @@ export function AutoResizeTextarea({
       readOnly={readOnly}
       placeholder={placeholder}
       title={title}
-      className={`${inputCls} overflow-hidden resize-none transition-[height] duration-100 ${className}`}
+      className={`${inputCls} text-justify overflow-hidden resize-none transition-[height] duration-100 ${className}`}
     />
   );
 }
@@ -376,7 +376,9 @@ function ValueOfThePropertySection({
     ? parseNum(fields.poonawallaMarketValueManual)
     : autoMarketValue;
 
-  const autoDistressValue = Math.round(effectiveMarketValue * 0.8);
+  const dPctNumCover = parseFloat(String(fields.poonawallaDistressPct ?? '80').trim());
+  const effectiveDistressPctCover = !isNaN(dPctNumCover) ? dPctNumCover : 80;
+  const autoDistressValue = Math.round(effectiveMarketValue * (effectiveDistressPctCover / 100));
   const effectiveDistressValue = fields.poonawallaDistressValueEdit
     ? parseNum(fields.poonawallaDistressValueManual)
     : autoDistressValue;
@@ -454,13 +456,27 @@ function ValueOfThePropertySection({
             label={
               <div className="flex items-center justify-between w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                  DISTRESS SALE VALUE
+                  DISTRESS SALE VALUE ({String(fields.poonawallaDistressPct ?? '80').trim() || '0'}%)
                 </span>
-                <EditSwitch
-                  checked={Boolean(fields.poonawallaDistressValueEdit)}
-                  onChange={(checked) => handleChange('poonawallaDistressValueEdit', checked)}
-                  disabled={isReadOnly}
-                />
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 bg-white border border-emerald-300 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.poonawallaDistressPct ?? '80'}
+                      onChange={(e) => handleChange('poonawallaDistressPct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-emerald-800 outline-none bg-transparent"
+                      title="Distress Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-emerald-700">%</span>
+                  </div>
+                  <EditSwitch
+                    checked={Boolean(fields.poonawallaDistressValueEdit)}
+                    onChange={(checked) => handleChange('poonawallaDistressValueEdit', checked)}
+                    disabled={isReadOnly}
+                  />
+                </div>
               </div>
             }
           >
@@ -480,7 +496,7 @@ function ValueOfThePropertySection({
             ) : (
               <LockedFieldWrapper
                 isLocked={true}
-                tooltipMessage="Auto calculating from Market Value * 0.80"
+                tooltipMessage={`Auto calculating from Market Value * ${effectiveDistressPctCover}%`}
               >
                 <input
                   type="text"
@@ -1470,7 +1486,7 @@ function SanctionPlanAndDocumentsSection({
               value={fields.poonawallaAreaNA ? 'NA' : fields.poonawallaArea ?? ''}
               onChange={(e) => handleChange('poonawallaArea', e.target.value)}
               disabled={isReadOnly || Boolean(fields.poonawallaAreaNA)}
-              placeholder={fields.poonawallaAreaNA ? 'NA' : 'Enter Area (e.g. 1500 Sq.ft)...'}
+              placeholder={fields.poonawallaAreaNA ? 'NA' : 'Enter Area (e.g. 1500 Sq.ft.)...'}
             />
           </Field>
 
@@ -2438,20 +2454,7 @@ function BuildingDetailsSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Remarks on view from property
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.poonawallaRemarksOnViewNA)}
-                  onChange={(checked) => {
-                    handleChange('poonawallaRemarksOnViewNA', checked);
-                    if (checked) {
-                      handleChange('poonawallaRemarksOnView', 'NA');
-                      handleChange('remarksOnView', 'NA');
-                    } else {
-                      handleChange('poonawallaRemarksOnView', '');
-                      handleChange('remarksOnView', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
             span={2}
@@ -2927,34 +2930,15 @@ function BuildingDetailsSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Electricity Meter No.
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.poonawallaElectricityMeterNoNA)}
-                  onChange={(checked) => {
-                    handleChange('poonawallaElectricityMeterNoNA', checked);
-                    if (checked) {
-                      handleChange('poonawallaElectricityMeterNo', 'NA');
-                      handleChange('electricityMeterNo', 'NA');
-                    } else {
-                      handleChange('poonawallaElectricityMeterNo', '');
-                      handleChange('electricityMeterNo', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
             <input
               type="text"
-              className={`${inputCls} ${
-                fields.poonawallaElectricityMeterNoNA
-                  ? 'bg-gray-100 text-gray-500 font-semibold cursor-not-allowed'
-                  : ''
-              }`}
+              className={`${inputCls} ${''}`}
               value={
-                fields.poonawallaElectricityMeterNoNA
-                  ? 'NA'
-                  : fields.poonawallaElectricityMeterNo ??
+                fields.poonawallaElectricityMeterNo ??
                     fields.electricityMeterNo ??
                     ''
               }
@@ -2962,11 +2946,9 @@ function BuildingDetailsSection({
                 handleChange('poonawallaElectricityMeterNo', e.target.value);
                 handleChange('electricityMeterNo', e.target.value);
               }}
-              disabled={isReadOnly || Boolean(fields.poonawallaElectricityMeterNoNA)}
+              disabled={isReadOnly}
               placeholder={
-                fields.poonawallaElectricityMeterNoNA
-                  ? 'NA'
-                  : 'Enter Electricity Meter No...'
+                'Enter Electricity Meter No...'
               }
             />
           </Field>
@@ -3059,10 +3041,10 @@ function FloorWiseAreaSection({
                   Floor
                 </th>
                 <th className="p-3 border-r border-indigo-200">
-                  Actual (In Sqft.)
+                  Actual (In Sq.ft.)
                 </th>
                 <th className="p-3">
-                  Permissible (In Sqft.)
+                  Permissible (In Sq.ft.)
                 </th>
               </tr>
             </thead>
@@ -3109,10 +3091,10 @@ function FloorWiseAreaSection({
                   Total (Sum)
                 </td>
                 <td className="p-3 border-r border-indigo-200 text-sm md:text-base font-extrabold text-indigo-900">
-                  {autoTotalActual > 0 ? `${autoTotalActual.toLocaleString('en-IN')} Sqft.` : '0 Sqft.'}
+                  {autoTotalActual > 0 ? `${autoTotalActual.toLocaleString('en-IN')} Sq.ft.` : '0 Sq.ft.'}
                 </td>
                 <td className="p-3 text-sm md:text-base font-extrabold text-indigo-900">
-                  {autoTotalPermissible > 0 ? `${autoTotalPermissible.toLocaleString('en-IN')} Sqft.` : '0 Sqft.'}
+                  {autoTotalPermissible > 0 ? `${autoTotalPermissible.toLocaleString('en-IN')} Sq.ft.` : '0 Sq.ft.'}
                 </td>
               </tr>
             </tfoot>
@@ -3143,7 +3125,7 @@ function FloorWiseAreaSection({
             label={
               <div className="flex items-center justify-between w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                  Total Actual (In Sqft)(G+2)
+                  Total Actual (In Sq.ft.)(G+2)
                 </span>
                 <EditSwitch
                   checked={Boolean(fields.poonawallaTotalActualAreaEdit)}
@@ -3183,8 +3165,8 @@ function FloorWiseAreaSection({
                   className={`${inputCls} bg-amber-50/70 border-amber-300 font-bold text-gray-900 text-base md:text-lg cursor-not-allowed`}
                   value={
                     autoTotalActual > 0
-                      ? `${autoTotalActual.toLocaleString('en-IN')} Sqft.`
-                      : '0 Sqft.'
+                      ? `${autoTotalActual.toLocaleString('en-IN')} Sq.ft.`
+                      : '0 Sq.ft.'
                   }
                 />
               </LockedFieldWrapper>
@@ -3196,7 +3178,7 @@ function FloorWiseAreaSection({
             label={
               <div className="flex items-center justify-between w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                  Total Permissible (In Sqft)(G+1)
+                  Total Permissible (In Sq.ft.)(G+1)
                 </span>
                 <EditSwitch
                   checked={Boolean(fields.poonawallaTotalPermissibleAreaEdit)}
@@ -3236,8 +3218,8 @@ function FloorWiseAreaSection({
                   className={`${inputCls} bg-amber-50/70 border-amber-300 font-bold text-gray-900 text-base md:text-lg cursor-not-allowed`}
                   value={
                     autoTotalPermissible > 0
-                      ? `${autoTotalPermissible.toLocaleString('en-IN')} Sqft.`
-                      : '0 Sqft.'
+                      ? `${autoTotalPermissible.toLocaleString('en-IN')} Sq.ft.`
+                      : '0 Sq.ft.'
                   }
                 />
               </LockedFieldWrapper>
@@ -3278,7 +3260,7 @@ function FloorWiseAreaSection({
           <Field
             label={
               <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                Saleable (In Sqft)
+                Saleable (In Sq.ft.)
               </span>
             }
           >
@@ -3295,7 +3277,7 @@ function FloorWiseAreaSection({
                 handleChange('saleableArea', e.target.value);
               }}
               disabled={isReadOnly}
-              placeholder={autoSaleable > 0 ? `${autoSaleable} Sqft.` : 'Enter Saleable area in Sqft...'}
+              placeholder={autoSaleable > 0 ? `${autoSaleable} Sq.ft.` : 'Enter Saleable area in Sq.ft...'}
             />
           </Field>
 
@@ -3651,11 +3633,11 @@ function ConstructedAreaRatesSection({
             />
           </Field>
 
-          {/* Construction /Composite Rate (sqft): Input Box (Numeric) */}
+          {/* Construction /Composite Rate (Sq.ft.): Input Box (Numeric) */}
           <Field
             label={
               <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                Construction /Composite Rate (sqft)
+                Construction /Composite Rate (Sq.ft.)
               </span>
             }
           >
@@ -3905,7 +3887,9 @@ function ValueExtraAmenitiesSection({
     ? parseNum(fields.poonawallaMarketValueManual)
     : autoMarketValue;
 
-  const autoForcedSaleValue = Math.round(effectiveMarketValue * 0.8);
+  const dPctNumVal = parseFloat(String(fields.poonawallaDistressPct ?? '80').trim());
+  const effectiveDistressPctVal = !isNaN(dPctNumVal) ? dPctNumVal : 80;
+  const autoForcedSaleValue = Math.round(effectiveMarketValue * (effectiveDistressPctVal / 100));
   const effectiveForcedSaleValue = fields.poonawallaDistressValueEdit
     ? parseNum(fields.poonawallaDistressValueManual)
     : autoForcedSaleValue;
@@ -4028,19 +4012,7 @@ function ValueExtraAmenitiesSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Power Backup
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.poonawallaPowerBackupNA)}
-                  onChange={(checked) => {
-                    handleChange('poonawallaPowerBackupNA', checked);
-                    if (checked) {
-                      handleChange('poonawallaPowerBackupIncluded', false);
-                      handleChange('poonawallaPowerBackupAmount', 'NA');
-                    } else {
-                      handleChange('poonawallaPowerBackupAmount', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
@@ -4098,19 +4070,7 @@ function ValueExtraAmenitiesSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Club Membership
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.poonawallaClubMembershipNA)}
-                  onChange={(checked) => {
-                    handleChange('poonawallaClubMembershipNA', checked);
-                    if (checked) {
-                      handleChange('poonawallaClubMembershipIncluded', false);
-                      handleChange('poonawallaClubMembershipAmount', 'NA');
-                    } else {
-                      handleChange('poonawallaClubMembershipAmount', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
@@ -4168,19 +4128,7 @@ function ValueExtraAmenitiesSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Other
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.poonawallaOtherAmenitiesNA)}
-                  onChange={(checked) => {
-                    handleChange('poonawallaOtherAmenitiesNA', checked);
-                    if (checked) {
-                      handleChange('poonawallaOtherAmenitiesIncluded', false);
-                      handleChange('poonawallaOtherAmenitiesAmount', 'NA');
-                    } else {
-                      handleChange('poonawallaOtherAmenitiesAmount', '');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
@@ -4368,15 +4316,29 @@ function ValueExtraAmenitiesSection({
             label={
               <div className="flex items-center justify-between w-full">
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
-                  Forced Sale Value(80%)
+                  Forced Sale Value ({String(fields.poonawallaDistressPct ?? '80').trim() || '0'}%)
                 </span>
-                <EditSwitch
-                  checked={Boolean(fields.poonawallaDistressValueEdit)}
-                  onChange={(checked) =>
-                    handleChange('poonawallaDistressValueEdit', checked)
-                  }
-                  disabled={isReadOnly}
-                />
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 bg-white border border-lime-400 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.poonawallaDistressPct ?? '80'}
+                      onChange={(e) => handleChange('poonawallaDistressPct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-lime-800 outline-none bg-transparent"
+                      title="Forced Sale Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-lime-700">%</span>
+                  </div>
+                  <EditSwitch
+                    checked={Boolean(fields.poonawallaDistressValueEdit)}
+                    onChange={(checked) =>
+                      handleChange('poonawallaDistressValueEdit', checked)
+                    }
+                    disabled={isReadOnly}
+                  />
+                </div>
               </div>
             }
           >
@@ -4402,7 +4364,7 @@ function ValueExtraAmenitiesSection({
             ) : (
               <LockedFieldWrapper
                 isLocked={true}
-                tooltipMessage="Auto calculating from Market Value * 0.80"
+                tooltipMessage={`Auto calculating from Market Value * ${effectiveDistressPctVal}%`}
               >
                 <input
                   type="text"
@@ -4532,18 +4494,7 @@ function ValueExtraAmenitiesSection({
                 <span className="font-semibold text-gray-700 text-xs md:text-sm">
                   Seismic zone (I/II/III/IV/V)
                 </span>
-                <NaCheckbox
-                  checked={Boolean(fields.poonawallaSeismicZoneNA)}
-                  onChange={(checked) => {
-                    handleChange('poonawallaSeismicZoneNA', checked);
-                    if (checked) {
-                      handleChange('poonawallaSeismicZone', 'NA');
-                    } else {
-                      handleChange('poonawallaSeismicZone', 'III');
-                    }
-                  }}
-                  disabled={isReadOnly}
-                />
+                
               </div>
             }
           >
@@ -5080,7 +5031,7 @@ function DeclarationAndSignatorySection({
                       disabled={isReadOnly}
                       className="mt-0.5 h-4 w-4 rounded border-gray-300 text-rose-600 focus:ring-rose-500 shrink-0"
                     />
-                    <span className="text-xs md:text-sm font-medium text-gray-800 leading-snug">
+                    <span className="text-xs md:text-sm font-medium text-gray-800 leading-snug text-justify">
                       {text}
                     </span>
                   </div>
@@ -5185,7 +5136,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     { id: 'poonawalla-section-5', title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS' },
     { id: 'poonawalla-section-6', title: 'Boundaries as Per Documents & Site' },
     { id: 'poonawalla-section-7', title: 'Building details' },
-    { id: 'poonawalla-section-8', title: 'Floor Wise Area (In Sqft.)' },
+    { id: 'poonawalla-section-8', title: 'Floor Wise Area (In Sq.ft.)' },
     { id: 'poonawalla-section-9', title: 'Description of Constructed Area and Rates' },
     { id: 'poonawalla-section-10', title: 'Value of Extra Amenities' },
     { id: 'poonawalla-section-11', title: 'Floorwise Details of Usage of Property' },
@@ -5277,7 +5228,7 @@ export const POONAWALLA_FINANCE_CONFIG: BankConfig = {
     },
     {
       id: 'poonawalla-section-8',
-      title: 'Floor Wise Area (In Sqft.)',
+      title: 'Floor Wise Area (In Sq.ft.)',
       number: 7,
       defaultOpen: true,
       render: (fields: any, handleChange: any, isReadOnly: boolean) => (

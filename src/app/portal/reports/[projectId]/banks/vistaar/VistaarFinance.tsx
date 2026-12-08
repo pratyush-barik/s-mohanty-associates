@@ -121,7 +121,7 @@ export default function VistaarFinance({
     if (!d.typeOfProperty) d.typeOfProperty = p.propertyType || '';
     if (!d.typeOfLocality) d.typeOfLocality = '';
     if (!d.occupationStatus) d.occupationStatus = 'Self Occupied';
-    if (!d.zoningMasterPlan) d.zoningMasterPlan = 'NA';
+    if (!d.zoningMasterPlan) d.zoningMasterPlan = '';
     if (!d.propertyUsage) d.propertyUsage = 'Residential';
     if (!d.plotDemarcation) d.plotDemarcation = 'Yes';
     if (!d.propertyIdentifiable) d.propertyIdentifiable = 'Yes';
@@ -130,8 +130,8 @@ export default function VistaarFinance({
     if (!d.internalFinishing) d.internalFinishing = '';
     if (!d.typeOfStructure) d.typeOfStructure = '';
     if (!d.noOfFloors) d.noOfFloors = '1';
-    if (!d.locatedOnFloor) d.locatedOnFloor = 'NA';
-    if (!d.totalFlats) d.totalFlats = 'NA';
+    if (!d.locatedOnFloor) d.locatedOnFloor = '';
+    if (!d.totalFlats) d.totalFlats = '';
     if (!d.externalFinishing) d.externalFinishing = '';
     if (!d.constructionStage) d.constructionStage = '100%';
     if (!d.yearOfCompletion) d.yearOfCompletion = '';
@@ -158,25 +158,25 @@ export default function VistaarFinance({
     if (!d.boundariesMismatchReason) d.boundariesMismatchReason = '';
 
     // Setbacks & Storeys
-    if (!d.sbPermFront) d.sbPermFront = 'NA';
-    if (!d.sbPermRear) d.sbPermRear = 'NA';
-    if (!d.sbPermLeft) d.sbPermLeft = 'NA';
-    if (!d.sbPermRight) d.sbPermRight = 'NA';
+    if (!d.sbPermFront) d.sbPermFront = '';
+    if (!d.sbPermRear) d.sbPermRear = '';
+    if (!d.sbPermLeft) d.sbPermLeft = '';
+    if (!d.sbPermRight) d.sbPermRight = '';
 
-    if (!d.sbActualFront) d.sbActualFront = 'NA';
-    if (!d.sbActualRear) d.sbActualRear = 'NA';
-    if (!d.sbActualLeft) d.sbActualLeft = 'NA';
-    if (!d.sbActualRight) d.sbActualRight = 'NA';
+    if (!d.sbActualFront) d.sbActualFront = '';
+    if (!d.sbActualRear) d.sbActualRear = '';
+    if (!d.sbActualLeft) d.sbActualLeft = '';
+    if (!d.sbActualRight) d.sbActualRight = '';
 
-    if (!d.heightPermissible) d.heightPermissible = 'NA';
+    if (!d.heightPermissible) d.heightPermissible = '';
     if (!d.heightActual) d.heightActual = '';
 
     // Built-up Area
-    if (!d.buaBasementAccom) d.buaBasementAccom = 'NA';
-    if (!d.buaBasementCarpet) d.buaBasementCarpet = 'NA';
-    if (!d.buaBasementActual) d.buaBasementActual = 'NA';
-    if (!d.buaBasementPerm) d.buaBasementPerm = 'NA';
-    if (!d.buaBasementAdopted) d.buaBasementAdopted = 'NA';
+    if (!d.buaBasementAccom) d.buaBasementAccom = '';
+    if (!d.buaBasementCarpet) d.buaBasementCarpet = '';
+    if (!d.buaBasementActual) d.buaBasementActual = '';
+    if (!d.buaBasementPerm) d.buaBasementPerm = '';
+    if (!d.buaBasementAdopted) d.buaBasementAdopted = '';
 
     if (!d.buaGFAccom) d.buaGFAccom = '';
     if (!d.buaGFCarpet) d.buaGFCarpet = '';
@@ -184,20 +184,20 @@ export default function VistaarFinance({
     if (!d.buaGFPerm) d.buaGFPerm = '';
     if (!d.buaGFAdopted) d.buaGFAdopted = '';
 
-    if (!d.buaTotalAccom) d.buaTotalAccom = 'NA';
+    if (!d.buaTotalAccom) d.buaTotalAccom = '';
     if (!d.buaTotalCarpet) d.buaTotalCarpet = '';
     if (!d.buaTotalActual) d.buaTotalActual = '';
     if (!d.buaTotalPerm) d.buaTotalPerm = '';
     if (!d.buaTotalAdopted) d.buaTotalAdopted = '';
 
-    if (!d.violationObserved) d.violationObserved = 'NA';
+    if (!d.violationObserved) d.violationObserved = '';
 
     // Plan & Cost
-    if (!d.constructionAsPerPlan) d.constructionAsPerPlan = 'NA';
+    if (!d.constructionAsPerPlan) d.constructionAsPerPlan = '';
     if (!d.planApprovalDetails) d.planApprovalDetails = '';
-    if (!d.constructionPermissionNo) d.constructionPermissionNo = 'NA';
-    if (!d.approvalViolations) d.approvalViolations = 'NA';
-    if (!d.confirmingByelaws) d.confirmingByelaws = 'NA';
+    if (!d.constructionPermissionNo) d.constructionPermissionNo = '';
+    if (!d.approvalViolations) d.approvalViolations = '';
+    if (!d.confirmingByelaws) d.confirmingByelaws = '';
 
     if (!d.estimatedCostTotal) d.estimatedCostTotal = 'NA';
     if (!d.estimatedCostRate) d.estimatedCostRate = 'NA';
@@ -219,14 +219,14 @@ export default function VistaarFinance({
     if (!d.distressValue100) d.distressValue100 = '';
     if (!d.distressValueStage) d.distressValueStage = '';
 
-    if (!d.commercialSBUA) d.commercialSBUA = 'NA';
-    if (!d.compositeRate) d.compositeRate = 'NA';
-    if (!d.totalCommercialMV) d.totalCommercialMV = 'NA';
+    if (!d.commercialSBUA) d.commercialSBUA = '';
+    if (!d.compositeRate) d.compositeRate = '';
+    if (!d.totalCommercialMV) d.totalCommercialMV = '';
 
     if (!d.govtRateLand) d.govtRateLand = '';
     if (!d.landValueGovt) d.landValueGovt = 'NA';
-    if (!d.govtRateFlats) d.govtRateFlats = 'NA';
-    if (!d.flatValueGovt) d.flatValueGovt = 'NA';
+    if (!d.govtRateFlats) d.govtRateFlats = '';
+    if (!d.flatValueGovt) d.flatValueGovt = '';
 
     if (!d.latitude) d.latitude = p.latitude || '';
     if (!d.longitude) d.longitude = p.longitude || '';
@@ -266,12 +266,14 @@ export default function VistaarFinance({
       const bua = constNA ? 0 : parseSafeFloat(String(next.adoptableBUASqft || 0)) || 0;
       const constRate = constNA ? 0 : parseSafeFloat(String(next.constructionRatePerSqft || 0)) || 0;
 
+      const dPctNum = parseFloat(String(next.distressPct ?? '75').trim());
+      const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 75;
       const calcLandVal = Math.round(landArea * recRateLand);
       const calcConstVal = Math.round(bua * constRate);
       const calcMV = calcLandVal + calcConstVal;
-      const calcDistress = Math.round(calcMV * 0.75);
+      const calcDistress = Math.round(calcMV * (effectiveDPct / 100));
 
-      if (['landAreaSqft', 'recRateLandPerSqft', 'adoptableBUASqft', 'constructionRatePerSqft'].includes(key)) {
+      if (['landAreaSqft', 'recRateLandPerSqft', 'adoptableBUASqft', 'constructionRatePerSqft', 'distressPct'].includes(key)) {
         next.totalLandValue = landNA ? 'NA' : String(calcLandVal);
         next.totalConstValue100 = constNA ? 'NA' : String(calcConstVal);
         next.totalConstValueStage = constNA ? 'NA' : String(calcConstVal);
@@ -851,10 +853,10 @@ export default function VistaarFinance({
                   <tr>
                     <th className="px-3 py-2 text-left">Floor</th>
                     <th className="px-3 py-2 text-left">Accommodation</th>
-                    <th className="px-3 py-2 text-left">Carpet Area (Sft)</th>
-                    <th className="px-3 py-2 text-left">Actual BUA / SBUA (Sft)</th>
-                    <th className="px-3 py-2 text-left">Permissible BUA (Sft)</th>
-                    <th className="px-3 py-2 text-left font-semibold">Adopted BUA (Sft)</th>
+                    <th className="px-3 py-2 text-left">Carpet Area (Sq.ft.)</th>
+                    <th className="px-3 py-2 text-left">Actual BUA / SBUA (Sq.ft.)</th>
+                    <th className="px-3 py-2 text-left">Permissible BUA (Sq.ft.)</th>
+                    <th className="px-3 py-2 text-left font-semibold">Adopted BUA (Sq.ft.)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
@@ -921,10 +923,10 @@ export default function VistaarFinance({
               <Field label="Estimated Cost (In Rs)">
                 <UnitInput prefix="Rs." naToggle value={fields.estimatedCostTotal} onChange={(v) => updateField('estimatedCostTotal', v)} disabled={isReadOnly} />
               </Field>
-              <Field label="Estimated Cost (Rs per Sqft)">
+              <Field label="Estimated Cost (Rs./Sq.ft.)">
                 <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.estimatedCostRate} onChange={(v) => updateField('estimatedCostRate', v)} disabled={isReadOnly} />
               </Field>
-              <Field label="Justified Estimated Cost (Rs per Sqft)">
+              <Field label="Justified Estimated Cost (Rs./Sq.ft.)">
                 <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.justifiedCostRate} onChange={(v) => updateField('justifiedCostRate', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Adoptable Estimated Cost (In Rs)">
@@ -938,7 +940,7 @@ export default function VistaarFinance({
         <div id="vistaar-sec-valuation">
           <Section title="Valuation of Property (Fair Market Valuation / Distress Valuation)" number={6}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-              <Field label="Land Area (In Sqft)">
+              <Field label="Land Area (In Sq.ft.)">
                 <UnitInput
                   suffix="Sq.ft."
                   naToggle
@@ -947,7 +949,7 @@ export default function VistaarFinance({
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="Adoptable Built-up Area (Sqft)">
+              <Field label="Adoptable Built-up Area (Sq.ft.)">
                 <UnitInput
                   suffix="Sq.ft."
                   naToggle
@@ -965,7 +967,7 @@ export default function VistaarFinance({
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="Recommended Rate of Land (Rs/Sqft)">
+              <Field label="Recommended Rate of Land (Rs./Sq.ft.)">
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
@@ -975,7 +977,7 @@ export default function VistaarFinance({
                   disabled={isReadOnly}
                 />
               </Field>
-              <Field label="Construction Cost (Rs per Sqft)">
+              <Field label="Construction Cost (Rs./Sq.ft.)">
                 <UnitInput
                   prefix="Rs."
                   suffix="/Sq.ft."
@@ -1026,12 +1028,26 @@ export default function VistaarFinance({
                   {fields.marketValueStage === 'NA' ? 'NA' : formatIndianCurrency(fields.marketValueStage)}
                 </div>
               </Field>
-              <Field label="Distress Value @ 75% (100% complete)">
-                <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
-                  {fields.distressValue100 === 'NA' ? 'NA' : formatIndianCurrency(fields.distressValue100)}
+              <Field label={`Distress Value @ ${String(fields.distressPct ?? '75').trim() || '0'}% (100% complete)`}>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                    {fields.distressValue100 === 'NA' ? 'NA' : formatIndianCurrency(fields.distressValue100)}
+                  </div>
+                  <div className="flex items-center gap-1 bg-white dark:bg-slate-900 border border-blue-300 dark:border-blue-700 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.distressPct ?? '75'}
+                      onChange={(e) => updateField('distressPct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-blue-700 dark:text-blue-300 outline-none bg-transparent"
+                      title="Distress Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">%</span>
+                  </div>
                 </div>
               </Field>
-              <Field label="Distress Value @ 75% (As on date)">
+              <Field label={`Distress Value @ ${String(fields.distressPct ?? '75').trim() || '0'}% (As on date)`}>
                 <div className="text-lg font-bold text-blue-600 dark:text-blue-400">
                   {fields.distressValueStage === 'NA' ? 'NA' : formatIndianCurrency(fields.distressValueStage)}
                 </div>
@@ -1039,7 +1055,7 @@ export default function VistaarFinance({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Field label="Govt Guideline Rate Land (Rs/Sqft)">
+              <Field label="Govt Guideline Rate Land (Rs./Sq.ft.)">
                 <UnitInput prefix="Rs." suffix="/Sq.ft." naToggle value={fields.govtRateLand} onChange={(v) => updateField('govtRateLand', v)} disabled={isReadOnly} />
               </Field>
               <Field label="Land Value as per Govt Rate (Rs)">
@@ -1062,7 +1078,7 @@ export default function VistaarFinance({
               <Field label="Detailed Remarks & Observation">
                 <textarea
                   rows={5}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.remarks || ''}
                   onChange={(e) => updateField('remarks', e.target.value)}
                   disabled={isReadOnly}

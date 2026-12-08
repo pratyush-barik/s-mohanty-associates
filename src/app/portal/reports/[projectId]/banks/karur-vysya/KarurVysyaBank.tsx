@@ -220,6 +220,10 @@ export default function KarurVysyaBank({
       declarations: f.declarations || DEFAULT_DECLARATIONS,
       visitedPersonName: f.visitedPersonName || '',
 
+      // Section 9 Percentage Controls
+      realizablePct: f.realizablePct !== undefined && String(f.realizablePct).trim() !== '' ? String(f.realizablePct) : '90',
+      distressPct: f.distressPct !== undefined && String(f.distressPct).trim() !== '' ? String(f.distressPct) : '80',
+
       // Annexures
       propertyImages: f.propertyImages || [],
       propertyImageNames: f.propertyImageNames || [],
@@ -274,8 +278,10 @@ export default function KarurVysyaBank({
   }, [form.valSayTotal, exactTotal]);
 
   // Section 9 Metrics
-  const realizableValue = useMemo(() => calculatePercentageValue(sayTotalNum, 90), [sayTotalNum]);
-  const distressValue = useMemo(() => calculatePercentageValue(sayTotalNum, 80), [sayTotalNum]);
+  const realizablePctNum = parseSafeFloat(form.realizablePct ?? '90');
+  const distressPctNum = parseSafeFloat(form.distressPct ?? '80');
+  const realizableValue = useMemo(() => calculatePercentageValue(sayTotalNum, realizablePctNum), [sayTotalNum, realizablePctNum]);
+  const distressValue = useMemo(() => calculatePercentageValue(sayTotalNum, distressPctNum), [sayTotalNum, distressPctNum]);
   const insurableValue = useMemo(() => sumDecimals([shedValue, rccValue]), [shedValue, rccValue]);
 
   // Upload Handlers
@@ -651,7 +657,7 @@ export default function KarurVysyaBank({
                 <Field label="Property Address as per Initiation">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={form.propertyAddressInitiation}
                     onChange={e => updateField('propertyAddressInitiation', e.target.value)}
                     disabled={isReadOnly}
@@ -660,7 +666,7 @@ export default function KarurVysyaBank({
                 <Field label="Property Address as per Site">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={form.propertyAddressSite}
                     onChange={e => updateField('propertyAddressSite', e.target.value)}
                     disabled={isReadOnly}
@@ -669,7 +675,7 @@ export default function KarurVysyaBank({
                 <Field label="Property Address as per Documents">
                   <textarea
                     rows={3}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={form.propertyAddressDocs}
                     onChange={e => updateField('propertyAddressDocs', e.target.value)}
                     disabled={isReadOnly}
@@ -1124,7 +1130,7 @@ export default function KarurVysyaBank({
                 <Field label="Approved Building Plans Details">
                   <textarea
                     rows={4}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={form.approvedBuildingPlans}
                     onChange={e => updateField('approvedBuildingPlans', e.target.value)}
                     disabled={isReadOnly}
@@ -1144,7 +1150,7 @@ export default function KarurVysyaBank({
               <Field label="Ownership Proof (Multi-Deed Matrix)">
                 <textarea
                   rows={8}
-                  className={`${inputCls} font-mono text-xs leading-relaxed`}
+                  className={`${inputCls} font-mono text-xs leading-relaxed text-justify`}
                   value={form.ownershipProof}
                   onChange={e => updateField('ownershipProof', e.target.value)}
                   disabled={isReadOnly}
@@ -1154,7 +1160,7 @@ export default function KarurVysyaBank({
               <Field label="Other documents (Land Conversion & Composite Plans)">
                 <textarea
                   rows={6}
-                  className={`${inputCls} font-mono text-xs leading-relaxed`}
+                  className={`${inputCls} font-mono text-xs leading-relaxed text-justify`}
                   value={form.otherDocuments}
                   onChange={e => updateField('otherDocuments', e.target.value)}
                   disabled={isReadOnly}
@@ -1291,8 +1297,8 @@ export default function KarurVysyaBank({
                   <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                     <tr>
                       <th className="px-4 py-2.5 w-48">Item</th>
-                      <th className="px-4 py-2.5 w-40">Area (Sq. ft.)</th>
-                      <th className="px-4 py-2.5 w-40">Rate (Rs / Sq. ft.)</th>
+                      <th className="px-4 py-2.5 w-40">Area (Sq.ft.)</th>
+                      <th className="px-4 py-2.5 w-40">Rate (Rs./Sq.ft.)</th>
                       <th className="px-4 py-2.5 text-right">Subtotal Value (Rs)</th>
                     </tr>
                   </thead>
@@ -1420,6 +1426,7 @@ export default function KarurVysyaBank({
                     disabled={isReadOnly}
                     prefix="Rs."
                     allowDecimal={false}
+                    naToggle
                   />
                   <p className="text-xs text-slate-500 mt-1">Adopted as final Fair Market Value (FMV)</p>
                 </Field>
@@ -1543,10 +1550,20 @@ export default function KarurVysyaBank({
                 </div>
 
                 {/* Realizable Value Card */}
-                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Total Realizable Value</span>
-                    <span className="text-xs px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold">90% of FMV</span>
+                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2">
+                  <div className="flex justify-between items-center gap-2">
+                    <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+                      Total Realizable Value ({form.realizablePct || '0'}% of FMV)
+                    </span>
+                    <div className="w-28 shrink-0">
+                      <UnitInput
+                        value={form.realizablePct}
+                        onChange={val => updateField('realizablePct', sanitizePercentage(val))}
+                        disabled={isReadOnly}
+                        suffix="% FMV"
+                        inputClassName="py-1 px-2 text-xs font-bold text-emerald-800 text-right"
+                      />
+                    </div>
                   </div>
                   <div className="text-2xl font-black text-emerald-950 font-mono">
                     ₹ {formatIndianCurrency(realizableValue)}
@@ -1557,10 +1574,20 @@ export default function KarurVysyaBank({
                 </div>
 
                 {/* Distress Value Card */}
-                <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs font-bold text-amber-900 uppercase tracking-wider">Distress Value / Force Sale Value</span>
-                    <span className="text-xs px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold">80% of FMV</span>
+                <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-2">
+                  <div className="flex justify-between items-center gap-2">
+                    <span className="text-xs font-bold text-amber-900 uppercase tracking-wider">
+                      Distress Value / Force Sale Value ({form.distressPct || '0'}% of FMV)
+                    </span>
+                    <div className="w-28 shrink-0">
+                      <UnitInput
+                        value={form.distressPct}
+                        onChange={val => updateField('distressPct', sanitizePercentage(val))}
+                        disabled={isReadOnly}
+                        suffix="% FMV"
+                        inputClassName="py-1 px-2 text-xs font-bold text-amber-800 text-right"
+                      />
+                    </div>
                   </div>
                   <div className="text-2xl font-black text-amber-950 font-mono">
                     ₹ {formatIndianCurrency(distressValue)}
@@ -1593,7 +1620,7 @@ export default function KarurVysyaBank({
               <Field label="Remarks & Specific Clauses">
                 <textarea
                   rows={14}
-                  className={`${inputCls} text-xs leading-relaxed`}
+                  className={`${inputCls} text-xs leading-relaxed text-justify`}
                   value={form.remarks}
                   onChange={e => updateField('remarks', e.target.value)}
                   disabled={isReadOnly}
@@ -1608,7 +1635,7 @@ export default function KarurVysyaBank({
               <Field label="Declaration Clauses">
                 <textarea
                   rows={12}
-                  className={`${inputCls} text-xs leading-relaxed`}
+                  className={`${inputCls} text-xs leading-relaxed text-justify`}
                   value={form.declarations}
                   onChange={e => updateField('declarations', e.target.value)}
                   disabled={isReadOnly}

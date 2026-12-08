@@ -99,7 +99,7 @@ export default function SMFGIndiaFullerton({
     // Cover & Meta Header
     if (!d.propertyOwner) d.propertyOwner = p.contactName ? `${p.contactName}` : '';
     if (!d.dealNo) d.dealNo = '';
-    if (!d.vertical) d.vertical = 'NA';
+    if (!d.vertical) d.vertical = '';
     if (!d.branchName) d.branchName = '';
     if (!d.typeOfCase) d.typeOfCase = 'Mass LAP';
     if (!d.valuerName) d.valuerName = 'S MOHANTY ASSOCIATES';
@@ -137,10 +137,10 @@ export default function SMFGIndiaFullerton({
     if (!d.boundaryNorthDoc) d.boundaryNorthDoc = p.boundaryNorth || '';
     if (!d.boundarySouthDoc) d.boundarySouthDoc = p.boundarySouth || '';
 
-    if (!d.boundaryEastSketch) d.boundaryEastSketch = 'NA';
-    if (!d.boundaryWestSketch) d.boundaryWestSketch = 'NA';
-    if (!d.boundaryNorthSketch) d.boundaryNorthSketch = 'NA';
-    if (!d.boundarySouthSketch) d.boundarySouthSketch = 'NA';
+    if (!d.boundaryEastSketch) d.boundaryEastSketch = '';
+    if (!d.boundaryWestSketch) d.boundaryWestSketch = '';
+    if (!d.boundaryNorthSketch) d.boundaryNorthSketch = '';
+    if (!d.boundarySouthSketch) d.boundarySouthSketch = '';
 
     if (!d.boundaryEastSite) d.boundaryEastSite = p.boundaryEast || '';
     if (!d.boundaryWestSite) d.boundaryWestSite = p.boundaryWest || '';
@@ -161,13 +161,13 @@ export default function SMFGIndiaFullerton({
     if (!d.plotArea) d.plotArea = p.plotArea || '';
     if (!d.noOfFloors) d.noOfFloors = '';
     if (!d.floorValued) d.floorValued = '';
-    if (!d.unitsPerFloor) d.unitsPerFloor = 'NA';
+    if (!d.unitsPerFloor) d.unitsPerFloor = '';
     if (!d.liftsCount) d.liftsCount = 'Nil';
 
     if (!d.unitRooms) d.unitRooms = '';
-    if (!d.sbuaPermissible) d.sbuaPermissible = 'NA';
+    if (!d.sbuaPermissible) d.sbuaPermissible = '';
     if (!d.carpetArea) d.carpetArea = '';
-    if (!d.viewRemarks) d.viewRemarks = 'NA';
+    if (!d.viewRemarks) d.viewRemarks = '';
 
     if (!d.constructionQuality) d.constructionQuality = 'Good';
     if (!d.propertyAge) d.propertyAge = '';
@@ -184,31 +184,31 @@ export default function SMFGIndiaFullerton({
     if (!d.electricityMeterNo) d.electricityMeterNo = '';
 
     // 21. Floor Wise Area
-    if (!d.actualBuaBase) d.actualBuaBase = 'NA';
-    if (!d.actualBuaStilt) d.actualBuaStilt = 'NA';
+    if (!d.actualBuaBase) d.actualBuaBase = '';
+    if (!d.actualBuaStilt) d.actualBuaStilt = '';
     if (!d.actualBuaGround) d.actualBuaGround = '';
-    if (!d.actualBuaFirst) d.actualBuaFirst = 'NA';
-    if (!d.actualBuaSecond) d.actualBuaSecond = 'NA';
-    if (!d.actualBuaThird) d.actualBuaThird = 'NA';
+    if (!d.actualBuaFirst) d.actualBuaFirst = '';
+    if (!d.actualBuaSecond) d.actualBuaSecond = '';
+    if (!d.actualBuaThird) d.actualBuaThird = '';
 
-    if (!d.permissibleBuaBase) d.permissibleBuaBase = 'NA';
-    if (!d.permissibleBuaStilt) d.permissibleBuaStilt = 'NA';
-    if (!d.permissibleBuaGround) d.permissibleBuaGround = 'NA';
-    if (!d.permissibleBuaFirst) d.permissibleBuaFirst = 'NA';
-    if (!d.permissibleBuaSecond) d.permissibleBuaSecond = 'NA';
+    if (!d.permissibleBuaBase) d.permissibleBuaBase = '';
+    if (!d.permissibleBuaStilt) d.permissibleBuaStilt = '';
+    if (!d.permissibleBuaGround) d.permissibleBuaGround = '';
+    if (!d.permissibleBuaFirst) d.permissibleBuaFirst = '';
+    if (!d.permissibleBuaSecond) d.permissibleBuaSecond = '';
     if (!d.permissibleBuaThird) d.permissibleBuaThird = 'Nil';
 
-    if (!d.extraCoverageBase) d.extraCoverageBase = 'NA';
-    if (!d.extraCoverageStilt) d.extraCoverageStilt = 'NA';
-    if (!d.extraCoverageGround) d.extraCoverageGround = 'NA';
-    if (!d.extraCoverageFirst) d.extraCoverageFirst = 'NA';
-    if (!d.extraCoverageSecond) d.extraCoverageSecond = 'NA';
-    if (!d.extraCoverageThird) d.extraCoverageThird = 'NA';
+    if (!d.extraCoverageBase) d.extraCoverageBase = '';
+    if (!d.extraCoverageStilt) d.extraCoverageStilt = '';
+    if (!d.extraCoverageGround) d.extraCoverageGround = '';
+    if (!d.extraCoverageFirst) d.extraCoverageFirst = '';
+    if (!d.extraCoverageSecond) d.extraCoverageSecond = '';
+    if (!d.extraCoverageThird) d.extraCoverageThird = '';
 
     if (!d.totalActualBua) d.totalActualBua = '';
-    if (!d.totalPermissibleBua) d.totalPermissibleBua = 'NA';
-    if (!d.saleableArea) d.saleableArea = 'NA';
-    if (!d.compositeExtraCoverage) d.compositeExtraCoverage = 'NA';
+    if (!d.totalPermissibleBua) d.totalPermissibleBua = '';
+    if (!d.saleableArea) d.saleableArea = '';
+    if (!d.compositeExtraCoverage) d.compositeExtraCoverage = '';
 
     // 22. Valuation & Rates
     if (!d.landArea) d.landArea = '';
@@ -227,13 +227,13 @@ export default function SMFGIndiaFullerton({
     if (!d.circleRate) d.circleRate = '';
 
     // Extra Amenities
-    if (!d.amenityCarParking) d.amenityCarParking = 'NA';
-    if (!d.amenityPlc) d.amenityPlc = 'NA';
-    if (!d.amenityIdc) d.amenityIdc = 'NA';
-    if (!d.amenityEdc) d.amenityEdc = 'NA';
-    if (!d.amenityPowerBackup) d.amenityPowerBackup = 'NA';
-    if (!d.amenityClub) d.amenityClub = 'NA';
-    if (!d.amenityOther) d.amenityOther = 'NA';
+    if (!d.amenityCarParking) d.amenityCarParking = '';
+    if (!d.amenityPlc) d.amenityPlc = '';
+    if (!d.amenityIdc) d.amenityIdc = '';
+    if (!d.amenityEdc) d.amenityEdc = '';
+    if (!d.amenityPowerBackup) d.amenityPowerBackup = '';
+    if (!d.amenityClub) d.amenityClub = '';
+    if (!d.amenityOther) d.amenityOther = '';
     if (!d.totalAmenitiesCharges) d.totalAmenitiesCharges = 'Nil';
     if (!d.approxRentals) d.approxRentals = '-';
 
@@ -284,16 +284,18 @@ export default function SMFGIndiaFullerton({
       const next = { ...prev, [key]: value };
 
       // Live auto-calculation for SMFG Valuation
-      if (key === 'landArea' || key === 'landRate' || key === 'constArea' || key === 'constRate') {
+      if (key === 'landArea' || key === 'landRate' || key === 'constArea' || key === 'constRate' || key === 'distressPct') {
         const lArea = parseFloat(String(next.landArea).replace(/[^0-9.]/g, '')) || 0;
         const lRate = parseFloat(String(next.landRate).replace(/[^0-9.]/g, '')) || 0;
         const cArea = parseFloat(String(next.constArea).replace(/[^0-9.]/g, '')) || 0;
         const cRate = parseFloat(String(next.constRate).replace(/[^0-9.]/g, '')) || 0;
+        const dPctNum = parseFloat(String(next.distressPct ?? '80').trim());
+        const dPct = !isNaN(dPctNum) ? dPctNum : 80;
 
         const lVal = Math.round(lArea * lRate);
         const cVal = Math.round(cArea * cRate);
         const mVal = lVal + cVal;
-        const dVal = Math.round(mVal * 0.80);
+        const dVal = Math.round(mVal * (dPct / 100));
 
         next.landValue = lVal.toString();
         next.buildingValue = cVal.toString();
@@ -573,7 +575,7 @@ export default function SMFGIndiaFullerton({
                 <Field label="3. Address at site">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={fields.addressAtSite || ''}
                     onChange={e => handleChange('addressAtSite', e.target.value)}
                     disabled={isReadOnly}
@@ -585,7 +587,7 @@ export default function SMFGIndiaFullerton({
                 <Field label="Address as per document">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={fields.addressAsPerDocument || ''}
                     onChange={e => handleChange('addressAsPerDocument', e.target.value)}
                     disabled={isReadOnly}
@@ -837,7 +839,7 @@ export default function SMFGIndiaFullerton({
                 />
               </Field>
 
-              <Field label="Plot Area (Sqft):">
+              <Field label="Plot Area (Sq.ft.):">
                 <input
                   type="text"
                   className={`${inputCls} font-bold`}
@@ -906,6 +908,7 @@ export default function SMFGIndiaFullerton({
                   suffix="Sq.ft."
                   value={fields.carpetArea}
                   onChange={v => handleChange('carpetArea', v)}
+                  naToggle
                   disabled={isReadOnly}
                 />
               </Field>
@@ -1044,7 +1047,7 @@ export default function SMFGIndiaFullerton({
             {/* 21. Floor Wise Area (In Sqft.) Table */}
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
               <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">
-                21. Floor Wise Area (In Sqft.)
+                21. Floor Wise Area (In Sq.ft.)
               </h4>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left border-collapse border border-slate-300">
@@ -1066,7 +1069,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.actualBuaBase || 'NA'}
+                          value={fields.actualBuaBase || ''}
                           onChange={e => handleChange('actualBuaBase', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1075,7 +1078,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.actualBuaStilt || 'NA'}
+                          value={fields.actualBuaStilt || ''}
                           onChange={e => handleChange('actualBuaStilt', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1093,7 +1096,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.actualBuaFirst || 'NA'}
+                          value={fields.actualBuaFirst || ''}
                           onChange={e => handleChange('actualBuaFirst', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1102,7 +1105,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.actualBuaSecond || 'NA'}
+                          value={fields.actualBuaSecond || ''}
                           onChange={e => handleChange('actualBuaSecond', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1111,7 +1114,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.actualBuaThird || 'NA'}
+                          value={fields.actualBuaThird || ''}
                           onChange={e => handleChange('actualBuaThird', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1123,7 +1126,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaBase || 'NA'}
+                          value={fields.permissibleBuaBase || ''}
                           onChange={e => handleChange('permissibleBuaBase', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1132,7 +1135,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaStilt || 'NA'}
+                          value={fields.permissibleBuaStilt || ''}
                           onChange={e => handleChange('permissibleBuaStilt', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1141,7 +1144,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaGround || 'NA'}
+                          value={fields.permissibleBuaGround || ''}
                           onChange={e => handleChange('permissibleBuaGround', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1150,7 +1153,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaFirst || 'NA'}
+                          value={fields.permissibleBuaFirst || ''}
                           onChange={e => handleChange('permissibleBuaFirst', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1159,7 +1162,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaSecond || 'NA'}
+                          value={fields.permissibleBuaSecond || ''}
                           onChange={e => handleChange('permissibleBuaSecond', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1179,7 +1182,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageBase || 'NA'}
+                          value={fields.extraCoverageBase || ''}
                           onChange={e => handleChange('extraCoverageBase', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1188,7 +1191,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageStilt || 'NA'}
+                          value={fields.extraCoverageStilt || ''}
                           onChange={e => handleChange('extraCoverageStilt', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1197,7 +1200,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageGround || 'NA'}
+                          value={fields.extraCoverageGround || ''}
                           onChange={e => handleChange('extraCoverageGround', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1206,7 +1209,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageFirst || 'NA'}
+                          value={fields.extraCoverageFirst || ''}
                           onChange={e => handleChange('extraCoverageFirst', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1215,7 +1218,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageSecond || 'NA'}
+                          value={fields.extraCoverageSecond || ''}
                           onChange={e => handleChange('extraCoverageSecond', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1224,7 +1227,7 @@ export default function SMFGIndiaFullerton({
                         <input
                           type="text"
                           className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageThird || 'NA'}
+                          value={fields.extraCoverageThird || ''}
                           onChange={e => handleChange('extraCoverageThird', e.target.value)}
                           disabled={isReadOnly}
                         />
@@ -1234,7 +1237,7 @@ export default function SMFGIndiaFullerton({
                 </table>
               </div>
               <div className="grid md:grid-cols-4 gap-3 pt-2">
-                <Field label="Total Actual (In Sqft):">
+                <Field label="Total Actual (In Sq.ft.):">
                   <input
                     type="text"
                     className={`${inputCls} font-bold`}
@@ -1243,20 +1246,20 @@ export default function SMFGIndiaFullerton({
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="Total Permissible (In Sqft):">
+                <Field label="Total Permissible (In Sq.ft.):">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.totalPermissibleBua || 'NA'}
+                    value={fields.totalPermissibleBua || ''}
                     onChange={e => handleChange('totalPermissibleBua', e.target.value)}
                     disabled={isReadOnly}
                   />
                 </Field>
-                <Field label="Saleable (In Sqft):">
+                <Field label="Saleable (In Sq.ft.):">
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.saleableArea || 'NA'}
+                    value={fields.saleableArea || ''}
                     onChange={e => handleChange('saleableArea', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1265,7 +1268,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.compositeExtraCoverage || 'NA'}
+                    value={fields.compositeExtraCoverage || ''}
                     onChange={e => handleChange('compositeExtraCoverage', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1279,24 +1282,26 @@ export default function SMFGIndiaFullerton({
                 22. (A) Description of Constructed Area and Rates
               </h4>
               <div className="grid md:grid-cols-3 gap-4">
-                <Field label="Land Area (Sqft):">
+                <Field label="Land Area (Sq.ft.):">
                   <UnitInput
                     suffix="Sq.ft."
                     inputClassName="font-bold"
                     value={fields.landArea}
                     onChange={v => handleChange('landArea', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
 
-                <Field label="Land Rate (Rs/Sqft):">
+                <Field label="Land Rate (Rs./Sq.ft.):">
                   <UnitInput
                     prefix="Rs."
                     suffix="/Sq.ft."
                     inputClassName="font-bold"
                     value={fields.landRate}
                     onChange={v => handleChange('landRate', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
 
@@ -1310,24 +1315,26 @@ export default function SMFGIndiaFullerton({
                   />
                 </Field>
 
-                <Field label="Measured RCC BUA (Sqft):">
+                <Field label="Measured RCC BUA (Sq.ft.):">
                   <UnitInput
                     suffix="Sq.ft."
                     inputClassName="font-bold"
                     value={fields.constArea}
                     onChange={v => handleChange('constArea', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
 
-                <Field label="Construction Rate (Rs/Sqft):">
+                <Field label="Construction Rate (Rs./Sq.ft.):">
                   <UnitInput
                     prefix="Rs."
                     suffix="/Sq.ft."
                     inputClassName="font-bold"
                     value={fields.constRate}
                     onChange={v => handleChange('constRate', v)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                   />
                 </Field>
 
@@ -1353,7 +1360,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.amenityCarParking || 'NA'}
+                    value={fields.amenityCarParking || ''}
                     onChange={e => handleChange('amenityCarParking', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1362,7 +1369,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.amenityPlc || 'NA'}
+                    value={fields.amenityPlc || ''}
                     onChange={e => handleChange('amenityPlc', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1371,7 +1378,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.amenityIdc || 'NA'}
+                    value={fields.amenityIdc || ''}
                     onChange={e => handleChange('amenityIdc', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1380,7 +1387,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.amenityEdc || 'NA'}
+                    value={fields.amenityEdc || ''}
                     onChange={e => handleChange('amenityEdc', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1389,7 +1396,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.amenityPowerBackup || 'NA'}
+                    value={fields.amenityPowerBackup || ''}
                     onChange={e => handleChange('amenityPowerBackup', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1398,7 +1405,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.amenityClub || 'NA'}
+                    value={fields.amenityClub || ''}
                     onChange={e => handleChange('amenityClub', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1407,7 +1414,7 @@ export default function SMFGIndiaFullerton({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.amenityOther || 'NA'}
+                    value={fields.amenityOther || ''}
                     onChange={e => handleChange('amenityOther', e.target.value)}
                     disabled={isReadOnly}
                   />
@@ -1450,14 +1457,25 @@ export default function SMFGIndiaFullerton({
                   />
                 </Field>
 
-                <Field label="Forced Sale / Distress Value (80%):">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold text-base bg-white text-rose-700`}
-                    value={fields.distressValue ? `₹ ${formatIndianCurrency(fields.distressValue)}` : ''}
-                    readOnly
-                    disabled
-                  />
+                <Field label={`Forced Sale / Distress Value (${String(fields.distressPct ?? '80').trim() || '0'}%):`}>
+                  <div className="flex gap-2 items-center">
+                    <div className="w-24 shrink-0">
+                      <UnitInput
+                        className={inputCls}
+                        value={fields.distressPct ?? '80'}
+                        onChange={(v) => handleChange('distressPct', v)}
+                        disabled={isReadOnly}
+                        suffix="%"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      className={`${inputCls} font-bold text-base bg-white text-rose-700 flex-1`}
+                      value={fields.distressValue ? `₹ ${formatIndianCurrency(fields.distressValue)}` : ''}
+                      readOnly
+                      disabled
+                    />
+                  </div>
                 </Field>
 
                 <Field label="Govt. Circle Rate (in Rs.):">

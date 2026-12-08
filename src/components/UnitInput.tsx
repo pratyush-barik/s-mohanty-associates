@@ -63,7 +63,7 @@ export function UnitInput({
       } ${className}`}
     >
       {prefix && (
-        <span className="inline-flex items-center px-3 bg-slate-50 border-r border-[#dee2e6] text-xs font-semibold text-slate-600 select-none shrink-0 whitespace-nowrap">
+        <span className="inline-flex items-center px-2.5 bg-slate-50 border-r border-[#dee2e6] text-xs font-semibold text-slate-600 select-none shrink-0 whitespace-nowrap">
           {prefix}
         </span>
       )}
@@ -77,14 +77,14 @@ export function UnitInput({
         readOnly={readOnly}
         placeholder={isNA ? 'NA' : placeholder}
         title={title}
-        className={`w-full min-w-0 px-3 py-2.5 bg-transparent text-[#212529] text-sm focus:outline-none disabled:bg-[#f1f3f5] disabled:text-[#6c757d] disabled:cursor-not-allowed ${inputClassName}`}
+        className={`w-full min-w-[2.5rem] px-2.5 py-2.5 bg-transparent text-[#212529] text-sm focus:outline-none disabled:bg-[#f1f3f5] disabled:text-[#6c757d] disabled:cursor-not-allowed ${inputClassName}`}
       />
       {unitOptions && unitOptions.length > 0 && onUnitChange ? (
         <select
           value={unitValue || unitOptions[0].value}
           onChange={(e) => onUnitChange(e.target.value)}
           disabled={isLockedDisabled || isNA}
-          className="px-2.5 bg-slate-50 border-l border-[#dee2e6] text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:bg-[#f1f3f5] shrink-0"
+          className="px-2 bg-slate-50 border-l border-[#dee2e6] text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer disabled:cursor-not-allowed disabled:bg-[#f1f3f5] shrink-0"
           title="Select unit"
         >
           {unitOptions.map((opt) => (
@@ -95,7 +95,7 @@ export function UnitInput({
         </select>
       ) : (
         suffix && (
-          <span className="inline-flex items-center px-3 bg-slate-50 border-l border-[#dee2e6] text-xs font-semibold text-slate-600 select-none shrink-0 whitespace-nowrap">
+          <span className="inline-flex items-center px-2.5 bg-slate-50 border-l border-[#dee2e6] text-xs font-semibold text-slate-600 select-none shrink-0 whitespace-nowrap">
             {suffix}
           </span>
         )
@@ -104,7 +104,7 @@ export function UnitInput({
         <button
           type="button"
           onClick={() => onChange(isNA ? '' : 'NA')}
-          className={`px-2.5 border-l border-[#dee2e6] text-[11px] font-bold transition-colors shrink-0 cursor-pointer ${
+          className={`px-2 border-l border-[#dee2e6] text-[11px] font-bold transition-colors shrink-0 cursor-pointer ${
             isNA
               ? 'bg-slate-700 text-white hover:bg-slate-800'
               : 'bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-700'

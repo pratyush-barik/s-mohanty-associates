@@ -843,7 +843,8 @@ export function HDFCStructuralDetailsSection({ fields, handleChange, isReadOnly 
               const derived = deriveAgeOfPropertyRange(val);
               if (derived) handleChange('ageOfProperty', derived);
             }}
-            disabled={isReadOnly}
+            naToggle
+                  disabled={isReadOnly}
             suffix="Years"
           />
         </Field>
@@ -1120,8 +1121,9 @@ export function HDFCValuationSection({ fields, handleChange, isReadOnly = false 
               className={inputCls}
               value={fields.landArea || ''}
               onChange={(val) => handleChange('landArea', val)}
-              disabled={isReadOnly}
-              suffix={fields.landAreaUnit || 'Sqft'}
+              naToggle
+                  disabled={isReadOnly}
+              suffix={!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}
             />
           </Field>
 
@@ -1132,10 +1134,10 @@ export function HDFCValuationSection({ fields, handleChange, isReadOnly = false 
               onChange={(e) => handleChange('landAreaUnit', e.target.value)}
               disabled={isReadOnly}
             >
-              <option value="Sqft">Sqft</option>
+              <option value="Sqft">Sq.ft.</option>
               <option value="Decimal">Decimal</option>
               <option value="Acre">Acre</option>
-              <option value="SqMt">SqMt</option>
+              <option value="SqMt">Sq.m.</option>
               <option value="Guntha">Guntha</option>
             </select>
           </Field>
@@ -1145,9 +1147,10 @@ export function HDFCValuationSection({ fields, handleChange, isReadOnly = false 
               className={inputCls}
               value={fields.landRatePerUnit || ''}
               onChange={(val) => handleChange('landRatePerUnit', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               prefix="Rs."
-              suffix={`/${fields.landAreaUnit || 'Sqft'}`}
+              suffix={`/${!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}`}
             />
           </Field>
 
@@ -1156,9 +1159,10 @@ export function HDFCValuationSection({ fields, handleChange, isReadOnly = false 
               className={inputCls}
               value={fields.govtLandRate || ''}
               onChange={(val) => handleChange('govtLandRate', val)}
-              disabled={isReadOnly}
+              naToggle
+                  disabled={isReadOnly}
               prefix="Rs."
-              suffix={`/${fields.landAreaUnit || 'Sqft'}`}
+              suffix={`/${!fields.landAreaUnit || fields.landAreaUnit === 'Sqft' ? 'Sq.ft.' : fields.landAreaUnit}`}
             />
           </Field>
         </div>
@@ -1212,7 +1216,7 @@ export function HDFCValuationSection({ fields, handleChange, isReadOnly = false 
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-slate-500 uppercase">Built-up Area (Sqft)</label>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase">Built-up Area (Sq.ft.)</label>
                   <input
                     type="text"
                     className={`${inputCls} text-xs py-1.5`}
@@ -1223,7 +1227,7 @@ export function HDFCValuationSection({ fields, handleChange, isReadOnly = false 
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-slate-500 uppercase">Rate (Rs/Sqft)</label>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase">Rate (Rs./Sq.ft.)</label>
                   <input
                     type="text"
                     className={`${inputCls} text-xs py-1.5`}
@@ -1445,7 +1449,7 @@ export function HDFCRemarksDeclarationSection({ fields, handleChange, isReadOnly
         <h4 className="font-bold text-slate-900 uppercase tracking-wide mb-1.5">
           Valuation Certificate &amp; Declaration
         </h4>
-        <p>
+        <p className="text-justify">
           I hereby certify that I have physically inspected the subject property on{' '}
           <strong>{fields.dateOfInspection || '________'}</strong>. The statements of fact contained in this report are
           true and correct to the best of my knowledge and professional judgment. I have no direct or indirect interest in

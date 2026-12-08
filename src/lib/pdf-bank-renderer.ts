@@ -12,6 +12,7 @@
  */
 
 import { rgb } from 'pdf-lib';
+import { formatEmptyAsDash } from './unit-input-formatters';
 import { DEFAULT_VALUER_SIGNATURE, DEFAULT_VALUER_STAMP } from '@/lib/valuer-defaults';
 import {
   PDFGeneralRenderer,
@@ -86,13 +87,20 @@ export {
  * derivation where the dedicated Bank UI is the sole translator of prefill data.
  */
 export function resolveField(fields: any, key: string, defaultVal: any = ''): any {
-  if (!fields) return defaultVal;
+  if (!fields) return defaultVal === '-' ? '-' : defaultVal;
   const val = fields[key];
-  if (val !== undefined && val !== null && String(val).trim().length > 0) {
-    return val;
+  if (val !== undefined && val !== null) {
+    const str = String(val).trim();
+    if (str.length > 0) {
+      // Prevent accidental double dashes when user or saved data already contains '-' / '--'
+      if (/^-{2,}$/.test(str) || /^-\s*-$/.test(str)) return '-';
+      return val;
+    }
   }
   return defaultVal;
 }
+
+export { formatEmptyAsDash };
 
 export class PDFBankRenderer extends PDFGeneralRenderer {
   protected override readonly defaultImageTrailingSpace: number = 0;
@@ -341,12 +349,12 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
    * Automatically normalizes column widths to strictly equal CONTENT_W.
    * Labels have 50% opacity soft blue (#DBE6F0), values are transparent (or golden-yellow if highlighted).
    */
-  drawKeyValueRow(cols: { label: string; value: string; labelWidth?: number; valueWidth?: number; highlight?: boolean; bold?: boolean; labelBold?: boolean; valueBold?: boolean; hideTop?: boolean; hideBottom?: boolean }[]): void {
+  drawKeyValueRow(cols: { label: string; value: string; labelWidth?: number; valueWidth?: number; highlight?: boolean; bold?: boolean; labelBold?: boolean; valueBold?: boolean; labelAlign?: 'left' | 'justify'; valueAlign?: 'left' | 'justify'; hideTop?: boolean; hideBottom?: boolean }[]): void {
     const fontSize = FONT_SIZE;
     const pad = 3;
 
     // Auto-calculate or normalize widths to match CONTENT_W exactly
-    let processedCols: { label: string; value: string; labelWidth: number; valueWidth: number; highlight?: boolean; bold?: boolean; labelBold?: boolean; valueBold?: boolean; hideTop?: boolean; hideBottom?: boolean }[] = [];
+    let processedCols: { label: string; value: string; labelWidth: number; valueWidth: number; highlight?: boolean; bold?: boolean; labelBold?: boolean; valueBold?: boolean; labelAlign?: 'left' | 'justify'; valueAlign?: 'left' | 'justify'; hideTop?: boolean; hideBottom?: boolean }[] = [];
     const hasExplicitWidths = cols.every(c => c.labelWidth !== undefined && c.valueWidth !== undefined);
 
     if (!hasExplicitWidths) {
@@ -377,6 +385,18 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
         processedCols = cols as any;
       }
     }
+
+    // Guard against double dashes when '-' is already entered or combined with fallback
+    const cleanDash = (s: string) => {
+      const t = String(s ?? '').trim();
+      if (/^-{2,}$/.test(t) || /^(?:-\s+)+-$/.test(t)) return '-';
+      return String(s ?? '').replace(/Rs\.\s*-{2,}/g, 'Rs. -');
+    };
+    processedCols = processedCols.map(c => ({
+      ...c,
+      label: c.label ? cleanDash(c.label) : c.label,
+      value: c.value ? cleanDash(c.value) : c.value,
+    }));
 
     // Measure max lines needed
     let maxLines = 1;
@@ -431,16 +451,26 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
       this.page.drawLine({ start: { x: curX, y: y }, end: { x: curX, y: y - rowH }, thickness: BORDER_W, color: rgb(0,0,0) });
       this.page.drawLine({ start: { x: curX + c.labelWidth, y: y }, end: { x: curX + c.labelWidth, y: y - rowH }, thickness: BORDER_W, color: rgb(0,0,0) });
 
-      let lineY = y - pad - fontSize * 0.85;
-      for (const line of cw.labelLines) {
-        this.page.drawText(line, {
-          x: curX + pad,
-          y: lineY,
-          size: fontSize,
-          font: this.fontBold,
-          color: rgb(0, 0, 0),
+      const lBold = c.labelBold !== undefined ? c.labelBold : true;
+      const shouldJustifyLabel = (c.labelAlign === 'justify' || (c.valueWidth === 0 && c.labelAlign !== 'left')) && cw.labelLines.length > 1;
+      if (shouldJustifyLabel) {
+        this.drawWrappedTextAt(c.label, curX + pad, this.cursorY + pad, c.labelWidth - pad * 2, {
+          fontSize,
+          bold: lBold,
+          align: 'justify',
         });
-        lineY -= fontSize * LINE_HEIGHT;
+      } else {
+        let lineY = y - pad - fontSize * 0.85;
+        for (const line of cw.labelLines) {
+          this.page.drawText(line, {
+            x: curX + pad,
+            y: lineY,
+            size: fontSize,
+            font: this.fontBold,
+            color: rgb(0, 0, 0),
+          });
+          lineY -= fontSize * LINE_HEIGHT;
+        }
       }
       curX += c.labelWidth;
 
@@ -462,16 +492,29 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
         this.page.drawLine({ start: { x: curX + c.valueWidth, y: y }, end: { x: curX + c.valueWidth, y: y - rowH }, thickness: BORDER_W, color: rgb(0,0,0) });
       }
 
-      lineY = y - pad - fontSize * 0.85;
-      for (const line of cw.valueLines) {
-        this.page.drawText(line, {
-          x: curX + pad,
-          y: lineY,
-          size: fontSize,
-          font: (c.valueBold !== undefined ? c.valueBold : !!(c.highlight || c.bold)) ? this.fontBold : this.fontRegular,
-          color: rgb(0, 0, 0),
+      const vBold = c.valueBold !== undefined ? c.valueBold : !!(c.highlight || c.bold);
+      const isCheckboxValue = /^\s*\[(?:X|\s)\]/i.test(c.value || '');
+      const shouldJustifyValue =
+        c.valueWidth > 0 &&
+        (c.valueAlign === 'justify' || (c.valueAlign !== 'left' && cw.valueLines.length > 1 && !isCheckboxValue));
+      if (shouldJustifyValue) {
+        this.drawWrappedTextAt(c.value, curX + pad, this.cursorY + pad, c.valueWidth - pad * 2, {
+          fontSize,
+          bold: vBold,
+          align: 'justify',
         });
-        lineY -= fontSize * LINE_HEIGHT;
+      } else {
+        let lineY = y - pad - fontSize * 0.85;
+        for (const line of cw.valueLines) {
+          this.page.drawText(line, {
+            x: curX + pad,
+            y: lineY,
+            size: fontSize,
+            font: vBold ? this.fontBold : this.fontRegular,
+            color: rgb(0, 0, 0),
+          });
+          lineY -= fontSize * LINE_HEIGHT;
+        }
       }
       curX += c.valueWidth;
     }
@@ -518,7 +561,7 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
     boldCols: number[] = [],
     highlightedCells: { r: number, c: number }[] = [],
     boldCells: { r: number, c: number }[] = [],
-    colAligns: ('left' | 'center' | 'right')[] = [],
+    colAligns: ('left' | 'center' | 'right' | 'justify')[] = [],
     headerAligns: ('left' | 'center' | 'right')[] = [],
     customFontSize?: number
   ): void {
@@ -563,7 +606,7 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
           borderWidth: BORDER_W,
         });
   
-        const align = headerAligns[i] || colAligns[i] || 'left';
+        const align = headerAligns[i] || (colAligns[i] === 'justify' ? 'left' : colAligns[i]) || 'left';
         let lineY = y - pad - fontSize * 0.85;
         for (const line of headerWrapped[i]) {
           const lineW = this.fontBold.widthOfTextAtSize(line, fontSize);
@@ -592,7 +635,11 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
       const row = rows[rIdx];
       let rowMaxLines = 1;
       const rowWrapped = row.map((cell, i) => {
-        const text = String(cell ?? '');
+        const rawText = String(cell ?? '');
+        const trimmedRaw = rawText.trim();
+        const text = (/^-{2,}$/.test(trimmedRaw) || /^(?:-\s+)+-$/.test(trimmedRaw))
+          ? '-'
+          : rawText.replace(/Rs\.\s*-{2,}/g, 'Rs. -');
         const isCellBold = boldCells.some(c => c.r === rIdx && c.c === i);
         const isBold = isCellBold || highlightedCols.includes(i) || labelCols.includes(i) || boldCols.includes(i);
         const lines = this.wrapText(text, (normalizedColWidths[i] || 50) - pad * 2, fontSize, isBold);
@@ -646,32 +693,47 @@ export class PDFBankRenderer extends PDFGeneralRenderer {
         }
 
         const align = colAligns[i] || 'left';
-        const baseCellFont = (isCellBold || isCellHighlight || isHighlight || isLabel || boldCols.includes(i)) ? this.fontBold : this.fontRegular;
-        let lineY = y - pad - fontSize * 0.85;
-        for (const line of rowWrapped[i]) {
-          let currentCellFont = baseCellFont;
-          // Check for checkbox markers to dynamically bold/unbold
-          if (line.includes('[X] ')) {
-            currentCellFont = this.fontBold;
-          } else if (line.includes('[ ] ')) {
-            currentCellFont = this.fontRegular;
-          }
+        const cellText = String(row[i] ?? '');
+        const isCellBoldVal = isCellBold || isCellHighlight || isHighlight || isLabel || boldCols.includes(i);
+        const baseCellFont = isCellBoldVal ? this.fontBold : this.fontRegular;
+        const hasCheckboxMarkers = cellText.includes('[X] ') || cellText.includes('[ ] ');
+        const shouldJustifyCell =
+          !hasCheckboxMarkers &&
+          (align === 'justify' || (align === 'left' && w >= 150 && rowWrapped[i].length > 1 && cellText.length > 65));
 
-          const lineW = currentCellFont.widthOfTextAtSize(line, fontSize);
-          let lineX = curX + pad;
-          if (align === 'center') {
-            lineX = curX + (w - lineW) / 2;
-          } else if (align === 'right') {
-            lineX = curX + w - pad - lineW;
-          }
-          this.page.drawText(line, {
-            x: lineX,
-            y: lineY,
-            size: fontSize,
-            font: currentCellFont,
-            color: rgb(0, 0, 0),
+        if (shouldJustifyCell) {
+          this.drawWrappedTextAt(cellText, curX + pad, this.cursorY + pad, w - pad * 2, {
+            fontSize,
+            bold: isCellBoldVal,
+            align: 'justify',
           });
-          lineY -= fontSize * LINE_HEIGHT;
+        } else {
+          let lineY = y - pad - fontSize * 0.85;
+          for (const line of rowWrapped[i]) {
+            let currentCellFont = baseCellFont;
+            // Check for checkbox markers to dynamically bold/unbold
+            if (line.includes('[X] ')) {
+              currentCellFont = this.fontBold;
+            } else if (line.includes('[ ] ')) {
+              currentCellFont = this.fontRegular;
+            }
+
+            const lineW = currentCellFont.widthOfTextAtSize(line, fontSize);
+            let lineX = curX + pad;
+            if (align === 'center') {
+              lineX = curX + (w - lineW) / 2;
+            } else if (align === 'right') {
+              lineX = curX + w - pad - lineW;
+            }
+            this.page.drawText(line, {
+              x: lineX,
+              y: lineY,
+              size: fontSize,
+              font: currentCellFont,
+              color: rgb(0, 0, 0),
+            });
+            lineY -= fontSize * LINE_HEIGHT;
+          }
         }
         curX += w;
       }

@@ -433,21 +433,23 @@ export default function DCBDesktop({
                   (A) Land Valuation Breakdown
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Field label="Land Extent (sq. ft.)">
+                  <Field label="Land Extent (Sq.ft.)">
                     <UnitInput
                       className={inputCls}
                       value={fields.landAreaSqft || ''}
                       onChange={(val) => handleChange('landAreaSqft', val)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                       suffix="Sq.ft."
                     />
                   </Field>
-                  <Field label="Land Rate (Rs./sq. ft.)">
+                  <Field label="Land Rate (Rs./Sq.ft.)">
                     <UnitInput
                       className={inputCls}
                       value={fields.landRate || ''}
                       onChange={(val) => handleChange('landRate', val)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                       prefix="Rs."
                       suffix="/Sq.ft."
                     />
@@ -465,21 +467,23 @@ export default function DCBDesktop({
                   (B) Building / Structure Valuation Breakdown
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Field label="Building Extent (sq. ft.)">
+                  <Field label="Building Extent (Sq.ft.)">
                     <UnitInput
                       className={inputCls}
                       value={fields.buaAreaSqft || ''}
                       onChange={(val) => handleChange('buaAreaSqft', val)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                       suffix="Sq.ft."
                     />
                   </Field>
-                  <Field label="Building Rate (Rs./sq. ft.)">
+                  <Field label="Building Rate (Rs./Sq.ft.)">
                     <UnitInput
                       className={inputCls}
                       value={fields.buaRate || ''}
                       onChange={(val) => handleChange('buaRate', val)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                       prefix="Rs."
                       suffix="/Sq.ft."
                     />
@@ -590,13 +594,13 @@ export default function DCBDesktop({
                 </div>
                 <div className="text-xs text-slate-700 text-justify leading-relaxed font-sans bg-white p-3 rounded border border-slate-200">
                   <span className="font-bold text-slate-900 block mb-1">REMARKS:-</span>
-                  {fields.remarks || 'N/A'}
+                  {fields.remarks || '-'}
                 </div>
                 <div className="text-xs text-slate-700 text-justify leading-relaxed font-sans bg-white p-3 rounded border border-slate-200 space-y-1">
                   <span className="font-bold text-slate-900 block mb-1">DECLARATION (We hereby Declare That):</span>
-                  <p>1. {fields.declarationPoint1 || 'N/A'}</p>
-                  <p>2. {fields.declarationPoint2 || 'N/A'}</p>
-                  <p>3. {fields.declarationPoint3 || 'N/A'}</p>
+                  <p>1. {fields.declarationPoint1 || '-'}</p>
+                  <p>2. {fields.declarationPoint2 || '-'}</p>
+                  <p>3. {fields.declarationPoint3 || '-'}</p>
                 </div>
               </div>
 

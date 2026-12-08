@@ -76,8 +76,8 @@ const FLOOR_NO_OPTIONS = [
   '7th Floor',
 ];
 const NO_OF_ROOMS_OPTIONS = ['1BHK', '2BHK', '3BHK', '4BHK', 'Studio'];
-const LAND_UDS_UNIT_OPTIONS = ['sqft', 'sqmt', 'Decimal'];
-const SBUA_UNIT_OPTIONS = ['Sft.', 'Sq.mt.'];
+const LAND_UDS_UNIT_OPTIONS = ['Sq.ft.', 'sqmt', 'Decimal'];
+const SBUA_UNIT_OPTIONS = ['Sq.ft.', 'Sq.m.'];
 
 const PROPERTY_DOCUMENTS_VERIFIED_OPTIONS = [
   'Copy of Agreement for sale',
@@ -296,10 +296,10 @@ const getSbuaInSqftString = (fieldsObj: Record<string, any>): string => {
   let numStr = String(fieldsObj.builtUpAreaSbuaValue || '').trim();
   let unit = String(fieldsObj.builtUpAreaSbuaUnit || 'Sft.');
   if (!numStr && fieldsObj.builtUpAreaSbua) {
-    const parsed = parseNumericAndUnit(fieldsObj.builtUpAreaSbua, 'Sft.', u => {
+    const parsed = parseNumericAndUnit(fieldsObj.builtUpAreaSbua, 'Sq.ft.', u => {
       const lower = u.toLowerCase();
-      if (lower.includes('sqmt') || lower.includes('sq.m') || lower.includes('m2')) return 'Sq.mt.';
-      return 'Sft.';
+      if (lower.includes('sqmt') || lower.includes('sq.m') || lower.includes('m2')) return 'Sq.m.';
+      return 'Sq.ft.';
     });
     numStr = parsed.value;
     unit = parsed.unit;
@@ -335,21 +335,21 @@ const syncLegacyFloorKeys = (
         : String(cell.const || '').trim();
 
     if (col.permKey) {
-      target[col.permKey] = !permVal ? '' : permVal.toUpperCase() === 'NA' ? 'NA' : `${permVal}sqft`;
+      target[col.permKey] = !permVal ? '' : permVal.toUpperCase() === 'NA' ? 'NA' : `${permVal}Sq.ft.`;
     }
     if (col.constKey) {
-      target[col.constKey] = !constVal ? '' : constVal.toUpperCase() === 'NA' ? 'NA' : `${constVal}sqft`;
+      target[col.constKey] = !constVal ? '' : constVal.toUpperCase() === 'NA' ? 'NA' : `${constVal}Sq.ft.`;
     }
   }
 };
 
 const AMENITY_ITEMS = [
   { key: 'amenityCarParking', label: 'Car Parking', defaultVal: 'Including' },
-  { key: 'amenityPLC', label: 'PLC', defaultVal: 'NA' },
-  { key: 'amenityIDC', label: 'IDC', defaultVal: 'NA' },
-  { key: 'amenityEDC', label: 'EDC', defaultVal: 'NA' },
-  { key: 'amenityPowerBackup', label: 'Power Backup', defaultVal: 'NA' },
-  { key: 'amenityMisc', label: 'Misc.', defaultVal: 'NA' },
+  { key: 'amenityPLC', label: 'PLC', defaultVal: '' },
+  { key: 'amenityIDC', label: 'IDC', defaultVal: '' },
+  { key: 'amenityEDC', label: 'EDC', defaultVal: '' },
+  { key: 'amenityPowerBackup', label: 'Power Backup', defaultVal: '' },
+  { key: 'amenityMisc', label: 'Misc.', defaultVal: '' },
 ] as const;
 
 const parsePositiveFloatOrNull = (val: any): number | null => {
@@ -632,7 +632,7 @@ const composeAutoDraftRemarks = (f: Record<string, any>): string => {
     !!f.noOfUnitsInsideVisitNotDone || /inside\s*visit\s*not\s*done/i.test(rawUnits);
   const sbua =
     cleanVal(f.builtUpAreaSbua) ||
-    (getSbuaInSqftString(f) ? `${getSbuaInSqftString(f)} Sft.` : '');
+    (getSbuaInSqftString(f) ? `${getSbuaInSqftString(f)} Sq.ft.` : '');
 
   const sanctionPlan = cleanVal(f.sanctionPlanNo, !!f.sanctionPlanNoNA);
   const siteDev = cleanVal(f.siteDevStatus);
@@ -752,7 +752,7 @@ const STRUCTURED_ADDRESS_FIELDS: Array<{
   { key: 'addrBuildingName', label: 'Building Name', placeholder: 'e.g. Sai Residency' },
   { key: 'addrFlatNo', label: 'Flat No', placeholder: 'e.g. Flat No. 402' },
   { key: 'addrFloor', label: 'Floor', placeholder: 'e.g. 4th Floor' },
-  { key: 'addrUnitSbua', label: 'Unit/SBUA', placeholder: 'e.g. 1159 Sq.ft' },
+  { key: 'addrUnitSbua', label: 'Unit/SBUA', placeholder: 'e.g. 1159 Sq.ft.' },
   { key: 'addrMouza', label: 'Mouza', placeholder: 'e.g. Patia' },
   { key: 'addrTahasil', label: 'Tahasil', placeholder: 'e.g. Bhubaneswar' },
   { key: 'addrPs', label: 'PS', placeholder: 'e.g. Chandrasekharpur' },
@@ -1340,12 +1340,12 @@ function FloorWiseCellControl({
           }}
           disabled={isReadOnly || isNA}
           readOnly={isAutoPrefilled}
-          placeholder={isSubjectFloor && sbuaSqft ? sbuaSqft : 'sqft'}
+          placeholder={isSubjectFloor && sbuaSqft ? sbuaSqft : 'Sq.ft.'}
           title={isAutoPrefilled ? hoverTooltip : undefined}
         />
         {!isNA && (
           <div className="absolute inset-y-0 right-0 flex items-center gap-1 pr-2.5">
-            <span className="text-[10px] font-semibold text-slate-400 pointer-events-none">sqft</span>
+            <span className="text-[10px] font-semibold text-slate-400 pointer-events-none">Sq.ft.</span>
             {isAutoPrefilled && (
               <span className="cursor-help flex items-center" title={hoverTooltip}>
                 <Lock className="w-3.5 h-3.5 text-emerald-700" />
@@ -1724,11 +1724,11 @@ export default function ShriramFinance({
       d.plotAreaUdsNA = String(d.plotAreaUds || '').trim().toUpperCase() === 'NA';
     }
     if (d.plotAreaUdsValue === undefined && d.plotAreaUdsUnit === undefined) {
-      const parsedUds = parseNumericAndUnit(d.plotAreaUds, 'sqft', u => {
+      const parsedUds = parseNumericAndUnit(d.plotAreaUds, 'Sq.ft.', u => {
         const lower = u.toLowerCase();
         if (lower.includes('sqmt') || lower.includes('sq.m') || lower.includes('m2')) return 'sqmt';
         if (lower.includes('dec')) return 'Decimal';
-        return 'sqft';
+        return 'Sq.ft.';
       });
       d.plotAreaUdsValue = parsedUds.value;
       d.plotAreaUdsUnit = parsedUds.unit;
@@ -1795,10 +1795,10 @@ export default function ShriramFinance({
 
     if (!d.builtUpAreaSbua) d.builtUpAreaSbua = '';
     if (d.builtUpAreaSbuaValue === undefined && d.builtUpAreaSbuaUnit === undefined) {
-      const parsedSbua = parseNumericAndUnit(d.builtUpAreaSbua, 'Sft.', u => {
+      const parsedSbua = parseNumericAndUnit(d.builtUpAreaSbua, 'Sq.ft.', u => {
         const lower = u.toLowerCase();
-        if (lower.includes('sqmt') || lower.includes('sq.m') || lower.includes('m2')) return 'Sq.mt.';
-        return 'Sft.';
+        if (lower.includes('sqmt') || lower.includes('sq.m') || lower.includes('m2')) return 'Sq.m.';
+        return 'Sq.ft.';
       });
       d.builtUpAreaSbuaValue = parsedSbua.value;
       d.builtUpAreaSbuaUnit = parsedSbua.unit;
@@ -1813,7 +1813,7 @@ export default function ShriramFinance({
     if (d.carpetAreaValue === undefined) {
       d.carpetAreaValue = d.carpetAreaNA
         ? ''
-        : parseNumericAndUnit(d.carpetArea, 'sqft', () => 'sqft').value;
+        : parseNumericAndUnit(d.carpetArea, 'Sq.ft.', () => 'Sq.ft.').value;
     }
 
     if (d.viewRemarks === undefined) d.viewRemarks = 'NA';
@@ -1985,7 +1985,7 @@ export default function ShriramFinance({
       const rawStr = String(rawVal || '').trim();
       if (!rawStr) return { val: '', na: false };
       if (isNaLike(rawStr)) return { val: 'NA', na: true };
-      const parsed = parseNumericAndUnit(rawStr, 'sqft', () => 'sqft').value;
+      const parsed = parseNumericAndUnit(rawStr, 'Sq.ft.', () => 'Sq.ft.').value;
       return { val: parsed || rawStr, na: false };
     };
 
@@ -2145,24 +2145,19 @@ export default function ShriramFinance({
     }
 
     // Section 9: Remarks:-
-    if (d.remarksNA === undefined) {
-      d.remarksNA = isNaLike(d.remarks);
-    }
     const autoDraftedRemarks = composeAutoDraftRemarks(d);
     if (d.remarksAutoDraft === undefined) {
       if (!d.remarks || d.remarks === autoDraftedRemarks) {
-        d.remarksAutoDraft = !d.remarksNA;
+        d.remarksAutoDraft = true;
       } else {
         d.remarksAutoDraft = false;
       }
     }
     if (d.remarksEditOn === undefined) d.remarksEditOn = false;
 
-    if (d.remarksNA) {
-      d.remarks = 'NA';
-    } else if (d.remarksAutoDraft && !d.remarksEditOn) {
+    if (d.remarksAutoDraft && !d.remarksEditOn) {
       d.remarks = autoDraftedRemarks;
-    } else if (d.remarks === undefined) {
+    } else if (d.remarks === undefined || isNaLike(d.remarks)) {
       d.remarks = '';
     }
 
@@ -2405,9 +2400,9 @@ export default function ShriramFinance({
               updatedVals[col.id] = {
                 ...cur,
                 permNA: true,
-                perm: 'NA',
+                perm: '',
                 constNA: true,
-                const: 'NA',
+                const: '',
               };
             }
           }
@@ -2525,9 +2520,9 @@ export default function ShriramFinance({
               updatedVals[col.id] = {
                 ...cur,
                 permNA: true,
-                perm: 'NA',
+                perm: '',
                 constNA: true,
-                const: 'NA',
+                const: '',
               };
             }
           }
@@ -2546,7 +2541,7 @@ export default function ShriramFinance({
       }
 
       if (key === 'carpetAreaValue' && !next.carpetAreaNA) {
-        next.carpetArea = value ? `${value} sqft` : '';
+        next.carpetArea = value ? `${value} Sq.ft.` : '';
       }
 
       if (key === 'viewRemarksNA') {
@@ -2836,23 +2831,14 @@ export default function ShriramFinance({
       // Section 9: Remarks:- sync logic
       if (key === 'remarksAutoDraft') {
         if (value) {
-          next.remarksNA = false;
           next.remarksEditOn = false;
           next.remarks = composeAutoDraftRemarks(next);
         }
-      } else if (key === 'remarksNA') {
-        if (value) {
-          next.remarks = 'NA';
-        } else {
-          next.remarks = next.remarksAutoDraft && !next.remarksEditOn
-            ? composeAutoDraftRemarks(next)
-            : '';
-        }
       } else if (key === 'remarksEditOn') {
-        if (!value && next.remarksAutoDraft && !next.remarksNA) {
+        if (!value && next.remarksAutoDraft) {
           next.remarks = composeAutoDraftRemarks(next);
         }
-      } else if (key !== 'remarks' && next.remarksAutoDraft && !next.remarksEditOn && !next.remarksNA) {
+      } else if (key !== 'remarks' && next.remarksAutoDraft && !next.remarksEditOn) {
         next.remarks = composeAutoDraftRemarks(next);
       }
 
@@ -3117,7 +3103,7 @@ export default function ShriramFinance({
           <div className="mt-4 mb-4">
             <Field label="ADDRESS OF THE PROPERTY">
               <textarea
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 rows={3}
                 value={fields.coverAddressOfTheProperty || ''}
                 onChange={e => handleChange('coverAddressOfTheProperty', e.target.value)}
@@ -3220,7 +3206,7 @@ export default function ShriramFinance({
           <div className="mt-4 mb-4">
             <Field label="PURPOSE OF VALUATION">
               <textarea
-                className={inputCls}
+                className={`${inputCls} text-justify`}
                 rows={3}
                 placeholder="Enter purpose of valuation..."
                 value={fields.coverPurposeOfValuation ?? ''}
@@ -3386,22 +3372,18 @@ export default function ShriramFinance({
                 label={
                   <>
                     <span>Case Ref. No</span>
-                    <NaCheckbox
-                      checked={!!fields.shriramCaseRefNoNA}
-                      onToggle={checked => handleChange('shriramCaseRefNoNA', checked)}
-                      disabled={isReadOnly}
-                    />
+                    
                   </>
                 }
               >
                 <input
                   type="text"
                   className={inputCls}
-                  value={fields.shriramCaseRefNoNA ? 'NA' : (fields.shriramCaseRefNo || '')}
+                  value={(fields.shriramCaseRefNo || '')}
                   onChange={e =>
                     handleChange('shriramCaseRefNo', e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
                   }
-                  disabled={isReadOnly || !!fields.shriramCaseRefNoNA}
+                  disabled={isReadOnly}
                   placeholder="Alphanumeric Uppercase (e.g. SHFL2026001)"
                 />
               </Field>
@@ -3420,11 +3402,7 @@ export default function ShriramFinance({
                 label={
                   <>
                     <span>Contacted Person for property inspection (Name/ Mobile)</span>
-                    <NaCheckbox
-                      checked={!!fields.contactPersonInspectionNA}
-                      onToggle={checked => handleChange('contactPersonInspectionNA', checked)}
-                      disabled={isReadOnly}
-                    />
+                    
                   </>
                 }
               >
@@ -3432,9 +3410,9 @@ export default function ShriramFinance({
                   <input
                     type="text"
                     className={inputCls}
-                    value={fields.contactPersonInspectionNA ? 'NA' : (fields.contactPersonName || '')}
+                    value={(fields.contactPersonName || '')}
                     onChange={e => handleChange('contactPersonName', e.target.value)}
-                    disabled={isReadOnly || !!fields.contactPersonInspectionNA}
+                    disabled={isReadOnly}
                     placeholder="Contact Person Name"
                   />
                   <div>
@@ -3443,11 +3421,11 @@ export default function ShriramFinance({
                       inputMode="numeric"
                       maxLength={10}
                       className={inputCls}
-                      value={fields.contactPersonInspectionNA ? 'NA' : (fields.contactPersonMobile || '')}
+                      value={(fields.contactPersonMobile || '')}
                       onChange={e =>
                         handleChange('contactPersonMobile', e.target.value.replace(/\D/g, '').slice(0, 10))
                       }
-                      disabled={isReadOnly || !!fields.contactPersonInspectionNA}
+                      disabled={isReadOnly}
                       placeholder="10-digit Mobile Number"
                     />
                     {!fields.contactPersonInspectionNA &&
@@ -3574,7 +3552,7 @@ export default function ShriramFinance({
 
                   <textarea
                     rows={3}
-                    className={`${inputCls} resize-y min-h-20`}
+                    className={`${inputCls} text-justify resize-y min-h-20`}
                     value={fields.addressAtSite || ''}
                     onChange={e => handleChange('addressAtSite', e.target.value)}
                     disabled={isReadOnly}
@@ -3615,7 +3593,7 @@ export default function ShriramFinance({
                 >
                   <textarea
                     rows={3}
-                    className={`${inputCls} pr-10 resize-y min-h-20 ${
+                    className={`${inputCls} text-justify pr-10 resize-y min-h-20 ${
                       isAddressDocEditable
                         ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950'
                         : '!bg-white text-gray-700 cursor-not-allowed'
@@ -3703,7 +3681,7 @@ export default function ShriramFinance({
                 <Field label="14. Sanctioned plans verified with approval no">
                   <textarea
                     rows={2}
-                    className={inputCls}
+                    className={`${inputCls} text-justify`}
                     value={fields.sanctionPlanNo || ''}
                     onChange={e => handleChange('sanctionPlanNo', e.target.value)}
                     disabled={isReadOnly}
@@ -3803,7 +3781,7 @@ export default function ShriramFinance({
             {/* Floor Wise Area Table */}
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
               <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">
-                20. Floor Wise Area (In Sft.)
+                20. Floor Wise Area (In Sq.ft.)
               </h4>
               <div className="grid md:grid-cols-2 gap-4">
                 <Field label="Permissible Area (SBUA)">
@@ -3811,7 +3789,8 @@ export default function ShriramFinance({
                     className={inputCls}
                     value={fields.perm4th || ''}
                     onChange={val => handleChange('perm4th', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Sq.ft."
                   />
                 </Field>
@@ -3820,7 +3799,8 @@ export default function ShriramFinance({
                     className={inputCls}
                     value={fields.const4th || ''}
                     onChange={val => handleChange('const4th', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     suffix="Sq.ft."
                   />
                 </Field>
@@ -3904,16 +3884,12 @@ export default function ShriramFinance({
                     <div className="flex flex-wrap items-center justify-between gap-2 w-full">
                       <div className="flex items-center">
                         <span>Name of Occupant</span>
-                        <NaCheckbox
-                          checked={!!fields.occupantNameNA}
-                          onToggle={checked => handleChange('occupantNameNA', checked)}
-                          disabled={isReadOnly}
-                        />
+                        
                       </div>
                       <EditToggleSwitch
                         checked={!!fields.occupantNameEditOn}
                         onToggle={next => handleChange('occupantNameEditOn', next)}
-                        disabled={isReadOnly || !!fields.occupantNameNA}
+                        disabled={isReadOnly}
                       />
                     </div>
                   }
@@ -3930,14 +3906,12 @@ export default function ShriramFinance({
                       type="text"
                       className={`${inputCls} ${isOccupantNameAutoLocked ? 'pr-10 !bg-white text-gray-700 cursor-not-allowed' : isOccupantNameGreenEditable ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950' : ''}`}
                       value={
-                        fields.occupantNameNA
-                          ? 'NA'
-                          : isOccupantNameAutoLocked
+                        isOccupantNameAutoLocked
                             ? 'NA(Vacant)'
                             : (fields.occupantName || '')
                       }
                       onChange={e => handleChange('occupantName', e.target.value)}
-                      disabled={isReadOnly || !!fields.occupantNameNA}
+                      disabled={isReadOnly}
                       readOnly={isOccupantNameAutoLocked}
                       placeholder={
                         effectiveVacantOccupied === 'Occupied'
@@ -4257,13 +4231,13 @@ export default function ShriramFinance({
                       />
                       {!fields.carpetAreaNA && (
                         <span className="absolute right-3 text-xs font-semibold text-slate-500 pointer-events-none">
-                          sqft
+                          Sq.ft.
                         </span>
                       )}
                     </div>
                     {isCarpetExceedsSbua && (
                       <p className="mt-1 text-xs font-medium text-amber-700">
-                        Soft warning: Carpet area ({carpetNumericVal} sqft) exceeds Built up area (SBUA: {sbuaNumericVal} {fields.builtUpAreaSbuaUnit || 'Sft.'}).
+                        Soft warning: Carpet area ({carpetNumericVal} Sq.ft.) exceeds Built up area (SBUA: {sbuaNumericVal} {fields.builtUpAreaSbuaUnit || 'Sq.ft.'}).
                       </p>
                     )}
                   </div>
@@ -4274,20 +4248,16 @@ export default function ShriramFinance({
                   label={
                     <>
                       <span>Remarks on view from property</span>
-                      <NaCheckbox
-                        checked={!!fields.viewRemarksNA}
-                        onToggle={checked => handleChange('viewRemarksNA', checked)}
-                        disabled={isReadOnly}
-                      />
+                      
                     </>
                   }
                 >
                   <textarea
                     rows={2}
-                    className={`${inputCls} resize-y min-h-16`}
-                    value={fields.viewRemarksNA ? 'NA' : (fields.viewRemarks || '')}
+                    className={`${inputCls} text-justify resize-y min-h-16`}
+                    value={(fields.viewRemarks || '')}
                     onChange={e => handleChange('viewRemarks', e.target.value)}
-                    disabled={isReadOnly || !!fields.viewRemarksNA}
+                    disabled={isReadOnly}
                     placeholder="Enter remarks on view from property..."
                   />
                 </Field>
@@ -4326,24 +4296,18 @@ export default function ShriramFinance({
                   label={
                     <>
                       <span>Interiors</span>
-                      <NaCheckbox
-                        checked={!!fields.constructionQualityInteriorNA}
-                        onToggle={checked => handleChange('constructionQualityInteriorNA', checked)}
-                        disabled={isReadOnly}
-                      />
+                      
                     </>
                   }
                 >
                   <div
-                    className={`flex items-center gap-6 min-h-10.5 px-3 py-2 rounded-lg border border-[#dee2e6] ${
-                      fields.constructionQualityInteriorNA ? 'bg-[#f1f3f5] text-[#6c757d]' : 'bg-white text-slate-800'
-                    }`}
+                    className={`flex items-center gap-6 min-h-10.5 px-3 py-2 rounded-lg border border-[#dee2e6] ${'bg-white text-slate-800'}`}
                   >
                     {(['Good', 'Avg.', 'Bad'] as const).map(opt => (
                       <label
                         key={opt}
                         className={`flex items-center gap-2 select-none text-sm font-medium ${
-                          isReadOnly || !!fields.constructionQualityInteriorNA ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
+                          isReadOnly ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
                         }`}
                       >
                         <input
@@ -4352,7 +4316,7 @@ export default function ShriramFinance({
                           value={opt}
                           checked={!fields.constructionQualityInteriorNA && (fields.constructionQualityInterior || 'Good') === opt}
                           onChange={() => handleChange('constructionQualityInterior', opt)}
-                          disabled={isReadOnly || !!fields.constructionQualityInteriorNA}
+                          disabled={isReadOnly}
                           className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
                         />
                         <span>{opt}</span>
@@ -4465,20 +4429,16 @@ export default function ShriramFinance({
                   label={
                     <>
                       <span>14. Sanctioned plans verified with approval no</span>
-                      <NaCheckbox
-                        checked={!!fields.sanctionPlanNoNA}
-                        onToggle={checked => handleChange('sanctionPlanNoNA', checked)}
-                        disabled={isReadOnly}
-                      />
+                      
                     </>
                   }
                 >
                   <textarea
                     rows={2}
-                    className={`${inputCls} resize-y min-h-16`}
-                    value={fields.sanctionPlanNoNA ? 'NA' : (fields.sanctionPlanNo || '')}
+                    className={`${inputCls} text-justify resize-y min-h-16`}
+                    value={(fields.sanctionPlanNo || '')}
                     onChange={e => handleChange('sanctionPlanNo', e.target.value)}
-                    disabled={isReadOnly || !!fields.sanctionPlanNoNA}
+                    disabled={isReadOnly}
                     placeholder="Enter sanctioned plan approval details..."
                   />
                 </Field>
@@ -4906,7 +4866,7 @@ export default function ShriramFinance({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-fuchsia-200 pb-2">
                     <h3 className="text-xs font-bold text-fuchsia-950 uppercase tracking-wider">
-                      20. Floor Wise Area (In Sft.)
+                      20. Floor Wise Area (In Sq.ft.)
                     </h3>
                     <div className="flex flex-wrap items-center gap-4">
                       <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-fuchsia-950">
@@ -5012,8 +4972,8 @@ export default function ShriramFinance({
                   <thead>
                     <tr className="bg-emerald-100/80 text-emerald-950 font-bold border-b border-emerald-200">
                       <th className="p-2.5 text-left min-w-56">Description</th>
-                      <th className="p-2.5 text-left min-w-44">Area(Sft.)</th>
-                      <th className="p-2.5 text-left min-w-44">Rate/(Sft.)</th>
+                      <th className="p-2.5 text-left min-w-44">Area(Sq.ft.)</th>
+                      <th className="p-2.5 text-left min-w-44">Rate/(Sq.ft.)</th>
                       <th className="p-2.5 text-left min-w-48">Amount (Rs.)</th>
                     </tr>
                   </thead>
@@ -5065,7 +5025,7 @@ export default function ShriramFinance({
                           editOn={!!fields.landAmountEditOn}
                           onToggleEdit={next => handleChange('landAmountEditOn', next)}
                           onChangeValue={val => handleChange('landAmount', val)}
-                          hoverTooltip=">>Auto calculating from [Land Area(Sft.) × Land Rate/(Sft.)]<<"
+                          hoverTooltip=">>Auto calculating from [Land Area(Sq.ft.) × Land Rate/(Sq.ft.)]<<"
                           rowDisabled={!!fields.landRowNA}
                           isReadOnly={isReadOnly}
                           isCurrency={true}
@@ -5112,7 +5072,7 @@ export default function ShriramFinance({
                           editOn={!!fields.amount100EditOn}
                           onToggleEdit={next => handleChange('amount100EditOn', next)}
                           onChangeValue={val => handleChange('amount100', val)}
-                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on 100% completion Area(Sft.) × Construction (SBUA)on 100% completion Rate/(Sft.)]<<"
+                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on 100% completion Area(Sq.ft.) × Construction (SBUA)on 100% completion Rate/(Sq.ft.)]<<"
                           isReadOnly={isReadOnly}
                           isCurrency={true}
                           formatLockedAsIndian={true}
@@ -5166,7 +5126,7 @@ export default function ShriramFinance({
                           editOn={!!fields.rateAsOnDateEditOn}
                           onToggleEdit={next => handleChange('rateAsOnDateEditOn', next)}
                           onChangeValue={val => handleChange('rateAsOnDate', val)}
-                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on 100% completion Rate/(Sft.) × (Completion % / 100)]<<"
+                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on 100% completion Rate/(Sq.ft.) × (Completion % / 100)]<<"
                           rowDisabled={!!fields.constructionAsOnDateNA}
                           isReadOnly={isReadOnly}
                           isCurrency={true}
@@ -5180,7 +5140,7 @@ export default function ShriramFinance({
                           editOn={!!fields.amountAsOnDateEditOn}
                           onToggleEdit={next => handleChange('amountAsOnDateEditOn', next)}
                           onChangeValue={val => handleChange('amountAsOnDate', val)}
-                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on As on date Area(Sft.) × Construction (SBUA)on As on date Rate/(Sft.)]<<"
+                          hoverTooltip=">>Auto calculating from [Construction (SBUA)on As on date Area(Sq.ft.) × Construction (SBUA)on As on date Rate/(Sq.ft.)]<<"
                           rowDisabled={!!fields.constructionAsOnDateNA}
                           isReadOnly={isReadOnly}
                           isCurrency={true}
@@ -5731,14 +5691,13 @@ export default function ShriramFinance({
         ═══════════════════════════════════════════════════════════════ */}
         <Section title="Remarks:-" number={9} id="sec-remarks">
           {(() => {
-            const isNA = !!fields.remarksNA;
             const isAutoDraft = !!fields.remarksAutoDraft;
             const editOn = !!fields.remarksEditOn;
-            const isAutoLocked = !isNA && isAutoDraft && !editOn;
-            const isGreenEditable = !isNA && isAutoDraft && editOn;
+            const isAutoLocked = isAutoDraft && !editOn;
+            const isGreenEditable = isAutoDraft && editOn;
             const remarksTooltip =
               '>>Auto calculating from [Section 3 ("Type of property", "Address at site") + Section 4 ("Site is (Dev, Under Dev)", "Proximity to civic amenities/public transport", "Distance from City Center") + Section 5 ("Located on Floor No.", "No. of Floors", "No of Units", "Built up area(SBUA)") + Section 6 ("Sanctioned plans verified with approval no") + Section 7 ("Completion %") + Section 8 ("Boundaries Matching")]<<';
-            const displayVal = isNA ? 'NA' : (fields.remarks || '');
+            const displayVal = fields.remarks || '';
             const lineCount = String(displayVal)
               .split('\n')
               .reduce((acc: number, line: string) => acc + Math.max(1, Math.ceil(line.length / 95)), 0);
@@ -5764,17 +5723,12 @@ export default function ShriramFinance({
                           />
                           <span>Auto-Draft Summary from Form</span>
                         </label>
-                        <NaCheckbox
-                          checked={isNA}
-                          onToggle={checked => handleChange('remarksNA', checked)}
-                          disabled={isReadOnly}
-                        />
                       </div>
                       {isAutoDraft && (
                         <EditToggleSwitch
                           checked={editOn}
                           onToggle={nextEdit => handleChange('remarksEditOn', nextEdit)}
-                          disabled={isReadOnly || isNA}
+                          disabled={isReadOnly}
                         />
                       )}
                     </div>
@@ -5786,10 +5740,10 @@ export default function ShriramFinance({
                   >
                     <textarea
                       rows={remarksRows}
-                      className={`${inputCls} resize-y min-h-28 ${isAutoLocked ? 'pr-10 !bg-white text-gray-700 cursor-not-allowed' : isGreenEditable ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-medium' : ''}`}
+                      className={`${inputCls} text-justify resize-y min-h-28 ${isAutoLocked ? 'pr-10 !bg-white text-gray-700 cursor-not-allowed' : isGreenEditable ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-medium' : ''}`}
                       value={displayVal}
                       onChange={e => handleChange('remarks', e.target.value)}
-                      disabled={isReadOnly || isNA}
+                      disabled={isReadOnly}
                       readOnly={isAutoLocked}
                       placeholder="Enter valuation remarks..."
                       title={isAutoLocked ? remarksTooltip : undefined}
@@ -5864,7 +5818,7 @@ export default function ShriramFinance({
                       >
                         <textarea
                           rows={clauseRows}
-                          className={`${inputCls} text-xs resize-y ${
+                          className={`${inputCls} text-xs text-justify resize-y ${
                             !isIncluded
                               ? 'bg-[#f1f3f5] text-[#6c757d] line-through cursor-not-allowed'
                               : isStaticLocked

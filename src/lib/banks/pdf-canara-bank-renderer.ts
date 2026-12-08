@@ -35,7 +35,8 @@ import {
   LBL_BG,
   hexToRgb,
   LINE_HEIGHT,
-  formatReportDate
+  formatReportDate,
+  formatEmptyAsDash
 } from '../pdf-bank-renderer';
 
 export class PDFCanaraBankRenderer extends PDFBankRenderer {
@@ -86,7 +87,7 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const valueW = CONTENT_W - labelW;
     super.drawKeyValueRow([{
       label,
-      value: value || 'NA',
+      value: formatEmptyAsDash(value, true),
       labelWidth: labelW,
       valueWidth: valueW,
       highlight,
@@ -261,7 +262,7 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
       }
       drawCenteredBold(ownersText, FONT_SIZE, 14);
     } else {
-      drawCenteredBold('NA', FONT_SIZE, 14);
+      drawCenteredBold('-', FONT_SIZE, 14);
     }
     this.cursorY += 10;
 
@@ -302,15 +303,28 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseSafeFloat(this.fv(`canaraMisc_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
     const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseSafeFloat(this.fv(`canaraService_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
 
+    const realizablePctRaw = this.fields.canaraRealizablePct !== undefined ? String(this.fields.canaraRealizablePct) : '95';
+    const distressPctRaw = this.fields.canaraDistressPct !== undefined ? String(this.fields.canaraDistressPct) : '85';
+    const realizablePct = realizablePctRaw === '' ? 0 : Math.min(100, parseSafeFloat(realizablePctRaw) || 0);
+    const distressPct = distressPctRaw === '' ? 0 : Math.min(100, parseSafeFloat(distressPctRaw) || 0);
+
     const calcTotalGovt = landGovtValue + amenitiesMarketValue + miscMarketValue + servicesMarketValue;
     const calcTotalMarket = landMarketValue + buildingMarketValue + amenitiesMarketValue + miscMarketValue + servicesMarketValue;
-    const calcTotalRealizable = calcTotalMarket * 0.95;
-    const calcTotalDistress = calcTotalMarket * 0.85;
+    const calcTotalRealizable = calcTotalMarket * (realizablePct / 100);
+    const calcTotalDistress = calcTotalMarket * (distressPct / 100);
 
-    const presentMarketValue = Math.round(calcTotalMarket / 1000) * 1000;
-    const realizableValue = Math.round(calcTotalRealizable / 1000) * 1000;
-    const forcedSaleValue = Math.round(calcTotalDistress / 1000) * 1000;
-    const govtValue = Math.round(calcTotalGovt / 1000) * 1000;
+    const presentMarketValue = this.fields.canaraEnableCoverPageValueEdit
+      ? (parseSafeFloat(this.fv('canaraPresentMarketValue', '0')) || 0)
+      : Math.round(calcTotalMarket / 1000) * 1000;
+    const realizableValue = this.fields.canaraEnableCoverPageValueEdit
+      ? (parseSafeFloat(this.fv('canaraRealizableValue', '0')) || 0)
+      : Math.round(calcTotalRealizable / 1000) * 1000;
+    const forcedSaleValue = this.fields.canaraEnableCoverPageValueEdit
+      ? (parseSafeFloat(this.fv('canaraForcedSaleValue', '0')) || 0)
+      : Math.round(calcTotalDistress / 1000) * 1000;
+    const govtValue = this.fields.canaraEnableCoverPageValueEdit
+      ? (parseSafeFloat(this.fv('canaraGovtValue', '0')) || 0)
+      : Math.round(calcTotalGovt / 1000) * 1000;
 
     const formatVal = (val: number) => {
       return val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -338,7 +352,7 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     this.cursorY += 16;
 
     // ── 5 & 6. Purpose of Valuation ──
-    const purposeText = this.fv('canaraPurposeOfValuation') || 'NA';
+    const purposeText = formatEmptyAsDash(this.fv('canaraPurposeOfValuation'));
     // Render as italic bold: "PURPOSE : <value>"
     const purposeStr = `PURPOSE : ${purposeText.toUpperCase()}`;
     const purposeClean = this.sanitizeText(purposeStr);
@@ -404,13 +418,13 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const rawEnablePurposeEdit = (this.fields as any).canaraEnablePurposeEdit;
     const sec2Purpose =
       rawPurposeFor !== undefined && (rawEnablePurposeEdit !== false || String(rawPurposeFor).trim() !== '')
-        ? (this.fv('canaraPurposeForValuation') || 'NA')
-        : (this.fv('canaraPurposeOfValuation') || 'NA');
+        ? formatEmptyAsDash(this.fv('canaraPurposeForValuation'))
+        : formatEmptyAsDash(this.fv('canaraPurposeOfValuation'));
 
     let allRows: string[][] = [
       ['1.', 'Purpose for which the valuation is made', '', sec2Purpose],
-      ['2.', 'a)', 'Date of inspection', formatReportDate(this.fv('canaraDateOfInspection')) || 'NA'],
-      ['',   'b)', 'Date on which the valuation is made', formatReportDate(this.fv('canaraDateOfValuationMade')) || 'NA'],
+      ['2.', 'a)', 'Date of inspection', formatEmptyAsDash(formatReportDate(this.fv('canaraDateOfInspection')))],
+      ['',   'b)', 'Date on which the valuation is made', formatEmptyAsDash(formatReportDate(this.fv('canaraDateOfValuationMade')))],
       ['3.', 'List of documents produced for perusal', '', '']
     ];
     let allMerges = [
@@ -426,8 +440,8 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     if (this.fv('canaraDocumentIII')) docList.push(`iii)|${this.fv('canaraDocumentIII')}`);
 
     if (docList.length === 0) {
-      allRows[3][3] = 'NA';
-      allMerges.pop(); // remove the span across all columns if it's NA
+      allRows[3][3] = '-';
+      allMerges.pop(); // remove the span across all columns if empty
       allMerges.push({ sr: 3, sc: 1, er: 3, ec: 2 });
     } else {
       allMerges.push({ sr: 3, sc: 0, er: 3 + docList.length, ec: 0 }); // merge '3.' vertically
@@ -439,11 +453,11 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
       }
     }
 
-    allRows.push(['4.', 'Name of the owner(s) and his / their address (es) with Phone no. (details of share of each owner incase of joint ownership)', '', this.fv('canaraOwnerNamesAddresses') || 'NA']);
+    allRows.push(['4.', 'Name of the owner(s) and his / their address (es) with Phone no. (details of share of each owner incase of joint ownership)', '', formatEmptyAsDash(this.fv('canaraOwnerNamesAddresses'))]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
 
-    allRows.push(['5.', 'Brief description of the property\n(Including leasehold / freehold etc)', '', this.fv('canaraBriefDescription') || 'NA']);
+    allRows.push(['5.', 'Brief description of the property\n(Including leasehold / freehold etc)', '', formatEmptyAsDash(this.fv('canaraBriefDescription'))]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
 
@@ -453,11 +467,11 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     rIdx++;
 
     const locFields = [
-      ['a)', 'Plot No. / Survey No.', this.fv('canaraPlotNo') || 'NA'],
-      ['b)', 'Door No.', this.fv('canaraDoorNo') || 'NA'],
-      ['c)', 'T. S. No. / Village', this.fv('canaraTSNoVillage') || 'NA'],
-      ['d)', 'Ward / Taluka', this.fv('canaraWardTaluka') || 'NA'],
-      ['e)', 'Mandal / District', this.fv('canaraMandalDistrict') || 'NA'],
+      ['a)', 'Plot No. / Survey No.', formatEmptyAsDash(this.fv('canaraPlotNo'))],
+      ['b)', 'Door No.', formatEmptyAsDash(this.fv('canaraDoorNo'), true)],
+      ['c)', 'T. S. No. / Village', formatEmptyAsDash(this.fv('canaraTSNoVillage'))],
+      ['d)', 'Ward / Taluka', formatEmptyAsDash(this.fv('canaraWardTaluka'))],
+      ['e)', 'Mandal / District', formatEmptyAsDash(this.fv('canaraMandalDistrict'))],
     ];
 
     // allMerges.push({ sr: p6StartRow, sc: 0, er: p6StartRow + locFields.length, ec: 0 });
@@ -470,7 +484,7 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const pinCode = this.fv('canaraPinCode');
     const finalPostal = pinCode ? (postalAddress ? `${postalAddress}. Pin: ${pinCode}` : `Pin: ${pinCode}`) : postalAddress;
     
-    allRows.push(['7.', 'Postal address of the property', '', finalPostal || 'NA']);
+    allRows.push(['7.', 'Postal address of the property', '', formatEmptyAsDash(finalPostal)]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
 
@@ -512,20 +526,20 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     });
 
     // Point 8: City / Town
-    allRows.push(['8.', 'City / Town', '', this.fv('canaraCityTown') || 'NA', '']);
+    allRows.push(['8.', 'City / Town', '', formatEmptyAsDash(this.fv('canaraCityTown'), true), '']);
     // allMerges.push({ sr: rIdx, sc: 0, er: rIdx + 3, ec: 0 }); // 8. vertically
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 }); // City/Town
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
-    allRows.push(['', 'Residential Area', '', this.fv('canaraResidentialArea') || 'NA', '']);
+    allRows.push(['', 'Residential Area', '', formatEmptyAsDash(this.fv('canaraResidentialArea'), true), '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
-    allRows.push(['', 'Commercial Area', '', this.fv('canaraCommercialArea') || 'NA', '']);
+    allRows.push(['', 'Commercial Area', '', formatEmptyAsDash(this.fv('canaraCommercialArea'), true), '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
-    allRows.push(['', 'Industrial Area', '', this.fv('canaraIndustrialArea') || 'NA', '']);
+    allRows.push(['', 'Industrial Area', '', formatEmptyAsDash(this.fv('canaraIndustrialArea'), true), '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
@@ -535,27 +549,27 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     // allMerges.push({ sr: rIdx, sc: 0, er: rIdx + 2, ec: 0 }); // 9. vertically
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 4 });
     rIdx++;
-    allRows.push(['', 'i)', 'High / Middle / Poor', this.fv('canaraClassHighMiddlePoor') || 'NA', '']);
+    allRows.push(['', 'i)', 'High / Middle / Poor', formatEmptyAsDash(this.fv('canaraClassHighMiddlePoor'), true), '']);
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
-    allRows.push(['', 'ii)', 'Urban / Semi Urban / Rural', this.fv('canaraClassUrbanRural') || 'NA', '']);
+    allRows.push(['', 'ii)', 'Urban / Semi Urban / Rural', formatEmptyAsDash(this.fv('canaraClassUrbanRural'), true), '']);
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
 
     // Point 10
-    allRows.push(['10.', 'Coming under Corporation limit/ Village Panchayat / Municipality', '', this.fv('canaraCorporationLimit') || 'NA', '']);
+    allRows.push(['10.', 'Coming under Corporation limit/ Village Panchayat / Municipality', '', formatEmptyAsDash(this.fv('canaraCorporationLimit'), true), '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
 
     // Point 11
-    allRows.push(['11.', 'Whether covered under any State / Central Govt. enactments (e.g. Urban Land Ceiling Act) or notified under agency area / scheduled area / cantonment area', '', this.fv('canaraCoveredUnderEnactments') || 'NA', '']);
+    allRows.push(['11.', 'Whether covered under any State / Central Govt. enactments (e.g. Urban Land Ceiling Act) or notified under agency area / scheduled area / cantonment area', '', formatEmptyAsDash(this.fv('canaraCoveredUnderEnactments'), true), '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
 
     // Point 12
-    allRows.push(['12.', 'In case it is an agricultural land, any conversion to house site plots is contemplated', '', this.fv('canaraAgriculturalConversion') || 'NA', '']);
+    allRows.push(['12.', 'In case it is an agricultural land, any conversion to house site plots is contemplated', '', formatEmptyAsDash(this.fv('canaraAgriculturalConversion'), true), '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
@@ -569,16 +583,16 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     allRows.push(['', '', '', 'As per Sketch Map', 'As per Verification']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'East', '', boundaries.sketchEast || 'NA', boundaries.verifyEast || 'NA']);
+    allRows.push(['', 'East', '', formatEmptyAsDash(boundaries.sketchEast), formatEmptyAsDash(boundaries.verifyEast)]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'West', '', boundaries.sketchWest || 'NA', boundaries.verifyWest || 'NA']);
+    allRows.push(['', 'West', '', formatEmptyAsDash(boundaries.sketchWest), formatEmptyAsDash(boundaries.verifyWest)]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'North', '', boundaries.sketchNorth || 'NA', boundaries.verifyNorth || 'NA']);
+    allRows.push(['', 'North', '', formatEmptyAsDash(boundaries.sketchNorth), formatEmptyAsDash(boundaries.verifyNorth)]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'South', '', boundaries.sketchSouth || 'NA', boundaries.verifySouth || 'NA']);
+    allRows.push(['', 'South', '', formatEmptyAsDash(boundaries.sketchSouth), formatEmptyAsDash(boundaries.verifySouth)]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
 
@@ -594,16 +608,16 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     allRows.push(['', '', '', 'As per the Deed', 'Actual']);
     // no merge needed for col 1-2, already handled by previous row merge
     rIdx++;
-    allRows.push(['', 'East', '', dimensions.deedEast || 'NA', dimensions.actualEast || 'NA']);
+    allRows.push(['', 'East', '', formatEmptyAsDash(dimensions.deedEast), formatEmptyAsDash(dimensions.actualEast)]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'West', '', dimensions.deedWest || 'NA', dimensions.actualWest || 'NA']);
+    allRows.push(['', 'West', '', formatEmptyAsDash(dimensions.deedWest), formatEmptyAsDash(dimensions.actualWest)]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'North', '', dimensions.deedNorth || 'NA', dimensions.actualNorth || 'NA']);
+    allRows.push(['', 'North', '', formatEmptyAsDash(dimensions.deedNorth), formatEmptyAsDash(dimensions.actualNorth)]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
-    allRows.push(['', 'South', '', dimensions.deedSouth || 'NA', dimensions.actualSouth || 'NA']);
+    allRows.push(['', 'South', '', formatEmptyAsDash(dimensions.deedSouth), formatEmptyAsDash(dimensions.actualSouth)]);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     rIdx++;
 
@@ -616,13 +630,13 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
       lon ? `Longitude: ${lon}` : '',
       coords ? `Coordinates: ${coords}` : ''
     ].filter(Boolean).join(', ');
-    allRows.push(['14.2', 'Latitude, Longitude and Coordinates of\nthe site', '', latLongStr || 'NA', '']);
+    allRows.push(['14.2', 'Latitude, Longitude and Coordinates of\nthe site', '', formatEmptyAsDash(latLongStr), '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
 
     // Point 15
-    allRows.push(['15.', 'Extent of the site', '', this.fv('canaraExtentOfSite') || 'NA', '']);
+    allRows.push(['15.', 'Extent of the site', '', formatEmptyAsDash(this.fv('canaraExtentOfSite')), '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
@@ -639,15 +653,15 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const minArea = (deedArea > 0 && actualArea > 0) ? Math.min(deedArea, actualArea) : (deedArea || actualArea || 0);
     const sftValue = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minArea * 43560);
     const calcExtent = minArea > 0 
-      ? `Total Area: Ac. ${minArea} Dec i.e. ${sftValue} Sft` 
-      : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sft';
+      ? `Total Area: Ac. ${minArea} Dec i.e. ${sftValue} Sq.ft.` 
+      : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sq.ft.';
     allRows.push(['16.', 'Extent of the site considered for valuation (least of 14 A & 14 B)', '', calcExtent, '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
     allMerges.push({ sr: rIdx, sc: 3, er: rIdx, ec: 4 });
     rIdx++;
 
     // Point 17
-    let occStr = this.fv('canaraOccupancy') || 'NA';
+    let occStr = formatEmptyAsDash(this.fv('canaraOccupancy'), true);
     if (this.fv('canaraOccupancyDetails')) occStr += `\n${this.fv('canaraOccupancyDetails')}`;
     allRows.push(['17.', 'Whether occupied by the owner/ tenant? If occupied by tenant, since how long? Rent Received per month.', '', occStr, '']);
     allMerges.push({ sr: rIdx, sc: 1, er: rIdx, ec: 2 });
@@ -712,29 +726,29 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     this.drawSectionHeader('PART II — CHARACTERISTICS OF THE SITE');
 
     let allRows: string[][] = [
-      ['1.', 'Classification of locality', this.fv('canaraClassificationOfLocality') || 'NA'],
-      ['2.', 'Development of surrounding areas', this.fv('canaraDevelopmentOfSurrounding') || 'NA'],
-      ['3.', 'Possibility of frequent flooding / sub-merging', this.fv('canaraFloodingPossibility') || 'NA'],
-      ['4.', 'Feasibility to the Civic amenities like school, hospital, bus stop, market etc.', this.fv('canaraCivicAmenities') || 'NA'],
-      ['5.', 'Level of land with topographical Conditions', this.fv('canaraLevelOfLand') || 'NA'],
-      ['6.', 'Shape of land', this.fv('canaraShapeOfLand') || 'NA'],
-      ['7.', 'Type of use to which it can be put', this.fv('canaraTypeOfUse') || 'NA'],
-      ['8.', 'Any usage restriction', this.fv('canaraUsageRestriction') || 'NA'],
-      ['9.', 'Is plot in town planning approved layout?', this.fv('canaraTownPlanningApproved') || 'NA'],
-      ['10.', 'Corner plot or intermittent plot?', this.fv('canaraCornerOrIntermittent') || 'NA'],
-      ['11.', 'Road facilities', this.fv('canaraRoadFacilities') || 'NA'],
-      ['12.', 'Type of road available at present', this.fv('canaraTypeOfRoad') || 'NA'],
-      ['13.', 'Width of road – is it below 20 ft. or more than 20 ft.', this.fv('canaraWidthOfRoad') || 'NA'],
-      ['14.', 'Is it a land – locked land?', this.fv('canaraLandLocked') || 'NA'],
-      ['15.', 'Water potentiality', this.fv('canaraWaterPotentiality') || 'NA'],
-      ['16.', 'Underground sewerage system', this.fv('canaraSewerage') || 'NA'],
-      ['17.', 'Is power supply available at the site?', this.fv('canaraPowerSupply') || 'NA'],
-      ['18.', 'Advantage of the site', this.fv('canaraAdvantageOfSite') || 'NA'],
-      ['19.', 'Special remarks, if any, like threat of acquisition of land for public service purposes, road widening or applicability of CRZ provisions etc. (Distance from sea-coast / tidal level must be incorporated)', this.fv('canaraSpecialRemarks') || 'NA'],
+      ['1.', 'Classification of locality', formatEmptyAsDash(this.fv('canaraClassificationOfLocality'), true)],
+      ['2.', 'Development of surrounding areas', formatEmptyAsDash(this.fv('canaraDevelopmentOfSurrounding'), true)],
+      ['3.', 'Possibility of frequent flooding / sub-merging', formatEmptyAsDash(this.fv('canaraFloodingPossibility'), true)],
+      ['4.', 'Feasibility to the Civic amenities like school, hospital, bus stop, market etc.', formatEmptyAsDash(this.fv('canaraCivicAmenities'), true)],
+      ['5.', 'Level of land with topographical Conditions', formatEmptyAsDash(this.fv('canaraLevelOfLand'), true)],
+      ['6.', 'Shape of land', formatEmptyAsDash(this.fv('canaraShapeOfLand'), true)],
+      ['7.', 'Type of use to which it can be put', formatEmptyAsDash(this.fv('canaraTypeOfUse'), true)],
+      ['8.', 'Any usage restriction', formatEmptyAsDash(this.fv('canaraUsageRestriction'), true)],
+      ['9.', 'Is plot in town planning approved layout?', formatEmptyAsDash(this.fv('canaraTownPlanningApproved'), true)],
+      ['10.', 'Corner plot or intermittent plot?', formatEmptyAsDash(this.fv('canaraCornerOrIntermittent'), true)],
+      ['11.', 'Road facilities', formatEmptyAsDash(this.fv('canaraRoadFacilities'), true)],
+      ['12.', 'Type of road available at present', formatEmptyAsDash(this.fv('canaraTypeOfRoad'), true)],
+      ['13.', 'Width of road – is it below 20 ft. or more than 20 ft.', formatEmptyAsDash(this.fv('canaraWidthOfRoad'), true)],
+      ['14.', 'Is it a land – locked land?', formatEmptyAsDash(this.fv('canaraLandLocked'), true)],
+      ['15.', 'Water potentiality', formatEmptyAsDash(this.fv('canaraWaterPotentiality'), true)],
+      ['16.', 'Underground sewerage system', formatEmptyAsDash(this.fv('canaraSewerage'), true)],
+      ['17.', 'Is power supply available at the site?', formatEmptyAsDash(this.fv('canaraPowerSupply'), true)],
+      ['18.', 'Advantage of the site', formatEmptyAsDash(this.fv('canaraAdvantageOfSite'), true)],
+      ['19.', 'Special remarks, if any, like threat of acquisition of land for public service purposes, road widening or applicability of CRZ provisions etc. (Distance from sea-coast / tidal level must be incorporated)', formatEmptyAsDash(this.fv('canaraSpecialRemarks'), true)],
     ];
 
     const styleOpts = (ri: number, ci: number) => {
-      let align: 'left' | 'center' | 'right' = 'left';
+      let align: 'left' | 'center' | 'right' | 'justify' = 'left';
       let bold = false;
       let fillColor: any = undefined;
       let bgOpacity = 0.5;
@@ -749,6 +763,10 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
         if (ri < allRows.length - 1 && allRows[ri + 1][0] === '') {
           hideBorder = { ...(hideBorder || {}), bottom: true };
         }
+      }
+
+      if (row[0] === '19.' && ci >= 1) {
+        align = 'justify';
       }
 
       if (ci < 2) {
@@ -791,8 +809,8 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const areaSft = minArea * 43560;
     const areaSftFormatted = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(areaSft);
     const calcTotalExtent = minArea > 0
-      ? `Total Area: Ac. ${minArea} Dec i.e. ${areaSftFormatted} Sft`
-      : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sft';
+      ? `Total Area: Ac. ${minArea} Dec i.e. ${areaSftFormatted} Sq.ft.`
+      : 'Total Area: Ac. 0.00 Dec i.e. 0.00 Sq.ft.';
     const displayTotalExtent = this.fields.canaraLandTotalExtentEditOn ? this.fv('canaraLandTotalExtent') : calcTotalExtent;
 
     // Field 4: Guideline rate
@@ -800,25 +818,25 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const acreValue = parseSafeFloat(this.fv('canaraGovtBenchmarkPerAcre', '0')) || 0;
     const sftRate = acreValue > 0 ? Math.round(acreValue / 43560) : 0;
     const totalGuideline = areaSft > 0 && sftRate > 0 ? Math.round(areaSft * sftRate) : 0;
-    const guidelineStr1 = acreValue > 0 ? `Govt. Benchmark Value: Rs.${fmtINR(acreValue)}/- Per Acre i.e. Rs.${fmtINR(sftRate)}/- Per Sft` : 'Govt. Benchmark Value: Rs.00.00/- Per Acre i.e. Rs.00.00/- Per Sft';
-    const guidelineStr2 = totalGuideline > 0 ? `Guideline Value of Land= ${areaSftFormatted} Sft X Rs.${fmtINR(sftRate)}/- Per Sft = Rs.${fmtINR(totalGuideline)}/-` : 'Guideline Value of Land= 00.00 Sft X Rs.00.00/- Per Sft = Rs.00.00/-';
+    const guidelineStr1 = acreValue > 0 ? `Govt. Benchmark Value: Rs.${fmtINR(acreValue)}/- Per Acre i.e. Rs.${fmtINR(sftRate)}/- Per Sq.ft.` : 'Govt. Benchmark Value: Rs.00.00/- Per Acre i.e. Rs.00.00/- Per Sq.ft.';
+    const guidelineStr2 = totalGuideline > 0 ? `Guideline Value of Land= ${areaSftFormatted} Sq.ft. X Rs.${fmtINR(sftRate)}/- Per Sq.ft. = Rs.${fmtINR(totalGuideline)}/-` : 'Guideline Value of Land= 00.00 Sq.ft. X Rs.00.00/- Per Sq.ft. = Rs.00.00/-';
 
     // Field 6: Estimated value
     const adoptedRate = parseSafeFloat(this.fv('canaraAdoptedRate', '0')) || 0;
     const estimatedValue = areaSft > 0 && adoptedRate > 0 ? Math.round(areaSft * adoptedRate) : 0;
     const calcEstimatedStr = estimatedValue > 0
-      ? `Total Market Value of Land: ${areaSftFormatted} Sft X Rs.${fmtINR(adoptedRate)}/- Per Sft = Rs.${fmtINR(estimatedValue)}/-`
-      : 'Total Market Value of Land: 0.00 Sft X Rs.0/- Per Sft = Rs.0/-';
+      ? `Total Market Value of Land: ${areaSftFormatted} Sq.ft. X Rs.${fmtINR(adoptedRate)}/- Per Sq.ft. = Rs.${fmtINR(estimatedValue)}/-`
+      : 'Total Market Value of Land: 0.00 Sq.ft. X Rs.0/- Per Sq.ft. = Rs.0/-';
 
     let allRows: string[][] = [
       ['1.', 'Size of plot', ''],
       ['', 'North & South', displayNS || 'As Per Sketch Map'],
       ['', 'East & West', displayEW || 'As Per Sketch Map'],
-      ['2.', 'Total extent of the plot', displayTotalExtent],
-      ['3.', 'Prevailing market rate (Along with details /reference of at least two latest deals/ transactions with respect to adjacent properties in the areas)', this.fv('canaraPrevailingMarketRate') || 'NA'],
+      ['2.', 'Total extent of the plot', formatEmptyAsDash(displayTotalExtent)],
+      ['3.', 'Prevailing market rate (Along with details /reference of at least two latest deals/ transactions with respect to adjacent properties in the areas)', formatEmptyAsDash(this.fv('canaraPrevailingMarketRate'))],
       ['4.', 'Guideline rate obtained from the Registrar\'s\u00A0Office (an evidence thereof to be enclosed)', guidelineStr1],
       ['', 'Guideline Value', guidelineStr2],
-      ['5.', 'Assessed / adopted rate of valuation', formatRatePerUnitValue(this.fv('canaraAdoptedRate'), 'Sq.ft.', 'NA')],
+      ['5.', 'Assessed / adopted rate of valuation', formatRatePerUnitValue(this.fv('canaraAdoptedRate'), 'Sq.ft.', '-')],
       ['6.', 'Estimated value of land', calcEstimatedStr]
     ];
 
@@ -865,30 +883,30 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const yearOfConstruction = this.extractYearOfConstruction();
     const calcAge = yearOfConstruction > 0 ? (currentYear - yearOfConstruction) : 0;
 
-    const displayYoc = this.fv('canaraYearOfConstruction') || 'NA';
+    const displayYoc = formatEmptyAsDash(this.fv('canaraYearOfConstruction'));
 
     const plinthApproval = this.fv('canaraPlinthAreaApproval');
     const plinthActual = this.fv('canaraPlinthAreaActual');
-    let plinthVal = [plinthApproval, plinthActual].filter(Boolean).join('\n') || 'NA';
+    let plinthVal = formatEmptyAsDash([plinthApproval, plinthActual].filter(Boolean).join('\n'));
 
     // ──────────────────────────────────────────────────────────
     // Table 1: Technical details
     let t1Rows: string[][] = [
       ['1.', 'Technical details of the building', '', ''],
-      ['a)', 'Type of Building (Residential / Commercial/ Industrial)', '', this.fv('canaraBuildingType') || 'NA'],
-      ['b)', 'Type of construction (Load bearing / RCC/ Steel Framed)', '', this.fv('canaraConstructionType') || 'NA'],
+      ['a)', 'Type of Building (Residential / Commercial/ Industrial)', '', formatEmptyAsDash(this.fv('canaraBuildingType'), true)],
+      ['b)', 'Type of construction (Load bearing / RCC/ Steel Framed)', '', formatEmptyAsDash(this.fv('canaraConstructionType'), true)],
       ['c)', 'Year of construction', '', displayYoc],
-      ['d)', 'Number of floors and height of each floor including basement, if any', '', this.fv('canaraFloorsDescription') || 'NA'],
+      ['d)', 'Number of floors and height of each floor including basement, if any', '', formatEmptyAsDash(this.fv('canaraFloorsDescription'))],
       ['e)', 'Plinth area floor-wise', '', plinthVal],
       ['f)', 'Condition of the building', '', ''],
-      ['', 'i)', 'Exterior \u2013 Excellent, Good, Normal, Poor', this.fv('canaraConditionExterior') || 'NA'],
-      ['', 'ii)', 'Interior - Excellent, Good, Normal, Poor', this.fv('canaraConditionInterior') || 'NA'],
-      ['g)', 'Date of issue and validity of layout of approved map / plan', '', this.fv('canaraApprovedMapDate') || 'NA'],
-      ['h)', 'Approved map / plan issuing authority', '', this.fv('canaraApprovedMapAuthority') || 'NA'],
-      ['i)', 'Whether genuineness or authenticity of approved map / plan is verified', '', this.fv('canaraApprovedMapVerified') || 'NA'],
-      ['j)', 'Any other comments by our empanelled valuers on authentic of approved plan', '', this.fv('canaraApprovedMapComments') || 'NA'],
+      ['', 'i)', 'Exterior \u2013 Excellent, Good, Normal, Poor', formatEmptyAsDash(this.fv('canaraConditionExterior'), true)],
+      ['', 'ii)', 'Interior - Excellent, Good, Normal, Poor', formatEmptyAsDash(this.fv('canaraConditionInterior'), true)],
+      ['g)', 'Date of issue and validity of layout of approved map / plan', '', formatEmptyAsDash(this.fv('canaraApprovedMapDate'), true)],
+      ['h)', 'Approved map / plan issuing authority', '', formatEmptyAsDash(this.fv('canaraApprovedMapAuthority'), true)],
+      ['i)', 'Whether genuineness or authenticity of approved map / plan is verified', '', formatEmptyAsDash(this.fv('canaraApprovedMapVerified'), true)],
+      ['j)', 'Any other comments by our empanelled valuers on authentic of approved plan', '', formatEmptyAsDash(this.fv('canaraApprovedMapComments'), true)],
       ['k)', 'Age of the Building', '', this.fields.canaraBuildingAgeEditOn ? formatYearsValue(this.fv('canaraBuildingAge'), '0 Years') : (calcAge > 0 ? formatYearsValue(calcAge, '0 Years') : '0 Years')],
-      ['l)', 'Residual life of the building', '', formatYearsValue(this.fv('canaraResidualLife'), 'NA')],
+      ['l)', 'Residual life of the building', '', formatYearsValue(this.fv('canaraResidualLife'), '-')],
     ];
 
     let t1Merges = [];
@@ -938,8 +956,8 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     ];
     for (let i = 0; i < structKeys.length; i++) {
       const key = structKeys[i];
-      const gVal = [structural[`${key}_ground`] || structural[`${key}_groundCustom`], structural[`${key}_groundInput`]].filter(Boolean).join(' ') || 'NA';
-      const oVal = this.fields.canaraOtherFloorsNA ? 'NA' : ([structural[`${key}_other`] || structural[`${key}_otherCustom`], structural[`${key}_otherInput`]].filter(Boolean).join(' ') || 'NA');
+      const gVal = formatEmptyAsDash([structural[`${key}_ground`] || structural[`${key}_groundCustom`], structural[`${key}_groundInput`]].filter(Boolean).join(' '), true);
+      const oVal = this.fields.canaraOtherFloorsNA ? 'NA' : formatEmptyAsDash([structural[`${key}_other`] || structural[`${key}_otherCustom`], structural[`${key}_otherInput`]].filter(Boolean).join(' '), true);
       t2Rows.push([
         `${i + 1}.`,
         structLabels[i],
@@ -965,36 +983,36 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     
     let t3Rows: string[][] = [
       ['S.\nNo.', 'Description', '', ''],
-      ['1.', 'Compound wall', '', this.fv('canaraCompoundWall') || 'NA'],
+      ['1.', 'Compound wall', '', formatEmptyAsDash(this.fv('canaraCompoundWall'), true)],
     ];
     if (this.fv('canaraCompoundWall') === 'Yes') {
       t3Rows.push(
-        ['', 'Height', '', this.fv('canaraCompoundWallHeight') || 'NA'],
-        ['', 'Length', '', this.fv('canaraCompoundWallLength') || 'NA'],
-        ['', 'Type', '', this.fv('canaraCompoundWallType') || 'NA']
+        ['', 'Height', '', formatEmptyAsDash(this.fv('canaraCompoundWallHeight'))],
+        ['', 'Length', '', formatEmptyAsDash(this.fv('canaraCompoundWallLength'))],
+        ['', 'Type', '', formatEmptyAsDash(this.fv('canaraCompoundWallType'))]
       );
     }
 
     t3Rows.push(
       ['', 'Type of construction', '', ''],
       ['', 'Electrical installation', '', ''],
-      ['2.', 'Type of wiring', '', this.fv('canaraElectricalWiring') || 'NA'],
-      ['', 'Class of fittings (superior / ordinary / poor)', '', this.fv('canaraElectricalFittings') || 'NA'],
-      ['', 'Number of light points', '', this.fv('canaraElectricalLightPoints') || 'NA'],
-      ['', 'Fan points', '', this.fv('canaraElectricalFanPoints') || 'NA'],
-      ['', 'Spare plug points', '', this.fv('canaraElectricalPlugPoints') || 'NA'],
-      ['', 'Any other item', '', 'NA'],
-      ['', 'Plumbing installation', '', this.fv('canaraPlumbing') || 'NA']
+      ['2.', 'Type of wiring', '', formatEmptyAsDash(this.fv('canaraElectricalWiring'), true)],
+      ['', 'Class of fittings (superior / ordinary / poor)', '', formatEmptyAsDash(this.fv('canaraElectricalFittings'), true)],
+      ['', 'Number of light points', '', formatEmptyAsDash(this.fv('canaraElectricalLightPoints'), true)],
+      ['', 'Fan points', '', formatEmptyAsDash(this.fv('canaraElectricalFanPoints'), true)],
+      ['', 'Spare plug points', '', formatEmptyAsDash(this.fv('canaraElectricalPlugPoints'), true)],
+      ['', 'Any other item', '', '-'],
+      ['', 'Plumbing installation', '', formatEmptyAsDash(this.fv('canaraPlumbing'), true)]
     );
 
     if (this.fv('canaraPlumbing') === 'Yes') {
       t3Rows.push(
-        ['3.', 'a)', 'No. of water closets and their type', this.fv('canaraWaterClosets') || 'NA'],
-        ['', 'b)', 'No. of wash basins', this.fv('canaraWashBasins') || 'NA'],
-        ['', 'c)', 'No. of urinals', this.fv('canaraUrinals') || 'NA'],
-        ['', 'd)', 'No. of bath tubs', this.fv('canaraBathTubs') || 'NA'],
-        ['', 'e)', 'Water meter, taps, etc.', this.fv('canaraWaterMeterTaps') || 'NA'],
-        ['', 'f)', 'Any other fixtures', this.fv('canaraOtherFixtures') || 'NA']
+        ['3.', 'a)', 'No. of water closets and their type', formatEmptyAsDash(this.fv('canaraWaterClosets'), true)],
+        ['', 'b)', 'No. of wash basins', formatEmptyAsDash(this.fv('canaraWashBasins'), true)],
+        ['', 'c)', 'No. of urinals', formatEmptyAsDash(this.fv('canaraUrinals'), true)],
+        ['', 'd)', 'No. of bath tubs', formatEmptyAsDash(this.fv('canaraBathTubs'), true)],
+        ['', 'e)', 'Water meter, taps, etc.', formatEmptyAsDash(this.fv('canaraWaterMeterTaps'), true)],
+        ['', 'f)', 'Any other fixtures', formatEmptyAsDash(this.fv('canaraOtherFixtures'), true)]
       );
     }
 
@@ -1051,7 +1069,7 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const buildingRows: any[] = this.fields.canaraBuildingValuationRows || [];
     if (buildingRows.length > 0) {
       let mergedData = [
-        ['PARTICULARS OF ITEMS', 'PLINTH AREA IN SQFT', 'ROOF HEIGHT', 'AGE OF THE BUILDING IN YEARS', 'REPLACEMENT RATE OF CONSTRUCTION', 'ESTIMATED REPLACEMENT COST OF CONSTRUCTION', 'DEPRECIATION AMOUNT IN RS. (1% per Anm)', 'NET VALUE AFTER DEPRECIATION']
+        ['PARTICULARS OF ITEMS', 'PLINTH AREA IN Sq.ft.', 'ROOF HEIGHT', 'AGE OF THE BUILDING IN YEARS', 'REPLACEMENT RATE OF CONSTRUCTION', 'ESTIMATED REPLACEMENT COST OF CONSTRUCTION', 'DEPRECIATION AMOUNT IN RS. (1% per Anm)', 'NET VALUE AFTER DEPRECIATION']
       ];
       let totalNet = 0;
       for (const row of buildingRows) {
@@ -1232,6 +1250,13 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const miscMarketValue = Array.from({ length: 4 }, (_, i) => parseSafeFloat(this.fv(`canaraMisc_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
     const servicesMarketValue = Array.from({ length: 5 }, (_, i) => parseSafeFloat(this.fv(`canaraService_${i}`, '0')) || 0).reduce((a, b) => a + b, 0);
 
+    const realizablePctRaw = this.fields.canaraRealizablePct !== undefined ? String(this.fields.canaraRealizablePct) : '95';
+    const distressPctRaw = this.fields.canaraDistressPct !== undefined ? String(this.fields.canaraDistressPct) : '85';
+    const realizablePct = realizablePctRaw === '' ? 0 : Math.min(100, parseSafeFloat(realizablePctRaw) || 0);
+    const distressPct = distressPctRaw === '' ? 0 : Math.min(100, parseSafeFloat(distressPctRaw) || 0);
+    const realizablePctLabel = realizablePctRaw !== '' ? realizablePctRaw : '0';
+    const distressPctLabel = distressPctRaw !== '' ? distressPctRaw : '0';
+
     const abstractRows = [
       { label: 'LAND', govtVal: landGovtValue, marketVal: landMarketValue },
       { label: 'BUILDING', govtVal: 0, marketVal: buildingMarketValue },
@@ -1241,8 +1266,8 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
       { label: 'SERVICES', govtVal: 0, marketVal: servicesMarketValue },
     ].map(row => ({
       ...row,
-      realizableVal: row.marketVal * 0.95,
-      distressVal: row.marketVal * 0.85
+      realizableVal: row.marketVal * (realizablePct / 100),
+      distressVal: row.marketVal * (distressPct / 100)
     }));
 
     const fmtINR = (val: number) => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
@@ -1299,7 +1324,7 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
       }
     } else {
       this.drawTable(
-        ['PARTICULARS', 'GOVT. VALUE IN RS.', 'MARKET VALUE IN RS.', 'REALIZABLE VALUE (95%)', 'DISTRESS VALUE (85%)'],
+        ['PARTICULARS', 'GOVT. VALUE IN RS.', 'MARKET VALUE IN RS.', `REALIZABLE VALUE (${realizablePctLabel}%)`, `DISTRESS VALUE (${distressPctLabel}%)`],
         tableRows,
         [CONTENT_W * 0.22, CONTENT_W * 0.195, CONTENT_W * 0.195, CONTENT_W * 0.195, CONTENT_W * 0.195],
         [], [0], [],
@@ -1459,7 +1484,7 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
       ['Sl No.', 'Particulars', "Valuer's Comment"],
       tableRows,
       [CONTENT_W * 0.08, CONTENT_W * 0.47, CONTENT_W * 0.45],
-      [], [0], [], [], []
+      [], [0], [], [], [], ['center', 'justify', 'justify']
     );
   }
 
@@ -1579,18 +1604,23 @@ export class PDFCanaraBankRenderer extends PDFBankRenderer {
     const renderParagraph = (text: string, isBold: boolean = false, isHeading: boolean = false) => {
       const font = isBold || isHeading ? this.fontBold : this.fontRegular;
       const size = isHeading ? FONT_SIZE_HEADER : fontSize;
-      const lines = this.wrapText(this.sanitizeText(text), CONTENT_W - pad * 2, size, isBold || isHeading);
-      const needed = lines.length * size * LINE_HEIGHT + (isHeading ? 10 : 8);
+      const items = this.wrapTextWithParagraphs(this.sanitizeText(text), CONTENT_W - pad * 2, size, isBold || isHeading);
+      const needed = items.length * size * LINE_HEIGHT + (isHeading ? 10 : 8);
       this.checkPageBreak(needed);
 
       if (isHeading) this.cursorY += 8;
       else this.cursorY += 6; // Add top padding before paragraph
 
-      for (const line of lines) {
+      for (const { line, isParaEnd } of items) {
         // Move cursor down by line height BEFORE drawing, so baseline is at the bottom of the line
         this.cursorY += size * LINE_HEIGHT;
         const y = this.pdfY(this.cursorY);
-        this.page.drawText(line, { x: MARGIN_L + pad, y, size, font, color: rgb(0, 0, 0) });
+        if (!isHeading && !isParaEnd) {
+          const lineTopY = this.pdfY(0) - y - size * 0.8;
+          this.drawJustifiedTextLine(line, MARGIN_L + pad, lineTopY, CONTENT_W - pad * 2, { fontSize: size, bold: isBold });
+        } else {
+          this.page.drawText(line, { x: MARGIN_L + pad, y, size, font, color: rgb(0, 0, 0) });
+        }
       }
 
       if (isHeading) this.cursorY += 4;

@@ -96,13 +96,13 @@ export default function TataCapitalSMEBLG({
     d.purposeOfValuation = resolveInitialPurposeValue(d.purposeOfValuation, prefill, d);
     if (!d.inspectionDate) d.inspectionDate = earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date().toISOString());
     if (!d.valuerCode) d.valuerCode = 'SMA/11-25/01';
-    if (!d.suburbName) d.suburbName = 'NA';
+    if (!d.suburbName) d.suburbName = '';
     if (!d.clusterId) d.clusterId = 'Not Provided';
     if (!d.customerName) d.customerName = p.applicantName || p.contactName || '';
-    if (!d.projectName) d.projectName = 'NA';
+    if (!d.projectName) d.projectName = '';
     if (!d.ownerName) d.ownerName = p.ownerName || p.applicantName || p.contactName || '';
-    if (!d.flatFloorNo) d.flatFloorNo = 'NA';
-    if (!d.buildingName) d.buildingName = 'NA';
+    if (!d.flatFloorNo) d.flatFloorNo = '';
+    if (!d.buildingName) d.buildingName = '';
     if (!d.propertyDescription) {
       d.propertyDescription = p.propertyAddress || '';
     }
@@ -118,7 +118,7 @@ export default function TataCapitalSMEBLG({
     if (!d.approvalDrawings) {
       d.approvalDrawings = '';
     }
-    if (!d.cooperativeSocietyDetails) d.cooperativeSocietyDetails = 'NA';
+    if (!d.cooperativeSocietyDetails) d.cooperativeSocietyDetails = '';
     if (!d.identifiedBy) d.identifiedBy = p.contactName ? `Mr. ${p.contactName}` : '';
     if (!d.visitedBy) d.visitedBy = earliestVisit?.engineerName || p.firstFieldAgentName || 'Er. Satyajit Mohanty';
 
@@ -139,32 +139,32 @@ export default function TataCapitalSMEBLG({
     if (!d.boundarySiteWest) d.boundarySiteWest = d.boundarySketchWest || '';
 
     // PART C: Property Specifications
-    if (!d.estimatedDateCompletion) d.estimatedDateCompletion = 'NA';
-    if (!d.permittedUse) d.permittedUse = 'NA';
+    if (!d.estimatedDateCompletion) d.estimatedDateCompletion = '';
+    if (!d.permittedUse) d.permittedUse = '';
     if (!d.actualUse) d.actualUse = 'Commercial';
     if (!d.noOfFloors) d.noOfFloors = '1 (GF)';
     if (!d.noOfLifts) d.noOfLifts = 'Nil';
-    if (!d.tanksAndPumps) d.tanksAndPumps = 'NA';
-    if (!d.flooringOpenSpaces) d.flooringOpenSpaces = 'NA';
+    if (!d.tanksAndPumps) d.tanksAndPumps = '';
+    if (!d.flooringOpenSpaces) d.flooringOpenSpaces = '';
     if (!d.compoundWallGates) d.compoundWallGates = 'Yes';
     if (!d.elevation) d.elevation = 'Good';
-    if (!d.amenities) d.amenities = 'NA';
-    if (!d.commentsOnSpecification) d.commentsOnSpecification = 'NA';
+    if (!d.amenities) d.amenities = '';
+    if (!d.commentsOnSpecification) d.commentsOnSpecification = '';
 
     // Flat / Unit Checklist (Points 1 - 18)
     if (!d.unitFloorsFlats) d.unitFloorsFlats = '1 / NA';
-    if (!d.unitRooms) d.unitRooms = 'NA';
-    if (!d.unitBalconies) d.unitBalconies = 'NA';
-    if (!d.unitWallsPlaster) d.unitWallsPlaster = 'NA';
-    if (!d.unitDoorsWindows) d.unitDoorsWindows = 'NA';
-    if (!d.unitFlooring) d.unitFlooring = 'NA';
-    if (!d.unitSanitaryToilets) d.unitSanitaryToilets = 'NA';
-    if (!d.unitKitchenSink) d.unitKitchenSink = 'NA';
-    if (!d.unitPlumbing) d.unitPlumbing = 'NA';
-    if (!d.unitElectrical) d.unitElectrical = 'NA';
-    if (!d.unitActualArea) d.unitActualArea = '4743 sqft';
-    if (!d.unitPermittedArea) d.unitPermittedArea = '4032 sqft';
-    if (!d.unitSaleAgreementArea) d.unitSaleAgreementArea = 'NA';
+    if (!d.unitRooms) d.unitRooms = '';
+    if (!d.unitBalconies) d.unitBalconies = '';
+    if (!d.unitWallsPlaster) d.unitWallsPlaster = '';
+    if (!d.unitDoorsWindows) d.unitDoorsWindows = '';
+    if (!d.unitFlooring) d.unitFlooring = '';
+    if (!d.unitSanitaryToilets) d.unitSanitaryToilets = '';
+    if (!d.unitKitchenSink) d.unitKitchenSink = '';
+    if (!d.unitPlumbing) d.unitPlumbing = '';
+    if (!d.unitElectrical) d.unitElectrical = '';
+    if (!d.unitActualArea) d.unitActualArea = '4743 Sq.ft.';
+    if (!d.unitPermittedArea) d.unitPermittedArea = '4032 Sq.ft.';
+    if (!d.unitSaleAgreementArea) d.unitSaleAgreementArea = '';
     if (!d.unitAdherencePlan) d.unitAdherencePlan = 'Adhered to plan';
     if (!d.unitDeviationObserved) d.unitDeviationObserved = 'Nil';
     if (!d.unitDemolitionRisk) d.unitDemolitionRisk = 'Low';
@@ -200,15 +200,15 @@ export default function TataCapitalSMEBLG({
     if (!d.constructionValueConsideredText) d.constructionValueConsideredText = '';
 
     // Optional Flat Valuation defaults
-    if (!d.flatFmvPerSqft) d.flatFmvPerSqft = 'NA';
-    if (!d.flatReplacementCost) d.flatReplacementCost = 'NA';
-    if (!d.flatDepreciatedValue) d.flatDepreciatedValue = 'NA';
-    if (!d.flatLifeAndValidity) d.flatLifeAndValidity = 'NA';
-    if (!d.flatRepairDeductions) d.flatRepairDeductions = 'NA';
-    if (!d.flatValuationTotal) d.flatValuationTotal = 'NA';
-    if (!d.flatForcedSaleValue) d.flatForcedSaleValue = 'NA';
-    if (!d.flatInsuranceValue) d.flatInsuranceValue = 'NA';
-    if (!d.flatAdditionalComments) d.flatAdditionalComments = 'NA';
+    if (!d.flatFmvPerSqft) d.flatFmvPerSqft = '';
+    if (!d.flatReplacementCost) d.flatReplacementCost = '';
+    if (!d.flatDepreciatedValue) d.flatDepreciatedValue = '';
+    if (!d.flatLifeAndValidity) d.flatLifeAndValidity = '';
+    if (!d.flatRepairDeductions) d.flatRepairDeductions = '';
+    if (!d.flatValuationTotal) d.flatValuationTotal = '';
+    if (!d.flatForcedSaleValue) d.flatForcedSaleValue = '';
+    if (!d.flatInsuranceValue) d.flatInsuranceValue = '';
+    if (!d.flatAdditionalComments) d.flatAdditionalComments = '';
 
     // Remarks & Declaration
     if (!d.synthesisRemarks) {
@@ -258,9 +258,14 @@ export default function TataCapitalSMEBLG({
     const totalConstructionValueB = bldgIsNA ? 0 : multiplyExactDecimals(approvedBua, constrRate);
 
     const bothNA = landIsNA && bldgIsNA;
+    const fPctNum = parseFloat(String(fields.forcedSalePct ?? '80').trim());
+    const effectiveForcedPct = !isNaN(fPctNum) ? fPctNum : 80;
+    const iPctNum = parseFloat(String(fields.insurancePct ?? '85').trim());
+    const effectiveInsurancePct = !isNaN(iPctNum) ? iPctNum : 85;
+
     const totalMarketValue = sumDecimals([landValueA, totalConstructionValueB]);
-    const forcedSaleValue = Math.round(totalMarketValue * 0.8);
-    const insuranceValue = Math.round(totalConstructionValueB * 0.85);
+    const forcedSaleValue = Math.round(totalMarketValue * (effectiveForcedPct / 100));
+    const insuranceValue = Math.round(totalConstructionValueB * (effectiveInsurancePct / 100));
 
     return {
       landIsNA,
@@ -281,6 +286,8 @@ export default function TataCapitalSMEBLG({
     fields.recommendedLandRate,
     fields.approvedBuaSqft,
     fields.constructionCostPerSqft,
+    fields.forcedSalePct,
+    fields.insurancePct,
   ]);
 
   // Synchronize calculated values into fields before save/export
@@ -660,7 +667,7 @@ export default function TataCapitalSMEBLG({
                 <textarea
                   rows={3}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.propertyDescription || ''}
                   onChange={e => handleFieldChange('propertyDescription', e.target.value)}
                 />
@@ -670,7 +677,7 @@ export default function TataCapitalSMEBLG({
                 <textarea
                   rows={2}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.approvalDrawings || ''}
                   onChange={e => handleFieldChange('approvalDrawings', e.target.value)}
                 />
@@ -685,6 +692,7 @@ export default function TataCapitalSMEBLG({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <Field label="1. Year of construction">
                 <UnitInput
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   value={fields.yearOfConstruction || ''}
@@ -1178,7 +1186,7 @@ export default function TataCapitalSMEBLG({
                 <textarea
                   rows={2}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.drawingsAndApprovals || ''}
                   onChange={e => handleFieldChange('drawingsAndApprovals', e.target.value)}
                 />
@@ -1188,7 +1196,7 @@ export default function TataCapitalSMEBLG({
                 <textarea
                   rows={2}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.areaConsideredValuation || ''}
                   onChange={e => handleFieldChange('areaConsideredValuation', e.target.value)}
                 />
@@ -1230,7 +1238,7 @@ export default function TataCapitalSMEBLG({
                 <textarea
                   rows={3}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.marketRatesVicinity || ''}
                   onChange={e => handleFieldChange('marketRatesVicinity', e.target.value)}
                 />
@@ -1257,9 +1265,23 @@ export default function TataCapitalSMEBLG({
               </div>
 
               <div className="p-4 rounded-xl bg-gradient-to-br from-amber-950/50 to-slate-900 border border-amber-500/30">
-                <span className="text-xs font-semibold text-amber-400 uppercase tracking-wider block">
-                  Forced Sale Value (80%)
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-amber-400 uppercase tracking-wider block">
+                    Forced Sale Value ({String(fields.forcedSalePct ?? '80').trim() || '0'}%)
+                  </span>
+                  <div className="flex items-center gap-1 bg-slate-950/80 border border-amber-500/40 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.forcedSalePct ?? '80'}
+                      onChange={(e) => handleFieldChange('forcedSalePct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-amber-300 outline-none bg-transparent"
+                      title="Forced Sale Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-amber-400">%</span>
+                  </div>
+                </div>
                 <span className="text-2xl font-bold text-white mt-1 block">
                   {calculations.bothNA ? 'NA' : `₹ ${formatIndianCurrency(calculations.forcedSaleValue)}`}
                 </span>
@@ -1269,9 +1291,23 @@ export default function TataCapitalSMEBLG({
               </div>
 
               <div className="p-4 rounded-xl bg-gradient-to-br from-sky-950/50 to-slate-900 border border-sky-500/30">
-                <span className="text-xs font-semibold text-sky-400 uppercase tracking-wider block">
-                  Insurance Value (85% Constr.)
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-sky-400 uppercase tracking-wider block">
+                    Insurance Value ({String(fields.insurancePct ?? '85').trim() || '0'}% Constr.)
+                  </span>
+                  <div className="flex items-center gap-1 bg-slate-950/80 border border-sky-500/40 rounded px-1.5 py-0.5">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={fields.insurancePct ?? '85'}
+                      onChange={(e) => handleFieldChange('insurancePct', e.target.value)}
+                      disabled={isReadOnly}
+                      className="w-10 text-right text-xs font-semibold text-sky-300 outline-none bg-transparent"
+                      title="Insurance Percentage"
+                    />
+                    <span className="text-[11px] font-semibold text-sky-400">%</span>
+                  </div>
+                </div>
                 <span className="text-2xl font-bold text-white mt-1 block">
                   {calculations.bldgIsNA ? 'NA' : `₹ ${formatIndianCurrency(calculations.insuranceValue)}`}
                 </span>
@@ -1288,7 +1324,7 @@ export default function TataCapitalSMEBLG({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Land Area (in Sq. Ft)">
+                <Field label="Land Area (in Sq.ft.)">
                   <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
@@ -1299,7 +1335,7 @@ export default function TataCapitalSMEBLG({
                   />
                 </Field>
 
-                <Field label="Adopted Rate per Sq. Ft (₹)">
+                <Field label="Adopted Rate per Sq.ft. (₹)">
                   <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
@@ -1348,7 +1384,7 @@ export default function TataCapitalSMEBLG({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Approved BUA of Building (Sq. Ft)">
+                <Field label="Approved BUA of Building (Sq.ft.)">
                   <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
@@ -1359,7 +1395,7 @@ export default function TataCapitalSMEBLG({
                   />
                 </Field>
 
-                <Field label="Construction Cost per Sq. Ft (₹)">
+                <Field label="Construction Cost per Sq.ft. (₹)">
                   <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
@@ -1382,7 +1418,7 @@ export default function TataCapitalSMEBLG({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Actual BUA of Building at Site (Sq. Ft)">
+                <Field label="Actual BUA of Building at Site (Sq.ft.)">
                   <UnitInput
                     disabled={isReadOnly}
                     className={inputCls}
@@ -1425,7 +1461,7 @@ export default function TataCapitalSMEBLG({
                 <textarea
                   rows={4}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={fields.synthesisRemarks || ''}
                   onChange={e => handleFieldChange('synthesisRemarks', e.target.value)}
                 />
@@ -1435,7 +1471,7 @@ export default function TataCapitalSMEBLG({
                 <textarea
                   rows={6}
                   disabled={isReadOnly}
-                  className={`${inputCls} text-xs leading-relaxed`}
+                  className={`${inputCls} text-xs leading-relaxed text-justify`}
                   value={
                     typeof fields.statutoryDeclarations === 'string'
                       ? fields.statutoryDeclarations

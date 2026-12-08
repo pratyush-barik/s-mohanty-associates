@@ -44,7 +44,7 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
       },
       {
         label: label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: false,
@@ -78,17 +78,21 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
     ]);
 
     const marketVal = this.getF('marketValue');
+    const distressPctStr = String(this.fields.distressPct ?? '80').trim() || '80';
+    const conservativePctStr = String(this.fields.conservativePct ?? '90').trim() || '90';
+    const distressPctNum = Math.min(100, parseFloat(distressPctStr) || 80);
+    const conservativePctNum = Math.min(100, parseFloat(conservativePctStr) || 90);
     const distressVal = this.getF('distressValue');
     const conservativeVal = this.getF('conservativeValue');
     const insurableVal = this.getF('insurableValue');
 
     this.drawKeyValueRow([
       { label: 'FAIR MARKET VALUE:', value: `Rs. ${formatIndianCurrency(marketVal)}/-`, labelWidth: 140, valueWidth: halfW - 140, labelBold: true, bold: true },
-      { label: 'QSV / DISTRESS VALUE (80%):', value: `Rs. ${formatIndianCurrency(distressVal)}/-`, labelWidth: 170, valueWidth: halfW - 170, labelBold: true, bold: true },
+      { label: `QSV / DISTRESS VALUE (${distressPctStr}%):`, value: `Rs. ${formatIndianCurrency(distressVal)}/-`, labelWidth: 170, valueWidth: halfW - 170, labelBold: true, bold: true },
     ]);
 
     this.drawKeyValueRow([
-      { label: 'CONSERVATIVE VALUE (90%):', value: `Rs. ${formatIndianCurrency(conservativeVal)}/-`, labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: `CONSERVATIVE VALUE (${conservativePctStr}%):`, value: `Rs. ${formatIndianCurrency(conservativeVal)}/-`, labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
       { label: 'INSURABLE VALUE:', value: `Rs. ${formatIndianCurrency(insurableVal)}/-`, labelWidth: 140, valueWidth: halfW - 140, labelBold: true },
     ]);
 
@@ -133,9 +137,9 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
     // SECTION 3: PROPERTY DETAILS, BOUNDARIES & DIMENSIONS
     // ══════════════════════════════════════════
     this.drawAUHeader('3. PROPERTY DETAILS, DIMENSIONS & BOUNDARIES');
-    this.drawAURow('3.1', 'Area of Land', `${this.getF('landAreaSqft', '')} Sq.ft (${this.getF('landAreaSqm', '')} Sq.m / ${this.getF('landAreaSqyd', '')} Sq.yd)`, true);
+    this.drawAURow('3.1', 'Area of Land', `${this.getF('landAreaSqft', '')} Sq.ft. (${this.getF('landAreaSqm', '')} Sq.m / ${this.getF('landAreaSqyd', '')} Sq.yd)`, true);
     this.drawAURow('3.2', 'Property Usage & Nature', `${this.getF('propertyUsage', 'Commercial Building')} | Nature: ${this.getF('natureOfConstruction')}`);
-    this.drawAURow('3.3', 'Age of Property & Residual Life', `Age: ${formatYearsValue(this.getF('propertyAge', ''), 'NA')} | Residual Age: ${formatYearsValue(this.getF('residualAge', ''), 'NA')}`);
+    this.drawAURow('3.3', 'Age of Property & Residual Life', `Age: ${formatYearsValue(this.getF('propertyAge', ''), '-')} | Residual Age: ${formatYearsValue(this.getF('residualAge', ''), '-')}`);
     this.drawAURow('3.4', 'Occupancy Details', `Occupant: ${this.getF('occupantName', '')} | Status: ${this.getF('occupancyStatusDetailed', '')}`);
     this.drawAURow('3.5', 'Plot Demarcated at Site', this.getF('plotDemarcated', 'Yes'));
     this.drawAURow('3.6', 'Property Identified Through', this.getF('propertyIdentifiedThrough', ''));
@@ -166,7 +170,7 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
 
     this.advanceCursor(2);
     this.drawAURow('3.7', 'Stage of Construction & Progress', `Stage: ${this.getF('stageOfConstruction', '100% Completed')} | Work Complete: ${this.getF('workCompletePercentage', '100')}%`);
-    this.drawAURow('3.8', 'Built-up Area Breakdown', `GF: ${this.getF('buaGF', '')} sqft | FF: ${this.getF('buaFF', '')} sqft | SF: ${this.getF('buaSF', '')} sqft | Total BUA: ${this.getF('totalBUA', '')} sqft`, true);
+    this.drawAURow('3.8', 'Built-up Area Breakdown', `GF: ${this.getF('buaGF', '')} Sq.ft. | FF: ${this.getF('buaFF', '')} Sq.ft. | SF: ${this.getF('buaSF', '')} Sq.ft. | Total BUA: ${this.getF('totalBUA', '')} Sq.ft.`, true);
 
     this.advanceCursor(4);
 
@@ -217,24 +221,24 @@ export class PDFAUSmallFinanceBankRenderer extends PDFBankRenderer {
     const marketLandVal = landArea * marketLandRate;
     const bldVal = totalBUA * constRate;
     const totalValNum = marketLandVal + bldVal;
-    const distressValNum = Math.round(totalValNum * 0.80);
-    const conservativeValNum = Math.round(totalValNum * 0.90);
+    const distressValNum = Math.round(totalValNum * (distressPctNum / 100));
+    const conservativeValNum = Math.round(totalValNum * (conservativePctNum / 100));
     const insurableValNum = Math.round(bldVal);
 
     this.drawKeyValueRow([
-      { label: 'Land (DLC Govt. Value)', value: `${landArea} Sq.ft`, labelWidth: vColW, valueWidth: vColW },
-      { label: `Rs. ${dlcRate}/- sqft`, value: `Rs. ${formatIndianCurrency(dlcLandVal)}/-`, labelWidth: vColW, valueWidth: vColW },
+      { label: 'Land (DLC Govt. Value)', value: `${landArea} Sq.ft.`, labelWidth: vColW, valueWidth: vColW },
+      { label: `Rs. ${dlcRate}/- per Sq.ft.`, value: `Rs. ${formatIndianCurrency(dlcLandVal)}/-`, labelWidth: vColW, valueWidth: vColW },
     ]);
     this.drawKeyValueRow([
-      { label: 'Land Component (Market Rate)', value: `${landArea} Sq.ft`, labelWidth: vColW, valueWidth: vColW, bold: true },
-      { label: `Rs. ${marketLandRate}/- sqft`, value: `Rs. ${formatIndianCurrency(marketLandVal)}/-`, labelWidth: vColW, valueWidth: vColW, bold: true },
+      { label: 'Land Component (Market Rate)', value: `${landArea} Sq.ft.`, labelWidth: vColW, valueWidth: vColW, bold: true },
+      { label: `Rs. ${marketLandRate}/- per Sq.ft.`, value: `Rs. ${formatIndianCurrency(marketLandVal)}/-`, labelWidth: vColW, valueWidth: vColW, bold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Building Construction (G+2)', value: `${totalBUA} Sq.ft`, labelWidth: vColW, valueWidth: vColW, bold: true },
-      { label: `Rs. ${constRate}/- sqft`, value: `Rs. ${formatIndianCurrency(bldVal)}/-`, labelWidth: vColW, valueWidth: vColW, bold: true },
+      { label: 'Building Construction (G+2)', value: `${totalBUA} Sq.ft.`, labelWidth: vColW, valueWidth: vColW, bold: true },
+      { label: `Rs. ${constRate}/- per Sq.ft.`, value: `Rs. ${formatIndianCurrency(bldVal)}/-`, labelWidth: vColW, valueWidth: vColW, bold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'TOTAL FAIR MARKET VALUE', value: `${landArea + totalBUA} Sq.ft`, labelWidth: vColW, valueWidth: vColW, labelBold: true, bold: true },
+      { label: 'TOTAL FAIR MARKET VALUE', value: `${landArea + totalBUA} Sq.ft.`, labelWidth: vColW, valueWidth: vColW, labelBold: true, bold: true },
       { label: '-', value: `Rs. ${formatIndianCurrency(totalValNum)}/-`, labelWidth: vColW, valueWidth: vColW, labelBold: true, bold: true },
     ]);
 

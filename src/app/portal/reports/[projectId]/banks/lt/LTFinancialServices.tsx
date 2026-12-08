@@ -98,7 +98,7 @@ export default function LTFinancialServices({
       state: raw.state || (prefill as any)?.property?.state || 'Odisha',
       pincode: raw.pincode || (prefill as any)?.property?.pincode || '',
       landmark: raw.landmark || (prefill as any)?.property?.landmark || '',
-      projectName: raw.projectName || 'NA',
+      projectName: raw.projectName || '',
 
       boundaryNorthDoc: raw.boundaryNorthDoc || (prefill as any)?.property?.boundaries?.north?.asPerDeed || (prefill as any)?.property?.northBoundary || '',
       boundaryNorthSite: raw.boundaryNorthSite || (prefill as any)?.property?.boundaries?.north?.asPerSite || (prefill as any)?.property?.northBoundary || '',
@@ -117,9 +117,9 @@ export default function LTFinancialServices({
       docPlanAuth: raw.docPlanAuth || '',
       docPlanDate: raw.docPlanDate || '',
       docPlanRef: raw.docPlanRef || '',
-      docOccAuth: raw.docOccAuth || 'NA',
-      docOccDate: raw.docOccDate || 'NA',
-      docOccRef: raw.docOccRef || 'NA',
+      docOccAuth: raw.docOccAuth || '',
+      docOccDate: raw.docOccDate || '',
+      docOccRef: raw.docOccRef || '',
       ownershipAsPerDoc: raw.ownershipAsPerDoc || (prefill as any)?.ownerName || (prefill as any)?.applicantName || '',
 
       // Section IV
@@ -140,8 +140,8 @@ export default function LTFinancialServices({
       propertyAge: raw.propertyAge || '',
       floorNo: raw.floorNo || '',
       buildingStructure: raw.buildingStructure || '',
-      noOfLifts: raw.noOfLifts || 'NA',
-      noOfWings: raw.noOfWings || 'NA',
+      noOfLifts: raw.noOfLifts || '',
+      noOfWings: raw.noOfWings || '',
       externalAppearance: raw.externalAppearance || '',
       maintenance: raw.maintenance || '',
 
@@ -168,8 +168,8 @@ export default function LTFinancialServices({
       fprRelation: raw.fprRelation || '',
       fprContact: raw.fprContact || '',
       fprKyc: raw.fprKyc || '',
-      societyBoardVerified: raw.societyBoardVerified || 'NA',
-      ownerNameMatching: raw.ownerNameMatching || 'NA',
+      societyBoardVerified: raw.societyBoardVerified || '',
+      ownerNameMatching: raw.ownerNameMatching || '',
       discrepancies: raw.discrepancies || '',
       occupancyStatus: raw.occupancyStatus || '',
       occupiedBy: raw.occupiedBy || '',
@@ -191,7 +191,7 @@ export default function LTFinancialServices({
       stageProperty: raw.stageProperty || '',
       progressProperty: raw.progressProperty || '',
       recoProperty: raw.recoProperty || '',
-      deviations: raw.deviations || 'NA',
+      deviations: raw.deviations || '',
       remarks: raw.remarks || '',
 
       // Section X & XI
@@ -200,7 +200,7 @@ export default function LTFinancialServices({
       dateOfVisit: raw.dateOfVisit || earliestVisit?.date || '',
       visitedBy: raw.visitedBy || 'Er. Satyajit Mohanty',
       dateOfReport: raw.dateOfReport || formatReportDate(new Date().toISOString()),
-      approvedBy: raw.approvedBy || 'NA',
+      approvedBy: raw.approvedBy || '',
 
       // Requirements
       reqSetbacks: raw.reqSetbacks || '',
@@ -425,7 +425,7 @@ export default function LTFinancialServices({
             </div>
             <div className="md:col-span-2">
               <Field label="Legal Address (Complete)">
-                <textarea rows={2} className={inputCls} value={formData.legalAddress} onChange={(e) => handleChange('legalAddress', e.target.value)} />
+                <textarea rows={2} className={`${inputCls} text-justify`} value={formData.legalAddress} onChange={(e) => handleChange('legalAddress', e.target.value)} />
               </Field>
             </div>
             <Field label="City">
@@ -552,8 +552,8 @@ export default function LTFinancialServices({
             </Field>
             <Field label="Property Age / Residual">
               <div className="flex gap-2">
-                <UnitInput className={inputCls} value={formData.propertyAge} onChange={(val) => handleChange('propertyAge', val)} suffix="Years" />
-                <UnitInput className={inputCls} value={formData.residualAge} onChange={(val) => handleChange('residualAge', val)} suffix="Years" />
+                <UnitInput className={inputCls} value={formData.propertyAge} onChange={(val) => handleChange('propertyAge', val)} suffix="Years" naToggle />
+                <UnitInput className={inputCls} value={formData.residualAge} onChange={(val) => handleChange('residualAge', val)} suffix="Years" naToggle />
               </div>
             </Field>
             <Field label="Maintenance">
@@ -647,20 +647,20 @@ export default function LTFinancialServices({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Field label="Plot Area (sqft)">
-              <UnitInput className={inputCls} value={formData.plotAreaSqft} onChange={(val) => handleChange('plotAreaSqft', val)} suffix="Sq.ft." />
+            <Field label="Plot Area (Sq.ft.)">
+              <UnitInput className={inputCls} value={formData.plotAreaSqft} onChange={(val) => handleChange('plotAreaSqft', val)} suffix="Sq.ft." naToggle />
             </Field>
-            <Field label="Plot Rate (₹ / sqft)">
-              <UnitInput className={inputCls} value={formData.plotRateSft} onChange={(val) => handleChange('plotRateSft', val)} prefix="Rs." suffix="/Sq.ft." />
+            <Field label="Plot Rate (Rs./Sq.ft.)">
+              <UnitInput className={inputCls} value={formData.plotRateSft} onChange={(val) => handleChange('plotRateSft', val)} prefix="Rs." suffix="/Sq.ft." naToggle />
             </Field>
-            <Field label="Plan BUA (sqft)">
-              <UnitInput className={inputCls} value={formData.planBuaSqft} onChange={(val) => handleChange('planBuaSqft', val)} suffix="Sq.ft." />
+            <Field label="Plan BUA (Sq.ft.)">
+              <UnitInput className={inputCls} value={formData.planBuaSqft} onChange={(val) => handleChange('planBuaSqft', val)} suffix="Sq.ft." naToggle />
             </Field>
-            <Field label="Building Rate (₹ / sqft)">
-              <UnitInput className={inputCls} value={formData.bldgRateSft} onChange={(val) => handleChange('bldgRateSft', val)} prefix="Rs." suffix="/Sq.ft." />
+            <Field label="Building Rate (Rs./Sq.ft.)">
+              <UnitInput className={inputCls} value={formData.bldgRateSft} onChange={(val) => handleChange('bldgRateSft', val)} prefix="Rs." suffix="/Sq.ft." naToggle />
             </Field>
             <Field label="Amenities Value (₹)">
-              <UnitInput className={inputCls} value={formData.amenitiesValue} onChange={(val) => handleChange('amenitiesValue', val)} prefix="Rs." />
+              <UnitInput className={inputCls} value={formData.amenitiesValue} onChange={(val) => handleChange('amenitiesValue', val)} prefix="Rs." naToggle />
             </Field>
             <Field label="Distress Value Ratio (%)">
               <UnitInput className={inputCls} value={formData.distressRatioPct} onChange={(val) => handleChange('distressRatioPct', val)} suffix="%" allowDecimal={false} />
@@ -710,7 +710,7 @@ export default function LTFinancialServices({
             </Field>
             <div className="md:col-span-3">
               <Field label="Valuer Detailed Remarks">
-                <textarea rows={3} className={inputCls} value={formData.remarks} onChange={(e) => handleChange('remarks', e.target.value)} />
+                <textarea rows={3} className={`${inputCls} text-justify`} value={formData.remarks} onChange={(e) => handleChange('remarks', e.target.value)} />
               </Field>
             </div>
           </div>

@@ -17,6 +17,7 @@ import {
   Field,
   inputCls,
   selectCls,
+  textareaCls,
   FloatingNavigator,
   ReportActionBar,
   NavItem,
@@ -44,6 +45,7 @@ import {
   resolveReportSubject,
 } from '../BaseBankReportComponents';
 import { formatYearsValue, parseSafeFloat } from '@/lib/bank-input-constraints';
+import { formatEmptyAsDash } from '@/lib/unit-input-formatters';
 import { reorderAndLabelAnnexures, AnnexureItem, decodeHtmlEntitiesDeep } from '@/lib/bank-fields';
 
 export interface AdityaBirlaCapitalMLAPProps {
@@ -79,7 +81,7 @@ const DEFAULT_ACCOM_ROWS: AccomRow[] = [
 ];
 
 const DEFAULT_BUA_ROWS: BuaRow[] = [
-  { floor: 'Ground Floor', asPerSite: '', asPerPlan: 'NA', percentageDeviation: 'NA' },
+  { floor: 'Ground Floor', asPerSite: '', asPerPlan: '', percentageDeviation: '' },
 ];
 
 // ── Bank Specific Nav Sections (13 exact sections) ──
@@ -200,6 +202,8 @@ export default function AdityaBirlaCapitalMLAP({
     buaConsideredRate: initialFields?.buaConsideredRate || '',
     superBua: initialFields?.superBua || '',
     amenitiesValue: initialFields?.amenitiesValue || '0',
+    realizablePct: initialFields?.realizablePct ?? '90',
+    distressPct: initialFields?.distressPct ?? '80',
 
     // Boundaries
     boundarySketchNorth: initialFields?.boundarySketchNorth || '',
@@ -408,8 +412,8 @@ export default function AdityaBirlaCapitalMLAP({
     const newRow: BuaRow = {
       floor: getFloorName(currentList.length),
       asPerSite: '',
-      asPerPlan: 'NA',
-      percentageDeviation: 'NA',
+      asPerPlan: '',
+      percentageDeviation: '',
     };
     handleChange('buaRows', [...currentList, newRow]);
   };
@@ -433,8 +437,14 @@ export default function AdityaBirlaCapitalMLAP({
 
   const amenitiesVal = parseSafeFloat(fields.amenitiesValue || '0') || 0;
   const totalVal = landTotalVal + buaConsTotalVal + amenitiesVal;
-  const realizableVal = totalVal * 0.9;
-  const distressVal = totalVal * 0.8;
+  const realizablePctRaw = String(fields.realizablePct ?? '').trim();
+  const realizablePctNum = realizablePctRaw !== '' ? parseSafeFloat(realizablePctRaw) : NaN;
+  const effectiveRealizablePct = !isNaN(realizablePctNum) ? realizablePctNum : 90;
+  const distressPctRaw = String(fields.distressPct ?? '').trim();
+  const distressPctNum = distressPctRaw !== '' ? parseSafeFloat(distressPctRaw) : NaN;
+  const effectiveDistressPct = !isNaN(distressPctNum) ? distressPctNum : 80;
+  const realizableVal = totalVal * (effectiveRealizablePct / 100);
+  const distressVal = totalVal * (effectiveDistressPct / 100);
 
   // ── Auto-Save Effect ──
   const debouncedTimer = useRef<NodeJS.Timeout | null>(null);
@@ -550,24 +560,24 @@ export default function AdityaBirlaCapitalMLAP({
     // 2. Basic Details
     r.drawSectionHeader('Basic Details');
     r.drawKeyValueRow([
-      { label: 'Client Name', value: fields.ownerName || fields.clientName || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Client Name', value: formatEmptyAsDash(fields.ownerName || fields.clientName), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
       { label: 'Initiation Date', value: fmtDate(fields.initiationDate || fields.dateOfInspection || ''), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
-      { label: 'Valuer Name', value: fields.valuerName || 'Er. Satyajit Mohanty', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Valuer Name', value: formatEmptyAsDash(fields.valuerName || 'Er. Satyajit Mohanty'), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
       { label: 'Visit Date', value: fmtDate(fields.dateOfInspection || ''), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
-      { label: 'Application No.', value: fields.loanApplicationNo || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Application No.', value: formatEmptyAsDash(fields.loanApplicationNo), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
       { label: 'Report Date', value: fmtDate(fields.dateOfValuation || ''), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
-      { label: 'Name of Property Owner', value: fields.propertyOwnerName || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL },
+      { label: 'Name of Property Owner', value: formatEmptyAsDash(fields.propertyOwnerName), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL },
     ]);
 
     // 3. Location Details
     r.drawSectionHeader('Location Details');
-    let propDocsText = fields.propertyAddressAsDocs || 'N/A';
+    let propDocsText = formatEmptyAsDash(fields.propertyAddressAsDocs);
     if (fields.annexureEnabled && fields.annexures && fields.annexures.length > 0) {
       const linked = fields.annexures.find(a => a.id === fields.annexureRef) || (fields.annexures.find(a => a.parsedData) || fields.annexures[0]);
       const annTitle = linked ? (linked.title || `Annexure ${linked.label}`) : 'Annexure';
@@ -579,37 +589,37 @@ export default function AdityaBirlaCapitalMLAP({
     }
     r.drawKeyValueRow([{ label: 'Address as per Document', value: propDocsText, labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
 
-    let propVisitText = fields.propertyAddressAsVisit || 'N/A';
+    let propVisitText = formatEmptyAsDash(fields.propertyAddressAsVisit);
     if (fields.annexureEnabled && fields.annexures && fields.annexures.length > 0 && !fields.annexureRefShowAlso) {
       const linked = fields.annexures.find(a => a.id === fields.annexureRef) || (fields.annexures.find(a => a.parsedData) || fields.annexures[0]);
       const annTitle = linked ? (linked.title || `Annexure ${linked.label}`) : 'Annexure';
       propVisitText = `Refer to ${annTitle}`;
     }
     r.drawKeyValueRow([{ label: 'Address as per Physical', value: propVisitText, labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Address matching', value: fields.addressMatching || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Co-Ordinates', value: fields.latitude && fields.longitude ? `Lat: ${fields.latitude}, Long: ${fields.longitude}` : (fields.latitude || fields.longitude || 'N/A'), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Address matching', value: formatEmptyAsDash(fields.addressMatching), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Co-Ordinates', value: fields.latitude && fields.longitude ? `Lat: ${fields.latitude}, Long: ${fields.longitude}` : formatEmptyAsDash(fields.latitude || fields.longitude), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
 
     r.drawKeyValueRow([
-      { label: 'Main Locality', value: fields.mainLocality || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
-      { label: 'Sub Locality', value: fields.subLocality || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Main Locality', value: formatEmptyAsDash(fields.mainLocality), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Sub Locality', value: formatEmptyAsDash(fields.subLocality), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
-      { label: 'Locality Type', value: fields.localityType || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
-      { label: 'Landmark', value: fields.landmark || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Locality Type', value: formatEmptyAsDash(fields.localityType), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
+      { label: 'Landmark', value: formatEmptyAsDash(fields.landmark), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL },
     ]);
     r.drawKeyValueRow([
-      { label: 'Occupancy of Locality', value: fields.localityOccupancy || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, highlight: true },
-      { label: 'Population Density', value: fields.populationDensity || 'N/A', labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, highlight: true },
+      { label: 'Occupancy of Locality', value: formatEmptyAsDash(fields.localityOccupancy), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, highlight: true },
+      { label: 'Population Density', value: formatEmptyAsDash(fields.populationDensity), labelWidth: W_LABEL_4COL, valueWidth: W_VAL_4COL, highlight: true },
     ]);
-    r.drawKeyValueRow([{ label: 'Distance from ABCL Branch', value: fields.distanceFromBranch || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Distance from City Center', value: fields.distanceFromCityCenter || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Distance from Bus Stand', value: fields.distanceBusStop || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Distance from Nearest Railway Station', value: fields.distanceRailwayStation || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Availability of Amenities (school,market etc)', value: fields.amenitiesAvailability || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Approach Road Width', value: fields.approachRoadWidth || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Distance from ABCL Branch', value: formatEmptyAsDash(fields.distanceFromBranch), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Distance from City Center', value: formatEmptyAsDash(fields.distanceFromCityCenter), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Distance from Bus Stand', value: formatEmptyAsDash(fields.distanceBusStop), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Distance from Nearest Railway Station', value: formatEmptyAsDash(fields.distanceRailwayStation), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Availability of Amenities (school,market etc)', value: formatEmptyAsDash(fields.amenitiesAvailability), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Approach Road Width', value: formatEmptyAsDash(fields.approachRoadWidth), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
     const whenVal = fields.valuedBefore === 'Yes'
-      ? (fmtDate(fields.valuedBeforeDate || '') || 'NA')
-      : 'NA';
+      ? (fields.valuedBeforeDate ? fmtDate(fields.valuedBeforeDate) : '-')
+      : '-';
     r.drawKeyValueRow([
       { label: 'Has the Valuator Done Valuation for this property before?', value: fields.valuedBefore || 'No', labelWidth: 240, valueWidth: 45 },
       { label: 'If Yes When?', value: whenVal, labelWidth: 90, valueWidth: 112.28 },
@@ -619,32 +629,32 @@ export default function AdityaBirlaCapitalMLAP({
 
     // 4. Property Detailings
     r.drawSectionHeader('Property Detailings');
-    r.drawKeyValueRow([{ label: 'Occupancy', value: fields.occupiedBy || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Occupied By', value: fields.occupantName || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Relationship of Occupant with Client', value: fields.occupantRelation || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Property Demarcation (yes/no)', value: fields.plotDemarcated || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Property Identification (yes/no)', value: fields.propertyIdentification || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Property Type', value: fields.propertyType || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Property Sub Type', value: fields.propertySubType || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Property Holding', value: fields.propertyHolding || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Property situated in Limits', value: fields.propertyJurisdiction || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Marketability', value: fields.marketability || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Property Age', value: formatYearsValue(fields.ageOfPropertyActual, 'N/A'), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Residual Age', value: formatYearsValue(fields.estimatedFutureLife, 'N/A'), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Construction Quality', value: fields.qualityOfConstruction || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Structure Type', value: fields.structureType || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Occupancy', value: formatEmptyAsDash(fields.occupiedBy), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Occupied By', value: formatEmptyAsDash(fields.occupantName), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Relationship of Occupant with Client', value: formatEmptyAsDash(fields.occupantRelation), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Property Demarcation (yes/no)', value: formatEmptyAsDash(fields.plotDemarcated), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Property Identification (yes/no)', value: formatEmptyAsDash(fields.propertyIdentification), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Property Type', value: formatEmptyAsDash(fields.propertyType), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Property Sub Type', value: formatEmptyAsDash(fields.propertySubType), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Property Holding', value: formatEmptyAsDash(fields.propertyHolding), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Property situated in Limits', value: formatEmptyAsDash(fields.propertyJurisdiction), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Marketability', value: formatEmptyAsDash(fields.marketability), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Property Age', value: formatYearsValue(fields.ageOfPropertyActual, '-'), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Residual Age', value: formatYearsValue(fields.estimatedFutureLife, '-'), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Construction Quality', value: formatEmptyAsDash(fields.qualityOfConstruction), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Structure Type', value: formatEmptyAsDash(fields.structureType), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
     r.drawKeyValueRow([
-      { label: 'Dimensions of Property: Width (Facing Road Side) in feet', value: fields.dimensionWidth || 'N/A', labelWidth: 240, valueWidth: 45, highlight: true },
-      { label: 'Depth (in feet)', value: fields.dimensionDepth || 'N/A', labelWidth: 90, valueWidth: 112.28, highlight: true },
+      { label: 'Dimensions of Property: Width (Facing Road Side) in feet', value: formatEmptyAsDash(fields.dimensionWidth), labelWidth: 240, valueWidth: 45, highlight: true },
+      { label: 'Depth (in feet)', value: formatEmptyAsDash(fields.dimensionDepth), labelWidth: 90, valueWidth: 112.28, highlight: true },
     ]);
-    r.drawKeyValueRow([{ label: 'Cautious Locations', value: fields.cautiousLocations || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'If Flat, Configuration Type', value: fields.flatConfigurationType || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Percentage Completion of Property', value: fields.percentageCompletion || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
-    r.drawKeyValueRow([{ label: 'Percentage Recommendation of Property', value: fields.percentageRecommendation || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Cautious Locations', value: formatEmptyAsDash(fields.cautiousLocations), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'If Flat, Configuration Type', value: formatEmptyAsDash(fields.flatConfigurationType), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Percentage Completion of Property', value: formatEmptyAsDash(fields.percentageCompletion), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
+    r.drawKeyValueRow([{ label: 'Percentage Recommendation of Property', value: formatEmptyAsDash(fields.percentageRecommendation), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL, highlight: true }]);
 
     // 5. Documentation
     r.drawSectionHeader('Documentation');
-    let docsText = fields.documentsProvided || 'N/A';
+    let docsText = formatEmptyAsDash(fields.documentsProvided);
     if (fields.legalAnnexureEnabled && fields.annexures && fields.annexures.length > 0) {
       const linked = fields.annexures.find(a => a.id === fields.legalAnnexureRef) || (fields.annexures.find(a => a.parsedData) || fields.annexures[0]);
       const annTitle = linked ? (linked.title || `Annexure ${linked.label}`) : 'Annexure';
@@ -655,8 +665,8 @@ export default function AdityaBirlaCapitalMLAP({
       }
     }
     r.drawKeyValueRow([{ label: 'Documents Provided', value: docsText, labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Sanction Plan details if provided', value: fields.sanctionPlanDetails || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
-    r.drawKeyValueRow([{ label: 'Utility Bills (Water bill, electricity bill)', value: fields.utilityBills || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Sanction Plan details if provided', value: formatEmptyAsDash(fields.sanctionPlanDetails), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Utility Bills (Water bill, electricity bill)', value: formatEmptyAsDash(fields.utilityBills), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
 
     // 6. Accommodation Details
     r.drawSectionHeader('Accomodation Details');
@@ -674,7 +684,7 @@ export default function AdityaBirlaCapitalMLAP({
     r.drawSectionHeader('Build Up Details');
     const buaCols = [100, 130, 130, 127.28];
     const buaRowsData = (fields.buaRows || DEFAULT_BUA_ROWS).map((row: BuaRow) => [
-      row.floor, row.asPerSite || 'NA', row.asPerPlan || 'NA', row.percentageDeviation || 'NA'
+      row.floor, formatEmptyAsDash(row.asPerSite), formatEmptyAsDash(row.asPerPlan), formatEmptyAsDash(row.percentageDeviation)
     ]);
     r.drawTable(
       ['Floor', 'As per site', 'As per Plan/Allowed', 'Percentage Deviation'],
@@ -686,19 +696,19 @@ export default function AdityaBirlaCapitalMLAP({
     r.drawSectionHeader('Valuation');
     const valCols = [220, 90, 90, 87.28];
     r.drawTable(
-      ['Detailings', 'Area in Sqft', 'Rate/sqft', 'Value'],
+      ['Detailings', 'Area in Sq.ft.', 'Rate / Sq.ft.', 'Value'],
       [
-        ['Plot Area (As per Documents)', String(plotSqft), String(landRate), `Rs. ${formatIndianCurrency(landTotalVal)}`],
-        ['Plot Area (As per Physical)', fields.plotAreaPhysical || String(plotSqft), '-', '-'],
-        ['Plot Area (Considered For Valuation)', fields.plotAreaConsidered || String(plotSqft), '-', '-'],
-        ['Build Up Area (As per Plan/Document)', fields.buaPlan || '-', '-', '-'],
-        ['Build Up Area (As per Actual) GF RCC on 100% comp', String(buaSqft), String(bua100Rate), `Rs. ${formatIndianCurrency(bua100TotalVal)}`],
-        ['Build Up Area (Considered for Valuation) as on date', String(buaSqft), String(buaConsRate), `Rs. ${formatIndianCurrency(buaConsTotalVal)}`],
-        ['Super Build Up Area (In case of Composite)', fields.superBua || '-', '-', '-'],
-        ['Amenities (like parking etc in unit or lumpsum value)', String(amenitiesVal), '-', `Rs. ${formatIndianCurrency(amenitiesVal)}`],
+        ['Plot Area (As per Documents)', /^n\/?a$/i.test(String(fields.plotAreaDocs || '')) ? 'NA' : String(plotSqft), /^n\/?a$/i.test(String(fields.landRate || '')) ? 'NA' : String(landRate), `Rs. ${formatIndianCurrency(landTotalVal)}`],
+        ['Plot Area (As per Physical)', formatEmptyAsDash(fields.plotAreaPhysical || String(plotSqft), true), '-', '-'],
+        ['Plot Area (Considered For Valuation)', formatEmptyAsDash(fields.plotAreaConsidered || String(plotSqft), true), '-', '-'],
+        ['Build Up Area (As per Plan/Document)', formatEmptyAsDash(fields.buaPlan), '-', '-'],
+        ['Build Up Area (As per Actual) GF RCC on 100% comp', /^n\/?a$/i.test(String(fields.buaActual || '')) ? 'NA' : String(buaSqft), /^n\/?a$/i.test(String(fields.buaActualRate || '')) ? 'NA' : String(bua100Rate), `Rs. ${formatIndianCurrency(bua100TotalVal)}`],
+        ['Build Up Area (Considered for Valuation) as on date', /^n\/?a$/i.test(String(fields.buaConsidered || '')) ? 'NA' : String(buaSqft), /^n\/?a$/i.test(String(fields.buaConsideredRate || '')) ? 'NA' : String(buaConsRate), `Rs. ${formatIndianCurrency(buaConsTotalVal)}`],
+        ['Super Build Up Area (In case of Composite)', formatEmptyAsDash(fields.superBua), '-', '-'],
+        ['Amenities (like parking etc in unit or lumpsum value)', /^n\/?a$/i.test(String(fields.amenitiesValue || '')) ? 'NA' : String(amenitiesVal), '-', `Rs. ${formatIndianCurrency(amenitiesVal)}`],
         ['Total Value', '', '', `Rs. ${formatIndianCurrency(totalVal)}`],
-        ['Realizable Value(90%)', '', '', `Rs. ${formatIndianCurrency(realizableVal)}`],
-        ['Distress Value(80%)', '', '', `Rs. ${formatIndianCurrency(distressVal)}`],
+        [`Realizable Value (${effectiveRealizablePct}%)`, '', '', `Rs. ${formatIndianCurrency(realizableVal)}`],
+        [`Distress Value (${effectiveDistressPct}%)`, '', '', `Rs. ${formatIndianCurrency(distressVal)}`],
       ],
       valCols,
       [3],
@@ -719,11 +729,11 @@ export default function AdityaBirlaCapitalMLAP({
       [],
       [0]
     );
-    r.drawKeyValueRow([{ label: 'Boundaries Matching', value: fields.boundariesMatching || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawKeyValueRow([{ label: 'Boundaries Matching', value: formatEmptyAsDash(fields.boundariesMatching), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
 
     // 10. Remarks
-    r.drawRemarksBox('Remarks', fields.remarks || 'N/A');
-    r.drawKeyValueRow([{ label: 'Name of the Engineer Visited', value: fields.engineerVisitedName || 'N/A', labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
+    r.drawRemarksBox('Remarks', formatEmptyAsDash(fields.remarks));
+    r.drawKeyValueRow([{ label: 'Name of the Engineer Visited', value: formatEmptyAsDash(fields.engineerVisitedName), labelWidth: W_LABEL_2COL, valueWidth: W_VAL_2COL }]);
 
     // Signature & Stamp
     r.advanceCursor(16);
@@ -1047,10 +1057,10 @@ export default function AdityaBirlaCapitalMLAP({
               {(!fields.annexureEnabled || fields.annexureRefShowAlso) && (
                 <div className="space-y-3">
                   <Field label="Address as per Document (Khata, Plot, Mouza, Tahasil, Dist, Pin)">
-                    <textarea rows={2} value={fields.propertyAddressAsDocs || ''} onChange={e => handleChange('propertyAddressAsDocs', e.target.value)} disabled={isReadOnly} className={inputCls} />
+                    <textarea rows={2} value={fields.propertyAddressAsDocs || ''} onChange={e => handleChange('propertyAddressAsDocs', e.target.value)} disabled={isReadOnly} className={textareaCls} />
                   </Field>
                   <Field label="Address as per Physical / Site Visit">
-                    <textarea rows={2} value={fields.propertyAddressAsVisit || ''} onChange={e => handleChange('propertyAddressAsVisit', e.target.value)} disabled={isReadOnly} className={inputCls} />
+                    <textarea rows={2} value={fields.propertyAddressAsVisit || ''} onChange={e => handleChange('propertyAddressAsVisit', e.target.value)} disabled={isReadOnly} className={textareaCls} />
                   </Field>
                 </div>
               )}
@@ -1557,7 +1567,7 @@ export default function AdityaBirlaCapitalMLAP({
                               handleChange('accommodationRows', updated);
                             }}
                             className={inputCls + ' !py-1.5 text-xs text-center'}
-                            placeholder="NA"
+                            placeholder="-"
                           />
                         </td>
                       ))}
@@ -1643,7 +1653,7 @@ export default function AdityaBirlaCapitalMLAP({
                             handleChange('buaRows', updated);
                           }}
                           className={inputCls + ' !py-1.5 text-xs'}
-                          placeholder="NA"
+                          placeholder="-"
                         />
                       </td>
                       <td className="px-2 py-1.5 border-b border-[#e9ecef]">
@@ -1657,7 +1667,7 @@ export default function AdityaBirlaCapitalMLAP({
                             handleChange('buaRows', updated);
                           }}
                           className={inputCls + ' !py-1.5 text-xs'}
-                          placeholder="NA"
+                          placeholder="-"
                         />
                       </td>
                       {!isReadOnly && (
@@ -1696,8 +1706,8 @@ export default function AdityaBirlaCapitalMLAP({
               <thead>
                 <tr className="bg-[#0a1628] text-white">
                   <th className="px-3 py-2.5 text-left font-semibold text-xs uppercase tracking-wider">Detailings</th>
-                  <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Area in Sqft</th>
-                  <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Rate / Sqft (Rs.)</th>
+                  <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Area in Sq.ft.</th>
+                  <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Rate / Sq.ft. (Rs.)</th>
                   <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider">Value (Rs.)</th>
                 </tr>
               </thead>
@@ -1774,11 +1784,37 @@ export default function AdityaBirlaCapitalMLAP({
                   <td className="px-3 py-3 text-right text-base text-[#b8860b]">&#8377;{formatIndianCurrency(totalVal)}</td>
                 </tr>
                 <tr className="bg-white font-semibold">
-                  <td className="px-3 py-2.5 border-b border-[#e9ecef] text-xs" colSpan={3}>Realizable Value (90%)</td>
+                  <td className="px-3 py-2.5 border-b border-[#e9ecef] text-xs" colSpan={3}>
+                    <div className="flex items-center justify-between gap-3">
+                      <span>Realizable Value ({effectiveRealizablePct}%)</span>
+                      <UnitInput
+                        value={fields.realizablePct ?? '90'}
+                        onChange={(v) => handleChange('realizablePct', v)}
+                        suffix="%"
+                        disabled={isReadOnly}
+                        placeholder="90"
+                        className="!w-28 shrink-0"
+                        inputClassName="text-center font-semibold !py-1 !px-1.5 text-xs"
+                      />
+                    </div>
+                  </td>
                   <td className="px-3 py-2.5 border-b border-[#e9ecef] text-right text-sm text-green-700">&#8377;{formatIndianCurrency(realizableVal)}</td>
                 </tr>
                 <tr className="bg-white font-semibold">
-                  <td className="px-3 py-2.5 border-b border-[#e9ecef] text-xs" colSpan={3}>Distress / Forced Sale Value (80%)</td>
+                  <td className="px-3 py-2.5 border-b border-[#e9ecef] text-xs" colSpan={3}>
+                    <div className="flex items-center justify-between gap-3">
+                      <span>Distress / Forced Sale Value ({effectiveDistressPct}%)</span>
+                      <UnitInput
+                        value={fields.distressPct ?? '80'}
+                        onChange={(v) => handleChange('distressPct', v)}
+                        suffix="%"
+                        disabled={isReadOnly}
+                        placeholder="80"
+                        className="!w-28 shrink-0"
+                        inputClassName="text-center font-semibold !py-1 !px-1.5 text-xs"
+                      />
+                    </div>
+                  </td>
                   <td className="px-3 py-2.5 border-b border-[#e9ecef] text-right text-sm text-orange-700">&#8377;{formatIndianCurrency(distressVal)}</td>
                 </tr>
               </tbody>
@@ -1835,7 +1871,7 @@ export default function AdityaBirlaCapitalMLAP({
         <Section title="Remarks & Visited Engineer" number={9}>
           <div className="space-y-4">
             <Field label="Detailed Valuation Remarks">
-              <textarea rows={5} value={fields.remarks || ''} onChange={e => handleChange('remarks', e.target.value)} disabled={isReadOnly} className={inputCls} placeholder="Enter valuation remarks..." />
+              <textarea rows={5} value={fields.remarks || ''} onChange={e => handleChange('remarks', e.target.value)} disabled={isReadOnly} className={textareaCls} placeholder="Enter valuation remarks..." />
             </Field>
             <Field label="Name of the Engineer Visited">
               <input

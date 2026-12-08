@@ -18,6 +18,7 @@ import {
   STANDARD_ROOF_OPTIONS,
   inputCls,
   selectCls,
+  textareaCls,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
@@ -187,7 +188,9 @@ export default function AUSmallFinanceBank({
       marketLandRate: '',
       constructionRate: '',
       marketValue: '',
+      distressPct: '80',
       distressValue: '',
+      conservativePct: '90',
       conservativeValue: '',
       insurableValue: '',
       priceConfirmFrom: '',
@@ -217,17 +220,21 @@ export default function AUSmallFinanceBank({
     setFields((prev) => {
       const updated = { ...prev, [name]: value };
 
-      if (['landAreaSqft', 'dlcRate', 'marketLandRate', 'totalBUA', 'constructionRate'].includes(name)) {
+      if (['landAreaSqft', 'dlcRate', 'marketLandRate', 'totalBUA', 'constructionRate', 'distressPct', 'conservativePct'].includes(name)) {
         const lArea = parseSafeFloat(name === 'landAreaSqft' ? value : updated.landAreaSqft) || 0;
         const mRate = parseSafeFloat(name === 'marketLandRate' ? value : updated.marketLandRate) || 0;
         const bua = parseSafeFloat(name === 'totalBUA' ? value : updated.totalBUA) || 0;
         const cRate = parseSafeFloat(name === 'constructionRate' ? value : updated.constructionRate) || 0;
+        const dPctRaw = String((name === 'distressPct' ? value : updated.distressPct) ?? '80').replace(/[^0-9.]/g, '').trim();
+        const cPctRaw = String((name === 'conservativePct' ? value : updated.conservativePct) ?? '90').replace(/[^0-9.]/g, '').trim();
+        const dPct = dPctRaw === '' ? 80 : Math.min(100, parseSafeFloat(dPctRaw) || 0);
+        const cPct = cPctRaw === '' ? 90 : Math.min(100, parseSafeFloat(cPctRaw) || 0);
 
         const landVal = lArea * mRate;
         const bldVal = bua * cRate;
         const total = landVal + bldVal;
-        const distress = Math.round(total * 0.80);
-        const conservative = Math.round(total * 0.90);
+        const distress = Math.round(total * (dPct / 100));
+        const conservative = Math.round(total * (cPct / 100));
         const insurable = Math.round(bldVal);
 
         updated.marketValue = String(total);
@@ -248,13 +255,23 @@ export default function AUSmallFinanceBank({
     return lArea * mRate + bua * cRate;
   }, [fields.landAreaSqft, fields.marketLandRate, fields.totalBUA, fields.constructionRate]);
 
+  const distressPctNum = useMemo(() => {
+    const raw = String(fields.distressPct ?? '80').replace(/[^0-9.]/g, '').trim();
+    return raw === '' ? 80 : Math.min(100, parseSafeFloat(raw) || 0);
+  }, [fields.distressPct]);
+
+  const conservativePctNum = useMemo(() => {
+    const raw = String(fields.conservativePct ?? '90').replace(/[^0-9.]/g, '').trim();
+    return raw === '' ? 90 : Math.min(100, parseSafeFloat(raw) || 0);
+  }, [fields.conservativePct]);
+
   const distressSaleValueNum = useMemo(() => {
-    return Math.round(totalMarketValueNum * 0.80);
-  }, [totalMarketValueNum]);
+    return Math.round(totalMarketValueNum * (distressPctNum / 100));
+  }, [totalMarketValueNum, distressPctNum]);
 
   const conservativeValueNum = useMemo(() => {
-    return Math.round(totalMarketValueNum * 0.90);
-  }, [totalMarketValueNum]);
+    return Math.round(totalMarketValueNum * (conservativePctNum / 100));
+  }, [totalMarketValueNum, conservativePctNum]);
 
   const insurableValueNum = useMemo(() => {
     const bua = parseSafeFloat(fields.totalBUA) || 0;
@@ -544,7 +561,7 @@ export default function AUSmallFinanceBank({
                   value={fields.propertyAddressActual || ''}
                   onChange={(e) => updateField('propertyAddressActual', e.target.value)}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={textareaCls}
                   placeholder="Plot no, Khata no, Mouza, Landmark, District, State, PIN"
                 />
               </Field>
@@ -557,7 +574,7 @@ export default function AUSmallFinanceBank({
                   value={fields.propertyAddressDocs || ''}
                   onChange={(e) => updateField('propertyAddressDocs', e.target.value)}
                   disabled={isReadOnly}
-                  className={inputCls}
+                  className={textareaCls}
                   placeholder="Address as recorded in legal sale deed / title document"
                 />
               </Field>
@@ -745,12 +762,13 @@ export default function AUSmallFinanceBank({
             ══════════════════════════════════════════ */}
         <Section id="sec-property" number={3} title="Property Details, Dimensions & Boundaries">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Field label="Area of Land (Sq. ft) *">
+            <Field label="Area of Land (Sq.ft.) *">
               <UnitInput
                 suffix="Sq.ft."
                 value={fields.landAreaSqft}
                 onChange={(v) => updateField('landAreaSqft', v)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
               />
             </Field>
 
@@ -759,7 +777,8 @@ export default function AUSmallFinanceBank({
                 suffix="Sq.m."
                 value={fields.landAreaSqm}
                 onChange={(v) => updateField('landAreaSqm', v)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
               />
             </Field>
 
@@ -768,7 +787,8 @@ export default function AUSmallFinanceBank({
                 suffix="Sq.yd."
                 value={fields.landAreaSqyd}
                 onChange={(v) => updateField('landAreaSqyd', v)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
               />
             </Field>
 
@@ -1015,7 +1035,7 @@ export default function AUSmallFinanceBank({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
-            <Field label="GF BUA (Sq. ft)">
+            <Field label="GF BUA (Sq.ft.)">
               <input
                 type="text"
                 value={fields.buaGF || ''}
@@ -1025,7 +1045,7 @@ export default function AUSmallFinanceBank({
               />
             </Field>
 
-            <Field label="FF BUA (Sq. ft)">
+            <Field label="FF BUA (Sq.ft.)">
               <input
                 type="text"
                 value={fields.buaFF || ''}
@@ -1035,7 +1055,7 @@ export default function AUSmallFinanceBank({
               />
             </Field>
 
-            <Field label="SF BUA (Sq. ft)">
+            <Field label="SF BUA (Sq.ft.)">
               <input
                 type="text"
                 value={fields.buaSF || ''}
@@ -1045,13 +1065,14 @@ export default function AUSmallFinanceBank({
               />
             </Field>
 
-            <Field label="Total BUA (Sq. ft) *">
+            <Field label="Total BUA (Sq.ft.) *">
               <UnitInput
                 suffix="Sq.ft."
                 inputClassName="font-bold text-slate-800"
                 value={fields.totalBUA}
                 onChange={(v) => updateField('totalBUA', v)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
               />
             </Field>
           </div>
@@ -1257,7 +1278,7 @@ export default function AUSmallFinanceBank({
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
                   <th className="py-2.5 px-4 font-semibold">Component</th>
-                  <th className="py-2.5 px-4 font-semibold">Area (Sq. ft)</th>
+                  <th className="py-2.5 px-4 font-semibold">Area (Sq.ft.)</th>
                   <th className="py-2.5 px-4 font-semibold">Rate adopted (Rs.)</th>
                   <th className="py-2.5 px-4 font-semibold">Total Value (Rs.)</th>
                 </tr>
@@ -1359,22 +1380,40 @@ export default function AUSmallFinanceBank({
               />
             </Field>
 
-            <Field label="QSV / Distress Value (80%) *">
-              <input
-                type="text"
-                value={`₹ ${formatIndianCurrency(distressSaleValueNum)}`}
-                readOnly
-                className={`${inputCls} bg-slate-100 font-bold text-amber-700`}
-              />
+            <Field label={`QSV / Distress Value (${distressPctNum}%) *`}>
+              <div className="space-y-1.5">
+                <UnitInput
+                  value={fields.distressPct ?? '80'}
+                  onChange={(v) => updateField('distressPct', v)}
+                  suffix="% of FMV"
+                  disabled={isReadOnly}
+                  placeholder="80"
+                />
+                <input
+                  type="text"
+                  value={`₹ ${formatIndianCurrency(distressSaleValueNum)}`}
+                  readOnly
+                  className={`${inputCls} bg-slate-100 font-bold text-amber-700`}
+                />
+              </div>
             </Field>
 
-            <Field label="Conservative Value (90%)">
-              <input
-                type="text"
-                value={`₹ ${formatIndianCurrency(conservativeValueNum)}`}
-                readOnly
-                className={`${inputCls} bg-slate-100 font-bold text-blue-700`}
-              />
+            <Field label={`Conservative Value (${conservativePctNum}%)`}>
+              <div className="space-y-1.5">
+                <UnitInput
+                  value={fields.conservativePct ?? '90'}
+                  onChange={(v) => updateField('conservativePct', v)}
+                  suffix="% of FMV"
+                  disabled={isReadOnly}
+                  placeholder="90"
+                />
+                <input
+                  type="text"
+                  value={`₹ ${formatIndianCurrency(conservativeValueNum)}`}
+                  readOnly
+                  className={`${inputCls} bg-slate-100 font-bold text-blue-700`}
+                />
+              </div>
             </Field>
 
             <Field label="Insurable Value (Rs.)">

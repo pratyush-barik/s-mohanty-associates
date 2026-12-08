@@ -90,7 +90,7 @@ const PrefillField = ({
       <div className="relative mt-1">
         {type === 'textarea' ? (
           <textarea
-            className={`${inputCls} pr-8 ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
+            className={`${inputCls} text-justify pr-8 ${!isEdit ? 'bg-gray-100 cursor-not-allowed text-gray-700' : 'bg-white'}`}
             value={displayValue}
             onChange={e => onChange(e.target.value)}
             disabled={isReadOnly || !isEdit}
@@ -454,6 +454,8 @@ export default function StateBankOfIndiaFlatAndApartment({
       sbiFlatReplacementCostOfFlat: saved.sbiFlatReplacementCostOfFlat !== undefined ? saved.sbiFlatReplacementCostOfFlat : (saved.replacementCostOfFlat || ''),
       sbiFlatBuildingAge: saved.sbiFlatBuildingAge !== undefined ? saved.sbiFlatBuildingAge : (saved.buildingAge || ''),
       sbiFlatBuildingLife: saved.sbiFlatBuildingLife !== undefined ? saved.sbiFlatBuildingLife : (saved.buildingLife || ''),
+      sbiFlatSalvagePct: saved.sbiFlatSalvagePct !== undefined ? saved.sbiFlatSalvagePct : (saved.salvagePct !== undefined ? saved.salvagePct : '10'),
+      salvagePct: saved.salvagePct !== undefined ? saved.salvagePct : (saved.sbiFlatSalvagePct !== undefined ? saved.sbiFlatSalvagePct : '10'),
       sbiFlatDepreciationSalvagePercentage: saved.sbiFlatDepreciationSalvagePercentage !== undefined ? saved.sbiFlatDepreciationSalvagePercentage : (saved.depreciationSalvagePercentage || ''),
       sbiFlatDepreciationRatio: saved.sbiFlatDepreciationRatio !== undefined ? saved.sbiFlatDepreciationRatio : (saved.depreciationRatio || ''),
       sbiFlatTotalCompositeRateArrived: saved.sbiFlatTotalCompositeRateArrived !== undefined ? saved.sbiFlatTotalCompositeRateArrived : (saved.totalCompositeRateArrived || ''),
@@ -675,8 +677,8 @@ export default function StateBankOfIndiaFlatAndApartment({
         parseNum(fields.valOthers);
 
       const totalEst = flatVal + extraTotal;
-      const rPct = parsePct(fields.abstractRealizablePct, 100);
-      const dPct = parsePct(fields.abstractDistressPct, 100);
+      const rPct = fields.abstractRealizablePct === '' ? 0 : parsePct(fields.abstractRealizablePct, 95);
+      const dPct = fields.abstractDistressPct === '' ? 0 : parsePct(fields.abstractDistressPct, 85);
 
       const realVal = Math.round((totalEst * rPct) / 100);
       const distVal = Math.round((totalEst * dPct) / 100);
@@ -687,11 +689,11 @@ export default function StateBankOfIndiaFlatAndApartment({
         valFlatPresentValue: prev.valFlatPresentValue || (flatVal > 0 ? `Rs. ${formatIndianCurrency(flatVal)}` : ''),
         valTotalEstimated: prev.valTotalEstimated || (totalEst > 0 ? `Rs. ${formatIndianCurrency(totalEst)}` : ''),
         abstractMarketValue: prev.abstractMarketValue || (totalEst > 0 ? `Rs. ${formatIndianCurrency(totalEst)}` : ''),
-        abstractRealizableValue: prev.abstractRealizableValue || (realVal > 0 ? `Rs. ${formatIndianCurrency(realVal)}` : ''),
-        abstractDistressValue: prev.abstractDistressValue || (distVal > 0 ? `Rs. ${formatIndianCurrency(distVal)}` : ''),
+        abstractRealizableValue: realVal > 0 ? `Rs. ${formatIndianCurrency(realVal)}` : '',
+        abstractDistressValue: distVal > 0 ? `Rs. ${formatIndianCurrency(distVal)}` : '',
         opinionMarketValueWords: prev.opinionMarketValueWords || (totalEst > 0 ? rupeesInWords(totalEst) : ''),
-        opinionRealizableValueWords: prev.opinionRealizableValueWords || (realVal > 0 ? rupeesInWords(realVal) : ''),
-        opinionDistressValueWords: prev.opinionDistressValueWords || (distVal > 0 ? rupeesInWords(distVal) : ''),
+        opinionRealizableValueWords: realVal > 0 ? rupeesInWords(realVal) : '',
+        opinionDistressValueWords: distVal > 0 ? rupeesInWords(distVal) : '',
       }));
     }
   }, [
@@ -814,7 +816,10 @@ export default function StateBankOfIndiaFlatAndApartment({
   const calcAge = yearOfConst > 0 && currentYear >= yearOfConst ? (currentYear - yearOfConst) : (parseNum(fields.sbiFlatBuildingAge || fields.buildingAge) || 10);
   const calcAgeStr = String(calcAge);
   const calcLife = parseNum(fields.sbiFlatBuildingLife || fields.buildingLife || 60);
-  const depPctFraction = calcLife > 0 ? (calcAge / calcLife) * 0.90 : 0.15;
+  const salvagePctRaw = fields.sbiFlatSalvagePct !== undefined ? String(fields.sbiFlatSalvagePct).trim() : (fields.salvagePct !== undefined ? String(fields.salvagePct).trim() : '10');
+  const salvagePctVal = salvagePctRaw === '' ? 0 : Math.min(100, Math.max(0, parseNum(salvagePctRaw)));
+  const depreciableFactor = Math.max(0, (100 - salvagePctVal) / 100);
+  const depPctFraction = calcLife > 0 ? (calcAge / calcLife) * depreciableFactor : 0.15;
   const depPctNumber = +(depPctFraction * 100).toFixed(2);
   const depPctStr = `${depPctNumber}%`;
   const depRatioVal = calcAge > 0 ? +(depPctNumber / calcAge).toFixed(2) : 1.5;
@@ -1022,7 +1027,7 @@ export default function StateBankOfIndiaFlatAndApartment({
   const fallbackBankAddressBlock = `TO,\nTHE ASST. GENERAL MANAGER,\n${fields.bankName || 'STATE BANK OF INDIA,'}${fields.rboOffice || fields.branchAddress ? `\n${fields.rboOffice || fields.branchAddress}` : ''}`;
   const ownerNameStr = fields.saleDeedExecutedName || fields.borrowerName || fields.sbiFlatSaleDeedExecutedName || '';
   const autoJustificationSub = ownerNameStr ? `Sub: - Justification of valuation Report of ${ownerNameStr}.` : 'Sub: - Justification of valuation Report.';
-  const autoPropertyDescBlock = `The subject property bearing Khata No:${fields.khataNo || fields.sbiFlatKhataNo || ''}, Flat No: ${fields.flatDoorNumber || fields.sbiFlatDoorNumber || ''} in name & style Apartment "${fields.apartmentBuildingName || fields.sbiFlatApartmentName || ''}" having Super Built up Area: ${fields.superBuiltUpArea || fields.sbiFlatSuperBuiltUpArea || ''} Sft in Mouza: ${fields.mouza || fields.sbiFlatMouza || ''}, Ps- ${fields.policeStation || fields.sbiFlatPoliceStation || ''}, Ts: ${fields.tahasil || fields.sbiFlatTahasil || ''}, Dist-${fields.district || fields.sbiFlatDistrict || ''}, Odisha.`;
+  const autoPropertyDescBlock = `The subject property bearing Khata No:${fields.khataNo || fields.sbiFlatKhataNo || ''}, Flat No: ${fields.flatDoorNumber || fields.sbiFlatDoorNumber || ''} in name & style Apartment "${fields.apartmentBuildingName || fields.sbiFlatApartmentName || ''}" having Super Built up Area: ${fields.superBuiltUpArea || fields.sbiFlatSuperBuiltUpArea || ''} Sq.ft. in Mouza: ${fields.mouza || fields.sbiFlatMouza || ''}, Ps- ${fields.policeStation || fields.sbiFlatPoliceStation || ''}, Ts: ${fields.tahasil || fields.sbiFlatTahasil || ''}, Dist-${fields.district || fields.sbiFlatDistrict || ''}, Odisha.`;
 
   return (
     <div className="space-y-6 pb-24 w-full">
@@ -1063,7 +1068,7 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* 1. Purpose for which the valuation is made */}
           <Field label="1. Purpose for which the valuation is made">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={2}
               value={fields.sbiFlatPurposeOfValuation ?? fields.purposeOfValuation ?? ''}
               onChange={(e) => {
@@ -1134,7 +1139,7 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* 5. Brief description of the property */}
           <Field label="5. Brief description of the property">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={2}
               value={fields.sbiFlatPropertyDescription || ''}
               onChange={e => {
@@ -1218,7 +1223,7 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* 7. Postal address of the property */}
           <Field label="7. Postal address of the property">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={2}
               value={fields.sbiFlatPostalAddress || ''}
               onChange={e => {
@@ -1325,7 +1330,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               </label>
               {fields.sbiFlatGovtEnactmentsCovered && (
                 <textarea
-                  className={inputCls + ' mt-2'}
+                  className={inputCls + ' text-justify mt-2'}
                   rows={2}
                   value={fields.sbiFlatGovtEnactmentsDetails || ''}
                   onChange={e => {
@@ -1376,7 +1381,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                   <div className="col-span-5">
                     <textarea
                       rows={2}
-                      className={inputCls + ' text-xs'}
+                      className={inputCls + ' text-xs text-justify'}
                       value={fields[docKey] || ''}
                       onChange={e => {
                         handleChange(docKey, e.target.value);
@@ -1389,7 +1394,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                   <div className="col-span-5">
                     <textarea
                       rows={2}
-                      className={inputCls + ' text-xs'}
+                      className={inputCls + ' text-xs text-justify'}
                       value={fields[verifKey] || ''}
                       onChange={e => {
                         handleChange(verifKey, e.target.value);
@@ -1605,7 +1610,7 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* 21 Any other comments by our empanelled valuers on authentic of approved plan */}
           <Field label="21 Any other comments by our empanelled valuers on authentic of approved plan">
             <textarea
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               rows={2}
               value={fields.sbiFlatValuerCommentsOnPlan || ''}
               onChange={e => {
@@ -1660,7 +1665,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                   value={fields.aptLocationTsNo || ''}
                   onChange={e => handleChange('aptLocationTsNo', e.target.value)}
                   disabled={isReadOnly}
-                  placeholder="T.S. No (or NA)"
+                  placeholder="T.S. No"
                 />
               </div>
               <div>
@@ -2271,6 +2276,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                     }}
                     disabled={isReadOnly}
                     suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
 
@@ -2284,6 +2290,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                     }}
                     disabled={isReadOnly}
                     suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
 
@@ -2311,6 +2318,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                     }}
                     disabled={isReadOnly}
                     suffix="Sq.ft."
+                    naToggle
                   />
                 </Field>
               </div>
@@ -2423,7 +2431,7 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* 2 What are the factors favoring for an extra Potential Value? */}
           <Field label="2 What are the factors favoring for an extra Potential Value?">
             <textarea
-              className={inputCls + ' min-h-20'}
+              className={inputCls + ' text-justify min-h-20'}
               value={fields.sbiFlatFactorsFavoringPotentialValue !== undefined ? fields.sbiFlatFactorsFavoringPotentialValue : (fields.factorsFavoringPotentialValue || '')}
               onChange={e => {
                 handleChange('sbiFlatFactorsFavoringPotentialValue', e.target.value);
@@ -2437,7 +2445,7 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* 3 Any negative factors are observed which affect the market value in general? */}
           <Field label="3 Any negative factors are observed which affect the market value in general?">
             <textarea
-              className={inputCls + ' min-h-20'}
+              className={inputCls + ' text-justify min-h-20'}
               value={fields.sbiFlatNegativeFactorsObserved !== undefined ? fields.sbiFlatNegativeFactorsObserved : (fields.negativeFactorsObserved || '')}
               onChange={e => {
                 handleChange('sbiFlatNegativeFactorsObserved', e.target.value);
@@ -2466,28 +2474,28 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* 1 After analyzing the comparable sale instances... */}
           <Field label="1 After analyzing the comparable sale instances, what is the composite rate for a similar flat with same specifications in the adjoining locality?">
             <textarea
-              className={inputCls + ' min-h-20'}
+              className={inputCls + ' text-justify min-h-20'}
               value={fields.sbiFlatComparableSaleInstancesRate !== undefined ? fields.sbiFlatComparableSaleInstancesRate : (fields.comparableSaleInstancesRate || '')}
               onChange={e => {
                 handleChange('sbiFlatComparableSaleInstancesRate', e.target.value);
                 handleChange('comparableSaleInstancesRate', e.target.value);
               }}
               disabled={isReadOnly}
-              placeholder="e.g. Similar flats getting transacted in range of Rs.9800/- to Rs.10200/- Per Sft of SBA."
+              placeholder="e.g. Similar flats getting transacted in range of Rs.9800/- to Rs.10200/- Per Sq.ft. of SBA."
             />
           </Field>
 
           {/* 2 Assuming it is a new construction, what is the adopted basic composite rate... */}
           <Field label="2 Assuming it is a new construction, what is the adopted basic composite rate of the flat under valuation after comparing with specifications and other factors">
             <textarea
-              className={inputCls + ' min-h-20'}
+              className={inputCls + ' text-justify min-h-20'}
               value={fields.sbiFlatAdoptedBasicCompositeRate !== undefined ? fields.sbiFlatAdoptedBasicCompositeRate : (fields.adoptedBasicCompositeRate || '')}
               onChange={e => {
                 handleChange('sbiFlatAdoptedBasicCompositeRate', e.target.value);
                 handleChange('adoptedBasicCompositeRate', e.target.value);
               }}
               disabled={isReadOnly}
-              placeholder="e.g. We have considered the market value as Rs.10000/- Per Sft of SBA."
+              placeholder="e.g. We have considered the market value as Rs.10000/- Per Sq.ft. of SBA."
             />
           </Field>
 
@@ -2508,6 +2516,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                   disabled={isReadOnly}
                   prefix="Rs."
                   suffix="/Sq.ft."
+                  naToggle
                 />
               </Field>
               <Field label="ii Land + Others">
@@ -2521,6 +2530,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                   disabled={isReadOnly}
                   prefix="Rs."
                   suffix="/Sq.ft."
+                  naToggle
                 />
               </Field>
             </div>
@@ -2529,14 +2539,14 @@ export default function StateBankOfIndiaFlatAndApartment({
           {/* 4. Guideline rate obtained from the Registrar's office */}
           <Field label="4. Guideline rate obtained from the Registrar's office (an evidence thereof to be enclosed)">
             <textarea
-              className={inputCls + ' min-h-20'}
+              className={inputCls + ' text-justify min-h-20'}
               value={fields.sbiFlatGuidelineRateLandText !== undefined ? fields.sbiFlatGuidelineRateLandText : (fields.guidelineRateLandText || '')}
               onChange={e => {
                 handleChange('sbiFlatGuidelineRateLandText', e.target.value);
                 handleChange('guidelineRateLandText', e.target.value);
               }}
               disabled={isReadOnly}
-              placeholder="e.g. Rs.11,56,32,000/- Per Acre i.e. Rs.2655/- Per Sft | Total Value of UDS: 523.00 Sft X Rs.2655/- = Rs.13,88,565/-"
+              placeholder="e.g. Rs.11,56,32,000/- Per Acre i.e. Rs.2655/- Per Sq.ft. | Total Value of UDS: 523.00 Sq.ft. X Rs.2655/- = Rs.13,88,565/-"
             />
           </Field>
         </div>
@@ -2612,21 +2622,37 @@ export default function StateBankOfIndiaFlatAndApartment({
                   disabled={isReadOnly}
                   suffix="Years"
                   allowDecimal={false}
+                  naToggle
                 />
               </Field>
 
-              {/* 1 e) Depreciation percentage assuming the salvage value as 10% */}
-              <PrefillField
-                label="1 e) Depreciation percentage assuming the salvage value as 10%"
-                value={fields.sbiFlatDepreciationSalvagePercentage}
-                onChange={(val: string) => {
-                  handleChange('sbiFlatDepreciationSalvagePercentage', val);
-                  handleChange('depreciationSalvagePercentage', val);
-                }}
-                isReadOnly={isReadOnly}
-                tooltip=">>Auto calculating from [(Age of the building / Life of the building estimated) * 0.90]<<"
-                fallbackValue={depPctStr}
-              />
+              {/* 1 e) Depreciation percentage assuming the salvage value */}
+              <div className="space-y-1.5">
+                <Field label={`Salvage Value % (for 1 e)`}>
+                  <UnitInput
+                    className={inputCls}
+                    value={fields.sbiFlatSalvagePct !== undefined ? fields.sbiFlatSalvagePct : (fields.salvagePct !== undefined ? fields.salvagePct : '10')}
+                    onChange={val => {
+                      handleChange('sbiFlatSalvagePct', val);
+                      handleChange('salvagePct', val);
+                    }}
+                    disabled={isReadOnly}
+                    suffix="%"
+                    placeholder="10"
+                  />
+                </Field>
+                <PrefillField
+                  label={`1 e) Depreciation percentage assuming the salvage value as ${salvagePctVal}%`}
+                  value={fields.sbiFlatDepreciationSalvagePercentage}
+                  onChange={(val: string) => {
+                    handleChange('sbiFlatDepreciationSalvagePercentage', val);
+                    handleChange('depreciationSalvagePercentage', val);
+                  }}
+                  isReadOnly={isReadOnly}
+                  tooltip={`>>Auto calculating from [(Age of the building / Life of the building estimated) * ${depreciableFactor.toFixed(2)}]<<`}
+                  fallbackValue={depPctStr}
+                />
+              </div>
 
               {/* 1 f) Depreciated Ratio of the building */}
               <PrefillField
@@ -2718,10 +2744,34 @@ export default function StateBankOfIndiaFlatAndApartment({
             </span>
           </div>
 
-          {/* REMARKS */}
+            {/* Valuation Abstract Percentages */}
+            <div className="grid md:grid-cols-2 gap-4 bg-white/70 p-4 rounded-xl border border-emerald-200">
+              <Field label={`Realizable Value Percentage (${fields.abstractRealizablePct === '' ? '0' : (fields.abstractRealizablePct ?? '95')}%)`}>
+                <UnitInput
+                  className={inputCls}
+                  value={fields.abstractRealizablePct !== undefined ? fields.abstractRealizablePct : '95'}
+                  onChange={val => handleChange('abstractRealizablePct', val)}
+                  disabled={isReadOnly}
+                  suffix="% of Market Value"
+                  placeholder="95"
+                />
+              </Field>
+              <Field label={`Distress Value Percentage (${fields.abstractDistressPct === '' ? '0' : (fields.abstractDistressPct ?? '85')}%)`}>
+                <UnitInput
+                  className={inputCls}
+                  value={fields.abstractDistressPct !== undefined ? fields.abstractDistressPct : '85'}
+                  onChange={val => handleChange('abstractDistressPct', val)}
+                  disabled={isReadOnly}
+                  suffix="% of Market Value"
+                  placeholder="85"
+                />
+              </Field>
+            </div>
+
+            {/* REMARKS */}
           <Field label="REMARKS">
             <textarea
-              className={inputCls + ' min-h-24'}
+              className={inputCls + ' text-justify min-h-24'}
               value={fields.sbiFlatRemarks !== undefined ? fields.sbiFlatRemarks : (fields.remarksText || '')}
               onChange={e => {
                 handleChange('sbiFlatRemarks', e.target.value);
@@ -2729,7 +2779,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               }}
               disabled={isReadOnly}
               rows={3}
-              placeholder="e.g. SUBJECT PROPERTY IS A 2 BHK FLAT, HAVING SUPER BUILT UP AREA: 1375.00 SFT. PROPERTY LOCATED IN A DEVELOPED RESIDENTIAL AREA. ALL CIVIC AMENITIES ARE PRESENT WITHIN 2-3 KMS FROM THE PROPERTY. VALUATION HAS BEEN DONE FOR FLAT ONLY."
+              placeholder="e.g. SUBJECT PROPERTY IS A 2 BHK FLAT, HAVING SUPER BUILT UP AREA: 1375.00 Sq.ft. PROPERTY LOCATED IN A DEVELOPED RESIDENTIAL AREA. ALL CIVIC AMENITIES ARE PRESENT WITHIN 2-3 KMS FROM THE PROPERTY. VALUATION HAS BEEN DONE FOR FLAT ONLY."
             />
           </Field>
 
@@ -2766,7 +2816,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                     {item.title}
                   </div>
                   <textarea
-                    className={inputCls + ' min-h-20 text-xs bg-slate-50/50 focus:bg-white'}
+                    className={inputCls + ' text-justify min-h-20 text-xs bg-slate-50/50 focus:bg-white'}
                     value={getParticularsVal(idx, item.defaultComment)}
                     onChange={e => handleParticularsChange(idx, e.target.value)}
                     disabled={isReadOnly}
@@ -2794,10 +2844,34 @@ export default function StateBankOfIndiaFlatAndApartment({
               </span>
             </div>
 
+              {/* Valuation Abstract Percentages */}
+            <div className="grid md:grid-cols-2 gap-4 bg-white/70 p-4 rounded-xl border border-emerald-200">
+              <Field label={`Realizable Value Percentage (${fields.abstractRealizablePct === '' ? '0' : (fields.abstractRealizablePct ?? '95')}%)`}>
+                <UnitInput
+                  className={inputCls}
+                  value={fields.abstractRealizablePct !== undefined ? fields.abstractRealizablePct : '95'}
+                  onChange={val => handleChange('abstractRealizablePct', val)}
+                  disabled={isReadOnly}
+                  suffix="% of Market Value"
+                  placeholder="95"
+                />
+              </Field>
+              <Field label={`Distress Value Percentage (${fields.abstractDistressPct === '' ? '0' : (fields.abstractDistressPct ?? '85')}%)`}>
+                <UnitInput
+                  className={inputCls}
+                  value={fields.abstractDistressPct !== undefined ? fields.abstractDistressPct : '85'}
+                  onChange={val => handleChange('abstractDistressPct', val)}
+                  disabled={isReadOnly}
+                  suffix="% of Market Value"
+                  placeholder="85"
+                />
+              </Field>
+            </div>
+
             {/* REMARKS */}
             <Field label="REMARKS">
               <textarea
-                className={inputCls + ' min-h-24'}
+                className={inputCls + ' text-justify min-h-24'}
                 value={fields.sbiFlatBmRemarks !== undefined ? fields.sbiFlatBmRemarks : (fields.sbiFlatRemarks || fields.remarksText || '')}
                 onChange={e => {
                   handleChange('sbiFlatBmRemarks', e.target.value);
@@ -2806,7 +2880,7 @@ export default function StateBankOfIndiaFlatAndApartment({
                 }}
                 disabled={isReadOnly}
                 rows={3}
-                placeholder="e.g. SUBJECT PROPERTY IS A 2 BHK FLAT, HAVING SUPER BUILT UP AREA: 1375.00 SFT. PROPERTY LOCATED IN A DEVELOPED RESIDENTIAL AREA. ALL CIVIC AMENITIES ARE PRESENT WITHIN 2-3 KMS FROM THE PROPERTY. VALUATION HAS BEEN DONE FOR FLAT ONLY."
+                placeholder="e.g. SUBJECT PROPERTY IS A 2 BHK FLAT, HAVING SUPER BUILT UP AREA: 1375.00 Sq.ft. PROPERTY LOCATED IN A DEVELOPED RESIDENTIAL AREA. ALL CIVIC AMENITIES ARE PRESENT WITHIN 2-3 KMS FROM THE PROPERTY. VALUATION HAS BEEN DONE FOR FLAT ONLY."
               />
             </Field>
 
@@ -3022,7 +3096,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               {/* 1 Background information of the asset being valued; */}
               <Field label="1 Background information of the asset being valued;">
                 <textarea
-                  className={inputCls + ' min-h-20 text-xs bg-white'}
+                  className={inputCls + ' text-justify min-h-20 text-xs bg-white'}
                   value={getParticularsVal(0, fields.propertyDescription || '')}
                   onChange={e => handleParticularsChange(0, e.target.value)}
                   disabled={isReadOnly}
@@ -3033,7 +3107,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               {/* 2 Purpose of valuation and appointing authority */}
               <Field label="2 Purpose of valuation and appointing authority">
                 <textarea
-                  className={inputCls + ' min-h-20 text-xs bg-white'}
+                  className={inputCls + ' text-justify min-h-20 text-xs bg-white'}
                   value={fields.particularsItems && fields.particularsItems[1] !== undefined ? fields.particularsItems[1] : (fields.sbiParticularsPurposeAppointing ?? '')}
                   onChange={e => {
                     handleParticularsChange(1, e.target.value);
@@ -3048,7 +3122,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               {/* 3 Identity of the Valuers and any other experts involved in the valuation; */}
               <Field label="3 Identity of the Valuers and any other experts involved in the valuation;">
                 <textarea
-                  className={inputCls + ' min-h-20 text-xs bg-white'}
+                  className={inputCls + ' text-justify min-h-20 text-xs bg-white'}
                   value={getParticularsVal(2, 'As it is a land & building valuation (We are authorized Valuers for L& B). So, there is no need to appoint an expert for this valuation.')}
                   onChange={e => handleParticularsChange(2, e.target.value)}
                   disabled={isReadOnly}
@@ -3059,7 +3133,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               {/* 4 Disclosure of Valuers interest or conflict, if any; */}
               <Field label="4 Disclosure of Valuers interest or conflict, if any;">
                 <textarea
-                  className={inputCls + ' min-h-20 text-xs bg-white'}
+                  className={inputCls + ' text-justify min-h-20 text-xs bg-white'}
                   value={getParticularsVal(3, 'No such interest is involved')}
                   onChange={e => handleParticularsChange(3, e.target.value)}
                   disabled={isReadOnly}
@@ -3084,7 +3158,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               {/* 6 Inspections and/or investigations undertaken; */}
               <Field label="6 Inspections and/or investigations undertaken;">
                 <textarea
-                  className={inputCls + ' min-h-20 text-xs bg-white'}
+                  className={inputCls + ' text-justify min-h-20 text-xs bg-white'}
                   value={getParticularsVal(5, 'We Identify the property by customer')}
                   onChange={e => handleParticularsChange(5, e.target.value)}
                   disabled={isReadOnly}
@@ -3095,7 +3169,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               {/* 7 Nature and sources of the information used or relied upon; */}
               <Field label="7 Nature and sources of the information used or relied upon;">
                 <textarea
-                  className={inputCls + ' min-h-20 text-xs bg-white'}
+                  className={inputCls + ' text-justify min-h-20 text-xs bg-white'}
                   value={getParticularsVal(6, 'Market transaction values are collected from nearby Builder, Brokers, Local People regarding land value & cost of construction of the building has been derived on basis of CPWD/OPWD rate & Contractors information.')}
                   onChange={e => handleParticularsChange(6, e.target.value)}
                   disabled={isReadOnly}
@@ -3106,7 +3180,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               {/* 8 Procedures adopted in carrying out the valuation and valuation standards followed; */}
               <Field label="8 Procedures adopted in carrying out the valuation and valuation standards followed;">
                 <textarea
-                  className={inputCls + ' min-h-20 text-xs bg-white'}
+                  className={inputCls + ' text-justify min-h-20 text-xs bg-white'}
                   value={getParticularsVal(7, 'Land & Building Method. Land value arrived by comparing similar land parcels in that locality while building value arrived by cost incurred to construct a similar house as on date')}
                   onChange={e => handleParticularsChange(7, e.target.value)}
                   disabled={isReadOnly}
@@ -3117,7 +3191,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               {/* 9 Restrictions on use of the report, if any; */}
               <Field label="9 Restrictions on use of the report, if any;">
                 <textarea
-                  className={inputCls + ' min-h-20 text-xs bg-white'}
+                  className={inputCls + ' text-justify min-h-20 text-xs bg-white'}
                   value={getParticularsVal(8, 'No such restrictions founds')}
                   onChange={e => handleParticularsChange(8, e.target.value)}
                   disabled={isReadOnly}
@@ -3128,7 +3202,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               {/* 10 Major factors that were taken into account during the valuation; */}
               <Field label="10 Major factors that were taken into account during the valuation;">
                 <textarea
-                  className={inputCls + ' min-h-20 text-xs bg-white'}
+                  className={inputCls + ' text-justify min-h-20 text-xs bg-white'}
                   value={getParticularsVal(9, 'The identification of the property, topography, surrounding development, road development etc')}
                   onChange={e => handleParticularsChange(9, e.target.value)}
                   disabled={isReadOnly}
@@ -3140,7 +3214,7 @@ export default function StateBankOfIndiaFlatAndApartment({
               <div className="md:col-span-2">
                 <Field label="11 Caveats, limitations and disclaimers to the extent they explain or elucidate the limitations faced by valuers...">
                   <textarea
-                    className={inputCls + ' min-h-20 text-xs bg-white'}
+                    className={inputCls + ' text-justify min-h-20 text-xs bg-white'}
                     value={getParticularsVal(10, 'No such Caveats and limitation.')}
                     onChange={e => handleParticularsChange(10, e.target.value)}
                     disabled={isReadOnly}
@@ -3300,7 +3374,7 @@ export default function StateBankOfIndiaFlatAndApartment({
             {/* Justification Statement (Govt. Value vs Market Value rationale) */}
             <Field label="Justification Statement (Govt. Value vs Market Value rationale)">
               <textarea
-                className={inputCls + ' min-h-24 bg-white'}
+                className={inputCls + ' text-justify min-h-24 bg-white'}
                 value={fields.sbiJustificationStatement !== undefined ? fields.sbiJustificationStatement : (fields.justificationLetterBody || '')}
                 onChange={e => {
                   handleChange('sbiJustificationStatement', e.target.value);

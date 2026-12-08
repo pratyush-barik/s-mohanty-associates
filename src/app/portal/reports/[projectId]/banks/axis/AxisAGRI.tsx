@@ -15,6 +15,7 @@ import {
   SelectWithCustom,
   inputCls,
   selectCls,
+  textareaCls,
   FloatingNavigator,
   ReportActionBar,
   NavItem,
@@ -97,11 +98,11 @@ const formatSaleableArea = (land?: string, bldg?: string, raw?: string): string 
   const parts: string[] = [];
   if (land && land.trim() && lNum > 0) {
     const lStr = lNum.toFixed(2);
-    parts.push(`${lStr} Sft (Land)`);
+    parts.push(`${lStr} Sq.ft. (Land)`);
   }
   if (bldg && bldg.trim() && bNum > 0) {
     const bStr = bNum.toFixed(2);
-    parts.push(`${bStr} Sft (Building)`);
+    parts.push(`${bStr} Sq.ft. (Building)`);
   }
 
   if (parts.length > 0) {
@@ -667,17 +668,17 @@ export default function AxisAGRI({
   useEffect(() => {
     const currentFloors = fields.floors || [];
     const sumPlinth = currentFloors.reduce((acc, f) => acc + parseNum(f.plinthArea), 0);
-    handleChange('totalBUA', sumPlinth > 0 ? `${sumPlinth.toFixed(2)} Sft` : '0.00 Sft');
+    handleChange('totalBUA', sumPlinth > 0 ? `${sumPlinth.toFixed(2)} Sq.ft.` : '0.00 Sq.ft.');
 
     // Auto-derive Actual BUA summary string for PDF / backend
     const parts = currentFloors
       .filter(f => f.floorName && f.plinthArea && parseNum(f.plinthArea) > 0)
       .map(f => {
         const p = parseNum(f.plinthArea).toFixed(2);
-        return `${f.floorName}: ${p} Sft`;
+        return `${f.floorName}: ${p} Sq.ft.`;
       });
     const autoSummary = parts.length > 0
-      ? `${parts.join(' ')} Total BUA: ${sumPlinth.toFixed(2)} Sft`
+      ? `${parts.join(' ')} Total BUA: ${sumPlinth.toFixed(2)} Sq.ft.`
       : '';
     handleChange('actualBUA', autoSummary);
 
@@ -1173,7 +1174,7 @@ export default function AxisAGRI({
               <Field label="Name of Owner & Address">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={textareaCls}
                   value={fields.ownerNameAndAddress || ''}
                   onChange={e => handleChange('ownerNameAndAddress', e.target.value)}
                   disabled={isReadOnly}
@@ -1184,7 +1185,7 @@ export default function AxisAGRI({
               <Field label="Name of Borrower & Address">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={textareaCls}
                   value={fields.borrowerNameAndAddress || ''}
                   onChange={e => handleChange('borrowerNameAndAddress', e.target.value)}
                   disabled={isReadOnly}
@@ -1265,7 +1266,7 @@ export default function AxisAGRI({
               <Field label="Plot No / S.No / G.No / Khasra No & Property Specifics">
                 <textarea
                   rows={3}
-                  className={inputCls}
+                  className={textareaCls}
                   value={fields.plotKhataDetails || ''}
                   onChange={e => handleChange('plotKhataDetails', e.target.value)}
                   disabled={isReadOnly}
@@ -2182,6 +2183,7 @@ export default function AxisAGRI({
                   className={inputCls}
                   value={fields.yearsInTenancy || ''}
                   onChange={val => handleChange('yearsInTenancy', sanitizePositiveInt(val))}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Years"
                   allowDecimal={false}
@@ -2289,6 +2291,7 @@ export default function AxisAGRI({
                   className={inputCls}
                   value={fields.totalPeriodOfLease || ''}
                   onChange={val => handleChange('totalPeriodOfLease', sanitizePositiveInt(val))}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Years"
                   allowDecimal={false}
@@ -2459,11 +2462,12 @@ export default function AxisAGRI({
                 />
               </Field>
 
-              <Field label="Approved Built-Up Area (In Sq.Ft.)">
+              <Field label="Approved Built-Up Area (Sq.ft.)">
                 <UnitInput
                   className={inputCls}
                   value={fields.approvedBUA || ''}
                   onChange={val => handlePositiveDecimalChange('approvedBUA', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -2480,7 +2484,7 @@ export default function AxisAGRI({
                 />
               </Field>
 
-              <Field label="Actual Built-Up Area Summary (In Sq.Ft.)">
+              <Field label="Actual Built-Up Area Summary (Sq.ft.)">
                 <div className="relative flex items-center">
                   <input
                     type="text"
@@ -2508,11 +2512,12 @@ export default function AxisAGRI({
                 </select>
               </Field>
 
-              <Field label="Total Carpet Area (In Sq.Ft.)">
+              <Field label="Total Carpet Area (Sq.ft.)">
                 <UnitInput
                   className={inputCls}
                   value={fields.totalCarpetArea || ''}
                   onChange={val => handlePositiveDecimalChange('totalCarpetArea', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -2522,7 +2527,7 @@ export default function AxisAGRI({
               <div className="md:col-span-2 border border-slate-200 bg-slate-50/80 rounded-xl p-4 shadow-2xs">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-bold text-slate-800 tracking-wide uppercase">
-                    Total Saleable Area (In Sq.Ft.)
+                    Total Saleable Area (Sq.ft.)
                   </span>
                   <span className="text-[10px] font-medium text-slate-500">
                     Dual Component (Land & Building)
@@ -2530,22 +2535,24 @@ export default function AxisAGRI({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                  <Field label="Land Saleable Area (Sq.Ft.)">
+                  <Field label="Land Saleable Area (Sq.ft.)">
                     <UnitInput
                       className={inputCls + ' bg-white font-medium'}
                       value={fields.totalSaleableAreaLand || ''}
                       onChange={val => handleSaleableAreaChange('land', val)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                       suffix="Sq.ft."
                     />
                   </Field>
 
-                  <Field label="Building Saleable Area (Sq.Ft.)">
+                  <Field label="Building Saleable Area (Sq.ft.)">
                     <UnitInput
                       className={inputCls + ' bg-white font-medium'}
                       value={fields.totalSaleableAreaBuilding || ''}
                       onChange={val => handleSaleableAreaChange('bldg', val)}
-                      disabled={isReadOnly}
+                      naToggle
+                  disabled={isReadOnly}
                       suffix="Sq.ft."
                     />
                   </Field>
@@ -2587,7 +2594,7 @@ export default function AxisAGRI({
                   <tr className="bg-[#0a1628] text-white">
                     <th className="px-3 py-2.5 text-center font-semibold text-xs uppercase tracking-wider w-12">#</th>
                     <th className="px-3 py-2.5 text-left font-semibold text-xs uppercase tracking-wider w-5/12 min-w-35">Floor Name / Level</th>
-                    <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider w-3/12 min-w-32.5">Plinth Area (Sq.Ft.)</th>
+                    <th className="px-3 py-2.5 text-right font-semibold text-xs uppercase tracking-wider w-3/12 min-w-32.5">Plinth Area (Sq.ft.)</th>
                     <th className="px-3 py-2.5 text-left font-semibold text-xs uppercase tracking-wider w-3/12 min-w-32.5">Current Usage</th>
                     {!isReadOnly && <th className="px-2 py-2.5 w-10 text-center"></th>}
                   </tr>
@@ -2661,7 +2668,7 @@ export default function AxisAGRI({
                       Total Built Up Area (Auto-summed):
                     </td>
                     <td className="px-3 py-2.5 text-right text-emerald-800 font-bold font-mono">
-                      {fields.totalBUA || '0.00 Sft'}
+                      {fields.totalBUA || '0.00 Sq.ft.'}
                     </td>
                     <td colSpan={!isReadOnly ? 2 : 1}></td>
                   </tr>
@@ -2797,6 +2804,7 @@ export default function AxisAGRI({
                   className={inputCls}
                   value={fields.currentLifeStructure || ''}
                   onChange={val => handleChange('currentLifeStructure', sanitizePositiveInt(val))}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Years"
                   allowDecimal={false}
@@ -2808,6 +2816,7 @@ export default function AxisAGRI({
                   className={inputCls}
                   value={fields.projectedLifeStructure || ''}
                   onChange={val => handleChange('projectedLifeStructure', sanitizePositiveInt(val))}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Years"
                   allowDecimal={false}
@@ -2858,17 +2867,19 @@ export default function AxisAGRI({
                   className={inputCls}
                   value={fields.govtBenchmarkRateAcre || ''}
                   onChange={val => handleBenchmarkAcreChange(val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                   suffix="/Acre"
                 />
               </Field>
 
-              <Field label="Govt. Benchmark Rate (Per Sft)">
+              <Field label="Govt. Benchmark Rate (Per Sq.ft.)">
                 <UnitInput
                   className={inputCls}
                   value={fields.govtBenchmarkRateSft || ''}
                   onChange={val => handlePositiveDecimalChange('govtBenchmarkRateSft', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                   suffix="/Sq.ft."
@@ -2880,16 +2891,18 @@ export default function AxisAGRI({
                   className={inputCls}
                   value={fields.totalLandAreaDec || ''}
                   onChange={val => handleTotalLandAreaDecChange(val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Dec"
                 />
               </Field>
 
-              <Field label="Total Land Area (In Sft)">
+              <Field label="Total Land Area (Sq.ft.)">
                 <UnitInput
                   className={inputCls}
                   value={fields.totalLandAreaSft || ''}
                   onChange={val => handlePositiveDecimalChange('totalLandAreaSft', val)}
+                  naToggle
                   disabled={isReadOnly}
                   suffix="Sq.ft."
                 />
@@ -2904,33 +2917,36 @@ export default function AxisAGRI({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-              <Field label="Prevailing Market Rate Min (Rs./Sft)">
+              <Field label="Prevailing Market Rate Min (Rs./Sq.ft.)">
                 <UnitInput
                   className={inputCls}
                   value={fields.prevailingMarketRateMin || ''}
                   onChange={val => handlePositiveDecimalChange('prevailingMarketRateMin', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                   suffix="/Sq.ft."
                 />
               </Field>
 
-              <Field label="Prevailing Market Rate Max (Rs./Sft)">
+              <Field label="Prevailing Market Rate Max (Rs./Sq.ft.)">
                 <UnitInput
                   className={inputCls}
                   value={fields.prevailingMarketRateMax || ''}
                   onChange={val => handlePositiveDecimalChange('prevailingMarketRateMax', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                   suffix="/Sq.ft."
                 />
               </Field>
 
-              <Field label="Adopted Market Rate (Rs./Sft)">
+              <Field label="Adopted Market Rate (Rs./Sq.ft.)">
                 <UnitInput
                   className={`${inputCls} font-bold text-emerald-700`}
                   value={fields.adoptedMarketRateSft || ''}
                   onChange={val => handlePositiveDecimalChange('adoptedMarketRateSft', val)}
+                  naToggle
                   disabled={isReadOnly}
                   prefix="Rs."
                   suffix="/Sq.ft."
@@ -2961,7 +2977,7 @@ export default function AxisAGRI({
                       Particulars<br />of Items
                     </th>
                     <th className="px-2 py-2 text-right border-b border-r border-emerald-200 w-[11%]">
-                      Plinth Area<br />in Sqft
+                      Plinth Area<br />in Sq.ft.
                     </th>
                     <th className="px-2 py-2 text-center border-b border-r border-emerald-200 w-[9%]">
                       Roof<br />Height
@@ -3104,7 +3120,8 @@ export default function AxisAGRI({
                     className={`${inputCls} font-bold text-emerald-800 font-mono`}
                     value={fields.totalBasicValueBuildingSay || ''}
                     onChange={val => handleSayChange('totalBasicValueBuildingSay', 'totalBasicValueBuildingWords', val)}
-                    disabled={isReadOnly}
+                    naToggle
+                  disabled={isReadOnly}
                     prefix="Rs."
                     allowDecimal={false}
                   />
@@ -3234,7 +3251,8 @@ export default function AxisAGRI({
                         className={`${inputCls} font-bold text-emerald-800 font-mono`}
                         value={fields.marketValueSay || ''}
                         onChange={val => handleSayChange('marketValueSay', 'marketValueWords', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                         allowDecimal={false}
                       />
@@ -3282,7 +3300,8 @@ export default function AxisAGRI({
                         className={`${inputCls} font-bold text-blue-800 font-mono`}
                         value={fields.realizableValueSay || ''}
                         onChange={val => handleSayChange('realizableValueSay', 'realizableValueWords', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                         allowDecimal={false}
                       />
@@ -3330,7 +3349,8 @@ export default function AxisAGRI({
                         className={`${inputCls} font-bold text-amber-800 font-mono`}
                         value={fields.distressValueSay || ''}
                         onChange={val => handleSayChange('distressValueSay', 'distressValueWords', val)}
-                        disabled={isReadOnly}
+                        naToggle
+                  disabled={isReadOnly}
                         prefix="Rs."
                         allowDecimal={false}
                       />
@@ -3574,7 +3594,7 @@ export default function AxisAGRI({
 
               <textarea
                 rows={2}
-                className="w-full text-xs font-medium text-indigo-950 bg-white border border-indigo-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-indigo-300 shadow-2xs resize-y"
+                className="w-full text-xs text-justify font-medium text-indigo-950 bg-white border border-indigo-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all placeholder:text-indigo-300 shadow-2xs resize-y"
                 value={fields.checklistPropertyReference ?? ''}
                 onChange={e => handleChange('checklistPropertyReference', e.target.value)}
                 disabled={isReadOnly}

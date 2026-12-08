@@ -150,16 +150,16 @@ export default function IDBIBankBelow5CR({
       violationsObserved: saved.violationsObserved !== undefined ? saved.violationsObserved : '',
 
       // 8. Area Details (Section 8)
-      siteAreaApproved: saved.siteAreaApproved !== undefined ? saved.siteAreaApproved : (pf.plotArea ? `${pf.plotArea} Sqft` : ''),
-      siteAreaActual: saved.siteAreaActual !== undefined ? saved.siteAreaActual : (pf.plotArea ? `${pf.plotArea} Sqft` : ''),
-      carpetAreaApproved: saved.carpetAreaApproved !== undefined ? saved.carpetAreaApproved : (pf.carpetArea ? `${pf.carpetArea} Sqft` : ''),
-      carpetAreaActual: saved.carpetAreaActual !== undefined ? saved.carpetAreaActual : (pf.carpetArea ? `${pf.carpetArea} Sqft` : ''),
-      saleableAreaApproved: saved.saleableAreaApproved !== undefined ? saved.saleableAreaApproved : (pf.superBuiltUpArea ? `${pf.superBuiltUpArea} Sqft` : ''),
-      saleableAreaActual: saved.saleableAreaActual !== undefined ? saved.saleableAreaActual : (pf.superBuiltUpArea ? `${pf.superBuiltUpArea} Sqft` : ''),
+      siteAreaApproved: saved.siteAreaApproved !== undefined ? saved.siteAreaApproved : (pf.plotArea ? `${pf.plotArea} Sq.ft.` : ''),
+      siteAreaActual: saved.siteAreaActual !== undefined ? saved.siteAreaActual : (pf.plotArea ? `${pf.plotArea} Sq.ft.` : ''),
+      carpetAreaApproved: saved.carpetAreaApproved !== undefined ? saved.carpetAreaApproved : (pf.carpetArea ? `${pf.carpetArea} Sq.ft.` : ''),
+      carpetAreaActual: saved.carpetAreaActual !== undefined ? saved.carpetAreaActual : (pf.carpetArea ? `${pf.carpetArea} Sq.ft.` : ''),
+      saleableAreaApproved: saved.saleableAreaApproved !== undefined ? saved.saleableAreaApproved : (pf.superBuiltUpArea ? `${pf.superBuiltUpArea} Sq.ft.` : ''),
+      saleableAreaActual: saved.saleableAreaActual !== undefined ? saved.saleableAreaActual : (pf.superBuiltUpArea ? `${pf.superBuiltUpArea} Sq.ft.` : ''),
 
       // Plinth Area Approvals Multi-block
-      plinthBlock1GFApproved: saved.plinthBlock1GFApproved !== undefined ? saved.plinthBlock1GFApproved : (pf.builtUpArea ? `${pf.builtUpArea} Sqft` : ''),
-      plinthBlock1GFActual: saved.plinthBlock1GFActual !== undefined ? saved.plinthBlock1GFActual : (pf.builtUpArea ? `${pf.builtUpArea} Sqft` : ''),
+      plinthBlock1GFApproved: saved.plinthBlock1GFApproved !== undefined ? saved.plinthBlock1GFApproved : (pf.builtUpArea ? `${pf.builtUpArea} Sq.ft.` : ''),
+      plinthBlock1GFActual: saved.plinthBlock1GFActual !== undefined ? saved.plinthBlock1GFActual : (pf.builtUpArea ? `${pf.builtUpArea} Sq.ft.` : ''),
       plinthBlock1FFApproved: saved.plinthBlock1FFApproved !== undefined ? saved.plinthBlock1FFApproved : '',
       plinthBlock1FFActual: saved.plinthBlock1FFActual !== undefined ? saved.plinthBlock1FFActual : '',
       plinthBlock1SFApproved: saved.plinthBlock1SFApproved !== undefined ? saved.plinthBlock1SFApproved : '',
@@ -170,8 +170,8 @@ export default function IDBIBankBelow5CR({
       plinthBlock2FFActual: saved.plinthBlock2FFActual !== undefined ? saved.plinthBlock2FFActual : '',
       plinthBlock2SFApproved: saved.plinthBlock2SFApproved !== undefined ? saved.plinthBlock2SFApproved : '',
       plinthBlock2SFActual: saved.plinthBlock2SFActual !== undefined ? saved.plinthBlock2SFActual : '',
-      plinthTotalApproved: saved.plinthTotalApproved !== undefined ? saved.plinthTotalApproved : (pf.builtUpArea ? `${pf.builtUpArea} Sqft` : ''),
-      plinthTotalActual: saved.plinthTotalActual !== undefined ? saved.plinthTotalActual : (pf.builtUpArea ? `${pf.builtUpArea} Sqft` : ''),
+      plinthTotalApproved: saved.plinthTotalApproved !== undefined ? saved.plinthTotalApproved : (pf.builtUpArea ? `${pf.builtUpArea} Sq.ft.` : ''),
+      plinthTotalActual: saved.plinthTotalActual !== undefined ? saved.plinthTotalActual : (pf.builtUpArea ? `${pf.builtUpArea} Sq.ft.` : ''),
 
       // 9. Valuation (The Land Rate Adopted Narrative)
       adoptedLandRateNarrative: saved.adoptedLandRateNarrative !== undefined ? saved.adoptedLandRateNarrative : '',
@@ -335,20 +335,23 @@ export default function IDBIBankBelow5CR({
       if (words && !fields.opinionMarketWords) {
         updateField('opinionMarketWords', words);
       }
-      // 95% Realizable
-      const rv = Math.round(mv * 0.95);
+      // Realizable & Distress percentages
+      const rPctRaw = String(fields.abstractRealizablePct ?? '95').trim() || '95';
+      const rPct = !isNaN(parseFloat(rPctRaw)) ? parseFloat(rPctRaw) : 95;
+      const rv = Math.round(mv * (rPct / 100));
       if (!fields.valTableRealizableTotal) {
         updateField('valTableRealizableTotal', String(rv));
         updateField('opinionRealizableWords', rupeesInWords(rv));
       }
-      // 85% Distress
-      const dv = Math.round(mv * 0.85);
+      const dPctRaw = String(fields.abstractDistressPct ?? '85').trim() || '85';
+      const dPct = !isNaN(parseFloat(dPctRaw)) ? parseFloat(dPctRaw) : 85;
+      const dv = Math.round(mv * (dPct / 100));
       if (!fields.valTableDistressTotal) {
         updateField('valTableDistressTotal', String(dv));
         updateField('opinionDistressWords', rupeesInWords(dv));
       }
     }
-  }, [fields.valTableMarketTotal]);
+  }, [fields.valTableMarketTotal, fields.abstractRealizablePct, fields.abstractDistressPct]);
 
   const handleSaveInternal = async () => {
     setSaving(true);
@@ -468,7 +471,7 @@ export default function IDBIBankBelow5CR({
               rows={2}
               value={fields.ownerNameAndAddress}
               onChange={e => updateField('ownerNameAndAddress', e.target.value)}
-              className={inputCls}
+              className={`${inputCls} text-justify`}
             />
           </Field>
           <Field label="Application No.">
@@ -506,7 +509,7 @@ export default function IDBIBankBelow5CR({
               rows={2}
               value={fields.propertyAddress}
               onChange={e => updateField('propertyAddress', e.target.value)}
-              className={inputCls}
+              className={`${inputCls} text-justify`}
             />
           </Field>
           <Field label="Nearby Landmark & Independent Access" className="md:col-span-2">
@@ -514,7 +517,7 @@ export default function IDBIBankBelow5CR({
               rows={3}
               value={fields.nearbyLandmark}
               onChange={e => updateField('nearbyLandmark', e.target.value)}
-              className={inputCls}
+              className={`${inputCls} text-justify`}
             />
           </Field>
           <Field label="Coordinates Text">
@@ -803,7 +806,8 @@ export default function IDBIBankBelow5CR({
               <UnitInput
                 value={fields.approxAgeProperty}
                 onChange={val => updateField('approxAgeProperty', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 className={inputCls}
                 suffix="Years"
                 allowDecimal={false}
@@ -813,7 +817,8 @@ export default function IDBIBankBelow5CR({
               <UnitInput
                 value={fields.residualLifeProperty}
                 onChange={val => updateField('residualLifeProperty', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 className={inputCls}
                 suffix="Years"
                 allowDecimal={false}
@@ -892,7 +897,7 @@ export default function IDBIBankBelow5CR({
               rows={2}
               value={fields.violationsObserved}
               onChange={e => updateField('violationsObserved', e.target.value)}
-              className={inputCls}
+              className={`${inputCls} text-justify`}
             />
           </Field>
         </div>
@@ -906,7 +911,8 @@ export default function IDBIBankBelow5CR({
               <UnitInput
                 value={fields.siteAreaApproved}
                 onChange={val => updateField('siteAreaApproved', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 className={inputCls}
                 suffix="Sq.ft."
               />
@@ -915,7 +921,8 @@ export default function IDBIBankBelow5CR({
               <UnitInput
                 value={fields.siteAreaActual}
                 onChange={val => updateField('siteAreaActual', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 className={inputCls}
                 suffix="Sq.ft."
               />
@@ -924,7 +931,8 @@ export default function IDBIBankBelow5CR({
               <UnitInput
                 value={fields.carpetAreaApproved}
                 onChange={val => updateField('carpetAreaApproved', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 className={inputCls}
                 suffix="Sq.ft."
               />
@@ -933,7 +941,8 @@ export default function IDBIBankBelow5CR({
               <UnitInput
                 value={fields.carpetAreaActual}
                 onChange={val => updateField('carpetAreaActual', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 className={inputCls}
                 suffix="Sq.ft."
               />
@@ -942,7 +951,8 @@ export default function IDBIBankBelow5CR({
               <UnitInput
                 value={fields.saleableAreaApproved}
                 onChange={val => updateField('saleableAreaApproved', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 className={inputCls}
                 suffix="Sq.ft."
               />
@@ -951,7 +961,8 @@ export default function IDBIBankBelow5CR({
               <UnitInput
                 value={fields.saleableAreaActual}
                 onChange={val => updateField('saleableAreaActual', val)}
-                disabled={isReadOnly}
+                naToggle
+                  disabled={isReadOnly}
                 className={inputCls}
                 suffix="Sq.ft."
               />
@@ -965,6 +976,7 @@ export default function IDBIBankBelow5CR({
                 <UnitInput
                   value={fields.plinthBlock1GFApproved}
                   onChange={val => updateField('plinthBlock1GFApproved', val)}
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   suffix="Sq.ft."
@@ -974,6 +986,7 @@ export default function IDBIBankBelow5CR({
                 <UnitInput
                   value={fields.plinthBlock1GFActual}
                   onChange={val => updateField('plinthBlock1GFActual', val)}
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   suffix="Sq.ft."
@@ -983,6 +996,7 @@ export default function IDBIBankBelow5CR({
                 <UnitInput
                   value={fields.plinthBlock1FFApproved}
                   onChange={val => updateField('plinthBlock1FFApproved', val)}
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   suffix="Sq.ft."
@@ -992,6 +1006,7 @@ export default function IDBIBankBelow5CR({
                 <UnitInput
                   value={fields.plinthBlock1FFActual}
                   onChange={val => updateField('plinthBlock1FFActual', val)}
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   suffix="Sq.ft."
@@ -1001,6 +1016,7 @@ export default function IDBIBankBelow5CR({
                 <UnitInput
                   value={fields.plinthBlock1SFApproved}
                   onChange={val => updateField('plinthBlock1SFApproved', val)}
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   suffix="Sq.ft."
@@ -1010,6 +1026,7 @@ export default function IDBIBankBelow5CR({
                 <UnitInput
                   value={fields.plinthBlock1SFActual}
                   onChange={val => updateField('plinthBlock1SFActual', val)}
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   suffix="Sq.ft."
@@ -1019,6 +1036,7 @@ export default function IDBIBankBelow5CR({
                 <UnitInput
                   value={fields.plinthTotalApproved}
                   onChange={val => updateField('plinthTotalApproved', val)}
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   suffix="Sq.ft."
@@ -1028,6 +1046,7 @@ export default function IDBIBankBelow5CR({
                 <UnitInput
                   value={fields.plinthTotalActual}
                   onChange={val => updateField('plinthTotalActual', val)}
+                  naToggle
                   disabled={isReadOnly}
                   className={inputCls}
                   suffix="Sq.ft."
@@ -1149,6 +1168,48 @@ export default function IDBIBankBelow5CR({
 
       {/* ── VALUE OF THE PROPERTY (4-Row x 4-Col Matrix) ── */}
       <Section title="Value of the Property (4-Row x 4-Column Matrix)" number={9} defaultOpen>
+        <div className="flex flex-wrap items-center gap-4 mb-3 p-2.5 bg-amber-50/70 rounded border border-amber-200 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="text-slate-700 font-semibold">Realisable %:</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={fields.abstractRealizablePct ?? '95'}
+              onChange={e => {
+                const v = e.target.value;
+                updateField('abstractRealizablePct', v);
+                const mv = parseSafeFloat(fields.valTableMarketTotal) || 0;
+                const p = parseFloat(v);
+                if (mv > 0 && !isNaN(p)) {
+                  const rv = Math.round(mv * (p / 100));
+                  updateField('valTableRealizableTotal', String(rv));
+                  updateField('opinionRealizableWords', rupeesInWords(rv));
+                }
+              }}
+              className="w-16 px-2 py-1 border border-slate-300 rounded text-right font-semibold bg-white"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-slate-700 font-semibold">Distress %:</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={fields.abstractDistressPct ?? '85'}
+              onChange={e => {
+                const v = e.target.value;
+                updateField('abstractDistressPct', v);
+                const mv = parseSafeFloat(fields.valTableMarketTotal) || 0;
+                const p = parseFloat(v);
+                if (mv > 0 && !isNaN(p)) {
+                  const dv = Math.round(mv * (p / 100));
+                  updateField('valTableDistressTotal', String(dv));
+                  updateField('opinionDistressWords', rupeesInWords(dv));
+                }
+              }}
+              className="w-16 px-2 py-1 border border-slate-300 rounded text-right font-semibold bg-white"
+            />
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border border-slate-200">
             <thead className="bg-amber-50 text-slate-800 font-bold">
@@ -1156,8 +1217,8 @@ export default function IDBIBankBelow5CR({
                 <th className="p-2 border">Item</th>
                 <th className="p-2 border">Govt Guideline Value</th>
                 <th className="p-2 border">Market Value</th>
-                <th className="p-2 border">Realisable Value (95%)</th>
-                <th className="p-2 border">Distress Value (85%)</th>
+                <th className="p-2 border">Realisable Value ({fields.abstractRealizablePct || '95'}%)</th>
+                <th className="p-2 border">Distress Value ({fields.abstractDistressPct || '85'}%)</th>
               </tr>
             </thead>
             <tbody>
@@ -1341,7 +1402,7 @@ export default function IDBIBankBelow5CR({
               rows={4}
               value={fields.justificationLetterBody}
               onChange={e => updateField('justificationLetterBody', e.target.value)}
-              className={inputCls}
+              className={`${inputCls} text-justify`}
             />
           </Field>
         </div>

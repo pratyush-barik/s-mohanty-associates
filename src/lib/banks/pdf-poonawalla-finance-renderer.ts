@@ -373,13 +373,14 @@ function normalizePoonawallaFields(rawInput: any): PoonawallaFinanceFields {
       parseSafeFloat(raw.totalPropertyValue, 0) ||
       sumDecimals([totalBuildingValNum, totalAmenitiesNum]);
 
+  const dPctNum = parseSafeFloat(raw.poonawallaDistressPct ?? '80', 80);
   const distressValNum = raw.poonawallaDistressValueEdit
     ? parseSafeFloat(raw.poonawallaDistressValueManual, 0)
     : parseSafeFloat(raw.distressValue, 0) ||
       parseSafeFloat(raw.poonawallaDistressValue, 0) ||
       parseSafeFloat(raw.forcedSaleValue, 0) ||
       parseSafeFloat(raw.poonawallaForcedSaleValue, 0) ||
-      Math.round(marketValNum * 0.8);
+      Math.round(marketValNum * (dPctNum / 100));
 
   // Floorwise usage table reconstruction from poonawallaFloorUsage_* keys
   let floorwiseUsageRows = raw.floorwiseUsageRows;
@@ -695,7 +696,7 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
       this.drawKeyValueRow([
         {
           label: label,
-          value: value || 'NA',
+          value: value || '-',
           labelWidth: 200,
           valueWidth: CONTENT_W - 200,
           labelBold: false,
@@ -719,7 +720,7 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
       },
       {
         label: label,
-        value: value || 'NA',
+        value: value || '-',
         labelWidth: labelW,
         valueWidth: valW,
         labelBold: false,
@@ -751,7 +752,7 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     const colMetaL = 78;
     const colMetaV = thirdW - colMetaL;
     this.drawKeyValueRow([
-      { label: 'Vertical', value: this.getF('vertical', 'NA'), labelWidth: colMetaL, valueWidth: colMetaV, labelBold: true },
+      { label: 'Vertical', value: this.getF('vertical', '-'), labelWidth: colMetaL, valueWidth: colMetaV, labelBold: true },
       { label: 'Branch Name', value: this.getF('branchName', ''), labelWidth: colMetaL, valueWidth: colMetaV, labelBold: true },
       { label: 'Type of Case', value: this.getF('typeOfCase', 'LAP'), labelWidth: colMetaL, valueWidth: colMetaV, labelBold: true },
     ]);
@@ -803,7 +804,7 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
 
     // 5. Sanctioned plans verified
     const planDetailStr = this.getF('sanctionPlanDetails') ||
-      `Plan no. ${this.getF('sanctionPlanNo', 'NA')}\nStructure : ${this.getF('sanctionStructure', 'NA')}\nAuthority: ${this.getF('sanctionAuthority')}\nArea: ${this.getF('sanctionArea', 'NA')}`;
+      `Plan no. ${this.getF('sanctionPlanNo', '-')}\nStructure : ${this.getF('sanctionStructure', '-')}\nAuthority: ${this.getF('sanctionAuthority')}\nArea: ${this.getF('sanctionArea', '-')}`;
     this.drawPoonawallaRow('5.', 'Sanctioned plans verified with approval no', planDetailStr);
 
     // 6. Property Documents verified
@@ -829,17 +830,17 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
       [
         [
           'As per Sale deed',
-          this.getF('boundaryEastDoc', 'NA'),
-          this.getF('boundaryWestDoc', 'NA'),
-          this.getF('boundaryNorthDoc', 'NA'),
-          this.getF('boundarySouthDoc', 'NA'),
+          this.getF('boundaryEastDoc', '-'),
+          this.getF('boundaryWestDoc', '-'),
+          this.getF('boundaryNorthDoc', '-'),
+          this.getF('boundarySouthDoc', '-'),
         ],
         [
           'At site',
-          this.getF('boundaryEastSite', 'NA'),
-          this.getF('boundaryWestSite', 'NA'),
-          this.getF('boundaryNorthSite', 'NA'),
-          this.getF('boundarySouthSite', 'NA'),
+          this.getF('boundaryEastSite', '-'),
+          this.getF('boundaryWestSite', '-'),
+          this.getF('boundaryNorthSite', '-'),
+          this.getF('boundarySouthSite', '-'),
         ],
       ],
       [colBW * 1.1, colBW * 1.0, colBW * 0.95, colBW * 0.95, colBW * 1.0],
@@ -855,8 +856,8 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
       { label: 'Name of Occupant', value: this.getF('occupantName'), labelWidth: 130, valueWidth: halfW - 130, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Occupied from', value: this.getF('occupiedFrom', 'NA'), labelWidth: 150, valueWidth: halfW - 150, labelBold: true },
-      { label: 'Relation with applicant', value: this.getF('occupantRelation', 'NA'), labelWidth: 130, valueWidth: halfW - 130, labelBold: true },
+      { label: 'Occupied from', value: this.getF('occupiedFrom', '-'), labelWidth: 150, valueWidth: halfW - 150, labelBold: true },
+      { label: 'Relation with applicant', value: this.getF('occupantRelation', '-'), labelWidth: 130, valueWidth: halfW - 130, labelBold: true },
     ]);
 
     // 13. Building details
@@ -867,14 +868,14 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     ]);
     this.drawKeyValueRow([
       { label: 'Type of structure', value: this.getF('structureType', 'RCC'), labelWidth: 110, valueWidth: halfW - 110, labelBold: true },
-      { label: 'Plot Area', value: this.getF('plotArea', '') ? `${this.getF('plotArea')} sqft` : '', labelWidth: 80, valueWidth: halfW - 80, labelBold: true },
+      { label: 'Plot Area', value: this.getF('plotArea', '') ? `${this.getF('plotArea')} Sq.ft.` : '', labelWidth: 80, valueWidth: halfW - 80, labelBold: true },
     ]);
     this.drawKeyValueRow([
       { label: 'No. of Floors', value: this.getF('noOfFloors'), labelWidth: 110, valueWidth: halfW - 110, labelBold: true },
       { label: 'Floor Valued', value: this.getF('floorValued'), labelWidth: 80, valueWidth: halfW - 80, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'No. of unit per floor', value: this.getF('unitsPerFloor', 'NA'), labelWidth: 130, valueWidth: halfW - 130, labelBold: true },
+      { label: 'No. of unit per floor', value: this.getF('unitsPerFloor', '-'), labelWidth: 130, valueWidth: halfW - 130, labelBold: true },
       { label: 'No. of lifts', value: this.getF('liftsCount', 'Nil'), labelWidth: 80, valueWidth: halfW - 80, labelBold: true },
     ]);
 
@@ -882,10 +883,10 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     this.drawPoonawallaHeader('14. Unit Details');
     this.drawPoonawallaRow('', 'No. of rooms', this.getF('unitRooms'));
     this.drawKeyValueRow([
-      { label: 'Super Built up area (Permissible Area)', value: this.getF('sbuaPermissible', 'NA'), labelWidth: 220, valueWidth: halfW - 220 + 20, labelBold: true },
+      { label: 'Super Built up area (Permissible Area)', value: this.getF('sbuaPermissible', '-'), labelWidth: 220, valueWidth: halfW - 220 + 20, labelBold: true },
       { label: 'Carpet area (Of Actual Area)', value: this.getF('carpetArea', '') ? `${this.getF('carpetArea')} (Actual)` : 'NA', labelWidth: 170, valueWidth: halfW - 170 - 20, labelBold: true },
     ]);
-    this.drawPoonawallaRow('', 'Remarks on view from property', this.getF('viewRemarks', 'NA'));
+    this.drawPoonawallaRow('', 'Remarks on view from property', this.getF('viewRemarks', '-'));
 
     // ── End of Page 1 ──
     this.addPage();
@@ -942,7 +943,7 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     ]);
 
     // 21. Floor Wise Area (In SqFt) Table
-    this.drawPoonawallaHeader('21. Floor Wise Area (In SqFt.)');
+    this.drawPoonawallaHeader('21. Floor Wise Area (In Sq.ft.)');
     const colFAW = CONTENT_W / 7;
     const faHeaders = ["Area's", 'Base.', 'Stilt', 'Ground', 'First', 'Second', 'Third/above'];
     const faRows = [
@@ -959,19 +960,19 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
         'Permissible',
         this.getF('permissibleBuaBase', 'Nil'),
         this.getF('permissibleBuaStilt', 'Nil'),
-        this.getF('permissibleBuaGround', 'NA'),
-        this.getF('permissibleBuaFirst', 'NA'),
-        this.getF('permissibleBuaSecond', 'NA'),
+        this.getF('permissibleBuaGround', '-'),
+        this.getF('permissibleBuaFirst', '-'),
+        this.getF('permissibleBuaSecond', '-'),
         this.getF('permissibleBuaThird', 'Nil'),
       ],
       [
         'Extra Coverage (in %)',
-        this.getF('extraCoverageBase', 'NA'),
-        this.getF('extraCoverageStilt', 'NA'),
-        this.getF('extraCoverageGround', 'NA'),
-        this.getF('extraCoverageFirst', 'NA'),
-        this.getF('extraCoverageSecond', 'NA'),
-        this.getF('extraCoverageThird', 'NA'),
+        this.getF('extraCoverageBase', '-'),
+        this.getF('extraCoverageStilt', '-'),
+        this.getF('extraCoverageGround', '-'),
+        this.getF('extraCoverageFirst', '-'),
+        this.getF('extraCoverageSecond', '-'),
+        this.getF('extraCoverageThird', '-'),
       ],
     ];
     this.drawTable(
@@ -983,12 +984,12 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
     );
 
     this.drawKeyValueRow([
-      { label: 'Total Actual (In SqFt):', value: this.getF('totalActualBua', '') ? `${this.getF('totalActualBua')} sqft` : '', labelWidth: 160, valueWidth: halfW - 160, labelBold: true, bold: true },
-      { label: 'Total Permissible (In SqFt):', value: this.getF('totalPermissibleBua', 'NA'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Total Actual (In Sq.ft.):', value: this.getF('totalActualBua', '') ? `${this.getF('totalActualBua')} Sq.ft.` : '', labelWidth: 160, valueWidth: halfW - 160, labelBold: true, bold: true },
+      { label: 'Total Permissible (In Sq.ft.):', value: this.getF('totalPermissibleBua', '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
     ]);
     this.drawKeyValueRow([
-      { label: 'Saleable (In SqFt):', value: this.getF('saleableArea', 'NA'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
-      { label: "Composite Extra Coverage's:", value: this.getF('compositeExtraCoverage', 'NA'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: 'Saleable (In Sq.ft.):', value: this.getF('saleableArea', '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
+      { label: "Composite Extra Coverage's:", value: this.getF('compositeExtraCoverage', '-'), labelWidth: 160, valueWidth: halfW - 160, labelBold: true },
     ]);
 
     // 22. Valuation & Rates (A & B)
@@ -1004,14 +1005,14 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
 
     const vRows = [
       [
-        'Land (sqyds/sqft) (As per sale deed)',
-        this.getF('landArea', '') ? `${this.getF('landArea')} sqft` : '',
+        'Land (sqyds/Sq.ft.) (As per sale deed)',
+        this.getF('landArea', '') ? `${this.getF('landArea')} Sq.ft.` : '',
         this.getF('landRate', '') ? `Rs. ${this.getF('landRate')}/-` : 'Rs. 0/-',
         landAmtFormatted,
       ],
       [
-        'Construction/Composite Rate (sqft) Actual',
-        this.getF('constArea', '') ? `${this.getF('constArea')} sqft` : '',
+        'Construction/Composite Rate (Sq.ft.) Actual',
+        this.getF('constArea', '') ? `${this.getF('constArea')} Sq.ft.` : '',
         this.getF('constRate', '') ? `Rs. ${this.getF('constRate')}/-` : 'Rs. 0/-',
         bldgAmtFormatted,
       ],
@@ -1037,13 +1038,13 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
       ['Car Parking', 'PLC', 'IDC', 'EDC', 'Power Backup', 'Club Membership', 'Other'],
       [
         [
-          this.getF('amenityCarParking', 'NA'),
-          this.getF('amenityPlc', 'NA'),
-          this.getF('amenityIdc', 'NA'),
-          this.getF('amenityEdc', 'NA'),
-          this.getF('amenityPowerBackup', 'NA'),
-          this.getF('amenityClub', 'NA'),
-          this.getF('amenityOther', 'NA'),
+          this.getF('amenityCarParking', '-'),
+          this.getF('amenityPlc', '-'),
+          this.getF('amenityIdc', '-'),
+          this.getF('amenityEdc', '-'),
+          this.getF('amenityPowerBackup', '-'),
+          this.getF('amenityClub', '-'),
+          this.getF('amenityOther', '-'),
         ],
       ],
       [colAmenW, colAmenW, colAmenW, colAmenW, colAmenW, colAmenW, colAmenW],
@@ -1067,9 +1068,10 @@ export class PDFPoonawallaFinanceRenderer extends PDFBankRenderer {
         highlight: true,
       },
     ]);
+    const dPctRaw = String(this.getF('poonawallaDistressPct', '80') || '80').trim();
     this.drawKeyValueRow([
       {
-        label: 'Forced Sale Value (80%):',
+        label: `Forced Sale Value (${dPctRaw}%):`,
         value: dVal ? `Rs. ${formatIndianCurrency(dVal)}/-` : '',
         labelWidth: 320,
         valueWidth: CONTENT_W - 320,

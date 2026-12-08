@@ -135,10 +135,10 @@ export default function IDFCFirstBank({
       type_of_structure: d.type_of_structure || 'RCC',
       land_area_sqft: d.land_area_sqft || prefill?.landArea || '',
       land_area_unit: d.land_area_unit || '',
-      no_of_wings: d.no_of_wings || 'NA',
-      units_per_floor: d.units_per_floor || 'NA',
+      no_of_wings: d.no_of_wings || '',
+      units_per_floor: d.units_per_floor || '',
       no_of_floors: d.no_of_floors || '1 (GF)',
-      no_of_lifts: d.no_of_lifts || 'NA',
+      no_of_lifts: d.no_of_lifts || '',
 
       unit_floor_no: d.unit_floor_no || 'GF',
       no_of_rooms: d.no_of_rooms || '',
@@ -153,14 +153,14 @@ export default function IDFCFirstBank({
       // Sanction Plan & Documents (14-19)
       sanctioned_plan_approval_no: d.sanctioned_plan_approval_no || '',
       construction_as_per_plan: d.construction_as_per_plan || 'Yes',
-      construction_permission: d.construction_permission || 'NA',
-      permission_number_date: d.permission_number_date || 'NA',
+      construction_permission: d.construction_permission || '',
+      permission_number_date: d.permission_number_date || '',
       nature_of_land: d.nature_of_land || 'Homestead',
       checked_online_records: d.checked_online_records || 'Yes',
       ownership_type: d.ownership_type || 'Freehold',
       documents_verified_list: d.documents_verified_list || 'Copy of Sale deed, ROR, Approved plan',
       within_municipal_limits: d.within_municipal_limits || '',
-      permissible_master_plan: d.permissible_master_plan || 'NA',
+      permissible_master_plan: d.permissible_master_plan || '',
       surrounding_habitation: d.surrounding_habitation || '',
 
       // Setbacks (19A)
@@ -172,7 +172,7 @@ export default function IDFCFirstBank({
       setback_right_site: d.setback_right_site || `0'0"`,
       setback_rear_plan: d.setback_rear_plan || `0'0"`,
       setback_rear_site: d.setback_rear_site || `0'0"`,
-      setback_remarks: d.setback_remarks || 'NA',
+      setback_remarks: d.setback_remarks || '',
       demolition_risk: d.demolition_risk || 'NIL',
 
       // Floor Area (19B & 20)
@@ -180,14 +180,14 @@ export default function IDFCFirstBank({
       floor_gf_plan_sqmt: d.floor_gf_plan_sqmt || '',
       floor_gf_site_sqft: d.floor_gf_site_sqft || '',
       floor_gf_site_sqmt: d.floor_gf_site_sqmt || '',
-      floor_gf_deviation: d.floor_gf_deviation || 'NA',
+      floor_gf_deviation: d.floor_gf_deviation || '',
 
-      floor_ff_plan_sqft: d.floor_ff_plan_sqft || 'NA',
-      floor_ff_plan_sqmt: d.floor_ff_plan_sqmt || 'NA',
-      floor_ff_site_sqft: d.floor_ff_site_sqft || 'NA',
-      floor_ff_site_sqmt: d.floor_ff_site_sqmt || 'NA',
+      floor_ff_plan_sqft: d.floor_ff_plan_sqft || '',
+      floor_ff_plan_sqmt: d.floor_ff_plan_sqmt || '',
+      floor_ff_site_sqft: d.floor_ff_site_sqft || '',
+      floor_ff_site_sqmt: d.floor_ff_site_sqmt || '',
 
-      carpet_area_agreement: d.carpet_area_agreement || 'NA',
+      carpet_area_agreement: d.carpet_area_agreement || '',
       carpet_area_plan: d.carpet_area_plan || '',
       area_considered_valuation: d.area_considered_valuation || prefill?.builtUpArea || '',
       ready_reckoner_rate: d.ready_reckoner_rate || '',
@@ -207,10 +207,10 @@ export default function IDFCFirstBank({
       boundary_north_deed: d.boundary_north_deed || prefill?.boundaryNorth || 'Not Mentioned',
       boundary_south_deed: d.boundary_south_deed || prefill?.boundarySouth || 'Not Mentioned',
 
-      boundary_east_map: d.boundary_east_map || 'NA',
-      boundary_west_map: d.boundary_west_map || 'NA',
-      boundary_north_map: d.boundary_north_map || 'NA',
-      boundary_south_map: d.boundary_south_map || 'NA',
+      boundary_east_map: d.boundary_east_map || '',
+      boundary_west_map: d.boundary_west_map || '',
+      boundary_north_map: d.boundary_north_map || '',
+      boundary_south_map: d.boundary_south_map || '',
 
       boundary_east_site: d.boundary_east_site || prefill?.boundaryEast || '',
       boundary_west_site: d.boundary_west_site || prefill?.boundaryWest || '',
@@ -568,7 +568,7 @@ export default function IDFCFirstBank({
               <Field label="3. Address at site">
                 <textarea
                   rows={2}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={formData.property_address_site}
                   onChange={(e) => handleChange('property_address_site', e.target.value)}
                 />
@@ -578,7 +578,7 @@ export default function IDFCFirstBank({
               <Field label="Address as per document">
                 <textarea
                   rows={2}
-                  className={inputCls}
+                  className={`${inputCls} text-justify`}
                   value={formData.property_address_doc}
                   onChange={(e) => handleChange('property_address_doc', e.target.value)}
                 />
@@ -742,7 +742,7 @@ export default function IDFCFirstBank({
                 disabled={isReadOnly}
               />
             </Field>
-            <Field label="Land/Plot Area (sqft & units)">
+            <Field label="Land/Plot Area (Sq.ft. & units)">
               <div className="flex gap-2">
                 <input
                   type="number"
@@ -811,19 +811,21 @@ export default function IDFCFirstBank({
                 onChange={(e) => handleChange('no_of_rooms', e.target.value)}
               />
             </Field>
-            <Field label="Carpet Area (sqft)">
+            <Field label="Carpet Area (Sq.ft.)">
               <UnitInput
                 suffix="Sq.ft."
                 value={formData.carpet_area_measured}
                 onChange={(v) => handleChange('carpet_area_measured', v)}
-              />
+                  naToggle
+                />
             </Field>
-            <Field label="Built-up Area (sqft)">
+            <Field label="Built-up Area (Sq.ft.)">
               <UnitInput
                 suffix="Sq.ft."
                 value={formData.builtup_area_measured}
                 onChange={(v) => handleChange('builtup_area_measured', v)}
-              />
+                  naToggle
+                />
             </Field>
 
             <Field label="Road Facing">
@@ -999,7 +1001,7 @@ export default function IDFCFirstBank({
                   <td className="p-2"><input type="text" className={inputCls} value={formData.setback_front_plan} onChange={(e) => handleChange('setback_front_plan', e.target.value)} /></td>
                   <td className="p-2"><input type="text" className={inputCls} value={formData.setback_front_site} onChange={(e) => handleChange('setback_front_site', e.target.value)} /></td>
                   <td className="p-2" rowSpan={4}>
-                    <textarea rows={4} className={inputCls} value={formData.setback_remarks} onChange={(e) => handleChange('setback_remarks', e.target.value)} />
+                    <textarea rows={4} className={`${inputCls} text-justify`} value={formData.setback_remarks} onChange={(e) => handleChange('setback_remarks', e.target.value)} />
                   </td>
                 </tr>
                 <tr>
@@ -1030,26 +1032,27 @@ export default function IDFCFirstBank({
                 onChange={(e) => handleChange('demolition_risk', e.target.value)}
               />
             </Field>
-            <Field label="20A. Ready Reckoner Rate (Govt. Approved in sqft)">
+            <Field label="20A. Ready Reckoner Rate (Govt. Approved in Sq.ft.)">
               <UnitInput
                 prefix="Rs."
                 suffix="/Sq.ft."
                 value={formData.ready_reckoner_rate}
                 onChange={(v) => handleChange('ready_reckoner_rate', v)}
-              />
+                  naToggle
+                />
             </Field>
           </div>
 
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 pt-3">19B. Floor Wise Area Schedule (SqFt / SqMt)</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 pt-3">19B. Floor Wise Area Schedule (Sq.ft. / Sq.m.)</h3>
           <div className="overflow-x-auto rounded-lg border border-slate-800">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-800 text-slate-200 uppercase font-semibold">
                 <tr>
                   <th className="p-2.5">Floor No</th>
-                  <th className="p-2.5">Plan SqFt</th>
-                  <th className="p-2.5">Plan SqMt</th>
-                  <th className="p-2.5">Site SqFt</th>
-                  <th className="p-2.5">Site SqMt</th>
+                  <th className="p-2.5">Plan Sq.ft.</th>
+                  <th className="p-2.5">Plan Sq.m.</th>
+                  <th className="p-2.5">Site Sq.ft.</th>
+                  <th className="p-2.5">Site Sq.m.</th>
                   <th className="p-2.5">Deviation (%)</th>
                 </tr>
               </thead>
@@ -1085,35 +1088,39 @@ export default function IDFCFirstBank({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Field label="Land Area (sqft)">
+            <Field label="Land Area (Sq.ft.)">
               <UnitInput
                 suffix="Sq.ft."
                 value={formData.land_area_sqft}
                 onChange={(v) => handleChange('land_area_sqft', v)}
-              />
+                  naToggle
+                />
             </Field>
-            <Field label="Land Rate (Rs./sqft)">
+            <Field label="Land Rate (Rs./Sq.ft.)">
               <UnitInput
                 prefix="Rs."
                 suffix="/Sq.ft."
                 value={formData.land_rate_sft}
                 onChange={(v) => handleChange('land_rate_sft', v)}
-              />
+                  naToggle
+                />
             </Field>
-            <Field label="Built-up Area (BUA sqft)">
+            <Field label="Built-up Area (BUA Sq.ft.)">
               <UnitInput
                 suffix="Sq.ft."
                 value={formData.builtup_area_sqft}
                 onChange={(v) => handleChange('builtup_area_sqft', v)}
-              />
+                  naToggle
+                />
             </Field>
-            <Field label="Const Rate @ 100% (Rs./sqft)">
+            <Field label="Const Rate @ 100% (Rs./Sq.ft.)">
               <UnitInput
                 prefix="Rs."
                 suffix="/Sq.ft."
                 value={formData.construction_rate_100}
                 onChange={(v) => handleChange('construction_rate_100', v)}
-              />
+                  naToggle
+                />
             </Field>
 
             <Field label="Stage of Construction (%)">
@@ -1128,7 +1135,8 @@ export default function IDFCFirstBank({
                 prefix="Rs."
                 value={formData.amenities_value}
                 onChange={(v) => handleChange('amenities_value', v)}
-              />
+                  naToggle
+                />
             </Field>
             <Field label="Forced Sale Ratio (%)">
               <UnitInput
@@ -1137,13 +1145,14 @@ export default function IDFCFirstBank({
                 onChange={(v) => handleChange('forced_sale_ratio_pct', v)}
               />
             </Field>
-            <Field label="Reconstruction Rate (Rs./sqft)">
+            <Field label="Reconstruction Rate (Rs./Sq.ft.)">
               <UnitInput
                 prefix="Rs."
                 suffix="/Sq.ft."
                 value={formData.reconstruction_rate_sqft}
                 onChange={(v) => handleChange('reconstruction_rate_sqft', v)}
-              />
+                  naToggle
+                />
             </Field>
           </div>
 
@@ -1154,19 +1163,19 @@ export default function IDFCFirstBank({
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                 <span className="text-slate-400">Land Valuation:</span>
                 <p className="text-base font-bold text-white mt-1">₹{formatIndianCurrency(valuationMath.landVal)}</p>
-                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.landArea} sqft @ ₹{valuationMath.landRate}/sqft</p>
+                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.landArea} Sq.ft. @ ₹{valuationMath.landRate}/Sq.ft.</p>
               </div>
 
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                 <span className="text-slate-400">100% Const. Value:</span>
                 <p className="text-base font-bold text-white mt-1">₹{formatIndianCurrency(valuationMath.constVal100)}</p>
-                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} sqft @ ₹{valuationMath.constRate100}/sqft</p>
+                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} Sq.ft. @ ₹{valuationMath.constRate100}/Sq.ft.</p>
               </div>
 
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                 <span className="text-slate-400">As on date {valuationMath.stagePct}% Const. Value:</span>
                 <p className="text-base font-bold text-emerald-400 mt-1">₹{formatIndianCurrency(valuationMath.stageConstVal)}</p>
-                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} sqft @ ₹{valuationMath.stageRate.toFixed(2)}/sqft</p>
+                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} Sq.ft. @ ₹{valuationMath.stageRate.toFixed(2)}/Sq.ft.</p>
               </div>
 
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
@@ -1184,7 +1193,7 @@ export default function IDFCFirstBank({
               <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
                 <span className="text-slate-400">Reconstruction Cost (Insurance):</span>
                 <p className="text-base font-bold text-blue-400 mt-1">₹{formatIndianCurrency(valuationMath.reconsCost)}</p>
-                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} sqft @ ₹{formData.reconstruction_rate_sqft}/sqft</p>
+                <p className="text-[11px] text-slate-500 font-mono mt-0.5">{valuationMath.bua} Sq.ft. @ ₹{formData.reconstruction_rate_sqft}/Sq.ft.</p>
               </div>
             </div>
 
@@ -1261,7 +1270,7 @@ export default function IDFCFirstBank({
           <Field label="Valuer's Detailed Remarks & Observations">
             <textarea
               rows={4}
-              className={inputCls}
+              className={`${inputCls} text-justify`}
               value={formData.technical_remarks}
               onChange={(e) => handleChange('technical_remarks', e.target.value)}
             />

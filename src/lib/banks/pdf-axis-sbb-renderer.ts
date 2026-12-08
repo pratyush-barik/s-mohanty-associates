@@ -64,7 +64,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     const valueW = CONTENT_W - labelW;
     super.drawKeyValueRow([{
       label,
-      value: value || 'NA',
+      value: value || '-',
       labelWidth: labelW,
       valueWidth: valueW,
       highlight,
@@ -381,7 +381,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     const val = (key: string, computed?: string) => {
       if ((fields as any)[`${key}IsNA`]) return 'NA';
       if ((fields as any)[`${key}EditOn`] || !computed) {
-        return String((fields as any)[key] || 'NA').replace(/[\t\n\r]+/g, ' ').trim() || 'NA';
+        return String((fields as any)[key] || '-').replace(/[\t\n\r]+/g, ' ').trim() || '-';
       }
       return computed;
     };
@@ -455,7 +455,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     floors.forEach((f: any) => {
       if (!f.approvedAreaIsNA && f.approvedArea) sumApproved += Number(f.approvedArea) || 0;
     });
-    const computedApprovedPrefill = sumApproved > 0 ? `${sumApproved} SQFT` : '0 SQFT';
+    const computedApprovedPrefill = sumApproved > 0 ? `${sumApproved} SQ.FT.` : '0 SQ.FT.';
     
     this.drawKeyValueRow([
       { label: 'AREA OF THE PLOT/FLAT (IN SQ.FT.)', value: val('axisSbbAreaOfThePlot', (fields as any).axisSbbPlotAreaAsPerDocument) },
@@ -470,7 +470,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     const val = (key: string, computed?: string) => {
       if ((fields as any)[`${key}IsNA`]) return 'NA';
       if ((fields as any)[`${key}EditOn`] || !computed) {
-        return String((fields as any)[key] || 'NA').replace(/[\t\n\r]+/g, ' ').trim() || 'NA';
+        return String((fields as any)[key] || '-').replace(/[\t\n\r]+/g, ' ').trim() || '-';
       }
       return computed;
     };
@@ -504,22 +504,22 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
       }
     });
 
-    const computedConstructed = `${sumConstructed} SQFT`;
-    const computedValuation = `${sumValuation} SQFT`;
-    const computedApproved = `${sumApproved} SQFT`;
-    const computedPermissible = `${sumPermissible} SQFT`;
-    const computedAccommodation = !hasAccommodation ? '0 SQFT' : (isAccommodationNumeric ? `${sumAccommodationNumeric} SQFT` : accommodationList.join(' + '));
-    const computedCarpet = `${Math.round(sumConstructed * 0.85)} SQFT`;
+    const computedConstructed = `${sumConstructed} SQ.FT.`;
+    const computedValuation = `${sumValuation} SQ.FT.`;
+    const computedApproved = `${sumApproved} SQ.FT.`;
+    const computedPermissible = `${sumPermissible} SQ.FT.`;
+    const computedAccommodation = !hasAccommodation ? '0 SQ.FT.' : (isAccommodationNumeric ? `${sumAccommodationNumeric} SQ.FT.` : accommodationList.join(' + '));
+    const computedCarpet = `${Math.round(sumConstructed * 0.85)} SQ.FT.`;
     const computedSaleable = computedCarpet;
 
     this.drawSectionSubtitle('FLOOR WISE BREAK UP AS FOLLOWS IN SQ.FT.');
     
     const headers = [
       'FLOOR', 
-      'CONSTRUCTED ACTUAL AREA AS PER SITE (SQ.FT)', 
-      'APPROVED AREA AS PER PLAN(SQ.FT)', 
-      'PERMISSIBLE AREA AS PER BYELAWS (SQ.FT)', 
-      'AREA CONSIDERED FOR VALUATION (SQ.FT) / FAR 2', 
+      'CONSTRUCTED ACTUAL AREA AS PER SITE (SQ.FT.)', 
+      'APPROVED AREA AS PER PLAN(SQ.FT.)', 
+      'PERMISSIBLE AREA AS PER BYELAWS (SQ.FT.)', 
+      'AREA CONSIDERED FOR VALUATION (SQ.FT.) / FAR 2', 
       'ACCOMMODATETION', 
       'CURRENT USAGE'
     ];
@@ -534,24 +534,24 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
       const usageStr = usageOptions.join('   ');
       
       return [
-        f.floorName || 'NA',
-        f.constructedAreaIsNA ? 'NA' : (f.constructedArea ? `${f.constructedArea} SQFT` : '0 SQFT'),
-        f.approvedAreaIsNA ? 'NA' : (f.approvedArea ? `${f.approvedArea} SQFT` : '0 SQFT'),
-        f.permissibleAreaIsNA ? 'NA' : (f.permissibleArea ? `${f.permissibleArea} SQFT` : '0 SQFT'),
-        f.valuationAreaIsNA ? 'NA' : (f.valuationArea ? `${f.valuationArea} SQFT` : '0 SQFT'),
-        f.accommodationIsNA ? 'NA' : (f.accommodation ? `${f.accommodation} SQFT` : '0 SQFT'),
+        f.floorName || '-',
+        f.constructedAreaIsNA ? 'NA' : (f.constructedArea ? `${f.constructedArea} SQ.FT.` : '0 SQ.FT.'),
+        f.approvedAreaIsNA ? 'NA' : (f.approvedArea ? `${f.approvedArea} SQ.FT.` : '0 SQ.FT.'),
+        f.permissibleAreaIsNA ? 'NA' : (f.permissibleArea ? `${f.permissibleArea} SQ.FT.` : '0 SQ.FT.'),
+        f.valuationAreaIsNA ? 'NA' : (f.valuationArea ? `${f.valuationArea} SQ.FT.` : '0 SQ.FT.'),
+        f.accommodationIsNA ? 'NA' : (f.accommodation ? `${f.accommodation} SQ.FT.` : '0 SQ.FT.'),
         usageStr
       ];
     });
 
     rows.push([
-      'TOTAL BUILT UP AREA (IN SQFT)',
+      'TOTAL BUILT UP AREA (IN SQ.FT.)',
       val('axisSbbTotalConstructedArea', computedConstructed),
       computedApproved,
       computedPermissible,
       val('axisSbbTotalValuationArea', computedValuation),
       computedAccommodation,
-      `TOTAL CARPET AREA(IN SQFT)\n= ${val('axisSbbTotalCarpetArea', computedCarpet)}`
+      `TOTAL CARPET AREA(IN SQ.FT.)\n= ${val('axisSbbTotalCarpetArea', computedCarpet)}`
     ]);
 
     this.drawTable(
@@ -568,7 +568,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     );
     
     // Summary Row 2: Saleable Area
-    this.drawSimpleRow('TOTAL SALEABLE AREA (IN SQFT.)', val('axisSbbTotalSaleableArea', computedSaleable), true, false);
+    this.drawSimpleRow('TOTAL SALEABLE AREA (IN SQ.FT.)', val('axisSbbTotalSaleableArea', computedSaleable), true, false);
     
     this.advanceCursor(10);
     
@@ -621,7 +621,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     const val = (key: string, computed?: string) => {
       if ((fields as any)[`${key}IsNA`]) return 'NA';
       if ((fields as any)[`${key}EditOn`] || !computed) {
-        return String((fields as any)[key] || 'NA').replace(/[\t\n\r]+/g, ' ').trim() || 'NA';
+        return String((fields as any)[key] || '-').replace(/[\t\n\r]+/g, ' ').trim() || '-';
       }
       return computed;
     };
@@ -630,7 +630,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     const fireExtComputed = parseInt(String((fields as any).axisSbbRoadWidthMaterial || '0')) >= 15 ? 'YES' : 'NO';
     const sqft = (fields as any).axisSbbPlotAreaSqft || '0';
     const acres = (fields as any).axisSbbPlotAreaAcres || '0.000';
-    const areaComputed = `${sqft} SQFT (AC.${acres}DECS)`.toUpperCase();
+    const areaComputed = `${sqft} SQ.FT. (AC.${acres}DECS)`.toUpperCase();
 
     this.drawListCheck('DOES THE APPROACH ROAD TO THE BUILDING IS SMALL AND', fields.axisSbbApproachRoadSmall, fields.axisSbbApproachRoadSmallIsNA, ['YES', 'NO']);
     this.drawKeyValueRow([{ label: 'REMARK', value: val('axisSbbApproachRoadRemark', remarkComputed) }]);
@@ -690,7 +690,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
       if ((fields as any)[`${key}EditOn`] || !computed) {
         const raw = (fields as any)[key];
         if (Array.isArray(raw)) return raw.length ? raw.join(', ') : 'NA';
-        return String(raw || 'NA').replace(/[\t\n\r]+/g, ' ').trim() || 'NA';
+        return String(raw || '-').replace(/[\t\n\r]+/g, ' ').trim() || '-';
       }
       return computed;
     };
@@ -972,9 +972,11 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
       const totalAmountComp = landAmount + buildingAmount + amenitiesAmount;
       const totalSayComp = Math.floor(totalAmountComp / 1000) * 1000;
 
+      const sbbDistPct = Math.min(100, parseFloat(String(this.fields.axisSbbDistressPct ?? '90')) || 90);
+      const sbbRealPct = Math.min(100, parseFloat(String(this.fields.axisSbbRealizablePct ?? '95')) || 95);
       const finalMarketValue = this.fields.axisSbbFinalMarketValueIsNA ? 0 : (this.fields.axisSbbFinalMarketValueEditOn ? Number(this.fields.axisSbbFinalMarketValue || 0) : totalSayComp);
-      const finalDistressValue = this.fields.axisSbbFinalDistressValueIsNA ? 0 : (this.fields.axisSbbFinalDistressValueEditOn ? Number(this.fields.axisSbbFinalDistressValue || 0) : (finalMarketValue * 0.90));
-      const finalRealizableValue = this.fields.axisSbbFinalRealizableValueIsNA ? 0 : (this.fields.axisSbbFinalRealizableValueEditOn ? Number(this.fields.axisSbbFinalRealizableValue || 0) : (finalMarketValue * 0.95));
+      const finalDistressValue = this.fields.axisSbbFinalDistressValueIsNA ? 0 : (this.fields.axisSbbFinalDistressValueEditOn ? Number(this.fields.axisSbbFinalDistressValue || 0) : (finalMarketValue * (sbbDistPct / 100)));
+      const finalRealizableValue = this.fields.axisSbbFinalRealizableValueIsNA ? 0 : (this.fields.axisSbbFinalRealizableValueEditOn ? Number(this.fields.axisSbbFinalRealizableValue || 0) : (finalMarketValue * (sbbRealPct / 100)));
 
       pmv = finalMarketValue > 0 ? finalMarketValue.toFixed(2) : '0.00';
       dsv = finalMarketValue > 0 ? (Math.round(finalDistressValue / 1000) * 1000).toFixed(2) : '0.00';
@@ -986,7 +988,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     drawCenteredBold(`REALIZABLE VALUE: ${rv}`, FONT_SIZE, 40);
 
     drawCenteredBold('PURPOSE OF VALUATION', FONT_SIZE_HEADER, 16, true);
-    drawCenteredBold(fv('axisSbbPurposeOfValuation', '') || 'NA', FONT_SIZE, 40);
+    drawCenteredBold(fv('axisSbbPurposeOfValuation', '') || '-', FONT_SIZE, 40);
 
     drawCenteredBold('PREPARED BY', FONT_SIZE_HEADER, 16, true);
 
@@ -1018,7 +1020,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     const val = (key: string, computed?: string) => {
       if (fields[`${key}IsNA`]) return 'NA';
       if (fields[`${key}EditOn`] || !computed) {
-        return String(fields[key] || 'NA').replace(/[\t\n\r]+/g, ' ').trim() || 'NA';
+        return String(fields[key] || '-').replace(/[\t\n\r]+/g, ' ').trim() || '-';
       }
       return computed;
     };
@@ -1055,9 +1057,12 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     const baseMarketValueComp = totalSayComp;
     const finalMarketValue = fields.axisSbbFinalMarketValueIsNA ? 0 : (fields.axisSbbFinalMarketValueEditOn ? Number(fields.axisSbbFinalMarketValue || 0) : baseMarketValueComp);
     
-    const distressValueComp = finalMarketValue * 0.90;
-    const realizableValueComp = finalMarketValue * 0.95;
-    const insurableValueComp = buildingAmount * 0.85;
+    const sbbDistPctStr = String(fields.axisSbbDistressPct ?? '').trim() || '90';
+    const sbbRealPctStr = String(fields.axisSbbRealizablePct ?? '').trim() || '95';
+    const sbbInsPctStr = String(fields.axisSbbInsurablePct ?? '').trim() || '85';
+    const distressValueComp = finalMarketValue * (Math.min(100, parseFloat(sbbDistPctStr) || 90) / 100);
+    const realizableValueComp = finalMarketValue * (Math.min(100, parseFloat(sbbRealPctStr) || 95) / 100);
+    const insurableValueComp = buildingAmount * (Math.min(100, parseFloat(sbbInsPctStr) || 85) / 100);
     
     const marketValueComp = baseMarketValueComp; // For the rsFieldVal below
 
@@ -1078,7 +1083,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
 
     const formatArea = (str: string) => {
       if (!str || str === 'NA') return '';
-      return str.toUpperCase().includes('SQ') ? str : str + ' SQFT';
+      return str.toUpperCase().includes('SQ') ? str : str + ' SQ.FT.';
     };
 
     const drawCustomSummaryRow = (label: string, value: string) => {
@@ -1148,8 +1153,8 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     
     // --- Summary Appended to Table 9.2 ---
     drawCustomSummaryRow('MARKET VALUE', rsFieldVal('axisSbbFinalMarketValue', marketValueComp));
-    drawCustomSummaryRow('DISTRESSED/FORCED SALE VALUE ( 90%)', rsFieldVal('axisSbbFinalDistressValue', distressValueComp));
-    drawCustomSummaryRow('REALIZABLE VALUE ( 95%)', rsFieldVal('axisSbbFinalRealizableValue', realizableValueComp));
+    drawCustomSummaryRow(`DISTRESSED/FORCED SALE VALUE (${sbbDistPctStr}%)`, rsFieldVal('axisSbbFinalDistressValue', distressValueComp));
+    drawCustomSummaryRow(`REALIZABLE VALUE (${sbbRealPctStr}%)`, rsFieldVal('axisSbbFinalRealizableValue', realizableValueComp));
     drawCustomSummaryRow('INSURABLE VALUE (APP.) (CONSTRUCTION VALUE)', rsFieldVal('axisSbbFinalInsurableValue', insurableValueComp));
   }
 
@@ -1159,7 +1164,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     const val = (key: string, computed?: string) => {
       if ((fields as any)[`${key}IsNA`]) return 'NA';
       if ((fields as any)[`${key}EditOn`] || !computed) {
-        return String((fields as any)[key] || 'NA').replace(/[\t\n\r]+/g, ' ').trim() || 'NA';
+        return String((fields as any)[key] || '-').replace(/[\t\n\r]+/g, ' ').trim() || '-';
       }
       return computed;
     };
@@ -1183,7 +1188,7 @@ export class PDFAxisSBBRenderer extends PDFBankRenderer {
     const approachRoad = fields.axisSbbRoadWidthMaterial || '';
     const farComp = fields.axisSbbStructureConfirmingByelaws || '';
 
-    const synthesizedRemarks = `THE SUBJECT PROPERTY COMPRISES A ${structVal} STORIED RCC BUILDING (${floorBreakdown.toUpperCase()}) HAVING TOTAL LAND AREA OF ${areaStr.toUpperCase()} AND TOTAL BUILT-UP AREA (BUA) OF APPROXIMATELY ${buaStr.toUpperCase()} SQ. FT. THE PROPERTY IS APPROXIMATELY ${age.toUpperCase()} YEARS OLD. AT THE TIME OF THE TECHNICAL INSPECTION, THE ENTIRE PROPERTY WAS FOUND TO BE ${occupancy.toUpperCase()} AND WAS BEING UTILIZED FOR RESIDENTIAL PURPOSES AS WELL AS A GODOWN-CUM-OFFICE.
+    const synthesizedRemarks = `THE SUBJECT PROPERTY COMPRISES A ${structVal} STORIED RCC BUILDING (${floorBreakdown.toUpperCase()}) HAVING TOTAL LAND AREA OF ${areaStr.toUpperCase()} AND TOTAL BUILT-UP AREA (BUA) OF APPROXIMATELY ${buaStr.toUpperCase()} SQ.FT. THE PROPERTY IS APPROXIMATELY ${age.toUpperCase()} YEARS OLD. AT THE TIME OF THE TECHNICAL INSPECTION, THE ENTIRE PROPERTY WAS FOUND TO BE ${occupancy.toUpperCase()} AND WAS BEING UTILIZED FOR RESIDENTIAL PURPOSES AS WELL AS A GODOWN-CUM-OFFICE.
 
 THE PROPERTY IS SITUATED AT ${location.toUpperCase()}, WITHIN A WELL-DEVELOPING RESIDENTIAL LOCALITY. ALL ESSENTIAL CIVIC AND SOCIAL AMENITIES ARE AVAILABLE WITHIN A RADIUS OF APPROXIMATELY ${civicRadius.toUpperCase()} KM. THE PROPERTY FALLS WITHIN THE JURISDICTION OF THE ${corp.toUpperCase()} AND IS LOCATED APPROXIMATELY ${cityDist.toUpperCase()} KM FROM THE CITY CENTRE. THE PROPERTY ENJOYS ACCESS THROUGH A ${approachRoad.toUpperCase()}.
 
@@ -1203,15 +1208,17 @@ THE VALUATION HAS BEEN CARRIED OUT BY CONSIDERING THE LAND COMPONENT AND THE ACT
     if (itemsToDraw.length > 0) {
       const itemsWithLines = itemsToDraw.map(item => {
         // Since remarks might contain manual newlines (\n), we need to split by \n first
-        const rawParagraphs = item.text.split('\n');
-        const paragraphsLines = [];
+        const rawParagraphs = item.text.split(/\r?\n/);
+        const paragraphsLines: { line: string; isParaEnd: boolean }[] = [];
         
         let isFirstParagraph = true;
         for (const para of rawParagraphs) {
            const textToWrap = isFirstParagraph ? `${item.label} ${para.trim()}` : para.trim();
            if (textToWrap) {
              const lines = this.wrapText(textToWrap, CONTENT_W - 10, FONT_SIZE, false);
-             paragraphsLines.push(...lines);
+             for (let i = 0; i < lines.length; i++) {
+               paragraphsLines.push({ line: lines[i], isParaEnd: i === lines.length - 1 });
+             }
            }
            isFirstParagraph = false;
         }
@@ -1235,18 +1242,32 @@ THE VALUATION HAS BEEN CARRIED OUT BY CONSIDERING THE LAND COMPONENT AND THE ACT
       });
       
       let cy = y - 5 - FONT_SIZE;
+      const spaceW = this.fontRegular.widthOfTextAtSize(' ', FONT_SIZE);
       for (const { item, lines } of itemsWithLines) {
         let isFirstLine = true;
-        for (const line of lines) {
+        for (const { line, isParaEnd } of lines) {
           if (isFirstLine) {
              const labelW = this.fontBold.widthOfTextAtSize(item.label, FONT_SIZE);
              this.page.drawText(item.label, { x: MARGIN_L + 5, y: cy, size: FONT_SIZE, font: this.fontBold, color: rgb(0,0,0) });
              
              const remainingText = line.substring(item.label.length);
-             this.page.drawText(remainingText, { x: MARGIN_L + 5 + labelW, y: cy, size: FONT_SIZE, font: this.fontRegular, color: rgb(0,0,0) });
+             if (!isParaEnd) {
+               const trimmedRem = remainingText.replace(/^\s+/, '');
+               const startX = MARGIN_L + 5 + labelW + spaceW;
+               const availW = CONTENT_W - 10 - labelW - spaceW;
+               const lineTopY = this.pdfY(0) - cy - FONT_SIZE * 0.8;
+               this.drawJustifiedTextLine(trimmedRem, startX, lineTopY, availW, { fontSize: FONT_SIZE });
+             } else {
+               this.page.drawText(remainingText, { x: MARGIN_L + 5 + labelW, y: cy, size: FONT_SIZE, font: this.fontRegular, color: rgb(0,0,0) });
+             }
              isFirstLine = false;
           } else {
-             this.page.drawText(line, { x: MARGIN_L + 5, y: cy, size: FONT_SIZE, font: this.fontRegular, color: rgb(0,0,0) });
+             if (!isParaEnd) {
+               const lineTopY = this.pdfY(0) - cy - FONT_SIZE * 0.8;
+               this.drawJustifiedTextLine(line, MARGIN_L + 5, lineTopY, CONTENT_W - 10, { fontSize: FONT_SIZE });
+             } else {
+               this.page.drawText(line, { x: MARGIN_L + 5, y: cy, size: FONT_SIZE, font: this.fontRegular, color: rgb(0,0,0) });
+             }
           }
           cy -= (FONT_SIZE + 4);
         }
@@ -1284,15 +1305,20 @@ THE VALUATION HAS BEEN CARRIED OUT BY CONSIDERING THE LAND COMPONENT AND THE ACT
        
        for (const clause of clauses) {
          if (fields[clause.key]) {
-           const lines = this.wrapText(clause.label, CONTENT_W - 25, FONT_SIZE, false);
-           const totalH = lines.length * (FONT_SIZE + 4);
+           const lineItems = this.wrapTextWithParagraphs(clause.label, CONTENT_W - 25, FONT_SIZE, false);
+           const totalH = lineItems.length * (FONT_SIZE + 4);
            this.checkPageBreak(totalH + 5);
            y = this.pdfY(this.cursorY);
            
            this.page.drawText('>', { x: MARGIN_L + 10, y: y - FONT_SIZE, size: FONT_SIZE, font: this.fontRegular, color: rgb(0,0,0) });
            let cy = y - FONT_SIZE;
-           for (const line of lines) {
-             this.page.drawText(line, { x: MARGIN_L + 25, y: cy, size: FONT_SIZE, font: this.fontRegular, color: rgb(0,0,0) });
+           for (const { line, isParaEnd } of lineItems) {
+             if (!isParaEnd) {
+               const lineTopY = this.pdfY(0) - cy - FONT_SIZE * 0.8;
+               this.drawJustifiedTextLine(line, MARGIN_L + 25, lineTopY, CONTENT_W - 25, { fontSize: FONT_SIZE });
+             } else {
+               this.page.drawText(line, { x: MARGIN_L + 25, y: cy, size: FONT_SIZE, font: this.fontRegular, color: rgb(0,0,0) });
+             }
              cy -= (FONT_SIZE + 4);
            }
            this.cursorY += totalH + 10;
