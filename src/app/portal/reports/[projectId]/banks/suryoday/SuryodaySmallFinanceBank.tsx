@@ -9,6 +9,7 @@ import {
   Lock,
   Search,
   ChevronDown,
+  Sparkles,
 } from 'lucide-react';
 
 import { saveReportDraft } from '@/app/actions/project';
@@ -916,15 +917,17 @@ const syncAreaLandBuildingDerivedFields = (next: any): any => {
 };
 
 const applyAllSuryodayDerivedFields = (next: any): any =>
-  syncObservationSectionDerivedFields(
-    syncSalesComparisonDerivedFields(
-      syncFlatAreaSectionDerivedFields(
-        syncLandAndBuildingValuationDerivedFields(
-          syncAreaLandBuildingDerivedFields(
-            syncValuationSectionDerivedFields(
-              syncDocumentsDetailsDerivedFields(
-                syncStructuralDetailsDerivedFields(
-                  syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+  syncRemarksSectionDerivedFields(
+    syncObservationSectionDerivedFields(
+      syncSalesComparisonDerivedFields(
+        syncFlatAreaSectionDerivedFields(
+          syncLandAndBuildingValuationDerivedFields(
+            syncAreaLandBuildingDerivedFields(
+              syncValuationSectionDerivedFields(
+                syncDocumentsDetailsDerivedFields(
+                  syncStructuralDetailsDerivedFields(
+                    syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+                  )
                 )
               )
             )
@@ -1182,6 +1185,104 @@ const syncObservationSectionDerivedFields = (next: any): any => {
     next.observations = 'Nil';
   }
   return next;
+};
+
+const syncRemarksSectionDerivedFields = (next: any): any => {
+  if (next.remarksNA) {
+    next.remarks = 'NA';
+  }
+  return next;
+};
+
+const buildSuryodayRemarksSummary = (f: any): string => {
+  const cleanText = (v: any) => {
+    const s = String(v ?? '').trim();
+    return s && !isNALikeValue(s) ? s : '';
+  };
+
+  const parts: string[] = [];
+
+  const desc = cleanText(f.propertyDescription);
+  const pType = cleanText(f.propertyType);
+  const pUsage = cleanText(f.propertyUsage);
+  const addr = cleanText(f.propertyAddressInspection) || cleanText(f.propertyAddressDocs);
+  const owner =
+    cleanText(f.currentOwner) ||
+    cleanText(f.customerFullName) ||
+    cleanText(f.customerName);
+
+  const introBits: string[] = [];
+  if (desc) {
+    introBits.push(desc);
+  } else if (pType || pUsage) {
+    introBits.push(
+      `The property is a ${[pType, pUsage ? `(${pUsage} usage)` : '']
+        .filter(Boolean)
+        .join(' ')}`
+    );
+  } else {
+    introBits.push('The subject property was inspected');
+  }
+  if (addr) introBits.push(`situated at ${addr}`);
+  if (owner) introBits.push(`in the name of ${owner}`);
+  parts.push(`${introBits.join(', ')}.`);
+
+  const occ = cleanText(f.occupiedBy);
+  const occSince = cleanText(f.occupiedSince);
+  const demarcated = cleanText(f.plotDemarcated);
+  const bRemark = cleanText(f.boundaryRemark);
+  const statusBits: string[] = [];
+  if (occ) {
+    statusBits.push(
+      occ === 'Vacant'
+        ? 'The property is currently Vacant'
+        : `Currently occupied by ${occ}${occSince ? ` since ${occSince}` : ''}`
+    );
+  }
+  if (demarcated) statusBits.push(`plot demarcated at site: ${demarcated}`);
+  if (bRemark) statusBits.push(`boundaries: ${bRemark}`);
+  if (statusBits.length > 0) parts.push(`${statusBits.join('; ')}.`);
+
+  const docArea = cleanText(f.areaDocument);
+  const siteArea = cleanText(f.areaSiteMeasurement);
+  const consArea = cleanText(f.areaConsideredFar);
+  const farVal = cleanText(f.farValue);
+  const devPlan = String(f.deviationSanctionPlan ?? '').trim();
+  const risk = cleanText(f.riskOfDemolition);
+  const areaBits: string[] = [];
+  if (docArea) areaBits.push(`document area: ${docArea}`);
+  if (siteArea) areaBits.push(`site area: ${siteArea}`);
+  if (consArea) {
+    areaBits.push(
+      `area considered for valuation${farVal ? ` (FAR ${farVal})` : ''}: ${consArea}`
+    );
+  }
+  if (devPlan) areaBits.push(`sanction plan deviation: ${devPlan}`);
+  if (risk) areaBits.push(`demolition risk: ${risk}`);
+  if (areaBits.length > 0) parts.push(`Area verification indicates ${areaBits.join('; ')}.`);
+
+  const presentFmvNum = isNALikeValue(f.presentFMV) ? 0 : parseSafeFloat(f.presentFMV);
+  const compFmvNum = isNALikeValue(f.completedFMV) ? 0 : parseSafeFloat(f.completedFMV);
+  const distressNum = isNALikeValue(f.distressValue) ? 0 : parseSafeFloat(f.distressValue);
+  if (presentFmvNum > 0 || compFmvNum > 0 || distressNum > 0) {
+    const valBits: string[] = [];
+    if (presentFmvNum > 0) {
+      valBits.push(`Present Fair Market Value: Rs. ${formatIndianCurrency(presentFmvNum)}/-`);
+    }
+    if (compFmvNum > 0) {
+      valBits.push(
+        `100% Completed Fair Market Value: Rs. ${formatIndianCurrency(compFmvNum)}/-`
+      );
+    }
+    if (distressNum > 0) {
+      valBits.push(
+        `Forced/Distress Sale Value (80%): Rs. ${formatIndianCurrency(distressNum)}/-`
+      );
+    }
+    parts.push(`Under Land & Building Method, ${valBits.join(', ')}.`);
+  }
+
+  return parts.join(' ');
 };
 
 /** Currency input supporting auto-calculated Lock UI, Edit ON/OFF override, and optional NA disable */
@@ -1762,6 +1863,13 @@ export default function SuryodaySmallFinanceBank({
       ? 'NA'
       : (f.observations || '');
 
+    // Section L: Remarks initialization
+    const initRemarksNA =
+      f.remarksNA !== undefined
+        ? !!f.remarksNA
+        : isNALikeValue(f.remarks);
+    const initRemarks = initRemarksNA ? 'NA' : (f.remarks || '');
+
     return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
@@ -1999,7 +2107,8 @@ export default function SuryodaySmallFinanceBank({
       observations: initObservations,
       observationsNA: initObservationsNA,
       observationsNil: initObservationsNil,
-      remarks: f.remarks || '',
+      remarks: initRemarks,
+      remarksNA: initRemarksNA,
 
       // Section M: Marketability
       marketabilityForSale: f.marketabilityForSale || '',
@@ -2391,6 +2500,11 @@ export default function SuryodaySmallFinanceBank({
         next.observations = value ? 'Nil' : '';
       }
 
+      // Section L: Remarks constraints
+      if (key === 'remarksNA') {
+        next.remarks = value ? 'NA' : '';
+      }
+
       return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
@@ -2398,36 +2512,6 @@ export default function SuryodaySmallFinanceBank({
   const earliestVisit = useMemo(() => {
     return getEarliestFieldVisit(form.propertyImages, prefill);
   }, [form.propertyImages, prefill]);
-
-  // ═══════════════════════════════════════════════
-  // SCHEDULE I PROGRESS SYNCHRONIZATION
-  // ═══════════════════════════════════════════════
-  const totalScheduleProgress = useMemo(() => {
-    let sum = 0;
-    (form.scheduleIRows || []).forEach((r: ScheduleRow) => {
-      sum = sumDecimals([sum, parseSafeFloat(r.progress)]);
-    });
-    return sum;
-  }, [form.scheduleIRows]);
-
-  const totalScheduleRecommend = useMemo(() => {
-    let sum = 0;
-    (form.scheduleIRows || []).forEach((r: ScheduleRow) => {
-      sum = sumDecimals([sum, parseSafeFloat(r.recommend)]);
-    });
-    return sum;
-  }, [form.scheduleIRows]);
-
-  const handleUpdateScheduleRow = (index: number, key: keyof ScheduleRow, val: string) => {
-    setForm((prev: any) => {
-      const nextRows = [...prev.scheduleIRows];
-      const sanitized = key === 'progress' || key === 'recommend' || key === 'proposed'
-        ? sanitizePercentage(val)
-        : val;
-      nextRows[index] = { ...nextRows[index], [key]: sanitized };
-      return applyAllSuryodayDerivedFields({ ...prev, scheduleIRows: nextRows });
-    });
-  };
 
   const handleBuildingRowChange = (index: number, field: keyof BuildingRow, val: any) => {
     setForm((prev: any) => {
@@ -2558,7 +2642,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-flat-area', title: 'I) Area details for flat/shop/office/floor (Min. Area to be consider for Valuation )' },
       { id: 'sec-valuation-sales-comparison', title: 'J) Valuation - By Sales Comparison Approach' },
       { id: 'sec-observation', title: 'K) Observation (if any)' },
-      { id: 'sec-schedule-i', title: 'Schedule I - Stage of Construction' },
+      { id: 'sec-remarks', title: 'L) Remarks (if any)' },
       { id: 'sec-documents-annexure', title: 'Documents' },
       { id: 'sec-maps-annexure', title: 'Maps' },
       { id: 'sec-photos-annexure', title: 'Photographs' },
@@ -5376,96 +5460,57 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 13. Schedule I - Stage of Construction */}
-          <div id="sec-schedule-i">
-            <Section title="Schedule I - Stage of Construction" number={13} defaultOpen={true}>
-              <p className="text-xs text-slate-500 mb-3">
-                Mandatory milestone progress schedule for Suryoday Small Finance Bank Limited.
-              </p>
-
-              <div className="overflow-x-auto rounded-xl border border-slate-200">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                    <tr>
-                      <th className="px-4 py-2.5">Activity</th>
-                      <th className="px-4 py-2.5">Proposed (%)</th>
-                      <th className="px-4 py-2.5">Status</th>
-                      <th className="px-4 py-2.5">Progress (%)</th>
-                      <th className="px-4 py-2.5">Recommended (%)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {(form.scheduleIRows || []).map((row: ScheduleRow, idx: number) => (
-                      <tr key={row.activity || idx}>
-                        <td className="px-4 py-2 font-medium text-slate-800">{row.activity}</td>
-                        <td className="px-3 py-1.5 w-28">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={row.proposed}
-                            onChange={e => handleUpdateScheduleRow(idx, 'proposed', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="px-3 py-1.5 w-32">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={row.completed}
-                            onChange={e => handleUpdateScheduleRow(idx, 'completed', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="px-3 py-1.5 w-28">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={row.progress}
-                            onChange={e => handleUpdateScheduleRow(idx, 'progress', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="px-3 py-1.5 w-28">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={row.recommend}
-                            onChange={e => handleUpdateScheduleRow(idx, 'recommend', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot className="bg-slate-50 font-bold border-t border-slate-200 text-slate-900">
-                    <tr>
-                      <td className="px-4 py-2.5">Total Schedule</td>
-                      <td className="px-4 py-2.5">100%</td>
-                      <td className="px-4 py-2.5">—</td>
-                      <td className="px-4 py-2.5">{totalScheduleProgress}%</td>
-                      <td className="px-4 py-2.5">{totalScheduleRecommend}%</td>
-                    </tr>
-                  </tfoot>
-                </table>
+          {/* 13. L) Remarks (if any) */}
+          <div id="sec-remarks">
+            <Section title="L) Remarks (if any)" number={13} defaultOpen={true}>
+              {/* Container 1: Remarks (Unheaded Container - Light Violet #FAF5FF) */}
+              <div
+                className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+                style={{ backgroundColor: '#FAF5FF', borderColor: '#E9D5FF' }}
+              >
+                {(() => {
+                  const isRemarksNA = !!form.remarksNA;
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">Remarks (if any)</span>
+                          <div className="flex flex-wrap items-center gap-3">
+                            {!isReadOnly && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateField('remarks', buildSuryodayRemarksSummary(form))
+                                }
+                                disabled={isRemarksNA}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#E9D5FF] bg-white text-[#1F2937] text-[11px] font-semibold normal-case tracking-normal hover:bg-purple-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                              >
+                                <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+                                <span>Auto-draft Summary</span>
+                              </button>
+                            )}
+                            <SuryodayInlineCheckbox
+                              label="NA"
+                              checked={isRemarksNA}
+                              onChange={checked => updateField('remarksNA', checked)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </div>
+                      }
+                    >
+                      <SuryodayAutoTextarea
+                        value={isRemarksNA ? 'NA' : (form.remarks || '')}
+                        onChange={val => updateField('remarks', val)}
+                        disabled={isReadOnly || isRemarksNA}
+                        minRows={5}
+                        placeholder="Enter valuation remarks or click Auto-draft Summary..."
+                      />
+                    </Field>
+                  );
+                })()}
               </div>
-
-              <Field label="Schedule Work Description">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={form.scheduleWorkDescription}
-                  onChange={e => updateField('scheduleWorkDescription', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-            
-            <SignatureStampControl
-              fields={form}
-              handleChange={updateField}
-              isReadOnly={isReadOnly}
-              title="Valuer Signature & Official Seal"
-            />
-          </Section>
+            </Section>
           </div>
 
           {/* 14. Documents */}
