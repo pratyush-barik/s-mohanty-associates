@@ -516,6 +516,127 @@ function SuryodayLockWrapper({
   );
 }
 
+const SURYODAY_LIMITATION_OPTIONS = [
+  'Within Municipal Limit',
+  'Within CDA Limit',
+  'Within BDA Limit',
+  'Within NAC Limit',
+  'Within Panchayat Limit',
+] as const;
+
+const SURYODAY_HABITATION_OPTIONS = [
+  'Residential',
+  'Commercial',
+  'Mixed',
+  'Industrial',
+  'Agricultural',
+] as const;
+
+const SURYODAY_CLASSIFICATION_OPTIONS = [
+  'High Class',
+  'Upper Middle Class',
+  'Middle Class',
+  'Lower Middle Class',
+  'Lower Class',
+] as const;
+
+const SURYODAY_AMENITY_TAGS = [
+  'Drinking Water',
+  'Drainage Line',
+  'Electricity',
+] as const;
+
+const hasAmenityQuickTag = (text: any, tag: string): boolean => {
+  const s = String(text || '').trim();
+  if (!s) return false;
+  return s
+    .split(',')
+    .map(part => part.trim().toLowerCase())
+    .includes(tag.toLowerCase());
+};
+
+const toggleAmenityQuickTag = (text: any, tag: string, checked: boolean): string => {
+  const parts = String(text || '')
+    .split(',')
+    .map(part => part.trim())
+    .filter(Boolean);
+  const exists = parts.some(part => part.toLowerCase() === tag.toLowerCase());
+  if (checked) {
+    return exists ? parts.join(', ') : [...parts, tag].join(', ');
+  }
+  return parts.filter(part => part.toLowerCase() !== tag.toLowerCase()).join(', ');
+};
+
+/** Dropdown with 'Custom' as the final option, rendering a Fixed Input Box directly below when Custom is selected */
+function SuryodayDropdownWithCustom({
+  value,
+  options,
+  onChange,
+  disabled = false,
+  placeholder = '-- Select --',
+  customPlaceholder = 'Enter custom value...',
+}: {
+  value: string;
+  options: readonly string[];
+  onChange: (val: string) => void;
+  disabled?: boolean;
+  placeholder?: string;
+  customPlaceholder?: string;
+}) {
+  const [customMode, setCustomMode] = useState<boolean>(() =>
+    Boolean(value && !options.includes(value))
+  );
+
+  useEffect(() => {
+    if (value && options.includes(value)) {
+      setCustomMode(false);
+    } else if (value && !options.includes(value)) {
+      setCustomMode(true);
+    }
+  }, [value, options]);
+
+  const selectValue = customMode ? '__CUSTOM__' : (options.includes(value) ? value : '');
+
+  return (
+    <div className="space-y-2">
+      <select
+        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+        value={selectValue}
+        onChange={e => {
+          const picked = e.target.value;
+          if (picked === '__CUSTOM__') {
+            setCustomMode(true);
+            onChange(value && !options.includes(value) ? value : '');
+          } else {
+            setCustomMode(false);
+            onChange(picked);
+          }
+        }}
+        disabled={disabled}
+      >
+        <option value="">{placeholder}</option>
+        {options.map(opt => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+        <option value="__CUSTOM__">Custom</option>
+      </select>
+
+      {customMode && (
+        <input
+          type="text"
+          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+          value={value || ''}
+          onChange={e => onChange(e.target.value)}
+          disabled={disabled}
+          placeholder={customPlaceholder}
+        />
+      )}
+    </div>
+  );
+}
+
 export interface SuryodaySmallFinanceBankProps extends BankReportBuilderProps {
   initialData?: any;
   isReadOnly?: boolean;
@@ -1141,7 +1262,7 @@ export default function SuryodaySmallFinanceBank({
     () => [
       { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
       { id: 'sec-general-details', title: 'A) General details' },
-      { id: 'sec-property', title: 'Property Details & Boundaries' },
+      { id: 'sec-surrounding-locality', title: 'B) Surrounding locality details' },
       { id: 'sec-structural', title: 'Structural Details' },
       { id: 'sec-documents', title: 'Document Details' },
       { id: 'sec-valuation-market', title: 'Valuation & Market Rates' },
@@ -1746,164 +1867,105 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 3. Property Details & Boundaries */}
-          <div id="sec-property">
-            <Section title="Property Details & Boundaries" number={3} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Brief Description of Property">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.propertyDescription}
-                    onChange={e => updateField('propertyDescription', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Type of Property">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.propertyType}
-                    onChange={e => updateField('propertyType', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Usage of Property">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.propertyUsage}
-                    onChange={e => updateField('propertyUsage', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
-
-              {/* Boundaries Matrix Table */}
-              <div className="pt-2">
-                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Boundaries Matrix (As per Site vs Deed)
-                </h3>
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
-                  <table className="w-full text-sm text-left">
-                    <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                      <tr>
-                        <th className="px-4 py-2.5 w-32">Direction</th>
-                        <th className="px-4 py-2.5">As per Actual Site</th>
-                        <th className="px-4 py-2.5">As per Deed</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      <tr>
-                        <td className="px-4 py-2 font-medium text-slate-800">East</td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={form.boundaryEastSite}
-                            onChange={e => updateField('boundaryEastSite', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={form.boundaryEastDeed}
-                            onChange={e => updateField('boundaryEastDeed', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-2 font-medium text-slate-800">West</td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={form.boundaryWestSite}
-                            onChange={e => updateField('boundaryWestSite', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={form.boundaryWestDeed}
-                            onChange={e => updateField('boundaryWestDeed', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-2 font-medium text-slate-800">North</td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={form.boundaryNorthSite}
-                            onChange={e => updateField('boundaryNorthSite', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={form.boundaryNorthDeed}
-                            onChange={e => updateField('boundaryNorthDeed', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-2 font-medium text-slate-800">South</td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={form.boundarySouthSite}
-                            onChange={e => updateField('boundarySouthSite', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={form.boundarySouthDeed}
-                            onChange={e => updateField('boundarySouthDeed', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+          {/* 3. B) Surrounding locality details */}
+          <div id="sec-surrounding-locality">
+            <Section title="B) Surrounding locality details" number={3} defaultOpen={true}>
+              {/* Container 1: Surrounding locality details (Unheaded Container - Light Amber #FFFBEB) */}
+              <div
+                className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                style={{ backgroundColor: '#FFFBEB', borderColor: '#FDE68A' }}
+              >
+                {/* 1, 2, 3: Limitation, Habitation & Vicinity, Classification of locality */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                  {[
+                    {
+                      label: '1. With in the Limitation of',
+                      fieldKey: 'withinLimitationOf',
+                      options: SURYODAY_LIMITATION_OPTIONS,
+                      customPlaceholder: 'Enter custom limit...',
+                    },
+                    {
+                      label: '2. Habitation & Vicinity ( Surrounding Area )',
+                      fieldKey: 'habitationVicinity',
+                      options: SURYODAY_HABITATION_OPTIONS,
+                      customPlaceholder: 'Enter custom habitation / vicinity...',
+                    },
+                    {
+                      label: '3. Classification of locality.',
+                      fieldKey: 'classificationLocality',
+                      options: SURYODAY_CLASSIFICATION_OPTIONS,
+                      customPlaceholder: 'Enter custom locality classification...',
+                    },
+                  ].map(cfg => (
+                    <Field
+                      key={cfg.fieldKey}
+                      label={<span className="text-[#1F2937]">{cfg.label}</span>}
+                    >
+                      <SuryodayDropdownWithCustom
+                        value={form[cfg.fieldKey] || ''}
+                        options={cfg.options}
+                        onChange={val => updateField(cfg.fieldKey, val)}
+                        disabled={isReadOnly}
+                        customPlaceholder={cfg.customPlaceholder}
+                      />
+                    </Field>
+                  ))}
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                <Field label="Remark on Boundary Matching">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.boundaryRemark}
-                    onChange={e => updateField('boundaryRemark', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Whether plot is demarcated at site">
-                  <select
-                    className={selectCls}
-                    value={form.plotDemarcated}
-                    onChange={e => updateField('plotDemarcated', e.target.value)}
-                    disabled={isReadOnly}
+                {/* 4. Approach Road & 5. Availability of Amenities */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  <Field
+                    label={
+                      <span className="text-[#1F2937]">
+                        4. Condition of approach road along with road width
+                      </span>
+                    }
                   >
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                  </select>
-                </Field>
+                    <input
+                      type="text"
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                      value={form.approachRoadCondition || ''}
+                      onChange={e => updateField('approachRoadCondition', e.target.value)}
+                      disabled={isReadOnly}
+                      placeholder="e.g. 10-Feet wide Road"
+                    />
+                  </Field>
+
+                  <Field
+                    label={
+                      <span className="text-[#1F2937]">
+                        5. Availability of Amenities such as Drinking water, Drainage Line, electricity, etc. and from.
+                      </span>
+                    }
+                  >
+                    <div className="space-y-2.5">
+                      <input
+                        type="text"
+                        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                        value={form.amenitiesAvailability || ''}
+                        onChange={e => updateField('amenitiesAvailability', e.target.value)}
+                        disabled={isReadOnly}
+                        placeholder="e.g. Within 1-2 Kms"
+                      />
+                      <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                        {SURYODAY_AMENITY_TAGS.map(tag => (
+                          <SuryodayInlineCheckbox
+                            key={tag}
+                            label={tag}
+                            checked={hasAmenityQuickTag(form.amenitiesAvailability, tag)}
+                            onChange={checked =>
+                              updateField(
+                                'amenitiesAvailability',
+                                toggleAmenityQuickTag(form.amenitiesAvailability, tag, checked)
+                              )
+                            }
+                            disabled={isReadOnly}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </Field>
+                </div>
               </div>
             </Section>
           </div>
