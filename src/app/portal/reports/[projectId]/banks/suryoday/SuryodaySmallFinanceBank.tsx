@@ -769,16 +769,36 @@ const composeFloorsSiteAndPlan = (site: string, plan: string): string => {
 
 const computeScheduleITotals = (
   rows: ScheduleRow[] = []
-): { totalProgress: string; totalRecommend: string } => {
+): { totalProposed: string; totalProgress: string; totalRecommend: string } => {
+  let prop = 0;
   let prog = 0;
   let rec = 0;
   (rows || []).forEach(r => {
+    prop = sumDecimals([prop, parseSafeFloat(r.proposed)]);
     prog = sumDecimals([prog, parseSafeFloat(r.progress)]);
     rec = sumDecimals([rec, parseSafeFloat(r.recommend)]);
   });
   return {
-    totalProgress: String(prog),
-    totalRecommend: String(rec),
+    totalProposed: Number(prop.toFixed(2)).toString(),
+    totalProgress: Number(prog.toFixed(2)).toString(),
+    totalRecommend: Number(rec.toFixed(2)).toString(),
+  };
+};
+
+const getEffectiveScheduleITotals = (
+  next: any
+): { totalProposed: string; totalProgress: string; totalRecommend: string } => {
+  const computed = computeScheduleITotals(next.scheduleIRows || []);
+  return {
+    totalProposed: next.scheduleTotalProposedEditOn
+      ? (next.scheduleTotalProposed ?? computed.totalProposed)
+      : computed.totalProposed,
+    totalProgress: next.scheduleTotalProgressEditOn
+      ? (next.scheduleTotalProgress ?? computed.totalProgress)
+      : computed.totalProgress,
+    totalRecommend: next.scheduleTotalRecommendEditOn
+      ? (next.scheduleTotalRecommend ?? computed.totalRecommend)
+      : computed.totalRecommend,
   };
 };
 
@@ -810,7 +830,7 @@ const syncStructuralDetailsDerivedFields = (next: any): any => {
   if (next.noOfFlatsPerFloorNA) next.noOfFlatsPerFloor = 'NA';
   if (next.noOfLiftsNA) next.noOfLifts = 'NA';
 
-  const { totalProgress, totalRecommend } = computeScheduleITotals(next.scheduleIRows || []);
+  const { totalProgress, totalRecommend } = getEffectiveScheduleITotals(next);
   if (!next.constructionProgressEditOn) {
     next.constructionProgress = totalProgress;
   }
@@ -934,7 +954,9 @@ const applyAllSuryodayDerivedFields = (next: any): any =>
                       syncValuationSectionDerivedFields(
                         syncDocumentsDetailsDerivedFields(
                           syncStructuralDetailsDerivedFields(
-                            syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+                            syncPropertyDetailsDerivedFields(
+                              syncGeneralDetailsDerivedFields(syncScheduleIDerivedFields(next))
+                            )
                           )
                         )
                       )
@@ -969,23 +991,33 @@ interface BuildingRow {
 interface ScheduleRow {
   activity: string;
   proposed: string;
+  proposedEditOn?: boolean;
   completed: string;
+  done?: boolean;
   progress: string;
+  progressEditOn?: boolean;
   recommend: string;
+  recommendEditOn?: boolean;
 }
 
+const SURYODAY_SCHEDULE_STATUS_OPTIONS = [
+  'Completed work on site',
+  'In Progress',
+  'Not Started',
+] as const;
+
 const DEFAULT_SCHEDULE_ROWS: ScheduleRow[] = [
-  { activity: 'Plinth', proposed: '20', completed: 'Completed', progress: '20', recommend: '20' },
-  { activity: 'RCC', proposed: '40', completed: 'Completed', progress: '40', recommend: '40' },
-  { activity: 'B/W', proposed: '10', completed: 'Completed', progress: '10', recommend: '10' },
-  { activity: 'Plaster Internal', proposed: '5', completed: 'Completed', progress: '5', recommend: '5' },
-  { activity: 'Plaster External', proposed: '5', completed: 'Completed', progress: '5', recommend: '5' },
-  { activity: 'Flooring', proposed: '5', completed: 'Completed', progress: '5', recommend: '5' },
-  { activity: 'Electrification', proposed: '5', completed: 'Completed', progress: '5', recommend: '5' },
-  { activity: 'Plumbing', proposed: '5', completed: 'Completed', progress: '5', recommend: '5' },
-  { activity: 'Woodwork', proposed: '3', completed: 'Completed', progress: '3', recommend: '3' },
-  { activity: 'Painting Internal', proposed: '1', completed: 'Completed', progress: '1', recommend: '1' },
-  { activity: 'Painting External', proposed: '1', completed: 'Completed', progress: '1', recommend: '1' },
+  { activity: 'Plinth', proposed: '20', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '20', progressEditOn: false, recommend: '20', recommendEditOn: false },
+  { activity: 'RCC', proposed: '40', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '40', progressEditOn: false, recommend: '40', recommendEditOn: false },
+  { activity: 'B/W', proposed: '10', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '10', progressEditOn: false, recommend: '10', recommendEditOn: false },
+  { activity: 'Plaster Internal', proposed: '5', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '5', progressEditOn: false, recommend: '5', recommendEditOn: false },
+  { activity: 'Plaster External', proposed: '5', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '5', progressEditOn: false, recommend: '5', recommendEditOn: false },
+  { activity: 'Flooring', proposed: '5', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '5', progressEditOn: false, recommend: '5', recommendEditOn: false },
+  { activity: 'Electrification', proposed: '5', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '5', progressEditOn: false, recommend: '5', recommendEditOn: false },
+  { activity: 'Plumbing', proposed: '5', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '5', progressEditOn: false, recommend: '5', recommendEditOn: false },
+  { activity: 'Woodwork', proposed: '3', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '3', progressEditOn: false, recommend: '3', recommendEditOn: false },
+  { activity: 'Painting Internal', proposed: '1', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '1', progressEditOn: false, recommend: '1', recommendEditOn: false },
+  { activity: 'Painting External', proposed: '1', proposedEditOn: false, completed: 'Completed work on site', done: true, progress: '1', progressEditOn: false, recommend: '1', recommendEditOn: false },
 ];
 
 const SURYODAY_FLOOR_OPTIONS = ['GF', 'FF', 'SF', 'TF', 'G+1', 'G+2', 'G+3'] as const;
@@ -994,8 +1026,182 @@ const isNALikeValue = (v: any): boolean => /^n\/?a$/i.test(String(v ?? '').trim(
 
 const formatCompactDecimal = (n: number): string => Number(n.toFixed(2)).toString();
 
+const buildScheduleWorkDescription = (totalProgressStr: string): string => {
+  const pct = parseSafeFloat(totalProgressStr);
+  if (pct >= 100) return '100% completed.';
+  return `${formatCompactDecimal(pct)}% completed.`;
+};
+
+const normalizeScheduleRows = (rows?: any[]): ScheduleRow[] =>
+  DEFAULT_SCHEDULE_ROWS.map((defRow, idx) => {
+    const raw = Array.isArray(rows)
+      ? rows.find((r: any) => r?.activity === defRow.activity) || rows[idx]
+      : undefined;
+
+    const cleanRawProposed = String(raw?.proposed ?? '').replace(/%/g, '').trim();
+    const proposedEditOn =
+      raw?.proposedEditOn !== undefined
+        ? !!raw.proposedEditOn
+        : Boolean(
+            cleanRawProposed !== '' &&
+              parseSafeFloat(cleanRawProposed) !== parseSafeFloat(defRow.proposed)
+          );
+    const proposed = proposedEditOn ? cleanRawProposed : defRow.proposed;
+
+    const rawCompleted = String(raw?.completed ?? '').trim();
+    const completed =
+      rawCompleted === 'Completed'
+        ? 'Completed work on site'
+        : rawCompleted === 'Completed work on site' ||
+          rawCompleted === 'In Progress' ||
+          rawCompleted === 'Not Started'
+        ? rawCompleted
+        : defRow.completed;
+
+    const hasSavedProgress = raw?.progress !== undefined && String(raw.progress).trim() !== '';
+    const rawProgress = hasSavedProgress
+      ? String(raw.progress).replace(/%/g, '').trim()
+      : defRow.progress;
+
+    const done =
+      raw?.done !== undefined
+        ? !!raw.done
+        : completed === 'Completed work on site' &&
+          parseSafeFloat(rawProgress) === parseSafeFloat(proposed);
+
+    const progressEditOn = !!raw?.progressEditOn;
+    const progress = done && !progressEditOn ? proposed : rawProgress;
+
+    const hasSavedRecommend = raw?.recommend !== undefined && String(raw.recommend).trim() !== '';
+    const rawRecommend = hasSavedRecommend
+      ? String(raw.recommend).replace(/%/g, '').trim()
+      : progress;
+    const recommendEditOn =
+      raw?.recommendEditOn !== undefined
+        ? !!raw.recommendEditOn
+        : Boolean(
+            hasSavedRecommend && parseSafeFloat(rawRecommend) !== parseSafeFloat(progress)
+          );
+    const recommend = !recommendEditOn ? progress : rawRecommend;
+
+    return {
+      activity: defRow.activity,
+      proposed,
+      proposedEditOn,
+      completed,
+      done,
+      progress,
+      progressEditOn,
+      recommend,
+      recommendEditOn,
+    };
+  });
+
+const syncScheduleIDerivedFields = (next: any): any => {
+  const sourceRows = Array.isArray(next.scheduleIRows) ? next.scheduleIRows : DEFAULT_SCHEDULE_ROWS;
+  const syncedRows: ScheduleRow[] = DEFAULT_SCHEDULE_ROWS.map((defRow, idx) => {
+    const raw = sourceRows[idx] || defRow;
+    const proposedEditOn = !!raw.proposedEditOn;
+    const proposed = proposedEditOn ? (raw.proposed ?? '') : defRow.proposed;
+    const done = !!raw.done;
+    const progressEditOn = !!raw.progressEditOn;
+    const progress = done && !progressEditOn ? proposed : (raw.progress ?? '');
+    const recommendEditOn = !!raw.recommendEditOn;
+    const recommend = !recommendEditOn ? progress : (raw.recommend ?? '');
+
+    return {
+      ...raw,
+      activity: defRow.activity,
+      proposed,
+      proposedEditOn,
+      done,
+      progress,
+      progressEditOn,
+      recommend,
+      recommendEditOn,
+    };
+  });
+
+  next.scheduleIRows = syncedRows;
+
+  const computed = computeScheduleITotals(syncedRows);
+  if (!next.scheduleTotalProposedEditOn) {
+    next.scheduleTotalProposed = computed.totalProposed;
+  }
+  if (!next.scheduleTotalProgressEditOn) {
+    next.scheduleTotalProgress = computed.totalProgress;
+  }
+  if (!next.scheduleTotalRecommendEditOn) {
+    next.scheduleTotalRecommend = computed.totalRecommend;
+  }
+  if (!next.scheduleWorkDescriptionEditOn) {
+    next.scheduleWorkDescription = buildScheduleWorkDescription(
+      next.scheduleTotalProgress || '0'
+    );
+  }
+
+  return next;
+};
+
+function SuryodaySchedulePercentCell({
+  value,
+  onChange,
+  disabled,
+  editChecked,
+  onToggleEdit,
+  showEditSwitch = true,
+  locked = false,
+  lockTooltip = '',
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  disabled?: boolean;
+  editChecked?: boolean;
+  onToggleEdit?: (next: boolean) => void;
+  showEditSwitch?: boolean;
+  locked?: boolean;
+  lockTooltip?: string;
+}) {
+  return (
+    <div className="space-y-1 min-w-[96px]">
+      {showEditSwitch && onToggleEdit && (
+        <div className="flex justify-end">
+          <SuryodayEditSwitch
+            checked={!!editChecked}
+            onToggle={onToggleEdit}
+            disabled={disabled}
+          />
+        </div>
+      )}
+      <SuryodayLockWrapper locked={locked} tooltip={lockTooltip}>
+        <div className="relative flex items-center">
+          <input
+            type="text"
+            inputMode="decimal"
+            value={value}
+            onChange={e => onChange(e.target.value)}
+            disabled={disabled}
+            readOnly={locked || (showEditSwitch && !editChecked)}
+            title={locked ? lockTooltip : undefined}
+            className={`w-full pl-2.5 py-1.5 text-xs font-medium rounded-lg border border-gray-300 !bg-white !text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 ${
+              locked ? 'pr-10 cursor-not-allowed' : 'pr-6'
+            } ${disabled ? 'cursor-not-allowed' : ''}`}
+          />
+          <span
+            className={`absolute ${
+              locked ? 'right-7' : 'right-2.5'
+            } text-xs font-semibold text-gray-500 pointer-events-none select-none`}
+          >
+            %
+          </span>
+        </div>
+      </SuryodayLockWrapper>
+    </div>
+  );
+}
+
 const syncLandAndBuildingValuationDerivedFields = (next: any): any => {
-  const { totalProgress } = computeScheduleITotals(next.scheduleIRows || []);
+  const { totalProgress } = getEffectiveScheduleITotals(next);
 
   if (next.landRemarkNA) {
     next.landRemark = 'NA';
@@ -1148,7 +1354,7 @@ const syncSalesComparisonDerivedFields = (next: any): any => {
     return next;
   }
 
-  const { totalProgress } = computeScheduleITotals(next.scheduleIRows || []);
+  const { totalProgress } = getEffectiveScheduleITotals(next);
 
   if (!next.salesPresentMarketValueEditOn) {
     const sbuaNum = isNALikeValue(next.salesSbua) ? 0 : parseSafeFloat(next.salesSbua);
@@ -1662,9 +1868,64 @@ export default function SuryodaySmallFinanceBank({
           ? (f.boundaryRemark || '')
           : SURYODAY_DEFAULT_BOUNDARY_REMARK);
 
-    // Section D: Structural details initialization
-    const initScheduleIRows = f.scheduleIRows || DEFAULT_SCHEDULE_ROWS;
-    const initScheduleTotals = computeScheduleITotals(initScheduleIRows);
+    // Section D & Schedule I initialization
+    const initScheduleIRows = normalizeScheduleRows(f.scheduleIRows);
+    const computedScheduleTotals = computeScheduleITotals(initScheduleIRows);
+
+    const legacyTotProp = String(f.scheduleTotalProposed ?? '').replace(/%/g, '').trim();
+    const initScheduleTotalProposedEditOn =
+      f.scheduleTotalProposedEditOn !== undefined
+        ? !!f.scheduleTotalProposedEditOn
+        : Boolean(
+            legacyTotProp !== '' &&
+              parseSafeFloat(legacyTotProp) !== parseSafeFloat(computedScheduleTotals.totalProposed)
+          );
+    const initScheduleTotalProposed = initScheduleTotalProposedEditOn
+      ? sanitizePercentage(legacyTotProp)
+      : computedScheduleTotals.totalProposed;
+
+    const legacyTotProg = String(f.scheduleTotalProgress ?? '').replace(/%/g, '').trim();
+    const initScheduleTotalProgressEditOn =
+      f.scheduleTotalProgressEditOn !== undefined
+        ? !!f.scheduleTotalProgressEditOn
+        : Boolean(
+            legacyTotProg !== '' &&
+              parseSafeFloat(legacyTotProg) !== parseSafeFloat(computedScheduleTotals.totalProgress)
+          );
+    const initScheduleTotalProgress = initScheduleTotalProgressEditOn
+      ? sanitizePercentage(legacyTotProg)
+      : computedScheduleTotals.totalProgress;
+
+    const legacyTotRec = String(f.scheduleTotalRecommend ?? '').replace(/%/g, '').trim();
+    const initScheduleTotalRecommendEditOn =
+      f.scheduleTotalRecommendEditOn !== undefined
+        ? !!f.scheduleTotalRecommendEditOn
+        : Boolean(
+            legacyTotRec !== '' &&
+              parseSafeFloat(legacyTotRec) !== parseSafeFloat(computedScheduleTotals.totalRecommend)
+          );
+    const initScheduleTotalRecommend = initScheduleTotalRecommendEditOn
+      ? sanitizePercentage(legacyTotRec)
+      : computedScheduleTotals.totalRecommend;
+
+    const initScheduleTotals = {
+      totalProposed: initScheduleTotalProposed,
+      totalProgress: initScheduleTotalProgress,
+      totalRecommend: initScheduleTotalRecommend,
+    };
+
+    const defaultScheduleDesc = buildScheduleWorkDescription(initScheduleTotalProgress);
+    const initScheduleWorkDescriptionEditOn =
+      f.scheduleWorkDescriptionEditOn !== undefined
+        ? !!f.scheduleWorkDescriptionEditOn
+        : Boolean(
+            f.scheduleWorkDescription &&
+              String(f.scheduleWorkDescription).trim() !== '' &&
+              String(f.scheduleWorkDescription).trim() !== defaultScheduleDesc
+          );
+    const initScheduleWorkDescription = initScheduleWorkDescriptionEditOn
+      ? String(f.scheduleWorkDescription || '')
+      : defaultScheduleDesc;
 
     const initTypeOfStructureNA =
       f.typeOfStructureNA !== undefined
@@ -2391,9 +2652,16 @@ export default function SuryodaySmallFinanceBank({
       reportDate: initDeclReportDate,
       valuerStampEditOn: !!f.valuerStampEditOn,
 
-      // Schedule I
+      // Section 18: Schedule I
       scheduleIRows: initScheduleIRows,
-      scheduleWorkDescription: f.scheduleWorkDescription || '',
+      scheduleTotalProposed: initScheduleTotalProposed,
+      scheduleTotalProposedEditOn: initScheduleTotalProposedEditOn,
+      scheduleTotalProgress: initScheduleTotalProgress,
+      scheduleTotalProgressEditOn: initScheduleTotalProgressEditOn,
+      scheduleTotalRecommend: initScheduleTotalRecommend,
+      scheduleTotalRecommendEditOn: initScheduleTotalRecommendEditOn,
+      scheduleWorkDescription: initScheduleWorkDescription,
+      scheduleWorkDescriptionEditOn: initScheduleWorkDescriptionEditOn,
 
       // Section 16 & Media Annexures
       photoListSelected: initPhotoListSelected,
@@ -2813,6 +3081,15 @@ export default function SuryodaySmallFinanceBank({
         next.locationMapLongitude = sanitizeDecimalCoord(value);
       }
 
+      // Section 18: Schedule I Footer Totals sanitization
+      if (
+        key === 'scheduleTotalProposed' ||
+        key === 'scheduleTotalProgress' ||
+        key === 'scheduleTotalRecommend'
+      ) {
+        next[key] = sanitizePercentage(value);
+      }
+
       return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
@@ -2820,6 +3097,84 @@ export default function SuryodaySmallFinanceBank({
   const earliestVisit = useMemo(() => {
     return getEarliestFieldVisit(form.propertyImages, prefill);
   }, [form.propertyImages, prefill]);
+
+  const handleScheduleRowChange = (index: number, field: keyof ScheduleRow, val: any) => {
+    setForm((prev: any) => {
+      const nextRows = [...(prev.scheduleIRows || DEFAULT_SCHEDULE_ROWS)];
+      const current = nextRows[index] || DEFAULT_SCHEDULE_ROWS[index];
+      const updated: ScheduleRow = { ...current };
+
+      if (field === 'proposed') {
+        updated.proposed = sanitizePercentage(val);
+      } else if (field === 'proposedEditOn') {
+        updated.proposedEditOn = !!val;
+        if (!val) {
+          updated.proposed = DEFAULT_SCHEDULE_ROWS[index].proposed;
+        }
+      } else if (field === 'completed') {
+        updated.completed = String(val ?? '');
+        if (val !== 'Completed work on site') {
+          updated.done = false;
+          updated.progressEditOn = false;
+        }
+        if (val === 'Not Started') {
+          updated.progress = '0';
+        }
+      } else if (field === 'done') {
+        updated.done = !!val;
+        if (val) {
+          updated.completed = 'Completed work on site';
+          updated.progressEditOn = false;
+          updated.progress = updated.proposed;
+        } else {
+          updated.progressEditOn = false;
+        }
+      } else if (field === 'progress') {
+        updated.progress = sanitizePercentage(val);
+      } else if (field === 'progressEditOn') {
+        updated.progressEditOn = !!val;
+      } else if (field === 'recommend') {
+        updated.recommend = sanitizePercentage(val);
+      } else if (field === 'recommendEditOn') {
+        updated.recommendEditOn = !!val;
+      }
+
+      nextRows[index] = updated;
+      return applyAllSuryodayDerivedFields({ ...prev, scheduleIRows: nextRows });
+    });
+  };
+
+  const handleScheduleMarkAllCompleted = (checked: boolean) => {
+    setForm((prev: any) => {
+      const sourceRows = Array.isArray(prev.scheduleIRows)
+        ? prev.scheduleIRows
+        : DEFAULT_SCHEDULE_ROWS;
+      const nextRows = DEFAULT_SCHEDULE_ROWS.map((defRow, idx) => {
+        const row = sourceRows[idx] || defRow;
+        if (checked) {
+          const proposedVal = row.proposedEditOn ? row.proposed : defRow.proposed;
+          return {
+            ...row,
+            activity: defRow.activity,
+            proposed: proposedVal,
+            completed: 'Completed work on site',
+            done: true,
+            progressEditOn: false,
+            progress: proposedVal,
+            recommendEditOn: false,
+            recommend: proposedVal,
+          };
+        }
+        return {
+          ...row,
+          activity: defRow.activity,
+          done: false,
+          progressEditOn: false,
+        };
+      });
+      return applyAllSuryodayDerivedFields({ ...prev, scheduleIRows: nextRows });
+    });
+  };
 
   const handleBuildingRowChange = (index: number, field: keyof BuildingRow, val: any) => {
     setForm((prev: any) => {
@@ -2939,7 +3294,7 @@ export default function SuryodaySmallFinanceBank({
     }
   };
 
-  // 17 Floating Navigator Sections (0 numeric prefixes)
+  // 18 Floating Navigator Sections (0 numeric prefixes)
   const navSections = useMemo(
     () => [
       { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
@@ -2959,6 +3314,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-declaration', title: 'N) Declaration' },
       { id: 'sec-property-photos', title: 'Property Photos' },
       { id: 'sec-location-map', title: 'Location Map' },
+      { id: 'sec-schedule-i', title: 'Schedule I' },
     ],
     []
   );
@@ -6531,6 +6887,273 @@ export default function SuryodaySmallFinanceBank({
                   })}
                 </div>
               </div>
+            </Section>
+          </div>
+
+          {/* 18. Schedule I */}
+          <div id="sec-schedule-i">
+            <Section title="Schedule I" number={18} defaultOpen={true}>
+              {(() => {
+                const scheduleRows: ScheduleRow[] =
+                  Array.isArray(form.scheduleIRows) && form.scheduleIRows.length > 0
+                    ? form.scheduleIRows
+                    : DEFAULT_SCHEDULE_ROWS;
+                const allCompleted =
+                  scheduleRows.length > 0 && scheduleRows.every(r => !!r.done);
+                const isDescLocked = !form.scheduleWorkDescriptionEditOn;
+                const descTooltip =
+                  'Auto calculating from Total Progress % status';
+                const totalRowTooltip =
+                  'Auto calculating from SUM(All 11 Activity Rows)';
+
+                return (
+                  <div
+                    className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+                    style={{
+                      backgroundColor: '#FEF9C3',
+                      borderColor: '#FDE047',
+                    }}
+                  >
+                    {/* Header, Helper Text & Table-Level Checkbox */}
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <h3 className="text-sm font-bold text-[#1F2937]">
+                          Stage of Construction
+                        </h3>
+                        <p className="text-xs text-[#1F2937]/80">
+                          Construction stage is considered based on Building activity / work / Progress, not as per individual Floor / Flat
+                        </p>
+                      </div>
+                      <SuryodayInlineCheckbox
+                        label="Mark All 100% Completed"
+                        checked={allCompleted}
+                        onChange={handleScheduleMarkAllCompleted}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+
+                    {/* Fixed 11-Row Table */}
+                    <div className="overflow-x-auto rounded-lg border border-[#FDE047] bg-white">
+                      <table className="w-full text-xs text-left border-collapse">
+                        <thead className="bg-[#FEF9C3]/70 text-[#1F2937] font-semibold border-b border-[#FDE047]">
+                          <tr>
+                            <th className="px-3 py-2.5 min-w-[140px]">Activity</th>
+                            <th className="px-3 py-2.5 min-w-[115px]">Proposed work</th>
+                            <th className="px-3 py-2.5 min-w-[190px]">Completed work on site</th>
+                            <th className="px-3 py-2.5 min-w-[115px]">Progress</th>
+                            <th className="px-3 py-2.5 min-w-[115px]">Recommend</th>
+                            <th className="px-3 py-2.5 min-w-[230px]">Discription of the work</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#FEF08A]">
+                          {scheduleRows.map((row, idx) => (
+                            <tr key={row.activity} className="align-top bg-white">
+                              <td className="px-3 py-2.5 font-semibold text-[#1F2937]">
+                                {row.activity}
+                              </td>
+                              <td className="px-3 py-2">
+                                <SuryodaySchedulePercentCell
+                                  value={row.proposed ?? ''}
+                                  onChange={val =>
+                                    handleScheduleRowChange(idx, 'proposed', val)
+                                  }
+                                  disabled={isReadOnly}
+                                  editChecked={!!row.proposedEditOn}
+                                  onToggleEdit={next =>
+                                    handleScheduleRowChange(
+                                      idx,
+                                      'proposedEditOn',
+                                      next
+                                    )
+                                  }
+                                />
+                              </td>
+                              <td className="px-3 py-2 space-y-1.5">
+                                <select
+                                  value={row.completed || 'Completed work on site'}
+                                  onChange={e =>
+                                    handleScheduleRowChange(
+                                      idx,
+                                      'completed',
+                                      e.target.value
+                                    )
+                                  }
+                                  disabled={isReadOnly}
+                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-gray-300 bg-white text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed"
+                                >
+                                  {SURYODAY_SCHEDULE_STATUS_OPTIONS.map(opt => (
+                                    <option key={opt} value={opt}>
+                                      {opt}
+                                    </option>
+                                  ))}
+                                </select>
+                                <SuryodayInlineCheckbox
+                                  label="Done"
+                                  checked={!!row.done}
+                                  onChange={checked =>
+                                    handleScheduleRowChange(idx, 'done', checked)
+                                  }
+                                  disabled={isReadOnly}
+                                />
+                              </td>
+                              <td className="px-3 py-2">
+                                <SuryodaySchedulePercentCell
+                                  value={row.progress ?? ''}
+                                  onChange={val =>
+                                    handleScheduleRowChange(idx, 'progress', val)
+                                  }
+                                  disabled={isReadOnly}
+                                  showEditSwitch={!!row.done}
+                                  editChecked={!!row.progressEditOn}
+                                  onToggleEdit={next =>
+                                    handleScheduleRowChange(
+                                      idx,
+                                      'progressEditOn',
+                                      next
+                                    )
+                                  }
+                                  locked={!!row.done && !row.progressEditOn}
+                                  lockTooltip='Prefill from section Schedule I, "Proposed work"'
+                                />
+                              </td>
+                              <td className="px-3 py-2">
+                                <SuryodaySchedulePercentCell
+                                  value={row.recommend ?? ''}
+                                  onChange={val =>
+                                    handleScheduleRowChange(idx, 'recommend', val)
+                                  }
+                                  disabled={isReadOnly}
+                                  editChecked={!!row.recommendEditOn}
+                                  onToggleEdit={next =>
+                                    handleScheduleRowChange(
+                                      idx,
+                                      'recommendEditOn',
+                                      next
+                                    )
+                                  }
+                                  locked={!row.recommendEditOn}
+                                  lockTooltip='Prefill from section Schedule I, "Progress"'
+                                />
+                              </td>
+                              {idx === 0 && (
+                                <td
+                                  rowSpan={scheduleRows.length}
+                                  className="px-3 py-2.5 border-l border-[#FEF08A] align-top bg-white"
+                                >
+                                  <div className="space-y-2">
+                                    <div className="flex justify-end">
+                                      <SuryodayEditSwitch
+                                        checked={
+                                          !!form.scheduleWorkDescriptionEditOn
+                                        }
+                                        onToggle={next =>
+                                          updateField(
+                                            'scheduleWorkDescriptionEditOn',
+                                            next
+                                          )
+                                        }
+                                        disabled={isReadOnly}
+                                      />
+                                    </div>
+                                    <SuryodayLockWrapper
+                                      locked={isDescLocked}
+                                      tooltip={descTooltip}
+                                      isTextarea={true}
+                                    >
+                                      <SuryodayAutoTextarea
+                                        value={
+                                          form.scheduleWorkDescription || ''
+                                        }
+                                        onChange={val =>
+                                          updateField(
+                                            'scheduleWorkDescription',
+                                            val
+                                          )
+                                        }
+                                        disabled={isReadOnly}
+                                        readOnly={isDescLocked}
+                                        title={
+                                          isDescLocked ? descTooltip : undefined
+                                        }
+                                        className={`text-xs ${
+                                          isDescLocked ? 'pr-9' : ''
+                                        }`}
+                                        minRows={8}
+                                        placeholder="Stage description summary..."
+                                      />
+                                    </SuryodayLockWrapper>
+                                  </div>
+                                </td>
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot className="bg-[#FEF9C3]/70 border-t-2 border-[#FDE047]">
+                          <tr className="align-top">
+                            <td className="px-3 py-3 font-bold text-[#1F2937] align-middle">
+                              Total
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <SuryodaySchedulePercentCell
+                                value={form.scheduleTotalProposed ?? '100'}
+                                onChange={val =>
+                                  updateField('scheduleTotalProposed', val)
+                                }
+                                disabled={isReadOnly}
+                                editChecked={!!form.scheduleTotalProposedEditOn}
+                                onToggleEdit={next =>
+                                  updateField('scheduleTotalProposedEditOn', next)
+                                }
+                                locked={!form.scheduleTotalProposedEditOn}
+                                lockTooltip={totalRowTooltip}
+                              />
+                            </td>
+                            <td className="px-3 py-3 text-xs text-[#1F2937]/70 align-middle">
+                              SUM(All 11 Activity Rows)
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <SuryodaySchedulePercentCell
+                                value={form.scheduleTotalProgress ?? '100'}
+                                onChange={val =>
+                                  updateField('scheduleTotalProgress', val)
+                                }
+                                disabled={isReadOnly}
+                                editChecked={!!form.scheduleTotalProgressEditOn}
+                                onToggleEdit={next =>
+                                  updateField('scheduleTotalProgressEditOn', next)
+                                }
+                                locked={!form.scheduleTotalProgressEditOn}
+                                lockTooltip={totalRowTooltip}
+                              />
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <SuryodaySchedulePercentCell
+                                value={form.scheduleTotalRecommend ?? '100'}
+                                onChange={val =>
+                                  updateField('scheduleTotalRecommend', val)
+                                }
+                                disabled={isReadOnly}
+                                editChecked={!!form.scheduleTotalRecommendEditOn}
+                                onToggleEdit={next =>
+                                  updateField(
+                                    'scheduleTotalRecommendEditOn',
+                                    next
+                                  )
+                                }
+                                locked={!form.scheduleTotalRecommendEditOn}
+                                lockTooltip={totalRowTooltip}
+                              />
+                            </td>
+                            <td className="px-3 py-3 text-[11px] font-medium text-[#1F2937]/80 border-l border-[#FEF08A] align-middle">
+                              Feeds D.6, H.2 &amp; J.2
+                            </td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
             </Section>
           </div>
           {/* Action Bar */}
