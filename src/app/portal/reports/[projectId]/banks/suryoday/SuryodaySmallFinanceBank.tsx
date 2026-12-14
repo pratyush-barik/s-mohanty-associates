@@ -262,6 +262,260 @@ function SearchableBankDropdownWithCustom({
   );
 }
 
+const SURYODAY_OCCUPIED_OPTIONS = ['Owner', 'Self', 'Tenant', 'Vacant'] as const;
+
+const sanitizePhoneInput = (val: any): string =>
+  String(val ?? '').replace(/[^0-9+\-\s]/g, '').slice(0, 15);
+
+const sanitizePinInput = (val: any): string =>
+  String(val ?? '').replace(/[^0-9]/g, '').slice(0, 6);
+
+const sanitizeDecimalCoord = (val: any): string => {
+  const cleaned = String(val ?? '')
+    .replace(/[^0-9.-]/g, '')
+    .replace(/(?!^)-/g, '');
+  const parts = cleaned.split('.');
+  return parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : cleaned;
+};
+
+const parseCustomerNameAndPhone = (raw: any): { name: string; phone: string } => {
+  const s = String(raw ?? '').trim();
+  if (!s) return { name: '', phone: '' };
+  const mobMatch = s.match(/[,;\s]*(?:Mob|Ph|Phone|Contact)[\s.:-]*([0-9+\-\s]{7,15})$/i);
+  if (mobMatch) {
+    const name = s.slice(0, mobMatch.index).replace(/^[M|m]r\.?\s+/, '').replace(/[,\s]+$/, '').trim();
+    return { name, phone: sanitizePhoneInput(mobMatch[1].trim()) };
+  }
+  return { name: s, phone: '' };
+};
+
+const composeCustomerName = (name: string, phone: string): string => {
+  const n = String(name || '').trim();
+  const p = String(phone || '').trim();
+  if (n && p) return `${n}, Mob- ${p}`;
+  if (n) return n;
+  if (p) return `Mob- ${p}`;
+  return '';
+};
+
+const parseAddressAndPin = (raw: any): { address: string; pin: string } => {
+  const s = String(raw ?? '').trim();
+  if (!s) return { address: '', pin: '' };
+  const pinMatch = s.match(/[,;\s]*(?:Pin(?:\s*Code)?\s*[:\-]?\s*)(\d{6})\b[\s.]*$/i);
+  if (pinMatch) {
+    return {
+      address: s.slice(0, pinMatch.index).replace(/[,\s]+$/, '').trim(),
+      pin: pinMatch[1],
+    };
+  }
+  const trailingPin = s.match(/[,\s-]+(\d{6})$/);
+  if (trailingPin) {
+    return {
+      address: s.slice(0, trailingPin.index).replace(/[,\s]+$/, '').trim(),
+      pin: trailingPin[1],
+    };
+  }
+  return { address: s, pin: '' };
+};
+
+const composeAddressWithPin = (addr: string, pin: string): string => {
+  const cleanAddr = String(addr || '').trim();
+  const cleanPin = sanitizePinInput(pin);
+  if (!cleanPin) return cleanAddr;
+  if (!cleanAddr) return `Pin - ${cleanPin}`;
+  if (new RegExp(`\\b${cleanPin}\\b`).test(cleanAddr)) return cleanAddr;
+  return `${cleanAddr}, Pin - ${cleanPin}`;
+};
+
+const parseLatLongPair = (raw: any): { latitude: string; longitude: string } => {
+  const s = String(raw ?? '').trim();
+  if (!s) return { latitude: '', longitude: '' };
+  const latM = s.match(/LAT[:\s-]*([0-9.-]+)/i);
+  const lngM = s.match(/LONG[:\s-]*([0-9.-]+)/i);
+  if (latM || lngM) {
+    return {
+      latitude: latM ? latM[1] : '',
+      longitude: lngM ? lngM[1] : '',
+    };
+  }
+  const parts = s.split(/[,\s]+/).filter(Boolean);
+  return {
+    latitude: parts[0] ? sanitizeDecimalCoord(parts[0]) : '',
+    longitude: parts[1] ? sanitizeDecimalCoord(parts[1]) : '',
+  };
+};
+
+const composeLatLong = (lat: string, lng: string): string => {
+  const la = String(lat || '').trim();
+  const lo = String(lng || '').trim();
+  if (la && lo) return `LAT:-${la}, LONG- ${lo}`;
+  if (la) return `LAT:-${la}`;
+  if (lo) return `LONG- ${lo}`;
+  return '';
+};
+
+const parseIdentifiedThrough = (raw: any): {
+  name: string;
+  phone: string;
+  relationship: string;
+} => {
+  const s = String(raw ?? '').trim();
+  if (!s) return { name: '', phone: '', relationship: '' };
+  let rest = s;
+  let rel = '';
+  const parenRel = rest.match(/\(([^)]+)\)\s*$/);
+  if (parenRel) {
+    rel = parenRel[1].trim();
+    rest = rest.slice(0, parenRel.index).trim();
+  }
+  let phone = '';
+  const mobM = rest.match(/[,;\s]*(?:Mob|Ph|Phone|Contact)[\s.:-]*([0-9+\-\s]{7,15})/i);
+  if (mobM) {
+    phone = sanitizePhoneInput(mobM[1].trim());
+    const afterMob = rest.slice((mobM.index || 0) + mobM[0].length).replace(/^[,\s-]+/, '').trim();
+    if (!rel && afterMob) rel = afterMob;
+    rest = rest.slice(0, mobM.index).trim();
+  }
+  const name = rest.replace(/^Mr\.?\s+/i, '').replace(/[,\s]+$/, '').trim();
+  return { name, phone, relationship: rel };
+};
+
+const composeIdentifiedThrough = (
+  name: string,
+  phone: string,
+  relationship: string
+): string => {
+  const n = String(name || '').trim();
+  const p = String(phone || '').trim();
+  const r = String(relationship || '').trim();
+  const base = [n, p ? `Mob- ${p}` : ''].filter(Boolean).join(', ');
+  if (base && r) return `${base} (${r})`;
+  return base || r;
+};
+
+const syncGeneralDetailsDerivedFields = (next: any): any => {
+  next.customerName = composeCustomerName(next.customerFullName || '', next.customerPhone || '');
+
+  if (next.currentOwnerSameAsCustomer && !next.currentOwnerEditOn) {
+    next.currentOwner = next.customerFullName || '';
+  }
+
+  if (next.proposedOwnerSameAsCurrentOwner && !next.proposedOwnerEditOn) {
+    next.proposedOwner = next.currentOwner || '';
+  }
+
+  if (next.addressInspectionSameAsDocs && !next.addressInspectionEditOn) {
+    next.propertyAddressInspectionText = next.propertyAddressDocs || '';
+  }
+
+  next.propertyAddressInspection = composeAddressWithPin(
+    next.propertyAddressInspectionText || '',
+    next.propertyInspectionPin || ''
+  );
+
+  next.latLong = composeLatLong(next.latitude || '', next.longitude || '');
+
+  if (next.identifiedThroughSelfCustomer && !next.identifiedThroughEditOn) {
+    next.identifiedThroughName = next.customerFullName || '';
+    next.identifiedThroughPhone = next.customerPhone || '';
+    next.identifiedThroughRelationship = 'Self (Customer)';
+  }
+
+  next.propertyIdentifiedThrough = composeIdentifiedThrough(
+    next.identifiedThroughName || '',
+    next.identifiedThroughPhone || '',
+    next.identifiedThroughRelationship || ''
+  );
+
+  if (next.occupiedBy === 'Vacant') {
+    next.occupiedSinceNA = true;
+    next.occupiedSince = 'NA';
+  } else if (next.occupiedSinceNA) {
+    next.occupiedSince = 'NA';
+  }
+
+  return next;
+};
+
+/** Variable Input Box: Auto-expanding textarea growing vertically with typed or prefilled content */
+function SuryodayAutoTextarea({
+  value,
+  onChange,
+  disabled = false,
+  readOnly = false,
+  placeholder = '',
+  title,
+  className = '',
+  minRows = 2,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  disabled?: boolean;
+  readOnly?: boolean;
+  placeholder?: string;
+  title?: string;
+  className?: string;
+  minRows?: number;
+}) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const minHeight = minRows * 22 + 22;
+    el.style.height = `${Math.max(el.scrollHeight, minHeight)}px`;
+  }, [value, minRows]);
+
+  return (
+    <textarea
+      ref={textareaRef}
+      rows={minRows}
+      className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 resize-none overflow-hidden transition-all ${
+        disabled || readOnly ? 'cursor-not-allowed' : ''
+      } ${className}`.trim()}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      disabled={disabled}
+      readOnly={readOnly}
+      placeholder={placeholder}
+      title={title}
+    />
+  );
+}
+
+/** Wraps a synced/prefilled control with Lock UI + hover tooltip across both entire input box and lock icon */
+function SuryodayLockWrapper({
+  locked,
+  tooltip,
+  isTextarea = false,
+  children,
+}: {
+  locked: boolean;
+  tooltip: string;
+  isTextarea?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`relative ${locked ? 'cursor-help' : ''}`}
+      title={locked ? tooltip : undefined}
+    >
+      {children}
+      {locked && (
+        <div
+          className={`absolute ${
+            isTextarea ? 'top-2.5 right-3' : 'inset-y-0 right-3 flex items-center'
+          } cursor-help`}
+          title={tooltip}
+        >
+          <Lock className="w-3.5 h-3.5 text-emerald-700" />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export interface SuryodaySmallFinanceBankProps extends BankReportBuilderProps {
   initialData?: any;
   isReadOnly?: boolean;
@@ -341,7 +595,95 @@ export default function SuryodaySmallFinanceBank({
         ? initInspectionDate
         : (f.dateOfReport || todayDate);
 
-    return {
+    // Section A: General details initialization
+    const parsedLegacyCust = parseCustomerNameAndPhone(f.customerName);
+    const initCustomerFullName =
+      f.customerFullName !== undefined
+        ? f.customerFullName
+        : (parsedLegacyCust.name || p.contactName || '');
+    const initCustomerPhone =
+      f.customerPhone !== undefined
+        ? f.customerPhone
+        : (parsedLegacyCust.phone || sanitizePhoneInput(p.contactPhone || ''));
+
+    const initCurrentOwnerSameAsCustomer = !!f.currentOwnerSameAsCustomer;
+    const initCurrentOwnerEditOn = !!f.currentOwnerEditOn;
+    const initCurrentOwner =
+      initCurrentOwnerSameAsCustomer && !initCurrentOwnerEditOn
+        ? initCustomerFullName
+        : (f.currentOwner ?? p.applicantName ?? p.ownerName ?? '');
+
+    const initProposedOwnerSameAsCurrentOwner = !!f.proposedOwnerSameAsCurrentOwner;
+    const initProposedOwnerEditOn = !!f.proposedOwnerEditOn;
+    const initProposedOwner =
+      initProposedOwnerSameAsCurrentOwner && !initProposedOwnerEditOn
+        ? initCurrentOwner
+        : (f.proposedOwner ?? p.applicantName ?? p.ownerName ?? '');
+
+    const initPropertyAddressDocs = f.propertyAddressDocs ?? p.propertyAddress ?? '';
+    const initAddressInspectionSameAsDocs = !!f.addressInspectionSameAsDocs;
+    const initAddressInspectionEditOn = !!f.addressInspectionEditOn;
+    const parsedLegacyInspAddr = parseAddressAndPin(f.propertyAddressInspection || p.propertyAddress || '');
+    const initPropertyInspectionPin =
+      f.propertyInspectionPin !== undefined
+        ? sanitizePinInput(f.propertyInspectionPin)
+        : sanitizePinInput(p.pinCode || p.pincode || parsedLegacyInspAddr.pin || '');
+    const initPropertyAddressInspectionText =
+      initAddressInspectionSameAsDocs && !initAddressInspectionEditOn
+        ? initPropertyAddressDocs
+        : (f.propertyAddressInspectionText !== undefined
+            ? f.propertyAddressInspectionText
+            : parsedLegacyInspAddr.address);
+
+    const initLandmarkNA =
+      f.landmarkNA !== undefined
+        ? !!f.landmarkNA
+        : String(f.landmark || '').trim().toUpperCase() === 'NA';
+    const initLandmark = initLandmarkNA ? 'NA' : (f.landmark ?? p.nearestLandmark ?? '');
+
+    const parsedLatLng = parseLatLongPair(f.latLong);
+    const initLatitude =
+      f.latitude !== undefined
+        ? sanitizeDecimalCoord(f.latitude)
+        : (parsedLatLng.latitude || (p.latitude !== undefined && p.latitude !== null ? sanitizeDecimalCoord(p.latitude) : ''));
+    const initLongitude =
+      f.longitude !== undefined
+        ? sanitizeDecimalCoord(f.longitude)
+        : (parsedLatLng.longitude || (p.longitude !== undefined && p.longitude !== null ? sanitizeDecimalCoord(p.longitude) : ''));
+
+    const initIdentifiedSelf = !!f.identifiedThroughSelfCustomer;
+    const initIdentifiedEditOn = !!f.identifiedThroughEditOn;
+    const parsedLegacyIdent = parseIdentifiedThrough(f.propertyIdentifiedThrough);
+    const initIdentifiedName =
+      initIdentifiedSelf && !initIdentifiedEditOn
+        ? initCustomerFullName
+        : (f.identifiedThroughName !== undefined
+            ? f.identifiedThroughName
+            : (parsedLegacyIdent.name || (p.contactName ? `Mr. ${p.contactName}` : '')));
+    const initIdentifiedPhone =
+      initIdentifiedSelf && !initIdentifiedEditOn
+        ? initCustomerPhone
+        : (f.identifiedThroughPhone !== undefined
+            ? f.identifiedThroughPhone
+            : (parsedLegacyIdent.phone || sanitizePhoneInput(p.contactPhone || '')));
+    const initIdentifiedRel =
+      initIdentifiedSelf && !initIdentifiedEditOn
+        ? 'Self (Customer)'
+        : (f.identifiedThroughRelationship !== undefined
+            ? f.identifiedThroughRelationship
+            : parsedLegacyIdent.relationship);
+
+    const rawOccupied = String(f.occupiedBy || '').trim();
+    const initOccupiedBy =
+      rawOccupied.toLowerCase() === 'tenants' ? 'Tenant' : rawOccupied;
+    const initOccupiedSinceNA =
+      initOccupiedBy === 'Vacant' ||
+      (f.occupiedSinceNA !== undefined
+        ? !!f.occupiedSinceNA
+        : String(f.occupiedSince || '').trim().toUpperCase() === 'NA');
+    const initOccupiedSince = initOccupiedSinceNA ? 'NA' : (f.occupiedSince || '');
+
+    return syncGeneralDetailsDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
       bankNameEditOn: !!f.bankNameEditOn,
@@ -359,16 +701,35 @@ export default function SuryodaySmallFinanceBank({
       sameAsDateOfInspection: initSameAsInspection,
 
       // Section A: General details
-      customerName: f.customerName || (p.contactName ? `${p.contactName}${p.contactPhone ? `, Mob- ${p.contactPhone}` : ''}` : ''),
-      currentOwner: f.currentOwner || p.applicantName || p.ownerName || '',
-      proposedOwner: f.proposedOwner || p.applicantName || p.ownerName || '',
-      propertyAddressDocs: f.propertyAddressDocs || p.propertyAddress || '',
-      propertyAddressInspection: f.propertyAddressInspection || p.propertyAddress || '',
-      landmark: f.landmark || p.nearestLandmark || '',
-      latLong: f.latLong || (p.latitude && p.longitude ? `LAT:-${p.latitude}, LONG- ${p.longitude}` : ''),
-      propertyIdentifiedThrough: f.propertyIdentifiedThrough || (p.contactName ? `Mr. ${p.contactName}${p.contactPhone ? `, Mob- ${p.contactPhone}` : ''}` : ''),
-      occupiedBy: f.occupiedBy || '',
-      occupiedSince: f.occupiedSince || '',
+      customerFullName: initCustomerFullName,
+      customerPhone: initCustomerPhone,
+      customerName: composeCustomerName(initCustomerFullName, initCustomerPhone),
+      currentOwner: initCurrentOwner,
+      currentOwnerSameAsCustomer: initCurrentOwnerSameAsCustomer,
+      currentOwnerEditOn: initCurrentOwnerEditOn,
+      proposedOwner: initProposedOwner,
+      proposedOwnerSameAsCurrentOwner: initProposedOwnerSameAsCurrentOwner,
+      proposedOwnerEditOn: initProposedOwnerEditOn,
+      propertyAddressDocs: initPropertyAddressDocs,
+      propertyAddressInspectionText: initPropertyAddressInspectionText,
+      propertyInspectionPin: initPropertyInspectionPin,
+      addressInspectionSameAsDocs: initAddressInspectionSameAsDocs,
+      addressInspectionEditOn: initAddressInspectionEditOn,
+      propertyAddressInspection: composeAddressWithPin(initPropertyAddressInspectionText, initPropertyInspectionPin),
+      landmark: initLandmark,
+      landmarkNA: initLandmarkNA,
+      latitude: initLatitude,
+      longitude: initLongitude,
+      latLong: composeLatLong(initLatitude, initLongitude),
+      identifiedThroughName: initIdentifiedName,
+      identifiedThroughPhone: initIdentifiedPhone,
+      identifiedThroughRelationship: initIdentifiedRel,
+      identifiedThroughSelfCustomer: initIdentifiedSelf,
+      identifiedThroughEditOn: initIdentifiedEditOn,
+      propertyIdentifiedThrough: composeIdentifiedThrough(initIdentifiedName, initIdentifiedPhone, initIdentifiedRel),
+      occupiedBy: initOccupiedBy,
+      occupiedSince: initOccupiedSince,
+      occupiedSinceNA: initOccupiedSinceNA,
 
       // Section B: Surrounding locality details
       withinLimitationOf: f.withinLimitationOf || '',
@@ -499,7 +860,7 @@ export default function SuryodaySmallFinanceBank({
       sketchMapImages: f.sketchMapImages || [],
       cadastralMapImages: f.cadastralMapImages || [],
       bdaMapImages: f.bdaMapImages || [],
-    };
+    });
   });
 
   const [saving, setSaving] = useState(false);
@@ -554,7 +915,51 @@ export default function SuryodaySmallFinanceBank({
         next.reportDate = value;
       }
 
-      return next;
+      // Section A: General details constraints & toggles
+      if (key === 'customerPhone') {
+        next.customerPhone = sanitizePhoneInput(value);
+      }
+      if (key === 'currentOwnerSameAsCustomer') {
+        next.currentOwnerEditOn = false;
+      }
+      if (key === 'proposedOwnerSameAsCurrentOwner') {
+        next.proposedOwnerEditOn = false;
+      }
+      if (key === 'addressInspectionSameAsDocs') {
+        next.addressInspectionEditOn = false;
+      }
+      if (key === 'propertyInspectionPin') {
+        next.propertyInspectionPin = sanitizePinInput(value);
+      }
+      if (key === 'landmarkNA') {
+        next.landmark = value ? 'NA' : '';
+      }
+      if (key === 'latitude') {
+        next.latitude = sanitizeDecimalCoord(value);
+      }
+      if (key === 'longitude') {
+        next.longitude = sanitizeDecimalCoord(value);
+      }
+      if (key === 'identifiedThroughPhone') {
+        next.identifiedThroughPhone = sanitizePhoneInput(value);
+      }
+      if (key === 'identifiedThroughSelfCustomer') {
+        next.identifiedThroughEditOn = false;
+        if (!value && prev.identifiedThroughRelationship === 'Self (Customer)') {
+          next.identifiedThroughRelationship = '';
+        }
+      }
+      if (key === 'occupiedBy') {
+        if (value !== 'Vacant' && prev.occupiedBy === 'Vacant') {
+          next.occupiedSinceNA = false;
+          if (next.occupiedSince === 'NA') next.occupiedSince = '';
+        }
+      }
+      if (key === 'occupiedSinceNA' && next.occupiedBy !== 'Vacant') {
+        next.occupiedSince = value ? 'NA' : '';
+      }
+
+      return syncGeneralDetailsDerivedFields(next);
     });
   }, [profileOrgDetails]);
 
@@ -735,7 +1140,7 @@ export default function SuryodaySmallFinanceBank({
   const navSections = useMemo(
     () => [
       { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
-      { id: 'sec-surrounding', title: 'Surrounding Locality' },
+      { id: 'sec-general-details', title: 'A) General details' },
       { id: 'sec-property', title: 'Property Details & Boundaries' },
       { id: 'sec-structural', title: 'Structural Details' },
       { id: 'sec-documents', title: 'Document Details' },
@@ -965,58 +1370,378 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 2. Surrounding Locality */}
-          <div id="sec-surrounding">
-            <Section title="Surrounding Locality" number={2} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Within the Limitation of">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.withinLimitationOf}
-                    onChange={e => updateField('withinLimitationOf', e.target.value)}
-                    disabled={isReadOnly}
-                  />
+          {/* 2. A) General details */}
+          <div id="sec-general-details">
+            <Section title="A) General details" number={2} defaultOpen={true}>
+              {/* Container 1: General details (Unheaded Container - Light Mint Green #ECFDF5) */}
+              <div
+                className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                style={{ backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }}
+              >
+                {/* 1. Name of the customer (Fixed Text + Fixed Phone) */}
+                <Field label={<span className="text-[#1F2937]">1. Name of the customer</span>}>
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_240px] gap-3">
+                    <input
+                      type="text"
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                      value={form.customerFullName || ''}
+                      onChange={e => updateField('customerFullName', e.target.value)}
+                      disabled={isReadOnly}
+                      placeholder="Customer Name"
+                    />
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                      value={form.customerPhone || ''}
+                      onChange={e => updateField('customerPhone', e.target.value)}
+                      disabled={isReadOnly}
+                      placeholder="Phone / Mobile No."
+                    />
+                  </div>
                 </Field>
-                <Field label="Habitation in vicinity">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.habitationVicinity}
-                    onChange={e => updateField('habitationVicinity', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Classification of locality">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.classificationLocality}
-                    onChange={e => updateField('classificationLocality', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Approach Road condition">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.approachRoadCondition}
-                    onChange={e => updateField('approachRoadCondition', e.target.value)}
+                {/* 2. Name of current owner & 3. Name of Proposed owner */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                  {[
+                    {
+                      label: '2. Name of current owner',
+                      fieldKey: 'currentOwner',
+                      sameKey: 'currentOwnerSameAsCustomer',
+                      editKey: 'currentOwnerEditOn',
+                      sameLabel: 'Same as Customer',
+                      tooltip: 'Prefill from section A, "Name of the customer"',
+                      placeholder: 'Current Owner Name',
+                    },
+                    {
+                      label: '3. Name of Proposed owner',
+                      fieldKey: 'proposedOwner',
+                      sameKey: 'proposedOwnerSameAsCurrentOwner',
+                      editKey: 'proposedOwnerEditOn',
+                      sameLabel: 'Same as Current Owner',
+                      tooltip: 'Prefill from section A, "Name of current owner"',
+                      placeholder: 'Proposed Owner Name',
+                    },
+                  ].map(cfg => {
+                    const isSynced = !!form[cfg.sameKey];
+                    const isLocked = isSynced && !form[cfg.editKey];
+                    return (
+                      <Field
+                        key={cfg.fieldKey}
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">{cfg.label}</span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <SuryodayInlineCheckbox
+                                label={cfg.sameLabel}
+                                checked={isSynced}
+                                onChange={checked => updateField(cfg.sameKey, checked)}
+                                disabled={isReadOnly}
+                              />
+                              {isSynced && (
+                                <SuryodayEditSwitch
+                                  checked={!!form[cfg.editKey]}
+                                  onToggle={next => updateField(cfg.editKey, next)}
+                                  disabled={isReadOnly}
+                                />
+                              )}
+                            </div>
+                          </div>
+                        }
+                      >
+                        <SuryodayLockWrapper locked={isLocked} tooltip={cfg.tooltip}>
+                          <input
+                            type="text"
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                              isLocked ? 'pr-9 cursor-not-allowed' : ''
+                            } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                            value={form[cfg.fieldKey] || ''}
+                            onChange={e => updateField(cfg.fieldKey, e.target.value)}
+                            disabled={isReadOnly}
+                            readOnly={isLocked}
+                            title={isLocked ? cfg.tooltip : undefined}
+                            placeholder={cfg.placeholder}
+                          />
+                        </SuryodayLockWrapper>
+                      </Field>
+                    );
+                  })}
+                </div>
+
+                {/* 4. Property address (as per docs) */}
+                <Field label={<span className="text-[#1F2937]">4. Property address (as per docs)</span>}>
+                  <SuryodayAutoTextarea
+                    value={form.propertyAddressDocs || ''}
+                    onChange={val => updateField('propertyAddressDocs', val)}
                     disabled={isReadOnly}
+                    placeholder="Enter property address as per documents..."
                   />
                 </Field>
-                <Field label="Availability of civic amenities">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.amenitiesAvailability}
-                    onChange={e => updateField('amenitiesAvailability', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
+
+                {/* 5. Property address (on inspection) with Pin code */}
+                {(() => {
+                  const isInspAddrSynced = !!form.addressInspectionSameAsDocs;
+                  const isInspAddrLocked = isInspAddrSynced && !form.addressInspectionEditOn;
+                  const inspAddrTooltip = 'Prefill from section A, "Property address (as per docs)"';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            5. Property address (on inspection) with Pin code
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <SuryodayInlineCheckbox
+                              label="Same as Address (as per docs)"
+                              checked={isInspAddrSynced}
+                              onChange={checked => updateField('addressInspectionSameAsDocs', checked)}
+                              disabled={isReadOnly}
+                            />
+                            {isInspAddrSynced && (
+                              <SuryodayEditSwitch
+                                checked={!!form.addressInspectionEditOn}
+                                onToggle={next => updateField('addressInspectionEditOn', next)}
+                                disabled={isReadOnly}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      }
+                    >
+                      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_180px] gap-3 items-start">
+                        <SuryodayLockWrapper
+                          locked={isInspAddrLocked}
+                          tooltip={inspAddrTooltip}
+                          isTextarea={true}
+                        >
+                          <SuryodayAutoTextarea
+                            value={form.propertyAddressInspectionText || ''}
+                            onChange={val => updateField('propertyAddressInspectionText', val)}
+                            disabled={isReadOnly}
+                            readOnly={isInspAddrLocked}
+                            title={isInspAddrLocked ? inspAddrTooltip : undefined}
+                            className={isInspAddrLocked ? 'pr-9' : ''}
+                            placeholder="Enter property address on inspection..."
+                          />
+                        </SuryodayLockWrapper>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                          value={form.propertyInspectionPin || ''}
+                          onChange={e => updateField('propertyInspectionPin', e.target.value)}
+                          disabled={isReadOnly}
+                          placeholder="Pin Code (6-digit)"
+                        />
+                      </div>
+                    </Field>
+                  );
+                })()}
+
+                {/* 6. Landmark & 7. Latitude & Longitude */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                  <Field
+                    label={
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">6. Landmark</span>
+                        <SuryodayInlineCheckbox
+                          label="NA"
+                          checked={!!form.landmarkNA}
+                          onChange={checked => updateField('landmarkNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    }
+                  >
+                    <input
+                      type="text"
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                      value={form.landmarkNA ? 'NA' : (form.landmark || '')}
+                      onChange={e => updateField('landmark', e.target.value)}
+                      disabled={isReadOnly || !!form.landmarkNA}
+                      placeholder="Nearest landmark"
+                    />
+                  </Field>
+
+                  <Field label={<span className="text-[#1F2937]">7. Latitude & Longitude</span>}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                        value={form.latitude || ''}
+                        onChange={e => updateField('latitude', e.target.value)}
+                        disabled={isReadOnly}
+                        placeholder="Latitude (e.g. 20.2961)"
+                      />
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                        value={form.longitude || ''}
+                        onChange={e => updateField('longitude', e.target.value)}
+                        disabled={isReadOnly}
+                        placeholder="Longitude (e.g. 85.8245)"
+                      />
+                    </div>
+                  </Field>
+                </div>
+
+                {/* 8. Property identified through Along with Contact no & Relationship with the customer. */}
+                {(() => {
+                  const isIdentSelf = !!form.identifiedThroughSelfCustomer;
+                  const isIdentLocked = isIdentSelf && !form.identifiedThroughEditOn;
+                  const identTooltip = 'Prefill from section A, "Name of the customer"';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            8. Property identified through Along with Contact no & Relationship with the customer.
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <SuryodayInlineCheckbox
+                              label="Self (Customer)"
+                              checked={isIdentSelf}
+                              onChange={checked => updateField('identifiedThroughSelfCustomer', checked)}
+                              disabled={isReadOnly}
+                            />
+                            {isIdentSelf && (
+                              <SuryodayEditSwitch
+                                checked={!!form.identifiedThroughEditOn}
+                                onToggle={next => updateField('identifiedThroughEditOn', next)}
+                                disabled={isReadOnly}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      }
+                    >
+                      <SuryodayLockWrapper locked={isIdentLocked} tooltip={identTooltip}>
+                        <div
+                          className={`grid grid-cols-1 md:grid-cols-3 gap-3 ${
+                            isIdentLocked ? 'pr-8' : ''
+                          }`}
+                          title={isIdentLocked ? identTooltip : undefined}
+                        >
+                          <input
+                            type="text"
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                              isIdentLocked || isReadOnly ? 'cursor-not-allowed' : ''
+                            }`}
+                            value={form.identifiedThroughName || ''}
+                            onChange={e => updateField('identifiedThroughName', e.target.value)}
+                            disabled={isReadOnly}
+                            readOnly={isIdentLocked}
+                            title={isIdentLocked ? identTooltip : undefined}
+                            placeholder="Person Name"
+                          />
+                          <input
+                            type="tel"
+                            inputMode="numeric"
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                              isIdentLocked || isReadOnly ? 'cursor-not-allowed' : ''
+                            }`}
+                            value={form.identifiedThroughPhone || ''}
+                            onChange={e => updateField('identifiedThroughPhone', e.target.value)}
+                            disabled={isReadOnly}
+                            readOnly={isIdentLocked}
+                            title={isIdentLocked ? identTooltip : undefined}
+                            placeholder="Contact No."
+                          />
+                          <input
+                            type="text"
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                              isIdentLocked || isReadOnly ? 'cursor-not-allowed' : ''
+                            }`}
+                            value={form.identifiedThroughRelationship || ''}
+                            onChange={e => updateField('identifiedThroughRelationship', e.target.value)}
+                            disabled={isReadOnly}
+                            readOnly={isIdentLocked}
+                            title={isIdentLocked ? identTooltip : undefined}
+                            placeholder="Relationship with customer"
+                          />
+                        </div>
+                      </SuryodayLockWrapper>
+                    </Field>
+                  );
+                })()}
+
+                {/* 9. Property currently occupied by & 10. If occupied, then since when */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                  <Field
+                    label={
+                      <span className="text-[#1F2937]">
+                        9. Property currently occupied by (owner/self/tenant/vacant)
+                      </span>
+                    }
+                  >
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {SURYODAY_OCCUPIED_OPTIONS.map(option => {
+                        const isSelected = form.occupiedBy === option;
+                        return (
+                          <label
+                            key={option}
+                            className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-xs font-semibold transition-all select-none !bg-white !text-[#1F2937] ${
+                              isSelected
+                                ? 'border-emerald-600 ring-2 ring-emerald-500/25'
+                                : 'border-gray-300 hover:border-gray-400'
+                            } ${isReadOnly ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`}
+                          >
+                            <input
+                              type="radio"
+                              name="suryoday-occupied-by"
+                              value={option}
+                              checked={isSelected}
+                              onChange={() => updateField('occupiedBy', option)}
+                              disabled={isReadOnly}
+                              className="w-3.5 h-3.5 text-emerald-600 focus:ring-emerald-500"
+                            />
+                            <span>{option}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </Field>
+
+                  {(() => {
+                    const isVacantOccupied = form.occupiedBy === 'Vacant';
+                    const isOccupiedSinceNA = isVacantOccupied || !!form.occupiedSinceNA;
+                    return (
+                      <Field
+                        label={
+                          <div className="flex items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">10. If occupied, then since when</span>
+                            <div
+                              title={
+                                isVacantOccupied
+                                  ? 'Auto-set to NA when occupied by Vacant'
+                                  : undefined
+                              }
+                            >
+                              <SuryodayInlineCheckbox
+                                label="NA"
+                                checked={isOccupiedSinceNA}
+                                onChange={checked => updateField('occupiedSinceNA', checked)}
+                                disabled={isReadOnly || isVacantOccupied}
+                              />
+                            </div>
+                          </div>
+                        }
+                      >
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                          value={isOccupiedSinceNA ? 'NA' : (form.occupiedSince || '')}
+                          onChange={e => updateField('occupiedSince', e.target.value)}
+                          disabled={isReadOnly || isOccupiedSinceNA}
+                          placeholder="e.g. 2018 or Since 5 years"
+                        />
+                      </Field>
+                    );
+                  })()}
+                </div>
               </div>
             </Section>
           </div>
