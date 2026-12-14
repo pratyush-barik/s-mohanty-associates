@@ -916,13 +916,15 @@ const syncAreaLandBuildingDerivedFields = (next: any): any => {
 };
 
 const applyAllSuryodayDerivedFields = (next: any): any =>
-  syncFlatAreaSectionDerivedFields(
-    syncLandAndBuildingValuationDerivedFields(
-      syncAreaLandBuildingDerivedFields(
-        syncValuationSectionDerivedFields(
-          syncDocumentsDetailsDerivedFields(
-            syncStructuralDetailsDerivedFields(
-              syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+  syncSalesComparisonDerivedFields(
+    syncFlatAreaSectionDerivedFields(
+      syncLandAndBuildingValuationDerivedFields(
+        syncAreaLandBuildingDerivedFields(
+          syncValuationSectionDerivedFields(
+            syncDocumentsDetailsDerivedFields(
+              syncStructuralDetailsDerivedFields(
+                syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+              )
             )
           )
         )
@@ -1110,6 +1112,63 @@ const syncFlatAreaSectionDerivedFields = (next: any): any => {
       next[field] = 'NA';
     }
   });
+
+  return next;
+};
+
+const syncSalesComparisonDerivedFields = (next: any): any => {
+  if (next.salesSkipNA) {
+    next.salesSbua = '0';
+    next.salesRate = '0';
+    next.salesAmenities = '0';
+    next.salesPresentMarketValue = '0';
+    next.salesFmvCompleted = '0';
+    next.salesStage = '0';
+    next.salesFmvPresent = '0';
+    next.salesDistressVal = '0';
+    next.salesInsuranceValNA = false;
+    next.salesInsuranceVal = '0';
+    return next;
+  }
+
+  const { totalProgress } = computeScheduleITotals(next.scheduleIRows || []);
+
+  if (!next.salesPresentMarketValueEditOn) {
+    const sbuaNum = isNALikeValue(next.salesSbua) ? 0 : parseSafeFloat(next.salesSbua);
+    const rateNum = isNALikeValue(next.salesRate) ? 0 : parseSafeFloat(next.salesRate);
+    const amenNum = isNALikeValue(next.salesAmenities) ? 0 : parseSafeFloat(next.salesAmenities);
+    const presentMkt = sumDecimals([multiplyExactDecimals(sbuaNum, rateNum), amenNum]);
+    next.salesPresentMarketValue = formatCompactDecimal(presentMkt);
+  }
+
+  if (!next.salesFmvCompletedEditOn) {
+    next.salesFmvCompleted = next.salesPresentMarketValue || '0';
+  }
+
+  if (!next.salesStageEditOn) {
+    next.salesStage = totalProgress;
+  }
+
+  if (!next.salesFmvPresentEditOn) {
+    const fmvCompNum = isNALikeValue(next.salesFmvCompleted)
+      ? 0
+      : parseSafeFloat(next.salesFmvCompleted);
+    const stageNum = isNALikeValue(next.salesStage) ? 100 : parseSafeFloat(next.salesStage);
+    next.salesFmvPresent = formatCompactDecimal(
+      calculatePercentageValue(fmvCompNum, stageNum)
+    );
+  }
+
+  if (!next.salesDistressValEditOn) {
+    const fmvPresNum = isNALikeValue(next.salesFmvPresent)
+      ? 0
+      : parseSafeFloat(next.salesFmvPresent);
+    next.salesDistressVal = formatCompactDecimal(calculatePercentageValue(fmvPresNum, 80));
+  }
+
+  if (next.salesInsuranceValNA) {
+    next.salesInsuranceVal = 'NA';
+  }
 
   return next;
 };
@@ -1653,6 +1712,29 @@ export default function SuryodaySmallFinanceBank({
     const initFlatDevNA = initFlatSkipNA || (f.flatDeviationNA !== undefined ? !!f.flatDeviationNA : isNALikeValue(f.flatDeviation));
     const initFlatRiskNA = initFlatSkipNA || (f.flatRiskDemolitionNA !== undefined ? !!f.flatRiskDemolitionNA : isNALikeValue(f.flatRiskDemolition));
 
+    // Section J: Valuation - By Sales Comparison Approach initialization
+    const initSalesSkipNA = !!f.salesSkipNA;
+    const initSalesSbua = f.salesSbua !== undefined ? String(f.salesSbua) : '';
+    const initSalesRate = f.salesRate !== undefined ? String(f.salesRate) : '';
+    const initSalesAmenities = f.salesAmenities !== undefined ? String(f.salesAmenities) : '';
+    const legacySalesStage = String(f.salesStage ?? '').replace(/%/g, '').trim();
+    const initSalesStageEditOn =
+      f.salesStageEditOn !== undefined
+        ? !!f.salesStageEditOn
+        : Boolean(
+            !initSalesSkipNA &&
+              legacySalesStage !== '' &&
+              legacySalesStage !== initScheduleTotals.totalProgress
+          );
+    const initSalesInsuranceNA =
+      !initSalesSkipNA &&
+      (f.salesInsuranceValNA !== undefined
+        ? !!f.salesInsuranceValNA
+        : isNALikeValue(f.salesInsuranceVal));
+    const initSalesInsuranceVal = initSalesInsuranceNA
+      ? 'NA'
+      : (f.salesInsuranceVal !== undefined ? String(f.salesInsuranceVal) : '');
+
     return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
@@ -1869,14 +1951,22 @@ export default function SuryodaySmallFinanceBank({
       flatRiskDemolitionNA: initFlatRiskNA,
 
       // Section J: Valuation - By Sales Comparison Approach
-      salesSbua: f.salesSbua || '0',
-      salesRate: f.salesRate || '0',
-      salesAmenities: f.salesAmenities || '0',
-      salesFmvCompleted: f.salesFmvCompleted || '',
-      salesStage: f.salesStage || '',
-      salesFmvPresent: f.salesFmvPresent || '',
-      salesDistressVal: f.salesDistressVal || '',
-      salesInsuranceVal: f.salesInsuranceVal || '',
+      salesSkipNA: initSalesSkipNA,
+      salesSbua: initSalesSbua,
+      salesRate: initSalesRate,
+      salesAmenities: initSalesAmenities,
+      salesPresentMarketValue: String(f.salesPresentMarketValue ?? ''),
+      salesPresentMarketValueEditOn: !!f.salesPresentMarketValueEditOn,
+      salesFmvCompleted: String(f.salesFmvCompleted ?? ''),
+      salesFmvCompletedEditOn: !!f.salesFmvCompletedEditOn,
+      salesStage: initSalesStageEditOn ? legacySalesStage : initScheduleTotals.totalProgress,
+      salesStageEditOn: initSalesStageEditOn,
+      salesFmvPresent: String(f.salesFmvPresent ?? ''),
+      salesFmvPresentEditOn: !!f.salesFmvPresentEditOn,
+      salesDistressVal: String(f.salesDistressVal ?? ''),
+      salesDistressValEditOn: !!f.salesDistressValEditOn,
+      salesInsuranceVal: initSalesInsuranceVal,
+      salesInsuranceValNA: initSalesInsuranceNA,
 
       // Section K & L: Observation & Remarks
       observations: f.observations || '',
@@ -2216,6 +2306,52 @@ export default function SuryodaySmallFinanceBank({
         }
       });
 
+      // Section J: Sales Comparison Approach constraints & skip-all
+      if (key === 'salesSkipNA') {
+        if (!value) {
+          next.salesSbua = '';
+          next.salesRate = '';
+          next.salesAmenities = '';
+          next.salesPresentMarketValueEditOn = false;
+          next.salesFmvCompletedEditOn = false;
+          next.salesStageEditOn = false;
+          next.salesFmvPresentEditOn = false;
+          next.salesDistressValEditOn = false;
+          next.salesInsuranceValNA = false;
+          next.salesInsuranceVal = '';
+        }
+      }
+      if (key === 'salesSbua') {
+        next.salesSbua = sanitizePositiveFloat(value);
+      }
+      if (key === 'salesRate') {
+        next.salesRate = sanitizePositiveFloat(value);
+      }
+      if (key === 'salesAmenities') {
+        next.salesAmenities = sanitizePositiveFloat(value);
+      }
+      if (key === 'salesPresentMarketValue') {
+        next.salesPresentMarketValue = sanitizePositiveFloat(value);
+      }
+      if (key === 'salesFmvCompleted') {
+        next.salesFmvCompleted = sanitizePositiveFloat(value);
+      }
+      if (key === 'salesStage') {
+        next.salesStage = sanitizePercentage(value);
+      }
+      if (key === 'salesFmvPresent') {
+        next.salesFmvPresent = sanitizePositiveFloat(value);
+      }
+      if (key === 'salesDistressVal') {
+        next.salesDistressVal = sanitizePositiveFloat(value);
+      }
+      if (key === 'salesInsuranceVal') {
+        next.salesInsuranceVal = sanitizePositiveFloat(value);
+      }
+      if (key === 'salesInsuranceValNA') {
+        next.salesInsuranceVal = value ? 'NA' : '';
+      }
+
       return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
@@ -2381,7 +2517,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-area-land-building', title: 'G) Area details for Land & Building (Min. Area to be consider for Valuation )' },
       { id: 'sec-valuation-land-building', title: 'H) Valuation - By Land & Building Method :' },
       { id: 'sec-flat-area', title: 'I) Area details for flat/shop/office/floor (Min. Area to be consider for Valuation )' },
-      { id: 'sec-observations', title: 'Observations & Remarks' },
+      { id: 'sec-valuation-sales-comparison', title: 'J) Valuation - By Sales Comparison Approach' },
       { id: 'sec-marketability', title: 'Marketability & Declaration' },
       { id: 'sec-schedule-i', title: 'Schedule I - Stage of Construction' },
       { id: 'sec-documents-annexure', title: 'Documents' },
@@ -4867,28 +5003,284 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 11. Observations & Remarks */}
-          <div id="sec-observations">
-            <Section title="Observations & Remarks" number={11} defaultOpen={true}>
-              <Field label="Specific Observations">
-                <textarea
-                  rows={3}
-                  className={`${inputCls} text-justify`}
-                  value={form.observations}
-                  onChange={e => updateField('observations', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
+          {/* 11. J) Valuation - By Sales Comparison Approach */}
+          <div id="sec-valuation-sales-comparison">
+            <Section
+              title="J) Valuation - By Sales Comparison Approach"
+              number={11}
+              defaultOpen={true}
+            >
+              <div className="space-y-4">
+                {/* Table 1: Sales Comparison Approach (Single-Row Table - Light Azure #EFF6FF) */}
+                <div
+                  className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+                  style={{ backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' }}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-sm font-bold text-[#1F2937]">
+                      Sales Comparison Approach
+                    </h3>
+                    <SuryodayInlineCheckbox
+                      label="NA (Skip Sales Comparison Approach)"
+                      checked={!!form.salesSkipNA}
+                      onChange={checked => updateField('salesSkipNA', checked)}
+                      disabled={isReadOnly}
+                    />
+                  </div>
 
-              <Field label="Comprehensive Remarks & Valuer Opinion">
-                <textarea
-                  rows={6}
-                  className={`${inputCls} text-justify`}
-                  value={form.remarks}
-                  onChange={e => updateField('remarks', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
+                  <div className="overflow-x-auto rounded-lg border border-[#BFDBFE] bg-white">
+                    <table className="w-full text-sm text-left">
+                      <thead className="bg-[#EFF6FF]/70 text-[#1F2937] font-semibold border-b border-[#BFDBFE]">
+                        <tr>
+                          <th className="px-4 py-2.5">Super Built-Up Area (Sq. Ft.)</th>
+                          <th className="px-4 py-2.5">Rate adopted</th>
+                          <th className="px-4 py-2.5">Other Amenities</th>
+                          <th className="px-4 py-2.5">Present Market value</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr className="align-bottom">
+                          <td className="px-3 py-3 min-w-[160px]">
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                              value={form.salesSkipNA ? '0' : (form.salesSbua || '')}
+                              onChange={e => updateField('salesSbua', e.target.value)}
+                              disabled={isReadOnly || !!form.salesSkipNA}
+                              placeholder="0"
+                            />
+                          </td>
+                          <td className="px-3 py-3 min-w-[155px]">
+                            <div className="relative">
+                              <span className="absolute inset-y-0 left-3 flex items-center text-xs font-semibold text-gray-500 pointer-events-none">
+                                ₹
+                              </span>
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                className="w-full pl-7 pr-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                                value={form.salesSkipNA ? '0' : (form.salesRate || '')}
+                                onChange={e => updateField('salesRate', e.target.value)}
+                                disabled={isReadOnly || !!form.salesSkipNA}
+                                placeholder="0"
+                              />
+                            </div>
+                          </td>
+                          <td className="px-3 py-3 min-w-[155px]">
+                            <div className="relative">
+                              <span className="absolute inset-y-0 left-3 flex items-center text-xs font-semibold text-gray-500 pointer-events-none">
+                                ₹
+                              </span>
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                className="w-full pl-7 pr-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                                value={form.salesSkipNA ? '0' : (form.salesAmenities || '')}
+                                onChange={e => updateField('salesAmenities', e.target.value)}
+                                disabled={isReadOnly || !!form.salesSkipNA}
+                                placeholder="0"
+                              />
+                            </div>
+                          </td>
+                          <td className="px-3 py-3 space-y-1.5 min-w-[200px]">
+                            <div className="flex justify-end">
+                              <SuryodayEditSwitch
+                                checked={!!form.salesPresentMarketValueEditOn}
+                                onToggle={next =>
+                                  updateField('salesPresentMarketValueEditOn', next)
+                                }
+                                disabled={isReadOnly || !!form.salesSkipNA}
+                              />
+                            </div>
+                            <SuryodayAutoCurrencyBox
+                              value={form.salesPresentMarketValue || '0'}
+                              onChange={val => updateField('salesPresentMarketValue', val)}
+                              locked={!form.salesSkipNA && !form.salesPresentMarketValueEditOn}
+                              tooltip="Auto calculating from (Super Built-Up Area (Sq. Ft.) * Rate adopted) + Other Amenities"
+                              disabled={isReadOnly || !!form.salesSkipNA}
+                            />
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Container 1: Sales Comparison Summary (Unheaded Container - Light Emerald #F0FDF4) */}
+                <div
+                  className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+                  style={{ backgroundColor: '#F0FDF4', borderColor: '#BBF7D0' }}
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                    {/* 1. Fair Market Value of the property after 100% Completed */}
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            1. Fair Market Value of the property after 100% Completed
+                          </span>
+                          <SuryodayEditSwitch
+                            checked={!!form.salesFmvCompletedEditOn}
+                            onToggle={next => updateField('salesFmvCompletedEditOn', next)}
+                            disabled={isReadOnly || !!form.salesSkipNA}
+                          />
+                        </div>
+                      }
+                    >
+                      <SuryodayAutoCurrencyBox
+                        value={form.salesFmvCompleted || '0'}
+                        onChange={val => updateField('salesFmvCompleted', val)}
+                        locked={!form.salesSkipNA && !form.salesFmvCompletedEditOn}
+                        tooltip='Prefill from section J, "Present Market value"'
+                        disabled={isReadOnly || !!form.salesSkipNA}
+                      />
+                    </Field>
+
+                    {/* 2. Stage of Construction */}
+                    {(() => {
+                      const isStageLocked = !form.salesSkipNA && !form.salesStageEditOn;
+                      const stageTooltip =
+                        'Prefill from section Schedule I, "Total - Progress"';
+                      return (
+                        <Field
+                          label={
+                            <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                              <span className="text-[#1F2937]">
+                                2. Stage of Construction
+                              </span>
+                              <SuryodayEditSwitch
+                                checked={!!form.salesStageEditOn}
+                                onToggle={next => updateField('salesStageEditOn', next)}
+                                disabled={isReadOnly || !!form.salesSkipNA}
+                              />
+                            </div>
+                          }
+                        >
+                          <div
+                            className={`relative ${isStageLocked ? 'cursor-help' : ''}`}
+                            title={isStageLocked ? stageTooltip : undefined}
+                          >
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all ${
+                                isStageLocked ? 'pr-14 cursor-not-allowed' : 'pr-9'
+                              } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                              value={form.salesSkipNA ? '0' : (form.salesStage || '')}
+                              onChange={e => updateField('salesStage', e.target.value)}
+                              disabled={isReadOnly || !!form.salesSkipNA}
+                              readOnly={isStageLocked}
+                              title={isStageLocked ? stageTooltip : undefined}
+                              placeholder="0"
+                            />
+                            <div className="absolute inset-y-0 right-3 flex items-center gap-1.5">
+                              {isStageLocked && (
+                                <span
+                                  className="cursor-help flex items-center"
+                                  title={stageTooltip}
+                                >
+                                  <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                                </span>
+                              )}
+                              <span className="text-xs font-semibold text-gray-500 pointer-events-none">
+                                %
+                              </span>
+                            </div>
+                          </div>
+                        </Field>
+                      );
+                    })()}
+
+                    {/* 3 & 4: Present FMV & Forced/Distress Sale Value */}
+                    {[
+                      {
+                        label:
+                          '3. Fair Market Value of the Property as on Present Stage of Construction.',
+                        fieldKey: 'salesFmvPresent',
+                        editKey: 'salesFmvPresentEditOn',
+                        tooltip:
+                          'Auto calculating from Fair Market Value of the property after 100% Completed * Stage of Construction',
+                      },
+                      {
+                        label:
+                          '4. Forced/distress sale value (80%) on Present Fair Market Value.',
+                        fieldKey: 'salesDistressVal',
+                        editKey: 'salesDistressValEditOn',
+                        tooltip:
+                          'Auto calculating from 0.80 * Fair Market Value of the Property as on Present Stage of Construction',
+                      },
+                    ].map(cfg => (
+                      <Field
+                        key={cfg.fieldKey}
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">{cfg.label}</span>
+                            <SuryodayEditSwitch
+                              checked={!!form[cfg.editKey]}
+                              onToggle={next => updateField(cfg.editKey, next)}
+                              disabled={isReadOnly || !!form.salesSkipNA}
+                            />
+                          </div>
+                        }
+                      >
+                        <SuryodayAutoCurrencyBox
+                          value={form[cfg.fieldKey] || '0'}
+                          onChange={val => updateField(cfg.fieldKey, val)}
+                          locked={!form.salesSkipNA && !form[cfg.editKey]}
+                          tooltip={cfg.tooltip}
+                          disabled={isReadOnly || !!form.salesSkipNA}
+                        />
+                      </Field>
+                    ))}
+
+                    {/* 5. Replacement value for insurance purposes */}
+                    <Field
+                      span={2}
+                      label={
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            5. Replacement value for insurance purposes
+                          </span>
+                          <SuryodayInlineCheckbox
+                            label="NA"
+                            checked={!!form.salesInsuranceValNA}
+                            onChange={checked => updateField('salesInsuranceValNA', checked)}
+                            disabled={isReadOnly || !!form.salesSkipNA}
+                          />
+                        </div>
+                      }
+                    >
+                      <div className="relative">
+                        {!form.salesInsuranceValNA && (
+                          <span className="absolute inset-y-0 left-3 flex items-center text-xs font-semibold text-gray-500 pointer-events-none">
+                            ₹
+                          </span>
+                        )}
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          className={`w-full py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all ${
+                            form.salesInsuranceValNA ? 'px-3' : 'pl-7 pr-3'
+                          }`}
+                          value={
+                            form.salesSkipNA
+                              ? '0'
+                              : form.salesInsuranceValNA
+                              ? 'NA'
+                              : (form.salesInsuranceVal || '')
+                          }
+                          onChange={e => updateField('salesInsuranceVal', e.target.value)}
+                          disabled={
+                            isReadOnly || !!form.salesSkipNA || !!form.salesInsuranceValNA
+                          }
+                          placeholder="0"
+                        />
+                      </div>
+                    </Field>
+                  </div>
+                </div>
+              </div>
             </Section>
           </div>
 
