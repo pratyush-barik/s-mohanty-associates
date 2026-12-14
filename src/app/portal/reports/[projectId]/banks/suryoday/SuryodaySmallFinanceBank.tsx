@@ -573,6 +573,7 @@ function SuryodayDropdownWithCustom({
   options,
   onChange,
   disabled = false,
+  isNA = false,
   locked = false,
   lockTooltip,
   placeholder = '-- Select --',
@@ -582,27 +583,36 @@ function SuryodayDropdownWithCustom({
   options: readonly string[];
   onChange: (val: string) => void;
   disabled?: boolean;
+  isNA?: boolean;
   locked?: boolean;
   lockTooltip?: string;
   placeholder?: string;
   customPlaceholder?: string;
 }) {
   const [customMode, setCustomMode] = useState<boolean>(() =>
-    Boolean(value && !options.includes(value))
+    Boolean(!isNA && value && !options.includes(value))
   );
 
   useEffect(() => {
-    if (value && options.includes(value)) {
+    if (isNA) {
+      setCustomMode(false);
+    } else if (value && options.includes(value)) {
       setCustomMode(false);
     } else if (value && !options.includes(value)) {
       setCustomMode(true);
     } else if (locked && !value) {
       setCustomMode(false);
     }
-  }, [value, options, locked]);
+  }, [value, options, locked, isNA]);
 
-  const selectValue = customMode ? '__CUSTOM__' : (options.includes(value) ? value : '');
-  const isControlLocked = disabled || locked;
+  const selectValue = isNA
+    ? '__NA__'
+    : customMode
+    ? '__CUSTOM__'
+    : options.includes(value)
+    ? value
+    : '';
+  const isControlLocked = disabled || locked || isNA;
 
   return (
     <div
@@ -614,7 +624,7 @@ function SuryodayDropdownWithCustom({
           <select
             className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all ${
               locked ? 'pr-12' : ''
-            }`}
+            } ${isNA ? 'disabled:text-gray-500' : ''}`}
             value={selectValue}
             onChange={e => {
               const picked = e.target.value;
@@ -629,6 +639,7 @@ function SuryodayDropdownWithCustom({
             disabled={isControlLocked}
             title={locked && lockTooltip ? lockTooltip : undefined}
           >
+            {isNA && <option value="__NA__">NA</option>}
             <option value="">{placeholder}</option>
             {options.map(opt => (
               <option key={opt} value={opt}>
@@ -709,6 +720,111 @@ const syncPropertyDetailsDerivedFields = (next: any): any => {
     next.boundaryRemark = 'NA';
   } else if (!next.boundaryRemarkEditOn) {
     next.boundaryRemark = SURYODAY_DEFAULT_BOUNDARY_REMARK;
+  }
+
+  return next;
+};
+
+const SURYODAY_STRUCTURE_TYPE_OPTIONS = [
+  'RCC framed structure',
+  'Load bearing structure',
+  'Composite structure',
+  'Asbestos / Tin Shed',
+] as const;
+
+const SURYODAY_QUALITY_CONSTRUCTION_OPTIONS = [
+  'Excellent',
+  'Good',
+  'Average',
+  'Below Average',
+  'Poor',
+] as const;
+
+const parseFloorsSiteAndPlan = (raw: any): { site: string; plan: string } => {
+  const s = String(raw ?? '').trim();
+  if (!s) return { site: '', plan: '' };
+  const explicitMatch = s.match(/Site\s*:\s*(.*?)(?:[,;/|]+\s*Plan\s*:\s*(.*))?$/i);
+  if (explicitMatch && (explicitMatch[1] !== undefined || explicitMatch[2] !== undefined)) {
+    return {
+      site: (explicitMatch[1] || '').trim(),
+      plan: (explicitMatch[2] || '').trim(),
+    };
+  }
+  return { site: s, plan: '' };
+};
+
+const composeFloorsSiteAndPlan = (site: string, plan: string): string => {
+  const s = String(site || '').trim();
+  const p = String(plan || '').trim();
+  if (s && p) return `Site: ${s}, Plan: ${p}`;
+  if (s) return s;
+  if (p) return `Plan: ${p}`;
+  return '';
+};
+
+const computeScheduleITotals = (
+  rows: ScheduleRow[] = []
+): { totalProgress: string; totalRecommend: string } => {
+  let prog = 0;
+  let rec = 0;
+  (rows || []).forEach(r => {
+    prog = sumDecimals([prog, parseSafeFloat(r.progress)]);
+    rec = sumDecimals([rec, parseSafeFloat(r.recommend)]);
+  });
+  return {
+    totalProgress: String(prog),
+    totalRecommend: String(rec),
+  };
+};
+
+const computeFutureLifeFromAge = (ageRaw: any): string => {
+  const s = String(ageRaw ?? '').trim();
+  if (!s || /^n\/?a$/i.test(s)) return '';
+  const num = parseFloat(s.replace(/[^0-9.]/g, ''));
+  if (isNaN(num)) return '';
+  const diff = Math.max(0, 60 - num);
+  return Number(diff.toFixed(2)).toString();
+};
+
+const syncStructuralDetailsDerivedFields = (next: any): any => {
+  if (next.typeOfStructureNA) {
+    next.typeOfStructure = 'NA';
+  }
+
+  if (next.noOfFloorsPlanNotProvided) {
+    next.noOfFloorsPlan = 'Plan not provided';
+  } else if (next.noOfFloorsPlanNA) {
+    next.noOfFloorsPlan = 'NA';
+  }
+  next.noOfFloorsSiteAndPlan = composeFloorsSiteAndPlan(
+    next.noOfFloorsSite || '',
+    next.noOfFloorsPlan || ''
+  );
+
+  if (next.noOfWingsNA) next.noOfWings = 'NA';
+  if (next.noOfFlatsPerFloorNA) next.noOfFlatsPerFloor = 'NA';
+  if (next.noOfLiftsNA) next.noOfLifts = 'NA';
+
+  const { totalProgress, totalRecommend } = computeScheduleITotals(next.scheduleIRows || []);
+  if (!next.constructionProgressEditOn) {
+    next.constructionProgress = totalProgress;
+  }
+  if (!next.constructionRecommendEditOn) {
+    next.constructionRecommend = totalRecommend;
+  }
+
+  if (next.ageOfPropertyNA) {
+    next.ageOfProperty = 'NA';
+  }
+  if (next.futureLifeNA) {
+    next.futureLife = 'NA';
+  } else if (!next.futureLifeEditOn) {
+    next.futureLife = computeFutureLifeFromAge(next.ageOfProperty);
+  }
+  next.residualAge = next.futureLife || '';
+
+  if (next.qualityOfConstructionNA) {
+    next.qualityOfConstruction = 'NA';
   }
 
   return next;
@@ -914,7 +1030,100 @@ export default function SuryodaySmallFinanceBank({
           ? (f.boundaryRemark || '')
           : SURYODAY_DEFAULT_BOUNDARY_REMARK);
 
-    return syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields({
+    // Section D: Structural details initialization
+    const initScheduleIRows = f.scheduleIRows || DEFAULT_SCHEDULE_ROWS;
+    const initScheduleTotals = computeScheduleITotals(initScheduleIRows);
+
+    const initTypeOfStructureNA =
+      f.typeOfStructureNA !== undefined
+        ? !!f.typeOfStructureNA
+        : String(f.typeOfStructure || '').trim().toUpperCase() === 'NA';
+    const initTypeOfStructure = initTypeOfStructureNA ? 'NA' : (f.typeOfStructure || '');
+
+    const parsedLegacyFloors = parseFloorsSiteAndPlan(f.noOfFloorsSiteAndPlan);
+    const initNoOfFloorsSite =
+      f.noOfFloorsSite !== undefined ? f.noOfFloorsSite : parsedLegacyFloors.site;
+    const initNoOfFloorsPlanRaw =
+      f.noOfFloorsPlan !== undefined ? f.noOfFloorsPlan : parsedLegacyFloors.plan;
+    const initNoOfFloorsPlanNotProvided =
+      f.noOfFloorsPlanNotProvided !== undefined
+        ? !!f.noOfFloorsPlanNotProvided
+        : /plan\s*not\s*provided/i.test(String(initNoOfFloorsPlanRaw || ''));
+    const initNoOfFloorsPlanNA =
+      !initNoOfFloorsPlanNotProvided &&
+      (f.noOfFloorsPlanNA !== undefined
+        ? !!f.noOfFloorsPlanNA
+        : /^n\/?a$/i.test(String(initNoOfFloorsPlanRaw || '').trim()));
+    const initNoOfFloorsPlan = initNoOfFloorsPlanNotProvided
+      ? 'Plan not provided'
+      : initNoOfFloorsPlanNA
+      ? 'NA'
+      : initNoOfFloorsPlanRaw;
+
+    const initNoOfWingsNA =
+      f.noOfWingsNA !== undefined ? !!f.noOfWingsNA : /^n\/?a$/i.test(String(f.noOfWings || '').trim());
+    const initNoOfWings = initNoOfWingsNA ? 'NA' : (f.noOfWings || '');
+
+    const initNoOfFlatsPerFloorNA =
+      f.noOfFlatsPerFloorNA !== undefined
+        ? !!f.noOfFlatsPerFloorNA
+        : /^n\/?a$/i.test(String(f.noOfFlatsPerFloor || '').trim());
+    const initNoOfFlatsPerFloor = initNoOfFlatsPerFloorNA ? 'NA' : (f.noOfFlatsPerFloor || '');
+
+    const initNoOfLiftsNA =
+      f.noOfLiftsNA !== undefined ? !!f.noOfLiftsNA : /^n\/?a$/i.test(String(f.noOfLifts || '').trim());
+    const initNoOfLifts = initNoOfLiftsNA ? 'NA' : (f.noOfLifts || '');
+
+    const legacyProg = String(f.constructionProgress ?? '').replace(/%/g, '').trim();
+    const initConstructionProgressEditOn =
+      f.constructionProgressEditOn !== undefined
+        ? !!f.constructionProgressEditOn
+        : Boolean(legacyProg !== '' && legacyProg !== initScheduleTotals.totalProgress);
+    const initConstructionProgress = initConstructionProgressEditOn
+      ? legacyProg
+      : initScheduleTotals.totalProgress;
+
+    const legacyRec = String(f.constructionRecommend ?? '').replace(/%/g, '').trim();
+    const initConstructionRecommendEditOn =
+      f.constructionRecommendEditOn !== undefined
+        ? !!f.constructionRecommendEditOn
+        : Boolean(legacyRec !== '' && legacyRec !== initScheduleTotals.totalRecommend);
+    const initConstructionRecommend = initConstructionRecommendEditOn
+      ? legacyRec
+      : initScheduleTotals.totalRecommend;
+
+    const initAgeOfPropertyNA =
+      f.ageOfPropertyNA !== undefined
+        ? !!f.ageOfPropertyNA
+        : /^n\/?a$/i.test(String(f.ageOfProperty || '').trim());
+    const initAgeOfProperty = initAgeOfPropertyNA
+      ? 'NA'
+      : sanitizePositiveFloat(f.ageOfProperty || '');
+
+    const legacyFutureRaw = f.futureLife !== undefined ? f.futureLife : f.residualAge;
+    const initFutureLifeNA =
+      f.futureLifeNA !== undefined
+        ? !!f.futureLifeNA
+        : /^n\/?a$/i.test(String(legacyFutureRaw || '').trim());
+    const legacyFutureNum = initFutureLifeNA ? 'NA' : sanitizePositiveFloat(legacyFutureRaw || '');
+    const autoFutureLife = computeFutureLifeFromAge(initAgeOfProperty);
+    const initFutureLifeEditOn =
+      f.futureLifeEditOn !== undefined
+        ? !!f.futureLifeEditOn
+        : Boolean(!initFutureLifeNA && legacyFutureNum !== '' && legacyFutureNum !== autoFutureLife);
+    const initFutureLife = initFutureLifeNA
+      ? 'NA'
+      : initFutureLifeEditOn
+      ? legacyFutureNum
+      : autoFutureLife;
+
+    const initQualityNA =
+      f.qualityOfConstructionNA !== undefined
+        ? !!f.qualityOfConstructionNA
+        : /^n\/?a$/i.test(String(f.qualityOfConstruction || '').trim());
+    const initQuality = initQualityNA ? 'NA' : (f.qualityOfConstruction || 'Good');
+
+    return syncStructuralDetailsDerivedFields(syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
       bankNameEditOn: !!f.bankNameEditOn,
@@ -999,16 +1208,31 @@ export default function SuryodaySmallFinanceBank({
       plotDemarcated: f.plotDemarcated || 'No',
 
       // Section D: Structural details
-      typeOfStructure: f.typeOfStructure || '',
-      noOfFloorsSiteAndPlan: f.noOfFloorsSiteAndPlan || '',
-      noOfWings: f.noOfWings || '',
-      noOfFlatsPerFloor: f.noOfFlatsPerFloor || '',
-      noOfLifts: f.noOfLifts || '',
-      constructionProgress: f.constructionProgress || '',
-      constructionRecommend: f.constructionRecommend || '',
-      ageOfProperty: f.ageOfProperty || '',
-      residualAge: f.residualAge || '',
-      qualityOfConstruction: f.qualityOfConstruction || 'Good',
+      typeOfStructure: initTypeOfStructure,
+      typeOfStructureNA: initTypeOfStructureNA,
+      noOfFloorsSite: initNoOfFloorsSite,
+      noOfFloorsPlan: initNoOfFloorsPlan,
+      noOfFloorsPlanNotProvided: initNoOfFloorsPlanNotProvided,
+      noOfFloorsPlanNA: initNoOfFloorsPlanNA,
+      noOfFloorsSiteAndPlan: composeFloorsSiteAndPlan(initNoOfFloorsSite, initNoOfFloorsPlan),
+      noOfWings: initNoOfWings,
+      noOfWingsNA: initNoOfWingsNA,
+      noOfFlatsPerFloor: initNoOfFlatsPerFloor,
+      noOfFlatsPerFloorNA: initNoOfFlatsPerFloorNA,
+      noOfLifts: initNoOfLifts,
+      noOfLiftsNA: initNoOfLiftsNA,
+      constructionProgress: initConstructionProgress,
+      constructionProgressEditOn: initConstructionProgressEditOn,
+      constructionRecommend: initConstructionRecommend,
+      constructionRecommendEditOn: initConstructionRecommendEditOn,
+      ageOfProperty: initAgeOfProperty,
+      ageOfPropertyNA: initAgeOfPropertyNA,
+      futureLife: initFutureLife,
+      futureLifeEditOn: initFutureLifeEditOn,
+      futureLifeNA: initFutureLifeNA,
+      residualAge: initFutureLife,
+      qualityOfConstruction: initQuality,
+      qualityOfConstructionNA: initQualityNA,
 
       // Section E: Document details
       saleDeedDetails: f.saleDeedDetails || '',
@@ -1089,7 +1313,7 @@ export default function SuryodaySmallFinanceBank({
       reportPlace: f.reportPlace || 'Bhubaneswar',
 
       // Schedule I
-      scheduleIRows: f.scheduleIRows || DEFAULT_SCHEDULE_ROWS,
+      scheduleIRows: initScheduleIRows,
       scheduleWorkDescription: f.scheduleWorkDescription || '',
 
       // Media Annexures
@@ -1103,7 +1327,7 @@ export default function SuryodaySmallFinanceBank({
       sketchMapImages: f.sketchMapImages || [],
       cadastralMapImages: f.cadastralMapImages || [],
       bdaMapImages: f.bdaMapImages || [],
-    }));
+    })));
   });
 
   const [saving, setSaving] = useState(false);
@@ -1229,7 +1453,53 @@ export default function SuryodaySmallFinanceBank({
         next.boundaryRemark = SURYODAY_DEFAULT_BOUNDARY_REMARK;
       }
 
-      return syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next));
+      // Section D: Structural details constraints & toggles
+      if (key === 'typeOfStructureNA') {
+        next.typeOfStructure = value ? 'NA' : '';
+      }
+      if (key === 'noOfFloorsPlanNotProvided') {
+        if (value) next.noOfFloorsPlanNA = false;
+        next.noOfFloorsPlan = value ? 'Plan not provided' : '';
+      }
+      if (key === 'noOfFloorsPlanNA') {
+        if (value) next.noOfFloorsPlanNotProvided = false;
+        next.noOfFloorsPlan = value ? 'NA' : '';
+      }
+      if (key === 'noOfWingsNA') {
+        next.noOfWings = value ? 'NA' : '';
+      }
+      if (key === 'noOfFlatsPerFloorNA') {
+        next.noOfFlatsPerFloor = value ? 'NA' : '';
+      }
+      if (key === 'noOfLiftsNA') {
+        next.noOfLifts = value ? 'NA' : '';
+      }
+      if (key === 'constructionProgress') {
+        next.constructionProgress = sanitizePercentage(value);
+      }
+      if (key === 'constructionRecommend') {
+        next.constructionRecommend = sanitizePercentage(value);
+      }
+      if (key === 'ageOfPropertyNA') {
+        next.ageOfProperty = value ? 'NA' : '';
+      }
+      if (key === 'ageOfProperty') {
+        next.ageOfProperty = sanitizePositiveFloat(value);
+      }
+      if (key === 'futureLifeNA') {
+        next.futureLife = value ? 'NA' : '';
+        if (value) next.futureLifeEditOn = false;
+      }
+      if (key === 'futureLife') {
+        next.futureLife = sanitizePositiveFloat(value);
+      }
+      if (key === 'qualityOfConstructionNA') {
+        next.qualityOfConstruction = value ? 'NA' : 'Good';
+      }
+
+      return syncStructuralDetailsDerivedFields(
+        syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+      );
     });
   }, [profileOrgDetails]);
 
@@ -1300,7 +1570,7 @@ export default function SuryodaySmallFinanceBank({
         ? sanitizePercentage(val)
         : val;
       nextRows[index] = { ...nextRows[index], [key]: sanitized };
-      return { ...prev, scheduleIRows: nextRows };
+      return syncStructuralDetailsDerivedFields({ ...prev, scheduleIRows: nextRows });
     });
   };
 
@@ -1413,7 +1683,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-general-details', title: 'A) General details' },
       { id: 'sec-surrounding-locality', title: 'B) Surrounding locality details' },
       { id: 'sec-property-details', title: 'C) Property details' },
-      { id: 'sec-documents', title: 'Document Details' },
+      { id: 'sec-structural-details', title: 'D) Structural details' },
       { id: 'sec-valuation-market', title: 'Valuation & Market Rates' },
       { id: 'sec-area-details', title: 'Area Details (Land & Building)' },
       { id: 'sec-land-building-val', title: 'Land & Building Valuation' },
@@ -2360,112 +2630,361 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 5. Document Details */}
-          <div id="sec-documents">
-            <Section title="Document Details" number={5} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Sale Deed / Agreement Details (Regd. No., Dated, SRO, Amount)" span={2}>
-                  <textarea
-                    rows={2}
-                    className={`${inputCls} text-justify`}
-                    value={form.saleDeedDetails}
-                    onChange={e => updateField('saleDeedDetails', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Construction Permission (Authority Name & Sanction No.)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.constructionPermission}
-                    onChange={e => updateField('constructionPermission', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Completion Certificate (Authority Name & Sanction No.)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.completionCertificate}
-                    onChange={e => updateField('completionCertificate', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Approved Building Plan (Sanction No. & Date)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.approvedBuildingPlan}
-                    onChange={e => updateField('approvedBuildingPlan', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Land Tenure (Freehold / Leasehold)">
-                  <select
-                    className={selectCls}
-                    value={form.landTenure}
-                    onChange={e => updateField('landTenure', e.target.value)}
-                    disabled={isReadOnly}
+          {/* 5. D) Structural details */}
+          <div id="sec-structural-details">
+            <Section title="D) Structural details" number={5} defaultOpen={true}>
+              {/* Container 1: Structural details (Unheaded Container - Light Indigo #EEF2FF) */}
+              <div
+                className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                style={{ backgroundColor: '#EEF2FF', borderColor: '#C7D2FE' }}
+              >
+                {/* 1. Type of structure & 2. No. of floors as per site and as per Plan */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  <Field
+                    label={
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">1. Type of structure</span>
+                        <SuryodayInlineCheckbox
+                          label="NA"
+                          checked={!!form.typeOfStructureNA}
+                          onChange={checked => updateField('typeOfStructureNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    }
                   >
-                    <option value="Freehold">Freehold</option>
-                    <option value="Leasehold">Leasehold</option>
-                  </select>
-                </Field>
-              </div>
+                    <SuryodayDropdownWithCustom
+                      value={form.typeOfStructure || ''}
+                      options={SURYODAY_STRUCTURE_TYPE_OPTIONS}
+                      onChange={val => updateField('typeOfStructure', val)}
+                      disabled={isReadOnly}
+                      isNA={!!form.typeOfStructureNA}
+                      customPlaceholder="Enter custom Type of structure..."
+                    />
+                  </Field>
 
-              <Field label="Other Documents if any / Documents produced for perusal">
-                <textarea
-                  rows={2}
-                  className={`${inputCls} text-justify`}
-                  value={form.otherDocuments}
-                  onChange={e => {
-                    updateField('otherDocuments', e.target.value);
-                    updateField('documentsProduced', e.target.value);
-                  }}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Type of Ownership">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.ownershipType}
-                    onChange={e => updateField('ownershipType', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Approved Plan Availability Status">
-                  <select
-                    className={selectCls}
-                    value={form.approvedPlanStatus}
-                    onChange={e => updateField('approvedPlanStatus', e.target.value)}
-                    disabled={isReadOnly}
+                  <Field
+                    label={
+                      <span className="text-[#1F2937]">
+                        2. No. of floors as per site and as per Plan
+                      </span>
+                    }
                   >
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                  </select>
-                </Field>
-                <Field label="RERA Applicability">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    placeholder="Applicable / Not applicable"
-                    value={form.reraApplicable}
-                    onChange={e => updateField('reraApplicable', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="RERA Registration No.">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.reraRegNo}
-                    onChange={e => updateField('reraRegNo', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                      <div className="space-y-1">
+                        <span className="block text-[11px] font-semibold text-[#1F2937] normal-case">
+                          As per Site
+                        </span>
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                          value={form.noOfFloorsSite || ''}
+                          onChange={e => updateField('noOfFloorsSite', e.target.value)}
+                          disabled={isReadOnly}
+                          placeholder="e.g. G+2"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-[#1F2937] normal-case">
+                            As per Plan
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <SuryodayInlineCheckbox
+                              label="Plan not provided"
+                              checked={!!form.noOfFloorsPlanNotProvided}
+                              onChange={checked =>
+                                updateField('noOfFloorsPlanNotProvided', checked)
+                              }
+                              disabled={isReadOnly}
+                            />
+                            <SuryodayInlineCheckbox
+                              label="NA"
+                              checked={!!form.noOfFloorsPlanNA}
+                              onChange={checked => updateField('noOfFloorsPlanNA', checked)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </div>
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                          value={
+                            form.noOfFloorsPlanNotProvided
+                              ? 'Plan not provided'
+                              : form.noOfFloorsPlanNA
+                              ? 'NA'
+                              : (form.noOfFloorsPlan || '')
+                          }
+                          onChange={e => updateField('noOfFloorsPlan', e.target.value)}
+                          disabled={
+                            isReadOnly ||
+                            !!form.noOfFloorsPlanNotProvided ||
+                            !!form.noOfFloorsPlanNA
+                          }
+                          placeholder="e.g. G+2"
+                        />
+                      </div>
+                    </div>
+                  </Field>
+                </div>
+
+                {/* 3. No. of wings, 4. No. of flats on each floor & Position of Unit, 5. No. of lifts in Building */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                  {[
+                    {
+                      label: '3. No. of wings',
+                      fieldKey: 'noOfWings',
+                      naKey: 'noOfWingsNA',
+                      placeholder: 'e.g. 1 / 2',
+                    },
+                    {
+                      label: '4. No. of flats on each floor & Position of Unit',
+                      fieldKey: 'noOfFlatsPerFloor',
+                      naKey: 'noOfFlatsPerFloorNA',
+                      placeholder: 'e.g. 4 Flats / Corner Unit',
+                    },
+                    {
+                      label: '5. No. of lifts in Building',
+                      fieldKey: 'noOfLifts',
+                      naKey: 'noOfLiftsNA',
+                      placeholder: 'e.g. 1 / 2',
+                    },
+                  ].map(cfg => {
+                    const isNA = !!form[cfg.naKey];
+                    return (
+                      <Field
+                        key={cfg.fieldKey}
+                        label={
+                          <div className="flex items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">{cfg.label}</span>
+                            <SuryodayInlineCheckbox
+                              label="NA"
+                              checked={isNA}
+                              onChange={checked => updateField(cfg.naKey, checked)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                          value={isNA ? 'NA' : (form[cfg.fieldKey] || '')}
+                          onChange={e => updateField(cfg.fieldKey, e.target.value)}
+                          disabled={isReadOnly || isNA}
+                          placeholder={cfg.placeholder}
+                        />
+                      </Field>
+                    );
+                  })}
+                </div>
+
+                {/* 6. Stage of Construction (Progress & Recommend prefilled from Schedule I) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                  {[
+                    {
+                      label:
+                        '6. Stage of Construction (For Details Please refer Schedule I ) — Progress',
+                      fieldKey: 'constructionProgress',
+                      editKey: 'constructionProgressEditOn',
+                      tooltip: 'Prefill from section Schedule I, "Total - Progress"',
+                      placeholder: '0',
+                    },
+                    {
+                      label:
+                        '6. Stage of Construction (For Details Please refer Schedule I ) — Recommend',
+                      fieldKey: 'constructionRecommend',
+                      editKey: 'constructionRecommendEditOn',
+                      tooltip: 'Prefill from section Schedule I, "Total - Recommend"',
+                      placeholder: '0',
+                    },
+                  ].map(cfg => {
+                    const isLocked = !form[cfg.editKey];
+                    return (
+                      <Field
+                        key={cfg.fieldKey}
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">{cfg.label}</span>
+                            <SuryodayEditSwitch
+                              checked={!!form[cfg.editKey]}
+                              onToggle={next => updateField(cfg.editKey, next)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <div
+                          className={`relative ${isLocked ? 'cursor-help' : ''}`}
+                          title={isLocked ? cfg.tooltip : undefined}
+                        >
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                              isLocked ? 'pr-14 cursor-not-allowed' : 'pr-9'
+                            } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                            value={form[cfg.fieldKey] || ''}
+                            onChange={e => updateField(cfg.fieldKey, e.target.value)}
+                            disabled={isReadOnly}
+                            readOnly={isLocked}
+                            title={isLocked ? cfg.tooltip : undefined}
+                            placeholder={cfg.placeholder}
+                          />
+                          <div className="absolute inset-y-0 right-3 flex items-center gap-1.5">
+                            {isLocked && (
+                              <span
+                                className="cursor-help flex items-center"
+                                title={cfg.tooltip}
+                              >
+                                <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                              </span>
+                            )}
+                            <span className="text-xs font-semibold text-gray-500 pointer-events-none">
+                              %
+                            </span>
+                          </div>
+                        </div>
+                      </Field>
+                    );
+                  })}
+                </div>
+
+                {/* 7. Age, 8. Future life (Auto: 60 - Age), 9. Quality of construction */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                  {/* 7. Age of the property */}
+                  <Field
+                    label={
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">7. Age of the property</span>
+                        <SuryodayInlineCheckbox
+                          label="NA"
+                          checked={!!form.ageOfPropertyNA}
+                          onChange={checked => updateField('ageOfPropertyNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    }
+                  >
+                    <div className="relative">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className="w-full px-3 py-2.5 pr-14 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                        value={form.ageOfPropertyNA ? 'NA' : (form.ageOfProperty || '')}
+                        onChange={e => updateField('ageOfProperty', e.target.value)}
+                        disabled={isReadOnly || !!form.ageOfPropertyNA}
+                        placeholder="e.g. 5"
+                      />
+                      {!form.ageOfPropertyNA && (
+                        <span className="absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-gray-500 pointer-events-none">
+                          Years
+                        </span>
+                      )}
+                    </div>
+                  </Field>
+
+                  {/* 8. Future life of the property */}
+                  {(() => {
+                    const isFutureNA = !!form.futureLifeNA;
+                    const isFutureLocked = !isFutureNA && !form.futureLifeEditOn;
+                    const futureTooltip = 'Auto calculating from 60 - Age of the property';
+                    return (
+                      <Field
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">8. Future life of the property</span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <SuryodayInlineCheckbox
+                                label="NA"
+                                checked={isFutureNA}
+                                onChange={checked => updateField('futureLifeNA', checked)}
+                                disabled={isReadOnly}
+                              />
+                              <SuryodayEditSwitch
+                                checked={!!form.futureLifeEditOn}
+                                onToggle={next => updateField('futureLifeEditOn', next)}
+                                disabled={isReadOnly || isFutureNA}
+                              />
+                            </div>
+                          </div>
+                        }
+                      >
+                        <div
+                          className={`relative ${isFutureLocked ? 'cursor-help' : ''}`}
+                          title={isFutureLocked ? futureTooltip : undefined}
+                        >
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                              isFutureNA
+                                ? 'disabled:text-gray-500 disabled:cursor-not-allowed'
+                                : isFutureLocked
+                                ? 'pr-20 cursor-not-allowed'
+                                : 'pr-14'
+                            } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                            value={isFutureNA ? 'NA' : (form.futureLife || '')}
+                            onChange={e => updateField('futureLife', e.target.value)}
+                            disabled={isReadOnly || isFutureNA}
+                            readOnly={isFutureLocked}
+                            title={isFutureLocked ? futureTooltip : undefined}
+                            placeholder="e.g. 55"
+                          />
+                          {!isFutureNA && (
+                            <div className="absolute inset-y-0 right-3 flex items-center gap-1.5">
+                              {isFutureLocked && (
+                                <span
+                                  className="cursor-help flex items-center"
+                                  title={futureTooltip}
+                                >
+                                  <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                                </span>
+                              )}
+                              <span className="text-xs font-semibold text-gray-500 pointer-events-none">
+                                Years
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </Field>
+                    );
+                  })()}
+
+                  {/* 9. Quality of construction */}
+                  <Field
+                    label={
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">9. Quality of construction</span>
+                        <SuryodayInlineCheckbox
+                          label="NA"
+                          checked={!!form.qualityOfConstructionNA}
+                          onChange={checked => updateField('qualityOfConstructionNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    }
+                  >
+                    <select
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                      value={
+                        form.qualityOfConstructionNA ? '__NA__' : (form.qualityOfConstruction || '')
+                      }
+                      onChange={e => updateField('qualityOfConstruction', e.target.value)}
+                      disabled={isReadOnly || !!form.qualityOfConstructionNA}
+                    >
+                      {form.qualityOfConstructionNA && <option value="__NA__">NA</option>}
+                      <option value="">-- Select --</option>
+                      {SURYODAY_QUALITY_CONSTRUCTION_OPTIONS.map(opt => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
               </div>
             </Section>
           </div>
