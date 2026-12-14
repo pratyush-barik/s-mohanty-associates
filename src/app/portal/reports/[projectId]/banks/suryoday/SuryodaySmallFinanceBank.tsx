@@ -916,14 +916,16 @@ const syncAreaLandBuildingDerivedFields = (next: any): any => {
 };
 
 const applyAllSuryodayDerivedFields = (next: any): any =>
-  syncSalesComparisonDerivedFields(
-    syncFlatAreaSectionDerivedFields(
-      syncLandAndBuildingValuationDerivedFields(
-        syncAreaLandBuildingDerivedFields(
-          syncValuationSectionDerivedFields(
-            syncDocumentsDetailsDerivedFields(
-              syncStructuralDetailsDerivedFields(
-                syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+  syncObservationSectionDerivedFields(
+    syncSalesComparisonDerivedFields(
+      syncFlatAreaSectionDerivedFields(
+        syncLandAndBuildingValuationDerivedFields(
+          syncAreaLandBuildingDerivedFields(
+            syncValuationSectionDerivedFields(
+              syncDocumentsDetailsDerivedFields(
+                syncStructuralDetailsDerivedFields(
+                  syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+                )
               )
             )
           )
@@ -1170,6 +1172,15 @@ const syncSalesComparisonDerivedFields = (next: any): any => {
     next.salesInsuranceVal = 'NA';
   }
 
+  return next;
+};
+
+const syncObservationSectionDerivedFields = (next: any): any => {
+  if (next.observationsNA) {
+    next.observations = 'NA';
+  } else if (next.observationsNil) {
+    next.observations = 'Nil';
+  }
   return next;
 };
 
@@ -1735,6 +1746,22 @@ export default function SuryodaySmallFinanceBank({
       ? 'NA'
       : (f.salesInsuranceVal !== undefined ? String(f.salesInsuranceVal) : '');
 
+    // Section K: Observation initialization
+    const initObservationsNil =
+      f.observationsNil !== undefined
+        ? !!f.observationsNil
+        : /^nil$/i.test(String(f.observations || '').trim());
+    const initObservationsNA =
+      !initObservationsNil &&
+      (f.observationsNA !== undefined
+        ? !!f.observationsNA
+        : isNALikeValue(f.observations));
+    const initObservations = initObservationsNil
+      ? 'Nil'
+      : initObservationsNA
+      ? 'NA'
+      : (f.observations || '');
+
     return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
@@ -1969,7 +1996,9 @@ export default function SuryodaySmallFinanceBank({
       salesInsuranceValNA: initSalesInsuranceNA,
 
       // Section K & L: Observation & Remarks
-      observations: f.observations || '',
+      observations: initObservations,
+      observationsNA: initObservationsNA,
+      observationsNil: initObservationsNil,
       remarks: f.remarks || '',
 
       // Section M: Marketability
@@ -2352,6 +2381,16 @@ export default function SuryodaySmallFinanceBank({
         next.salesInsuranceVal = value ? 'NA' : '';
       }
 
+      // Section K: Observation constraints & toggles
+      if (key === 'observationsNA') {
+        if (value) next.observationsNil = false;
+        next.observations = value ? 'NA' : '';
+      }
+      if (key === 'observationsNil') {
+        if (value) next.observationsNA = false;
+        next.observations = value ? 'Nil' : '';
+      }
+
       return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
@@ -2518,7 +2557,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-valuation-land-building', title: 'H) Valuation - By Land & Building Method :' },
       { id: 'sec-flat-area', title: 'I) Area details for flat/shop/office/floor (Min. Area to be consider for Valuation )' },
       { id: 'sec-valuation-sales-comparison', title: 'J) Valuation - By Sales Comparison Approach' },
-      { id: 'sec-marketability', title: 'Marketability & Declaration' },
+      { id: 'sec-observation', title: 'K) Observation (if any)' },
       { id: 'sec-schedule-i', title: 'Schedule I - Stage of Construction' },
       { id: 'sec-documents-annexure', title: 'Documents' },
       { id: 'sec-maps-annexure', title: 'Maps' },
@@ -5284,67 +5323,55 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 12. Marketability & Declaration */}
-          <div id="sec-marketability">
-            <Section title="Marketability & Declaration" number={12} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Marketability for Sale">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.marketabilityForSale}
-                    onChange={e => updateField('marketabilityForSale', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Marketability for Lease">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.marketabilityForLease}
-                    onChange={e => updateField('marketabilityForLease', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
-                <Field label="Inspecting Engineer">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.inspectingEngineer}
-                    onChange={e => updateField('inspectingEngineer', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Date of Inspection">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.inspectionDate}
-                    onChange={e => updateField('inspectionDate', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Date of Report">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.reportDate}
-                    onChange={e => updateField('reportDate', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Report Place">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.reportPlace}
-                    onChange={e => updateField('reportPlace', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
+          {/* 12. K) Observation (if any) */}
+          <div id="sec-observation">
+            <Section title="K) Observation (if any)" number={12} defaultOpen={true}>
+              {/* Container 1: Observation (Unheaded Container - Light Apricot #FFEDD5) */}
+              <div
+                className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+                style={{ backgroundColor: '#FFEDD5', borderColor: '#FDBA74' }}
+              >
+                {(() => {
+                  const isObsNA = !!form.observationsNA;
+                  const isObsNil = !!form.observationsNil;
+                  const isObsLocked = isObsNA || isObsNil;
+                  const obsDisplay = isObsNA
+                    ? 'NA'
+                    : isObsNil
+                    ? 'Nil'
+                    : (form.observations || '');
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">Observation (if any)</span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <SuryodayInlineCheckbox
+                              label="Nil"
+                              checked={isObsNil}
+                              onChange={checked => updateField('observationsNil', checked)}
+                              disabled={isReadOnly}
+                            />
+                            <SuryodayInlineCheckbox
+                              label="NA"
+                              checked={isObsNA}
+                              onChange={checked => updateField('observationsNA', checked)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </div>
+                      }
+                    >
+                      <SuryodayAutoTextarea
+                        value={obsDisplay}
+                        onChange={val => updateField('observations', val)}
+                        disabled={isReadOnly || isObsLocked}
+                        minRows={3}
+                        placeholder="Enter any property observations..."
+                      />
+                    </Field>
+                  );
+                })()}
               </div>
             </Section>
           </div>
