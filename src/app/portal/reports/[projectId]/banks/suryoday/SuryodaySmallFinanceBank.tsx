@@ -917,16 +917,18 @@ const syncAreaLandBuildingDerivedFields = (next: any): any => {
 };
 
 const applyAllSuryodayDerivedFields = (next: any): any =>
-  syncRemarksSectionDerivedFields(
-    syncObservationSectionDerivedFields(
-      syncSalesComparisonDerivedFields(
-        syncFlatAreaSectionDerivedFields(
-          syncLandAndBuildingValuationDerivedFields(
-            syncAreaLandBuildingDerivedFields(
-              syncValuationSectionDerivedFields(
-                syncDocumentsDetailsDerivedFields(
-                  syncStructuralDetailsDerivedFields(
-                    syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+  syncMarketabilityDerivedFields(
+    syncRemarksSectionDerivedFields(
+      syncObservationSectionDerivedFields(
+        syncSalesComparisonDerivedFields(
+          syncFlatAreaSectionDerivedFields(
+            syncLandAndBuildingValuationDerivedFields(
+              syncAreaLandBuildingDerivedFields(
+                syncValuationSectionDerivedFields(
+                  syncDocumentsDetailsDerivedFields(
+                    syncStructuralDetailsDerivedFields(
+                      syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+                    )
                   )
                 )
               )
@@ -1190,6 +1192,19 @@ const syncObservationSectionDerivedFields = (next: any): any => {
 const syncRemarksSectionDerivedFields = (next: any): any => {
   if (next.remarksNA) {
     next.remarks = 'NA';
+  }
+  return next;
+};
+
+const SURYODAY_MARKETABILITY_SALE_OPTIONS = [
+  'Good marketability (1 to 3 months)',
+  'Average marketability (1 to 6 months)',
+  'Slow marketability (6 to 12 months)',
+] as const;
+
+const syncMarketabilityDerivedFields = (next: any): any => {
+  if (next.marketabilityForLeaseNA) {
+    next.marketabilityForLease = 'NA';
   }
   return next;
 };
@@ -1870,6 +1885,15 @@ export default function SuryodaySmallFinanceBank({
         : isNALikeValue(f.remarks);
     const initRemarks = initRemarksNA ? 'NA' : (f.remarks || '');
 
+    // Section M: Marketability initialization
+    const initMarketabilityForLeaseNA =
+      f.marketabilityForLeaseNA !== undefined
+        ? !!f.marketabilityForLeaseNA
+        : isNALikeValue(f.marketabilityForLease);
+    const initMarketabilityForLease = initMarketabilityForLeaseNA
+      ? 'NA'
+      : (f.marketabilityForLease || '');
+
     return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
@@ -2112,7 +2136,8 @@ export default function SuryodaySmallFinanceBank({
 
       // Section M: Marketability
       marketabilityForSale: f.marketabilityForSale || '',
-      marketabilityForLease: f.marketabilityForLease || '',
+      marketabilityForLease: initMarketabilityForLease,
+      marketabilityForLeaseNA: initMarketabilityForLeaseNA,
 
       // Section N: Declaration
       inspectingEngineer: f.inspectingEngineer || p.firstFieldAgentName || '',
@@ -2505,6 +2530,11 @@ export default function SuryodaySmallFinanceBank({
         next.remarks = value ? 'NA' : '';
       }
 
+      // Section M: Marketability constraints
+      if (key === 'marketabilityForLeaseNA') {
+        next.marketabilityForLease = value ? 'NA' : '';
+      }
+
       return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
@@ -2643,7 +2673,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-valuation-sales-comparison', title: 'J) Valuation - By Sales Comparison Approach' },
       { id: 'sec-observation', title: 'K) Observation (if any)' },
       { id: 'sec-remarks', title: 'L) Remarks (if any)' },
-      { id: 'sec-documents-annexure', title: 'Documents' },
+      { id: 'sec-marketability-details', title: 'M) MARKETABILITY :' },
       { id: 'sec-maps-annexure', title: 'Maps' },
       { id: 'sec-photos-annexure', title: 'Photographs' },
     ],
@@ -5513,15 +5543,60 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 14. Documents */}
-          <div id="sec-documents-annexure">
-            <BaseDocumentsSection
-              title="Documents"
-              sectionId="sec-documents-annexure"
-              sectionNumber={14}
-              isReadOnly={isReadOnly}
-              {...getDocumentSectionProps(form)}
-            />
+          {/* 14. M) MARKETABILITY : */}
+          <div id="sec-marketability-details">
+            <Section title="M) MARKETABILITY :" number={14} defaultOpen={true}>
+              {/* Container 1: MARKETABILITY (Unheaded Container - Light Aqua #E0F2FE) */}
+              <div
+                className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                style={{ backgroundColor: '#E0F2FE', borderColor: '#BAE6FD' }}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  <Field
+                    label={
+                      <span className="text-[#1F2937]">1. For sale (Mention the period)</span>
+                    }
+                  >
+                    <SuryodayDropdownWithCustom
+                      value={form.marketabilityForSale || ''}
+                      options={SURYODAY_MARKETABILITY_SALE_OPTIONS}
+                      onChange={val => updateField('marketabilityForSale', val)}
+                      disabled={isReadOnly}
+                      customPlaceholder="Enter custom marketability period..."
+                    />
+                  </Field>
+
+                  <Field
+                    label={
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">
+                          2. For lease – estimated rental Income
+                        </span>
+                        <SuryodayInlineCheckbox
+                          label="NA"
+                          checked={!!form.marketabilityForLeaseNA}
+                          onChange={checked => updateField('marketabilityForLeaseNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    }
+                  >
+                    <input
+                      type="text"
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                      value={
+                        form.marketabilityForLeaseNA
+                          ? 'NA'
+                          : (form.marketabilityForLease || '')
+                      }
+                      onChange={e => updateField('marketabilityForLease', e.target.value)}
+                      disabled={isReadOnly || !!form.marketabilityForLeaseNA}
+                      placeholder="e.g. Rs. 15,000/- per month"
+                    />
+                  </Field>
+                </div>
+              </div>
+            </Section>
           </div>
 
           {/* 15. Maps */}
