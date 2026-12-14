@@ -916,12 +916,14 @@ const syncAreaLandBuildingDerivedFields = (next: any): any => {
 };
 
 const applyAllSuryodayDerivedFields = (next: any): any =>
-  syncLandAndBuildingValuationDerivedFields(
-    syncAreaLandBuildingDerivedFields(
-      syncValuationSectionDerivedFields(
-        syncDocumentsDetailsDerivedFields(
-          syncStructuralDetailsDerivedFields(
-            syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+  syncFlatAreaSectionDerivedFields(
+    syncLandAndBuildingValuationDerivedFields(
+      syncAreaLandBuildingDerivedFields(
+        syncValuationSectionDerivedFields(
+          syncDocumentsDetailsDerivedFields(
+            syncStructuralDetailsDerivedFields(
+              syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+            )
           )
         )
       )
@@ -1073,6 +1075,41 @@ const syncLandAndBuildingValuationDerivedFields = (next: any): any => {
   } else if (!next.justifiedValueEditOn) {
     next.justifiedValue = next.totalBuildingValue || '0';
   }
+
+  return next;
+};
+
+const SURYODAY_FLAT_AREA_FIELD_PAIRS = [
+  { field: 'flatAreaApprovedPlan', na: 'flatAreaApprovedPlanNA' },
+  { field: 'flatAreaSiteMeasurement', na: 'flatAreaSiteMeasurementNA' },
+  { field: 'flatAreaDocument', na: 'flatAreaDocumentNA' },
+  { field: 'flatSuperBuiltUpArea', na: 'flatSuperBuiltUpAreaNA' },
+  { field: 'flatDeviation', na: 'flatDeviationNA' },
+  { field: 'flatRiskDemolition', na: 'flatRiskDemolitionNA' },
+] as const;
+
+const SURYODAY_FLAT_RISK_DEMOLITION_OPTIONS = [
+  'Nil',
+  'Low',
+  'Medium',
+  'High',
+  'No',
+] as const;
+
+const syncFlatAreaSectionDerivedFields = (next: any): any => {
+  if (next.flatSectionSkipNA) {
+    SURYODAY_FLAT_AREA_FIELD_PAIRS.forEach(({ field, na }) => {
+      next[na] = true;
+      next[field] = 'NA';
+    });
+    return next;
+  }
+
+  SURYODAY_FLAT_AREA_FIELD_PAIRS.forEach(({ field, na }) => {
+    if (next[na]) {
+      next[field] = 'NA';
+    }
+  });
 
   return next;
 };
@@ -1607,6 +1644,15 @@ export default function SuryodaySmallFinanceBank({
         : isNALikeValue(f.justifiedValue);
     const initJustified = initJustifiedNA ? 'NA' : String(f.justifiedValue ?? '');
 
+    // Section I: Flat / Shop / Office / Floor Area Details initialization
+    const initFlatSkipNA = !!f.flatSectionSkipNA;
+    const initFlatApprovedNA = initFlatSkipNA || (f.flatAreaApprovedPlanNA !== undefined ? !!f.flatAreaApprovedPlanNA : isNALikeValue(f.flatAreaApprovedPlan));
+    const initFlatSiteNA = initFlatSkipNA || (f.flatAreaSiteMeasurementNA !== undefined ? !!f.flatAreaSiteMeasurementNA : isNALikeValue(f.flatAreaSiteMeasurement));
+    const initFlatDocNA = initFlatSkipNA || (f.flatAreaDocumentNA !== undefined ? !!f.flatAreaDocumentNA : isNALikeValue(f.flatAreaDocument));
+    const initFlatSbuaNA = initFlatSkipNA || (f.flatSuperBuiltUpAreaNA !== undefined ? !!f.flatSuperBuiltUpAreaNA : isNALikeValue(f.flatSuperBuiltUpArea));
+    const initFlatDevNA = initFlatSkipNA || (f.flatDeviationNA !== undefined ? !!f.flatDeviationNA : isNALikeValue(f.flatDeviation));
+    const initFlatRiskNA = initFlatSkipNA || (f.flatRiskDemolitionNA !== undefined ? !!f.flatRiskDemolitionNA : isNALikeValue(f.flatRiskDemolition));
+
     return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
@@ -1808,12 +1854,19 @@ export default function SuryodaySmallFinanceBank({
       justifiedValueNA: initJustifiedNA,
 
       // Section I: Flat / Shop Area Details
-      flatAreaApprovedPlan: f.flatAreaApprovedPlan || '',
-      flatAreaSiteMeasurement: f.flatAreaSiteMeasurement || '',
-      flatAreaDocument: f.flatAreaDocument || '',
-      flatSuperBuiltUpArea: f.flatSuperBuiltUpArea || '',
-      flatDeviation: f.flatDeviation || '',
-      flatRiskDemolition: f.flatRiskDemolition || 'No',
+      flatSectionSkipNA: initFlatSkipNA,
+      flatAreaApprovedPlan: initFlatApprovedNA ? 'NA' : (f.flatAreaApprovedPlan || ''),
+      flatAreaApprovedPlanNA: initFlatApprovedNA,
+      flatAreaSiteMeasurement: initFlatSiteNA ? 'NA' : (f.flatAreaSiteMeasurement || ''),
+      flatAreaSiteMeasurementNA: initFlatSiteNA,
+      flatAreaDocument: initFlatDocNA ? 'NA' : (f.flatAreaDocument || ''),
+      flatAreaDocumentNA: initFlatDocNA,
+      flatSuperBuiltUpArea: initFlatSbuaNA ? 'NA' : (f.flatSuperBuiltUpArea || ''),
+      flatSuperBuiltUpAreaNA: initFlatSbuaNA,
+      flatDeviation: initFlatDevNA ? 'NA' : (f.flatDeviation || ''),
+      flatDeviationNA: initFlatDevNA,
+      flatRiskDemolition: initFlatRiskNA ? 'NA' : (f.flatRiskDemolition || 'No'),
+      flatRiskDemolitionNA: initFlatRiskNA,
 
       // Section J: Valuation - By Sales Comparison Approach
       salesSbua: f.salesSbua || '0',
@@ -2145,6 +2198,24 @@ export default function SuryodaySmallFinanceBank({
         if (value) next.justifiedValueEditOn = false;
       }
 
+      // Section I: Flat / Shop / Office / Floor Area Details constraints & skip-all NA
+      if (key === 'flatSectionSkipNA') {
+        SURYODAY_FLAT_AREA_FIELD_PAIRS.forEach(({ field, na }) => {
+          next[na] = !!value;
+          next[field] = value ? 'NA' : '';
+        });
+      }
+      SURYODAY_FLAT_AREA_FIELD_PAIRS.forEach(({ field, na }) => {
+        if (key === na) {
+          if (!value) {
+            next.flatSectionSkipNA = false;
+            next[field] = '';
+          } else {
+            next[field] = 'NA';
+          }
+        }
+      });
+
       return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
@@ -2309,7 +2380,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-valuation', title: 'F) Valuation' },
       { id: 'sec-area-land-building', title: 'G) Area details for Land & Building (Min. Area to be consider for Valuation )' },
       { id: 'sec-valuation-land-building', title: 'H) Valuation - By Land & Building Method :' },
-      { id: 'sec-sales-comparison', title: 'Sales Comparison Valuation' },
+      { id: 'sec-flat-area', title: 'I) Area details for flat/shop/office/floor (Min. Area to be consider for Valuation )' },
       { id: 'sec-observations', title: 'Observations & Remarks' },
       { id: 'sec-marketability', title: 'Marketability & Declaration' },
       { id: 'sec-schedule-i', title: 'Schedule I - Stage of Construction' },
@@ -4619,84 +4690,179 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 10. Sales Comparison Valuation */}
-          <div id="sec-sales-comparison">
-            <Section title="Sales Comparison Valuation" number={10} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="SBUA Area (Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.salesSbua}
-                    onChange={val => updateField('salesSbua', val)}
+          {/* 10. I) Area details for flat/shop/office/floor (Min. Area to be consider for Valuation ) */}
+          <div id="sec-flat-area">
+            <Section
+              title="I) Area details for flat/shop/office/floor (Min. Area to be consider for Valuation )"
+              number={10}
+              defaultOpen={true}
+            >
+              {/* Container 1: Area details for flat/shop/office/floor (Unheaded Container - Light Red / Coral #FEF2F2) */}
+              <div
+                className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                style={{ backgroundColor: '#FEF2F2', borderColor: '#FECACA' }}
+              >
+                {/* Container-Level NA Checkbox */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#FECACA]">
+                  <SuryodayInlineCheckbox
+                    label="NA (Skip Entire Flat/Shop/Office Section)"
+                    checked={!!form.flatSectionSkipNA}
+                    onChange={checked => updateField('flatSectionSkipNA', checked)}
                     disabled={isReadOnly}
-                    suffix="Sq.ft."
-                    naToggle
                   />
-                </Field>
-                <Field label="Adopted Rate per Sq.ft. (Rs)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.salesRate}
-                    onChange={val => updateField('salesRate', val)}
-                    disabled={isReadOnly}
-                    prefix="Rs."
-                    suffix="/Sq.ft."
-                    naToggle
-                  />
-                </Field>
-                <Field label="Amenities / Parking Cost (Rs)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.salesAmenities}
-                    onChange={val => updateField('salesAmenities', val)}
-                    disabled={isReadOnly}
-                    prefix="Rs."
-                    naToggle
-                  />
-                </Field>
-              </div>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Field label="FMV on Completion (Rs)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.salesFmvCompleted}
-                    onChange={val => updateField('salesFmvCompleted', val)}
-                    disabled={isReadOnly}
-                    prefix="Rs."
-                    naToggle
-                  />
-                </Field>
-                <Field label="Stage of Construction (%)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.salesStage}
-                    onChange={val => updateField('salesStage', val)}
-                    disabled={isReadOnly}
-                    suffix="%"
-                    naToggle
-                  />
-                </Field>
-                <Field label="Present FMV (Rs)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.salesFmvPresent}
-                    onChange={val => updateField('salesFmvPresent', val)}
-                    disabled={isReadOnly}
-                    prefix="Rs."
-                    naToggle
-                  />
-                </Field>
-                <Field label="Distress Value (Rs)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.salesDistressVal}
-                    onChange={val => updateField('salesDistressVal', val)}
-                    disabled={isReadOnly}
-                    prefix="Rs."
-                    naToggle
-                  />
-                </Field>
+                {/* 1, 2, 3: Carpet / Document Areas */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                  {[
+                    {
+                      label: '1. Area as per Approved Plan (Carpet) (Sq. Ft.)',
+                      fieldKey: 'flatAreaApprovedPlan',
+                      naKey: 'flatAreaApprovedPlanNA',
+                      placeholder: 'e.g. 950 Sq. Ft.',
+                    },
+                    {
+                      label: '2. Area as per Site Measurement (Carpet) (Sq. Ft.)',
+                      fieldKey: 'flatAreaSiteMeasurement',
+                      naKey: 'flatAreaSiteMeasurementNA',
+                      placeholder: 'e.g. 950 Sq. Ft.',
+                    },
+                    {
+                      label: '3. Area as per Document (Capert/BUA/SBUA) (Sq. Ft.)',
+                      fieldKey: 'flatAreaDocument',
+                      naKey: 'flatAreaDocumentNA',
+                      placeholder: 'e.g. 1150 Sq. Ft.',
+                    },
+                  ].map(cfg => {
+                    const isFieldNA = !!form.flatSectionSkipNA || !!form[cfg.naKey];
+                    return (
+                      <Field
+                        key={cfg.fieldKey}
+                        label={
+                          <div className="flex items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">{cfg.label}</span>
+                            <SuryodayInlineCheckbox
+                              label="NA"
+                              checked={isFieldNA}
+                              onChange={checked => updateField(cfg.naKey, checked)}
+                              disabled={isReadOnly || !!form.flatSectionSkipNA}
+                            />
+                          </div>
+                        }
+                      >
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                          value={isFieldNA ? 'NA' : (form[cfg.fieldKey] || '')}
+                          onChange={e => updateField(cfg.fieldKey, e.target.value)}
+                          disabled={isReadOnly || isFieldNA}
+                          placeholder={cfg.placeholder}
+                        />
+                      </Field>
+                    );
+                  })}
+                </div>
+
+                {/* 4. Super Built up Area & 5. Deviation from sanction plan */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  {[
+                    {
+                      label:
+                        '4. Super Built up Area (Sq. Ft.) based on ---- (Derive the calculation)',
+                      fieldKey: 'flatSuperBuiltUpArea',
+                      naKey: 'flatSuperBuiltUpAreaNA',
+                      placeholder: 'Enter Super Built up Area calculation & value...',
+                    },
+                    {
+                      label:
+                        '5. Deviation from sanction plan/building byelaws (if any)',
+                      fieldKey: 'flatDeviation',
+                      naKey: 'flatDeviationNA',
+                      placeholder: 'Enter any deviation details...',
+                    },
+                  ].map(cfg => {
+                    const isFieldNA = !!form.flatSectionSkipNA || !!form[cfg.naKey];
+                    return (
+                      <Field
+                        key={cfg.fieldKey}
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">{cfg.label}</span>
+                            <SuryodayInlineCheckbox
+                              label="NA"
+                              checked={isFieldNA}
+                              onChange={checked => updateField(cfg.naKey, checked)}
+                              disabled={isReadOnly || !!form.flatSectionSkipNA}
+                            />
+                          </div>
+                        }
+                      >
+                        <SuryodayAutoTextarea
+                          value={isFieldNA ? 'NA' : (form[cfg.fieldKey] || '')}
+                          onChange={val => updateField(cfg.fieldKey, val)}
+                          disabled={isReadOnly || isFieldNA}
+                          placeholder={cfg.placeholder}
+                        />
+                      </Field>
+                    );
+                  })}
+                </div>
+
+                {/* 6. Risk of demolition (valuers views) (Nill, Low/High/Medium) */}
+                {(() => {
+                  const isRiskNA =
+                    !!form.flatSectionSkipNA || !!form.flatRiskDemolitionNA;
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            6. Risk of demolition (valuers views) (Nill, Low/High/Medium)
+                          </span>
+                          <SuryodayInlineCheckbox
+                            label="NA"
+                            checked={isRiskNA}
+                            onChange={checked =>
+                              updateField('flatRiskDemolitionNA', checked)
+                            }
+                            disabled={isReadOnly || !!form.flatSectionSkipNA}
+                          />
+                        </div>
+                      }
+                    >
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                        {SURYODAY_FLAT_RISK_DEMOLITION_OPTIONS.map(option => {
+                          const isSelected = !isRiskNA && form.flatRiskDemolition === option;
+                          return (
+                            <label
+                              key={option}
+                              className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-xs font-semibold transition-all select-none !bg-white !text-[#1F2937] ${
+                                isSelected
+                                  ? 'border-emerald-600 ring-2 ring-emerald-500/25'
+                                  : 'border-gray-300 hover:border-gray-400'
+                              } ${
+                                isReadOnly || isRiskNA
+                                  ? 'cursor-not-allowed opacity-70'
+                                  : 'cursor-pointer'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="suryoday-flat-risk-demolition"
+                                value={option}
+                                checked={isSelected}
+                                onChange={() => updateField('flatRiskDemolition', option)}
+                                disabled={isReadOnly || isRiskNA}
+                                className="w-3.5 h-3.5 text-emerald-600 focus:ring-emerald-500"
+                              />
+                              <span>{option}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </Field>
+                  );
+                })()}
               </div>
             </Section>
           </div>
