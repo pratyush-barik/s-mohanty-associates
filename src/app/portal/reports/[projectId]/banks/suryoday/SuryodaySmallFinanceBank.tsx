@@ -2,8 +2,7 @@
 
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   Plus,
   Trash2,
@@ -867,109 +866,102 @@ export default function SuryodaySmallFinanceBank({
                   </div>
                 </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Name of Customer">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.customerName}
-                    onChange={e => updateField('customerName', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Current Owner">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.currentOwner}
-                    onChange={e => updateField('currentOwner', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Proposed Owner">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.proposedOwner}
-                    onChange={e => updateField('proposedOwner', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
+                {/* Container 2: Report Metadata (Unheaded Container - Light Sky Blue #F0F9FF) */}
+                <div
+                  className="rounded-xl border p-5 text-[#1F2937]"
+                  style={{ backgroundColor: '#F0F9FF', borderColor: '#BAE6FD' }}
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                    <Field
+                      label={
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">Application. No. :</span>
+                          <SuryodayInlineCheckbox
+                            label="NA"
+                            checked={!!form.applicationNoNA}
+                            onChange={checked => updateField('applicationNoNA', checked)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <input
+                        type="text"
+                        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                        value={form.applicationNoNA ? 'NA' : (form.applicationNo || '')}
+                        onChange={e => updateField('applicationNo', e.target.value)}
+                        disabled={isReadOnly || !!form.applicationNoNA}
+                        placeholder="Enter Application No."
+                      />
+                    </Field>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Property Address (as per docs)">
-                  <textarea
-                    rows={2}
-                    className={inputCls}
-                    value={form.propertyAddressDocs}
-                    onChange={e => updateField('propertyAddressDocs', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Property Address (on inspection) with Pin code">
-                  <textarea
-                    rows={2}
-                    className={inputCls}
-                    value={form.propertyAddressInspection}
-                    onChange={e => updateField('propertyAddressInspection', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
+                    <Field label={<span className="text-[#1F2937]">Date of inspection</span>}>
+                      <BaseDateInput
+                        value={form.dateOfInspection || ''}
+                        onChange={val => updateField('dateOfInspection', val)}
+                        disabled={isReadOnly}
+                        className="border-gray-300 !bg-white !text-[#1F2937]"
+                      />
+                    </Field>
 
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Field label="Landmark">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.landmark}
-                    onChange={e => updateField('landmark', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Latitude & Longitude">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.latLong}
-                    onChange={e => updateField('latLong', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Occupied By">
-                  <select
-                    className={selectCls}
-                    value={form.occupiedBy}
-                    onChange={e => updateField('occupiedBy', e.target.value)}
-                    disabled={isReadOnly}
-                  >
-                    <option value="Tenants">Tenants</option>
-                    <option value="Owner">Owner</option>
-                    <option value="Self">Self</option>
-                    <option value="Vacant">Vacant</option>
-                  </select>
-                </Field>
-                <Field label="If occupied, since when">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.occupiedSince}
-                    onChange={e => updateField('occupiedSince', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">Date of Report</span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <SuryodayInlineCheckbox
+                              label="Same as Date of inspection"
+                              checked={!!form.sameAsDateOfInspection}
+                              onChange={checked => updateField('sameAsDateOfInspection', checked)}
+                              disabled={isReadOnly}
+                            />
+                            <SuryodayEditSwitch
+                              checked={!!form.dateOfReportEditOn}
+                              onToggle={next => updateField('dateOfReportEditOn', next)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </div>
+                      }
+                    >
+                      {(() => {
+                        const isReportLocked = !form.dateOfReportEditOn;
+                        const isSyncedWithInspection = !!form.sameAsDateOfInspection && isReportLocked;
+                        const reportSyncTooltip = 'Prefill from section VALUATION REPORT, "Date of inspection"';
+                        const reportDisplayDate = isSyncedWithInspection
+                          ? (form.dateOfInspection || '')
+                          : (form.dateOfReport || '');
 
-              <Field label="Property identified through along with contact no & relationship">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={form.propertyIdentifiedThrough}
-                  onChange={e => updateField('propertyIdentifiedThrough', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
+                        return (
+                          <div
+                            className={`relative ${isSyncedWithInspection ? 'cursor-help' : ''}`}
+                            title={isSyncedWithInspection ? reportSyncTooltip : undefined}
+                          >
+                            <div className={isSyncedWithInspection ? 'pointer-events-none' : ''}>
+                              <BaseDateInput
+                                value={reportDisplayDate}
+                                onChange={val => updateField('dateOfReport', val)}
+                                disabled={isReadOnly || isReportLocked}
+                                className={`border-gray-300 !bg-white !text-[#1F2937] ${
+                                  isSyncedWithInspection ? 'pr-14' : ''
+                                }`}
+                              />
+                            </div>
+                            {isSyncedWithInspection && (
+                              <div
+                                className="absolute inset-y-0 right-8 flex items-center cursor-help"
+                                title={reportSyncTooltip}
+                              >
+                                <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </Field>
+                  </div>
+                </div>
+              </div>
             </Section>
           </div>
 
