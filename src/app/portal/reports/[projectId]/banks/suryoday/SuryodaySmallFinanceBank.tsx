@@ -573,6 +573,8 @@ function SuryodayDropdownWithCustom({
   options,
   onChange,
   disabled = false,
+  locked = false,
+  lockTooltip,
   placeholder = '-- Select --',
   customPlaceholder = 'Enter custom value...',
 }: {
@@ -580,6 +582,8 @@ function SuryodayDropdownWithCustom({
   options: readonly string[];
   onChange: (val: string) => void;
   disabled?: boolean;
+  locked?: boolean;
+  lockTooltip?: string;
   placeholder?: string;
   customPlaceholder?: string;
 }) {
@@ -592,50 +596,123 @@ function SuryodayDropdownWithCustom({
       setCustomMode(false);
     } else if (value && !options.includes(value)) {
       setCustomMode(true);
+    } else if (locked && !value) {
+      setCustomMode(false);
     }
-  }, [value, options]);
+  }, [value, options, locked]);
 
   const selectValue = customMode ? '__CUSTOM__' : (options.includes(value) ? value : '');
+  const isControlLocked = disabled || locked;
 
   return (
-    <div className="space-y-2">
-      <select
-        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
-        value={selectValue}
-        onChange={e => {
-          const picked = e.target.value;
-          if (picked === '__CUSTOM__') {
-            setCustomMode(true);
-            onChange(value && !options.includes(value) ? value : '');
-          } else {
-            setCustomMode(false);
-            onChange(picked);
-          }
-        }}
-        disabled={disabled}
-      >
-        <option value="">{placeholder}</option>
-        {options.map(opt => (
-          <option key={opt} value={opt}>
-            {opt}
-          </option>
-        ))}
-        <option value="__CUSTOM__">Custom</option>
-      </select>
+    <div
+      className={`space-y-2 ${locked && lockTooltip ? 'cursor-help' : ''}`}
+      title={locked && lockTooltip ? lockTooltip : undefined}
+    >
+      <div className="relative">
+        <div className={locked ? 'pointer-events-none' : ''}>
+          <select
+            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all ${
+              locked ? 'pr-12' : ''
+            }`}
+            value={selectValue}
+            onChange={e => {
+              const picked = e.target.value;
+              if (picked === '__CUSTOM__') {
+                setCustomMode(true);
+                onChange(value && !options.includes(value) ? value : '');
+              } else {
+                setCustomMode(false);
+                onChange(picked);
+              }
+            }}
+            disabled={isControlLocked}
+            title={locked && lockTooltip ? lockTooltip : undefined}
+          >
+            <option value="">{placeholder}</option>
+            {options.map(opt => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+            <option value="__CUSTOM__">Custom</option>
+          </select>
+        </div>
+        {locked && lockTooltip && (
+          <div
+            className="absolute inset-y-0 right-8 flex items-center cursor-help"
+            title={lockTooltip}
+          >
+            <Lock className="w-3.5 h-3.5 text-emerald-700" />
+          </div>
+        )}
+      </div>
 
       {customMode && (
-        <input
-          type="text"
-          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
-          value={value || ''}
-          onChange={e => onChange(e.target.value)}
-          disabled={disabled}
-          placeholder={customPlaceholder}
-        />
+        <SuryodayLockWrapper locked={locked} tooltip={lockTooltip || ''}>
+          <input
+            type="text"
+            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+              locked ? 'pr-9 cursor-not-allowed' : ''
+            } ${disabled ? 'cursor-not-allowed' : ''}`}
+            value={value || ''}
+            onChange={e => onChange(e.target.value)}
+            disabled={disabled}
+            readOnly={locked}
+            title={locked && lockTooltip ? lockTooltip : undefined}
+            placeholder={customPlaceholder}
+          />
+        </SuryodayLockWrapper>
       )}
     </div>
   );
 }
+
+const SURYODAY_PROPERTY_TYPE_OPTIONS = [
+  'Residential',
+  'Commercial',
+  'Industrial',
+  'Open Plot',
+  'Mixed',
+] as const;
+
+const SURYODAY_PROPERTY_USAGE_OPTIONS = [
+  'Residential',
+  'Commercial',
+  'Industrial',
+  'Mixed',
+  'Vacant',
+] as const;
+
+const SURYODAY_BOUNDARY_DIRECTIONS = [
+  { dir: 'East', label: 'East', siteKey: 'boundaryEastSite', deedKey: 'boundaryEastDeed', sameKey: 'boundaryEastSameAsSite', editKey: 'boundaryEastDeedEditOn' },
+  { dir: 'West', label: 'West', siteKey: 'boundaryWestSite', deedKey: 'boundaryWestDeed', sameKey: 'boundaryWestSameAsSite', editKey: 'boundaryWestDeedEditOn' },
+  { dir: 'North', label: 'North', siteKey: 'boundaryNorthSite', deedKey: 'boundaryNorthDeed', sameKey: 'boundaryNorthSameAsSite', editKey: 'boundaryNorthDeedEditOn' },
+  { dir: 'South', label: 'South', siteKey: 'boundarySouthSite', deedKey: 'boundarySouthDeed', sameKey: 'boundarySouthSameAsSite', editKey: 'boundarySouthDeedEditOn' },
+] as const;
+
+const SURYODAY_DEFAULT_BOUNDARY_REMARK = 'Boundary matches as per sale deed';
+const SURYODAY_PLOT_DEMARCATED_OPTIONS = ['Yes', 'No'] as const;
+
+const syncPropertyDetailsDerivedFields = (next: any): any => {
+  if (next.propertyUsageSameAsType && !next.propertyUsageEditOn) {
+    next.propertyUsage = next.propertyType || '';
+  }
+
+  SURYODAY_BOUNDARY_DIRECTIONS.forEach(b => {
+    if (next[b.sameKey] && !next[b.editKey]) {
+      next[b.deedKey] = next[b.siteKey] || '';
+    }
+  });
+
+  if (next.boundaryRemarkNA) {
+    next.boundaryRemark = 'NA';
+  } else if (!next.boundaryRemarkEditOn) {
+    next.boundaryRemark = SURYODAY_DEFAULT_BOUNDARY_REMARK;
+  }
+
+  return next;
+};
 
 export interface SuryodaySmallFinanceBankProps extends BankReportBuilderProps {
   initialData?: any;
@@ -804,7 +881,40 @@ export default function SuryodaySmallFinanceBank({
         : String(f.occupiedSince || '').trim().toUpperCase() === 'NA');
     const initOccupiedSince = initOccupiedSinceNA ? 'NA' : (f.occupiedSince || '');
 
-    return syncGeneralDetailsDerivedFields({
+    // Section C: Property details initialization
+    const initPropertyType = f.propertyType || prefill?.propertyType || 'Residential';
+    const initPropertyUsageSameAsType =
+      f.propertyUsageSameAsType !== undefined
+        ? !!f.propertyUsageSameAsType
+        : (!f.propertyUsage || f.propertyUsage === initPropertyType);
+    const initPropertyUsageEditOn =
+      f.propertyUsageEditOn !== undefined
+        ? !!f.propertyUsageEditOn
+        : !initPropertyUsageSameAsType;
+    const initPropertyUsage =
+      initPropertyUsageSameAsType && !initPropertyUsageEditOn
+        ? initPropertyType
+        : (f.propertyUsage || initPropertyType);
+
+    const initBoundaryRemarkNA =
+      f.boundaryRemarkNA !== undefined
+        ? !!f.boundaryRemarkNA
+        : String(f.boundaryRemark || '').trim().toUpperCase() === 'NA';
+    const initBoundaryRemarkEditOn =
+      f.boundaryRemarkEditOn !== undefined
+        ? !!f.boundaryRemarkEditOn
+        : Boolean(
+            f.boundaryRemark &&
+            f.boundaryRemark !== SURYODAY_DEFAULT_BOUNDARY_REMARK &&
+            !initBoundaryRemarkNA
+          );
+    const initBoundaryRemark = initBoundaryRemarkNA
+      ? 'NA'
+      : (initBoundaryRemarkEditOn
+          ? (f.boundaryRemark || '')
+          : SURYODAY_DEFAULT_BOUNDARY_REMARK);
+
+    return syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
       bankNameEditOn: !!f.bankNameEditOn,
@@ -861,19 +971,31 @@ export default function SuryodaySmallFinanceBank({
 
       // Section C: Property details
       propertyDescription: f.propertyDescription || '',
-      propertyType: f.propertyType || prefill?.propertyType || 'Residential',
-      propertyUsage: f.propertyUsage || '',
+      propertyType: initPropertyType,
+      propertyUsage: initPropertyUsage,
+      propertyUsageSameAsType: initPropertyUsageSameAsType,
+      propertyUsageEditOn: initPropertyUsageEditOn,
 
       // Boundaries
       boundaryEastSite: f.boundaryEastSite || p.boundaryEast || '',
       boundaryEastDeed: f.boundaryEastDeed || p.boundaryEast || '',
+      boundaryEastSameAsSite: !!f.boundaryEastSameAsSite,
+      boundaryEastDeedEditOn: !!f.boundaryEastDeedEditOn,
       boundaryWestSite: f.boundaryWestSite || p.boundaryWest || '',
       boundaryWestDeed: f.boundaryWestDeed || p.boundaryWest || '',
+      boundaryWestSameAsSite: !!f.boundaryWestSameAsSite,
+      boundaryWestDeedEditOn: !!f.boundaryWestDeedEditOn,
       boundaryNorthSite: f.boundaryNorthSite || p.boundaryNorth || '',
       boundaryNorthDeed: f.boundaryNorthDeed || p.boundaryNorth || '',
+      boundaryNorthSameAsSite: !!f.boundaryNorthSameAsSite,
+      boundaryNorthDeedEditOn: !!f.boundaryNorthDeedEditOn,
       boundarySouthSite: f.boundarySouthSite || p.boundarySouth || '',
       boundarySouthDeed: f.boundarySouthDeed || p.boundarySouth || '',
-      boundaryRemark: f.boundaryRemark || '',
+      boundarySouthSameAsSite: !!f.boundarySouthSameAsSite,
+      boundarySouthDeedEditOn: !!f.boundarySouthDeedEditOn,
+      boundaryRemark: initBoundaryRemark,
+      boundaryRemarkEditOn: initBoundaryRemarkEditOn,
+      boundaryRemarkNA: initBoundaryRemarkNA,
       plotDemarcated: f.plotDemarcated || 'No',
 
       // Section D: Structural details
@@ -981,7 +1103,7 @@ export default function SuryodaySmallFinanceBank({
       sketchMapImages: f.sketchMapImages || [],
       cadastralMapImages: f.cadastralMapImages || [],
       bdaMapImages: f.bdaMapImages || [],
-    });
+    }));
   });
 
   const [saving, setSaving] = useState(false);
@@ -1080,7 +1202,34 @@ export default function SuryodaySmallFinanceBank({
         next.occupiedSince = value ? 'NA' : '';
       }
 
-      return syncGeneralDetailsDerivedFields(next);
+      // Section C: Property details constraints & toggles
+      if (key === 'propertyUsageSameAsType') {
+        next.propertyUsageEditOn = !value;
+      }
+      if (key === 'propertyUsageEditOn') {
+        if (!value) {
+          next.propertyUsageSameAsType = true;
+        }
+      }
+      SURYODAY_BOUNDARY_DIRECTIONS.forEach(b => {
+        if (key === b.sameKey) {
+          next[b.editKey] = false;
+        }
+      });
+      if (key === 'boundaryRemarkNA') {
+        if (value) {
+          next.boundaryRemark = 'NA';
+        } else {
+          next.boundaryRemark = next.boundaryRemarkEditOn
+            ? ''
+            : SURYODAY_DEFAULT_BOUNDARY_REMARK;
+        }
+      }
+      if (key === 'boundaryRemarkEditOn' && !value && !next.boundaryRemarkNA) {
+        next.boundaryRemark = SURYODAY_DEFAULT_BOUNDARY_REMARK;
+      }
+
+      return syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next));
     });
   }, [profileOrgDetails]);
 
@@ -1263,7 +1412,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
       { id: 'sec-general-details', title: 'A) General details' },
       { id: 'sec-surrounding-locality', title: 'B) Surrounding locality details' },
-      { id: 'sec-structural', title: 'Structural Details' },
+      { id: 'sec-property-details', title: 'C) Property details' },
       { id: 'sec-documents', title: 'Document Details' },
       { id: 'sec-valuation-market', title: 'Valuation & Market Rates' },
       { id: 'sec-area-details', title: 'Area Details (Land & Building)' },
@@ -1970,117 +2119,243 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 4. Structural Details */}
-          <div id="sec-structural">
-            <Section title="Structural Details" number={4} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Type of Structure">
-                  <SelectWithCustom
-                    multiple
-                    className={inputCls}
-                    value={form.typeOfStructure}
-                    onChange={val => updateField('typeOfStructure', val)}
-                    options={STANDARD_STRUCTURE_OPTIONS}
-                    includeNA
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="No. of Floors (Site & Plan)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.noOfFloorsSiteAndPlan}
-                    onChange={e => updateField('noOfFloorsSiteAndPlan', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="No. of Wings">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.noOfWings}
-                    onChange={e => updateField('noOfWings', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="No. of Flats per Floor">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.noOfFlatsPerFloor}
-                    onChange={e => updateField('noOfFlatsPerFloor', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="No. of Lifts">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.noOfLifts}
-                    onChange={e => updateField('noOfLifts', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Age of Property">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.ageOfProperty}
-                    onChange={val => updateField('ageOfProperty', val)}
-                    disabled={isReadOnly}
-                    suffix="Years"
-                    naToggle
-                  />
-                </Field>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Construction Progress (%)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.constructionProgress}
-                    onChange={e => updateField('constructionProgress', sanitizePercentage(e.target.value))}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Recommended Stage (%)">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.constructionRecommend}
-                    onChange={e => updateField('constructionRecommend', sanitizePercentage(e.target.value))}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Residual Age (Years)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.residualAge}
-                    onChange={val => updateField('residualAge', val)}
-                    disabled={isReadOnly}
-                    suffix="Years"
-                    naToggle
-                  />
-                </Field>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Quality of Construction">
-                  <select
-                    className={selectCls}
-                    value={form.qualityOfConstruction}
-                    onChange={e => updateField('qualityOfConstruction', e.target.value)}
-                    disabled={isReadOnly}
+          {/* 4. C) Property details */}
+          <div id="sec-property-details">
+            <Section title="C) Property details" number={4} defaultOpen={true}>
+              <div className="space-y-4">
+                {/* Container 1: Property details (Unheaded Container - Light Lavender #F5F3FF) */}
+                <div
+                  className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                  style={{ backgroundColor: '#F5F3FF', borderColor: '#DDD6FE' }}
+                >
+                  {/* 1. Description of property */}
+                  <Field
+                    label={<span className="text-[#1F2937]">1. Description of property</span>}
                   >
-                    <option value="Good">Good</option>
-                    <option value="Average">Average</option>
-                    <option value="Fair">Fair</option>
-                    <option value="Poor">Poor</option>
-                  </select>
-                </Field>
+                    <SuryodayAutoTextarea
+                      value={form.propertyDescription || ''}
+                      onChange={val => updateField('propertyDescription', val)}
+                      disabled={isReadOnly}
+                      placeholder="e.g. Subject property is a G+2 residential building"
+                    />
+                  </Field>
+
+                  {/* 2. Type of property & 3. Type of usage of entire property */}
+                  {(() => {
+                    const isUsageSynced = !!form.propertyUsageSameAsType;
+                    const isUsageLocked = isUsageSynced && !form.propertyUsageEditOn;
+                    const usageTooltip = 'Prefill from section C, "Type of property"';
+                    return (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                        <Field
+                          label={<span className="text-[#1F2937]">2. Type of property</span>}
+                        >
+                          <SuryodayDropdownWithCustom
+                            value={form.propertyType || ''}
+                            options={SURYODAY_PROPERTY_TYPE_OPTIONS}
+                            onChange={val => updateField('propertyType', val)}
+                            disabled={isReadOnly}
+                            customPlaceholder="Enter custom Type of property..."
+                          />
+                        </Field>
+
+                        <Field
+                          label={
+                            <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                              <span className="text-[#1F2937]">
+                                3. Type of usage of entire property
+                              </span>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <SuryodayInlineCheckbox
+                                  label="Same as Type of Property"
+                                  checked={isUsageSynced}
+                                  onChange={checked =>
+                                    updateField('propertyUsageSameAsType', checked)
+                                  }
+                                  disabled={isReadOnly}
+                                />
+                                <SuryodayEditSwitch
+                                  checked={!!form.propertyUsageEditOn}
+                                  onToggle={next => updateField('propertyUsageEditOn', next)}
+                                  disabled={isReadOnly}
+                                />
+                              </div>
+                            </div>
+                          }
+                        >
+                          <SuryodayDropdownWithCustom
+                            value={form.propertyUsage || ''}
+                            options={SURYODAY_PROPERTY_USAGE_OPTIONS}
+                            onChange={val => updateField('propertyUsage', val)}
+                            disabled={isReadOnly}
+                            locked={isUsageLocked}
+                            lockTooltip={usageTooltip}
+                            customPlaceholder="Enter custom property usage..."
+                          />
+                        </Field>
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* Table 1: 4. Boundaries (Fixed 4-Row Table - Light Cyan #ECFEFF) */}
+                <div
+                  className="rounded-xl border p-5 space-y-3 text-[#1F2937]"
+                  style={{ backgroundColor: '#ECFEFF', borderColor: '#A5F3FC' }}
+                >
+                  <h3 className="text-sm font-bold text-[#1F2937]">4. Boundaries</h3>
+                  <div className="overflow-x-auto rounded-lg border border-[#A5F3FC] bg-white">
+                    <table className="w-full text-sm text-left">
+                      <thead className="bg-[#ECFEFF]/70 text-[#1F2937] font-semibold border-b border-[#A5F3FC]">
+                        <tr>
+                          <th className="px-4 py-2.5 w-32">Direction</th>
+                          <th className="px-4 py-2.5">As Per Site</th>
+                          <th className="px-4 py-2.5">As per Sale deed</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#CFFAFE]">
+                        {SURYODAY_BOUNDARY_DIRECTIONS.map(b => {
+                          const isRowSynced = !!form[b.sameKey];
+                          const isRowLocked = isRowSynced && !form[b.editKey];
+                          const boundaryTooltip =
+                            'Prefill from section C, "Boundaries - As Per Site"';
+                          return (
+                            <tr key={b.dir} className="align-bottom">
+                              <td className="px-4 py-3 font-semibold text-[#1F2937] align-middle">
+                                {b.label}
+                              </td>
+                              <td className="px-3 py-2.5">
+                                <input
+                                  type="text"
+                                  className="w-full px-3 py-2 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                                  value={form[b.siteKey] || ''}
+                                  onChange={e => updateField(b.siteKey, e.target.value)}
+                                  disabled={isReadOnly}
+                                  placeholder={`Enter ${b.label} boundary at site`}
+                                />
+                              </td>
+                              <td className="px-3 py-2.5 space-y-1.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <SuryodayInlineCheckbox
+                                    label="Same as Site"
+                                    checked={isRowSynced}
+                                    onChange={checked => updateField(b.sameKey, checked)}
+                                    disabled={isReadOnly}
+                                  />
+                                  {isRowSynced && (
+                                    <SuryodayEditSwitch
+                                      checked={!!form[b.editKey]}
+                                      onToggle={next => updateField(b.editKey, next)}
+                                      disabled={isReadOnly}
+                                    />
+                                  )}
+                                </div>
+                                <SuryodayLockWrapper
+                                  locked={isRowLocked}
+                                  tooltip={boundaryTooltip}
+                                >
+                                  <input
+                                    type="text"
+                                    className={`w-full px-3 py-2 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                                      isRowLocked ? 'pr-9 cursor-not-allowed' : ''
+                                    } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                                    value={form[b.deedKey] || ''}
+                                    onChange={e => updateField(b.deedKey, e.target.value)}
+                                    disabled={isReadOnly}
+                                    readOnly={isRowLocked}
+                                    title={isRowLocked ? boundaryTooltip : undefined}
+                                    placeholder={`Enter ${b.label} boundary as per sale deed`}
+                                  />
+                                </SuryodayLockWrapper>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Container 2: Boundary Remarks & Demarcation (Unheaded Container - Light Peach #FFF7ED) */}
+                <div
+                  className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                  style={{ backgroundColor: '#FFF7ED', borderColor: '#FED7AA' }}
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    {(() => {
+                      const isRemarkNA = !!form.boundaryRemarkNA;
+                      const isRemarkEditable = !!form.boundaryRemarkEditOn && !isRemarkNA;
+                      const isRemarkLocked = !isRemarkNA && !form.boundaryRemarkEditOn;
+                      return (
+                        <Field
+                          label={
+                            <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                              <span className="text-[#1F2937]">Any Remark on Boundaries</span>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <SuryodayInlineCheckbox
+                                  label="NA"
+                                  checked={isRemarkNA}
+                                  onChange={checked => updateField('boundaryRemarkNA', checked)}
+                                  disabled={isReadOnly}
+                                />
+                                <SuryodayEditSwitch
+                                  checked={!!form.boundaryRemarkEditOn}
+                                  onToggle={next => updateField('boundaryRemarkEditOn', next)}
+                                  disabled={isReadOnly || isRemarkNA}
+                                />
+                              </div>
+                            </div>
+                          }
+                        >
+                          <SuryodayAutoTextarea
+                            value={isRemarkNA ? 'NA' : (form.boundaryRemark || '')}
+                            onChange={val => updateField('boundaryRemark', val)}
+                            disabled={isReadOnly || isRemarkNA}
+                            readOnly={isRemarkLocked}
+                            placeholder={
+                              isRemarkEditable
+                                ? 'Enter remarks on boundaries...'
+                                : SURYODAY_DEFAULT_BOUNDARY_REMARK
+                            }
+                          />
+                        </Field>
+                      );
+                    })()}
+
+                    <Field
+                      label={
+                        <span className="text-[#1F2937]">5. Plot demarcated at site</span>
+                      }
+                    >
+                      <div className="grid grid-cols-2 gap-3">
+                        {SURYODAY_PLOT_DEMARCATED_OPTIONS.map(option => {
+                          const isSelected = form.plotDemarcated === option;
+                          return (
+                            <label
+                              key={option}
+                              className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-xs font-semibold transition-all select-none !bg-white !text-[#1F2937] ${
+                                isSelected
+                                  ? 'border-emerald-600 ring-2 ring-emerald-500/25'
+                                  : 'border-gray-300 hover:border-gray-400'
+                              } ${isReadOnly ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`}
+                            >
+                              <input
+                                type="radio"
+                                name="suryoday-plot-demarcated"
+                                value={option}
+                                checked={isSelected}
+                                onChange={() => updateField('plotDemarcated', option)}
+                                disabled={isReadOnly}
+                                className="w-3.5 h-3.5 text-emerald-600 focus:ring-emerald-500"
+                              />
+                              <span>{option}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </Field>
+                  </div>
+                </div>
               </div>
             </Section>
           </div>
