@@ -2,15 +2,20 @@
 
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Plus,
   Trash2,
+  Lock,
+  Search,
+  ChevronDown,
 } from 'lucide-react';
 
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
+import { BANK_FIS_LIST } from '../../constants';
 import { SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
@@ -23,6 +28,7 @@ import { SignatureStampControl,
   STANDARD_STRUCTURE_OPTIONS,
   inputCls,
   selectCls,
+  BaseDateInput,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
@@ -55,6 +61,207 @@ export const SURYODAY_CONFIG: BankConfig = {
   defaultValues: {
   },
 };
+
+const DEFAULT_SURYODAY_BANK_NAME = 'Suryoday Small Finance Bank Limited';
+const DEFAULT_ORGANIZATION_REG_DETAILS = [
+  'S MOHANTY ASSOCIATES',
+  'EMPANELLED VALUER & CHARTERED ENGINEER',
+  'Plot No-3183/3678(P),PP-56,Road no-3,Pandav Nagar, Tankapani Road,Bhubaneswar-751018 Regd No.1787/2016/BMC',
+].join('\n');
+
+const SURYODAY_BANK_OPTIONS: string[] = [
+  DEFAULT_SURYODAY_BANK_NAME,
+  ...BANK_FIS_LIST.filter(
+    b => b.toUpperCase() !== 'SURYODAY SMALL FINANCE BANK'
+  ),
+];
+
+/** Suryoday Edit Switch: Default OFF (#FFFFFF white + grey border) -> Active ON (#22C55E green + white text) */
+function SuryodayEditSwitch({
+  checked,
+  onToggle,
+  disabled = false,
+}: {
+  checked: boolean;
+  onToggle: (next: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onToggle(!checked)}
+      disabled={disabled}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors shrink-0 normal-case tracking-normal ${
+        checked
+          ? 'bg-[#22C55E] border-[#16A34A] text-white'
+          : 'bg-white border-gray-300 text-[#1F2937] hover:bg-gray-50'
+      } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+    >
+      <span className={`w-2 h-2 rounded-full ${checked ? 'bg-white' : 'bg-gray-400'}`} />
+      <span>{checked ? 'Edit ON' : 'Edit OFF'}</span>
+    </button>
+  );
+}
+
+/** Shared NA / Helper checkbox rendered neatly beside field labels */
+function SuryodayInlineCheckbox({
+  label,
+  checked,
+  onChange,
+  disabled = false,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <label className="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-[11px] text-[#1F2937] normal-case tracking-normal shrink-0">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={e => onChange(e.target.checked)}
+        disabled={disabled}
+        className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+      />
+      <span>{label}</span>
+    </label>
+  );
+}
+
+/** Searchable Dropdown with pinned final 'Custom' option and conditional fixed input box below */
+function SearchableBankDropdownWithCustom({
+  value,
+  isCustomMode,
+  customValue,
+  options,
+  disabled,
+  onSelectPreset,
+  onSelectCustom,
+  onCustomInputChange,
+}: {
+  value: string;
+  isCustomMode: boolean;
+  customValue: string;
+  options: string[];
+  disabled: boolean;
+  onSelectPreset: (opt: string) => void;
+  onSelectCustom: () => void;
+  onCustomInputChange: (val: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  const filteredOptions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter(opt => opt.toLowerCase().includes(q));
+  }, [options, query]);
+
+  const displayLabel = isCustomMode ? 'Custom' : value || DEFAULT_SURYODAY_BANK_NAME;
+
+  return (
+    <div ref={wrapperRef} className="space-y-2 relative">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => {
+          if (!disabled) {
+            setQuery('');
+            setOpen(prev => !prev);
+          }
+        }}
+        className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-sm flex items-center justify-between gap-2 text-left transition-all ${
+          disabled
+            ? 'cursor-not-allowed text-[#1F2937] opacity-90'
+            : 'hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 cursor-pointer'
+        }`}
+      >
+        <span className="truncate">{displayLabel}</span>
+        <ChevronDown className={`w-4 h-4 text-gray-500 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && !disabled && (
+        <div className="absolute left-0 right-0 z-50 mt-1 rounded-lg border border-gray-300 bg-white shadow-lg overflow-hidden">
+          <div className="p-2 border-b border-gray-200 flex items-center gap-2 bg-gray-50">
+            <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+            <input
+              type="text"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search bank / client..."
+              autoFocus
+              className="w-full text-xs text-[#1F2937] bg-transparent focus:outline-none"
+            />
+          </div>
+          <div className="max-h-56 overflow-y-auto divide-y divide-gray-100">
+            {filteredOptions.map(opt => {
+              const selected = !isCustomMode && value === opt;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => {
+                    onSelectPreset(opt);
+                    setOpen(false);
+                  }}
+                  className={`w-full px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                    selected
+                      ? 'bg-emerald-50 text-emerald-900 font-semibold'
+                      : 'text-[#1F2937] hover:bg-slate-50'
+                  }`}
+                >
+                  {opt}
+                </button>
+              );
+            })}
+            {filteredOptions.length === 0 && (
+              <div className="px-3 py-2 text-xs text-gray-400 italic">No matching banks</div>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                onSelectCustom();
+                setOpen(false);
+              }}
+              className={`w-full px-3 py-2 text-left text-xs font-semibold border-t border-gray-200 transition-colors cursor-pointer ${
+                isCustomMode
+                  ? 'bg-emerald-50 text-emerald-900'
+                  : 'bg-gray-50/70 text-[#1F2937] hover:bg-gray-100'
+              }`}
+            >
+              Custom
+            </button>
+          </div>
+        </div>
+      )}
+
+      {isCustomMode && (
+        <input
+          type="text"
+          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+          value={customValue}
+          onChange={e => onCustomInputChange(e.target.value)}
+          disabled={disabled}
+          placeholder="Enter custom Bank / Client Name..."
+        />
+      )}
+    </div>
+  );
+}
 
 export interface SuryodaySmallFinanceBankProps extends BankReportBuilderProps {
   initialData?: any;
@@ -105,14 +312,52 @@ export default function SuryodaySmallFinanceBank({
 }: SuryodaySmallFinanceBankProps) {
   const isReadOnly = isReadOnlyProp || userRole === 'viewer' || status === 'completed';
 
+  const profileOrgDetails = useMemo(() => {
+    const p = (prefill || {}) as any;
+    const rawOrg = p.organizationNameAndRegNo || p.organizationDetails || p.firmDetails || '';
+    return String(rawOrg).trim() || DEFAULT_ORGANIZATION_REG_DETAILS;
+  }, [prefill]);
+
   const [form, setForm] = useState<any>(() => {
     const f = rawInitialFields || {};
     const p = (prefill || {}) as any;
+    const resolvedProfileOrg =
+      String(p.organizationNameAndRegNo || p.organizationDetails || p.firmDetails || '').trim() ||
+      DEFAULT_ORGANIZATION_REG_DETAILS;
+    const initBankName = f.bankName || DEFAULT_SURYODAY_BANK_NAME;
+    const initBankCustomMode =
+      f.bankNameCustomMode !== undefined
+        ? !!f.bankNameCustomMode
+        : Boolean(initBankName && !SURYODAY_BANK_OPTIONS.includes(initBankName));
+    const initAppNoNA =
+      f.applicationNoNA !== undefined
+        ? !!f.applicationNoNA
+        : String(f.applicationNo || '').trim().toUpperCase() === 'NA';
+    const initInspectionDate = f.dateOfInspection ?? '';
+    const initSameAsInspection = !!f.sameAsDateOfInspection;
+    const initDateOfReportEditOn = !!f.dateOfReportEditOn;
+    const todayDate = formatReportDate(new Date());
+    const initReportDate =
+      initSameAsInspection && !initDateOfReportEditOn
+        ? initInspectionDate
+        : (f.dateOfReport || todayDate);
+
     return {
       refNo: f.refNo || projectCode || '',
-      applicationNo: f.applicationNo || '',
-      dateOfInspection: f.dateOfInspection || p.fieldVisitDate || formatReportDate(new Date()),
-      dateOfReport: f.dateOfReport || formatReportDate(new Date()),
+      bankName: initBankName,
+      bankNameEditOn: !!f.bankNameEditOn,
+      bankNameCustomMode: initBankCustomMode,
+      bankNameCustom: f.bankNameCustom ?? (initBankCustomMode ? initBankName : ''),
+      organizationNameAndRegNo: f.organizationNameEditOn
+        ? (f.organizationNameAndRegNo ?? resolvedProfileOrg)
+        : resolvedProfileOrg,
+      organizationNameEditOn: !!f.organizationNameEditOn,
+      applicationNo: initAppNoNA ? 'NA' : (f.applicationNo || ''),
+      applicationNoNA: initAppNoNA,
+      dateOfInspection: initInspectionDate,
+      dateOfReport: initReportDate,
+      dateOfReportEditOn: initDateOfReportEditOn,
+      sameAsDateOfInspection: initSameAsInspection,
 
       // Section A: General details
       customerName: f.customerName || (p.contactName ? `${p.contactName}${p.contactPhone ? `, Mob- ${p.contactPhone}` : ''}` : ''),
@@ -265,8 +510,54 @@ export default function SuryodaySmallFinanceBank({
   const [showBucketModal, setShowBucketModal] = useState(false);
 
   const updateField = useCallback((key: string, value: any) => {
-    setForm((prev: any) => ({ ...prev, [key]: value }));
-  }, []);
+    setForm((prev: any) => {
+      const next = { ...prev, [key]: value };
+      const todayDate = formatReportDate(new Date());
+
+      if (key === 'bankNameEditOn' && !value) {
+        next.bankName = DEFAULT_SURYODAY_BANK_NAME;
+        next.bankNameCustomMode = false;
+        next.bankNameCustom = '';
+      }
+
+      if (key === 'organizationNameEditOn' && !value) {
+        next.organizationNameAndRegNo = profileOrgDetails;
+      }
+
+      if (key === 'applicationNoNA') {
+        next.applicationNo = value ? 'NA' : '';
+      }
+
+      if (key === 'dateOfInspection') {
+        next.inspectionDate = value;
+        if (next.sameAsDateOfInspection && !next.dateOfReportEditOn) {
+          next.dateOfReport = value;
+          next.reportDate = value;
+        }
+      }
+
+      if (key === 'sameAsDateOfInspection') {
+        next.dateOfReportEditOn = false;
+        const syncedDate = value ? (next.dateOfInspection || '') : todayDate;
+        next.dateOfReport = syncedDate;
+        next.reportDate = syncedDate;
+      }
+
+      if (key === 'dateOfReportEditOn') {
+        if (!value) {
+          const fallbackDate = next.sameAsDateOfInspection ? (next.dateOfInspection || '') : todayDate;
+          next.dateOfReport = fallbackDate;
+          next.reportDate = fallbackDate;
+        }
+      }
+
+      if (key === 'dateOfReport') {
+        next.reportDate = value;
+      }
+
+      return next;
+    });
+  }, [profileOrgDetails]);
 
   const earliestVisit = useMemo(() => {
     return getEarliestFieldVisit(form.propertyImages, prefill);
@@ -444,7 +735,7 @@ export default function SuryodaySmallFinanceBank({
   // 16 Floating Navigator Sections (0 numeric prefixes)
   const navSections = useMemo(
     () => [
-      { id: 'sec-general', title: 'General Details' },
+      { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
       { id: 'sec-surrounding', title: 'Surrounding Locality' },
       { id: 'sec-property', title: 'Property Details & Boundaries' },
       { id: 'sec-structural', title: 'Structural Details' },
@@ -486,38 +777,95 @@ export default function SuryodaySmallFinanceBank({
             message={message}
           />
 
-          {/* 1. General Details */}
-          <div id="sec-general">
-            <Section title="General Details" number={1} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Application No.">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.applicationNo}
-                    onChange={e => updateField('applicationNo', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Date of Inspection">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.dateOfInspection}
-                    onChange={e => updateField('dateOfInspection', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Date of Report">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.dateOfReport}
-                    onChange={e => updateField('dateOfReport', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
+          {/* 1. VALUATION REPORT (Top Header Section) */}
+          <div id="sec-valuation-report">
+            <Section title="VALUATION REPORT" number={1} defaultOpen={true}>
+              <div className="space-y-4">
+                {/* Container 1: Organization Header (Unheaded Container - Light Rose #FFF1F2) */}
+                <div
+                  className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+                  style={{ backgroundColor: '#FFF1F2', borderColor: '#FECDD3' }}
+                >
+                  <div className="grid grid-cols-1 gap-4">
+                    <Field
+                      label={
+                        <div className="flex items-center justify-between gap-3 w-full">
+                          <span className="text-[#1F2937]">Bank / Client Name</span>
+                          <SuryodayEditSwitch
+                            checked={!!form.bankNameEditOn}
+                            onToggle={next => updateField('bankNameEditOn', next)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <SearchableBankDropdownWithCustom
+                        value={form.bankName || DEFAULT_SURYODAY_BANK_NAME}
+                        isCustomMode={!!form.bankNameCustomMode}
+                        customValue={form.bankNameCustom || ''}
+                        options={SURYODAY_BANK_OPTIONS}
+                        disabled={isReadOnly || !form.bankNameEditOn}
+                        onSelectPreset={opt => {
+                          setForm((prev: any) => ({
+                            ...prev,
+                            bankNameCustomMode: false,
+                            bankNameCustom: '',
+                            bankName: opt,
+                          }));
+                        }}
+                        onSelectCustom={() => {
+                          setForm((prev: any) => ({
+                            ...prev,
+                            bankNameCustomMode: true,
+                            bankName: prev.bankNameCustom || '',
+                          }));
+                        }}
+                        onCustomInputChange={val => {
+                          setForm((prev: any) => ({
+                            ...prev,
+                            bankNameCustom: val,
+                            bankName: val,
+                          }));
+                        }}
+                      />
+                    </Field>
+
+                    <Field
+                      label={
+                        <div className="flex items-center justify-between gap-3 w-full">
+                          <span className="text-[#1F2937]">Name of Organization & Register No.</span>
+                          <SuryodayEditSwitch
+                            checked={!!form.organizationNameEditOn}
+                            onToggle={next => updateField('organizationNameEditOn', next)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      {(() => {
+                        const orgText = String(form.organizationNameAndRegNo || '');
+                        const orgLineCount = orgText
+                          .split('\n')
+                          .reduce((acc, line) => acc + Math.max(1, Math.ceil(line.length / 88)), 0);
+                        const orgRows = Math.max(3, Math.min(10, orgLineCount));
+                        const orgLocked = !form.organizationNameEditOn;
+                        return (
+                          <textarea
+                            rows={orgRows}
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 resize-y transition-all ${
+                              orgLocked ? '!bg-white text-[#1F2937] cursor-not-allowed' : ''
+                            }`}
+                            value={orgText}
+                            onChange={e => updateField('organizationNameAndRegNo', e.target.value)}
+                            disabled={isReadOnly}
+                            readOnly={orgLocked}
+                            placeholder="Organization Name & Registration No..."
+                          />
+                        );
+                      })()}
+                    </Field>
+                  </div>
+                </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Field label="Name of Customer">
@@ -553,7 +901,7 @@ export default function SuryodaySmallFinanceBank({
                 <Field label="Property Address (as per docs)">
                   <textarea
                     rows={2}
-                    className={`${inputCls} text-justify`}
+                    className={inputCls}
                     value={form.propertyAddressDocs}
                     onChange={e => updateField('propertyAddressDocs', e.target.value)}
                     disabled={isReadOnly}
@@ -562,7 +910,7 @@ export default function SuryodaySmallFinanceBank({
                 <Field label="Property Address (on inspection) with Pin code">
                   <textarea
                     rows={2}
-                    className={`${inputCls} text-justify`}
+                    className={inputCls}
                     value={form.propertyAddressInspection}
                     onChange={e => updateField('propertyAddressInspection', e.target.value)}
                     disabled={isReadOnly}
