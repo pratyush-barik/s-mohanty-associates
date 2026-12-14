@@ -883,11 +883,45 @@ const syncValuationSectionDerivedFields = (next: any): any => {
   return next;
 };
 
+const SURYODAY_RISK_OF_DEMOLITION_OPTIONS = ['Nil', 'Low', 'Medium', 'High'] as const;
+
+const syncAreaLandBuildingDerivedFields = (next: any): any => {
+  if (next.areaApprovedPlanNotProvided) {
+    next.areaApprovedPlan = 'Plan not provided';
+  } else if (next.areaApprovedPlanNA) {
+    next.areaApprovedPlan = 'NA';
+  }
+
+  if (next.areaDocumentNA) {
+    next.areaDocument = 'NA';
+  }
+  next.deedArea = next.areaDocument || '';
+
+  if (next.areaSiteMeasurementNA) {
+    next.areaSiteMeasurement = 'NA';
+  }
+  next.actualArea = next.areaSiteMeasurement || '';
+
+  if (next.areaConsideredSameAsSite && !next.areaConsideredEditOn) {
+    next.areaConsideredFar = next.areaSiteMeasurement || '';
+  }
+  next.consideredArea = next.areaConsideredFar || '';
+
+  if (next.deviationSanctionPlanNA) {
+    next.deviationSanctionPlan = 'NA';
+  }
+  next.areaDeviation = next.deviationSanctionPlan || '';
+
+  return next;
+};
+
 const applyAllSuryodayDerivedFields = (next: any): any =>
-  syncValuationSectionDerivedFields(
-    syncDocumentsDetailsDerivedFields(
-      syncStructuralDetailsDerivedFields(
-        syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+  syncAreaLandBuildingDerivedFields(
+    syncValuationSectionDerivedFields(
+      syncDocumentsDetailsDerivedFields(
+        syncStructuralDetailsDerivedFields(
+          syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+        )
       )
     )
   );
@@ -1287,6 +1321,56 @@ export default function SuryodaySmallFinanceBank({
     const initMarketRateVicinity =
       f.marketRateVicinity !== undefined ? f.marketRateVicinity : (f.marketRateLand || '');
 
+    // Section G: Area details for Land & Building initialization
+    const rawAreaApprovedPlan = f.areaApprovedPlan || '';
+    const initAreaApprovedPlanNotProvided =
+      f.areaApprovedPlanNotProvided !== undefined
+        ? !!f.areaApprovedPlanNotProvided
+        : /plan\s*not\s*provided/i.test(String(rawAreaApprovedPlan));
+    const initAreaApprovedPlanNA =
+      !initAreaApprovedPlanNotProvided &&
+      (f.areaApprovedPlanNA !== undefined
+        ? !!f.areaApprovedPlanNA
+        : /^n\/?a$/i.test(String(rawAreaApprovedPlan).trim()));
+    const initAreaApprovedPlan = initAreaApprovedPlanNotProvided
+      ? 'Plan not provided'
+      : initAreaApprovedPlanNA
+      ? 'NA'
+      : rawAreaApprovedPlan;
+
+    const rawAreaDoc = f.areaDocument !== undefined ? f.areaDocument : (f.deedArea || p.plotArea || '');
+    const initAreaDocNA =
+      f.areaDocumentNA !== undefined
+        ? !!f.areaDocumentNA
+        : /^n\/?a$/i.test(String(rawAreaDoc).trim());
+    const initAreaDoc = initAreaDocNA ? 'NA' : rawAreaDoc;
+
+    const rawAreaSite =
+      f.areaSiteMeasurement !== undefined ? f.areaSiteMeasurement : (f.actualArea || p.plotArea || '');
+    const initAreaSiteNA =
+      f.areaSiteMeasurementNA !== undefined
+        ? !!f.areaSiteMeasurementNA
+        : /^n\/?a$/i.test(String(rawAreaSite).trim());
+    const initAreaSite = initAreaSiteNA ? 'NA' : rawAreaSite;
+
+    const initAreaConsideredSameAsSite = !!f.areaConsideredSameAsSite;
+    const initAreaConsideredEditOn = !!f.areaConsideredEditOn;
+    const rawAreaConsidered =
+      f.areaConsideredFar !== undefined ? f.areaConsideredFar : (f.consideredArea || p.plotArea || '');
+    const initAreaConsideredFar =
+      initAreaConsideredSameAsSite && !initAreaConsideredEditOn
+        ? initAreaSite
+        : rawAreaConsidered;
+    const initFarValue = f.farValue !== undefined ? sanitizePositiveFloat(f.farValue) : '1.5';
+
+    const rawDeviation =
+      f.deviationSanctionPlan !== undefined ? f.deviationSanctionPlan : (f.areaDeviation || '');
+    const initDeviationNA =
+      f.deviationSanctionPlanNA !== undefined
+        ? !!f.deviationSanctionPlanNA
+        : /^n\/?a$/i.test(String(rawDeviation).trim());
+    const initDeviation = initDeviationNA ? 'NA' : rawDeviation;
+
     return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
@@ -1431,10 +1515,22 @@ export default function SuryodaySmallFinanceBank({
       natureOfLand: f.natureOfLand || '',
 
       // Section G: Area Details (Land & Building)
-      areaApprovedPlan: f.areaApprovedPlan || '',
-      deedArea: f.deedArea || p.plotArea || '',
-      actualArea: f.actualArea || p.plotArea || '',
-      consideredArea: f.consideredArea || p.plotArea || '',
+      areaApprovedPlan: initAreaApprovedPlan,
+      areaApprovedPlanNotProvided: initAreaApprovedPlanNotProvided,
+      areaApprovedPlanNA: initAreaApprovedPlanNA,
+      areaDocument: initAreaDoc,
+      areaDocumentNA: initAreaDocNA,
+      deedArea: initAreaDoc,
+      areaSiteMeasurement: initAreaSite,
+      areaSiteMeasurementNA: initAreaSiteNA,
+      actualArea: initAreaSite,
+      areaConsideredFar: initAreaConsideredFar,
+      areaConsideredSameAsSite: initAreaConsideredSameAsSite,
+      areaConsideredEditOn: initAreaConsideredEditOn,
+      consideredArea: initAreaConsideredFar,
+      farValue: initFarValue,
+      deviationSanctionPlan: initDeviation,
+      deviationSanctionPlanNA: initDeviationNA,
       riskOfDemolition: f.riskOfDemolition || 'Low',
       landMeasurementRemark: f.landMeasurementRemark || '',
 
@@ -1444,7 +1540,7 @@ export default function SuryodaySmallFinanceBank({
       builtUpAreaSite: f.builtUpAreaSite || '',
       superBuiltUpAreaPlan: f.superBuiltUpAreaPlan || '',
       superBuiltUpAreaSite: f.superBuiltUpAreaSite || '',
-      areaDeviation: f.areaDeviation || '',
+      areaDeviation: initDeviation,
 
       // Section H: Valuation Details (Land & Building Method)
       landArea: f.landArea !== undefined ? String(f.landArea) : (p.plotArea || ''),
@@ -1728,6 +1824,31 @@ export default function SuryodaySmallFinanceBank({
         next.readyReckonerRate = value ? 'NA' : '';
       }
 
+      // Section G: Area details for Land & Building constraints & toggles
+      if (key === 'areaApprovedPlanNotProvided') {
+        if (value) next.areaApprovedPlanNA = false;
+        next.areaApprovedPlan = value ? 'Plan not provided' : '';
+      }
+      if (key === 'areaApprovedPlanNA') {
+        if (value) next.areaApprovedPlanNotProvided = false;
+        next.areaApprovedPlan = value ? 'NA' : '';
+      }
+      if (key === 'areaDocumentNA') {
+        next.areaDocument = value ? 'NA' : '';
+      }
+      if (key === 'areaSiteMeasurementNA') {
+        next.areaSiteMeasurement = value ? 'NA' : '';
+      }
+      if (key === 'areaConsideredSameAsSite') {
+        next.areaConsideredEditOn = false;
+      }
+      if (key === 'farValue') {
+        next.farValue = sanitizePositiveFloat(value);
+      }
+      if (key === 'deviationSanctionPlanNA') {
+        next.deviationSanctionPlan = value ? 'NA' : '';
+      }
+
       return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
@@ -1915,7 +2036,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-structural-details', title: 'D) Structural details' },
       { id: 'sec-documents-details', title: 'E) Documents details (Complete Details is to be mentioned)' },
       { id: 'sec-valuation', title: 'F) Valuation' },
-      { id: 'sec-land-building-val', title: 'Land & Building Valuation' },
+      { id: 'sec-area-land-building', title: 'G) Area details for Land & Building (Min. Area to be consider for Valuation )' },
       { id: 'sec-flat-area-details', title: 'Flat / Shop Area Details' },
       { id: 'sec-sales-comparison', title: 'Sales Comparison Valuation' },
       { id: 'sec-observations', title: 'Observations & Remarks' },
@@ -3560,206 +3681,242 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 8. Land & Building Valuation */}
-          <div id="sec-land-building-val">
-            <Section title="Land & Building Valuation" number={8} defaultOpen={true}>
-              {/* Land Valuation Section */}
-              <div className="p-4 bg-slate-50/70 rounded-xl border border-slate-200 space-y-4">
-                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                  Land Valuation
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Field label="Considered Land Area (Sq.ft.)">
-                    <UnitInput
-                      className={inputCls}
-                      value={form.landArea}
-                      onChange={val => updateField('landArea', val)}
-                      disabled={isReadOnly}
-                      suffix="Sq.ft."
-                      naToggle
-                    />
-                  </Field>
-                  <Field label="Adopted Rate per Sq.ft. (Rs)">
-                    <UnitInput
-                      className={inputCls}
-                      value={form.landRate}
-                      onChange={val => updateField('landRate', val)}
-                      disabled={isReadOnly}
-                      prefix="Rs."
-                      suffix="/Sq.ft."
-                      naToggle
-                    />
-                  </Field>
-                  <Field label="Computed Land Value (Rs)">
-                    <input
-                      type="text"
-                      className={`${inputCls} bg-emerald-50/50 font-mono font-bold text-emerald-800`}
-                      value={isLandNA ? 'NA' : `Rs. ${formatIndianCurrency(landValue)}/-`}
-                      readOnly
-                    />
-                  </Field>
-                </div>
-                <Field label="Remark for Adopted Land Rate">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.landRemark}
-                    onChange={e => updateField('landRemark', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
-
-              {/* Building Floor Rows */}
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                    Building Valuation (Floor-wise)
-                  </h3>
-                  {!isReadOnly && (
-                    <button
-                      type="button"
-                      onClick={handleAddBuildingRow}
-                      className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-semibold hover:bg-indigo-100 transition flex items-center gap-1 cursor-pointer"
+          {/* 8. G) Area details for Land & Building (Min. Area to be consider for Valuation ) */}
+          <div id="sec-area-land-building">
+            <Section
+              title="G) Area details for Land & Building (Min. Area to be consider for Valuation )"
+              number={8}
+              defaultOpen={true}
+            >
+              {/* Container 1: Area details for Land & Building (Unheaded Container - Light Teal #F0FDFA) */}
+              <div
+                className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                style={{ backgroundColor: '#F0FDFA', borderColor: '#99F6E4' }}
+              >
+                {/* 1. Land Area & BUA as per Approved Plan (Sq. Ft.) */}
+                {(() => {
+                  const isPlanNotProvided = !!form.areaApprovedPlanNotProvided;
+                  const isPlanNA = !!form.areaApprovedPlanNA;
+                  const isPlanLocked = isPlanNotProvided || isPlanNA;
+                  const planDisplay = isPlanNotProvided
+                    ? 'Plan not provided'
+                    : isPlanNA
+                    ? 'NA'
+                    : (form.areaApprovedPlan || '');
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            1. Land Area & BUA as per Approved Plan (Sq. Ft.)
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <SuryodayInlineCheckbox
+                              label="Plan not provided"
+                              checked={isPlanNotProvided}
+                              onChange={checked =>
+                                updateField('areaApprovedPlanNotProvided', checked)
+                              }
+                              disabled={isReadOnly}
+                            />
+                            <SuryodayInlineCheckbox
+                              label="NA"
+                              checked={isPlanNA}
+                              onChange={checked => updateField('areaApprovedPlanNA', checked)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </div>
+                      }
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      Add Floor
-                    </button>
-                  )}
+                      <SuryodayAutoTextarea
+                        value={planDisplay}
+                        onChange={val => updateField('areaApprovedPlan', val)}
+                        disabled={isReadOnly || isPlanLocked}
+                        placeholder="Enter Land Area & BUA as per Approved Plan (Sq. Ft.)..."
+                      />
+                    </Field>
+                  );
+                })()}
+
+                {/* 2. As per Document & 3. As per Site Measurement */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  {[
+                    {
+                      label: '2. Land Area & BUA as per Document. (Sq. Ft.)',
+                      fieldKey: 'areaDocument',
+                      naKey: 'areaDocumentNA',
+                      placeholder: 'Enter Land Area & BUA as per Document...',
+                    },
+                    {
+                      label: '3. Land Area & BUA as per Site Measurement (Sq. Ft.)',
+                      fieldKey: 'areaSiteMeasurement',
+                      naKey: 'areaSiteMeasurementNA',
+                      placeholder: 'Enter Land Area & BUA as per Site Measurement...',
+                    },
+                  ].map(cfg => {
+                    const isNA = !!form[cfg.naKey];
+                    return (
+                      <Field
+                        key={cfg.fieldKey}
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">{cfg.label}</span>
+                            <SuryodayInlineCheckbox
+                              label="NA"
+                              checked={isNA}
+                              onChange={checked => updateField(cfg.naKey, checked)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <SuryodayAutoTextarea
+                          value={isNA ? 'NA' : (form[cfg.fieldKey] || '')}
+                          onChange={val => updateField(cfg.fieldKey, val)}
+                          disabled={isReadOnly || isNA}
+                          placeholder={cfg.placeholder}
+                        />
+                      </Field>
+                    );
+                  })}
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
-                  <table className="w-full text-sm text-left">
-                    <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                      <tr>
-                        <th className="px-4 py-2.5">Floor</th>
-                        <th className="px-4 py-2.5">Area (Sq.ft.)</th>
-                        <th className="px-4 py-2.5">Rate (Rs/Sq.ft.)</th>
-                        <th className="px-4 py-2.5">Stage (%)</th>
-                        <th className="px-4 py-2.5">Present Value (Rs)</th>
-                        {!isReadOnly && <th className="px-4 py-2.5 w-12 text-center">Action</th>}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {(form.buildingRows || []).map((row: BuildingRow, idx: number) => {
-                        const rowNA = isNAVal(row.area) || isNAVal(row.rate);
-                        const rowArea = rowNA ? 0 : parseSafeFloat(row.area);
-                        const rowRate = rowNA ? 0 : parseSafeFloat(row.rate);
-                        const rowStage = isNAVal(row.stage) ? 100 : parseSafeFloat(row.stage || 100);
-                        const rowFull = multiplyExactDecimals(rowArea, rowRate);
-                        const rowPresent = rowNA ? 0 : calculatePercentageValue(rowFull, rowStage);
-                        return (
-                          <tr key={row.id || idx}>
-                            <td className="px-3 py-1.5">
-                              <input
-                                type="text"
-                                className={inputCls}
-                                value={row.floor}
-                                onChange={e => handleBuildingRowChange(idx, 'floor', e.target.value)}
+                {/* 4. Area Considered for Valuation (Sq. Ft.)as per FAR=1.5 */}
+                {(() => {
+                  const isConsideredSynced = !!form.areaConsideredSameAsSite;
+                  const isConsideredLocked = isConsideredSynced && !form.areaConsideredEditOn;
+                  const consideredTooltip =
+                    'Prefill from section G, "Land Area & BUA as per Site Measurement (Sq. Ft.)"';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            4. Area Considered for Valuation (Sq. Ft.)as per FAR=1.5
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <SuryodayInlineCheckbox
+                              label="Same as Site Measurement"
+                              checked={isConsideredSynced}
+                              onChange={checked =>
+                                updateField('areaConsideredSameAsSite', checked)
+                              }
+                              disabled={isReadOnly}
+                            />
+                            {isConsideredSynced && (
+                              <SuryodayEditSwitch
+                                checked={!!form.areaConsideredEditOn}
+                                onToggle={next => updateField('areaConsideredEditOn', next)}
                                 disabled={isReadOnly}
                               />
-                            </td>
-                            <td className="px-3 py-1.5">
-                              <UnitInput
-                                className={inputCls}
-                                value={row.area}
-                                onChange={val => handleBuildingRowChange(idx, 'area', val)}
-                                disabled={isReadOnly}
-                                naToggle
-                              />
-                            </td>
-                            <td className="px-3 py-1.5">
-                              <UnitInput
-                                className={inputCls}
-                                value={row.rate}
-                                onChange={val => handleBuildingRowChange(idx, 'rate', val)}
-                                disabled={isReadOnly}
-                                naToggle
-                              />
-                            </td>
-                            <td className="px-3 py-1.5">
-                              <UnitInput
-                                className={inputCls}
-                                value={row.stage}
-                                onChange={val => handleBuildingRowChange(idx, 'stage', val)}
-                                disabled={isReadOnly}
-                                naToggle
-                              />
-                            </td>
-                            <td className="px-4 py-2 font-mono font-bold text-slate-800">
-                              {rowNA ? 'NA' : `₹ ${formatIndianCurrency(rowPresent)}`}
-                            </td>
-                            {!isReadOnly && (
-                              <td className="px-3 py-1.5 text-center">
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemoveBuildingRow(idx)}
-                                  className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded transition cursor-pointer"
-                                  title="Delete Floor"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </td>
                             )}
-                          </tr>
+                          </div>
+                        </div>
+                      }
+                    >
+                      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_160px] gap-3 items-start">
+                        <SuryodayLockWrapper
+                          locked={isConsideredLocked}
+                          tooltip={consideredTooltip}
+                          isTextarea={true}
+                        >
+                          <SuryodayAutoTextarea
+                            value={form.areaConsideredFar || ''}
+                            onChange={val => updateField('areaConsideredFar', val)}
+                            disabled={isReadOnly}
+                            readOnly={isConsideredLocked}
+                            title={isConsideredLocked ? consideredTooltip : undefined}
+                            className={isConsideredLocked ? 'pr-9' : ''}
+                            placeholder="Enter area considered for valuation..."
+                          />
+                        </SuryodayLockWrapper>
+
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-3 flex items-center text-xs font-semibold text-gray-500 pointer-events-none">
+                            FAR =
+                          </span>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className="w-full pl-14 pr-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                            value={form.farValue ?? '1.5'}
+                            onChange={e => updateField('farValue', e.target.value)}
+                            disabled={isReadOnly}
+                            placeholder="1.5"
+                          />
+                        </div>
+                      </div>
+                    </Field>
+                  );
+                })()}
+
+                {/* 5. Deviation & 6. Risk of demolition */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  <Field
+                    label={
+                      <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">
+                          5. Deviation from sanction plan/building byelaws (if any)
+                        </span>
+                        <SuryodayInlineCheckbox
+                          label="NA"
+                          checked={!!form.deviationSanctionPlanNA}
+                          onChange={checked =>
+                            updateField('deviationSanctionPlanNA', checked)
+                          }
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    }
+                  >
+                    <SuryodayAutoTextarea
+                      value={
+                        form.deviationSanctionPlanNA
+                          ? 'NA'
+                          : (form.deviationSanctionPlan || '')
+                      }
+                      onChange={val => updateField('deviationSanctionPlan', val)}
+                      disabled={isReadOnly || !!form.deviationSanctionPlanNA}
+                      placeholder="Enter any deviation from sanction plan..."
+                    />
+                  </Field>
+
+                  <Field
+                    label={
+                      <span className="text-[#1F2937]">
+                        6. Risk of demolition (valuers views) (Nil, Low/High/Medium)
+                      </span>
+                    }
+                  >
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {SURYODAY_RISK_OF_DEMOLITION_OPTIONS.map(option => {
+                        const isSelected = form.riskOfDemolition === option;
+                        return (
+                          <label
+                            key={option}
+                            className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-xs font-semibold transition-all select-none !bg-white !text-[#1F2937] ${
+                              isSelected
+                                ? 'border-emerald-600 ring-2 ring-emerald-500/25'
+                                : 'border-gray-300 hover:border-gray-400'
+                            } ${isReadOnly ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`}
+                          >
+                            <input
+                              type="radio"
+                              name="suryoday-risk-of-demolition"
+                              value={option}
+                              checked={isSelected}
+                              onChange={() => updateField('riskOfDemolition', option)}
+                              disabled={isReadOnly}
+                              className="w-3.5 h-3.5 text-emerald-600 focus:ring-emerald-500"
+                            />
+                            <span>{option}</span>
+                          </label>
                         );
                       })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Total Summary Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
-                <div className="p-4 bg-blue-50/50 rounded-xl border border-blue-200">
-                  <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider">Present FMV</span>
-                  <div className="text-xl font-bold text-blue-900 mt-1 font-mono">
-                    {isLBAllNA ? 'NA' : `₹ ${formatIndianCurrency(presentFMV)}`}
-                  </div>
-                  <span className="text-[11px] text-blue-600">Land + Current Stage Building</span>
-                </div>
-
-                <div className="p-4 bg-emerald-50/50 rounded-xl border border-emerald-200">
-                  <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Completed FMV</span>
-                  <div className="text-xl font-bold text-emerald-900 mt-1 font-mono">
-                    {isLBAllNA ? 'NA' : `₹ ${formatIndianCurrency(completedFMV)}`}
-                  </div>
-                  <span className="text-[11px] text-emerald-600">On 100% Completion</span>
-                </div>
-
-                <div className="p-4 bg-amber-50/50 rounded-xl border border-amber-200">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Distress Value ({distressPctRaw}%)</span>
-                    <div className="flex items-center gap-1 bg-white border border-amber-300 rounded px-1.5 py-0.5">
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        value={form.distressPct ?? '80'}
-                        onChange={e => updateField('distressPct', e.target.value)}
-                        disabled={isReadOnly}
-                        className="w-10 text-right text-xs font-semibold text-amber-900 outline-none bg-transparent"
-                        title="Distress Percentage"
-                      />
-                      <span className="text-[11px] font-semibold text-amber-700">%</span>
                     </div>
-                  </div>
-                  <div className="text-xl font-bold text-amber-900 mt-1 font-mono">
-                    {isLBAllNA ? 'NA' : `₹ ${formatIndianCurrency(distressValue)}`}
-                  </div>
-                  <span className="text-[11px] text-amber-600">{distressPctRaw}% of Present FMV</span>
+                  </Field>
                 </div>
-
-                <div className="p-4 bg-purple-50/50 rounded-xl border border-purple-200">
-                  <span className="text-xs font-semibold text-purple-700 uppercase tracking-wider">Insurance Value</span>
-                  <div className="text-xl font-bold text-purple-900 mt-1 font-mono">
-                    {allBuildingRowsNA ? 'NA' : `₹ ${formatIndianCurrency(replacementInsuranceValue)}`}
-                  </div>
-                  <span className="text-[11px] text-purple-600">Building 100% Cost</span>
-                </div>
-              </div>
-
-              <div className="pt-2 text-xs font-medium text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200">
-                <strong>Present FMV in Words:</strong> {isLBAllNA ? 'NA' : rupeesInWords(presentFMV)}
               </div>
             </Section>
           </div>
