@@ -918,18 +918,20 @@ const syncAreaLandBuildingDerivedFields = (next: any): any => {
 };
 
 const applyAllSuryodayDerivedFields = (next: any): any =>
-  syncDeclarationDerivedFields(
-    syncMarketabilityDerivedFields(
-      syncRemarksSectionDerivedFields(
-        syncObservationSectionDerivedFields(
-          syncSalesComparisonDerivedFields(
-            syncFlatAreaSectionDerivedFields(
-              syncLandAndBuildingValuationDerivedFields(
-                syncAreaLandBuildingDerivedFields(
-                  syncValuationSectionDerivedFields(
-                    syncDocumentsDetailsDerivedFields(
-                      syncStructuralDetailsDerivedFields(
-                        syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+  syncPhotoSheetDerivedFields(
+    syncDeclarationDerivedFields(
+      syncMarketabilityDerivedFields(
+        syncRemarksSectionDerivedFields(
+          syncObservationSectionDerivedFields(
+            syncSalesComparisonDerivedFields(
+              syncFlatAreaSectionDerivedFields(
+                syncLandAndBuildingValuationDerivedFields(
+                  syncAreaLandBuildingDerivedFields(
+                    syncValuationSectionDerivedFields(
+                      syncDocumentsDetailsDerivedFields(
+                        syncStructuralDetailsDerivedFields(
+                          syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+                        )
                       )
                     )
                   )
@@ -1243,6 +1245,78 @@ const syncDeclarationDerivedFields = (next: any): any => {
     next.declarationReportDate = next.dateOfReport || '';
   }
   next.reportDate = next.declarationReportDate || next.dateOfReport || '';
+  return next;
+};
+
+const SURYODAY_PHOTO_LIST_OPTIONS = [
+  'Approach road',
+  'Selfie of Engineer',
+  'Building',
+  'Name Board',
+  'Hall',
+  'Kitchen',
+  'Line Plan as per site',
+] as const;
+
+const parsePhotoListState = (
+  rawList: any
+): { selected: string[]; customText: string } => {
+  const parts = String(rawList || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  const selected: string[] = [];
+  const customParts: string[] = [];
+  const optionLookup = new Map<string, string>(
+    SURYODAY_PHOTO_LIST_OPTIONS.map(opt => [opt.toLowerCase(), opt])
+  );
+  parts.forEach(part => {
+    const matched = optionLookup.get(part.toLowerCase());
+    if (matched) {
+      if (!selected.includes(matched)) selected.push(matched);
+    } else {
+      customParts.push(part);
+    }
+  });
+  return { selected, customText: customParts.join(', ') };
+};
+
+const composePhotoListNames = (
+  selected: string[],
+  customText: string
+): string => {
+  const orderedStandard = SURYODAY_PHOTO_LIST_OPTIONS.filter(opt =>
+    selected.includes(opt)
+  );
+  const customItems = String(customText || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  const seen = new Set<string>(orderedStandard.map(s => s.toLowerCase()));
+  const uniqueCustom = customItems.filter(item => {
+    const lower = item.toLowerCase();
+    if (seen.has(lower)) return false;
+    seen.add(lower);
+    return true;
+  });
+  return [...orderedStandard, ...uniqueCustom].join(', ');
+};
+
+const syncPhotoSheetDerivedFields = (next: any): any => {
+  next.photoListNames = composePhotoListNames(
+    Array.isArray(next.photoListSelected) ? next.photoListSelected : [],
+    next.photoListCustomText || ''
+  );
+
+  if (!next.photoSheetCustomerNameEditOn) {
+    next.photoSheetCustomerName = next.customerName || next.customerFullName || '';
+  }
+
+  if (!next.photoSheetAddressEditOn) {
+    next.photoSheetAddress =
+      next.propertyAddressInspection || next.propertyAddressInspectionText || '';
+  }
+
   return next;
 };
 
@@ -1981,6 +2055,45 @@ export default function SuryodaySmallFinanceBank({
       ? legacyDeclReportDate
       : initReportDate;
 
+    // Section 16: Property Photos (Photo Sheet Header)
+    const parsedPhotoList = parsePhotoListState(f.photoListNames);
+    const initPhotoListSelected = Array.isArray(f.photoListSelected)
+      ? f.photoListSelected
+      : parsedPhotoList.selected;
+    const initPhotoListCustomText =
+      f.photoListCustomText !== undefined
+        ? f.photoListCustomText
+        : parsedPhotoList.customText;
+
+    const basePhotoCustomerName = composeCustomerName(
+      initCustomerFullName,
+      initCustomerPhone
+    );
+    const initPhotoCustomerEditOn =
+      f.photoSheetCustomerNameEditOn !== undefined
+        ? !!f.photoSheetCustomerNameEditOn
+        : Boolean(
+            f.photoSheetCustomerName &&
+              f.photoSheetCustomerName !== basePhotoCustomerName
+          );
+    const initPhotoCustomerName = initPhotoCustomerEditOn
+      ? f.photoSheetCustomerName || ''
+      : basePhotoCustomerName;
+
+    const basePhotoAddress = composeAddressWithPin(
+      initPropertyAddressInspectionText,
+      initPropertyInspectionPin
+    );
+    const initPhotoAddressEditOn =
+      f.photoSheetAddressEditOn !== undefined
+        ? !!f.photoSheetAddressEditOn
+        : Boolean(
+            f.photoSheetAddress && f.photoSheetAddress !== basePhotoAddress
+          );
+    const initPhotoAddress = initPhotoAddressEditOn
+      ? f.photoSheetAddress || ''
+      : basePhotoAddress;
+
     return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
@@ -2244,8 +2357,14 @@ export default function SuryodaySmallFinanceBank({
       scheduleIRows: initScheduleIRows,
       scheduleWorkDescription: f.scheduleWorkDescription || '',
 
-      // Media Annexures
-      photoListNames: f.photoListNames || '',
+      // Section 16 & Media Annexures
+      photoListSelected: initPhotoListSelected,
+      photoListCustomText: initPhotoListCustomText,
+      photoListNames: composePhotoListNames(initPhotoListSelected, initPhotoListCustomText),
+      photoSheetCustomerName: initPhotoCustomerName,
+      photoSheetCustomerNameEditOn: initPhotoCustomerEditOn,
+      photoSheetAddress: initPhotoAddress,
+      photoSheetAddressEditOn: initPhotoAddressEditOn,
       propertyImages: f.propertyImages || [],
       propertyImageNames: f.propertyImageNames || [],
       documentImages: f.documentImages || [],
@@ -2784,7 +2903,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-remarks', title: 'L) Remarks (if any)' },
       { id: 'sec-marketability-details', title: 'M) MARKETABILITY :' },
       { id: 'sec-declaration', title: 'N) Declaration' },
-      { id: 'sec-photos-annexure', title: 'Photographs' },
+      { id: 'sec-property-photos', title: 'Property Photos' },
     ],
     []
   );
@@ -5961,17 +6080,175 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 16. Photographs */}
-          <div id="sec-photos-annexure">
-            <BasePhotographsSection
-              title="Photographs"
-              sectionId="sec-photos-annexure"
-              sectionNumber={16}
-              isReadOnly={isReadOnly}
-              bucketCount={bucketImages?.length || 0}
-              onOpenBucketPicker={() => setShowBucketModal(true)}
-              {...getPhotoSectionProps(form)}
-            />
+          {/* 16. Property Photos */}
+          <div id="sec-property-photos">
+            <Section title="Property Photos" number={16} defaultOpen={true}>
+              <div className="space-y-4">
+                {/* Container 1: Photo Sheet Header (Unheaded Container - Light Periwinkle #EEF4FF) */}
+                <div
+                  className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                  style={{ backgroundColor: '#EEF4FF', borderColor: '#C7D7FE' }}
+                >
+                  {/* List of Photographs */}
+                  <Field
+                    label={<span className="text-[#1F2937]">List of Photographs</span>}
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 p-3 rounded-lg border border-gray-300 bg-white">
+                        {SURYODAY_PHOTO_LIST_OPTIONS.map(option => {
+                          const selectedList: string[] = Array.isArray(
+                            form.photoListSelected
+                          )
+                            ? form.photoListSelected
+                            : [];
+                          const checked = selectedList.includes(option);
+                          return (
+                            <SuryodayInlineCheckbox
+                              key={option}
+                              label={option}
+                              checked={checked}
+                              onChange={isChecked => {
+                                const nextSelected = isChecked
+                                  ? [...selectedList, option]
+                                  : selectedList.filter(item => item !== option);
+                                updateField('photoListSelected', nextSelected);
+                              }}
+                              disabled={isReadOnly}
+                            />
+                          );
+                        })}
+                      </div>
+                      <input
+                        type="text"
+                        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                        value={form.photoListCustomText || ''}
+                        onChange={e =>
+                          updateField('photoListCustomText', e.target.value)
+                        }
+                        disabled={isReadOnly}
+                        placeholder="Custom photograph items (comma-separated, e.g. Front Gate, Terrace)"
+                      />
+                      <div className="px-3 py-2 rounded-lg border border-[#C7D7FE] bg-white/80 text-xs text-[#1F2937]">
+                        <span className="font-semibold">
+                          Generated comma-separated list:{' '}
+                        </span>
+                        <span>{form.photoListNames || 'None selected'}</span>
+                      </div>
+                    </div>
+                  </Field>
+
+                  {/* Name of customer */}
+                  {(() => {
+                    const isCustomerLocked = !form.photoSheetCustomerNameEditOn;
+                    const customerTooltip =
+                      'Prefill from section A, "Name of the customer"';
+                    return (
+                      <Field
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">
+                              Name of customer
+                            </span>
+                            <SuryodayEditSwitch
+                              checked={!!form.photoSheetCustomerNameEditOn}
+                              onToggle={next =>
+                                updateField('photoSheetCustomerNameEditOn', next)
+                              }
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <SuryodayLockWrapper
+                          locked={isCustomerLocked}
+                          tooltip={customerTooltip}
+                        >
+                          <input
+                            type="text"
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                              isCustomerLocked ? 'pr-9 cursor-not-allowed' : ''
+                            } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                            value={form.photoSheetCustomerName || ''}
+                            onChange={e =>
+                              updateField(
+                                'photoSheetCustomerName',
+                                e.target.value
+                              )
+                            }
+                            disabled={isReadOnly}
+                            readOnly={isCustomerLocked}
+                            title={
+                              isCustomerLocked ? customerTooltip : undefined
+                            }
+                            placeholder="Customer Name"
+                          />
+                        </SuryodayLockWrapper>
+                      </Field>
+                    );
+                  })()}
+
+                  {/* Address of property */}
+                  {(() => {
+                    const isAddressLocked = !form.photoSheetAddressEditOn;
+                    const addressTooltip =
+                      'Prefill from section A, "Property address (on inspection) with Pin code"';
+                    return (
+                      <Field
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">
+                              Address of property
+                            </span>
+                            <SuryodayEditSwitch
+                              checked={!!form.photoSheetAddressEditOn}
+                              onToggle={next =>
+                                updateField('photoSheetAddressEditOn', next)
+                              }
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <SuryodayLockWrapper
+                          locked={isAddressLocked}
+                          tooltip={addressTooltip}
+                          isTextarea={true}
+                        >
+                          <SuryodayAutoTextarea
+                            value={form.photoSheetAddress || ''}
+                            onChange={val =>
+                              updateField('photoSheetAddress', val)
+                            }
+                            disabled={isReadOnly}
+                            readOnly={isAddressLocked}
+                            title={isAddressLocked ? addressTooltip : undefined}
+                            className={isAddressLocked ? 'pr-9' : ''}
+                            placeholder="Property address on inspection..."
+                          />
+                        </SuryodayLockWrapper>
+                      </Field>
+                    );
+                  })()}
+                </div>
+
+                {/* Container 2: Property Photos (Headed Media Container - Light Blush #FFF0F6) */}
+                <div
+                  className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+                  style={{ backgroundColor: '#FFF0F6', borderColor: '#FBCFE8' }}
+                >
+                  <h3 className="text-sm font-bold text-[#1F2937]">
+                    Property Photos
+                  </h3>
+                  <BasePhotographsSection
+                    withoutSectionWrapper={true}
+                    isReadOnly={isReadOnly}
+                    bucketCount={bucketImages?.length || 0}
+                    onOpenBucketPicker={() => setShowBucketModal(true)}
+                    {...getPhotoSectionProps(form)}
+                  />
+                </div>
+              </div>
+            </Section>
           </div>
           {/* Action Bar */}
           <ReportActionBar
