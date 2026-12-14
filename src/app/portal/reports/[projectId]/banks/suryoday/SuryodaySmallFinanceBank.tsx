@@ -44,6 +44,7 @@ import { SignatureStampControl,
 import {
   sanitizePositiveFloat,
   sanitizePositiveFloatWithNA,
+  sanitizePositiveInt,
   sanitizePercentage,
   parseSafeFloat,
   multiplyExactDecimals,
@@ -917,17 +918,19 @@ const syncAreaLandBuildingDerivedFields = (next: any): any => {
 };
 
 const applyAllSuryodayDerivedFields = (next: any): any =>
-  syncMarketabilityDerivedFields(
-    syncRemarksSectionDerivedFields(
-      syncObservationSectionDerivedFields(
-        syncSalesComparisonDerivedFields(
-          syncFlatAreaSectionDerivedFields(
-            syncLandAndBuildingValuationDerivedFields(
-              syncAreaLandBuildingDerivedFields(
-                syncValuationSectionDerivedFields(
-                  syncDocumentsDetailsDerivedFields(
-                    syncStructuralDetailsDerivedFields(
-                      syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+  syncDeclarationDerivedFields(
+    syncMarketabilityDerivedFields(
+      syncRemarksSectionDerivedFields(
+        syncObservationSectionDerivedFields(
+          syncSalesComparisonDerivedFields(
+            syncFlatAreaSectionDerivedFields(
+              syncLandAndBuildingValuationDerivedFields(
+                syncAreaLandBuildingDerivedFields(
+                  syncValuationSectionDerivedFields(
+                    syncDocumentsDetailsDerivedFields(
+                      syncStructuralDetailsDerivedFields(
+                        syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+                      )
                     )
                   )
                 )
@@ -1209,6 +1212,40 @@ const syncMarketabilityDerivedFields = (next: any): any => {
   return next;
 };
 
+const extractEngineersFromPrefill = (p: any): string[] => {
+  const raw: string[] = [];
+  if (p?.firstFieldAgentName) raw.push(String(p.firstFieldAgentName).trim());
+  if (Array.isArray(p?.fieldEmployees)) {
+    p.fieldEmployees.forEach((emp: any) => {
+      const name =
+        typeof emp === 'string'
+          ? emp
+          : emp?.name || emp?.fullName || emp?.full_name || '';
+      if (name && String(name).trim()) raw.push(String(name).trim());
+    });
+  }
+  if (p?.reportEmployeeName) raw.push(String(p.reportEmployeeName).trim());
+  raw.push('Er. Satyajit Mohanty');
+  return Array.from(new Set(raw.filter(Boolean)));
+};
+
+const resolveProfileEngineer = (p: any): string =>
+  extractEngineersFromPrefill(p)[0] || 'Er. Satyajit Mohanty';
+
+const resolveProfileCity = (p: any): string =>
+  String(p?.city || p?.organizationCity || '').trim() || 'Bhubaneswar';
+
+const syncDeclarationDerivedFields = (next: any): any => {
+  if (!next.inspectionDateEditOn) {
+    next.inspectionDate = next.dateOfInspection || '';
+  }
+  if (!next.declarationReportDateEditOn) {
+    next.declarationReportDate = next.dateOfReport || '';
+  }
+  next.reportDate = next.declarationReportDate || next.dateOfReport || '';
+  return next;
+};
+
 const buildSuryodayRemarksSummary = (f: any): string => {
   const cleanText = (v: any) => {
     const s = String(v ?? '').trim();
@@ -1383,6 +1420,13 @@ export default function SuryodaySmallFinanceBank({
     const rawOrg = p.organizationNameAndRegNo || p.organizationDetails || p.firmDetails || '';
     return String(rawOrg).trim() || DEFAULT_ORGANIZATION_REG_DETAILS;
   }, [prefill]);
+
+  const engineerOptions = useMemo(() => extractEngineersFromPrefill(prefill), [prefill]);
+  const profileInspectingEngineer = useMemo(
+    () => resolveProfileEngineer(prefill),
+    [prefill]
+  );
+  const profileReportPlace = useMemo(() => resolveProfileCity(prefill), [prefill]);
 
   const [form, setForm] = useState<any>(() => {
     const f = rawInitialFields || {};
@@ -1894,6 +1938,49 @@ export default function SuryodaySmallFinanceBank({
       ? 'NA'
       : (f.marketabilityForLease || '');
 
+    // Section N: Declaration initialization
+    const initProfEngineer = resolveProfileEngineer(p);
+    const initProfCity = resolveProfileCity(p);
+    const initEngEditOn =
+      f.inspectingEngineerEditOn !== undefined
+        ? !!f.inspectingEngineerEditOn
+        : Boolean(f.inspectingEngineer && f.inspectingEngineer !== initProfEngineer);
+    const initInspectingEngineer = initEngEditOn
+      ? (f.inspectingEngineer || initProfEngineer)
+      : initProfEngineer;
+
+    const initInspDateDeclEditOn =
+      f.inspectionDateEditOn !== undefined
+        ? !!f.inspectionDateEditOn
+        : Boolean(f.inspectionDate && f.inspectionDate !== initInspectionDate);
+
+    const initValidityDaysEditOn =
+      f.reportValidityDaysEditOn !== undefined
+        ? !!f.reportValidityDaysEditOn
+        : Boolean(
+            f.reportValidityDays !== undefined &&
+              String(f.reportValidityDays).trim() !== '' &&
+              String(f.reportValidityDays).trim() !== '45'
+          );
+    const initValidityDays = initValidityDaysEditOn
+      ? sanitizePositiveInt(f.reportValidityDays || '45')
+      : '45';
+
+    const initPlaceEditOn =
+      f.reportPlaceEditOn !== undefined
+        ? !!f.reportPlaceEditOn
+        : Boolean(f.reportPlace && f.reportPlace !== initProfCity);
+    const initReportPlace = initPlaceEditOn ? (f.reportPlace || initProfCity) : initProfCity;
+
+    const legacyDeclReportDate = f.declarationReportDate ?? f.reportDate ?? '';
+    const initDeclReportDateEditOn =
+      f.declarationReportDateEditOn !== undefined
+        ? !!f.declarationReportDateEditOn
+        : Boolean(legacyDeclReportDate && legacyDeclReportDate !== initReportDate);
+    const initDeclReportDate = initDeclReportDateEditOn
+      ? legacyDeclReportDate
+      : initReportDate;
+
     return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
@@ -2140,10 +2227,18 @@ export default function SuryodaySmallFinanceBank({
       marketabilityForLeaseNA: initMarketabilityForLeaseNA,
 
       // Section N: Declaration
-      inspectingEngineer: f.inspectingEngineer || p.firstFieldAgentName || '',
-      inspectionDate: f.inspectionDate || f.dateOfInspection || formatReportDate(new Date()),
-      reportDate: f.reportDate || f.dateOfReport || formatReportDate(new Date()),
-      reportPlace: f.reportPlace || 'Bhubaneswar',
+      inspectingEngineer: initInspectingEngineer,
+      inspectingEngineerEditOn: initEngEditOn,
+      inspectionDate: initInspDateDeclEditOn ? (f.inspectionDate || '') : initInspectionDate,
+      inspectionDateEditOn: initInspDateDeclEditOn,
+      reportValidityDays: initValidityDays,
+      reportValidityDaysEditOn: initValidityDaysEditOn,
+      reportPlace: initReportPlace,
+      reportPlaceEditOn: initPlaceEditOn,
+      declarationReportDate: initDeclReportDate,
+      declarationReportDateEditOn: initDeclReportDateEditOn,
+      reportDate: initDeclReportDate,
+      valuerStampEditOn: !!f.valuerStampEditOn,
 
       // Schedule I
       scheduleIRows: initScheduleIRows,
@@ -2535,6 +2630,20 @@ export default function SuryodaySmallFinanceBank({
         next.marketabilityForLease = value ? 'NA' : '';
       }
 
+      // Section N: Declaration constraints & Edit Switch resets
+      if (key === 'inspectingEngineerEditOn' && !value) {
+        next.inspectingEngineer = profileInspectingEngineer;
+      }
+      if (key === 'reportValidityDays') {
+        next.reportValidityDays = sanitizePositiveInt(value);
+      }
+      if (key === 'reportValidityDaysEditOn' && !value) {
+        next.reportValidityDays = '45';
+      }
+      if (key === 'reportPlaceEditOn' && !value) {
+        next.reportPlace = profileReportPlace;
+      }
+
       return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
@@ -2674,7 +2783,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-observation', title: 'K) Observation (if any)' },
       { id: 'sec-remarks', title: 'L) Remarks (if any)' },
       { id: 'sec-marketability-details', title: 'M) MARKETABILITY :' },
-      { id: 'sec-maps-annexure', title: 'Maps' },
+      { id: 'sec-declaration', title: 'N) Declaration' },
       { id: 'sec-photos-annexure', title: 'Photographs' },
     ],
     []
@@ -5599,17 +5708,257 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 15. Maps */}
-          <div id="sec-maps-annexure">
-            <BaseMapsSection
-              title="Maps"
-              sectionId="sec-maps-annexure"
-              sectionNumber={15}
-              fields={form}
-              hasExternalCoordinatesField={true}
-              isReadOnly={isReadOnly}
-              {...getMapSectionProps(form)}
-            />
+          {/* 15. N) Declaration */}
+          <div id="sec-declaration">
+            <Section title="N) Declaration" number={15} defaultOpen={true}>
+              <div className="space-y-4">
+                {/* Container 1: Declaration (Light Warm Sand) */}
+                <div
+                  className="p-4 rounded-xl border space-y-4 text-[#1F2937]"
+                  style={{ backgroundColor: '#FAF8F5', borderColor: '#E5DEC9' }}
+                >
+                  {/* Clause 1: Engineer & Inspection Date */}
+                  <div className="p-3 rounded-lg bg-white border border-[#E5DEC9] space-y-3">
+                    <p className="text-sm text-[#1F2937] leading-relaxed">
+                      1. Property was Inspected by our Engineer{' '}
+                      <span className="font-semibold">
+                        {form.inspectingEngineer || '[Engineer Name]'}
+                      </span>{' '}
+                      who has personally inspected the property on dated-
+                      <span className="font-semibold">
+                        {form.inspectionDate || '[Date]'}
+                      </span>
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="text-xs font-medium text-[#1F2937]">
+                            Inspecting Engineer Name
+                          </label>
+                          <SuryodayEditSwitch
+                            checked={!!form.inspectingEngineerEditOn}
+                            onToggle={() =>
+                              updateField(
+                                'inspectingEngineerEditOn',
+                                !form.inspectingEngineerEditOn
+                              )
+                            }
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                        <SuryodayDropdownWithCustom
+                          value={form.inspectingEngineer || ''}
+                          options={engineerOptions}
+                          onChange={(val) => updateField('inspectingEngineer', val)}
+                          disabled={isReadOnly || !form.inspectingEngineerEditOn}
+                          placeholder="Select Inspecting Engineer"
+                          customPlaceholder="Enter inspecting engineer name"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="text-xs font-medium text-[#1F2937]">
+                            Inspection Date
+                          </label>
+                          <SuryodayEditSwitch
+                            checked={!!form.inspectionDateEditOn}
+                            onToggle={() =>
+                              updateField('inspectionDateEditOn', !form.inspectionDateEditOn)
+                            }
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                        {(() => {
+                          const lockTooltip =
+                            'Prefill from section VALUATION REPORT, "Date of inspection"';
+                          const isLocked = !form.inspectionDateEditOn;
+                          return isLocked ? (
+                            <div className="relative cursor-help" title={lockTooltip}>
+                              <div className="pointer-events-none">
+                                <BaseDateInput
+                                  value={form.inspectionDate || ''}
+                                  onChange={(val) => updateField('inspectionDate', val)}
+                                  disabled={true}
+                                  className="border-gray-300 !bg-white !text-[#1F2937] pr-14"
+                                />
+                              </div>
+                              <div
+                                className="absolute inset-y-0 right-8 flex items-center cursor-help"
+                                title={lockTooltip}
+                              >
+                                <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                              </div>
+                            </div>
+                          ) : (
+                            <BaseDateInput
+                              value={form.inspectionDate || ''}
+                              onChange={(val) => updateField('inspectionDate', val)}
+                              disabled={isReadOnly}
+                              className="border-gray-300 !bg-white !text-[#1F2937]"
+                            />
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Clauses 2 - 5 */}
+                  {[
+                    '2. I have no direct or indirect interest in the property valued.',
+                    '3. Information furnished in the report is true and correct to the best of my knowledge and belief.',
+                    '4. Documents to be verified at your end to ascertain the right title & areas.',
+                    '5. Fair market value indicated in the report is an opinion of the value prevailing on the date of the said report and is based on market feedback on values of similar properties. Client is free to obtain other independent opinions on the same. Fair, market value of such properties/localities may increase or decrease, depending on the future market conditions & scenarios. This report does not certify or confirm any ownership or title of the property that has been valued.',
+                  ].map((clause) => (
+                    <div
+                      key={clause.slice(0, 12)}
+                      className="p-3 rounded-lg bg-white border border-[#E5DEC9] text-sm text-[#1F2937] leading-relaxed"
+                    >
+                      {clause}
+                    </div>
+                  ))}
+
+                  {/* Clause 6: Validity days */}
+                  <div className="p-3 rounded-lg bg-white border border-[#E5DEC9]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-sm text-[#1F2937]">
+                        <span>6. Validity of this report is for</span>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={form.reportValidityDays ?? '45'}
+                          onChange={(e) =>
+                            updateField('reportValidityDays', e.target.value)
+                          }
+                          readOnly={isReadOnly || !form.reportValidityDaysEditOn}
+                          className="w-20 px-2.5 py-1 text-sm text-center rounded-md border border-gray-300 bg-white text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                        <span>days from date.</span>
+                      </div>
+                      <SuryodayEditSwitch
+                        checked={!!form.reportValidityDaysEditOn}
+                        onToggle={() =>
+                          updateField(
+                            'reportValidityDaysEditOn',
+                            !form.reportValidityDaysEditOn
+                          )
+                        }
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Clause 7 */}
+                  <div className="p-3 rounded-lg bg-white border border-[#E5DEC9] text-sm text-[#1F2937] leading-relaxed">
+                    7. Area considered for valuation are as per Norms &amp; ByLaws.
+                  </div>
+                </div>
+
+                {/* Container 2: Sign-off (Light Sage) */}
+                <div
+                  className="p-4 rounded-xl border space-y-4 text-[#1F2937]"
+                  style={{ backgroundColor: '#F2F8F3', borderColor: '#CFE4D3' }}
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-medium text-[#1F2937]">
+                          Place :
+                        </label>
+                        <SuryodayEditSwitch
+                          checked={!!form.reportPlaceEditOn}
+                          onToggle={() =>
+                            updateField('reportPlaceEditOn', !form.reportPlaceEditOn)
+                          }
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={form.reportPlace || ''}
+                        onChange={(e) => updateField('reportPlace', e.target.value)}
+                        readOnly={isReadOnly || !form.reportPlaceEditOn}
+                        placeholder="Enter place"
+                        className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-medium text-[#1F2937]">
+                          Date :
+                        </label>
+                        <SuryodayEditSwitch
+                          checked={!!form.declarationReportDateEditOn}
+                          onToggle={() =>
+                            updateField(
+                              'declarationReportDateEditOn',
+                              !form.declarationReportDateEditOn
+                            )
+                          }
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                      {(() => {
+                        const lockTooltip =
+                          'Prefill from section VALUATION REPORT, "Date of Report"';
+                        const isLocked = !form.declarationReportDateEditOn;
+                        return isLocked ? (
+                          <div className="relative cursor-help" title={lockTooltip}>
+                            <div className="pointer-events-none">
+                              <BaseDateInput
+                                value={form.declarationReportDate || ''}
+                                onChange={(val) =>
+                                  updateField('declarationReportDate', val)
+                                }
+                                disabled={true}
+                                className="border-gray-300 !bg-white !text-[#1F2937] pr-14"
+                              />
+                            </div>
+                            <div
+                              className="absolute inset-y-0 right-8 flex items-center cursor-help"
+                              title={lockTooltip}
+                            >
+                              <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                            </div>
+                          </div>
+                        ) : (
+                          <BaseDateInput
+                            value={form.declarationReportDate || ''}
+                            onChange={(val) =>
+                              updateField('declarationReportDate', val)
+                            }
+                            disabled={isReadOnly}
+                            className="border-gray-300 !bg-white !text-[#1F2937]"
+                          />
+                        );
+                      })()}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-2 border-t border-[#CFE4D3]">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-medium text-[#1F2937]">
+                        Name of Valuer &amp; Stamp
+                      </label>
+                      <SuryodayEditSwitch
+                        checked={!!form.valuerStampEditOn}
+                        onToggle={() =>
+                          updateField('valuerStampEditOn', !form.valuerStampEditOn)
+                        }
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                    <SignatureStampControl
+                      fields={form}
+                      handleChange={updateField}
+                      isReadOnly={isReadOnly || !form.valuerStampEditOn}
+                      title="Name of Valuer & Stamp"
+                    />
+                  </div>
+                </div>
+              </div>
+            </Section>
           </div>
 
           {/* 16. Photographs */}
