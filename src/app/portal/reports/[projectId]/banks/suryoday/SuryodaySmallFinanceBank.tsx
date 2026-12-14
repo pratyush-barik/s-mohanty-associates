@@ -864,6 +864,34 @@ const syncDocumentsDetailsDerivedFields = (next: any): any => {
   return next;
 };
 
+const SURYODAY_INQUIRIES_FROM_OPTIONS = [
+  'Broker & Local Market',
+  'Local Broker',
+  'Local Market',
+  'Neighbors',
+  'Builder',
+] as const;
+
+const syncValuationSectionDerivedFields = (next: any): any => {
+  if (next.readyReckonerNotAvailable) {
+    next.readyReckonerRate = 'Not Available';
+  } else if (next.readyReckonerNA) {
+    next.readyReckonerRate = 'NA';
+  }
+  next.guidelineRateLand = next.readyReckonerRate || '';
+  next.marketRateLand = next.marketRateVicinity || '';
+  return next;
+};
+
+const applyAllSuryodayDerivedFields = (next: any): any =>
+  syncValuationSectionDerivedFields(
+    syncDocumentsDetailsDerivedFields(
+      syncStructuralDetailsDerivedFields(
+        syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+      )
+    )
+  );
+
 export interface SuryodaySmallFinanceBankProps extends BankReportBuilderProps {
   initialData?: any;
   isReadOnly?: boolean;
@@ -1239,7 +1267,27 @@ export default function SuryodaySmallFinanceBank({
       ? 'NA'
       : (f.reraRegNo || '');
 
-    return syncDocumentsDetailsDerivedFields(syncStructuralDetailsDerivedFields(syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields({
+    // Section F: Valuation initialization
+    const legacyReadyReckoner =
+      f.readyReckonerRate !== undefined ? f.readyReckonerRate : f.guidelineRateLand || '';
+    const initReadyReckonerNotAvailable =
+      f.readyReckonerNotAvailable !== undefined
+        ? !!f.readyReckonerNotAvailable
+        : /^not\s*available$/i.test(String(legacyReadyReckoner || '').trim());
+    const initReadyReckonerNA =
+      !initReadyReckonerNotAvailable &&
+      (f.readyReckonerNA !== undefined
+        ? !!f.readyReckonerNA
+        : /^n\/?a$/i.test(String(legacyReadyReckoner || '').trim()));
+    const initReadyReckonerRate = initReadyReckonerNotAvailable
+      ? 'Not Available'
+      : initReadyReckonerNA
+      ? 'NA'
+      : legacyReadyReckoner;
+    const initMarketRateVicinity =
+      f.marketRateVicinity !== undefined ? f.marketRateVicinity : (f.marketRateLand || '');
+
+    return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
       bankNameEditOn: !!f.bankNameEditOn,
@@ -1373,8 +1421,12 @@ export default function SuryodaySmallFinanceBank({
       approvedPlanStatus: f.approvedPlanStatus || 'No',
 
       // Section F: Valuation & Market Rates
-      marketRateLand: f.marketRateLand || '',
-      guidelineRateLand: f.guidelineRateLand || '',
+      readyReckonerRate: initReadyReckonerRate,
+      readyReckonerNotAvailable: initReadyReckonerNotAvailable,
+      readyReckonerNA: initReadyReckonerNA,
+      guidelineRateLand: initReadyReckonerRate,
+      marketRateVicinity: initMarketRateVicinity,
+      marketRateLand: initMarketRateVicinity,
       inquiriesFrom: f.inquiriesFrom || '',
       natureOfLand: f.natureOfLand || '',
 
@@ -1452,7 +1504,7 @@ export default function SuryodaySmallFinanceBank({
       sketchMapImages: f.sketchMapImages || [],
       cadastralMapImages: f.cadastralMapImages || [],
       bdaMapImages: f.bdaMapImages || [],
-    }))));
+    });
   });
 
   const [saving, setSaving] = useState(false);
@@ -1666,11 +1718,17 @@ export default function SuryodaySmallFinanceBank({
         next.reraRegNo = 'NA';
       }
 
-      return syncDocumentsDetailsDerivedFields(
-        syncStructuralDetailsDerivedFields(
-          syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
-        )
-      );
+      // Section F: Valuation constraints & toggles
+      if (key === 'readyReckonerNotAvailable') {
+        if (value) next.readyReckonerNA = false;
+        next.readyReckonerRate = value ? 'Not Available' : '';
+      }
+      if (key === 'readyReckonerNA') {
+        if (value) next.readyReckonerNotAvailable = false;
+        next.readyReckonerRate = value ? 'NA' : '';
+      }
+
+      return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
 
@@ -1856,7 +1914,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-property-details', title: 'C) Property details' },
       { id: 'sec-structural-details', title: 'D) Structural details' },
       { id: 'sec-documents-details', title: 'E) Documents details (Complete Details is to be mentioned)' },
-      { id: 'sec-area-details', title: 'Area Details (Land & Building)' },
+      { id: 'sec-valuation', title: 'F) Valuation' },
       { id: 'sec-land-building-val', title: 'Land & Building Valuation' },
       { id: 'sec-flat-area-details', title: 'Flat / Shop Area Details' },
       { id: 'sec-sales-comparison', title: 'Sales Comparison Valuation' },
@@ -3409,174 +3467,95 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 7. Area Details (Land & Building) */}
-          <div id="sec-area-details">
-            <Section title="Area Details (Land & Building)" number={7} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Land Area & BUA as per Approved Plan (Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.areaApprovedPlan}
-                    onChange={val => updateField('areaApprovedPlan', val)}
-                    naToggle
-                  disabled={isReadOnly}
-                    suffix="Sq.ft."
-                  />
-                </Field>
-                <Field label="Land Area as per Deed (Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.deedArea}
-                    onChange={val => updateField('deedArea', val)}
-                    naToggle
-                  disabled={isReadOnly}
-                    suffix="Sq.ft."
-                  />
-                </Field>
-                <Field label="Land Area as per Actual Site (Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.actualArea}
-                    onChange={val => updateField('actualArea', val)}
-                    naToggle
-                  disabled={isReadOnly}
-                    suffix="Sq.ft."
-                  />
-                </Field>
-                <Field label="Land Area Considered for Valuation (Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.consideredArea}
-                    onChange={val => updateField('consideredArea', val)}
-                    naToggle
-                  disabled={isReadOnly}
-                    suffix="Sq.ft."
-                  />
-                </Field>
-              </div>
+          {/* 7. F) Valuation */}
+          <div id="sec-valuation">
+            <Section title="F) Valuation" number={7} defaultOpen={true}>
+              {/* Container 1: Valuation (Unheaded Container - Light Pink #FDF2F8) */}
+              <div
+                className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                style={{ backgroundColor: '#FDF2F8', borderColor: '#FBCFE8' }}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                  {/* 1. Ready Reckoner Rate */}
+                  {(() => {
+                    const isReadyNotAvailable = !!form.readyReckonerNotAvailable;
+                    const isReadyNA = !!form.readyReckonerNA;
+                    const isReadyLocked = isReadyNotAvailable || isReadyNA;
+                    const readyDisplayValue = isReadyNotAvailable
+                      ? 'Not Available'
+                      : isReadyNA
+                      ? 'NA'
+                      : (form.readyReckonerRate || '');
+                    return (
+                      <Field
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">1. Ready Reckoner Rate</span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <SuryodayInlineCheckbox
+                                label="Not Available"
+                                checked={isReadyNotAvailable}
+                                onChange={checked =>
+                                  updateField('readyReckonerNotAvailable', checked)
+                                }
+                                disabled={isReadOnly}
+                              />
+                              <SuryodayInlineCheckbox
+                                label="NA"
+                                checked={isReadyNA}
+                                onChange={checked => updateField('readyReckonerNA', checked)}
+                                disabled={isReadOnly}
+                              />
+                            </div>
+                          </div>
+                        }
+                      >
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                          value={readyDisplayValue}
+                          onChange={e => updateField('readyReckonerRate', e.target.value)}
+                          disabled={isReadOnly || isReadyLocked}
+                          placeholder="e.g. Rs. 2500/- per sqft"
+                        />
+                      </Field>
+                    );
+                  })()}
 
-              <Field label="Land Measurement Remark">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={form.landMeasurementRemark}
-                  onChange={e => updateField('landMeasurementRemark', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              {/* Built-Up Area Matrix */}
-              <div className="pt-2">
-                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Building Area Details (Plan vs Site)
-                </h3>
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
-                  <table className="w-full text-sm text-left">
-                    <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                      <tr>
-                        <th className="px-4 py-2.5">Area Type</th>
-                        <th className="px-4 py-2.5">As per Plan (Sq.ft.)</th>
-                        <th className="px-4 py-2.5">As per Site (Sq.ft.)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      <tr>
-                        <td className="px-4 py-2 font-medium text-slate-800">Carpet Area</td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            className={inputCls}
-                            value={form.carpetAreaPlan}
-                            onChange={e => updateField('carpetAreaPlan', sanitizePositiveFloatWithNA(e.target.value))}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            className={inputCls}
-                            value={form.carpetAreaSite}
-                            onChange={e => updateField('carpetAreaSite', sanitizePositiveFloatWithNA(e.target.value))}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-2 font-medium text-slate-800">Built-Up Area</td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            className={inputCls}
-                            value={form.builtUpAreaPlan}
-                            onChange={e => updateField('builtUpAreaPlan', sanitizePositiveFloatWithNA(e.target.value))}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            className={inputCls}
-                            value={form.builtUpAreaSite}
-                            onChange={e => updateField('builtUpAreaSite', sanitizePositiveFloatWithNA(e.target.value))}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-2 font-medium text-slate-800">Super Built-Up Area</td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            className={inputCls}
-                            value={form.superBuiltUpAreaPlan}
-                            onChange={e => updateField('superBuiltUpAreaPlan', sanitizePositiveFloatWithNA(e.target.value))}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="px-3 py-1.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            className={inputCls}
-                            value={form.superBuiltUpAreaSite}
-                            onChange={e => updateField('superBuiltUpAreaSite', sanitizePositiveFloatWithNA(e.target.value))}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Deviation / Violations if any">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.areaDeviation}
-                    onChange={e => updateField('areaDeviation', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Risk of Demolition (Nil / Low / Medium / High)">
-                  <select
-                    className={selectCls}
-                    value={form.riskOfDemolition}
-                    onChange={e => updateField('riskOfDemolition', e.target.value)}
-                    disabled={isReadOnly}
+                  {/* 2. Market rates (Range) of properties in the vicinity and surrounding area */}
+                  <Field
+                    label={
+                      <span className="text-[#1F2937]">
+                        2. Market rates (Range) of properties in the vicinity and surrounding area
+                      </span>
+                    }
                   >
-                    <option value="Nil">Nil</option>
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
-                  </select>
-                </Field>
+                    <input
+                      type="text"
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                      value={form.marketRateVicinity || ''}
+                      onChange={e => updateField('marketRateVicinity', e.target.value)}
+                      disabled={isReadOnly}
+                      placeholder="e.g. Rs.3000/- to Rs.3500/- per sqft of land"
+                    />
+                  </Field>
+
+                  {/* 3. Inquiries made from */}
+                  <Field label={<span className="text-[#1F2937]">3. Inquiries made from</span>}>
+                    <SuryodayDropdownWithCustom
+                      value={form.inquiriesFrom || ''}
+                      options={SURYODAY_INQUIRIES_FROM_OPTIONS}
+                      onChange={val => updateField('inquiriesFrom', val)}
+                      disabled={isReadOnly}
+                      customPlaceholder="Enter custom inquiry source..."
+                    />
+                  </Field>
+                </div>
+
+                {/* Static Footer Note (Read-only UI Text) */}
+                <div className="rounded-lg border border-[#FBCFE8] bg-white/80 px-4 py-2.5 text-sm font-semibold text-[#1F2937] select-none">
+                  The valuation of the property is as Follow ( Based on details available & provided) :-
+                </div>
               </div>
             </Section>
           </div>
