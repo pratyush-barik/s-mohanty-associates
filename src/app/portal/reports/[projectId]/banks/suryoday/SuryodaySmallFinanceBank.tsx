@@ -10,6 +10,9 @@ import {
   Search,
   ChevronDown,
   Sparkles,
+  ExternalLink,
+  MapPin,
+  Upload,
 } from 'lucide-react';
 
 import { saveReportDraft } from '@/app/actions/project';
@@ -918,19 +921,21 @@ const syncAreaLandBuildingDerivedFields = (next: any): any => {
 };
 
 const applyAllSuryodayDerivedFields = (next: any): any =>
-  syncPhotoSheetDerivedFields(
-    syncDeclarationDerivedFields(
-      syncMarketabilityDerivedFields(
-        syncRemarksSectionDerivedFields(
-          syncObservationSectionDerivedFields(
-            syncSalesComparisonDerivedFields(
-              syncFlatAreaSectionDerivedFields(
-                syncLandAndBuildingValuationDerivedFields(
-                  syncAreaLandBuildingDerivedFields(
-                    syncValuationSectionDerivedFields(
-                      syncDocumentsDetailsDerivedFields(
-                        syncStructuralDetailsDerivedFields(
-                          syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+  syncLocationMapDerivedFields(
+    syncPhotoSheetDerivedFields(
+      syncDeclarationDerivedFields(
+        syncMarketabilityDerivedFields(
+          syncRemarksSectionDerivedFields(
+            syncObservationSectionDerivedFields(
+              syncSalesComparisonDerivedFields(
+                syncFlatAreaSectionDerivedFields(
+                  syncLandAndBuildingValuationDerivedFields(
+                    syncAreaLandBuildingDerivedFields(
+                      syncValuationSectionDerivedFields(
+                        syncDocumentsDetailsDerivedFields(
+                          syncStructuralDetailsDerivedFields(
+                            syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+                          )
                         )
                       )
                     )
@@ -1317,6 +1322,16 @@ const syncPhotoSheetDerivedFields = (next: any): any => {
       next.propertyAddressInspection || next.propertyAddressInspectionText || '';
   }
 
+  return next;
+};
+
+const syncLocationMapDerivedFields = (next: any): any => {
+  if (!next.locationMapLatitudeEditOn) {
+    next.locationMapLatitude = next.latitude || '';
+  }
+  if (!next.locationMapLongitudeEditOn) {
+    next.locationMapLongitude = next.longitude || '';
+  }
   return next;
 };
 
@@ -2094,6 +2109,29 @@ export default function SuryodaySmallFinanceBank({
       ? f.photoSheetAddress || ''
       : basePhotoAddress;
 
+    // Section 17: Location Map
+    const initLocMapLatEditOn =
+      f.locationMapLatitudeEditOn !== undefined
+        ? !!f.locationMapLatitudeEditOn
+        : Boolean(
+            f.locationMapLatitude &&
+              sanitizeDecimalCoord(f.locationMapLatitude) !== initLatitude
+          );
+    const initLocMapLat = initLocMapLatEditOn
+      ? sanitizeDecimalCoord(f.locationMapLatitude || '')
+      : initLatitude;
+
+    const initLocMapLngEditOn =
+      f.locationMapLongitudeEditOn !== undefined
+        ? !!f.locationMapLongitudeEditOn
+        : Boolean(
+            f.locationMapLongitude &&
+              sanitizeDecimalCoord(f.locationMapLongitude) !== initLongitude
+          );
+    const initLocMapLng = initLocMapLngEditOn
+      ? sanitizeDecimalCoord(f.locationMapLongitude || '')
+      : initLongitude;
+
     return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
@@ -2370,6 +2408,10 @@ export default function SuryodaySmallFinanceBank({
       documentImages: f.documentImages || [],
       documentImageNames: f.documentImageNames || [],
       locationMapImages: f.locationMapImages || [],
+      locationMapLatitude: initLocMapLat,
+      locationMapLatitudeEditOn: initLocMapLatEditOn,
+      locationMapLongitude: initLocMapLng,
+      locationMapLongitudeEditOn: initLocMapLngEditOn,
       mouzaMapImages: f.mouzaMapImages || [],
       sketchMapImages: f.sketchMapImages || [],
       cadastralMapImages: f.cadastralMapImages || [],
@@ -2763,6 +2805,14 @@ export default function SuryodaySmallFinanceBank({
         next.reportPlace = profileReportPlace;
       }
 
+      // Section 17: Location Map coordinate sanitization
+      if (key === 'locationMapLatitude') {
+        next.locationMapLatitude = sanitizeDecimalCoord(value);
+      }
+      if (key === 'locationMapLongitude') {
+        next.locationMapLongitude = sanitizeDecimalCoord(value);
+      }
+
       return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
@@ -2826,6 +2876,10 @@ export default function SuryodaySmallFinanceBank({
     projectId,
     fields: form,
     setFields: setForm,
+    onFieldChange: (fieldKey, nextUrls) =>
+      fieldKey === 'locationMapImages' && nextUrls.length > 1
+        ? { locationMapImages: [nextUrls[nextUrls.length - 1]] }
+        : {},
     onError: (msg) => setMessage({ text: msg, type: 'error' }),
   });
   const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
@@ -2885,7 +2939,7 @@ export default function SuryodaySmallFinanceBank({
     }
   };
 
-  // 16 Floating Navigator Sections (0 numeric prefixes)
+  // 17 Floating Navigator Sections (0 numeric prefixes)
   const navSections = useMemo(
     () => [
       { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
@@ -2904,6 +2958,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-marketability-details', title: 'M) MARKETABILITY :' },
       { id: 'sec-declaration', title: 'N) Declaration' },
       { id: 'sec-property-photos', title: 'Property Photos' },
+      { id: 'sec-location-map', title: 'Location Map' },
     ],
     []
   );
@@ -6246,6 +6301,234 @@ export default function SuryodaySmallFinanceBank({
                     onOpenBucketPicker={() => setShowBucketModal(true)}
                     {...getPhotoSectionProps(form)}
                   />
+                </div>
+              </div>
+            </Section>
+          </div>
+
+          {/* 17. Location Map */}
+          <div id="sec-location-map">
+            <Section title="Location Map" number={17} defaultOpen={true}>
+              <div
+                className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                style={{ backgroundColor: '#E6FFFA', borderColor: '#99F6E4' }}
+              >
+                <h3 className="text-sm font-bold text-[#1F2937]">
+                  Location Map (Screen Short of live Google Location in Satellite View is Mandatory)
+                </h3>
+
+                {/* Field 1: Satellite Map Screenshot (Single Image Upload - Mandatory) */}
+                {(() => {
+                  const mapProps = getMapSectionProps(form);
+                  const screenshotUrl: string =
+                    Array.isArray(mapProps.locationMapImages) &&
+                    mapProps.locationMapImages[0]
+                      ? String(mapProps.locationMapImages[0])
+                      : '';
+                  const isLocUploading =
+                    mapProps.uploading === 'locationMapImages' ||
+                    mapProps.uploading === 'location';
+
+                  const cleanLat = String(
+                    form.locationMapLatitude || form.latitude || ''
+                  ).trim();
+                  const cleanLng = String(
+                    form.locationMapLongitude || form.longitude || ''
+                  ).trim();
+                  const latNum = parseFloat(cleanLat);
+                  const lngNum = parseFloat(cleanLng);
+                  const hasValidCoords =
+                    Boolean(cleanLat && cleanLng) &&
+                    !isNaN(latNum) &&
+                    !isNaN(lngNum) &&
+                    latNum >= -90 &&
+                    latNum <= 90 &&
+                    lngNum >= -180 &&
+                    lngNum <= 180;
+                  const fallbackAddress = String(
+                    form.photoSheetAddress ||
+                      form.propertyAddressInspection ||
+                      form.propertyAddressDocs ||
+                      ''
+                  ).trim();
+                  const googleSatelliteUrl = hasValidCoords
+                    ? `https://www.google.com/maps?q=${cleanLat},${cleanLng}&z=17&t=k`
+                    : fallbackAddress
+                      ? `https://www.google.com/maps/search/${encodeURIComponent(fallbackAddress)}?t=k`
+                      : 'https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite';
+
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937] flex items-center gap-1.5">
+                            <span>Satellite Map Screenshot</span>
+                            <span className="text-red-600 font-bold">*</span>
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <a
+                              href={googleSatelliteUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#99F6E4] bg-white text-[#1F2937] text-[11px] font-semibold hover:bg-gray-50 transition-colors normal-case tracking-normal"
+                            >
+                              <MapPin className="w-3 h-3 text-emerald-700" />
+                              <span>Open Google Satellite View</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                            <span
+                              className={`px-2 py-0.5 rounded text-[11px] font-semibold normal-case tracking-normal ${
+                                screenshotUrl
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                  : 'bg-amber-100 text-amber-800 border border-amber-200'
+                              }`}
+                            >
+                              {screenshotUrl
+                                ? '1 / 1 Mandatory Uploaded'
+                                : '0 / 1 Mandatory Required'}
+                            </span>
+                          </div>
+                        </div>
+                      }
+                    >
+                      <div className="space-y-3">
+                        {mapProps.uploadError && (
+                          <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                            <span>{mapProps.uploadError}</span>
+                            <button
+                              type="button"
+                              onClick={mapProps.onDismissError}
+                              className="px-2 py-0.5 rounded border border-red-200 bg-white text-red-700 font-semibold hover:bg-red-100 cursor-pointer"
+                            >
+                              Dismiss
+                            </button>
+                          </div>
+                        )}
+
+                        {screenshotUrl ? (
+                          <div className="rounded-xl border border-gray-300 bg-white p-3 space-y-3">
+                            <div className="relative rounded-lg overflow-hidden border border-gray-200 bg-slate-50 max-h-80 flex items-center justify-center">
+                              <img
+                                src={screenshotUrl}
+                                alt="Satellite Map Screenshot"
+                                className="max-h-80 w-full object-contain"
+                              />
+                            </div>
+                            {!isReadOnly && (
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-100">
+                                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-xs font-semibold hover:bg-gray-50 cursor-pointer transition-colors">
+                                  <Upload className="w-3.5 h-3.5" />
+                                  <span>
+                                    {isLocUploading
+                                      ? 'Uploading...'
+                                      : 'Replace Screenshot'}
+                                  </span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={mapProps.onLocationMapUpload}
+                                    disabled={isLocUploading}
+                                  />
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() => mapProps.onLocationMapRemove(0)}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 cursor-pointer transition-colors"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Remove</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="rounded-xl border-2 border-dashed border-gray-300 bg-white p-6 text-center space-y-2.5">
+                            <p className="text-xs text-[#1F2937]">
+                              Upload a single live Google Satellite View map screenshot of the property location.
+                            </p>
+                            {!isReadOnly && (
+                              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-xs font-semibold hover:bg-gray-50 cursor-pointer transition-colors shadow-2xs">
+                                <Upload className="w-4 h-4 text-emerald-700" />
+                                <span>
+                                  {isLocUploading
+                                    ? 'Uploading Satellite Screenshot...'
+                                    : 'Upload Satellite Map Screenshot'}
+                                </span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={mapProps.onLocationMapUpload}
+                                  disabled={isLocUploading}
+                                />
+                              </label>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </Field>
+                  );
+                })()}
+
+                {/* Fields 2 & 3: Latitude : & Longitude : */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                  {[
+                    {
+                      label: 'Latitude :',
+                      fieldKey: 'locationMapLatitude',
+                      editKey: 'locationMapLatitudeEditOn',
+                      tooltip:
+                        'Prefill from section A, "Latitude & Longitude (Latitude)"',
+                      placeholder: 'e.g. 20.2961',
+                    },
+                    {
+                      label: 'Longitude :',
+                      fieldKey: 'locationMapLongitude',
+                      editKey: 'locationMapLongitudeEditOn',
+                      tooltip:
+                        'Prefill from section A, "Latitude & Longitude (Longitude)"',
+                      placeholder: 'e.g. 85.8245',
+                    },
+                  ].map(cfg => {
+                    const isLocked = !form[cfg.editKey];
+                    return (
+                      <Field
+                        key={cfg.fieldKey}
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">{cfg.label}</span>
+                            <SuryodayEditSwitch
+                              checked={!!form[cfg.editKey]}
+                              onToggle={next => updateField(cfg.editKey, next)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <SuryodayLockWrapper
+                          locked={isLocked}
+                          tooltip={cfg.tooltip}
+                        >
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                              isLocked ? 'pr-9 cursor-not-allowed' : ''
+                            } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                            value={form[cfg.fieldKey] || ''}
+                            onChange={e =>
+                              updateField(cfg.fieldKey, e.target.value)
+                            }
+                            disabled={isReadOnly}
+                            readOnly={isLocked}
+                            title={isLocked ? cfg.tooltip : undefined}
+                            placeholder={cfg.placeholder}
+                          />
+                        </SuryodayLockWrapper>
+                      </Field>
+                    );
+                  })}
                 </div>
               </div>
             </Section>
