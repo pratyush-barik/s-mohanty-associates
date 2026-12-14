@@ -916,11 +916,13 @@ const syncAreaLandBuildingDerivedFields = (next: any): any => {
 };
 
 const applyAllSuryodayDerivedFields = (next: any): any =>
-  syncAreaLandBuildingDerivedFields(
-    syncValuationSectionDerivedFields(
-      syncDocumentsDetailsDerivedFields(
-        syncStructuralDetailsDerivedFields(
-          syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+  syncLandAndBuildingValuationDerivedFields(
+    syncAreaLandBuildingDerivedFields(
+      syncValuationSectionDerivedFields(
+        syncDocumentsDetailsDerivedFields(
+          syncStructuralDetailsDerivedFields(
+            syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+          )
         )
       )
     )
@@ -938,6 +940,9 @@ interface BuildingRow {
   area: string;
   rate: string;
   stage: string;
+  stageEditOn?: boolean;
+  buildingValue?: string;
+  buildingValueEditOn?: boolean;
 }
 
 interface ScheduleRow {
@@ -961,6 +966,181 @@ const DEFAULT_SCHEDULE_ROWS: ScheduleRow[] = [
   { activity: 'Painting Internal', proposed: '1', completed: 'Completed', progress: '1', recommend: '1' },
   { activity: 'Painting External', proposed: '1', completed: 'Completed', progress: '1', recommend: '1' },
 ];
+
+const SURYODAY_FLOOR_OPTIONS = ['GF', 'FF', 'SF', 'TF', 'G+1', 'G+2', 'G+3'] as const;
+
+const isNALikeValue = (v: any): boolean => /^n\/?a$/i.test(String(v ?? '').trim());
+
+const formatCompactDecimal = (n: number): string => Number(n.toFixed(2)).toString();
+
+const syncLandAndBuildingValuationDerivedFields = (next: any): any => {
+  const { totalProgress } = computeScheduleITotals(next.scheduleIRows || []);
+
+  if (next.landRemarkNA) {
+    next.landRemark = 'NA';
+  }
+
+  const isLandInputNA = isNALikeValue(next.landArea) || isNALikeValue(next.landRate);
+  if (!next.landValueEditOn) {
+    if (isLandInputNA) {
+      next.landValue = 'NA';
+    } else {
+      const lVal = multiplyExactDecimals(
+        parseSafeFloat(next.landArea),
+        parseSafeFloat(next.landRate)
+      );
+      next.landValue = formatCompactDecimal(lVal);
+    }
+  }
+  const effectiveLandVal = isNALikeValue(next.landValue) ? 0 : parseSafeFloat(next.landValue);
+
+  let sumPresentBldgVal = 0;
+  let sumCompleted100BldgVal = 0;
+  const updatedRows: BuildingRow[] = (next.buildingRows || []).map((row: BuildingRow) => {
+    const stageVal = !row.stageEditOn ? totalProgress : row.stage;
+    const rowNA = isNALikeValue(row.area) || isNALikeValue(row.rate);
+    const areaNum = rowNA ? 0 : parseSafeFloat(row.area);
+    const rateNum = rowNA ? 0 : parseSafeFloat(row.rate);
+    const stageNum = isNALikeValue(stageVal) ? 100 : parseSafeFloat(stageVal);
+    const full100Val = rowNA ? 0 : multiplyExactDecimals(areaNum, rateNum);
+    const autoPresentVal = rowNA ? 0 : calculatePercentageValue(full100Val, stageNum);
+    const buildingValueStr = !row.buildingValueEditOn
+      ? rowNA
+        ? 'NA'
+        : formatCompactDecimal(autoPresentVal)
+      : (row.buildingValue ?? '');
+
+    if (!rowNA) {
+      sumCompleted100BldgVal = sumDecimals([sumCompleted100BldgVal, full100Val]);
+    }
+    if (!isNALikeValue(buildingValueStr)) {
+      sumPresentBldgVal = sumDecimals([sumPresentBldgVal, parseSafeFloat(buildingValueStr)]);
+    }
+
+    return {
+      ...row,
+      stage: stageVal,
+      buildingValue: buildingValueStr,
+    };
+  });
+  next.buildingRows = updatedRows;
+
+  if (!next.totalBuildingValueEditOn) {
+    next.totalBuildingValue = formatCompactDecimal(sumPresentBldgVal);
+  }
+  const effectiveTotalBuildingVal = isNALikeValue(next.totalBuildingValue)
+    ? 0
+    : parseSafeFloat(next.totalBuildingValue);
+
+  if (!next.presentFMVEditOn) {
+    next.presentFMV = formatCompactDecimal(
+      sumDecimals([effectiveLandVal, effectiveTotalBuildingVal])
+    );
+  }
+  const effectivePresentFMV = isNALikeValue(next.presentFMV)
+    ? 0
+    : parseSafeFloat(next.presentFMV);
+
+  if (!next.completedBuildingValue100EditOn) {
+    next.completedBuildingValue100 = formatCompactDecimal(sumCompleted100BldgVal);
+  }
+  const effectiveCompleted100 = isNALikeValue(next.completedBuildingValue100)
+    ? 0
+    : parseSafeFloat(next.completedBuildingValue100);
+
+  if (!next.completedFMVEditOn) {
+    next.completedFMV = formatCompactDecimal(
+      sumDecimals([effectiveLandVal, effectiveCompleted100])
+    );
+  }
+
+  if (!next.distressValueEditOn) {
+    next.distressValue = formatCompactDecimal(
+      calculatePercentageValue(effectivePresentFMV, 80)
+    );
+  }
+
+  if (!next.replacementInsuranceValueEditOn) {
+    next.replacementInsuranceValue = next.totalBuildingValue || '0';
+  }
+
+  if (next.constructionEstimateCustomerNA) {
+    next.constructionEstimateCustomer = 'NA';
+  }
+
+  if (next.justifiedValueNA) {
+    next.justifiedValue = 'NA';
+  } else if (!next.justifiedValueEditOn) {
+    next.justifiedValue = next.totalBuildingValue || '0';
+  }
+
+  return next;
+};
+
+/** Currency input supporting auto-calculated Lock UI, Edit ON/OFF override, and optional NA disable */
+function SuryodayAutoCurrencyBox({
+  value,
+  onChange,
+  locked,
+  tooltip,
+  disabled = false,
+  isNA = false,
+  placeholder = '0',
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  locked: boolean;
+  tooltip: string;
+  disabled?: boolean;
+  isNA?: boolean;
+  placeholder?: string;
+}) {
+  const isEffectivelyNA = isNA || (locked && isNALikeValue(value));
+  const showLock = locked && !isEffectivelyNA;
+  const displayValue = isEffectivelyNA
+    ? 'NA'
+    : showLock
+    ? (String(value ?? '').trim() === '' ? '0' : formatIndianCurrency(parseSafeFloat(value)))
+    : (value ?? '');
+
+  return (
+    <div
+      className={`relative ${showLock ? 'cursor-help' : ''}`}
+      title={showLock ? tooltip : undefined}
+    >
+      {!isEffectivelyNA && (
+        <span className="absolute inset-y-0 left-3 flex items-center text-xs font-semibold text-gray-500 pointer-events-none">
+          ₹
+        </span>
+      )}
+      <input
+        type="text"
+        inputMode="decimal"
+        className={`w-full py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+          isEffectivelyNA
+            ? 'px-3 disabled:text-gray-500 disabled:cursor-not-allowed'
+            : showLock
+            ? 'pl-7 pr-9 cursor-not-allowed'
+            : 'pl-7 pr-3'
+        } ${disabled ? 'cursor-not-allowed' : ''}`}
+        value={displayValue}
+        onChange={e => onChange(sanitizePositiveFloat(e.target.value))}
+        disabled={disabled || isEffectivelyNA}
+        readOnly={showLock}
+        title={showLock ? tooltip : undefined}
+        placeholder={placeholder}
+      />
+      {showLock && (
+        <div
+          className="absolute inset-y-0 right-3 flex items-center cursor-help"
+          title={tooltip}
+        >
+          <Lock className="w-3.5 h-3.5 text-emerald-700" />
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function SuryodaySmallFinanceBank({
   projectId,
@@ -1371,6 +1551,62 @@ export default function SuryodaySmallFinanceBank({
         : /^n\/?a$/i.test(String(rawDeviation).trim());
     const initDeviation = initDeviationNA ? 'NA' : rawDeviation;
 
+    // Section H: Valuation - By Land & Building Method initialization
+    const initLandArea = f.landArea !== undefined ? String(f.landArea) : (p.plotArea || '');
+    const initLandRate = f.landRate !== undefined ? String(f.landRate) : '';
+    const initLandRemarkNA =
+      f.landRemarkNA !== undefined
+        ? !!f.landRemarkNA
+        : isNALikeValue(f.landRemark);
+    const initLandRemark = initLandRemarkNA ? 'NA' : (f.landRemark || '');
+
+    const rawInitBuildingRows: BuildingRow[] = Array.isArray(f.buildingRows)
+      ? f.buildingRows.map((row: any, idx: number) => {
+          const cleanStage = String(row.stage ?? '').replace(/%/g, '').trim();
+          const rowStageEditOn =
+            row.stageEditOn !== undefined
+              ? !!row.stageEditOn
+              : Boolean(
+                  f.buildingRows &&
+                    cleanStage !== '' &&
+                    cleanStage !== initScheduleTotals.totalProgress
+                );
+          return {
+            id: row.id || String(idx + 1),
+            floor: row.floor || 'GF',
+            area: String(row.area ?? ''),
+            rate: String(row.rate ?? ''),
+            stage: rowStageEditOn ? cleanStage : initScheduleTotals.totalProgress,
+            stageEditOn: rowStageEditOn,
+            buildingValue: String(row.buildingValue ?? ''),
+            buildingValueEditOn: !!row.buildingValueEditOn,
+          };
+        })
+      : [
+          {
+            id: '1',
+            floor: 'GF',
+            area: '',
+            rate: '',
+            stage: initScheduleTotals.totalProgress,
+            stageEditOn: false,
+            buildingValue: '0',
+            buildingValueEditOn: false,
+          },
+        ];
+
+    const initConstEstNA =
+      f.constructionEstimateCustomerNA !== undefined
+        ? !!f.constructionEstimateCustomerNA
+        : isNALikeValue(f.constructionEstimateCustomer);
+    const initConstEst = initConstEstNA ? 'NA' : (f.constructionEstimateCustomer || '');
+
+    const initJustifiedNA =
+      f.justifiedValueNA !== undefined
+        ? !!f.justifiedValueNA
+        : isNALikeValue(f.justifiedValue);
+    const initJustified = initJustifiedNA ? 'NA' : String(f.justifiedValue ?? '');
+
     return applyAllSuryodayDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
@@ -1543,15 +1779,33 @@ export default function SuryodaySmallFinanceBank({
       areaDeviation: initDeviation,
 
       // Section H: Valuation Details (Land & Building Method)
-      landArea: f.landArea !== undefined ? String(f.landArea) : (p.plotArea || ''),
-      landRate: f.landRate !== undefined ? String(f.landRate) : '',
-      landRemark: f.landRemark || '',
+      landArea: initLandArea,
+      landRate: initLandRate,
+      landValue: String(f.landValue ?? ''),
+      landValueEditOn: !!f.landValueEditOn,
+      landRemark: initLandRemark,
+      landRemarkNA: initLandRemarkNA,
 
-      buildingRows: f.buildingRows || [
-        { id: '1', floor: 'GF', area: '', rate: '', stage: '100' },
-      ],
+      buildingRows: rawInitBuildingRows,
+      totalBuildingValue: String(f.totalBuildingValue ?? ''),
+      totalBuildingValueEditOn: !!f.totalBuildingValueEditOn,
 
-      constructionEstimateCustomer: f.constructionEstimateCustomer || '',
+      presentFMV: String(f.presentFMV ?? ''),
+      presentFMVEditOn: !!f.presentFMVEditOn,
+      completedBuildingValue100: String(f.completedBuildingValue100 ?? ''),
+      completedBuildingValue100EditOn: !!f.completedBuildingValue100EditOn,
+      completedFMV: String(f.completedFMV ?? ''),
+      completedFMVEditOn: !!f.completedFMVEditOn,
+      distressValue: String(f.distressValue ?? ''),
+      distressValueEditOn: !!f.distressValueEditOn,
+      replacementInsuranceValue: String(f.replacementInsuranceValue ?? ''),
+      replacementInsuranceValueEditOn: !!f.replacementInsuranceValueEditOn,
+
+      constructionEstimateCustomer: initConstEst,
+      constructionEstimateCustomerNA: initConstEstNA,
+      justifiedValue: initJustified,
+      justifiedValueEditOn: !!f.justifiedValueEditOn,
+      justifiedValueNA: initJustifiedNA,
 
       // Section I: Flat / Shop Area Details
       flatAreaApprovedPlan: f.flatAreaApprovedPlan || '',
@@ -1849,6 +2103,48 @@ export default function SuryodaySmallFinanceBank({
         next.deviationSanctionPlan = value ? 'NA' : '';
       }
 
+      // Section H: Valuation - By Land & Building Method constraints & toggles
+      if (key === 'landArea') {
+        next.landArea = sanitizePositiveFloat(value);
+      }
+      if (key === 'landRate') {
+        next.landRate = sanitizePositiveFloat(value);
+      }
+      if (key === 'landValue') {
+        next.landValue = sanitizePositiveFloat(value);
+      }
+      if (key === 'landRemarkNA') {
+        next.landRemark = value ? 'NA' : '';
+      }
+      if (key === 'totalBuildingValue') {
+        next.totalBuildingValue = sanitizePositiveFloat(value);
+      }
+      if (key === 'presentFMV') {
+        next.presentFMV = sanitizePositiveFloat(value);
+      }
+      if (key === 'completedBuildingValue100') {
+        next.completedBuildingValue100 = sanitizePositiveFloat(value);
+      }
+      if (key === 'completedFMV') {
+        next.completedFMV = sanitizePositiveFloat(value);
+      }
+      if (key === 'distressValue') {
+        next.distressValue = sanitizePositiveFloat(value);
+      }
+      if (key === 'replacementInsuranceValue') {
+        next.replacementInsuranceValue = sanitizePositiveFloat(value);
+      }
+      if (key === 'constructionEstimateCustomerNA') {
+        next.constructionEstimateCustomer = value ? 'NA' : '';
+      }
+      if (key === 'justifiedValue') {
+        next.justifiedValue = sanitizePositiveFloat(value);
+      }
+      if (key === 'justifiedValueNA') {
+        next.justifiedValue = value ? 'NA' : '';
+        if (value) next.justifiedValueEditOn = false;
+      }
+
       return applyAllSuryodayDerivedFields(next);
     });
   }, [profileOrgDetails]);
@@ -1856,43 +2152,6 @@ export default function SuryodaySmallFinanceBank({
   const earliestVisit = useMemo(() => {
     return getEarliestFieldVisit(form.propertyImages, prefill);
   }, [form.propertyImages, prefill]);
-
-  // ═══════════════════════════════════════════════
-  // LIVE VALUATION MATHEMATICS (Section H)
-  // ═══════════════════════════════════════════════
-  const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
-  const isLandNA = isNAVal(form.landArea) || isNAVal(form.landRate);
-  const landAreaNum = isLandNA ? 0 : parseSafeFloat(form.landArea);
-  const landRateNum = isLandNA ? 0 : parseSafeFloat(form.landRate);
-  const landValue = useMemo(() => (isLandNA ? 0 : multiplyExactDecimals(landAreaNum, landRateNum)), [isLandNA, landAreaNum, landRateNum]);
-
-  const { totalBuildingValue, totalCompletedBuildingValue, allBuildingRowsNA } = useMemo(() => {
-    let currSum = 0;
-    let fullSum = 0;
-    const rows: BuildingRow[] = form.buildingRows || [];
-    let anyActive = false;
-    rows.forEach((row: BuildingRow) => {
-      if (isNAVal(row.area) || isNAVal(row.rate)) return;
-      anyActive = true;
-      const a = parseSafeFloat(row.area);
-      const r = parseSafeFloat(row.rate);
-      const s = isNAVal(row.stage) ? 100 : parseSafeFloat(row.stage || 100);
-      const full = multiplyExactDecimals(a, r);
-      const curr = calculatePercentageValue(full, s);
-      currSum = sumDecimals([currSum, curr]);
-      fullSum = sumDecimals([fullSum, full]);
-    });
-    return { totalBuildingValue: currSum, totalCompletedBuildingValue: fullSum, allBuildingRowsNA: rows.length > 0 && !anyActive };
-  }, [form.buildingRows]);
-
-  const isLBAllNA = isLandNA && allBuildingRowsNA;
-  const presentFMV = useMemo(() => sumDecimals([landValue, totalBuildingValue]), [landValue, totalBuildingValue]);
-  const completedFMV = useMemo(() => sumDecimals([landValue, totalCompletedBuildingValue]), [landValue, totalCompletedBuildingValue]);
-  const distressPctRaw = String(form.distressPct ?? '80').trim() || '80';
-  const distressPctNum = parseFloat(distressPctRaw);
-  const effectiveDistressPct = !isNaN(distressPctNum) ? distressPctNum : 80;
-  const distressValue = useMemo(() => calculatePercentageValue(presentFMV, effectiveDistressPct), [presentFMV, effectiveDistressPct]);
-  const replacementInsuranceValue = totalCompletedBuildingValue;
 
   // ═══════════════════════════════════════════════
   // SCHEDULE I PROGRESS SYNCHRONIZATION
@@ -1920,40 +2179,52 @@ export default function SuryodaySmallFinanceBank({
         ? sanitizePercentage(val)
         : val;
       nextRows[index] = { ...nextRows[index], [key]: sanitized };
-      return syncStructuralDetailsDerivedFields({ ...prev, scheduleIRows: nextRows });
+      return applyAllSuryodayDerivedFields({ ...prev, scheduleIRows: nextRows });
     });
   };
 
-  const handleBuildingRowChange = (index: number, field: keyof BuildingRow, val: string) => {
+  const handleBuildingRowChange = (index: number, field: keyof BuildingRow, val: any) => {
     setForm((prev: any) => {
-      const nextRows = [...prev.buildingRows];
-      const sanitized = /^n\/?a$/i.test(String(val || '').trim())
-        ? 'NA'
-        : field === 'area' || field === 'rate'
-        ? sanitizePositiveFloat(val)
-        : field === 'stage'
-        ? sanitizePercentage(val)
-        : val;
-      nextRows[index] = { ...nextRows[index], [field]: sanitized };
-      return { ...prev, buildingRows: nextRows };
+      const nextRows = [...(prev.buildingRows || [])];
+      let nextVal = val;
+      if (field === 'area' || field === 'rate' || field === 'buildingValue') {
+        nextVal = /^n\/?a$/i.test(String(val ?? '').trim()) ? 'NA' : sanitizePositiveFloat(val);
+      } else if (field === 'stage') {
+        nextVal = sanitizePercentage(val);
+      }
+      nextRows[index] = { ...nextRows[index], [field]: nextVal };
+      return applyAllSuryodayDerivedFields({ ...prev, buildingRows: nextRows });
     });
   };
 
   const handleAddBuildingRow = () => {
-    setForm((prev: any) => ({
-      ...prev,
-      buildingRows: [
-        ...prev.buildingRows,
-        { id: String(Date.now()), floor: 'New Floor', area: '0', rate: '0', stage: '100' },
-      ],
-    }));
+    setForm((prev: any) =>
+      applyAllSuryodayDerivedFields({
+        ...prev,
+        buildingRows: [
+          ...(prev.buildingRows || []),
+          {
+            id: String(Date.now()),
+            floor: 'GF',
+            area: '',
+            rate: '',
+            stage: '',
+            stageEditOn: false,
+            buildingValue: '0',
+            buildingValueEditOn: false,
+          },
+        ],
+      })
+    );
   };
 
   const handleRemoveBuildingRow = (index: number) => {
-    setForm((prev: any) => ({
-      ...prev,
-      buildingRows: prev.buildingRows.filter((_: any, i: number) => i !== index),
-    }));
+    setForm((prev: any) =>
+      applyAllSuryodayDerivedFields({
+        ...prev,
+        buildingRows: (prev.buildingRows || []).filter((_: any, i: number) => i !== index),
+      })
+    );
   };
 
   // Upload handlers
@@ -2037,7 +2308,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-documents-details', title: 'E) Documents details (Complete Details is to be mentioned)' },
       { id: 'sec-valuation', title: 'F) Valuation' },
       { id: 'sec-area-land-building', title: 'G) Area details for Land & Building (Min. Area to be consider for Valuation )' },
-      { id: 'sec-flat-area-details', title: 'Flat / Shop Area Details' },
+      { id: 'sec-valuation-land-building', title: 'H) Valuation - By Land & Building Method :' },
       { id: 'sec-sales-comparison', title: 'Sales Comparison Valuation' },
       { id: 'sec-observations', title: 'Observations & Remarks' },
       { id: 'sec-marketability', title: 'Marketability & Declaration' },
@@ -3921,73 +4192,429 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 9. Flat / Shop Area Details */}
-          <div id="sec-flat-area-details">
-            <Section title="Flat / Shop Area Details" number={9} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Approved Plan Area (Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.flatAreaApprovedPlan}
-                    onChange={val => updateField('flatAreaApprovedPlan', val)}
-                    disabled={isReadOnly}
-                    suffix="Sq.ft."
-                    naToggle
-                  />
-                </Field>
-                <Field label="Site Measurement Area (Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.flatAreaSiteMeasurement}
-                    onChange={val => updateField('flatAreaSiteMeasurement', val)}
-                    disabled={isReadOnly}
-                    suffix="Sq.ft."
-                    naToggle
-                  />
-                </Field>
-                <Field label="Document Area (Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.flatAreaDocument}
-                    onChange={val => updateField('flatAreaDocument', val)}
-                    disabled={isReadOnly}
-                    suffix="Sq.ft."
-                    naToggle
-                  />
-                </Field>
-              </div>
+          {/* 9. H) Valuation - By Land & Building Method : */}
+          <div id="sec-valuation-land-building">
+            <Section
+              title="H) Valuation - By Land & Building Method :"
+              number={9}
+              defaultOpen={true}
+            >
+              <div className="space-y-4">
+                {/* Table 1: 1. Land Valuation (Single-Row Table - Light Yellow #FEFCE8) */}
+                <div
+                  className="rounded-xl border p-5 space-y-3 text-[#1F2937]"
+                  style={{ backgroundColor: '#FEFCE8', borderColor: '#FEF08A' }}
+                >
+                  <h3 className="text-sm font-bold text-[#1F2937]">1. Land Valuation</h3>
+                  <div className="overflow-x-auto rounded-lg border border-[#FEF08A] bg-white">
+                    <table className="w-full text-sm text-left">
+                      <thead className="bg-[#FEFCE8]/70 text-[#1F2937] font-semibold border-b border-[#FEF08A]">
+                        <tr>
+                          <th className="px-4 py-2.5">Land area (Sq. Ft.)</th>
+                          <th className="px-4 py-2.5">Rate adopted / (Sq. Ft.)</th>
+                          <th className="px-4 py-2.5">Land value</th>
+                          <th className="px-4 py-2.5">Remark (If any)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr className="align-bottom">
+                          <td className="px-3 py-3 min-w-[140px]">
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                              value={form.landArea || ''}
+                              onChange={e => updateField('landArea', e.target.value)}
+                              disabled={isReadOnly}
+                              placeholder="0"
+                            />
+                          </td>
+                          <td className="px-3 py-3 min-w-[150px]">
+                            <div className="relative">
+                              <span className="absolute inset-y-0 left-3 flex items-center text-xs font-semibold text-gray-500 pointer-events-none">
+                                ₹
+                              </span>
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                className="w-full pl-7 pr-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                                value={form.landRate || ''}
+                                onChange={e => updateField('landRate', e.target.value)}
+                                disabled={isReadOnly}
+                                placeholder="0"
+                              />
+                            </div>
+                          </td>
+                          <td className="px-3 py-3 space-y-1.5 min-w-[190px]">
+                            <div className="flex justify-end">
+                              <SuryodayEditSwitch
+                                checked={!!form.landValueEditOn}
+                                onToggle={next => updateField('landValueEditOn', next)}
+                                disabled={isReadOnly}
+                              />
+                            </div>
+                            <SuryodayAutoCurrencyBox
+                              value={form.landValue || ''}
+                              onChange={val => updateField('landValue', val)}
+                              locked={!form.landValueEditOn}
+                              tooltip="Auto calculating from Land area (Sq. Ft.) * Rate adopted / (Sq. Ft.)"
+                              disabled={isReadOnly}
+                            />
+                          </td>
+                          <td className="px-3 py-3 space-y-1.5 min-w-[180px]">
+                            <div className="flex justify-end">
+                              <SuryodayInlineCheckbox
+                                label="NA"
+                                checked={!!form.landRemarkNA}
+                                onChange={checked => updateField('landRemarkNA', checked)}
+                                disabled={isReadOnly}
+                              />
+                            </div>
+                            <input
+                              type="text"
+                              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                              value={form.landRemarkNA ? 'NA' : (form.landRemark || '')}
+                              onChange={e => updateField('landRemark', e.target.value)}
+                              disabled={isReadOnly || !!form.landRemarkNA}
+                              placeholder="Enter remark..."
+                            />
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Super Built-Up Area (Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.flatSuperBuiltUpArea}
-                    onChange={val => updateField('flatSuperBuiltUpArea', val)}
-                    disabled={isReadOnly}
-                    suffix="Sq.ft."
-                    naToggle
-                  />
-                </Field>
-                <Field label="Deviation if any">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.flatDeviation}
-                    onChange={e => updateField('flatDeviation', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Risk of Demolition">
-                  <select
-                    className={selectCls}
-                    value={form.flatRiskDemolition}
-                    onChange={e => updateField('flatRiskDemolition', e.target.value)}
-                    disabled={isReadOnly}
-                  >
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                  </select>
-                </Field>
+                {/* Table 2: 2. Built up area (Sq. Ft.) RCC roofing Only (Dynamic Multi-Row Table - Light Fuchsia #FDF4FF) */}
+                <div
+                  className="rounded-xl border p-5 space-y-3 text-[#1F2937]"
+                  style={{ backgroundColor: '#FDF4FF', borderColor: '#F5D0FE' }}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-[#1F2937]">
+                      2. Built up area (Sq. Ft.) RCC roofing Only
+                    </h3>
+                    {!isReadOnly && (
+                      <button
+                        type="button"
+                        onClick={handleAddBuildingRow}
+                        className="px-3 py-1.5 rounded-lg border border-[#F5D0FE] bg-white text-[#1F2937] text-xs font-semibold hover:bg-fuchsia-50 transition flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        Add Row
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="overflow-x-auto rounded-lg border border-[#F5D0FE] bg-white">
+                    <table className="w-full text-sm text-left">
+                      <thead className="bg-[#FDF4FF]/70 text-[#1F2937] font-semibold border-b border-[#F5D0FE]">
+                        <tr>
+                          <th className="px-3 py-2.5">Floor</th>
+                          <th className="px-3 py-2.5">Built up area (Sq. Ft.)</th>
+                          <th className="px-3 py-2.5">Rate adopted / (Sq. Ft.)</th>
+                          <th className="px-3 py-2.5">Stage of Construction</th>
+                          <th className="px-3 py-2.5">Building value</th>
+                          {!isReadOnly && <th className="px-3 py-2.5 w-14 text-center">Action</th>}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#FAE8FF]">
+                        {(form.buildingRows || []).map((row: BuildingRow, idx: number) => {
+                          const isStageLocked = !row.stageEditOn;
+                          const stageTooltip =
+                            'Prefill from section Schedule I, "Total - Progress"';
+                          const isBldgValLocked = !row.buildingValueEditOn;
+                          const bldgValTooltip =
+                            'Auto calculating from Built up area (Sq. Ft.) * Rate adopted / (Sq. Ft.) * Stage of Construction';
+                          return (
+                            <tr key={row.id || idx} className="align-bottom">
+                              <td className="px-3 py-2.5 min-w-[155px] align-top">
+                                <SuryodayDropdownWithCustom
+                                  value={row.floor || ''}
+                                  options={SURYODAY_FLOOR_OPTIONS}
+                                  onChange={val => handleBuildingRowChange(idx, 'floor', val)}
+                                  disabled={isReadOnly}
+                                  customPlaceholder="Enter custom floor..."
+                                />
+                              </td>
+                              <td className="px-3 py-2.5 min-w-[135px]">
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                                  value={row.area || ''}
+                                  onChange={e =>
+                                    handleBuildingRowChange(idx, 'area', e.target.value)
+                                  }
+                                  disabled={isReadOnly}
+                                  placeholder="0"
+                                />
+                              </td>
+                              <td className="px-3 py-2.5 min-w-[140px]">
+                                <div className="relative">
+                                  <span className="absolute inset-y-0 left-3 flex items-center text-xs font-semibold text-gray-500 pointer-events-none">
+                                    ₹
+                                  </span>
+                                  <input
+                                    type="text"
+                                    inputMode="decimal"
+                                    className="w-full pl-7 pr-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                                    value={row.rate || ''}
+                                    onChange={e =>
+                                      handleBuildingRowChange(idx, 'rate', e.target.value)
+                                    }
+                                    disabled={isReadOnly}
+                                    placeholder="0"
+                                  />
+                                </div>
+                              </td>
+                              <td className="px-3 py-2.5 space-y-1.5 min-w-[155px]">
+                                <div className="flex justify-end">
+                                  <SuryodayEditSwitch
+                                    checked={!!row.stageEditOn}
+                                    onToggle={next =>
+                                      handleBuildingRowChange(idx, 'stageEditOn', next)
+                                    }
+                                    disabled={isReadOnly}
+                                  />
+                                </div>
+                                <div
+                                  className={`relative ${isStageLocked ? 'cursor-help' : ''}`}
+                                  title={isStageLocked ? stageTooltip : undefined}
+                                >
+                                  <input
+                                    type="text"
+                                    inputMode="decimal"
+                                    className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                                      isStageLocked ? 'pr-14 cursor-not-allowed' : 'pr-9'
+                                    } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                                    value={row.stage || ''}
+                                    onChange={e =>
+                                      handleBuildingRowChange(idx, 'stage', e.target.value)
+                                    }
+                                    disabled={isReadOnly}
+                                    readOnly={isStageLocked}
+                                    title={isStageLocked ? stageTooltip : undefined}
+                                    placeholder="0"
+                                  />
+                                  <div className="absolute inset-y-0 right-3 flex items-center gap-1.5">
+                                    {isStageLocked && (
+                                      <span
+                                        className="cursor-help flex items-center"
+                                        title={stageTooltip}
+                                      >
+                                        <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                                      </span>
+                                    )}
+                                    <span className="text-xs font-semibold text-gray-500 pointer-events-none">
+                                      %
+                                    </span>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-3 py-2.5 space-y-1.5 min-w-[180px]">
+                                <div className="flex justify-end">
+                                  <SuryodayEditSwitch
+                                    checked={!!row.buildingValueEditOn}
+                                    onToggle={next =>
+                                      handleBuildingRowChange(idx, 'buildingValueEditOn', next)
+                                    }
+                                    disabled={isReadOnly}
+                                  />
+                                </div>
+                                <SuryodayAutoCurrencyBox
+                                  value={row.buildingValue || '0'}
+                                  onChange={val =>
+                                    handleBuildingRowChange(idx, 'buildingValue', val)
+                                  }
+                                  locked={isBldgValLocked}
+                                  tooltip={bldgValTooltip}
+                                  disabled={isReadOnly}
+                                />
+                              </td>
+                              {!isReadOnly && (
+                                <td className="px-3 py-3 text-center align-middle">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveBuildingRow(idx)}
+                                    className="p-1.5 text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded transition cursor-pointer"
+                                    title="Delete Row"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </td>
+                              )}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                      <tfoot className="bg-[#FDF4FF]/60 border-t border-[#F5D0FE]">
+                        <tr>
+                          <td
+                            colSpan={4}
+                            className="px-4 py-3 text-right font-bold text-[#1F2937]"
+                          >
+                            Total :
+                          </td>
+                          <td className="px-3 py-2.5 space-y-1.5">
+                            <div className="flex justify-end">
+                              <SuryodayEditSwitch
+                                checked={!!form.totalBuildingValueEditOn}
+                                onToggle={next => updateField('totalBuildingValueEditOn', next)}
+                                disabled={isReadOnly}
+                              />
+                            </div>
+                            <SuryodayAutoCurrencyBox
+                              value={form.totalBuildingValue || '0'}
+                              onChange={val => updateField('totalBuildingValue', val)}
+                              locked={!form.totalBuildingValueEditOn}
+                              tooltip="Auto calculating from SUM(Building value)"
+                              disabled={isReadOnly}
+                            />
+                          </td>
+                          {!isReadOnly && <td />}
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Container 1: Valuation Summary (Unheaded Container - Light Slate Blue #F1F5F9) */}
+                <div
+                  className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+                  style={{ backgroundColor: '#F1F5F9', borderColor: '#CBD5E1' }}
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                    {[
+                      {
+                        label:
+                          '3. Fair Market Value of the Property as on Present Stage of Construction (1+2)',
+                        fieldKey: 'presentFMV',
+                        editKey: 'presentFMVEditOn',
+                        tooltip: 'Auto calculating from Land value + Total Building value',
+                      },
+                      {
+                        label: '4. Total value of Building after 100% Completed.',
+                        fieldKey: 'completedBuildingValue100',
+                        editKey: 'completedBuildingValue100EditOn',
+                        tooltip:
+                          'Auto calculating from SUM(Built up area (Sq. Ft.) * Rate adopted / (Sq. Ft.))',
+                      },
+                      {
+                        label:
+                          '5. Fair Market Value of the Property after 100% Completed (1+4)',
+                        fieldKey: 'completedFMV',
+                        editKey: 'completedFMVEditOn',
+                        tooltip:
+                          'Auto calculating from Land value + Total value of Building after 100% Completed',
+                      },
+                      {
+                        label:
+                          '6. Forced/Distress sale value (80%) on Present Fair Market Value.',
+                        fieldKey: 'distressValue',
+                        editKey: 'distressValueEditOn',
+                        tooltip:
+                          'Auto calculating from 0.80 * Fair Market Value of the Property as on Present Stage of Construction (1+2)',
+                      },
+                      {
+                        label: '7. Replacement value for insurance purposes',
+                        fieldKey: 'replacementInsuranceValue',
+                        editKey: 'replacementInsuranceValueEditOn',
+                        tooltip: 'Prefill from section H, "Total : (Building value)"',
+                      },
+                    ].map(cfg => (
+                      <Field
+                        key={cfg.fieldKey}
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">{cfg.label}</span>
+                            <SuryodayEditSwitch
+                              checked={!!form[cfg.editKey]}
+                              onToggle={next => updateField(cfg.editKey, next)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <SuryodayAutoCurrencyBox
+                          value={form[cfg.fieldKey] || '0'}
+                          onChange={val => updateField(cfg.fieldKey, val)}
+                          locked={!form[cfg.editKey]}
+                          tooltip={cfg.tooltip}
+                          disabled={isReadOnly}
+                        />
+                      </Field>
+                    ))}
+
+                    {/* I) Construction estimate given by the customer */}
+                    <Field
+                      label={
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            I) Construction estimate given by the customer
+                          </span>
+                          <SuryodayInlineCheckbox
+                            label="NA"
+                            checked={!!form.constructionEstimateCustomerNA}
+                            onChange={checked =>
+                              updateField('constructionEstimateCustomerNA', checked)
+                            }
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <input
+                        type="text"
+                        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                        value={
+                          form.constructionEstimateCustomerNA
+                            ? 'NA'
+                            : (form.constructionEstimateCustomer || '')
+                        }
+                        onChange={e =>
+                          updateField('constructionEstimateCustomer', e.target.value)
+                        }
+                        disabled={isReadOnly || !!form.constructionEstimateCustomerNA}
+                        placeholder="Enter customer construction estimate..."
+                      />
+                    </Field>
+
+                    {/* II) Justified Value of the Building */}
+                    <Field
+                      span={2}
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            II) Justified Value of the Building
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <SuryodayInlineCheckbox
+                              label="NA"
+                              checked={!!form.justifiedValueNA}
+                              onChange={checked => updateField('justifiedValueNA', checked)}
+                              disabled={isReadOnly}
+                            />
+                            <SuryodayEditSwitch
+                              checked={!!form.justifiedValueEditOn}
+                              onToggle={next => updateField('justifiedValueEditOn', next)}
+                              disabled={isReadOnly || !!form.justifiedValueNA}
+                            />
+                          </div>
+                        </div>
+                      }
+                    >
+                      <SuryodayAutoCurrencyBox
+                        value={form.justifiedValue || '0'}
+                        onChange={val => updateField('justifiedValue', val)}
+                        locked={!form.justifiedValueEditOn}
+                        tooltip='Prefill from section H, "Total : (Building value)"'
+                        disabled={isReadOnly}
+                        isNA={!!form.justifiedValueNA}
+                      />
+                    </Field>
+                  </div>
+                </div>
               </div>
             </Section>
           </div>
