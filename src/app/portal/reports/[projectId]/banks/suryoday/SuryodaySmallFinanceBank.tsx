@@ -830,6 +830,40 @@ const syncStructuralDetailsDerivedFields = (next: any): any => {
   return next;
 };
 
+const SURYODAY_LAND_TENURE_OPTIONS = ['Freehold', 'Leasehold'] as const;
+const SURYODAY_RERA_APPLICABILITY_OPTIONS = ['Applicable', 'Not applicable'] as const;
+
+const syncDocumentsDetailsDerivedFields = (next: any): any => {
+  if (next.saleDeedDetailsNA) {
+    next.saleDeedDetails = 'NA';
+  }
+  if (next.constructionPermissionPlanNotProvided) {
+    next.constructionPermission = 'Plan not provided';
+  } else if (next.constructionPermissionNA) {
+    next.constructionPermission = 'NA';
+  }
+  if (next.completionCertificateNA) {
+    next.completionCertificate = 'NA';
+  }
+  if (next.approvedBuildingPlanPlanNotProvided) {
+    next.approvedBuildingPlan = 'Plan not provided';
+  } else if (next.approvedBuildingPlanNA) {
+    next.approvedBuildingPlan = 'NA';
+  }
+  if (next.otherDocumentsNA) {
+    next.otherDocuments = 'NA';
+  }
+  next.documentsProduced = next.otherDocuments || '';
+
+  if (next.reraRegNoNA) {
+    next.reraRegNo = 'NA';
+  } else if (next.reraApplicable === 'Not applicable' && !next.reraRegNoEditOn) {
+    next.reraRegNo = 'NA';
+  }
+
+  return next;
+};
+
 export interface SuryodaySmallFinanceBankProps extends BankReportBuilderProps {
   initialData?: any;
   isReadOnly?: boolean;
@@ -1123,7 +1157,89 @@ export default function SuryodaySmallFinanceBank({
         : /^n\/?a$/i.test(String(f.qualityOfConstruction || '').trim());
     const initQuality = initQualityNA ? 'NA' : (f.qualityOfConstruction || 'Good');
 
-    return syncStructuralDetailsDerivedFields(syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields({
+    // Section E: Documents details initialization
+    const initSaleDeedNA =
+      f.saleDeedDetailsNA !== undefined
+        ? !!f.saleDeedDetailsNA
+        : /^n\/?a$/i.test(String(f.saleDeedDetails || '').trim());
+    const initSaleDeed = initSaleDeedNA ? 'NA' : (f.saleDeedDetails || '');
+
+    const initConstPermPlanNotProvided =
+      f.constructionPermissionPlanNotProvided !== undefined
+        ? !!f.constructionPermissionPlanNotProvided
+        : /plan\s*not\s*provided/i.test(String(f.constructionPermission || ''));
+    const initConstPermNA =
+      !initConstPermPlanNotProvided &&
+      (f.constructionPermissionNA !== undefined
+        ? !!f.constructionPermissionNA
+        : /^n\/?a$/i.test(String(f.constructionPermission || '').trim()));
+    const initConstPerm = initConstPermPlanNotProvided
+      ? 'Plan not provided'
+      : initConstPermNA
+      ? 'NA'
+      : (f.constructionPermission || '');
+
+    const initCompCertNA =
+      f.completionCertificateNA !== undefined
+        ? !!f.completionCertificateNA
+        : /^n\/?a$/i.test(String(f.completionCertificate || '').trim());
+    const initCompCert = initCompCertNA ? 'NA' : (f.completionCertificate || '');
+
+    const initApprovedPlanNotProvided =
+      f.approvedBuildingPlanPlanNotProvided !== undefined
+        ? !!f.approvedBuildingPlanPlanNotProvided
+        : /plan\s*not\s*provided/i.test(String(f.approvedBuildingPlan || ''));
+    const initApprovedPlanNA =
+      !initApprovedPlanNotProvided &&
+      (f.approvedBuildingPlanNA !== undefined
+        ? !!f.approvedBuildingPlanNA
+        : /^n\/?a$/i.test(String(f.approvedBuildingPlan || '').trim()));
+    const initApprovedPlan = initApprovedPlanNotProvided
+      ? 'Plan not provided'
+      : initApprovedPlanNA
+      ? 'NA'
+      : (f.approvedBuildingPlan || '');
+
+    const rawOtherDocs =
+      f.otherDocuments !== undefined
+        ? f.otherDocuments
+        : f.documentsProduced !== undefined
+        ? f.documentsProduced
+        : '';
+    const initOtherDocsNA =
+      f.otherDocumentsNA !== undefined
+        ? !!f.otherDocumentsNA
+        : /^n\/?a$/i.test(String(rawOtherDocs || '').trim());
+    const initOtherDocs = initOtherDocsNA ? 'NA' : rawOtherDocs;
+
+    const rawReraApp = String(f.reraApplicable || '').trim();
+    const initReraApplicable = /^not\s*applicable$/i.test(rawReraApp)
+      ? 'Not applicable'
+      : /^applicable$/i.test(rawReraApp)
+      ? 'Applicable'
+      : '';
+    const initReraRegNoNA =
+      f.reraRegNoNA !== undefined
+        ? !!f.reraRegNoNA
+        : Boolean(
+            initReraApplicable !== 'Not applicable' &&
+              /^n\/?a$/i.test(String(f.reraRegNo || '').trim())
+          );
+    const initReraRegNoEditOn =
+      f.reraRegNoEditOn !== undefined
+        ? !!f.reraRegNoEditOn
+        : Boolean(
+            initReraApplicable === 'Not applicable' &&
+              f.reraRegNo &&
+              !/^n\/?a$/i.test(String(f.reraRegNo).trim())
+          );
+    const initReraRegNo = initReraRegNoNA
+      ? 'NA'
+      : initReraApplicable === 'Not applicable' && !initReraRegNoEditOn
+      ? 'NA'
+      : (f.reraRegNo || '');
+
+    return syncDocumentsDetailsDerivedFields(syncStructuralDetailsDerivedFields(syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields({
       refNo: f.refNo || projectCode || '',
       bankName: initBankName,
       bankNameEditOn: !!f.bankNameEditOn,
@@ -1235,15 +1351,24 @@ export default function SuryodaySmallFinanceBank({
       qualityOfConstructionNA: initQualityNA,
 
       // Section E: Document details
-      saleDeedDetails: f.saleDeedDetails || '',
-      constructionPermission: f.constructionPermission || '',
-      completionCertificate: f.completionCertificate || '',
-      approvedBuildingPlan: f.approvedBuildingPlan || '',
+      saleDeedDetails: initSaleDeed,
+      saleDeedDetailsNA: initSaleDeedNA,
+      constructionPermission: initConstPerm,
+      constructionPermissionNA: initConstPermNA,
+      constructionPermissionPlanNotProvided: initConstPermPlanNotProvided,
+      completionCertificate: initCompCert,
+      completionCertificateNA: initCompCertNA,
+      approvedBuildingPlan: initApprovedPlan,
+      approvedBuildingPlanNA: initApprovedPlanNA,
+      approvedBuildingPlanPlanNotProvided: initApprovedPlanNotProvided,
       landTenure: f.landTenure || 'Freehold',
-      otherDocuments: f.otherDocuments || f.documentsProduced || 'NA',
-      reraApplicable: f.reraApplicable || '',
-      reraRegNo: f.reraRegNo || '',
-      documentsProduced: f.documentsProduced || '',
+      otherDocuments: initOtherDocs,
+      otherDocumentsNA: initOtherDocsNA,
+      reraApplicable: initReraApplicable,
+      reraRegNo: initReraRegNo,
+      reraRegNoNA: initReraRegNoNA,
+      reraRegNoEditOn: initReraRegNoEditOn,
+      documentsProduced: initOtherDocs,
       ownershipType: f.ownershipType || '',
       approvedPlanStatus: f.approvedPlanStatus || 'No',
 
@@ -1327,7 +1452,7 @@ export default function SuryodaySmallFinanceBank({
       sketchMapImages: f.sketchMapImages || [],
       cadastralMapImages: f.cadastralMapImages || [],
       bdaMapImages: f.bdaMapImages || [],
-    })));
+    }))));
   });
 
   const [saving, setSaving] = useState(false);
@@ -1497,8 +1622,54 @@ export default function SuryodaySmallFinanceBank({
         next.qualityOfConstruction = value ? 'NA' : 'Good';
       }
 
-      return syncStructuralDetailsDerivedFields(
-        syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+      // Section E: Documents details constraints & toggles
+      if (key === 'saleDeedDetailsNA') {
+        next.saleDeedDetails = value ? 'NA' : '';
+      }
+      if (key === 'constructionPermissionPlanNotProvided') {
+        if (value) next.constructionPermissionNA = false;
+        next.constructionPermission = value ? 'Plan not provided' : '';
+      }
+      if (key === 'constructionPermissionNA') {
+        if (value) next.constructionPermissionPlanNotProvided = false;
+        next.constructionPermission = value ? 'NA' : '';
+      }
+      if (key === 'completionCertificateNA') {
+        next.completionCertificate = value ? 'NA' : '';
+      }
+      if (key === 'approvedBuildingPlanPlanNotProvided') {
+        if (value) next.approvedBuildingPlanNA = false;
+        next.approvedBuildingPlan = value ? 'Plan not provided' : '';
+      }
+      if (key === 'approvedBuildingPlanNA') {
+        if (value) next.approvedBuildingPlanPlanNotProvided = false;
+        next.approvedBuildingPlan = value ? 'NA' : '';
+      }
+      if (key === 'otherDocumentsNA') {
+        next.otherDocuments = value ? 'NA' : '';
+      }
+      if (key === 'reraApplicable') {
+        if (value === 'Not applicable') {
+          next.reraRegNoEditOn = false;
+        } else if (prev.reraApplicable === 'Not applicable') {
+          next.reraRegNoEditOn = false;
+          if (!next.reraRegNoNA && next.reraRegNo === 'NA') {
+            next.reraRegNo = '';
+          }
+        }
+      }
+      if (key === 'reraRegNoNA') {
+        next.reraRegNo = value ? 'NA' : '';
+        if (value) next.reraRegNoEditOn = false;
+      }
+      if (key === 'reraRegNoEditOn' && !value && next.reraApplicable === 'Not applicable' && !next.reraRegNoNA) {
+        next.reraRegNo = 'NA';
+      }
+
+      return syncDocumentsDetailsDerivedFields(
+        syncStructuralDetailsDerivedFields(
+          syncPropertyDetailsDerivedFields(syncGeneralDetailsDerivedFields(next))
+        )
       );
     });
   }, [profileOrgDetails]);
@@ -1684,7 +1855,7 @@ export default function SuryodaySmallFinanceBank({
       { id: 'sec-surrounding-locality', title: 'B) Surrounding locality details' },
       { id: 'sec-property-details', title: 'C) Property details' },
       { id: 'sec-structural-details', title: 'D) Structural details' },
-      { id: 'sec-valuation-market', title: 'Valuation & Market Rates' },
+      { id: 'sec-documents-details', title: 'E) Documents details (Complete Details is to be mentioned)' },
       { id: 'sec-area-details', title: 'Area Details (Land & Building)' },
       { id: 'sec-land-building-val', title: 'Land & Building Valuation' },
       { id: 'sec-flat-area-details', title: 'Flat / Shop Area Details' },
@@ -2989,50 +3160,251 @@ export default function SuryodaySmallFinanceBank({
             </Section>
           </div>
 
-          {/* 6. Valuation & Market Rates */}
-          <div id="sec-valuation-market">
-            <Section title="Valuation & Market Rates" number={6} defaultOpen={true}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Market Rate of Land (Rs./Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.marketRateLand}
-                    onChange={val => updateField('marketRateLand', val)}
-                    naToggle
-                  disabled={isReadOnly}
-                    prefix="Rs."
-                    suffix="/Sq.ft."
+          {/* 6. E) Documents details (Complete Details is to be mentioned) */}
+          <div id="sec-documents-details">
+            <Section
+              title="E) Documents details (Complete Details is to be mentioned)"
+              number={6}
+              defaultOpen={true}
+            >
+              {/* Container 1: Documents details (Unheaded Container - Light Lime #F7FEE7) */}
+              <div
+                className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+                style={{ backgroundColor: '#F7FEE7', borderColor: '#D9F99D' }}
+              >
+                {/* 1. Sale Deed or Agreement for Sale */}
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        1. Sale Deed or Agreement for Sale or any other, Etc. ( Input the details such as Agreement between, Dated, Regd. No., Sro No., Agreement Amount )
+                      </span>
+                      <SuryodayInlineCheckbox
+                        label="NA"
+                        checked={!!form.saleDeedDetailsNA}
+                        onChange={checked => updateField('saleDeedDetailsNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SuryodayAutoTextarea
+                    value={form.saleDeedDetailsNA ? 'NA' : (form.saleDeedDetails || '')}
+                    onChange={val => updateField('saleDeedDetails', val)}
+                    disabled={isReadOnly || !!form.saleDeedDetailsNA}
+                    placeholder="Agreement between, Dated, Regd. No., SRO No., Agreement Amount..."
                   />
                 </Field>
-                <Field label="Ready Reckoner / Guideline Rate of Land (Rs./Sq.ft.)">
-                  <UnitInput
-                    className={inputCls}
-                    value={form.guidelineRateLand}
-                    onChange={val => updateField('guidelineRateLand', val)}
-                    naToggle
-                  disabled={isReadOnly}
-                    prefix="Rs."
-                    suffix="/Sq.ft."
-                  />
-                </Field>
-                <Field label="Inquiries Made From">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.inquiriesFrom}
-                    onChange={e => updateField('inquiriesFrom', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Nature of Land">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={form.natureOfLand}
-                    onChange={e => updateField('natureOfLand', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
+
+                {/* 2. Construction Permission, 3. Completion Certificate, 4. Approved Building Plan */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                  {[
+                    {
+                      label: '2. Construction Permission (with Authority name & Sanction No.)',
+                      fieldKey: 'constructionPermission',
+                      naKey: 'constructionPermissionNA',
+                      planNotProvidedKey: 'constructionPermissionPlanNotProvided',
+                      placeholder: 'Authority name & Sanction No.',
+                    },
+                    {
+                      label: '3. Completion Certificate (with Authority name & Sanction No.)',
+                      fieldKey: 'completionCertificate',
+                      naKey: 'completionCertificateNA',
+                      placeholder: 'Authority name & Sanction No.',
+                    },
+                    {
+                      label: '4. Approved Building Plan ( with Sanction No & Date )',
+                      fieldKey: 'approvedBuildingPlan',
+                      naKey: 'approvedBuildingPlanNA',
+                      planNotProvidedKey: 'approvedBuildingPlanPlanNotProvided',
+                      placeholder: 'Sanction No. & Date',
+                    },
+                  ].map(cfg => {
+                    const isNA = !!form[cfg.naKey];
+                    const isPlanNotProvided = Boolean(
+                      cfg.planNotProvidedKey && form[cfg.planNotProvidedKey]
+                    );
+                    const isStatusLocked = isNA || isPlanNotProvided;
+                    const displayValue = isPlanNotProvided
+                      ? 'Plan not provided'
+                      : isNA
+                      ? 'NA'
+                      : (form[cfg.fieldKey] || '');
+                    return (
+                      <Field
+                        key={cfg.fieldKey}
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">{cfg.label}</span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {cfg.planNotProvidedKey && (
+                                <SuryodayInlineCheckbox
+                                  label="Plan not provided"
+                                  checked={isPlanNotProvided}
+                                  onChange={checked =>
+                                    updateField(cfg.planNotProvidedKey!, checked)
+                                  }
+                                  disabled={isReadOnly}
+                                />
+                              )}
+                              <SuryodayInlineCheckbox
+                                label="NA"
+                                checked={isNA}
+                                onChange={checked => updateField(cfg.naKey, checked)}
+                                disabled={isReadOnly}
+                              />
+                            </div>
+                          </div>
+                        }
+                      >
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                          value={displayValue}
+                          onChange={e => updateField(cfg.fieldKey, e.target.value)}
+                          disabled={isReadOnly || isStatusLocked}
+                          placeholder={cfg.placeholder}
+                        />
+                      </Field>
+                    );
+                  })}
+                </div>
+
+                {/* 5. Land freehold or leasehold & 6. Other Documents if any */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  <Field
+                    label={<span className="text-[#1F2937]">5. Land freehold or leasehold</span>}
+                  >
+                    <div className="grid grid-cols-2 gap-3">
+                      {SURYODAY_LAND_TENURE_OPTIONS.map(option => {
+                        const isSelected = form.landTenure === option;
+                        return (
+                          <label
+                            key={option}
+                            className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-xs font-semibold transition-all select-none !bg-white !text-[#1F2937] ${
+                              isSelected
+                                ? 'border-emerald-600 ring-2 ring-emerald-500/25'
+                                : 'border-gray-300 hover:border-gray-400'
+                            } ${isReadOnly ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`}
+                          >
+                            <input
+                              type="radio"
+                              name="suryoday-land-tenure"
+                              value={option}
+                              checked={isSelected}
+                              onChange={() => updateField('landTenure', option)}
+                              disabled={isReadOnly}
+                              className="w-3.5 h-3.5 text-emerald-600 focus:ring-emerald-500"
+                            />
+                            <span>{option}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </Field>
+
+                  <Field
+                    label={
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">6. Other Documents if any</span>
+                        <SuryodayInlineCheckbox
+                          label="NA"
+                          checked={!!form.otherDocumentsNA}
+                          onChange={checked => updateField('otherDocumentsNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    }
+                  >
+                    <SuryodayAutoTextarea
+                      value={form.otherDocumentsNA ? 'NA' : (form.otherDocuments || '')}
+                      onChange={val => updateField('otherDocuments', val)}
+                      disabled={isReadOnly || !!form.otherDocumentsNA}
+                      placeholder="List any other documents produced..."
+                    />
+                  </Field>
+                </div>
+
+                {/* 7. RERA (Applicable / Not applicable) & RERA (REG No:-) */}
+                {(() => {
+                  const isReraNotApplicable = form.reraApplicable === 'Not applicable';
+                  const isReraRegNA = !!form.reraRegNoNA;
+                  const isReraRegLocked =
+                    !isReraRegNA && isReraNotApplicable && !form.reraRegNoEditOn;
+                  return (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                      <Field
+                        label={
+                          <span className="text-[#1F2937]">
+                            7. RERA (Applicable / Not applicable)
+                          </span>
+                        }
+                      >
+                        <div className="grid grid-cols-2 gap-3">
+                          {SURYODAY_RERA_APPLICABILITY_OPTIONS.map(option => {
+                            const isSelected = form.reraApplicable === option;
+                            return (
+                              <label
+                                key={option}
+                                className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-xs font-semibold transition-all select-none !bg-white !text-[#1F2937] ${
+                                  isSelected
+                                    ? 'border-emerald-600 ring-2 ring-emerald-500/25'
+                                    : 'border-gray-300 hover:border-gray-400'
+                                } ${isReadOnly ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`}
+                              >
+                                <input
+                                  type="radio"
+                                  name="suryoday-rera-applicable"
+                                  value={option}
+                                  checked={isSelected}
+                                  onChange={() => updateField('reraApplicable', option)}
+                                  disabled={isReadOnly}
+                                  className="w-3.5 h-3.5 text-emerald-600 focus:ring-emerald-500"
+                                />
+                                <span>{option}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </Field>
+
+                      <Field
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">7. RERA (REG No:-)</span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <SuryodayInlineCheckbox
+                                label="NA"
+                                checked={isReraRegNA}
+                                onChange={checked => updateField('reraRegNoNA', checked)}
+                                disabled={isReadOnly}
+                              />
+                              {isReraNotApplicable && (
+                                <SuryodayEditSwitch
+                                  checked={!!form.reraRegNoEditOn}
+                                  onToggle={next => updateField('reraRegNoEditOn', next)}
+                                  disabled={isReadOnly || isReraRegNA}
+                                />
+                              )}
+                            </div>
+                          </div>
+                        }
+                      >
+                        <input
+                          type="text"
+                          className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all ${
+                            isReraRegLocked ? 'cursor-not-allowed' : ''
+                          }`}
+                          value={isReraRegNA ? 'NA' : (form.reraRegNo || '')}
+                          onChange={e => updateField('reraRegNo', e.target.value)}
+                          disabled={isReadOnly || isReraRegNA}
+                          readOnly={isReraRegLocked}
+                          placeholder="Enter RERA Registration No."
+                        />
+                      </Field>
+                    </div>
+                  );
+                })()}
               </div>
             </Section>
           </div>
