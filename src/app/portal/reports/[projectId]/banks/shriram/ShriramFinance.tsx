@@ -3,6 +3,7 @@
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useMemo, useCallback } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
@@ -122,8 +123,282 @@ const DEFAULT_FLOOR_COLUMNS: FloorAreaColumn[] = [
   { id: 'floor7', label: '7th Floor', permKey: 'perm7th', constKey: 'const7th' },
 ];
 
+interface CoverPropertyOwner {
+  name: string;
+  relationship: string;
+  relativeName: string;
+  fatherName?: string;
+}
+
+interface ShriramPrefillData {
+  ownerName?: string;
+  ownerAddress?: string;
+  propertyAddress?: string;
+  propertyType?: string;
+  purpose?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  fieldEmployees?: Array<{ name: string }>;
+  applicantName?: string;
+  nearestLandmark?: string;
+  latitude?: string | number;
+  longitude?: string | number;
+  boundaryEast?: string;
+  boundaryWest?: string;
+  boundaryNorth?: string;
+  boundarySouth?: string;
+}
+
+type ShriramFieldValue =
+  | string
+  | number
+  | boolean
+  | string[]
+  | CoverPropertyOwner[]
+  | FloorAreaColumn[]
+  | Record<string, FloorAreaCellValues>
+  | null
+  | undefined;
+
+interface ShriramFormState {
+  [key: string]: ShriramFieldValue;
+  refNo?: string;
+  coverPropertyOwners?: CoverPropertyOwner[];
+  coverAddressOfTheProperty?: string;
+  coverMarketValue100?: string;
+  coverPresentMarketValue?: string;
+  coverRealizableValue?: string;
+  coverDistressSaleValue?: string;
+  coverEnableValueEdit?: boolean;
+  coverPurposeOfValuation?: string;
+  coverPreparedByCompany?: string;
+  coverPreparedByDesignation?: string;
+  coverPreparedByPlotNo?: string;
+  coverPreparedByStreet?: string;
+  coverPreparedByCity?: string;
+  coverPreparedByState?: string;
+  coverPreparedByPinCode?: string;
+  coverPreparedByPhone?: string;
+  coverPreparedByMobile?: string;
+  coverDateOfReport?: string;
+  branchName?: string;
+  typeOfCase?: string;
+  typeOfCaseDropdown?: string;
+  typeOfCaseCustom?: string;
+  valuerName?: string;
+  valuerNameDropdown?: string;
+  valuerNameCustom?: string;
+  dateOfVisit?: string;
+  shriramCaseRefNo?: string;
+  shriramCaseRefNoNA?: boolean;
+  dateOfReport?: string;
+  contactPersonName?: string;
+  contactPersonMobile?: string;
+  contactPersonInspection?: string;
+  contactPersonInspectionNA?: boolean;
+  applicantName?: string;
+  applicantNames?: string[];
+  propertyType?: string;
+  propertyTypeDropdown?: string;
+  propertyTypeCustom?: string;
+  currentUsage?: string;
+  currentUsageDropdown?: string;
+  currentUsageCustom?: string;
+  addressAtSite?: string;
+  useStructuredAddressHelper?: boolean;
+  addressAsPerDocument?: string;
+  sameAsAddressAtSite?: boolean;
+  addressAsPerDocumentEditOn?: boolean;
+  previousValuation?: string;
+  previousValuationChoice?: string;
+  previousValuationWhen?: string;
+  previousValuationForWhom?: string;
+  localityType?: string;
+  localityClass?: string;
+  siteDevStatus?: string;
+  proximityCivicAmenities?: string;
+  railwayStationDistance?: string;
+  busStopDistance?: string;
+  vicinityLandmark?: string;
+  approachRoad?: string;
+  viewRemarks?: string;
+  viewRemarksNA?: boolean;
+  distanceFromCityCenter?: string;
+  occupancyStatus?: string;
+  occupancyStatusEditOn?: boolean;
+  occupantName?: string;
+  occupantNameNA?: boolean;
+  occupantNameEditOn?: boolean;
+  occupantRelation?: string;
+  occupantRelationDropdown?: string;
+  occupantRelationCustom?: string;
+  occupantRelationNA?: boolean;
+  propertyDemarcation?: string;
+  propertyIdentifiedThrough?: string;
+  propertyIdentifiedThroughEditOn?: boolean;
+  structureType?: string;
+  structureTypeDropdown?: string;
+  structureTypeCustom?: string;
+  plotAreaUds?: string;
+  plotAreaUdsValue?: string;
+  plotAreaUdsUnit?: string;
+  plotAreaUdsNA?: boolean;
+  noOfBlocks?: string;
+  noOfBlocksNA?: boolean;
+  noOfFloors?: string;
+  noOfFloorsDropdown?: string;
+  noOfFloorsCustom?: string;
+  noOfFloorsNA?: boolean;
+  noOfUnits?: string;
+  noOfUnitsNA?: boolean;
+  noOfUnitsInsideVisitNotDone?: boolean;
+  floorNo?: string;
+  floorNoDropdown?: string;
+  floorNoCustom?: string;
+  floorNoNA?: boolean;
+  noOfRooms?: string;
+  noOfRoomsDropdown?: string;
+  noOfRoomsCustom?: string;
+  noOfRoomsNA?: boolean;
+  noOfLifts?: string;
+  noOfLiftsNA?: boolean;
+  builtUpAreaSbua?: string;
+  builtUpAreaSbuaValue?: string;
+  builtUpAreaSbuaUnit?: string;
+  carpetArea?: string;
+  carpetAreaValue?: string;
+  carpetAreaNA?: boolean;
+  constructionQualityExterior?: string;
+  constructionQualityInterior?: string;
+  constructionQualityInteriorNA?: boolean;
+  propertyAge?: string;
+  propertyAgeYears?: string;
+  propertyAgeNA?: boolean;
+  propertyAgeUnderConstruction?: boolean;
+  residualLife?: string;
+  residualLifeValue?: string;
+  residualLifeNA?: boolean;
+  sanctionPlanNo?: string;
+  sanctionPlanNoNA?: boolean;
+  ownershipType?: string;
+  documentsVerified?: string;
+  documentsVerifiedList?: string[];
+  documentsVerifiedCustomChecked?: boolean;
+  documentsVerifiedCustom?: string;
+  withinMunicipalLimits?: string;
+  withinMunicipalLimitsChoice?: string;
+  withinMunicipalLimitsNote?: string;
+  permissibleUsage?: string;
+  permissibleUsageDropdown?: string;
+  permissibleUsageCustom?: string;
+  setbacksMergeDevAndRemarks?: boolean;
+  setbacksMergedDev?: string;
+  setbacksMergedDevEditOn?: boolean;
+  setbacksMergedRemarks?: string;
+  setbacksMergedRemarksDropdown?: string;
+  setbacksMergedRemarksCustom?: string;
+  setbacksMergedRemarksNA?: boolean;
+  setbackFrontPlan?: string;
+  setbackFrontSite?: string;
+  setbackFrontDev?: string;
+  setbackFrontRemarks?: string;
+  setbackSide1Plan?: string;
+  setbackSide1Site?: string;
+  setbackSide1Dev?: string;
+  setbackSide1Remarks?: string;
+  setbackSide2Plan?: string;
+  setbackSide2Site?: string;
+  setbackSide2Dev?: string;
+  setbackSide2Remarks?: string;
+  setbackRearPlan?: string;
+  setbackRearSite?: string;
+  setbackRearDev?: string;
+  setbackRearRemarks?: string;
+  floorWiseColumns?: FloorAreaColumn[];
+  floorWiseAutoFillSubject?: boolean;
+  floorWiseValues?: Record<string, FloorAreaCellValues>;
+  perm4th?: string;
+  const4th?: string;
+  landArea?: string;
+  landRate?: string;
+  landAmount?: string;
+  landRowNA?: boolean;
+  landAmountEditOn?: boolean;
+  area100?: string;
+  area100EditOn?: boolean;
+  rate100?: string;
+  amount100?: string;
+  amount100EditOn?: boolean;
+  constructionAsOnDateNA?: boolean;
+  completionStagePercent?: string;
+  areaAsOnDate?: string;
+  areaAsOnDateEditOn?: boolean;
+  rateAsOnDate?: string;
+  rateAsOnDateEditOn?: boolean;
+  amountAsOnDate?: string;
+  amountAsOnDateEditOn?: boolean;
+  amenitiesMarkAllUnfilledNA?: boolean;
+  amenitiesAutoMarkedNAKeys?: string[];
+  totalAmenitiesCharges?: string;
+  totalAmenitiesChargesEditOn?: boolean;
+  marketValue100?: string;
+  marketValue100EditOn?: boolean;
+  marketValueAsOnDate?: string;
+  marketValueAsOnDateEditOn?: boolean;
+  realizablePercent?: string;
+  realizableValue?: string;
+  realizableValueEditOn?: boolean;
+  distressPercent?: string;
+  distressValue?: string;
+  distressValueEditOn?: boolean;
+  rentalValue?: string;
+  rentalValueNA?: boolean;
+  rentalValueAmount?: string;
+  boundaryEastDoc?: string;
+  boundaryEastSite?: string;
+  boundaryWestDoc?: string;
+  boundaryWestSite?: string;
+  boundaryNorthDoc?: string;
+  boundaryNorthSite?: string;
+  boundarySouthDoc?: string;
+  boundarySouthSite?: string;
+  boundariesDocAllNotMentioned?: boolean;
+  boundariesSiteSameAsAgreement?: boolean;
+  boundariesMatching?: string;
+  boundariesMatchingDropdown?: string;
+  boundariesMatchingCustom?: string;
+  boundariesMatchingEditOn?: boolean;
+  remarks?: string;
+  remarksAutoDraft?: boolean;
+  remarksEditOn?: boolean;
+  declarationClauses?: string[];
+  visitingEngineer?: string;
+  visitingEngineerEditOn?: boolean;
+  authorizedSignatory?: string;
+  authorizedSignatoryEditOn?: boolean;
+  includeSignatureStamp?: boolean;
+  leaveBlankForPhysicalSignature?: boolean;
+  includeSignatureImage?: string;
+  includeStampImage?: string;
+  latitude?: string;
+  longitude?: string;
+  documentImages?: string[];
+  documentImageNames?: string[];
+  locationMapImages?: string[];
+  mouzaMapImages?: string[];
+  sketchMapImages?: string[];
+  propertyImages?: string[];
+  propertyImageNames?: string[];
+}
+
+const getShriramStr = (obj: ShriramFormState, key: string): string => {
+  const val = obj[key];
+  return val == null ? '' : String(val);
+};
+
 const parseNumericAndUnit = (
-  raw: any,
+  raw: unknown,
   defaultUnit: string,
   unitMatcher: (u: string) => string
 ): { value: string; unit: string } => {
@@ -135,12 +410,12 @@ const parseNumericAndUnit = (
   return { value, unit: unitMatcher(unitPart) };
 };
 
-const isNaLike = (val: any): boolean => {
+const isNaLike = (val: unknown): boolean => {
   const s = String(val || '').trim().toUpperCase();
   return s === 'NA' || s === 'N.A' || s === 'N.A.';
 };
 
-const parseDocumentsVerified = (raw: any): {
+const parseDocumentsVerified = (raw: unknown): {
   selected: string[];
   customChecked: boolean;
   customText: string;
@@ -178,7 +453,7 @@ const formatDocumentsVerified = (
   return ordered.join(', ');
 };
 
-const parseWithinMunicipalLimits = (raw: any): { choice: 'Yes' | 'No'; note: string } => {
+const parseWithinMunicipalLimits = (raw: unknown): { choice: 'Yes' | 'No'; note: string } => {
   const s = String(raw || '').trim();
   if (!s) return { choice: 'No', note: '' };
   const match = s.match(/^(Yes|No)\s*(?:\((.*)\))?$/i);
@@ -196,9 +471,9 @@ const formatWithinMunicipalLimits = (choice: string, note: string): string => {
 };
 
 const computeSetbackDeviation = (
-  planVal: any,
+  planVal: unknown,
   planNA: boolean,
-  siteVal: any,
+  siteVal: unknown,
   siteNA: boolean
 ): string => {
   const pNA = planNA || isNaLike(planVal);
@@ -206,7 +481,7 @@ const computeSetbackDeviation = (
   if (pNA && sNA) return 'Nil';
   if (pNA || sNA) return 'N.A';
 
-  const parseNumAndUnit = (raw: any): { num: number; unit: string } | null => {
+  const parseNumAndUnit = (raw: unknown): { num: number; unit: string } | null => {
     const str = String(raw || '').trim();
     if (!str) return null;
     const m = str.match(/^([+-]?\d+(?:\.\d+)?)\s*(.*)$/);
@@ -224,7 +499,7 @@ const computeSetbackDeviation = (
   return unit ? `${diff} ${unit}` : String(diff);
 };
 
-const computeMergedSetbackDeviation = (fieldsObj: Record<string, any>): string => {
+const computeMergedSetbackDeviation = (fieldsObj: ShriramFormState): string => {
   const allBothNA = SETBACK_ROWS.every(r => {
     const pNA = !!fieldsObj[`${r.prefix}PlanNA`] || isNaLike(fieldsObj[`${r.prefix}Plan`]);
     const sNA = !!fieldsObj[`${r.prefix}SiteNA`] || isNaLike(fieldsObj[`${r.prefix}Site`]);
@@ -273,7 +548,7 @@ const FLOOR_TOKEN_ALIASES: Record<string, string> = {
   tenth: '10',
 };
 
-const normalizeFloorToken = (raw: any): string => {
+const normalizeFloorToken = (raw: unknown): string => {
   const s = String(raw || '')
     .toLowerCase()
     .replace(/\bfloor\b/g, '')
@@ -292,7 +567,7 @@ const doesFloorMatch = (colLabel: string, locatedFloor: string): boolean => {
   return Boolean(a && b && a === b);
 };
 
-const getSbuaInSqftString = (fieldsObj: Record<string, any>): string => {
+const getSbuaInSqftString = (fieldsObj: ShriramFormState): string => {
   let numStr = String(fieldsObj.builtUpAreaSbuaValue || '').trim();
   let unit = String(fieldsObj.builtUpAreaSbuaUnit || 'Sft.');
   if (!numStr && fieldsObj.builtUpAreaSbua) {
@@ -314,7 +589,7 @@ const getSbuaInSqftString = (fieldsObj: Record<string, any>): string => {
 };
 
 const syncLegacyFloorKeys = (
-  target: Record<string, any>,
+  target: ShriramFormState,
   cols: FloorAreaColumn[],
   values: Record<string, FloorAreaCellValues>
 ) => {
@@ -352,7 +627,7 @@ const AMENITY_ITEMS = [
   { key: 'amenityMisc', label: 'Misc.', defaultVal: '' },
 ] as const;
 
-const parsePositiveFloatOrNull = (val: any): number | null => {
+const parsePositiveFloatOrNull = (val: unknown): number | null => {
   if (val === null || val === undefined) return null;
   const s = String(val).replace(/,/g, '').replace(/Rs.?|₹/gi, '').trim();
   if (!s || isNaLike(s) || /^including$/i.test(s)) return null;
@@ -365,7 +640,7 @@ const roundCleanNumber = (n: number): string => {
   return Number.isFinite(rounded) ? String(rounded) : '';
 };
 
-const formatIndianNumberStr = (val: any): string => {
+const formatIndianNumberStr = (val: unknown): string => {
   if (val === null || val === undefined) return '';
   const s = String(val).trim();
   if (!s) return '';
@@ -374,7 +649,7 @@ const formatIndianNumberStr = (val: any): string => {
   return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 };
 
-const computeTotalAmenitiesCharges = (f: Record<string, any>): string => {
+const computeTotalAmenitiesCharges = (f: ShriramFormState): string => {
   let sum = 0;
   let hasNumeric = false;
   let hasIncluding = false;
@@ -398,7 +673,7 @@ const computeTotalAmenitiesCharges = (f: Record<string, any>): string => {
   return 'NA';
 };
 
-const isAmenityUnfilled = (f: Record<string, any>, key: string): boolean => {
+const isAmenityUnfilled = (f: ShriramFormState, key: string): boolean => {
   if (f[`${key}NA`]) return false;
   const mode = String(f[`${key}Mode`] || '');
   if (!mode) return true;
@@ -406,7 +681,7 @@ const isAmenityUnfilled = (f: Record<string, any>, key: string): boolean => {
   return false;
 };
 
-const recalculateSection7Valuation = (target: Record<string, any>): Record<string, any> => {
+const recalculateSection7Valuation = (target: ShriramFormState): ShriramFormState => {
   const sbuaSqft = getSbuaInSqftString(target);
 
   // 1. Land row
@@ -497,7 +772,7 @@ const recalculateSection7Valuation = (target: Record<string, any>): Record<strin
   return target;
 };
 
-const formatCoverRs = (val: any): string => {
+const formatCoverRs = (val: unknown): string => {
   const s = String(val ?? '').trim();
   if (!s) return '';
   if (isNaLike(s)) return 'NA';
@@ -506,7 +781,7 @@ const formatCoverRs = (val: any): string => {
   return `Rs. ${num.toLocaleString('en-IN', { maximumFractionDigits: 2 })}/-`;
 };
 
-const syncCoverPageValuesFromValuation = (target: Record<string, any>): void => {
+const syncCoverPageValuesFromValuation = (target: ShriramFormState): void => {
   if (!target.coverEnableValueEdit) {
     target.coverMarketValue100 = formatCoverRs(target.marketValue100);
     target.coverPresentMarketValue = formatCoverRs(target.marketValueAsOnDate);
@@ -529,15 +804,15 @@ const BOUNDARIES_MATCHING_OPTIONS = [
   'NA(Not mentioned in agreement for sale)',
 ];
 
-const isNotMentionedStr = (val: any): boolean => {
+const isNotMentionedStr = (val: unknown): boolean => {
   const s = String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
   return s === 'not mentioned';
 };
 
-const normalizeBoundaryCompare = (val: any): string =>
+const normalizeBoundaryCompare = (val: unknown): string =>
   String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
-const computeBoundariesMatching = (f: Record<string, any>): string => {
+const computeBoundariesMatching = (f: ShriramFormState): string => {
   const docVals = BOUNDARY_DIRECTIONS.map(d => {
     if (f.boundariesDocAllNotMentioned) return 'Not Mentioned';
     if (f[`${d.docKey}NA`]) return 'NA';
@@ -586,7 +861,7 @@ const computeBoundariesMatching = (f: Record<string, any>): string => {
   return 'No';
 };
 
-const syncSection8Boundaries = (target: Record<string, any>): Record<string, any> => {
+const syncSection8Boundaries = (target: ShriramFormState): ShriramFormState => {
   for (const d of BOUNDARY_DIRECTIONS) {
     if (target.boundariesDocAllNotMentioned) {
       target[`${d.docKey}NA`] = false;
@@ -616,8 +891,8 @@ const syncSection8Boundaries = (target: Record<string, any>): Record<string, any
   return target;
 };
 
-const composeAutoDraftRemarks = (f: Record<string, any>): string => {
-  const cleanVal = (v: any, isNAFlag?: boolean): string => {
+const composeAutoDraftRemarks = (f: ShriramFormState): string => {
+  const cleanVal = (v: unknown, isNAFlag?: boolean): string => {
     if (isNAFlag) return '';
     const s = String(v || '').trim();
     return !s || isNaLike(s) ? '' : s;
@@ -735,7 +1010,7 @@ const DECLARATION_CLAUSES = [
 
 const FIRM_SIGNATORY_PRESET = 'Er. Satyajit Mohanty (Authorized Signatory)';
 
-const syncSection10Declarations = (target: Record<string, any>) => {
+const syncSection10Declarations = (target: ShriramFormState) => {
   target.declarationClauses = DECLARATION_CLAUSES.filter(
     c => target[`${c.key}Include`] !== false
   ).map(c => String(target[c.key] || c.defaultText));
@@ -761,7 +1036,7 @@ const STRUCTURED_ADDRESS_FIELDS: Array<{
   { key: 'addrPin', label: '6-digit PIN', placeholder: 'e.g. 751024', isPin: true },
 ];
 
-const composeStructuredAddress = (f: Record<string, any>): string => {
+const composeStructuredAddress = (f: ShriramFormState): string => {
   const parts: string[] = [];
   for (const cfg of STRUCTURED_ADDRESS_FIELDS) {
     const val = String(f[cfg.key] || '').trim();
@@ -964,8 +1239,8 @@ function DropdownWithCustomInput({
   label: React.ReactNode;
   fieldKey: string;
   options: string[];
-  fields: Record<string, any>;
-  handleChange: (key: string, value: any) => void;
+  fields: ShriramFormState;
+  handleChange: (key: string, value: ShriramFieldValue) => void;
   isReadOnly: boolean;
   naKey?: string;
   customPlaceholder?: string;
@@ -973,11 +1248,11 @@ function DropdownWithCustomInput({
   const isNA = naKey ? !!fields[naKey] : false;
   const dropdownKey = `${fieldKey}Dropdown`;
   const customKey = `${fieldKey}Custom`;
-  const currentVal = fields[fieldKey] || '';
+  const currentVal = getShriramStr(fields, fieldKey);
   const dropdownVal = isNA
     ? ''
     : fields[dropdownKey] !== undefined
-      ? fields[dropdownKey]
+      ? getShriramStr(fields, dropdownKey)
       : (!currentVal || currentVal.toUpperCase() === 'NA'
           ? ''
           : options.includes(currentVal)
@@ -985,7 +1260,7 @@ function DropdownWithCustomInput({
             : 'Custom');
   const isCustom = !isNA && dropdownVal === 'Custom';
   const customInputVal = fields[customKey] !== undefined
-    ? fields[customKey]
+    ? getShriramStr(fields, customKey)
     : (options.includes(currentVal) || currentVal.toUpperCase() === 'NA' ? '' : currentVal);
 
   const labelNode = naKey ? (
@@ -1020,7 +1295,7 @@ function DropdownWithCustomInput({
             const v = e.target.value;
             handleChange(dropdownKey, v);
             if (v === 'Custom') {
-              handleChange(fieldKey, fields[customKey] || '');
+              handleChange(fieldKey, getShriramStr(fields, customKey));
             } else {
               handleChange(customKey, '');
               handleChange(fieldKey, v);
@@ -1038,7 +1313,7 @@ function DropdownWithCustomInput({
           <input
             type="text"
             className={`${inputCls} mt-2`}
-            value={customInputVal || ''}
+            value={customInputVal}
             onChange={e => {
               handleChange(customKey, e.target.value);
               handleChange(fieldKey, e.target.value);
@@ -1067,8 +1342,8 @@ function IntegerStepperInput({
   fieldKey: string;
   naKey: string;
   min: number;
-  fields: Record<string, any>;
-  handleChange: (key: string, value: any) => void;
+  fields: ShriramFormState;
+  handleChange: (key: string, value: ShriramFieldValue) => void;
   isReadOnly: boolean;
   placeholder?: string;
 }) {
@@ -1459,7 +1734,7 @@ export const SHRIRAM_FINANCE_CONFIG: BankConfig = {
 };
 
 export interface ShriramFinanceProps extends BankReportBuilderProps {
-  initialData?: any;
+  initialData?: unknown;
   isReadOnly?: boolean;
   onResetWizard?: () => void;
 }
@@ -1506,9 +1781,12 @@ export default function ShriramFinance({
   }, [bucketImages, prefill]);
 
   // Initial Fields with smart prefill fallback
-  const [fields, setFields] = useState<Record<string, any>>(() => {
-    const d = { ...(rawInitialFields || {}), refNo: rawInitialFields?.refNo || projectCode || '' };
-    const p = (prefill || {}) as any;
+  const [fields, setFields] = useState<ShriramFormState>(() => {
+    const d: ShriramFormState = {
+      ...((rawInitialFields || {}) as ShriramFormState),
+      refNo: rawInitialFields?.refNo || projectCode || '',
+    };
+    const p: ShriramPrefillData = { ...(prefill || {}) };
 
     // Section 1: Cover Page Details (isolated cover* keys — independent from Arka & Sections 2-10)
     if (!Array.isArray(d.coverPropertyOwners) || d.coverPropertyOwners.length === 0) {
@@ -1937,11 +2215,12 @@ export default function ShriramFinance({
       if (d[rKey] === undefined) d[rKey] = row.defaultRemarks;
       if (d[`${rKey}NA`] === undefined) d[`${rKey}NA`] = isNaLike(d[rKey]);
       if (d[`${rKey}Dropdown`] === undefined && d[rKey] && !d[`${rKey}NA`]) {
-        if (SETBACK_REMARKS_OPTIONS.includes(d[rKey])) {
-          d[`${rKey}Dropdown`] = d[rKey];
+        const remarkStr = getShriramStr(d, rKey);
+        if (SETBACK_REMARKS_OPTIONS.includes(remarkStr)) {
+          d[`${rKey}Dropdown`] = remarkStr;
         } else {
           d[`${rKey}Dropdown`] = 'Custom';
-          if (d[`${rKey}Custom`] === undefined) d[`${rKey}Custom`] = d[rKey];
+          if (d[`${rKey}Custom`] === undefined) d[`${rKey}Custom`] = remarkStr;
         }
       }
     }
@@ -1981,7 +2260,7 @@ export default function ShriramFinance({
         ? { ...d.floorWiseValues }
         : {};
 
-    const parseLegacyFloorCell = (rawVal: any): { val: string; na: boolean } => {
+    const parseLegacyFloorCell = (rawVal: unknown): { val: string; na: boolean } => {
       const rawStr = String(rawVal || '').trim();
       if (!rawStr) return { val: '', na: false };
       if (isNaLike(rawStr)) return { val: 'NA', na: true };
@@ -2114,7 +2393,15 @@ export default function ShriramFinance({
       if (d[dir.docKey] === undefined) d[dir.docKey] = '';
       if (d[`${dir.docKey}NA`] === undefined) d[`${dir.docKey}NA`] = isNaLike(d[dir.docKey]);
       if (d[dir.siteKey] === undefined) {
-        d[dir.siteKey] = (p as Record<string, any>)[dir.dir === 'EAST' ? 'boundaryEast' : dir.dir === 'WEST' ? 'boundaryWest' : dir.dir === 'NORTH' ? 'boundaryNorth' : 'boundarySouth'] || '';
+        const prefillSiteKey =
+          dir.dir === 'EAST'
+            ? 'boundaryEast'
+            : dir.dir === 'WEST'
+              ? 'boundaryWest'
+              : dir.dir === 'NORTH'
+                ? 'boundaryNorth'
+                : 'boundarySouth';
+        d[dir.siteKey] = p[prefillSiteKey] || '';
       }
       if (d[`${dir.siteKey}NA`] === undefined) d[`${dir.siteKey}NA`] = isNaLike(d[dir.siteKey]);
       if (d[`${dir.siteKey}EditOn`] === undefined) d[`${dir.siteKey}EditOn`] = false;
@@ -2190,8 +2477,8 @@ export default function ShriramFinance({
     }
 
     // Coordinates
-    if (!d.latitude) d.latitude = p.latitude || '';
-    if (!d.longitude) d.longitude = p.longitude || '';
+    if (!d.latitude) d.latitude = p.latitude != null ? String(p.latitude) : '';
+    if (!d.longitude) d.longitude = p.longitude != null ? String(p.longitude) : '';
 
     // Attachments
     if (!d.documentImages) d.documentImages = [];
@@ -2205,9 +2492,10 @@ export default function ShriramFinance({
     return d;
   });
 
-  const handleChange = useCallback((key: string, value: any) => {
+  const handleChange = useCallback((key: string, value: ShriramFieldValue) => {
     setFields(prev => {
-      const next = { ...prev, [key]: value };
+      const next: ShriramFormState = { ...prev, [key]: value };
+      const strVal = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 
       if (key === 'coverEnableValueEdit') {
         if (!value) {
@@ -2216,7 +2504,7 @@ export default function ShriramFinance({
       }
 
       if (key === 'valuerName' && !next.visitingEngineerEditOn) {
-        next.visitingEngineer = value;
+        next.visitingEngineer = strVal;
       }
 
       if (key === 'visitingEngineerEditOn') {
@@ -2494,7 +2782,7 @@ export default function ShriramFinance({
 
       if (key === 'setbacksMergedDev') {
         for (const row of SETBACK_ROWS) {
-          next[`${row.prefix}Dev`] = value;
+          next[`${row.prefix}Dev`] = strVal;
         }
       }
 
@@ -2591,7 +2879,7 @@ export default function ShriramFinance({
 
       if (key === 'addressAtSite') {
         if (next.sameAsAddressAtSite !== false && !next.addressAsPerDocumentEditOn) {
-          next.addressAsPerDocument = value;
+          next.addressAsPerDocument = strVal;
         }
       }
 
@@ -2647,8 +2935,8 @@ export default function ShriramFinance({
       if (key === 'previousValuationWhen' || key === 'previousValuationForWhom') {
         next.previousValuation = formatPreviousValuation(
           next.previousValuationChoice || 'Yes',
-          key === 'previousValuationWhen' ? value : next.previousValuationWhen,
-          key === 'previousValuationForWhom' ? value : next.previousValuationForWhom
+          key === 'previousValuationWhen' ? strVal : next.previousValuationWhen,
+          key === 'previousValuationForWhom' ? strVal : next.previousValuationForWhom
         );
       }
 
@@ -2676,8 +2964,8 @@ export default function ShriramFinance({
 
       if (key === 'contactPersonName' || key === 'contactPersonMobile') {
         const combined = formatContactPerson(
-          key === 'contactPersonName' ? value : next.contactPersonName,
-          key === 'contactPersonMobile' ? value : next.contactPersonMobile
+          key === 'contactPersonName' ? strVal : next.contactPersonName,
+          key === 'contactPersonMobile' ? strVal : next.contactPersonMobile
         );
         next.contactPersonInspection = combined;
         if (!next.propertyIdentifiedThroughEditOn) {
@@ -2859,9 +3147,10 @@ export default function ShriramFinance({
       setAutoSaveStatus('saved');
       setMessage({ text: 'Report draft saved successfully!', type: 'success' });
       setTimeout(() => setAutoSaveStatus('idle'), 3000);
-    } catch (e: any) {
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
       setAutoSaveStatus('error');
-      setMessage({ text: e.message || 'Error saving report draft', type: 'error' });
+      setMessage({ text: msg || 'Error saving report draft', type: 'error' });
     } finally {
       setSaving(false);
     }
@@ -2895,8 +3184,9 @@ export default function ShriramFinance({
     try {
       await handleSaveDraft();
       router.push(`/portal/reports/${projectId}?status=submitted`);
-    } catch (e: any) {
-      setMessage({ text: `Error submitting report: ${e.message}`, type: 'error' });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setMessage({ text: `Error submitting report: ${msg}`, type: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -2913,11 +3203,12 @@ export default function ShriramFinance({
     setPreviewing(true);
     try {
       const pdfBytes = await generatePdfBytes();
-      const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
+      const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
-    } catch (e: any) {
-      setMessage({ text: `Error generating PDF preview: ${e.message}`, type: 'error' });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setMessage({ text: `Error generating PDF preview: ${msg}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -2928,7 +3219,7 @@ export default function ShriramFinance({
     setPreviewing(true);
     try {
       const pdfBytes = await generatePdfBytes();
-      const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
+      const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2937,8 +3228,9 @@ export default function ShriramFinance({
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-    } catch (e: any) {
-      setMessage({ text: `Error downloading PDF: ${e.message}`, type: 'error' });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setMessage({ text: `Error downloading PDF: ${msg}`, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -3029,7 +3321,7 @@ export default function ShriramFinance({
             </div>
             <div className="space-y-4">
               {(fields.coverPropertyOwners || [{ name: '', relationship: 'S/O', relativeName: '' }]).map(
-                (owner: any, idx: number) => (
+                (owner: CoverPropertyOwner, idx: number) => (
                   <div
                     key={idx}
                     className="flex flex-wrap md:flex-nowrap gap-4 items-end bg-white p-3 rounded-md border border-gray-100 shadow-sm"
@@ -3080,7 +3372,7 @@ export default function ShriramFinance({
                         placeholder="e.g. PRAHALLAD NAYAK"
                       />
                     </Field>
-                    {(fields.coverPropertyOwners?.length > 1 || idx > 0) && (
+                    {((fields.coverPropertyOwners?.length || 0) > 1 || idx > 0) && (
                       <button
                         type="button"
                         className="bg-red-50 hover:bg-red-100 text-red-600 px-3 py-2 text-sm rounded-md shadow-sm transition-colors h-10 cursor-pointer"
@@ -3180,7 +3472,7 @@ export default function ShriramFinance({
                               ? '!bg-[#DCFCE7] !border-emerald-500 text-emerald-950 font-semibold'
                               : 'pr-10 !bg-white text-gray-700 cursor-not-allowed'
                           }`}
-                          value={fields[row.key] || ''}
+                          value={getShriramStr(fields, row.key)}
                           onChange={e => handleChange(row.key, e.target.value)}
                           disabled={isReadOnly || !editOn}
                           readOnly={!editOn}
@@ -3527,7 +3819,7 @@ export default function ShriramFinance({
                             inputMode={cfg.isPin ? 'numeric' : undefined}
                             maxLength={cfg.isPin ? 6 : undefined}
                             className={inputCls}
-                            value={fields[cfg.key] || ''}
+                            value={getShriramStr(fields, cfg.key)}
                             onChange={e => {
                               const nextVal = cfg.isPin
                                 ? e.target.value.replace(/\D/g, '').slice(0, 6)
@@ -4613,7 +4905,7 @@ export default function ShriramFinance({
                               <input
                                 type="text"
                                 className={`${inputCls} text-xs`}
-                                value={planNA ? 'N.A' : (fields[planKey] || '')}
+                                value={planNA ? 'N.A' : getShriramStr(fields, planKey)}
                                 onChange={e => updatePlanOrSiteCell(planKey, `${planKey}NA`, e.target.value)}
                                 disabled={isReadOnly || planNA}
                                 placeholder="e.g. 3.0 m"
@@ -4634,7 +4926,7 @@ export default function ShriramFinance({
                               <input
                                 type="text"
                                 className={`${inputCls} text-xs`}
-                                value={siteNA ? 'N.A' : (fields[siteKey] || '')}
+                                value={siteNA ? 'N.A' : getShriramStr(fields, siteKey)}
                                 onChange={e => updatePlanOrSiteCell(siteKey, `${siteKey}NA`, e.target.value)}
                                 disabled={isReadOnly || siteNA}
                                 placeholder="e.g. 3.0 m"
@@ -4657,11 +4949,18 @@ export default function ShriramFinance({
                                   />
                                 ) : (
                                   <SetbackDeviationInput
-                                    value={fields[devKey] ?? 'Nil'}
+                                    value={
+                                      fields[devKey] !== undefined && fields[devKey] !== null
+                                        ? getShriramStr(fields, devKey)
+                                        : 'Nil'
+                                    }
                                     editOn={!!fields[`${devKey}EditOn`]}
                                     onToggleEdit={nextEdit => {
                                       setFields(prev => {
-                                        const next = { ...prev, [`${devKey}EditOn`]: nextEdit };
+                                        const next: ShriramFormState = {
+                                          ...prev,
+                                          [`${devKey}EditOn`]: nextEdit,
+                                        };
                                         if (!nextEdit) {
                                           next[devKey] = computeSetbackDeviation(
                                             next[planKey],
@@ -4691,7 +4990,7 @@ export default function ShriramFinance({
                                     onToggleNA={checked => {
                                       const val = checked ? 'N.A' : '';
                                       setFields(prev => {
-                                        const next: Record<string, any> = {
+                                        const next: ShriramFormState = {
                                           ...prev,
                                           setbacksMergedRemarksNA: checked,
                                           setbacksMergedRemarksDropdown: '',
@@ -4711,7 +5010,7 @@ export default function ShriramFinance({
                                       setFields(prev => {
                                         const customText = prev.setbacksMergedRemarksCustom || '';
                                         const resolved = v === 'Custom' ? customText : v;
-                                        const next: Record<string, any> = {
+                                        const next: ShriramFormState = {
                                           ...prev,
                                           setbacksMergedRemarksDropdown: v,
                                           ...(v !== 'Custom' ? { setbacksMergedRemarksCustom: '' } : {}),
@@ -4727,7 +5026,7 @@ export default function ShriramFinance({
                                     }}
                                     onChangeCustom={v => {
                                       setFields(prev => {
-                                        const next: Record<string, any> = {
+                                        const next: ShriramFormState = {
                                           ...prev,
                                           setbacksMergedRemarksCustom: v,
                                           setbacksMergedRemarks: v,
@@ -4743,9 +5042,9 @@ export default function ShriramFinance({
                                   />
                                 ) : (
                                   <SetbackRemarksControl
-                                    value={fields[remKey] || ''}
-                                    dropdownVal={fields[`${remKey}Dropdown`]}
-                                    customVal={fields[`${remKey}Custom`]}
+                                    value={getShriramStr(fields, remKey)}
+                                    dropdownVal={getShriramStr(fields, `${remKey}Dropdown`)}
+                                    customVal={getShriramStr(fields, `${remKey}Custom`)}
                                     isNA={!!fields[`${remKey}NA`]}
                                     onToggleNA={checked => {
                                       handleChange(`${remKey}NA`, checked);
@@ -4760,7 +5059,7 @@ export default function ShriramFinance({
                                     onChangeDropdown={v => {
                                       handleChange(`${remKey}Dropdown`, v);
                                       if (v === 'Custom') {
-                                        handleChange(remKey, fields[`${remKey}Custom`] || '');
+                                        handleChange(remKey, getShriramStr(fields, `${remKey}Custom`));
                                       } else {
                                         handleChange(`${remKey}Custom`, '');
                                         handleChange(remKey, v);
@@ -5181,7 +5480,7 @@ export default function ShriramFinance({
                   const mode = isNA ? '' : String(fields[`${item.key}Mode`] || '');
                   const amtVal = String(fields[`${item.key}Amount`] || '');
 
-                  const updateAmenity = (patch: Record<string, any>) => {
+                  const updateAmenity = (patch: ShriramFormState) => {
                     setFields(prev => {
                       const next = { ...prev, ...patch };
                       const rowNA = !!next[`${item.key}NA`];
@@ -5493,7 +5792,7 @@ export default function ShriramFinance({
                             <input
                               type="text"
                               className={`${inputCls} text-xs`}
-                              value={isRowLocked ? 'Not Mentioned' : isNA ? 'NA' : (fields[d.docKey] || '')}
+                              value={isRowLocked ? 'Not Mentioned' : isNA ? 'NA' : getShriramStr(fields, d.docKey)}
                               onChange={e => handleChange(d.docKey, e.target.value)}
                               disabled={isReadOnly || isRowLocked || isNA}
                               placeholder={`Enter ${d.label} boundary...`}
@@ -5532,12 +5831,12 @@ export default function ShriramFinance({
                         ? 'Not Mentioned'
                         : fields[`${d.docKey}NA`]
                           ? 'NA'
-                          : (fields[d.docKey] || '');
+                          : getShriramStr(fields, d.docKey);
                       const displayVal = isNA
                         ? 'NA'
                         : isAutoPrefilled
                           ? mirroredDocVal
-                          : (fields[d.siteKey] || '');
+                          : getShriramStr(fields, d.siteKey);
 
                       return (
                         <td key={d.siteKey} className="p-2.5 align-top">
@@ -5931,8 +6230,10 @@ export default function ShriramFinance({
                       if (file) {
                         const reader = new FileReader();
                         reader.onload = () => {
-                          handleChange(targetKey, reader.result);
-                          handleChange('leaveBlankForPhysicalSignature', false);
+                          if (typeof reader.result === 'string') {
+                            handleChange(targetKey, reader.result);
+                            handleChange('leaveBlankForPhysicalSignature', false);
+                          }
                         };
                         reader.readAsDataURL(file);
                       }
@@ -6004,7 +6305,14 @@ export default function ShriramFinance({
                                 )}
                               </div>
                               <div className="h-12 flex items-center justify-center rounded border border-stone-200 bg-stone-50 p-1">
-                                <img src={currentSig} alt="Signature preview" className="max-h-10 max-w-full object-contain" />
+                                <Image
+                                  src={currentSig}
+                                  alt="Signature preview"
+                                  width={160}
+                                  height={40}
+                                  unoptimized
+                                  className="max-h-10 w-auto max-w-full object-contain"
+                                />
                               </div>
                               <input
                                 type="file"
@@ -6030,7 +6338,14 @@ export default function ShriramFinance({
                                 )}
                               </div>
                               <div className="h-12 flex items-center justify-center rounded border border-stone-200 bg-stone-50 p-1">
-                                <img src={currentStamp} alt="Official stamp preview" className="max-h-10 max-w-full object-contain" />
+                                <Image
+                                  src={currentStamp}
+                                  alt="Official stamp preview"
+                                  width={160}
+                                  height={40}
+                                  unoptimized
+                                  className="max-h-10 w-auto max-w-full object-contain"
+                                />
                               </div>
                               <input
                                 type="file"

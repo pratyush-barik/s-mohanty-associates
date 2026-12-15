@@ -3,6 +3,7 @@
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import Image from 'next/image';
 import {
   Plus,
   Trash2,
@@ -19,21 +20,15 @@ import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
 import { BANK_FIS_LIST } from '../../constants';
-import { SignatureStampControl,
+import {
+  SignatureStampControl,
   getEarliestFieldVisit,
   BankReportHeader,
   FloatingNavigator,
   ReportActionBar,
   Field,
   Section,
-  UnitInput,
-  SelectWithCustom,
-  STANDARD_STRUCTURE_OPTIONS,
-  inputCls,
-  selectCls,
   BaseDateInput,
-  BaseDocumentsSection,
-  BaseMapsSection,
   BasePhotographsSection,
   BasePhotoBucketModal,
   formatReportDate,
@@ -46,7 +41,6 @@ import { SignatureStampControl,
 
 import {
   sanitizePositiveFloat,
-  sanitizePositiveFloatWithNA,
   sanitizePositiveInt,
   sanitizePercentage,
   parseSafeFloat,
@@ -56,7 +50,333 @@ import {
 } from '@/lib/bank-input-constraints';
 
 import { PDFSuryodayRenderer } from '@/lib/banks/pdf-suryoday-renderer';
-import { formatIndianCurrency, rupeesInWords } from '@/lib/numberToWords';
+import { formatIndianCurrency } from '@/lib/numberToWords';
+
+interface BuildingRow {
+  id: string;
+  floor: string;
+  area: string;
+  rate: string;
+  stage: string;
+  stageEditOn?: boolean;
+  buildingValue?: string;
+  buildingValueEditOn?: boolean;
+}
+
+interface ScheduleRow {
+  activity: string;
+  proposed: string;
+  proposedEditOn?: boolean;
+  completed: string;
+  done?: boolean;
+  progress: string;
+  progressEditOn?: boolean;
+  recommend: string;
+  recommendEditOn?: boolean;
+}
+
+type SuryodayPrefillEmployee = string | { name?: string; fullName?: string; full_name?: string };
+
+interface SuryodayPrefillData {
+  ownerName?: string;
+  ownerAddress?: string;
+  propertyAddress?: string;
+  propertyType?: string;
+  purpose?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  fieldEmployees?: SuryodayPrefillEmployee[];
+  firstFieldAgentName?: string;
+  reportEmployeeName?: string;
+  organizationNameAndRegNo?: string;
+  organizationDetails?: string;
+  firmDetails?: string;
+  applicantName?: string;
+  city?: string;
+  organizationCity?: string;
+  pinCode?: string;
+  pincode?: string;
+  nearestLandmark?: string;
+  latitude?: string | number;
+  longitude?: string | number;
+  plotArea?: string;
+  boundaryEast?: string;
+  boundaryWest?: string;
+  boundaryNorth?: string;
+  boundarySouth?: string;
+}
+
+type SuryodayFormValue =
+  | string
+  | number
+  | boolean
+  | string[]
+  | ScheduleRow[]
+  | BuildingRow[]
+  | null
+  | undefined;
+
+interface SuryodayFormState {
+  [key: string]: SuryodayFormValue;
+  refNo?: string;
+  bankName?: string;
+  bankNameEditOn?: boolean;
+  bankNameCustomMode?: boolean;
+  bankNameCustom?: string;
+  organizationNameAndRegNo?: string;
+  organizationNameEditOn?: boolean;
+  applicationNo?: string;
+  applicationNoNA?: boolean;
+  dateOfInspection?: string;
+  dateOfReport?: string;
+  dateOfReportEditOn?: boolean;
+  sameAsDateOfInspection?: boolean;
+  customerFullName?: string;
+  customerPhone?: string;
+  customerName?: string;
+  currentOwner?: string;
+  currentOwnerSameAsCustomer?: boolean;
+  currentOwnerEditOn?: boolean;
+  proposedOwner?: string;
+  proposedOwnerSameAsCurrentOwner?: boolean;
+  proposedOwnerEditOn?: boolean;
+  propertyAddressDocs?: string;
+  propertyAddressInspectionText?: string;
+  propertyInspectionPin?: string;
+  addressInspectionSameAsDocs?: boolean;
+  addressInspectionEditOn?: boolean;
+  propertyAddressInspection?: string;
+  landmark?: string;
+  landmarkNA?: boolean;
+  latitude?: string;
+  longitude?: string;
+  latLong?: string;
+  identifiedThroughName?: string;
+  identifiedThroughPhone?: string;
+  identifiedThroughRelationship?: string;
+  identifiedThroughSelfCustomer?: boolean;
+  identifiedThroughEditOn?: boolean;
+  propertyIdentifiedThrough?: string;
+  occupiedBy?: string;
+  occupiedSince?: string;
+  occupiedSinceNA?: boolean;
+  withinLimitationOf?: string;
+  habitationVicinity?: string;
+  classificationLocality?: string;
+  approachRoadCondition?: string;
+  amenitiesAvailability?: string;
+  propertyDescription?: string;
+  propertyType?: string;
+  propertyUsage?: string;
+  propertyUsageSameAsType?: boolean;
+  propertyUsageEditOn?: boolean;
+  boundaryEastSite?: string;
+  boundaryWestSite?: string;
+  boundaryNorthSite?: string;
+  boundarySouthSite?: string;
+  boundaryEastDeed?: string;
+  boundaryWestDeed?: string;
+  boundaryNorthDeed?: string;
+  boundarySouthDeed?: string;
+  boundaryEastSameAsSite?: boolean;
+  boundaryWestSameAsSite?: boolean;
+  boundaryNorthSameAsSite?: boolean;
+  boundarySouthSameAsSite?: boolean;
+  boundaryEastDeedEditOn?: boolean;
+  boundaryWestDeedEditOn?: boolean;
+  boundaryNorthDeedEditOn?: boolean;
+  boundarySouthDeedEditOn?: boolean;
+  plotDemarcated?: string;
+  boundaryRemark?: string;
+  boundaryRemarkNA?: boolean;
+  boundaryRemarkEditOn?: boolean;
+  ownershipType?: string;
+  typeOfStructure?: string;
+  typeOfStructureNA?: boolean;
+  noOfFloorsSite?: string;
+  noOfFloorsPlan?: string;
+  noOfFloorsPlanNotProvided?: boolean;
+  noOfFloorsPlanNA?: boolean;
+  noOfFloorsSiteAndPlan?: string;
+  noOfWings?: string;
+  noOfWingsNA?: boolean;
+  noOfFlatsPerFloor?: string;
+  noOfFlatsPerFloorNA?: boolean;
+  noOfLifts?: string;
+  noOfLiftsNA?: boolean;
+  constructionProgress?: string;
+  constructionProgressEditOn?: boolean;
+  constructionRecommend?: string;
+  constructionRecommendEditOn?: boolean;
+  ageOfProperty?: string;
+  ageOfPropertyNA?: boolean;
+  futureLife?: string;
+  futureLifeNA?: boolean;
+  futureLifeEditOn?: boolean;
+  residualAge?: string;
+  qualityOfConstruction?: string;
+  qualityOfConstructionNA?: boolean;
+  saleDeedDetails?: string;
+  saleDeedDetailsNA?: boolean;
+  constructionPermission?: string;
+  constructionPermissionNA?: boolean;
+  constructionPermissionPlanNotProvided?: boolean;
+  completionCertificate?: string;
+  completionCertificateNA?: boolean;
+  approvedBuildingPlan?: string;
+  approvedBuildingPlanNA?: boolean;
+  approvedBuildingPlanPlanNotProvided?: boolean;
+  approvedPlanStatus?: string;
+  landTenure?: string;
+  natureOfLand?: string;
+  otherDocuments?: string;
+  otherDocumentsNA?: boolean;
+  documentsProduced?: string;
+  reraApplicable?: string;
+  reraRegNo?: string;
+  reraRegNoNA?: boolean;
+  reraRegNoEditOn?: boolean;
+  readyReckonerRate?: string;
+  readyReckonerNA?: boolean;
+  readyReckonerNotAvailable?: boolean;
+  guidelineRateLand?: string;
+  marketRateVicinity?: string;
+  marketRateLand?: string;
+  inquiriesFrom?: string;
+  areaApprovedPlan?: string;
+  areaApprovedPlanNA?: boolean;
+  areaApprovedPlanNotProvided?: boolean;
+  areaDocument?: string;
+  areaDocumentNA?: boolean;
+  deedArea?: string;
+  areaSiteMeasurement?: string;
+  areaSiteMeasurementNA?: boolean;
+  actualArea?: string;
+  areaConsideredFar?: string;
+  areaConsideredSameAsSite?: boolean;
+  areaConsideredEditOn?: boolean;
+  consideredArea?: string;
+  landMeasurementRemark?: string;
+  farValue?: string;
+  deviationSanctionPlan?: string;
+  deviationSanctionPlanNA?: boolean;
+  areaDeviation?: string;
+  riskOfDemolition?: string;
+  builtUpAreaSite?: string;
+  builtUpAreaPlan?: string;
+  carpetAreaSite?: string;
+  carpetAreaPlan?: string;
+  superBuiltUpAreaSite?: string;
+  superBuiltUpAreaPlan?: string;
+  landArea?: string;
+  landRate?: string;
+  landValue?: string;
+  landValueEditOn?: boolean;
+  landRemark?: string;
+  landRemarkNA?: boolean;
+  buildingRows?: BuildingRow[];
+  totalBuildingValue?: string;
+  totalBuildingValueEditOn?: boolean;
+  presentFMV?: string;
+  presentFMVEditOn?: boolean;
+  completedBuildingValue100?: string;
+  completedBuildingValue100EditOn?: boolean;
+  completedFMV?: string;
+  completedFMVEditOn?: boolean;
+  distressValue?: string;
+  distressValueEditOn?: boolean;
+  replacementInsuranceValue?: string;
+  replacementInsuranceValueEditOn?: boolean;
+  constructionEstimateCustomer?: string;
+  constructionEstimateCustomerNA?: boolean;
+  justifiedValue?: string;
+  justifiedValueEditOn?: boolean;
+  justifiedValueNA?: boolean;
+  flatSectionSkipNA?: boolean;
+  flatAreaApprovedPlan?: string;
+  flatAreaApprovedPlanNA?: boolean;
+  flatAreaSiteMeasurement?: string;
+  flatAreaSiteMeasurementNA?: boolean;
+  flatAreaDocument?: string;
+  flatAreaDocumentNA?: boolean;
+  flatSuperBuiltUpArea?: string;
+  flatSuperBuiltUpAreaNA?: boolean;
+  flatDeviation?: string;
+  flatDeviationNA?: boolean;
+  flatRiskDemolition?: string;
+  flatRiskDemolitionNA?: boolean;
+  salesSkipNA?: boolean;
+  salesSbua?: string;
+  salesRate?: string;
+  salesAmenities?: string;
+  salesPresentMarketValue?: string;
+  salesPresentMarketValueEditOn?: boolean;
+  salesFmvCompleted?: string;
+  salesFmvCompletedEditOn?: boolean;
+  salesStage?: string;
+  salesStageEditOn?: boolean;
+  salesFmvPresent?: string;
+  salesFmvPresentEditOn?: boolean;
+  salesDistressVal?: string;
+  salesDistressValEditOn?: boolean;
+  salesInsuranceVal?: string;
+  salesInsuranceValNA?: boolean;
+  observations?: string;
+  observationsNA?: boolean;
+  observationsNil?: boolean;
+  remarks?: string;
+  remarksNA?: boolean;
+  marketabilityForSale?: string;
+  marketabilityForLease?: string;
+  marketabilityForLeaseNA?: boolean;
+  inspectingEngineer?: string;
+  inspectingEngineerEditOn?: boolean;
+  inspectionDate?: string;
+  inspectionDateEditOn?: boolean;
+  reportValidityDays?: string;
+  reportValidityDaysEditOn?: boolean;
+  reportPlace?: string;
+  reportPlaceEditOn?: boolean;
+  declarationReportDate?: string;
+  declarationReportDateEditOn?: boolean;
+  reportDate?: string;
+  valuerStampEditOn?: boolean;
+  photoListSelected?: string[];
+  photoListCustomText?: string;
+  photoListNames?: string;
+  photoSheetCustomerName?: string;
+  photoSheetCustomerNameEditOn?: boolean;
+  photoSheetAddress?: string;
+  photoSheetAddressEditOn?: boolean;
+  propertyImages?: string[];
+  propertyImageNames?: string[];
+  documentImages?: string[];
+  documentImageNames?: string[];
+  locationMapImages?: string[];
+  locationMapLatitude?: string;
+  locationMapLatitudeEditOn?: boolean;
+  locationMapLongitude?: string;
+  locationMapLongitudeEditOn?: boolean;
+  mouzaMapImages?: string[];
+  sketchMapImages?: string[];
+  cadastralMapImages?: string[];
+  bdaMapImages?: string[];
+  scheduleIRows?: ScheduleRow[];
+  scheduleTotalProposed?: string;
+  scheduleTotalProposedEditOn?: boolean;
+  scheduleTotalProgress?: string;
+  scheduleTotalProgressEditOn?: boolean;
+  scheduleTotalRecommend?: string;
+  scheduleTotalRecommendEditOn?: boolean;
+  scheduleWorkDescription?: string;
+  scheduleWorkDescriptionEditOn?: boolean;
+}
+
+const readFormStr = (obj: SuryodayFormState, key: string): string => {
+  const val = obj[key];
+  return val == null ? '' : String(val);
+};
 
 export const SURYODAY_CONFIG: BankConfig = {
   bankId: 'SURYODAY SMALL FINANCE BANK',
@@ -269,13 +589,13 @@ function SearchableBankDropdownWithCustom({
 
 const SURYODAY_OCCUPIED_OPTIONS = ['Owner', 'Self', 'Tenant', 'Vacant'] as const;
 
-const sanitizePhoneInput = (val: any): string =>
+const sanitizePhoneInput = (val: unknown): string =>
   String(val ?? '').replace(/[^0-9+\-\s]/g, '').slice(0, 15);
 
-const sanitizePinInput = (val: any): string =>
+const sanitizePinInput = (val: unknown): string =>
   String(val ?? '').replace(/[^0-9]/g, '').slice(0, 6);
 
-const sanitizeDecimalCoord = (val: any): string => {
+const sanitizeDecimalCoord = (val: unknown): string => {
   const cleaned = String(val ?? '')
     .replace(/[^0-9.-]/g, '')
     .replace(/(?!^)-/g, '');
@@ -283,7 +603,7 @@ const sanitizeDecimalCoord = (val: any): string => {
   return parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : cleaned;
 };
 
-const parseCustomerNameAndPhone = (raw: any): { name: string; phone: string } => {
+const parseCustomerNameAndPhone = (raw: unknown): { name: string; phone: string } => {
   const s = String(raw ?? '').trim();
   if (!s) return { name: '', phone: '' };
   const mobMatch = s.match(/[,;\s]*(?:Mob|Ph|Phone|Contact)[\s.:-]*([0-9+\-\s]{7,15})$/i);
@@ -303,7 +623,7 @@ const composeCustomerName = (name: string, phone: string): string => {
   return '';
 };
 
-const parseAddressAndPin = (raw: any): { address: string; pin: string } => {
+const parseAddressAndPin = (raw: unknown): { address: string; pin: string } => {
   const s = String(raw ?? '').trim();
   if (!s) return { address: '', pin: '' };
   const pinMatch = s.match(/[,;\s]*(?:Pin(?:\s*Code)?\s*[:\-]?\s*)(\d{6})\b[\s.]*$/i);
@@ -332,7 +652,7 @@ const composeAddressWithPin = (addr: string, pin: string): string => {
   return `${cleanAddr}, Pin - ${cleanPin}`;
 };
 
-const parseLatLongPair = (raw: any): { latitude: string; longitude: string } => {
+const parseLatLongPair = (raw: unknown): { latitude: string; longitude: string } => {
   const s = String(raw ?? '').trim();
   if (!s) return { latitude: '', longitude: '' };
   const latM = s.match(/LAT[:\s-]*([0-9.-]+)/i);
@@ -359,7 +679,7 @@ const composeLatLong = (lat: string, lng: string): string => {
   return '';
 };
 
-const parseIdentifiedThrough = (raw: any): {
+const parseIdentifiedThrough = (raw: unknown): {
   name: string;
   phone: string;
   relationship: string;
@@ -398,7 +718,7 @@ const composeIdentifiedThrough = (
   return base || r;
 };
 
-const syncGeneralDetailsDerivedFields = (next: any): any => {
+const syncGeneralDetailsDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   next.customerName = composeCustomerName(next.customerFullName || '', next.customerPhone || '');
 
   if (next.currentOwnerSameAsCustomer && !next.currentOwnerEditOn) {
@@ -551,7 +871,7 @@ const SURYODAY_AMENITY_TAGS = [
   'Electricity',
 ] as const;
 
-const hasAmenityQuickTag = (text: any, tag: string): boolean => {
+const hasAmenityQuickTag = (text: unknown, tag: string): boolean => {
   const s = String(text || '').trim();
   if (!s) return false;
   return s
@@ -560,7 +880,7 @@ const hasAmenityQuickTag = (text: any, tag: string): boolean => {
     .includes(tag.toLowerCase());
 };
 
-const toggleAmenityQuickTag = (text: any, tag: string, checked: boolean): string => {
+const toggleAmenityQuickTag = (text: unknown, tag: string, checked: boolean): string => {
   const parts = String(text || '')
     .split(',')
     .map(part => part.trim())
@@ -594,21 +914,22 @@ function SuryodayDropdownWithCustom({
   placeholder?: string;
   customPlaceholder?: string;
 }) {
-  const [customMode, setCustomMode] = useState<boolean>(() =>
-    Boolean(!isNA && value && !options.includes(value))
-  );
-
-  useEffect(() => {
-    if (isNA) {
-      setCustomMode(false);
-    } else if (value && options.includes(value)) {
-      setCustomMode(false);
-    } else if (value && !options.includes(value)) {
-      setCustomMode(true);
-    } else if (locked && !value) {
-      setCustomMode(false);
-    }
-  }, [value, options, locked, isNA]);
+  const isCustomValue = Boolean(!isNA && value && !options.includes(value));
+  const [customTrigger, setCustomTrigger] = useState<{
+    active: boolean;
+    snapshotNA: boolean;
+    snapshotLocked: boolean;
+  }>({
+    active: false,
+    snapshotNA: isNA,
+    snapshotLocked: locked,
+  });
+  const manualCustomActive =
+    customTrigger.active &&
+    customTrigger.snapshotNA === isNA &&
+    customTrigger.snapshotLocked === locked &&
+    !value;
+  const customMode = !isNA && (isCustomValue || manualCustomActive);
 
   const selectValue = isNA
     ? '__NA__'
@@ -634,10 +955,18 @@ function SuryodayDropdownWithCustom({
             onChange={e => {
               const picked = e.target.value;
               if (picked === '__CUSTOM__') {
-                setCustomMode(true);
-                onChange(value && !options.includes(value) ? value : '');
+                setCustomTrigger({
+                  active: true,
+                  snapshotNA: isNA,
+                  snapshotLocked: locked,
+                });
+                onChange(isCustomValue ? value : '');
               } else {
-                setCustomMode(false);
+                setCustomTrigger({
+                  active: false,
+                  snapshotNA: isNA,
+                  snapshotLocked: locked,
+                });
                 onChange(picked);
               }
             }}
@@ -710,7 +1039,7 @@ const SURYODAY_BOUNDARY_DIRECTIONS = [
 const SURYODAY_DEFAULT_BOUNDARY_REMARK = 'Boundary matches as per sale deed';
 const SURYODAY_PLOT_DEMARCATED_OPTIONS = ['Yes', 'No'] as const;
 
-const syncPropertyDetailsDerivedFields = (next: any): any => {
+const syncPropertyDetailsDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (next.propertyUsageSameAsType && !next.propertyUsageEditOn) {
     next.propertyUsage = next.propertyType || '';
   }
@@ -745,7 +1074,7 @@ const SURYODAY_QUALITY_CONSTRUCTION_OPTIONS = [
   'Poor',
 ] as const;
 
-const parseFloorsSiteAndPlan = (raw: any): { site: string; plan: string } => {
+const parseFloorsSiteAndPlan = (raw: unknown): { site: string; plan: string } => {
   const s = String(raw ?? '').trim();
   if (!s) return { site: '', plan: '' };
   const explicitMatch = s.match(/Site\s*:\s*(.*?)(?:[,;/|]+\s*Plan\s*:\s*(.*))?$/i);
@@ -786,7 +1115,7 @@ const computeScheduleITotals = (
 };
 
 const getEffectiveScheduleITotals = (
-  next: any
+  next: SuryodayFormState
 ): { totalProposed: string; totalProgress: string; totalRecommend: string } => {
   const computed = computeScheduleITotals(next.scheduleIRows || []);
   return {
@@ -802,7 +1131,7 @@ const getEffectiveScheduleITotals = (
   };
 };
 
-const computeFutureLifeFromAge = (ageRaw: any): string => {
+const computeFutureLifeFromAge = (ageRaw: unknown): string => {
   const s = String(ageRaw ?? '').trim();
   if (!s || /^n\/?a$/i.test(s)) return '';
   const num = parseFloat(s.replace(/[^0-9.]/g, ''));
@@ -811,7 +1140,7 @@ const computeFutureLifeFromAge = (ageRaw: any): string => {
   return Number(diff.toFixed(2)).toString();
 };
 
-const syncStructuralDetailsDerivedFields = (next: any): any => {
+const syncStructuralDetailsDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (next.typeOfStructureNA) {
     next.typeOfStructure = 'NA';
   }
@@ -858,7 +1187,7 @@ const syncStructuralDetailsDerivedFields = (next: any): any => {
 const SURYODAY_LAND_TENURE_OPTIONS = ['Freehold', 'Leasehold'] as const;
 const SURYODAY_RERA_APPLICABILITY_OPTIONS = ['Applicable', 'Not applicable'] as const;
 
-const syncDocumentsDetailsDerivedFields = (next: any): any => {
+const syncDocumentsDetailsDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (next.saleDeedDetailsNA) {
     next.saleDeedDetails = 'NA';
   }
@@ -897,7 +1226,7 @@ const SURYODAY_INQUIRIES_FROM_OPTIONS = [
   'Builder',
 ] as const;
 
-const syncValuationSectionDerivedFields = (next: any): any => {
+const syncValuationSectionDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (next.readyReckonerNotAvailable) {
     next.readyReckonerRate = 'Not Available';
   } else if (next.readyReckonerNA) {
@@ -910,7 +1239,7 @@ const syncValuationSectionDerivedFields = (next: any): any => {
 
 const SURYODAY_RISK_OF_DEMOLITION_OPTIONS = ['Nil', 'Low', 'Medium', 'High'] as const;
 
-const syncAreaLandBuildingDerivedFields = (next: any): any => {
+const syncAreaLandBuildingDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (next.areaApprovedPlanNotProvided) {
     next.areaApprovedPlan = 'Plan not provided';
   } else if (next.areaApprovedPlanNA) {
@@ -940,7 +1269,7 @@ const syncAreaLandBuildingDerivedFields = (next: any): any => {
   return next;
 };
 
-const applyAllSuryodayDerivedFields = (next: any): any =>
+const applyAllSuryodayDerivedFields = (next: SuryodayFormState): SuryodayFormState =>
   syncLocationMapDerivedFields(
     syncPhotoSheetDerivedFields(
       syncDeclarationDerivedFields(
@@ -972,32 +1301,9 @@ const applyAllSuryodayDerivedFields = (next: any): any =>
   );
 
 export interface SuryodaySmallFinanceBankProps extends BankReportBuilderProps {
-  initialData?: any;
+  initialData?: unknown;
   isReadOnly?: boolean;
   onResetWizard?: () => void;
-}
-
-interface BuildingRow {
-  id: string;
-  floor: string;
-  area: string;
-  rate: string;
-  stage: string;
-  stageEditOn?: boolean;
-  buildingValue?: string;
-  buildingValueEditOn?: boolean;
-}
-
-interface ScheduleRow {
-  activity: string;
-  proposed: string;
-  proposedEditOn?: boolean;
-  completed: string;
-  done?: boolean;
-  progress: string;
-  progressEditOn?: boolean;
-  recommend: string;
-  recommendEditOn?: boolean;
 }
 
 const SURYODAY_SCHEDULE_STATUS_OPTIONS = [
@@ -1022,7 +1328,7 @@ const DEFAULT_SCHEDULE_ROWS: ScheduleRow[] = [
 
 const SURYODAY_FLOOR_OPTIONS = ['GF', 'FF', 'SF', 'TF', 'G+1', 'G+2', 'G+3'] as const;
 
-const isNALikeValue = (v: any): boolean => /^n\/?a$/i.test(String(v ?? '').trim());
+const isNALikeValue = (v: unknown): boolean => /^n\/?a$/i.test(String(v ?? '').trim());
 
 const formatCompactDecimal = (n: number): string => Number(n.toFixed(2)).toString();
 
@@ -1032,10 +1338,10 @@ const buildScheduleWorkDescription = (totalProgressStr: string): string => {
   return `${formatCompactDecimal(pct)}% completed.`;
 };
 
-const normalizeScheduleRows = (rows?: any[]): ScheduleRow[] =>
+const normalizeScheduleRows = (rows?: Array<Partial<ScheduleRow>>): ScheduleRow[] =>
   DEFAULT_SCHEDULE_ROWS.map((defRow, idx) => {
     const raw = Array.isArray(rows)
-      ? rows.find((r: any) => r?.activity === defRow.activity) || rows[idx]
+      ? rows.find(r => r?.activity === defRow.activity) || rows[idx]
       : undefined;
 
     const cleanRawProposed = String(raw?.proposed ?? '').replace(/%/g, '').trim();
@@ -1097,7 +1403,7 @@ const normalizeScheduleRows = (rows?: any[]): ScheduleRow[] =>
     };
   });
 
-const syncScheduleIDerivedFields = (next: any): any => {
+const syncScheduleIDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   const sourceRows = Array.isArray(next.scheduleIRows) ? next.scheduleIRows : DEFAULT_SCHEDULE_ROWS;
   const syncedRows: ScheduleRow[] = DEFAULT_SCHEDULE_ROWS.map((defRow, idx) => {
     const raw = sourceRows[idx] || defRow;
@@ -1200,7 +1506,7 @@ function SuryodaySchedulePercentCell({
   );
 }
 
-const syncLandAndBuildingValuationDerivedFields = (next: any): any => {
+const syncLandAndBuildingValuationDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   const { totalProgress } = getEffectiveScheduleITotals(next);
 
   if (next.landRemarkNA) {
@@ -1321,7 +1627,7 @@ const SURYODAY_FLAT_RISK_DEMOLITION_OPTIONS = [
   'No',
 ] as const;
 
-const syncFlatAreaSectionDerivedFields = (next: any): any => {
+const syncFlatAreaSectionDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (next.flatSectionSkipNA) {
     SURYODAY_FLAT_AREA_FIELD_PAIRS.forEach(({ field, na }) => {
       next[na] = true;
@@ -1339,7 +1645,7 @@ const syncFlatAreaSectionDerivedFields = (next: any): any => {
   return next;
 };
 
-const syncSalesComparisonDerivedFields = (next: any): any => {
+const syncSalesComparisonDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (next.salesSkipNA) {
     next.salesSbua = '0';
     next.salesRate = '0';
@@ -1396,7 +1702,7 @@ const syncSalesComparisonDerivedFields = (next: any): any => {
   return next;
 };
 
-const syncObservationSectionDerivedFields = (next: any): any => {
+const syncObservationSectionDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (next.observationsNA) {
     next.observations = 'NA';
   } else if (next.observationsNil) {
@@ -1405,7 +1711,7 @@ const syncObservationSectionDerivedFields = (next: any): any => {
   return next;
 };
 
-const syncRemarksSectionDerivedFields = (next: any): any => {
+const syncRemarksSectionDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (next.remarksNA) {
     next.remarks = 'NA';
   }
@@ -1418,18 +1724,18 @@ const SURYODAY_MARKETABILITY_SALE_OPTIONS = [
   'Slow marketability (6 to 12 months)',
 ] as const;
 
-const syncMarketabilityDerivedFields = (next: any): any => {
+const syncMarketabilityDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (next.marketabilityForLeaseNA) {
     next.marketabilityForLease = 'NA';
   }
   return next;
 };
 
-const extractEngineersFromPrefill = (p: any): string[] => {
+const extractEngineersFromPrefill = (p?: SuryodayPrefillData): string[] => {
   const raw: string[] = [];
   if (p?.firstFieldAgentName) raw.push(String(p.firstFieldAgentName).trim());
   if (Array.isArray(p?.fieldEmployees)) {
-    p.fieldEmployees.forEach((emp: any) => {
+    p.fieldEmployees.forEach(emp => {
       const name =
         typeof emp === 'string'
           ? emp
@@ -1442,13 +1748,13 @@ const extractEngineersFromPrefill = (p: any): string[] => {
   return Array.from(new Set(raw.filter(Boolean)));
 };
 
-const resolveProfileEngineer = (p: any): string =>
+const resolveProfileEngineer = (p?: SuryodayPrefillData): string =>
   extractEngineersFromPrefill(p)[0] || 'Er. Satyajit Mohanty';
 
-const resolveProfileCity = (p: any): string =>
+const resolveProfileCity = (p?: SuryodayPrefillData): string =>
   String(p?.city || p?.organizationCity || '').trim() || 'Bhubaneswar';
 
-const syncDeclarationDerivedFields = (next: any): any => {
+const syncDeclarationDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (!next.inspectionDateEditOn) {
     next.inspectionDate = next.dateOfInspection || '';
   }
@@ -1470,7 +1776,7 @@ const SURYODAY_PHOTO_LIST_OPTIONS = [
 ] as const;
 
 const parsePhotoListState = (
-  rawList: any
+  rawList: unknown
 ): { selected: string[]; customText: string } => {
   const parts = String(rawList || '')
     .split(',')
@@ -1513,7 +1819,7 @@ const composePhotoListNames = (
   return [...orderedStandard, ...uniqueCustom].join(', ');
 };
 
-const syncPhotoSheetDerivedFields = (next: any): any => {
+const syncPhotoSheetDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   next.photoListNames = composePhotoListNames(
     Array.isArray(next.photoListSelected) ? next.photoListSelected : [],
     next.photoListCustomText || ''
@@ -1531,7 +1837,7 @@ const syncPhotoSheetDerivedFields = (next: any): any => {
   return next;
 };
 
-const syncLocationMapDerivedFields = (next: any): any => {
+const syncLocationMapDerivedFields = (next: SuryodayFormState): SuryodayFormState => {
   if (!next.locationMapLatitudeEditOn) {
     next.locationMapLatitude = next.latitude || '';
   }
@@ -1541,8 +1847,8 @@ const syncLocationMapDerivedFields = (next: any): any => {
   return next;
 };
 
-const buildSuryodayRemarksSummary = (f: any): string => {
-  const cleanText = (v: any) => {
+const buildSuryodayRemarksSummary = (f: SuryodayFormState): string => {
+  const cleanText = (v: unknown) => {
     const s = String(v ?? '').trim();
     return s && !isNALikeValue(s) ? s : '';
   };
@@ -1711,7 +2017,7 @@ export default function SuryodaySmallFinanceBank({
   const isReadOnly = isReadOnlyProp || userRole === 'viewer' || status === 'completed';
 
   const profileOrgDetails = useMemo(() => {
-    const p = (prefill || {}) as any;
+    const p: SuryodayPrefillData = { ...(prefill || {}) };
     const rawOrg = p.organizationNameAndRegNo || p.organizationDetails || p.firmDetails || '';
     return String(rawOrg).trim() || DEFAULT_ORGANIZATION_REG_DETAILS;
   }, [prefill]);
@@ -1723,9 +2029,9 @@ export default function SuryodaySmallFinanceBank({
   );
   const profileReportPlace = useMemo(() => resolveProfileCity(prefill), [prefill]);
 
-  const [form, setForm] = useState<any>(() => {
-    const f = rawInitialFields || {};
-    const p = (prefill || {}) as any;
+  const [form, setForm] = useState<SuryodayFormState>(() => {
+    const f = (rawInitialFields || {}) as SuryodayFormState;
+    const p: SuryodayPrefillData = { ...(prefill || {}) };
     const resolvedProfileOrg =
       String(p.organizationNameAndRegNo || p.organizationDetails || p.firmDetails || '').trim() ||
       DEFAULT_ORGANIZATION_REG_DETAILS;
@@ -2178,7 +2484,7 @@ export default function SuryodaySmallFinanceBank({
     const initLandRemark = initLandRemarkNA ? 'NA' : (f.landRemark || '');
 
     const rawInitBuildingRows: BuildingRow[] = Array.isArray(f.buildingRows)
-      ? f.buildingRows.map((row: any, idx: number) => {
+      ? f.buildingRows.map((row: Partial<BuildingRow>, idx: number) => {
           const cleanStage = String(row.stage ?? '').replace(/%/g, '').trim();
           const rowStageEditOn =
             row.stageEditOn !== undefined
@@ -2693,9 +2999,10 @@ export default function SuryodaySmallFinanceBank({
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [showBucketModal, setShowBucketModal] = useState(false);
 
-  const updateField = useCallback((key: string, value: any) => {
-    setForm((prev: any) => {
-      const next = { ...prev, [key]: value };
+  const updateField = useCallback((key: string, value: SuryodayFormValue) => {
+    setForm(prev => {
+      const next: SuryodayFormState = { ...prev, [key]: value };
+      const scalarVal = typeof value === 'string' || typeof value === 'number' ? value : '';
       const todayDate = formatReportDate(new Date());
 
       if (key === 'bankNameEditOn' && !value) {
@@ -2713,10 +3020,11 @@ export default function SuryodaySmallFinanceBank({
       }
 
       if (key === 'dateOfInspection') {
-        next.inspectionDate = value;
+        const strDate = String(value ?? '');
+        next.inspectionDate = strDate;
         if (next.sameAsDateOfInspection && !next.dateOfReportEditOn) {
-          next.dateOfReport = value;
-          next.reportDate = value;
+          next.dateOfReport = strDate;
+          next.reportDate = strDate;
         }
       }
 
@@ -2736,7 +3044,7 @@ export default function SuryodaySmallFinanceBank({
       }
 
       if (key === 'dateOfReport') {
-        next.reportDate = value;
+        next.reportDate = String(value ?? '');
       }
 
       // Section A: General details constraints & toggles
@@ -2832,23 +3140,23 @@ export default function SuryodaySmallFinanceBank({
         next.noOfLifts = value ? 'NA' : '';
       }
       if (key === 'constructionProgress') {
-        next.constructionProgress = sanitizePercentage(value);
+        next.constructionProgress = sanitizePercentage(scalarVal);
       }
       if (key === 'constructionRecommend') {
-        next.constructionRecommend = sanitizePercentage(value);
+        next.constructionRecommend = sanitizePercentage(scalarVal);
       }
       if (key === 'ageOfPropertyNA') {
         next.ageOfProperty = value ? 'NA' : '';
       }
       if (key === 'ageOfProperty') {
-        next.ageOfProperty = sanitizePositiveFloat(value);
+        next.ageOfProperty = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'futureLifeNA') {
         next.futureLife = value ? 'NA' : '';
         if (value) next.futureLifeEditOn = false;
       }
       if (key === 'futureLife') {
-        next.futureLife = sanitizePositiveFloat(value);
+        next.futureLife = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'qualityOfConstructionNA') {
         next.qualityOfConstruction = value ? 'NA' : 'Good';
@@ -2927,7 +3235,7 @@ export default function SuryodaySmallFinanceBank({
         next.areaConsideredEditOn = false;
       }
       if (key === 'farValue') {
-        next.farValue = sanitizePositiveFloat(value);
+        next.farValue = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'deviationSanctionPlanNA') {
         next.deviationSanctionPlan = value ? 'NA' : '';
@@ -2935,40 +3243,40 @@ export default function SuryodaySmallFinanceBank({
 
       // Section H: Valuation - By Land & Building Method constraints & toggles
       if (key === 'landArea') {
-        next.landArea = sanitizePositiveFloat(value);
+        next.landArea = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'landRate') {
-        next.landRate = sanitizePositiveFloat(value);
+        next.landRate = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'landValue') {
-        next.landValue = sanitizePositiveFloat(value);
+        next.landValue = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'landRemarkNA') {
         next.landRemark = value ? 'NA' : '';
       }
       if (key === 'totalBuildingValue') {
-        next.totalBuildingValue = sanitizePositiveFloat(value);
+        next.totalBuildingValue = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'presentFMV') {
-        next.presentFMV = sanitizePositiveFloat(value);
+        next.presentFMV = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'completedBuildingValue100') {
-        next.completedBuildingValue100 = sanitizePositiveFloat(value);
+        next.completedBuildingValue100 = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'completedFMV') {
-        next.completedFMV = sanitizePositiveFloat(value);
+        next.completedFMV = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'distressValue') {
-        next.distressValue = sanitizePositiveFloat(value);
+        next.distressValue = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'replacementInsuranceValue') {
-        next.replacementInsuranceValue = sanitizePositiveFloat(value);
+        next.replacementInsuranceValue = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'constructionEstimateCustomerNA') {
         next.constructionEstimateCustomer = value ? 'NA' : '';
       }
       if (key === 'justifiedValue') {
-        next.justifiedValue = sanitizePositiveFloat(value);
+        next.justifiedValue = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'justifiedValueNA') {
         next.justifiedValue = value ? 'NA' : '';
@@ -3009,31 +3317,31 @@ export default function SuryodaySmallFinanceBank({
         }
       }
       if (key === 'salesSbua') {
-        next.salesSbua = sanitizePositiveFloat(value);
+        next.salesSbua = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'salesRate') {
-        next.salesRate = sanitizePositiveFloat(value);
+        next.salesRate = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'salesAmenities') {
-        next.salesAmenities = sanitizePositiveFloat(value);
+        next.salesAmenities = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'salesPresentMarketValue') {
-        next.salesPresentMarketValue = sanitizePositiveFloat(value);
+        next.salesPresentMarketValue = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'salesFmvCompleted') {
-        next.salesFmvCompleted = sanitizePositiveFloat(value);
+        next.salesFmvCompleted = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'salesStage') {
-        next.salesStage = sanitizePercentage(value);
+        next.salesStage = sanitizePercentage(scalarVal);
       }
       if (key === 'salesFmvPresent') {
-        next.salesFmvPresent = sanitizePositiveFloat(value);
+        next.salesFmvPresent = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'salesDistressVal') {
-        next.salesDistressVal = sanitizePositiveFloat(value);
+        next.salesDistressVal = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'salesInsuranceVal') {
-        next.salesInsuranceVal = sanitizePositiveFloat(value);
+        next.salesInsuranceVal = sanitizePositiveFloat(scalarVal);
       }
       if (key === 'salesInsuranceValNA') {
         next.salesInsuranceVal = value ? 'NA' : '';
@@ -3064,7 +3372,7 @@ export default function SuryodaySmallFinanceBank({
         next.inspectingEngineer = profileInspectingEngineer;
       }
       if (key === 'reportValidityDays') {
-        next.reportValidityDays = sanitizePositiveInt(value);
+        next.reportValidityDays = sanitizePositiveInt(scalarVal);
       }
       if (key === 'reportValidityDaysEditOn' && !value) {
         next.reportValidityDays = '45';
@@ -3087,25 +3395,26 @@ export default function SuryodaySmallFinanceBank({
         key === 'scheduleTotalProgress' ||
         key === 'scheduleTotalRecommend'
       ) {
-        next[key] = sanitizePercentage(value);
+        next[key] = sanitizePercentage(scalarVal);
       }
 
       return applyAllSuryodayDerivedFields(next);
     });
-  }, [profileOrgDetails]);
+  }, [profileOrgDetails, profileInspectingEngineer, profileReportPlace]);
 
   const earliestVisit = useMemo(() => {
     return getEarliestFieldVisit(form.propertyImages, prefill);
   }, [form.propertyImages, prefill]);
 
-  const handleScheduleRowChange = (index: number, field: keyof ScheduleRow, val: any) => {
-    setForm((prev: any) => {
+  const handleScheduleRowChange = (index: number, field: keyof ScheduleRow, val: unknown) => {
+    setForm(prev => {
       const nextRows = [...(prev.scheduleIRows || DEFAULT_SCHEDULE_ROWS)];
       const current = nextRows[index] || DEFAULT_SCHEDULE_ROWS[index];
       const updated: ScheduleRow = { ...current };
+      const scalarVal = typeof val === 'string' || typeof val === 'number' ? val : '';
 
       if (field === 'proposed') {
-        updated.proposed = sanitizePercentage(val);
+        updated.proposed = sanitizePercentage(scalarVal);
       } else if (field === 'proposedEditOn') {
         updated.proposedEditOn = !!val;
         if (!val) {
@@ -3130,11 +3439,11 @@ export default function SuryodaySmallFinanceBank({
           updated.progressEditOn = false;
         }
       } else if (field === 'progress') {
-        updated.progress = sanitizePercentage(val);
+        updated.progress = sanitizePercentage(scalarVal);
       } else if (field === 'progressEditOn') {
         updated.progressEditOn = !!val;
       } else if (field === 'recommend') {
-        updated.recommend = sanitizePercentage(val);
+        updated.recommend = sanitizePercentage(scalarVal);
       } else if (field === 'recommendEditOn') {
         updated.recommendEditOn = !!val;
       }
@@ -3145,7 +3454,7 @@ export default function SuryodaySmallFinanceBank({
   };
 
   const handleScheduleMarkAllCompleted = (checked: boolean) => {
-    setForm((prev: any) => {
+    setForm(prev => {
       const sourceRows = Array.isArray(prev.scheduleIRows)
         ? prev.scheduleIRows
         : DEFAULT_SCHEDULE_ROWS;
@@ -3176,22 +3485,28 @@ export default function SuryodaySmallFinanceBank({
     });
   };
 
-  const handleBuildingRowChange = (index: number, field: keyof BuildingRow, val: any) => {
-    setForm((prev: any) => {
+  const handleBuildingRowChange = (index: number, field: keyof BuildingRow, val: unknown) => {
+    setForm(prev => {
       const nextRows = [...(prev.buildingRows || [])];
-      let nextVal = val;
-      if (field === 'area' || field === 'rate' || field === 'buildingValue') {
-        nextVal = /^n\/?a$/i.test(String(val ?? '').trim()) ? 'NA' : sanitizePositiveFloat(val);
+      const existing = nextRows[index];
+      if (!existing) return prev;
+      const scalarVal = typeof val === 'string' || typeof val === 'number' ? val : '';
+      if (field === 'stageEditOn' || field === 'buildingValueEditOn') {
+        nextRows[index] = { ...existing, [field]: Boolean(val) };
+      } else if (field === 'area' || field === 'rate' || field === 'buildingValue') {
+        const nextVal = /^n\/?a$/i.test(String(val ?? '').trim()) ? 'NA' : sanitizePositiveFloat(scalarVal);
+        nextRows[index] = { ...existing, [field]: nextVal };
       } else if (field === 'stage') {
-        nextVal = sanitizePercentage(val);
+        nextRows[index] = { ...existing, stage: sanitizePercentage(scalarVal) };
+      } else {
+        nextRows[index] = { ...existing, [field]: String(val ?? '') };
       }
-      nextRows[index] = { ...nextRows[index], [field]: nextVal };
       return applyAllSuryodayDerivedFields({ ...prev, buildingRows: nextRows });
     });
   };
 
   const handleAddBuildingRow = () => {
-    setForm((prev: any) =>
+    setForm(prev =>
       applyAllSuryodayDerivedFields({
         ...prev,
         buildingRows: [
@@ -3212,16 +3527,16 @@ export default function SuryodaySmallFinanceBank({
   };
 
   const handleRemoveBuildingRow = (index: number) => {
-    setForm((prev: any) =>
+    setForm(prev =>
       applyAllSuryodayDerivedFields({
         ...prev,
-        buildingRows: (prev.buildingRows || []).filter((_: any, i: number) => i !== index),
+        buildingRows: (prev.buildingRows || []).filter((_, i: number) => i !== index),
       })
     );
   };
 
   // Upload handlers
-  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
+  const { docUploading } = useDocumentUploadHandlers({
     projectId,
     fields: form,
     setFields: setForm,
@@ -3254,9 +3569,10 @@ export default function SuryodaySmallFinanceBank({
       await saveReportDraft(projectId, form);
       setAutoSaveStatus('saved');
       setMessage({ text: 'Report draft saved successfully', type: 'success' });
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : String(err);
       setAutoSaveStatus('error');
-      setMessage({ text: 'Failed to save draft: ' + err.message, type: 'error' });
+      setMessage({ text: 'Failed to save draft: ' + errMsg, type: 'error' });
     } finally {
       setSaving(false);
     }
@@ -3267,11 +3583,12 @@ export default function SuryodaySmallFinanceBank({
     try {
       const renderer = new PDFSuryodayRenderer({ ...form, projectCode });
       const pdfBytes = await renderer.render();
-      const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
+      const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
-    } catch (err: any) {
-      setMessage({ text: 'Failed to generate PDF preview: ' + err.message, type: 'error' });
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      setMessage({ text: 'Failed to generate PDF preview: ' + errMsg, type: 'error' });
     } finally {
       setPreviewing(false);
     }
@@ -3281,16 +3598,18 @@ export default function SuryodaySmallFinanceBank({
     try {
       const renderer = new PDFSuryodayRenderer({ ...form, projectCode });
       const pdfBytes = await renderer.render();
-      const blob = new Blob([pdfBytes as any], { type: 'application/pdf' });
+      const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `${sanitizeFilenameCode(`Suryoday_Valuation_${form.refNo || projectCode || 'Report'}`)}.pdf`;
       document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-    } catch (err: any) {
-      setMessage({ text: 'Failed to download PDF: ' + err.message, type: 'error' });
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      setMessage({ text: 'Failed to download PDF: ' + errMsg, type: 'error' });
     }
   };
 
@@ -3370,7 +3689,7 @@ export default function SuryodaySmallFinanceBank({
                         options={SURYODAY_BANK_OPTIONS}
                         disabled={isReadOnly || !form.bankNameEditOn}
                         onSelectPreset={opt => {
-                          setForm((prev: any) => ({
+                          setForm(prev => ({
                             ...prev,
                             bankNameCustomMode: false,
                             bankNameCustom: '',
@@ -3378,14 +3697,14 @@ export default function SuryodaySmallFinanceBank({
                           }));
                         }}
                         onSelectCustom={() => {
-                          setForm((prev: any) => ({
+                          setForm(prev => ({
                             ...prev,
                             bankNameCustomMode: true,
                             bankName: prev.bankNameCustom || '',
                           }));
                         }}
                         onCustomInputChange={val => {
-                          setForm((prev: any) => ({
+                          setForm(prev => ({
                             ...prev,
                             bankNameCustom: val,
                             bankName: val,
@@ -3615,7 +3934,7 @@ export default function SuryodaySmallFinanceBank({
                             className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
                               isLocked ? 'pr-9 cursor-not-allowed' : ''
                             } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
-                            value={form[cfg.fieldKey] || ''}
+                            value={readFormStr(form, cfg.fieldKey)}
                             onChange={e => updateField(cfg.fieldKey, e.target.value)}
                             disabled={isReadOnly}
                             readOnly={isLocked}
@@ -3941,7 +4260,7 @@ export default function SuryodaySmallFinanceBank({
                       label={<span className="text-[#1F2937]">{cfg.label}</span>}
                     >
                       <SuryodayDropdownWithCustom
-                        value={form[cfg.fieldKey] || ''}
+                        value={readFormStr(form, cfg.fieldKey)}
                         options={cfg.options}
                         onChange={val => updateField(cfg.fieldKey, val)}
                         disabled={isReadOnly}
@@ -4391,7 +4710,7 @@ export default function SuryodaySmallFinanceBank({
                         <input
                           type="text"
                           className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
-                          value={isNA ? 'NA' : (form[cfg.fieldKey] || '')}
+                          value={isNA ? 'NA' : readFormStr(form, cfg.fieldKey)}
                           onChange={e => updateField(cfg.fieldKey, e.target.value)}
                           disabled={isReadOnly || isNA}
                           placeholder={cfg.placeholder}
@@ -4446,7 +4765,7 @@ export default function SuryodaySmallFinanceBank({
                             className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
                               isLocked ? 'pr-14 cursor-not-allowed' : 'pr-9'
                             } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
-                            value={form[cfg.fieldKey] || ''}
+                            value={readFormStr(form, cfg.fieldKey)}
                             onChange={e => updateField(cfg.fieldKey, e.target.value)}
                             disabled={isReadOnly}
                             readOnly={isLocked}
@@ -4678,7 +4997,7 @@ export default function SuryodaySmallFinanceBank({
                       ? 'Plan not provided'
                       : isNA
                       ? 'NA'
-                      : (form[cfg.fieldKey] || '');
+                      : readFormStr(form, cfg.fieldKey);
                     return (
                       <Field
                         key={cfg.fieldKey}
@@ -5042,7 +5361,7 @@ export default function SuryodaySmallFinanceBank({
                         }
                       >
                         <SuryodayAutoTextarea
-                          value={isNA ? 'NA' : (form[cfg.fieldKey] || '')}
+                          value={isNA ? 'NA' : readFormStr(form, cfg.fieldKey)}
                           onChange={val => updateField(cfg.fieldKey, val)}
                           disabled={isReadOnly || isNA}
                           placeholder={cfg.placeholder}
@@ -5536,7 +5855,7 @@ export default function SuryodaySmallFinanceBank({
                         }
                       >
                         <SuryodayAutoCurrencyBox
-                          value={form[cfg.fieldKey] || '0'}
+                          value={readFormStr(form, cfg.fieldKey) || '0'}
                           onChange={val => updateField(cfg.fieldKey, val)}
                           locked={!form[cfg.editKey]}
                           tooltip={cfg.tooltip}
@@ -5681,7 +6000,7 @@ export default function SuryodaySmallFinanceBank({
                         <input
                           type="text"
                           className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
-                          value={isFieldNA ? 'NA' : (form[cfg.fieldKey] || '')}
+                          value={isFieldNA ? 'NA' : readFormStr(form, cfg.fieldKey)}
                           onChange={e => updateField(cfg.fieldKey, e.target.value)}
                           disabled={isReadOnly || isFieldNA}
                           placeholder={cfg.placeholder}
@@ -5726,7 +6045,7 @@ export default function SuryodaySmallFinanceBank({
                         }
                       >
                         <SuryodayAutoTextarea
-                          value={isFieldNA ? 'NA' : (form[cfg.fieldKey] || '')}
+                          value={isFieldNA ? 'NA' : readFormStr(form, cfg.fieldKey)}
                           onChange={val => updateField(cfg.fieldKey, val)}
                           disabled={isReadOnly || isFieldNA}
                           placeholder={cfg.placeholder}
@@ -6017,7 +6336,7 @@ export default function SuryodaySmallFinanceBank({
                         }
                       >
                         <SuryodayAutoCurrencyBox
-                          value={form[cfg.fieldKey] || '0'}
+                          value={readFormStr(form, cfg.fieldKey) || '0'}
                           onChange={val => updateField(cfg.fieldKey, val)}
                           locked={!form.salesSkipNA && !form[cfg.editKey]}
                           tooltip={cfg.tooltip}
@@ -6764,10 +7083,13 @@ export default function SuryodaySmallFinanceBank({
                         {screenshotUrl ? (
                           <div className="rounded-xl border border-gray-300 bg-white p-3 space-y-3">
                             <div className="relative rounded-lg overflow-hidden border border-gray-200 bg-slate-50 max-h-80 flex items-center justify-center">
-                              <img
+                              <Image
                                 src={screenshotUrl}
                                 alt="Satellite Map Screenshot"
-                                className="max-h-80 w-full object-contain"
+                                width={800}
+                                height={400}
+                                unoptimized
+                                className="max-h-80 w-full h-auto object-contain"
                               />
                             </div>
                             {!isReadOnly && (
@@ -6872,7 +7194,7 @@ export default function SuryodaySmallFinanceBank({
                             className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
                               isLocked ? 'pr-9 cursor-not-allowed' : ''
                             } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
-                            value={form[cfg.fieldKey] || ''}
+                            value={readFormStr(form, cfg.fieldKey)}
                             onChange={e =>
                               updateField(cfg.fieldKey, e.target.value)
                             }
@@ -7187,7 +7509,7 @@ export default function SuryodaySmallFinanceBank({
             selectedUrls.forEach((_, i) => {
               nextNames.push(`Photograph ${(form.propertyImages?.length || 0) + i + 1}`);
             });
-            setForm((prev: any) => ({
+            setForm(prev => ({
               ...prev,
               propertyImages: nextImgs,
               propertyImageNames: nextNames,
