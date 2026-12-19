@@ -1,6 +1,13 @@
 'use client';
 
-import { parseSafeFloat } from '@/lib/bank-input-constraints';
+import {
+  parseSafeFloat,
+  sanitizePositiveFloat,
+  extractDecimalFromLegacy,
+  sumDecimals,
+  multiplyExactDecimals,
+  calculatePercentageValue,
+} from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
@@ -33,7 +40,6 @@ import {
   formatReportDate,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
-  DocumentsProvidedCheckboxGroup,
   resolveReportService,
   resolveReportSubject,
   useDocumentUploadHandlers,
@@ -76,6 +82,198 @@ const SMFG_CURRENT_USAGE_OPTIONS = [
   'Industrial',
   'Mixed',
   'Vacant',
+] as const;
+
+const SMFG_SANCTION_SUBFIELDS = [
+  { key: 'sanctionPlanNo', naKey: 'sanctionPlanNoNA', label: 'Plan no.', placeholder: 'e.g. Plan / Approval No.' },
+  { key: 'sanctionPlanStructure', naKey: 'sanctionPlanStructureNA', label: 'Structure :', placeholder: 'e.g. RCC / GF' },
+  { key: 'sanctionPlanAuthority', naKey: 'sanctionPlanAuthorityNA', label: 'Authority:', placeholder: 'e.g. BDA / BMC / GP' },
+  { key: 'sanctionPlanArea', naKey: 'sanctionPlanAreaNA', label: 'Area:', placeholder: 'e.g. 1200 Sq.ft.' },
+] as const;
+
+const SMFG_PROPERTY_DOCS_OPTIONS = [
+  'Copy of Sale Deed',
+  'ROR',
+  'Sketch map',
+  'Sanctioned Plan',
+  'EC',
+  'Tax Receipt',
+] as const;
+
+const SMFG_CONSTRUCTION_COMPLIANCE_OPTIONS = [
+  'Approved Building Plan',
+  'Bye Laws',
+  'Deviated',
+] as const;
+
+const SMFG_PERMISSIBLE_USAGE_OPTIONS = [
+  'Residential',
+  'Commercial',
+  'Industrial',
+  'Mixed',
+  'Master Plan not Publish',
+] as const;
+
+const SMFG_BOUNDARY_DIRECTIONS = [
+  { id: 'east', label: 'EAST' },
+  { id: 'west', label: 'WEST' },
+  { id: 'north', label: 'NORTH' },
+  { id: 'south', label: 'SOUTH' },
+] as const;
+
+const SMFG_BOUNDARY_ROWS = [
+  {
+    id: 'doc',
+    label: 'As per Documents',
+    rowNaKey: 'boundaryDocRowNA',
+    cells: {
+      east: 'boundaryEastDoc',
+      west: 'boundaryWestDoc',
+      north: 'boundaryNorthDoc',
+      south: 'boundarySouthDoc',
+    },
+  },
+  {
+    id: 'sketch',
+    label: 'As per Sketch map',
+    rowNaKey: 'boundarySketchRowNA',
+    cells: {
+      east: 'boundaryEastSketch',
+      west: 'boundaryWestSketch',
+      north: 'boundaryNorthSketch',
+      south: 'boundarySouthSketch',
+    },
+  },
+  {
+    id: 'site',
+    label: 'At site',
+    rowNaKey: 'boundarySiteRowNA',
+    cells: {
+      east: 'boundaryEastSite',
+      west: 'boundaryWestSite',
+      north: 'boundaryNorthSite',
+      south: 'boundarySouthSite',
+    },
+  },
+] as const;
+
+const SMFG_OCCUPANT_RELATION_OPTIONS = [
+  'Customer',
+  'Self',
+  'Tenant',
+  'Family Member',
+] as const;
+
+const SMFG_STRUCTURE_TYPE_OPTIONS = ['RCC', 'Load Bearing', 'MIS'] as const;
+
+const SMFG_PLOT_AREA_UNITS = ['sqft', 'sqyds', 'Decs', 'Acre'] as const;
+
+const SMFG_NO_OF_FLOORS_OPTIONS = ['GF', 'G+1', 'G+2', 'G+3', 'G+4'] as const;
+
+const SMFG_FLOOR_VALUED_OPTIONS = [
+  'GF',
+  '1st Floor',
+  '2nd Floor',
+  'Entire Building',
+] as const;
+
+const SMFG_LOCALITY_TYPE_OPTIONS = [
+  'Residential',
+  'Commercial',
+  'Industrial',
+  'Mixed',
+] as const;
+
+const SMFG_LOCALITY_CLASS_OPTIONS = [
+  'High class',
+  'Upper Middle class',
+  'Middle class',
+  'Low class',
+] as const;
+
+const SMFG_BASIC_AMENITIES_OPTIONS = [
+  'Water',
+  'Sewer',
+  'Electrical',
+  'Road',
+] as const;
+
+const SMFG_FLOOR_AREA_COLS = [
+  { id: 'Base', label: 'Base.' },
+  { id: 'Stilt', label: 'Stilt' },
+  { id: 'Ground', label: 'Ground' },
+  { id: 'First', label: 'First' },
+  { id: 'Second', label: 'Second' },
+  { id: 'Third', label: 'Third/above' },
+] as const;
+
+const SMFG_FLOOR_AREA_ROWS = [
+  { id: 'actual', label: 'Actual BUA', prefix: 'actualBua' },
+  { id: 'permissible', label: 'Permissible', prefix: 'permissibleBua' },
+  { id: 'extra', label: 'Extra Coverage (in %)', prefix: 'extraCoverage' },
+] as const;
+
+const SMFG_AMENITY_FIELDS = [
+  { key: 'amenityCarParking', naKey: 'amenityCarParkingNA', label: 'Car Parking' },
+  { key: 'amenityPlc', naKey: 'amenityPlcNA', label: 'PLC' },
+  { key: 'amenityIdc', naKey: 'amenityIdcNA', label: 'IDC' },
+  { key: 'amenityEdc', naKey: 'amenityEdcNA', label: 'EDC' },
+  { key: 'amenityPowerBackup', naKey: 'amenityPowerBackupNA', label: 'Power Backup' },
+  { key: 'amenityClub', naKey: 'amenityClubNA', label: 'Club Membership' },
+  { key: 'amenityOther', naKey: 'amenityOtherNA', label: 'Other' },
+] as const;
+
+const SMFG_SEISMIC_ZONES = ['I', 'II', 'III', 'IV', 'V'] as const;
+
+const SMFG_FOOTING_TYPE_OPTIONS = [
+  'Independent Footing',
+  'Raft footing',
+  'Pile footing',
+] as const;
+
+const SMFG_ROOF_TYPE_OPTIONS = [
+  'RCC',
+  'RCC slab',
+  'AC roofing',
+  'T-Iron Stone Slab',
+  'Tin shed',
+  'Wooden grinder',
+] as const;
+
+const SMFG_MASONRY_TYPE_OPTIONS = ['Brick', 'Stone', 'Concrete'] as const;
+
+const SMFG_SOIL_TYPE_OPTIONS = [
+  'BC',
+  'Granullar',
+  'Hard rock',
+  'Red soil',
+] as const;
+
+const SMFG_SIMPLE_NA_FIELD_PAIRS = [
+  ['structureType', 'structureTypeNA'],
+  ['noOfFloors', 'noOfFloorsNA'],
+  ['floorValued', 'floorValuedNA'],
+  ['unitsPerFloor', 'unitsPerFloorNA'],
+  ['liftsCount', 'liftsCountNA'],
+  ['unitRooms', 'unitRoomsNA'],
+  ['sbuaPermissible', 'sbuaPermissibleNA'],
+  ['carpetArea', 'carpetAreaNA'],
+  ['viewRemarks', 'viewRemarksNA'],
+  ['constructionQuality', 'constructionQualityNA'],
+  ['interiorsExteriors', 'interiorsExteriorsNA'],
+  ['propertyAge', 'propertyAgeNA'],
+  ['electricityMeterNo', 'electricityMeterNoNA'],
+  ['saleableArea', 'saleableAreaNA'],
+  ['compositeExtraCoverage', 'compositeExtraCoverageNA'],
+  ['constRate', 'constRateNA'],
+  ['stageOfConstruction', 'stageOfConstructionNA'],
+  ['recommendedPercent', 'recommendedPercentNA'],
+  ['circleRate', 'circleRateNA'],
+  ['approxRentals', 'approxRentalsNA'],
+  ['footingType', 'footingTypeNA'],
+  ['roofType', 'roofTypeNA'],
+  ['masonryType', 'masonryTypeNA'],
+  ['soilType', 'soilTypeNA'],
 ] as const;
 
 const DEFAULT_SMFG_PREPARED_BY = [
@@ -152,6 +350,81 @@ const formatSMFGPreviousValuation = (
   return 'Yes';
 };
 
+const computeSMFGNumericSum = (
+  entries: Array<{ value: unknown; isNA?: unknown }>
+): string => {
+  const nums = entries
+    .filter(item => !item.isNA && !/^n\/?a$/i.test(String(item.value ?? '').trim()))
+    .map(item => extractDecimalFromLegacy(String(item.value ?? '')))
+    .filter(Boolean);
+  if (nums.length === 0) return '';
+  return String(sumDecimals(nums));
+};
+
+const computeSMFGProductAmount = (
+  a: unknown,
+  b: unknown,
+  aNA?: unknown,
+  bNA?: unknown
+): string => {
+  if (aNA || bNA) return '';
+  const sa = extractDecimalFromLegacy(String(a ?? ''));
+  const sb = extractDecimalFromLegacy(String(b ?? ''));
+  if (!sa || !sb) return '';
+  return String(Math.round(multiplyExactDecimals(sa, sb)));
+};
+
+const computeSMFGBuildingTotal = (
+  constAmount: unknown,
+  recPercent: unknown,
+  recPercentNA?: unknown
+): string => {
+  const amtStr = extractDecimalFromLegacy(String(constAmount ?? ''));
+  if (!amtStr) return '';
+  if (recPercentNA || /^n\/?a$/i.test(String(recPercent ?? '').trim())) {
+    return String(Math.round(parseSafeFloat(amtStr)));
+  }
+  const pctStr = extractDecimalFromLegacy(String(recPercent ?? ''));
+  if (!pctStr) return '';
+  return String(calculatePercentageValue(amtStr, pctStr));
+};
+
+const computeSMFGMarketValueTotal = (
+  landAmount: unknown,
+  totalBuildingValue: unknown,
+  totalAmenitiesCharges: unknown
+): string => {
+  const parts = [landAmount, totalBuildingValue, totalAmenitiesCharges]
+    .map(v => extractDecimalFromLegacy(String(v ?? '')))
+    .filter(Boolean);
+  if (parts.length === 0) return '';
+  const total =
+    parseSafeFloat(landAmount) +
+    parseSafeFloat(totalBuildingValue) +
+    parseSafeFloat(totalAmenitiesCharges);
+  return String(Math.round(total));
+};
+
+const computeSMFGForcedSaleValue = (marketValue: unknown): string => {
+  const mvStr = extractDecimalFromLegacy(String(marketValue ?? ''));
+  if (!mvStr) return '';
+  return String(calculatePercentageValue(mvStr, 80));
+};
+
+const formatSMFGDocumentsVerified = (
+  selected: unknown,
+  otherText: unknown
+): string => {
+  const list = Array.isArray(selected)
+    ? selected.map(s => String(s ?? '').trim()).filter(Boolean)
+    : [];
+  const other = String(otherText ?? '').trim();
+  const items = list
+    .map(item => (item === 'Other' ? other : item))
+    .filter(Boolean);
+  return items.join(', ');
+};
+
 const syncSMFGDerivedFields = (next: Record<string, unknown>): void => {
   // Section 2 derivations
   if (!next.valuerNameEditOn) {
@@ -173,6 +446,167 @@ const syncSMFGDerivedFields = (next: Record<string, unknown>): void => {
     String(next.previousValuationWhen ?? ''),
     String(next.previousValuationForWhom ?? '')
   );
+
+  // Section 3: Item 5 Sanctioned Plans
+  for (const sf of SMFG_SANCTION_SUBFIELDS) {
+    if (next[sf.naKey]) next[sf.key] = 'NA';
+  }
+  next.sanctionPlanDetails = `Plan no. ${next.sanctionPlanNo || 'NA'}, Structure: ${
+    next.sanctionPlanStructure || 'NA'
+  }, Authority: ${next.sanctionPlanAuthority || 'NA'}, Area: ${
+    next.sanctionPlanArea || 'NA'
+  }`;
+
+  // Section 3: Item 6-10 Regulatory & Documents
+  next.documentsVerified = formatSMFGDocumentsVerified(
+    next.documentsVerifiedSelected,
+    next.documentsVerifiedOther
+  );
+  if (next.constructionComplianceNA) next.constructionCompliance = 'NA';
+  if (next.permissibleUsageNA) next.permissibleUsage = 'NA';
+  const demChoice = String(next.demolitionListChoice ?? 'Not observed');
+  const demDetails = String(next.demolitionListDetails ?? '').trim();
+  next.demolitionList =
+    demChoice === 'Yes' && demDetails ? `Yes - ${demDetails}` : demChoice;
+
+  // Section 3: Item 11 Boundaries
+  for (const row of SMFG_BOUNDARY_ROWS) {
+    for (const dir of SMFG_BOUNDARY_DIRECTIONS) {
+      const cellKey = row.cells[dir.id];
+      if (next[`${cellKey}NA`]) {
+        next[cellKey] = 'NA';
+      }
+    }
+  }
+  const matchChoice = String(next.boundariesMatchingChoice ?? 'Yes');
+  const matchRemarks = String(next.boundariesMatchingRemarks ?? '').trim();
+  next.boundariesMatching = matchRemarks
+    ? `${matchChoice} (${matchRemarks})`
+    : matchChoice;
+
+  // Section 3: Item 12 Occupant
+  if (next.occupantNameNA) next.occupantName = 'NA';
+  if (next.occupiedFromNA) next.occupiedFrom = 'NA';
+  if (next.occupantRelationNA) next.occupantRelation = 'NA';
+
+  // Section 3: Item 13-20 Simple NA toggles
+  for (const [valKey, naKey] of SMFG_SIMPLE_NA_FIELD_PAIRS) {
+    if (next[naKey]) next[valKey] = 'NA';
+  }
+  if (!next.identifiedThroughEditOn) {
+    next.identifiedThrough = String(next.contactPerson ?? '');
+  }
+
+  // Item 18 Municipal Limits -> Name of Municipal Corporation
+  const munChoice = String(next.municipalLimitsChoice ?? 'Yes');
+  const munDetails = String(next.municipalLimitsDetails ?? '').trim();
+  next.municipalLimits = munDetails
+    ? `${munChoice} (${munDetails})`
+    : munChoice;
+  if (next.municipalityNameNA) {
+    next.municipalityName = 'NA';
+  } else if (!next.municipalityNameEditOn) {
+    next.municipalityName = munDetails || munChoice;
+  }
+
+  // Item 19 Basic amenities summary
+  const amenChoice = String(next.basicAmenitiesChoice ?? 'Yes');
+  const amenList = Array.isArray(next.basicAmenitiesSelected)
+    ? next.basicAmenitiesSelected.map(s => String(s ?? '').trim()).filter(Boolean)
+    : [];
+  next.basicAmenitiesAvailable =
+    amenChoice === 'Yes' && amenList.length > 0
+      ? `Yes (${amenList.join(', ')})`
+      : amenChoice;
+
+  // Section 3: Item 21 Floor Wise Area
+  for (const row of SMFG_FLOOR_AREA_ROWS) {
+    for (const col of SMFG_FLOOR_AREA_COLS) {
+      const cellKey = `${row.prefix}${col.id}`;
+      if (next[`${cellKey}NA`]) next[cellKey] = 'NA';
+    }
+  }
+  if (!next.totalActualBuaEditOn) {
+    next.totalActualBua = computeSMFGNumericSum(
+      SMFG_FLOOR_AREA_COLS.map(col => ({
+        value: next[`actualBua${col.id}`],
+        isNA: next[`actualBua${col.id}NA`],
+      }))
+    );
+  }
+  if (next.totalPermissibleBuaNA) {
+    next.totalPermissibleBua = 'NA';
+  } else if (!next.totalPermissibleBuaEditOn) {
+    next.totalPermissibleBua = computeSMFGNumericSum(
+      SMFG_FLOOR_AREA_COLS.map(col => ({
+        value: next[`permissibleBua${col.id}`],
+        isNA: next[`permissibleBua${col.id}NA`],
+      }))
+    );
+  }
+
+  // Section 3: Item 22(A) Land & Construction Valuation
+  if (!next.landAreaEditOn) {
+    next.landArea = String(next.plotArea ?? '');
+  }
+  if (!next.landValueEditOn) {
+    next.landValue = computeSMFGProductAmount(next.landArea, next.landRate);
+  }
+  if (next.constAreaNA) {
+    next.constArea = 'NA';
+  } else if (!next.constAreaEditOn) {
+    next.constArea = String(next.totalActualBua ?? '');
+  }
+  if (!next.constAmountEditOn) {
+    next.constAmount = computeSMFGProductAmount(
+      next.constArea,
+      next.constRate,
+      next.constAreaNA,
+      next.constRateNA
+    );
+  }
+  if (next.stagePercentNA) {
+    next.stagePercent = 'NA';
+  } else if (!next.stagePercentEditOn) {
+    next.stagePercent = String(next.stageOfConstruction ?? '');
+  }
+  if (!next.buildingValueEditOn) {
+    next.buildingValue = computeSMFGBuildingTotal(
+      next.constAmount,
+      next.recommendedPercent,
+      next.recommendedPercentNA
+    );
+  }
+
+  // Section 3: Item 22(B) Extra Amenities & Valuation Totals
+  for (const af of SMFG_AMENITY_FIELDS) {
+    if (next[af.naKey]) next[af.key] = 'NA';
+  }
+  if (!next.totalAmenitiesChargesEditOn) {
+    next.totalAmenitiesCharges = computeSMFGNumericSum(
+      SMFG_AMENITY_FIELDS.map(af => ({
+        value: next[af.key],
+        isNA: next[af.naKey],
+      }))
+    );
+  }
+  if (!next.marketValueEditOn) {
+    next.marketValue = computeSMFGMarketValueTotal(
+      next.landValue,
+      next.buildingValue,
+      next.totalAmenitiesCharges
+    );
+  }
+  if (!next.distressValueEditOn) {
+    next.distressValue = computeSMFGForcedSaleValue(next.marketValue);
+  }
+
+  // Section 3: Structural & Soil Details
+  if (next.structuralStructureTypeNA) {
+    next.structuralStructureType = 'NA';
+  } else if (!next.structuralStructureTypeEditOn) {
+    next.structuralStructureType = String(next.structureType ?? '');
+  }
 
   // Section 1 derivations
   if (!next.coverAddressEditOn) {
@@ -322,11 +756,13 @@ function SMFGLockInputWrapper({
   locked,
   tooltip,
   isTextarea = false,
+  isSelect = false,
   children,
 }: {
   locked: boolean;
   tooltip: string;
   isTextarea?: boolean;
+  isSelect?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -334,11 +770,15 @@ function SMFGLockInputWrapper({
       className={`relative ${locked ? 'cursor-help' : ''}`}
       title={locked ? tooltip : undefined}
     >
-      {children}
+      {locked && isSelect ? <div className="pointer-events-none">{children}</div> : children}
       {locked && (
         <div
           className={`absolute ${
-            isTextarea ? 'top-2.5 right-3' : 'inset-y-0 right-3 flex items-center'
+            isTextarea
+              ? 'top-2.5 right-3'
+              : isSelect
+                ? 'inset-y-0 right-8 flex items-center'
+                : 'inset-y-0 right-3 flex items-center'
           } cursor-help`}
           title={tooltip}
         >
@@ -358,6 +798,8 @@ function SMFGDropdownWithCustom({
   placeholder = '-- Select --',
   customPlaceholder = 'Enter custom value...',
   isNA = false,
+  isLocked = false,
+  title,
 }: {
   value: string;
   options: readonly string[];
@@ -366,6 +808,8 @@ function SMFGDropdownWithCustom({
   placeholder?: string;
   customPlaceholder?: string;
   isNA?: boolean;
+  isLocked?: boolean;
+  title?: string;
 }) {
   const isCustomValue = !isNA && Boolean(value && !options.includes(value));
   const [manualCustom, setManualCustom] = useState<{ active: boolean; snapshotDisabled: boolean }>({
@@ -384,49 +828,186 @@ function SMFGDropdownWithCustom({
         ? value
         : '';
 
+  const selectEl = (
+    <select
+      className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all ${
+        isLocked ? 'pr-14' : ''
+      }`.trim()}
+      value={selectValue}
+      title={title}
+      onChange={e => {
+        const picked = e.target.value;
+        if (picked === '__CUSTOM__') {
+          setManualCustom({ active: true, snapshotDisabled: disabled });
+          onChange(isCustomValue ? value : '');
+        } else {
+          setManualCustom({ active: false, snapshotDisabled: disabled });
+          onChange(picked);
+        }
+      }}
+      disabled={disabled || isNA || isLocked}
+    >
+      {isNA && <option value="NA">NA</option>}
+      <option value="">{placeholder}</option>
+      {options.map(opt => (
+        <option key={opt} value={opt}>
+          {opt}
+        </option>
+      ))}
+      <option value="__CUSTOM__">Custom</option>
+    </select>
+  );
+
   return (
     <div className="space-y-2">
-      <select
-        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
-        value={selectValue}
-        onChange={e => {
-          const picked = e.target.value;
-          if (picked === '__CUSTOM__') {
-            setManualCustom({ active: true, snapshotDisabled: disabled });
-            onChange(isCustomValue ? value : '');
-          } else {
-            setManualCustom({ active: false, snapshotDisabled: disabled });
-            onChange(picked);
-          }
-        }}
-        disabled={disabled || isNA}
-      >
-        {isNA && <option value="NA">NA</option>}
-        <option value="">{placeholder}</option>
-        {options.map(opt => (
-          <option key={opt} value={opt}>
-            {opt}
-          </option>
-        ))}
-        <option value="__CUSTOM__">Custom</option>
-      </select>
-      {isCustomMode && (
-        <input
-          type="text"
-          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
-          value={isCustomValue ? value : ''}
-          onChange={e => {
-            if (!e.target.value) {
-              setManualCustom({ active: true, snapshotDisabled: disabled });
-            }
-            onChange(e.target.value);
-          }}
-          disabled={disabled}
-          placeholder={customPlaceholder}
-        />
+      {isLocked && title ? (
+        <SMFGLockInputWrapper locked={true} tooltip={title} isSelect={true}>
+          {selectEl}
+        </SMFGLockInputWrapper>
+      ) : (
+        selectEl
+      )}
+      {isCustomMode && (() => {
+        const customInput = (
+          <input
+            type="text"
+            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all ${
+              isLocked ? 'pr-9 cursor-not-allowed' : ''
+            }`.trim()}
+            value={isCustomValue ? value : ''}
+            onChange={e => {
+              if (!e.target.value) {
+                setManualCustom({ active: true, snapshotDisabled: disabled });
+              }
+              onChange(e.target.value);
+            }}
+            disabled={disabled}
+            readOnly={isLocked}
+            title={title}
+            placeholder={customPlaceholder}
+          />
+        );
+        return isLocked && title ? (
+          <SMFGLockInputWrapper locked={true} tooltip={title}>
+            {customInput}
+          </SMFGLockInputWrapper>
+        ) : (
+          customInput
+        );
+      })()}
+    </div>
+  );
+}
+
+/** Shared horizontal radio button group */
+function SMFGRadioGroup({
+  name,
+  options,
+  value,
+  onChange,
+  disabled = false,
+}: {
+  name: string;
+  options: readonly string[];
+  value: string;
+  onChange: (val: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-5 pt-1">
+      {options.map(opt => (
+        <label
+          key={opt}
+          className={`flex items-center gap-2 select-none ${
+            disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+          }`}
+        >
+          <input
+            type="radio"
+            name={name}
+            value={opt}
+            checked={value === opt}
+            onChange={() => onChange(opt)}
+            disabled={disabled}
+            className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
+          />
+          <span className="text-sm font-medium text-[#1F2937]">{opt}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** Fixed-Size single-line input with optional Rs. prefix or Years/% suffix */
+function SMFGAffixInput({
+  value,
+  onChange,
+  disabled = false,
+  readOnly = false,
+  locked = false,
+  tooltip,
+  placeholder = '',
+  prefix,
+  suffix,
+  inputMode = 'text',
+  className = '',
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  disabled?: boolean;
+  readOnly?: boolean;
+  locked?: boolean;
+  tooltip?: string;
+  placeholder?: string;
+  prefix?: string;
+  suffix?: string;
+  inputMode?: 'text' | 'numeric' | 'decimal';
+  className?: string;
+}) {
+  const inputControl = (
+    <div
+      className={`flex items-center w-full rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus-within:ring-2 focus-within:ring-emerald-500/30 transition-all ${
+        disabled || readOnly ? 'cursor-not-allowed' : ''
+      }`}
+    >
+      {prefix && (
+        <span className="pl-3 pr-1.5 text-xs font-semibold text-gray-500 select-none shrink-0">
+          {prefix}
+        </span>
+      )}
+      <input
+        type="text"
+        inputMode={inputMode}
+        className={`w-full py-2.5 bg-transparent !text-[#1F2937] focus:outline-none disabled:text-gray-500 disabled:cursor-not-allowed ${
+          prefix ? 'pl-1' : 'pl-3'
+        } ${suffix ? 'pr-1' : locked ? 'pr-9' : 'pr-3'} ${className}`.trim()}
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        disabled={disabled}
+        readOnly={readOnly}
+        title={locked ? tooltip : undefined}
+        placeholder={placeholder}
+      />
+      {suffix && (
+        <span
+          className={`text-xs font-semibold text-gray-500 select-none shrink-0 ${
+            locked ? 'pr-9 pl-1.5' : 'pr-3 pl-1.5'
+          }`}
+        >
+          {suffix}
+        </span>
       )}
     </div>
   );
+
+  if (locked) {
+    return (
+      <SMFGLockInputWrapper locked={true} tooltip={tooltip || ''}>
+        {inputControl}
+      </SMFGLockInputWrapper>
+    );
+  }
+  return inputControl;
 }
 
 export const SMFG_FULLERTON_CONFIG: BankConfig = {
@@ -466,7 +1047,7 @@ export default function SMFGIndiaFullerton({
   const navSections: NavItem[] = [
     { id: 'sec-valuation-immovable-property', title: 'VALUATION OF IMMOVABLE PROPERTY' },
     { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
-    { id: 'sec-sanction', title: 'Sanction Plan & Docs' },
+    { id: 'sec-sanction', title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS' },
     { id: 'sec-boundaries', title: 'Boundaries & Occupant' },
     { id: 'sec-building', title: 'Building & Unit Details' },
     { id: 'sec-valuation', title: 'Valuation & Calculations' },
@@ -637,126 +1218,423 @@ export default function SMFGIndiaFullerton({
       }
     }
 
-    // 2. Sanction Plan & Documents Details
-    if (!d.sanctionPlanDetails) d.sanctionPlanDetails = 'Plan no. NA, Structure: NA, Authority: NA, Area: NA';
-    if (!d.documentsVerified) d.documentsVerified = 'Copy of Sale Deed, ROR & Sketch map';
-    if (!d.ownershipType) d.ownershipType = 'Freehold';
-    if (!d.constructionCompliance) d.constructionCompliance = 'Bye Laws';
-    if (!d.permissibleUsage) d.permissibleUsage = 'Master Plan not Publish';
-    if (!d.demolitionList) d.demolitionList = 'Not observed';
+    // Section 3: Item 5 Sanctioned plans verified with approval no
+    if (d.sanctionPlanNo === undefined && typeof d.sanctionPlanDetails === 'string') {
+      const sp = d.sanctionPlanDetails;
+      const mPlan = sp.match(/Plan no\.?\s*([^,]+)/i);
+      const mStruct = sp.match(/Structure\s*:\s*([^,]+)/i);
+      const mAuth = sp.match(/Authority\s*:\s*([^,]+)/i);
+      const mArea = sp.match(/Area\s*:\s*(.+)$/i);
+      if (mPlan) d.sanctionPlanNo = mPlan[1].trim();
+      if (mStruct) d.sanctionPlanStructure = mStruct[1].trim();
+      if (mAuth) d.sanctionPlanAuthority = mAuth[1].trim();
+      if (mArea) d.sanctionPlanArea = mArea[1].trim();
+    }
+    for (const sf of SMFG_SANCTION_SUBFIELDS) {
+      if (d[sf.naKey] === undefined) {
+        d[sf.naKey] = /^n\/?a$/i.test(String(d[sf.key] ?? '').trim());
+      }
+      if (d[sf.naKey]) d[sf.key] = 'NA';
+      else if (d[sf.key] === undefined) d[sf.key] = '';
+    }
+    if (d.sanctionPlanAllNA === undefined) {
+      d.sanctionPlanAllNA = SMFG_SANCTION_SUBFIELDS.every(sf => !!d[sf.naKey]);
+    }
 
-    // 3. Boundaries & Occupancy Details
+    // Section 3: Items 6-10 Regulatory & Documents Details
+    if (d.documentsVerifiedSelected === undefined) {
+      const rawDocs =
+        d.documentsVerified ?? 'Copy of Sale Deed, ROR & Sketch map';
+      const parts = String(rawDocs)
+        .split(/[,&]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const picked: string[] = [];
+      const customParts: string[] = [];
+      for (const part of parts) {
+        const matched = SMFG_PROPERTY_DOCS_OPTIONS.find(
+          opt => opt.toLowerCase() === part.toLowerCase()
+        );
+        if (matched) {
+          if (!picked.includes(matched)) picked.push(matched);
+        } else {
+          customParts.push(part);
+        }
+      }
+      if (customParts.length > 0) {
+        picked.push('Other');
+        if (d.documentsVerifiedOther === undefined) {
+          d.documentsVerifiedOther = customParts.join(', ');
+        }
+      }
+      d.documentsVerifiedSelected = picked;
+    }
+    if (d.documentsVerifiedOther === undefined) d.documentsVerifiedOther = '';
+    if (!d.ownershipType) d.ownershipType = 'Freehold';
+    if (d.constructionComplianceNA === undefined) {
+      d.constructionComplianceNA = /^n\/?a$/i.test(
+        String(d.constructionCompliance ?? '').trim()
+      );
+    }
+    if (!d.constructionComplianceNA && d.constructionCompliance === undefined) {
+      d.constructionCompliance = 'Bye Laws';
+    }
+    if (d.permissibleUsageNA === undefined) {
+      d.permissibleUsageNA = /^n\/?a$/i.test(String(d.permissibleUsage ?? '').trim());
+    }
+    if (!d.permissibleUsageNA && d.permissibleUsage === undefined) {
+      d.permissibleUsage = 'Master Plan not Publish';
+    }
+    if (d.demolitionListChoice === undefined) {
+      const dl = String(d.demolitionList ?? '').trim();
+      if (/^yes/i.test(dl)) {
+        d.demolitionListChoice = 'Yes';
+        const rest = dl.replace(/^yes\s*[-:–]?\s*/i, '').trim();
+        if (rest && d.demolitionListDetails === undefined) {
+          d.demolitionListDetails = rest;
+        }
+      } else if (/^no$/i.test(dl)) {
+        d.demolitionListChoice = 'No';
+      } else {
+        d.demolitionListChoice = 'Not observed';
+      }
+    }
+    if (d.demolitionListDetails === undefined) d.demolitionListDetails = '';
+
+    // Section 3: Item 11 Boundaries
     if (!d.boundaryEastDoc) d.boundaryEastDoc = p.boundaryEast || '';
     if (!d.boundaryWestDoc) d.boundaryWestDoc = p.boundaryWest || '';
     if (!d.boundaryNorthDoc) d.boundaryNorthDoc = p.boundaryNorth || '';
     if (!d.boundarySouthDoc) d.boundarySouthDoc = p.boundarySouth || '';
-
-    if (!d.boundaryEastSketch) d.boundaryEastSketch = '';
-    if (!d.boundaryWestSketch) d.boundaryWestSketch = '';
-    if (!d.boundaryNorthSketch) d.boundaryNorthSketch = '';
-    if (!d.boundarySouthSketch) d.boundarySouthSketch = '';
-
     if (!d.boundaryEastSite) d.boundaryEastSite = p.boundaryEast || '';
     if (!d.boundaryWestSite) d.boundaryWestSite = p.boundaryWest || '';
     if (!d.boundaryNorthSite) d.boundaryNorthSite = p.boundaryNorth || '';
     if (!d.boundarySouthSite) d.boundarySouthSite = p.boundarySouth || '';
+    for (const row of SMFG_BOUNDARY_ROWS) {
+      for (const dir of SMFG_BOUNDARY_DIRECTIONS) {
+        const ck = row.cells[dir.id];
+        if (d[ck] === undefined) d[ck] = '';
+        if (d[`${ck}NA`] === undefined) {
+          d[`${ck}NA`] = /^n\/?a$/i.test(String(d[ck] ?? '').trim());
+        }
+        if (d[`${ck}NA`]) d[ck] = 'NA';
+      }
+      if (d[row.rowNaKey] === undefined) {
+        d[row.rowNaKey] = SMFG_BOUNDARY_DIRECTIONS.every(
+          dir => !!d[`${row.cells[dir.id]}NA`]
+        );
+      }
+    }
+    if (d.boundariesMatchingChoice === undefined) {
+      const bm = String(d.boundariesMatching ?? 'Yes').trim();
+      d.boundariesMatchingChoice = /^no/i.test(bm) ? 'No' : 'Yes';
+      if (d.boundariesMatchingRemarks === undefined) {
+        const paren = bm.match(/\(([^)]+)\)/);
+        d.boundariesMatchingRemarks = paren
+          ? paren[1].trim()
+          : d.boundariesMatchingChoice === 'Yes'
+            ? 'Boundary is matching as per documents'
+            : '';
+      }
+    }
 
-    if (!d.boundariesMatching) d.boundariesMatching = 'Yes';
+    // Section 3: Item 12 Occupant
+    if (!d.occupancyStatus || d.occupancyStatus === 'Self occupied') {
+      d.occupancyStatus = 'Occupied';
+    }
+    if (d.occupantNameNA === undefined) {
+      d.occupantNameNA = /^n\/?a$/i.test(String(d.occupantName ?? '').trim());
+    }
+    if (d.occupantNameSelfOccupied === undefined) {
+      d.occupantNameSelfOccupied = /^self\s*occupied$/i.test(
+        String(d.occupantName ?? '').trim()
+      );
+    }
+    if (d.occupiedFromNA === undefined) {
+      d.occupiedFromNA = /^n\/?a$/i.test(String(d.occupiedFrom ?? '').trim());
+    }
+    if (d.occupiedFromSelfOccupied === undefined) {
+      d.occupiedFromSelfOccupied = /^self\s*occupied$/i.test(
+        String(d.occupiedFrom ?? '').trim()
+      );
+    }
+    if (d.occupantRelationNA === undefined) {
+      d.occupantRelationNA = /^n\/?a$/i.test(String(d.occupantRelation ?? '').trim());
+    }
+    if (d.occupantName === undefined) d.occupantName = '';
+    if (d.occupiedFrom === undefined) d.occupiedFrom = '';
+    if (d.occupantRelation === undefined) d.occupantRelation = '';
 
-    if (!d.occupancyStatus) d.occupancyStatus = '';
-    if (!d.occupiedFrom) d.occupiedFrom = '';
-    if (!d.occupantName) d.occupantName = '';
-    if (!d.occupantRelation) d.occupantRelation = '';
-    if (!d.propertyDemarcation) d.propertyDemarcation = '';
-    if (!d.identifiedThrough) d.identifiedThrough = d.contactPerson || 'Customer';
-
-    // 4. Building & Unit Details
-    if (!d.structureType) d.structureType = 'RCC';
+    // Section 3: Items 13-20
+    if (!d.propertyDemarcation) d.propertyDemarcation = 'Yes';
+    if (d.identifiedThroughEditOn === undefined) {
+      d.identifiedThroughEditOn = Boolean(
+        d.identifiedThrough &&
+          String(d.identifiedThrough).trim() !== String(d.contactPerson ?? '').trim()
+      );
+    }
+    if (d.structureType === undefined) d.structureType = 'RCC';
     if (!d.plotArea) d.plotArea = p.plotArea || '';
-    if (!d.noOfFloors) d.noOfFloors = '';
-    if (!d.floorValued) d.floorValued = '';
-    if (!d.unitsPerFloor) d.unitsPerFloor = '';
-    if (!d.liftsCount) d.liftsCount = 'Nil';
-
-    if (!d.unitRooms) d.unitRooms = '';
-    if (!d.sbuaPermissible) d.sbuaPermissible = '';
-    if (!d.carpetArea) d.carpetArea = '';
-    if (!d.viewRemarks) d.viewRemarks = '';
-
+    if (d.plotAreaUnit === undefined) d.plotAreaUnit = 'sqft';
+    if (d.noOfFloors === undefined) d.noOfFloors = '';
+    if (d.floorValued === undefined) d.floorValued = '';
+    if (d.unitsPerFloor === undefined) d.unitsPerFloor = '';
+    if (d.liftsCount === undefined) d.liftsCount = '';
+    if (d.unitRooms === undefined) d.unitRooms = '';
+    if (d.sbuaPermissible === undefined) d.sbuaPermissible = '';
+    if (d.carpetArea === undefined) d.carpetArea = '';
+    if (d.viewRemarks === undefined) d.viewRemarks = '';
     if (!d.constructionQuality) d.constructionQuality = 'Good';
-    if (!d.propertyAge) d.propertyAge = '';
+    if (!d.interiorsExteriors) d.interiorsExteriors = 'Good';
+    if (d.propertyAge === undefined) d.propertyAge = '';
     if (!d.localityType) d.localityType = 'Residential';
     if (!d.localityClass) d.localityClass = 'Middle class';
     if (!d.siteDevStatus) d.siteDevStatus = 'Developing';
-    if (!d.proximityAmenities) d.proximityAmenities = '';
+    if (d.proximityAmenities === undefined) d.proximityAmenities = '';
     if (!d.landmark) d.landmark = p.nearestLandmark || '';
-    if (!d.municipalLimits) d.municipalLimits = '';
-    if (!d.municipalityName) d.municipalityName = '';
-    if (!d.siteAccessRoad) d.siteAccessRoad = '';
-    if (!d.basicAmenitiesAvailable) d.basicAmenitiesAvailable = 'Yes';
+
+    if (d.municipalLimitsChoice === undefined) {
+      const ml = String(d.municipalLimits ?? '').trim();
+      if (/^no/i.test(ml)) {
+        d.municipalLimitsChoice = 'No';
+        if (d.municipalLimitsDetails === undefined) {
+          d.municipalLimitsDetails = ml.replace(/^no\s*\(?|\)?$/gi, '').trim();
+        }
+      } else {
+        d.municipalLimitsChoice = 'Yes';
+        if (d.municipalLimitsDetails === undefined) {
+          d.municipalLimitsDetails = ml.replace(/^yes\s*\(?|\)?$/gi, '').trim();
+        }
+      }
+    }
+    if (d.municipalLimitsDetails === undefined) d.municipalLimitsDetails = '';
+    if (d.municipalityNameNA === undefined) {
+      d.municipalityNameNA = /^n\/?a$/i.test(String(d.municipalityName ?? '').trim());
+    }
+    const baseMunName =
+      String(d.municipalLimitsDetails ?? '').trim() ||
+      String(d.municipalLimitsChoice ?? '');
+    if (d.municipalityNameEditOn === undefined) {
+      d.municipalityNameEditOn = Boolean(
+        !d.municipalityNameNA &&
+          d.municipalityName &&
+          String(d.municipalityName).trim() !== baseMunName.trim()
+      );
+    }
+
+    if (d.siteAccessRoad === undefined) d.siteAccessRoad = '';
+    if (d.basicAmenitiesChoice === undefined) {
+      d.basicAmenitiesChoice = /^no$/i.test(String(d.basicAmenitiesAvailable ?? '').trim())
+        ? 'No'
+        : 'Yes';
+    }
+    if (d.basicAmenitiesSelected === undefined) {
+      const ba = String(d.basicAmenitiesAvailable ?? '');
+      const matchedBa = SMFG_BASIC_AMENITIES_OPTIONS.filter(opt =>
+        ba.toLowerCase().includes(opt.toLowerCase())
+      );
+      d.basicAmenitiesSelected =
+        matchedBa.length > 0
+          ? matchedBa
+          : d.basicAmenitiesChoice === 'Yes'
+            ? [...SMFG_BASIC_AMENITIES_OPTIONS]
+            : [];
+    }
     if (!d.marketability) d.marketability = 'Good';
-    if (!d.electricityMeterNo) d.electricityMeterNo = '';
+    if (d.electricityMeterNo === undefined) d.electricityMeterNo = '';
+    if (d.electricityMeterNotSeen === undefined) {
+      d.electricityMeterNotSeen = /^not\s*seen$/i.test(
+        String(d.electricityMeterNo ?? '').trim()
+      );
+    }
 
-    // 21. Floor Wise Area
-    if (!d.actualBuaBase) d.actualBuaBase = '';
-    if (!d.actualBuaStilt) d.actualBuaStilt = '';
-    if (!d.actualBuaGround) d.actualBuaGround = '';
-    if (!d.actualBuaFirst) d.actualBuaFirst = '';
-    if (!d.actualBuaSecond) d.actualBuaSecond = '';
-    if (!d.actualBuaThird) d.actualBuaThird = '';
+    // Section 3: Item 21 Floor Wise Area
+    for (const row of SMFG_FLOOR_AREA_ROWS) {
+      for (const col of SMFG_FLOOR_AREA_COLS) {
+        const ck = `${row.prefix}${col.id}`;
+        if (d[ck] === undefined) d[ck] = '';
+        if (d[`${ck}NA`] === undefined) {
+          d[`${ck}NA`] = /^n\/?a$/i.test(String(d[ck] ?? '').trim());
+        }
+        if (d[`${ck}NA`]) d[ck] = 'NA';
+      }
+    }
+    const baseTotalActual = computeSMFGNumericSum(
+      SMFG_FLOOR_AREA_COLS.map(col => ({
+        value: d[`actualBua${col.id}`],
+        isNA: d[`actualBua${col.id}NA`],
+      }))
+    );
+    if (d.totalActualBuaEditOn === undefined) {
+      d.totalActualBuaEditOn = Boolean(
+        d.totalActualBua && String(d.totalActualBua).trim() !== baseTotalActual
+      );
+    }
+    if (d.totalPermissibleBuaNA === undefined) {
+      d.totalPermissibleBuaNA = /^n\/?a$/i.test(
+        String(d.totalPermissibleBua ?? '').trim()
+      );
+    }
+    const baseTotalPerm = computeSMFGNumericSum(
+      SMFG_FLOOR_AREA_COLS.map(col => ({
+        value: d[`permissibleBua${col.id}`],
+        isNA: d[`permissibleBua${col.id}NA`],
+      }))
+    );
+    if (d.totalPermissibleBuaEditOn === undefined) {
+      d.totalPermissibleBuaEditOn = Boolean(
+        !d.totalPermissibleBuaNA &&
+          d.totalPermissibleBua &&
+          String(d.totalPermissibleBua).trim() !== baseTotalPerm
+      );
+    }
+    if (d.saleableArea === undefined) d.saleableArea = '';
+    if (d.compositeExtraCoverage === undefined) d.compositeExtraCoverage = '';
 
-    if (!d.permissibleBuaBase) d.permissibleBuaBase = '';
-    if (!d.permissibleBuaStilt) d.permissibleBuaStilt = '';
-    if (!d.permissibleBuaGround) d.permissibleBuaGround = '';
-    if (!d.permissibleBuaFirst) d.permissibleBuaFirst = '';
-    if (!d.permissibleBuaSecond) d.permissibleBuaSecond = '';
-    if (!d.permissibleBuaThird) d.permissibleBuaThird = 'Nil';
+    // Section 3: Item 22(A) Valuation & Rates
+    if (d.landAreaEditOn === undefined) {
+      d.landAreaEditOn = Boolean(
+        d.landArea && String(d.landArea).trim() !== String(d.plotArea ?? '').trim()
+      );
+    }
+    if (!d.landAreaEditOn) d.landArea = String(d.plotArea ?? '');
+    if (d.landRate === undefined) d.landRate = '';
+    const baseLandVal = computeSMFGProductAmount(d.landArea, d.landRate);
+    if (d.landValueEditOn === undefined) {
+      d.landValueEditOn = Boolean(
+        d.landValue && String(d.landValue).trim() !== baseLandVal
+      );
+    }
 
-    if (!d.extraCoverageBase) d.extraCoverageBase = '';
-    if (!d.extraCoverageStilt) d.extraCoverageStilt = '';
-    if (!d.extraCoverageGround) d.extraCoverageGround = '';
-    if (!d.extraCoverageFirst) d.extraCoverageFirst = '';
-    if (!d.extraCoverageSecond) d.extraCoverageSecond = '';
-    if (!d.extraCoverageThird) d.extraCoverageThird = '';
+    if (d.constAreaNA === undefined) {
+      d.constAreaNA = /^n\/?a$/i.test(String(d.constArea ?? '').trim());
+    }
+    const effectiveTotalActual = d.totalActualBuaEditOn
+      ? String(d.totalActualBua ?? '')
+      : baseTotalActual;
+    if (d.constAreaEditOn === undefined) {
+      d.constAreaEditOn = Boolean(
+        !d.constAreaNA &&
+          d.constArea &&
+          String(d.constArea).trim() !== effectiveTotalActual.trim()
+      );
+    }
+    if (d.constRate === undefined) d.constRate = '';
+    const effectiveConstArea = d.constAreaNA
+      ? 'NA'
+      : d.constAreaEditOn
+        ? d.constArea
+        : effectiveTotalActual;
+    const baseConstAmt = computeSMFGProductAmount(
+      effectiveConstArea,
+      d.constRate,
+      d.constAreaNA,
+      d.constRateNA
+    );
+    if (d.constAmountEditOn === undefined) {
+      d.constAmountEditOn = Boolean(
+        d.constAmount && String(d.constAmount).trim() !== baseConstAmt
+      );
+    }
 
-    if (!d.totalActualBua) d.totalActualBua = '';
-    if (!d.totalPermissibleBua) d.totalPermissibleBua = '';
-    if (!d.saleableArea) d.saleableArea = '';
-    if (!d.compositeExtraCoverage) d.compositeExtraCoverage = '';
+    if (d.stageOfConstruction === undefined) d.stageOfConstruction = '100%';
+    if (d.stagePercentNA === undefined) {
+      d.stagePercentNA = /^n\/?a$/i.test(String(d.stagePercent ?? '').trim());
+    }
+    if (d.stagePercentEditOn === undefined) {
+      d.stagePercentEditOn = Boolean(
+        !d.stagePercentNA &&
+          d.stagePercent &&
+          String(d.stagePercent).trim() !== String(d.stageOfConstruction).trim()
+      );
+    }
+    if (d.recommendedPercent === undefined) d.recommendedPercent = '100%';
+    const effectiveConstAmt = d.constAmountEditOn ? d.constAmount : baseConstAmt;
+    const baseBldgVal = computeSMFGBuildingTotal(
+      effectiveConstAmt,
+      d.recommendedPercent,
+      d.recommendedPercentNA
+    );
+    if (d.buildingValueEditOn === undefined) {
+      d.buildingValueEditOn = Boolean(
+        d.buildingValue && String(d.buildingValue).trim() !== baseBldgVal
+      );
+    }
 
-    // 22. Valuation & Rates
-    if (!d.landArea) d.landArea = '';
-    if (!d.landRate) d.landRate = '';
-    if (!d.landValue) d.landValue = '';
+    // Section 3: Item 22(B) Extra Amenities & Valuation Totals
+    for (const af of SMFG_AMENITY_FIELDS) {
+      if (d[af.key] === undefined) d[af.key] = '';
+      if (d[af.naKey] === undefined) {
+        d[af.naKey] = /^n\/?a$/i.test(String(d[af.key] ?? '').trim());
+      }
+      if (d[af.naKey]) d[af.key] = 'NA';
+    }
+    const baseAmenSum = computeSMFGNumericSum(
+      SMFG_AMENITY_FIELDS.map(af => ({
+        value: d[af.key],
+        isNA: d[af.naKey],
+      }))
+    );
+    if (d.totalAmenitiesChargesEditOn === undefined) {
+      const rawTot = String(d.totalAmenitiesCharges ?? '').trim();
+      d.totalAmenitiesChargesEditOn = Boolean(
+        rawTot && !/^nil$/i.test(rawTot) && rawTot !== baseAmenSum
+      );
+    }
+    const effectiveLandVal = d.landValueEditOn ? d.landValue : baseLandVal;
+    const effectiveBldgVal = d.buildingValueEditOn ? d.buildingValue : baseBldgVal;
+    const effectiveAmenSum = d.totalAmenitiesChargesEditOn
+      ? d.totalAmenitiesCharges
+      : baseAmenSum;
+    const baseMarketVal = computeSMFGMarketValueTotal(
+      effectiveLandVal,
+      effectiveBldgVal,
+      effectiveAmenSum
+    );
+    if (d.marketValueEditOn === undefined) {
+      d.marketValueEditOn = Boolean(
+        d.marketValue && String(d.marketValue).trim() !== baseMarketVal
+      );
+    }
+    const effectiveMarketVal = d.marketValueEditOn ? d.marketValue : baseMarketVal;
+    const baseForcedVal = computeSMFGForcedSaleValue(effectiveMarketVal);
+    if (d.distressValueEditOn === undefined) {
+      d.distressValueEditOn = Boolean(
+        d.distressValue && String(d.distressValue).trim() !== baseForcedVal
+      );
+    }
+    if (d.distressPct === undefined) d.distressPct = '80';
+    if (d.circleRate === undefined) d.circleRate = '';
+    if (d.approxRentals === undefined || d.approxRentals === '-') {
+      d.approxRentals = '';
+    }
 
-    if (!d.constArea) d.constArea = '';
-    if (!d.constRate) d.constRate = '';
-    if (!d.buildingValue) d.buildingValue = '';
-
-    if (!d.stageOfConstruction) d.stageOfConstruction = '100%';
-    if (!d.stagePercent) d.stagePercent = '100%';
-    if (!d.recommendedPercent) d.recommendedPercent = '100%';
-    if (!d.marketValue) d.marketValue = '';
-    if (!d.distressValue) d.distressValue = '';
-    if (!d.circleRate) d.circleRate = '';
-
-    // Extra Amenities
-    if (!d.amenityCarParking) d.amenityCarParking = '';
-    if (!d.amenityPlc) d.amenityPlc = '';
-    if (!d.amenityIdc) d.amenityIdc = '';
-    if (!d.amenityEdc) d.amenityEdc = '';
-    if (!d.amenityPowerBackup) d.amenityPowerBackup = '';
-    if (!d.amenityClub) d.amenityClub = '';
-    if (!d.amenityOther) d.amenityOther = '';
-    if (!d.totalAmenitiesCharges) d.totalAmenitiesCharges = 'Nil';
-    if (!d.approxRentals) d.approxRentals = '-';
-
-    // Structural specs
+    // Section 3: Structural & Soil Details
     if (!d.seismicZone) d.seismicZone = 'III';
-    if (!d.footingType) d.footingType = 'Independent Footing';
-    if (!d.roofType) d.roofType = 'RCC slab';
-    if (!d.masonryType) d.masonryType = 'Brick';
-    if (!d.soilType) d.soilType = 'Red soil';
+    if (d.structuralStructureTypeNA === undefined) {
+      d.structuralStructureTypeNA = /^n\/?a$/i.test(
+        String(d.structuralStructureType ?? '').trim()
+      );
+    }
+    if (d.structuralStructureTypeEditOn === undefined) {
+      d.structuralStructureTypeEditOn = Boolean(
+        !d.structuralStructureTypeNA &&
+          d.structuralStructureType &&
+          String(d.structuralStructureType).trim() !== String(d.structureType ?? '').trim()
+      );
+    }
+    if (d.footingType === undefined) d.footingType = 'Independent Footing';
+    if (d.roofType === undefined) d.roofType = 'RCC slab';
+    if (d.masonryType === undefined) d.masonryType = 'Brick';
+    if (d.soilType === undefined) d.soilType = 'Red soil';
+
+    // Initialize simple NA flags across Section 3
+    for (const [valKey, naKey] of SMFG_SIMPLE_NA_FIELD_PAIRS) {
+      if (d[naKey] === undefined) {
+        d[naKey] = /^n\/?a$/i.test(String(d[valKey] ?? '').trim());
+      }
+      if (d[naKey]) d[valKey] = 'NA';
+    }
 
     // Page 3: Floorwise Details of Usage of Property
     if (!d.floorwiseUsageRows) {
@@ -891,24 +1769,184 @@ export default function SMFGIndiaFullerton({
         next.previousValuationForWhom = '';
       }
 
-      // Live auto-calculation for SMFG Valuation
-      if (key === 'landArea' || key === 'landRate' || key === 'constArea' || key === 'constRate' || key === 'distressPct') {
-        const lArea = parseFloat(String(next.landArea).replace(/[^0-9.]/g, '')) || 0;
-        const lRate = parseFloat(String(next.landRate).replace(/[^0-9.]/g, '')) || 0;
-        const cArea = parseFloat(String(next.constArea).replace(/[^0-9.]/g, '')) || 0;
-        const cRate = parseFloat(String(next.constRate).replace(/[^0-9.]/g, '')) || 0;
-        const dPctNum = parseFloat(String(next.distressPct ?? '80').trim());
-        const dPct = !isNaN(dPctNum) ? dPctNum : 80;
+      // Section 3: Item 5 Sanctioned Plans Mark All NA & Individual NA
+      if (key === 'sanctionPlanAllNA') {
+        for (const sf of SMFG_SANCTION_SUBFIELDS) {
+          next[sf.naKey] = !!value;
+          next[sf.key] = value ? 'NA' : '';
+        }
+      }
+      for (const sf of SMFG_SANCTION_SUBFIELDS) {
+        if (key === sf.naKey) {
+          next[sf.key] = value ? 'NA' : '';
+          next.sanctionPlanAllNA = SMFG_SANCTION_SUBFIELDS.every(item => !!next[item.naKey]);
+        }
+      }
 
-        const lVal = Math.round(lArea * lRate);
-        const cVal = Math.round(cArea * cRate);
-        const mVal = lVal + cVal;
-        const dVal = Math.round(mVal * (dPct / 100));
+      // Section 3: Items 8-10 Regulatory NA & Radio resets
+      if (key === 'constructionComplianceNA') {
+        next.constructionCompliance = value ? 'NA' : '';
+      }
+      if (key === 'permissibleUsageNA') {
+        next.permissibleUsage = value ? 'NA' : '';
+      }
+      if (key === 'demolitionListChoice' && value !== 'Yes') {
+        next.demolitionListDetails = '';
+      }
 
-        next.landValue = lVal.toString();
-        next.buildingValue = cVal.toString();
-        next.marketValue = mVal.toString();
-        next.distressValue = dVal.toString();
+      // Section 3: Item 11 Boundaries Row-level NA & Cell NA
+      for (const row of SMFG_BOUNDARY_ROWS) {
+        if (key === row.rowNaKey) {
+          for (const dir of SMFG_BOUNDARY_DIRECTIONS) {
+            const ck = row.cells[dir.id];
+            next[`${ck}NA`] = !!value;
+            next[ck] = value ? 'NA' : '';
+          }
+        }
+        for (const dir of SMFG_BOUNDARY_DIRECTIONS) {
+          const ck = row.cells[dir.id];
+          if (key === `${ck}NA`) {
+            next[ck] = value ? 'NA' : '';
+            next[row.rowNaKey] = SMFG_BOUNDARY_DIRECTIONS.every(
+              d2 => !!next[`${row.cells[d2.id]}NA`]
+            );
+          }
+        }
+      }
+
+      // Section 3: Item 12 Occupant Helpers & NA
+      if (key === 'occupantNameNA') {
+        if (value) {
+          next.occupantName = 'NA';
+          next.occupantNameSelfOccupied = false;
+        } else {
+          next.occupantName = '';
+        }
+      }
+      if (key === 'occupantNameSelfOccupied') {
+        if (value) {
+          next.occupantNameNA = false;
+          next.occupantName = 'Self occupied';
+        } else {
+          next.occupantName = '';
+        }
+      }
+      if (
+        key === 'occupantName' &&
+        !/^self\s*occupied$/i.test(String(value ?? '').trim())
+      ) {
+        next.occupantNameSelfOccupied = false;
+      }
+
+      if (key === 'occupiedFromNA') {
+        if (value) {
+          next.occupiedFrom = 'NA';
+          next.occupiedFromSelfOccupied = false;
+        } else {
+          next.occupiedFrom = '';
+        }
+      }
+      if (key === 'occupiedFromSelfOccupied') {
+        if (value) {
+          next.occupiedFromNA = false;
+          next.occupiedFrom = 'Self occupied';
+        } else {
+          next.occupiedFrom = '';
+        }
+      }
+      if (
+        key === 'occupiedFrom' &&
+        !/^self\s*occupied$/i.test(String(value ?? '').trim())
+      ) {
+        next.occupiedFromSelfOccupied = false;
+      }
+      if (key === 'occupantRelationNA') {
+        next.occupantRelation = value ? 'NA' : '';
+      }
+
+      // Section 3: Simple NA toggles
+      for (const [valKey, naKey] of SMFG_SIMPLE_NA_FIELD_PAIRS) {
+        if (key === naKey) {
+          next[valKey] = value ? 'NA' : '';
+        }
+      }
+
+      // Section 3: Electricity Meter Not seen & NA
+      if (key === 'electricityMeterNoNA' && value) {
+        next.electricityMeterNotSeen = false;
+      }
+      if (key === 'electricityMeterNotSeen') {
+        if (value) {
+          next.electricityMeterNoNA = false;
+          next.electricityMeterNo = 'Not seen';
+        } else {
+          next.electricityMeterNo = '';
+        }
+      }
+      if (
+        key === 'electricityMeterNo' &&
+        !/^not\s*seen$/i.test(String(value ?? '').trim())
+      ) {
+        next.electricityMeterNotSeen = false;
+      }
+
+      // Section 3: Item 18 Municipality NA
+      if (key === 'municipalityNameNA') {
+        if (value) {
+          next.municipalityName = 'NA';
+          next.municipalityNameEditOn = false;
+        } else {
+          next.municipalityName = '';
+        }
+      }
+
+      // Section 3: Item 21 Floor Wise Area Cell NA
+      for (const row of SMFG_FLOOR_AREA_ROWS) {
+        for (const col of SMFG_FLOOR_AREA_COLS) {
+          const ck = `${row.prefix}${col.id}`;
+          if (key === `${ck}NA`) {
+            next[ck] = value ? 'NA' : '';
+          }
+        }
+      }
+      if (key === 'totalPermissibleBuaNA') {
+        if (value) {
+          next.totalPermissibleBua = 'NA';
+          next.totalPermissibleBuaEditOn = false;
+        } else {
+          next.totalPermissibleBua = '';
+        }
+      }
+
+      // Section 3: Item 22(A) & Structural Prefill NA resets
+      if (key === 'constAreaNA') {
+        if (value) {
+          next.constArea = 'NA';
+          next.constAreaEditOn = false;
+        } else {
+          next.constArea = '';
+        }
+      }
+      if (key === 'stagePercentNA') {
+        if (value) {
+          next.stagePercent = 'NA';
+          next.stagePercentEditOn = false;
+        } else {
+          next.stagePercent = '';
+        }
+      }
+      for (const af of SMFG_AMENITY_FIELDS) {
+        if (key === af.naKey) {
+          next[af.key] = value ? 'NA' : '';
+        }
+      }
+      if (key === 'structuralStructureTypeNA') {
+        if (value) {
+          next.structuralStructureType = 'NA';
+          next.structuralStructureTypeEditOn = false;
+        } else {
+          next.structuralStructureType = '';
+        }
       }
 
       syncSMFGDerivedFields(next);
@@ -1663,72 +2701,2105 @@ export default function SMFGIndiaFullerton({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 3: SANCTION PLAN & DOCUMENTS DETAILS
+            SECTION 3: SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS:
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Sanction Plan & Documents Details" number={3} id="sec-sanction">
-          <div className="grid md:grid-cols-2 gap-4">
-            <Field label="5. Sanctioned plans verified with approval no">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.sanctionPlanDetails || ''}
-                onChange={e => handleChange('sanctionPlanDetails', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="Plan no. NA, Structure: NA, Authority: NA, Area: NA"
-              />
-            </Field>
+        <Section
+          title="SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS:"
+          number={3}
+          id="sec-sanction"
+        >
+          <div className="space-y-4">
+            {/* Container: 5. Sanctioned plans verified with approval no (Light Indigo #E8EAF6) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#E8EAF6', borderColor: '#C5CAE9' }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-[#1F2937]">
+                  5. Sanctioned plans verified with approval no
+                </h3>
+                <SMFGInlineCheckbox
+                  label="Mark All NA"
+                  checked={!!fields.sanctionPlanAllNA}
+                  onChange={checked => handleChange('sanctionPlanAllNA', checked)}
+                  disabled={isReadOnly}
+                />
+              </div>
 
-            <Field label="6. Property Documents verified" span={2}>
-              <DocumentsProvidedCheckboxGroup
-                value={fields.documentsVerified}
-                onChange={(val) => handleChange('documentsVerified', val)}
-                isReadOnly={isReadOnly}
-              />
-            </Field>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                {SMFG_SANCTION_SUBFIELDS.map(sf => {
+                  const isNA = !!fields[sf.naKey];
+                  return (
+                    <Field
+                      key={sf.key}
+                      label={
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">{sf.label}</span>
+                          <SMFGNaCheckbox
+                            checked={isNA}
+                            onChange={checked => handleChange(sf.naKey, checked)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <input
+                        type="text"
+                        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                        value={isNA ? 'NA' : (fields[sf.key] || '')}
+                        onChange={e => handleChange(sf.key, e.target.value)}
+                        disabled={isReadOnly || isNA}
+                        placeholder={sf.placeholder}
+                      />
+                    </Field>
+                  );
+                })}
+              </div>
+            </div>
 
-            <Field label="7. Ownership type">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.ownershipType || ''}
-                onChange={e => handleChange('ownershipType', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="Freehold / Leasehold"
-              />
-            </Field>
+            {/* Container: Document & Regulatory Details (No Heading - Light Cyan #E0F7FA) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#E0F7FA', borderColor: '#B2EBF2' }}
+            >
+              <Field
+                label={
+                  <span className="text-[#1F2937]">6. Property Documents verified</span>
+                }
+              >
+                {(() => {
+                  const selectedDocs: string[] = Array.isArray(
+                    fields.documentsVerifiedSelected
+                  )
+                    ? fields.documentsVerifiedSelected
+                    : [];
+                  const toggleDoc = (opt: string, checked: boolean) => {
+                    const next = checked
+                      ? Array.from(new Set([...selectedDocs, opt]))
+                      : selectedDocs.filter(x => x !== opt);
+                    handleChange('documentsVerifiedSelected', next);
+                  };
+                  const hasOther = selectedDocs.includes('Other');
 
-            <Field label="8. Construction as per approved Building plan/Bye Laws">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.constructionCompliance || ''}
-                onChange={e => handleChange('constructionCompliance', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="Bye Laws / Approved Plan"
-              />
-            </Field>
+                  return (
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 p-3 rounded-lg border border-gray-300 bg-white">
+                        {[...SMFG_PROPERTY_DOCS_OPTIONS, 'Other'].map(opt => (
+                          <SMFGInlineCheckbox
+                            key={opt}
+                            label={opt}
+                            checked={selectedDocs.includes(opt)}
+                            onChange={checked => toggleDoc(opt, checked)}
+                            disabled={isReadOnly}
+                          />
+                        ))}
+                      </div>
+                      {hasOther && (
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                          value={fields.documentsVerifiedOther || ''}
+                          onChange={e =>
+                            handleChange('documentsVerifiedOther', e.target.value)
+                          }
+                          disabled={isReadOnly}
+                          placeholder="Specify other verified property documents..."
+                        />
+                      )}
+                    </div>
+                  );
+                })()}
+              </Field>
 
-            <Field label="9. Permissible usage allows as per master plan">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.permissibleUsage || ''}
-                onChange={e => handleChange('permissibleUsage', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="Master Plan not Publish"
-              />
-            </Field>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                <Field label={<span className="text-[#1F2937]">7. Ownership type</span>}>
+                  <div className="p-2.5 rounded-lg border border-gray-300 bg-white">
+                    <SMFGRadioGroup
+                      name="smfgOwnershipType"
+                      options={['Freehold', 'Leasehold']}
+                      value={fields.ownershipType || 'Freehold'}
+                      onChange={val => handleChange('ownershipType', val)}
+                      disabled={isReadOnly}
+                    />
+                  </div>
+                </Field>
 
-            <Field label="10. Is the property in demolition list">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.demolitionList || ''}
-                onChange={e => handleChange('demolitionList', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="Not observed"
-              />
-            </Field>
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        8. Construction as per approved Building plan/Bye Laws
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.constructionComplianceNA}
+                        onChange={checked =>
+                          handleChange('constructionComplianceNA', checked)
+                        }
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.constructionCompliance || ''}
+                    options={SMFG_CONSTRUCTION_COMPLIANCE_OPTIONS}
+                    onChange={val => handleChange('constructionCompliance', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.constructionComplianceNA}
+                    placeholder="-- Select Compliance --"
+                    customPlaceholder="Enter custom construction compliance..."
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        9. Permissible usage allows as per master plan
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.permissibleUsageNA}
+                        onChange={checked => handleChange('permissibleUsageNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.permissibleUsage || ''}
+                    options={SMFG_PERMISSIBLE_USAGE_OPTIONS}
+                    onChange={val => handleChange('permissibleUsage', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.permissibleUsageNA}
+                    placeholder="-- Select Permissible Usage --"
+                    customPlaceholder="Enter custom permissible usage..."
+                  />
+                </Field>
+              </div>
+
+              <Field
+                label={
+                  <span className="text-[#1F2937]">
+                    10. Is the property in demolition list, if yes Details
+                  </span>
+                }
+              >
+                <div className="space-y-3">
+                  <div className="p-2.5 rounded-lg border border-gray-300 bg-white">
+                    <SMFGRadioGroup
+                      name="smfgDemolitionListChoice"
+                      options={['Not observed', 'No', 'Yes']}
+                      value={fields.demolitionListChoice || 'Not observed'}
+                      onChange={val => handleChange('demolitionListChoice', val)}
+                      disabled={isReadOnly}
+                    />
+                  </div>
+                  {fields.demolitionListChoice === 'Yes' && (
+                    <SMFGAutoTextarea
+                      value={fields.demolitionListDetails || ''}
+                      onChange={val => handleChange('demolitionListDetails', val)}
+                      disabled={isReadOnly}
+                      placeholder="Enter demolition list details..."
+                    />
+                  )}
+                </div>
+              </Field>
+            </div>
+
+            {/* Table: 11. Boundaries as Per Documents & Site: (Light Lime #F9FBE7) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#F9FBE7', borderColor: '#E6EE9C' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937]">
+                11. Boundaries as Per Documents &amp; Site:
+              </h3>
+
+              <div className="overflow-x-auto rounded-lg border border-gray-300 bg-white">
+                <table className="w-full text-xs text-left border-collapse min-w-[720px]">
+                  <thead className="bg-lime-100/70 font-bold text-[#1F2937]">
+                    <tr>
+                      <th className="border-b border-r border-gray-300 p-2.5 w-48">
+                        Schedule
+                      </th>
+                      {SMFG_BOUNDARY_DIRECTIONS.map(dir => (
+                        <th
+                          key={dir.id}
+                          className="border-b border-r last:border-r-0 border-gray-300 p-2.5"
+                        >
+                          {dir.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {SMFG_BOUNDARY_ROWS.map(row => (
+                      <tr key={row.id}>
+                        <td className="border-r border-gray-300 p-2.5 font-semibold align-top">
+                          <div className="space-y-1.5">
+                            <div>{row.label}</div>
+                            <SMFGNaCheckbox
+                              checked={!!fields[row.rowNaKey]}
+                              onChange={checked => handleChange(row.rowNaKey, checked)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </td>
+                        {SMFG_BOUNDARY_DIRECTIONS.map(dir => {
+                          const cellKey = row.cells[dir.id];
+                          const naKey = `${cellKey}NA`;
+                          const isCellNA = !!fields[naKey];
+                          return (
+                            <td
+                              key={cellKey}
+                              className="border-r last:border-r-0 border-gray-300 p-2 align-top"
+                            >
+                              <div className="space-y-1.5">
+                                <input
+                                  type="text"
+                                  className="w-full px-2.5 py-1.5 rounded-md border border-gray-300 !bg-white !text-[#1F2937] text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                                  value={isCellNA ? 'NA' : (fields[cellKey] || '')}
+                                  onChange={e => handleChange(cellKey, e.target.value)}
+                                  disabled={isReadOnly || isCellNA}
+                                  placeholder={dir.label}
+                                />
+                                <SMFGNaCheckbox
+                                  checked={isCellNA}
+                                  onChange={checked => handleChange(naKey, checked)}
+                                  disabled={isReadOnly}
+                                />
+                              </div>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <Field label={<span className="text-[#1F2937]">Boundaries Matching</span>}>
+                <div className="grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)] gap-3 items-center">
+                  <div className="p-2.5 rounded-lg border border-gray-300 bg-white">
+                    <SMFGRadioGroup
+                      name="smfgBoundariesMatchingChoice"
+                      options={['Yes', 'No']}
+                      value={fields.boundariesMatchingChoice || 'Yes'}
+                      onChange={val => handleChange('boundariesMatchingChoice', val)}
+                      disabled={isReadOnly}
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                    value={fields.boundariesMatchingRemarks || ''}
+                    onChange={e =>
+                      handleChange('boundariesMatchingRemarks', e.target.value)
+                    }
+                    disabled={isReadOnly}
+                    placeholder="e.g. Boundary is matching as per documents"
+                  />
+                </div>
+              </Field>
+            </div>
+
+            {/* Container: 12. Occupant (Light Amber #FFF8E1) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#FFF8E1', borderColor: '#FFE082' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937]">12. Occupant</h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                <Field
+                  label={
+                    <span className="text-[#1F2937]">Vacant/Occupied/Tenant</span>
+                  }
+                >
+                  <div className="p-2.5 rounded-lg border border-gray-300 bg-white">
+                    <SMFGRadioGroup
+                      name="smfgOccupancyStatus"
+                      options={['Vacant', 'Occupied', 'Tenant']}
+                      value={fields.occupancyStatus || 'Occupied'}
+                      onChange={val => handleChange('occupancyStatus', val)}
+                      disabled={isReadOnly}
+                    />
+                  </div>
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">Name of Occupant</span>
+                      <div className="flex items-center gap-3">
+                        <SMFGInlineCheckbox
+                          label="Self occupied"
+                          checked={!!fields.occupantNameSelfOccupied}
+                          onChange={checked =>
+                            handleChange('occupantNameSelfOccupied', checked)
+                          }
+                          disabled={isReadOnly}
+                        />
+                        <SMFGNaCheckbox
+                          checked={!!fields.occupantNameNA}
+                          onChange={checked => handleChange('occupantNameNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={fields.occupantNameNA ? 'NA' : (fields.occupantName || '')}
+                    onChange={e => handleChange('occupantName', e.target.value)}
+                    disabled={isReadOnly || !!fields.occupantNameNA}
+                    placeholder="Enter Name of Occupant"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">Occupied from</span>
+                      <div className="flex items-center gap-3">
+                        <SMFGInlineCheckbox
+                          label="Self occupied"
+                          checked={!!fields.occupiedFromSelfOccupied}
+                          onChange={checked =>
+                            handleChange('occupiedFromSelfOccupied', checked)
+                          }
+                          disabled={isReadOnly}
+                        />
+                        <SMFGNaCheckbox
+                          checked={!!fields.occupiedFromNA}
+                          onChange={checked => handleChange('occupiedFromNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={fields.occupiedFromNA ? 'NA' : (fields.occupiedFrom || '')}
+                    onChange={e => handleChange('occupiedFrom', e.target.value)}
+                    disabled={isReadOnly || !!fields.occupiedFromNA}
+                    placeholder="e.g. Since 2020 or Self occupied"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">Relation with applicant</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.occupantRelationNA}
+                        onChange={checked => handleChange('occupantRelationNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.occupantRelation || ''}
+                    options={SMFG_OCCUPANT_RELATION_OPTIONS}
+                    onChange={val => handleChange('occupantRelation', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.occupantRelationNA}
+                    placeholder="-- Select Relation --"
+                    customPlaceholder="Enter custom relation..."
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Container: 13. Building details (Light Deep Purple #EDE7F6) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#EDE7F6', borderColor: '#D1C4E9' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937]">13. Building details</h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                <Field
+                  label={<span className="text-[#1F2937]">Property Demarcation</span>}
+                >
+                  <div className="p-2.5 rounded-lg border border-gray-300 bg-white">
+                    <SMFGRadioGroup
+                      name="smfgPropertyDemarcation"
+                      options={['Yes', 'No']}
+                      value={fields.propertyDemarcation || 'Yes'}
+                      onChange={val => handleChange('propertyDemarcation', val)}
+                      disabled={isReadOnly}
+                    />
+                  </div>
+                </Field>
+
+                <div className="md:col-span-2">
+                  {(() => {
+                    const isIdentLocked = !fields.identifiedThroughEditOn;
+                    const identTooltip =
+                      'Prefill from section 2, "Contacted Person at site (ID proof details)"';
+                    return (
+                      <Field
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">
+                              Property Identified through
+                            </span>
+                            <SMFGEditSwitch
+                              checked={!!fields.identifiedThroughEditOn}
+                              onToggle={next =>
+                                handleChange('identifiedThroughEditOn', next)
+                              }
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <SMFGLockInputWrapper
+                          locked={isIdentLocked}
+                          tooltip={identTooltip}
+                          isTextarea={true}
+                        >
+                          <SMFGAutoTextarea
+                            value={fields.identifiedThrough || ''}
+                            onChange={val => handleChange('identifiedThrough', val)}
+                            disabled={isReadOnly}
+                            readOnly={isIdentLocked}
+                            title={isIdentLocked ? identTooltip : undefined}
+                            className={isIdentLocked ? 'pr-9' : ''}
+                            placeholder="Identified through contact person / owner..."
+                          />
+                        </SMFGLockInputWrapper>
+                      </Field>
+                    );
+                  })()}
+                </div>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">Type of structure</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.structureTypeNA}
+                        onChange={checked => handleChange('structureTypeNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.structureType || ''}
+                    options={SMFG_STRUCTURE_TYPE_OPTIONS}
+                    onChange={val => handleChange('structureType', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.structureTypeNA}
+                    placeholder="-- Select Structure Type --"
+                    customPlaceholder="Enter custom structure type..."
+                  />
+                </Field>
+
+                <Field label={<span className="text-[#1F2937]">Plot Area</span>}>
+                  <div className="grid grid-cols-[minmax(0,1fr)_105px] gap-2">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                      value={fields.plotArea || ''}
+                      onChange={e =>
+                        handleChange('plotArea', sanitizePositiveFloat(e.target.value))
+                      }
+                      disabled={isReadOnly}
+                      placeholder="Numeric area"
+                    />
+                    <select
+                      className="w-full px-2.5 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                      value={fields.plotAreaUnit || 'sqft'}
+                      onChange={e => handleChange('plotAreaUnit', e.target.value)}
+                      disabled={isReadOnly}
+                    >
+                      {SMFG_PLOT_AREA_UNITS.map(u => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">No. of Floors</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.noOfFloorsNA}
+                        onChange={checked => handleChange('noOfFloorsNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.noOfFloors || ''}
+                    options={SMFG_NO_OF_FLOORS_OPTIONS}
+                    onChange={val => handleChange('noOfFloors', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.noOfFloorsNA}
+                    placeholder="-- Select Floors --"
+                    customPlaceholder="Enter custom no. of floors..."
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">Floor Valued</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.floorValuedNA}
+                        onChange={checked => handleChange('floorValuedNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.floorValued || ''}
+                    options={SMFG_FLOOR_VALUED_OPTIONS}
+                    onChange={val => handleChange('floorValued', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.floorValuedNA}
+                    placeholder="-- Select Floor Valued --"
+                    customPlaceholder="Enter custom floor valued..."
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">No of unit per floor</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.unitsPerFloorNA}
+                        onChange={checked => handleChange('unitsPerFloorNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={fields.unitsPerFloorNA ? 'NA' : (fields.unitsPerFloor || '')}
+                    onChange={e =>
+                      handleChange(
+                        'unitsPerFloor',
+                        sanitizePositiveFloat(e.target.value)
+                      )
+                    }
+                    disabled={isReadOnly || !!fields.unitsPerFloorNA}
+                    placeholder="e.g. 1"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">No. of lifts</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.liftsCountNA}
+                        onChange={checked => handleChange('liftsCountNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={fields.liftsCountNA ? 'NA' : (fields.liftsCount || '')}
+                    onChange={e =>
+                      handleChange(
+                        'liftsCount',
+                        sanitizePositiveFloat(e.target.value)
+                      )
+                    }
+                    disabled={isReadOnly || !!fields.liftsCountNA}
+                    placeholder="e.g. 0 or NA"
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Container: 14. Unit details (Light Sky Blue #E1F5FE) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#E1F5FE', borderColor: '#B3E5FC' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937]">14. Unit details</h3>
+
+              <Field
+                label={
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <span className="text-[#1F2937]">No. of rooms</span>
+                    <SMFGNaCheckbox
+                      checked={!!fields.unitRoomsNA}
+                      onChange={checked => handleChange('unitRoomsNA', checked)}
+                      disabled={isReadOnly}
+                    />
+                  </div>
+                }
+              >
+                <SMFGAutoTextarea
+                  value={fields.unitRoomsNA ? 'NA' : (fields.unitRooms || '')}
+                  onChange={val => handleChange('unitRooms', val)}
+                  disabled={isReadOnly || !!fields.unitRoomsNA}
+                  className={fields.unitRoomsNA ? 'text-gray-500' : ''}
+                  placeholder="e.g. GF:- 3-Room, 1-Toilets, 1-Hall, 1-Kitchen"
+                />
+              </Field>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        Super Built up area (Permissible Area)
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.sbuaPermissibleNA}
+                        onChange={checked => handleChange('sbuaPermissibleNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={
+                      fields.sbuaPermissibleNA ? 'NA' : (fields.sbuaPermissible || '')
+                    }
+                    onChange={e =>
+                      handleChange(
+                        'sbuaPermissible',
+                        sanitizePositiveFloat(e.target.value)
+                      )
+                    }
+                    disabled={isReadOnly || !!fields.sbuaPermissibleNA}
+                    placeholder="Numeric SBUA"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        Carpet area (Of Actual Area)
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.carpetAreaNA}
+                        onChange={checked => handleChange('carpetAreaNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={fields.carpetAreaNA ? 'NA' : (fields.carpetArea || '')}
+                    onChange={e => handleChange('carpetArea', e.target.value)}
+                    disabled={isReadOnly || !!fields.carpetAreaNA}
+                    placeholder="e.g. 950 Sq.ft."
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        Remarks on view from property
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.viewRemarksNA}
+                        onChange={checked => handleChange('viewRemarksNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={fields.viewRemarksNA ? 'NA' : (fields.viewRemarks || '')}
+                    onChange={e => handleChange('viewRemarks', e.target.value)}
+                    disabled={isReadOnly || !!fields.viewRemarksNA}
+                    placeholder="e.g. Normal / Open Road View"
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Container: Quality, Age & Location (No Heading - Light Mint Green #E0F2E9) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#E0F2E9', borderColor: '#B7E4C7' }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        15. Quality of construction
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.constructionQualityNA}
+                        onChange={checked =>
+                          handleChange('constructionQualityNA', checked)
+                        }
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <div className="p-2.5 rounded-lg border border-gray-300 bg-white">
+                    <SMFGRadioGroup
+                      name="smfgConstructionQuality"
+                      options={['Good', 'Average', 'Poor']}
+                      value={
+                        fields.constructionQualityNA
+                          ? ''
+                          : fields.constructionQuality || 'Good'
+                      }
+                      onChange={val => handleChange('constructionQuality', val)}
+                      disabled={isReadOnly || !!fields.constructionQualityNA}
+                    />
+                  </div>
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">15. Interiors/Exteriors</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.interiorsExteriorsNA}
+                        onChange={checked =>
+                          handleChange('interiorsExteriorsNA', checked)
+                        }
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <div className="p-2.5 rounded-lg border border-gray-300 bg-white">
+                    <SMFGRadioGroup
+                      name="smfgInteriorsExteriors"
+                      options={['Good', 'Average', 'Poor']}
+                      value={
+                        fields.interiorsExteriorsNA
+                          ? ''
+                          : fields.interiorsExteriors || 'Good'
+                      }
+                      onChange={val => handleChange('interiorsExteriors', val)}
+                      disabled={isReadOnly || !!fields.interiorsExteriorsNA}
+                    />
+                  </div>
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">16. Age of the property</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.propertyAgeNA}
+                        onChange={checked => handleChange('propertyAgeNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGAffixInput
+                    value={fields.propertyAgeNA ? 'NA' : (fields.propertyAge || '')}
+                    onChange={val =>
+                      handleChange('propertyAge', sanitizePositiveFloat(val))
+                    }
+                    disabled={isReadOnly || !!fields.propertyAgeNA}
+                    inputMode="decimal"
+                    suffix={fields.propertyAgeNA ? undefined : 'Years'}
+                    placeholder="Age"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <span className="text-[#1F2937]">
+                      Location — Type (Comm., Res, Ind, Mix)
+                    </span>
+                  }
+                >
+                  <select
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                    value={fields.localityType || 'Residential'}
+                    onChange={e => handleChange('localityType', e.target.value)}
+                    disabled={isReadOnly}
+                  >
+                    {SMFG_LOCALITY_TYPE_OPTIONS.map(opt => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field
+                  label={
+                    <span className="text-[#1F2937]">
+                      Location — Class of Locality
+                    </span>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.localityClass || ''}
+                    options={SMFG_LOCALITY_CLASS_OPTIONS}
+                    onChange={val => handleChange('localityClass', val)}
+                    disabled={isReadOnly}
+                    placeholder="-- Select Class of Locality --"
+                    customPlaceholder="Enter custom class of locality..."
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <span className="text-[#1F2937]">
+                      Location — Site is (Dev, Under Dev)
+                    </span>
+                  }
+                >
+                  <div className="p-2.5 rounded-lg border border-gray-300 bg-white">
+                    <SMFGRadioGroup
+                      name="smfgSiteDevStatus"
+                      options={['Developed', 'Developing', 'Under Dev']}
+                      value={fields.siteDevStatus || 'Developing'}
+                      onChange={val => handleChange('siteDevStatus', val)}
+                      disabled={isReadOnly}
+                    />
+                  </div>
+                </Field>
+              </div>
+
+              <Field
+                label={
+                  <span className="text-[#1F2937]">
+                    Location — Proximity to civic amenities/public transport
+                  </span>
+                }
+              >
+                <SMFGAutoTextarea
+                  value={fields.proximityAmenities || ''}
+                  onChange={val => handleChange('proximityAmenities', val)}
+                  disabled={isReadOnly}
+                  placeholder="Enter distance/proximity to schools, hospitals, market, public transport..."
+                />
+              </Field>
+            </div>
+
+            {/* Container: Vicinity, Municipal Limits, Access & Marketability (No Heading - Light Peach #FBE9E7) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#FBE9E7', borderColor: '#FFCCBC' }}
+            >
+              <Field
+                label={
+                  <span className="text-[#1F2937]">17. Close Vicinity/Landmark</span>
+                }
+              >
+                <SMFGAutoTextarea
+                  value={fields.landmark || ''}
+                  onChange={val => handleChange('landmark', val)}
+                  disabled={isReadOnly}
+                  placeholder="Enter close vicinity / landmark..."
+                />
+              </Field>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                <Field
+                  label={
+                    <span className="text-[#1F2937]">
+                      18. Property within municipal Limits
+                    </span>
+                  }
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] gap-2.5 items-center">
+                    <div className="p-2.5 rounded-lg border border-gray-300 bg-white">
+                      <SMFGRadioGroup
+                        name="smfgMunicipalLimitsChoice"
+                        options={['Yes', 'No']}
+                        value={fields.municipalLimitsChoice || 'Yes'}
+                        onChange={val => handleChange('municipalLimitsChoice', val)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                      value={fields.municipalLimitsDetails || ''}
+                      onChange={e =>
+                        handleChange('municipalLimitsDetails', e.target.value)
+                      }
+                      disabled={isReadOnly}
+                      placeholder="GP / Limit details (e.g. BMC / BDA Limit)"
+                    />
+                  </div>
+                </Field>
+
+                {(() => {
+                  const isMunNA = !!fields.municipalityNameNA;
+                  const isMunLocked = !isMunNA && !fields.municipalityNameEditOn;
+                  const munTooltip =
+                    'Prefill from section 3, "18. Property within municipal Limits"';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            18. Name of Municipal Corporation
+                          </span>
+                          <div className="flex items-center gap-2.5">
+                            <SMFGEditSwitch
+                              checked={!!fields.municipalityNameEditOn}
+                              onToggle={next =>
+                                handleChange('municipalityNameEditOn', next)
+                              }
+                              disabled={isReadOnly || isMunNA}
+                            />
+                            <SMFGNaCheckbox
+                              checked={isMunNA}
+                              onChange={checked =>
+                                handleChange('municipalityNameNA', checked)
+                              }
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </div>
+                      }
+                    >
+                      <SMFGLockInputWrapper locked={isMunLocked} tooltip={munTooltip}>
+                        <input
+                          type="text"
+                          className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 transition-all ${
+                            isMunLocked ? 'pr-9 cursor-not-allowed' : ''
+                          } ${isReadOnly || isMunNA ? 'cursor-not-allowed' : ''}`}
+                          value={isMunNA ? 'NA' : (fields.municipalityName || '')}
+                          onChange={e => handleChange('municipalityName', e.target.value)}
+                          disabled={isReadOnly || isMunNA}
+                          readOnly={isMunLocked}
+                          title={isMunLocked ? munTooltip : undefined}
+                          placeholder="Name of Municipal Corporation / GP"
+                        />
+                      </SMFGLockInputWrapper>
+                    </Field>
+                  );
+                })()}
+
+                <Field label={<span className="text-[#1F2937]">19. Site Access</span>}>
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                    value={fields.siteAccessRoad || ''}
+                    onChange={e => handleChange('siteAccessRoad', e.target.value)}
+                    disabled={isReadOnly}
+                    placeholder="e.g. 20- Feet Wide Road"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <span className="text-[#1F2937]">
+                      19. Availability of basic amenities (Water, Sewer, Electrical, Road)
+                    </span>
+                  }
+                >
+                  <div className="space-y-2">
+                    <div className="p-2.5 rounded-lg border border-gray-300 bg-white flex flex-wrap items-center justify-between gap-3">
+                      <SMFGRadioGroup
+                        name="smfgBasicAmenitiesChoice"
+                        options={['Yes', 'No']}
+                        value={fields.basicAmenitiesChoice || 'Yes'}
+                        onChange={val => handleChange('basicAmenitiesChoice', val)}
+                        disabled={isReadOnly}
+                      />
+                      <div className="flex flex-wrap items-center gap-3">
+                        {SMFG_BASIC_AMENITIES_OPTIONS.map(opt => {
+                          const selectedAmen: string[] = Array.isArray(
+                            fields.basicAmenitiesSelected
+                          )
+                            ? fields.basicAmenitiesSelected
+                            : [];
+                          return (
+                            <SMFGInlineCheckbox
+                              key={opt}
+                              label={opt}
+                              checked={selectedAmen.includes(opt)}
+                              onChange={checked => {
+                                const next = checked
+                                  ? Array.from(new Set([...selectedAmen, opt]))
+                                  : selectedAmen.filter(x => x !== opt);
+                                handleChange('basicAmenitiesSelected', next);
+                              }}
+                              disabled={isReadOnly}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </Field>
+
+                <Field
+                  label={<span className="text-[#1F2937]">20. Marketability</span>}
+                >
+                  <div className="p-2.5 rounded-lg border border-gray-300 bg-white">
+                    <SMFGRadioGroup
+                      name="smfgMarketability"
+                      options={['Good', 'Average', 'Poor']}
+                      value={fields.marketability || 'Good'}
+                      onChange={val => handleChange('marketability', val)}
+                      disabled={isReadOnly}
+                    />
+                  </div>
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        20. Electricity Meter No.
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <SMFGInlineCheckbox
+                          label="Not seen"
+                          checked={!!fields.electricityMeterNotSeen}
+                          onChange={checked =>
+                            handleChange('electricityMeterNotSeen', checked)
+                          }
+                          disabled={isReadOnly}
+                        />
+                        <SMFGNaCheckbox
+                          checked={!!fields.electricityMeterNoNA}
+                          onChange={checked =>
+                            handleChange('electricityMeterNoNA', checked)
+                          }
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={
+                      fields.electricityMeterNoNA ? 'NA' : (fields.electricityMeterNo || '')
+                    }
+                    onChange={e => handleChange('electricityMeterNo', e.target.value)}
+                    disabled={isReadOnly || !!fields.electricityMeterNoNA}
+                    placeholder="Enter Electricity Meter No."
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Table: 21. Floor Wise Area (In Sqft.) (Light Lavender #F1E6FF) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#F1E6FF', borderColor: '#D8B4FE' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937]">
+                21. Floor Wise Area (In Sqft.)
+              </h3>
+
+              <div className="overflow-x-auto rounded-lg border border-gray-300 bg-white">
+                <table className="w-full text-xs text-left border-collapse min-w-[780px]">
+                  <thead className="bg-purple-100/70 font-bold text-[#1F2937]">
+                    <tr>
+                      <th className="border-b border-r border-gray-300 p-2.5 w-44">
+                        Area&apos;s
+                      </th>
+                      {SMFG_FLOOR_AREA_COLS.map(col => (
+                        <th
+                          key={col.id}
+                          className="border-b border-r last:border-r-0 border-gray-300 p-2.5"
+                        >
+                          {col.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {SMFG_FLOOR_AREA_ROWS.map(row => (
+                      <tr key={row.id}>
+                        <td className="border-r border-gray-300 p-2.5 font-semibold align-middle">
+                          {row.label}
+                        </td>
+                        {SMFG_FLOOR_AREA_COLS.map(col => {
+                          const cellKey = `${row.prefix}${col.id}`;
+                          const naKey = `${cellKey}NA`;
+                          const isCellNA = !!fields[naKey];
+                          return (
+                            <td
+                              key={cellKey}
+                              className="border-r last:border-r-0 border-gray-300 p-2 align-top"
+                            >
+                              <div className="space-y-1.5">
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  className="w-full px-2.5 py-1.5 rounded-md border border-gray-300 !bg-white !text-[#1F2937] text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                                  value={isCellNA ? 'NA' : (fields[cellKey] || '')}
+                                  onChange={e =>
+                                    handleChange(
+                                      cellKey,
+                                      sanitizePositiveFloat(e.target.value)
+                                    )
+                                  }
+                                  disabled={isReadOnly || isCellNA}
+                                  placeholder="0"
+                                />
+                                <SMFGNaCheckbox
+                                  checked={isCellNA}
+                                  onChange={checked => handleChange(naKey, checked)}
+                                  disabled={isReadOnly}
+                                />
+                              </div>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                {(() => {
+                  const isLocked = !fields.totalActualBuaEditOn;
+                  const tooltip =
+                    'Auto calculating from Base. (Actual BUA) + Stilt (Actual BUA) + Ground (Actual BUA) + First (Actual BUA) + Second (Actual BUA) + Third/above (Actual BUA)';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            Total Actual (In Sqft) (GF)
+                          </span>
+                          <SMFGEditSwitch
+                            checked={!!fields.totalActualBuaEditOn}
+                            onToggle={next =>
+                              handleChange('totalActualBuaEditOn', next)
+                            }
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <SMFGLockInputWrapper locked={isLocked} tooltip={tooltip}>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                            isLocked ? 'pr-9 cursor-not-allowed' : ''
+                          } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                          value={fields.totalActualBua || ''}
+                          onChange={e =>
+                            handleChange(
+                              'totalActualBua',
+                              sanitizePositiveFloat(e.target.value)
+                            )
+                          }
+                          disabled={isReadOnly}
+                          readOnly={isLocked}
+                          title={isLocked ? tooltip : undefined}
+                          placeholder="Auto total"
+                        />
+                      </SMFGLockInputWrapper>
+                    </Field>
+                  );
+                })()}
+
+                {(() => {
+                  const isNA = !!fields.totalPermissibleBuaNA;
+                  const isLocked = !isNA && !fields.totalPermissibleBuaEditOn;
+                  const tooltip =
+                    'Auto calculating from Base. (Permissible) + Stilt (Permissible) + Ground (Permissible) + First (Permissible) + Second (Permissible) + Third/above (Permissible)';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            Total Permissible (In Sqft)
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <SMFGEditSwitch
+                              checked={!!fields.totalPermissibleBuaEditOn}
+                              onToggle={next =>
+                                handleChange('totalPermissibleBuaEditOn', next)
+                              }
+                              disabled={isReadOnly || isNA}
+                            />
+                            <SMFGNaCheckbox
+                              checked={isNA}
+                              onChange={checked =>
+                                handleChange('totalPermissibleBuaNA', checked)
+                              }
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </div>
+                      }
+                    >
+                      <SMFGLockInputWrapper locked={isLocked} tooltip={tooltip}>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 transition-all ${
+                            isLocked ? 'pr-9 cursor-not-allowed' : ''
+                          } ${isReadOnly || isNA ? 'cursor-not-allowed' : ''}`}
+                          value={isNA ? 'NA' : (fields.totalPermissibleBua || '')}
+                          onChange={e =>
+                            handleChange(
+                              'totalPermissibleBua',
+                              sanitizePositiveFloat(e.target.value)
+                            )
+                          }
+                          disabled={isReadOnly || isNA}
+                          readOnly={isLocked}
+                          title={isLocked ? tooltip : undefined}
+                          placeholder="Auto total"
+                        />
+                      </SMFGLockInputWrapper>
+                    </Field>
+                  );
+                })()}
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">Saleable (In Sqft)</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.saleableAreaNA}
+                        onChange={checked => handleChange('saleableAreaNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={fields.saleableAreaNA ? 'NA' : (fields.saleableArea || '')}
+                    onChange={e =>
+                      handleChange(
+                        'saleableArea',
+                        sanitizePositiveFloat(e.target.value)
+                      )
+                    }
+                    disabled={isReadOnly || !!fields.saleableAreaNA}
+                    placeholder="Numeric area"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        Composite Extra Coverage&apos;s
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.compositeExtraCoverageNA}
+                        onChange={checked =>
+                          handleChange('compositeExtraCoverageNA', checked)
+                        }
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={
+                      fields.compositeExtraCoverageNA
+                        ? 'NA'
+                        : (fields.compositeExtraCoverage || '')
+                    }
+                    onChange={e =>
+                      handleChange('compositeExtraCoverage', e.target.value)
+                    }
+                    disabled={isReadOnly || !!fields.compositeExtraCoverageNA}
+                    placeholder="e.g. 0%"
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Table: 22. (A)Description of Constructed Area and Rates (Light Coral #FFE8E5) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#FFE8E5', borderColor: '#FECDD3' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937]">
+                22. (A)Description of Constructed Area and Rates
+              </h3>
+
+              {/* Row 1: Land */}
+              <div className="rounded-lg border border-rose-200 bg-white/80 p-4 space-y-3">
+                <p className="text-xs font-bold text-[#1F2937]">
+                  Land (sqyds.).....(i)(As per Sale deed)
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                  {(() => {
+                    const isLocked = !fields.landAreaEditOn;
+                    const tooltip = 'Prefill from section 3, "Plot Area"';
+                    return (
+                      <Field
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">Area</span>
+                            <SMFGEditSwitch
+                              checked={!!fields.landAreaEditOn}
+                              onToggle={next => handleChange('landAreaEditOn', next)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <SMFGLockInputWrapper locked={isLocked} tooltip={tooltip}>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                              isLocked ? 'pr-9 cursor-not-allowed' : ''
+                            } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                            value={fields.landArea || ''}
+                            onChange={e =>
+                              handleChange(
+                                'landArea',
+                                sanitizePositiveFloat(e.target.value)
+                              )
+                            }
+                            disabled={isReadOnly}
+                            readOnly={isLocked}
+                            title={isLocked ? tooltip : undefined}
+                            placeholder="Land Area"
+                          />
+                        </SMFGLockInputWrapper>
+                      </Field>
+                    );
+                  })()}
+
+                  <Field label={<span className="text-[#1F2937]">Rate (in Rs.)</span>}>
+                    <SMFGAffixInput
+                      value={fields.landRate || ''}
+                      onChange={val =>
+                        handleChange('landRate', sanitizePositiveFloat(val))
+                      }
+                      disabled={isReadOnly}
+                      prefix="Rs."
+                      inputMode="decimal"
+                      placeholder="Land Rate"
+                    />
+                  </Field>
+
+                  {(() => {
+                    const isLocked = !fields.landValueEditOn;
+                    const tooltip =
+                      'Auto calculating from Land Area * Land Rate (in Rs.)';
+                    return (
+                      <Field
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">Amount (in Rs.)</span>
+                            <SMFGEditSwitch
+                              checked={!!fields.landValueEditOn}
+                              onToggle={next => handleChange('landValueEditOn', next)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <SMFGAffixInput
+                          value={fields.landValue || ''}
+                          onChange={val =>
+                            handleChange('landValue', sanitizePositiveFloat(val))
+                          }
+                          disabled={isReadOnly}
+                          readOnly={isLocked}
+                          locked={isLocked}
+                          tooltip={tooltip}
+                          prefix="Rs."
+                          inputMode="decimal"
+                          className="font-bold"
+                          placeholder="Auto calculated"
+                        />
+                      </Field>
+                    );
+                  })()}
+                </div>
+              </div>
+
+              {/* Row 2: Construction */}
+              <div className="rounded-lg border border-rose-200 bg-white/80 p-4 space-y-3">
+                <p className="text-xs font-bold text-[#1F2937]">
+                  Construction /Composite Rate (sqft) Measured BUA ......(A) (RCC GF)
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                  {(() => {
+                    const isNA = !!fields.constAreaNA;
+                    const isLocked = !isNA && !fields.constAreaEditOn;
+                    const tooltip =
+                      'Prefill from section 3, "Total Actual (In Sqft) (GF)"';
+                    return (
+                      <Field
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">Area</span>
+                            <div className="flex items-center gap-2">
+                              <SMFGEditSwitch
+                                checked={!!fields.constAreaEditOn}
+                                onToggle={next => handleChange('constAreaEditOn', next)}
+                                disabled={isReadOnly || isNA}
+                              />
+                              <SMFGNaCheckbox
+                                checked={isNA}
+                                onChange={checked => handleChange('constAreaNA', checked)}
+                                disabled={isReadOnly}
+                              />
+                            </div>
+                          </div>
+                        }
+                      >
+                        <SMFGLockInputWrapper locked={isLocked} tooltip={tooltip}>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 transition-all ${
+                              isLocked ? 'pr-9 cursor-not-allowed' : ''
+                            } ${isReadOnly || isNA ? 'cursor-not-allowed' : ''}`}
+                            value={isNA ? 'NA' : (fields.constArea || '')}
+                            onChange={e =>
+                              handleChange(
+                                'constArea',
+                                sanitizePositiveFloat(e.target.value)
+                              )
+                            }
+                            disabled={isReadOnly || isNA}
+                            readOnly={isLocked}
+                            title={isLocked ? tooltip : undefined}
+                            placeholder="Construction Area"
+                          />
+                        </SMFGLockInputWrapper>
+                      </Field>
+                    );
+                  })()}
+
+                  <Field
+                    label={
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">Rate (in Rs.)</span>
+                        <SMFGNaCheckbox
+                          checked={!!fields.constRateNA}
+                          onChange={checked => handleChange('constRateNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    }
+                  >
+                    <SMFGAffixInput
+                      value={fields.constRateNA ? 'NA' : (fields.constRate || '')}
+                      onChange={val =>
+                        handleChange('constRate', sanitizePositiveFloat(val))
+                      }
+                      disabled={isReadOnly || !!fields.constRateNA}
+                      prefix={fields.constRateNA ? undefined : 'Rs.'}
+                      inputMode="decimal"
+                      placeholder="Construction Rate"
+                    />
+                  </Field>
+
+                  {(() => {
+                    const isLocked = !fields.constAmountEditOn;
+                    const tooltip =
+                      'Auto calculating from Construction Area * Construction Rate (in Rs.)';
+                    return (
+                      <Field
+                        label={
+                          <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                            <span className="text-[#1F2937]">Amount (in Rs.)</span>
+                            <SMFGEditSwitch
+                              checked={!!fields.constAmountEditOn}
+                              onToggle={next => handleChange('constAmountEditOn', next)}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        }
+                      >
+                        <SMFGAffixInput
+                          value={fields.constAmount || ''}
+                          onChange={val =>
+                            handleChange('constAmount', sanitizePositiveFloat(val))
+                          }
+                          disabled={isReadOnly}
+                          readOnly={isLocked}
+                          locked={isLocked}
+                          tooltip={tooltip}
+                          prefix="Rs."
+                          inputMode="decimal"
+                          className="font-bold"
+                          placeholder="Auto calculated"
+                        />
+                      </Field>
+                    );
+                  })()}
+                </div>
+              </div>
+
+              {/* Additional Fields */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">Stage of construction</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.stageOfConstructionNA}
+                        onChange={checked =>
+                          handleChange('stageOfConstructionNA', checked)
+                        }
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={
+                      fields.stageOfConstructionNA
+                        ? 'NA'
+                        : (fields.stageOfConstruction || '')
+                    }
+                    onChange={e =>
+                      handleChange('stageOfConstruction', e.target.value)
+                    }
+                    disabled={isReadOnly || !!fields.stageOfConstructionNA}
+                    placeholder="e.g. 100%"
+                  />
+                </Field>
+
+                {(() => {
+                  const isNA = !!fields.stagePercentNA;
+                  const isLocked = !isNA && !fields.stagePercentEditOn;
+                  const tooltip = 'Prefill from section 3, "Stage of construction"';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">Stage %</span>
+                          <div className="flex items-center gap-2">
+                            <SMFGEditSwitch
+                              checked={!!fields.stagePercentEditOn}
+                              onToggle={next =>
+                                handleChange('stagePercentEditOn', next)
+                              }
+                              disabled={isReadOnly || isNA}
+                            />
+                            <SMFGNaCheckbox
+                              checked={isNA}
+                              onChange={checked =>
+                                handleChange('stagePercentNA', checked)
+                              }
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </div>
+                      }
+                    >
+                      <SMFGLockInputWrapper locked={isLocked} tooltip={tooltip}>
+                        <input
+                          type="text"
+                          className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 transition-all ${
+                            isLocked ? 'pr-9 cursor-not-allowed' : ''
+                          } ${isReadOnly || isNA ? 'cursor-not-allowed' : ''}`}
+                          value={isNA ? 'NA' : (fields.stagePercent || '')}
+                          onChange={e => handleChange('stagePercent', e.target.value)}
+                          disabled={isReadOnly || isNA}
+                          readOnly={isLocked}
+                          title={isLocked ? tooltip : undefined}
+                          placeholder="e.g. 100%"
+                        />
+                      </SMFGLockInputWrapper>
+                    </Field>
+                  );
+                })()}
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">Recommended %</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.recommendedPercentNA}
+                        onChange={checked =>
+                          handleChange('recommendedPercentNA', checked)
+                        }
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={
+                      fields.recommendedPercentNA
+                        ? 'NA'
+                        : (fields.recommendedPercent || '')
+                    }
+                    onChange={e => handleChange('recommendedPercent', e.target.value)}
+                    disabled={isReadOnly || !!fields.recommendedPercentNA}
+                    placeholder="e.g. 100%"
+                  />
+                </Field>
+
+                {(() => {
+                  const isLocked = !fields.buildingValueEditOn;
+                  const tooltip =
+                    'Auto calculating from Construction Amount (in Rs.) * (Recommended % / 100)';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">Total Building Value</span>
+                          <SMFGEditSwitch
+                            checked={!!fields.buildingValueEditOn}
+                            onToggle={next =>
+                              handleChange('buildingValueEditOn', next)
+                            }
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <SMFGAffixInput
+                        value={fields.buildingValue || ''}
+                        onChange={val =>
+                          handleChange('buildingValue', sanitizePositiveFloat(val))
+                        }
+                        disabled={isReadOnly}
+                        readOnly={isLocked}
+                        locked={isLocked}
+                        tooltip={tooltip}
+                        prefix="Rs."
+                        inputMode="decimal"
+                        className="font-bold"
+                        placeholder="Auto calculated"
+                      />
+                    </Field>
+                  );
+                })()}
+              </div>
+            </div>
+
+            {/* Table: 22. (B)Value of Extra Amenities (Light Seafoam #E6FAF5) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#E6FAF5', borderColor: '#A7F3D0' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937]">
+                22. (B)Value of Extra Amenities
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                {SMFG_AMENITY_FIELDS.map(af => {
+                  const isNA = !!fields[af.naKey];
+                  return (
+                    <Field
+                      key={af.key}
+                      label={
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">{af.label}</span>
+                          <SMFGNaCheckbox
+                            checked={isNA}
+                            onChange={checked => handleChange(af.naKey, checked)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <SMFGAffixInput
+                        value={isNA ? 'NA' : (fields[af.key] || '')}
+                        onChange={val =>
+                          handleChange(af.key, sanitizePositiveFloat(val))
+                        }
+                        disabled={isReadOnly || isNA}
+                        prefix={isNA ? undefined : 'Rs.'}
+                        inputMode="decimal"
+                        placeholder="0"
+                      />
+                    </Field>
+                  );
+                })}
+
+                {(() => {
+                  const isLocked = !fields.totalAmenitiesChargesEditOn;
+                  const tooltip =
+                    'Auto calculating from Car Parking + PLC + IDC + EDC + Power Backup + Club Membership + Other';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            Total Amenities charges (in Rs.)
+                          </span>
+                          <SMFGEditSwitch
+                            checked={!!fields.totalAmenitiesChargesEditOn}
+                            onToggle={next =>
+                              handleChange('totalAmenitiesChargesEditOn', next)
+                            }
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <SMFGAffixInput
+                        value={fields.totalAmenitiesCharges || ''}
+                        onChange={val =>
+                          handleChange(
+                            'totalAmenitiesCharges',
+                            sanitizePositiveFloat(val)
+                          )
+                        }
+                        disabled={isReadOnly}
+                        readOnly={isLocked}
+                        locked={isLocked}
+                        tooltip={tooltip}
+                        prefix="Rs."
+                        inputMode="decimal"
+                        className="font-bold"
+                        placeholder="Auto sum"
+                      />
+                    </Field>
+                  );
+                })()}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                {(() => {
+                  const isLocked = !fields.marketValueEditOn;
+                  const tooltip =
+                    'Auto calculating from Land Amount (in Rs.) + Total Building Value + Total Amenities charges (in Rs.)';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            Market Value of Property as on date of Valuation (in Rs.) (i+ii)
+                          </span>
+                          <SMFGEditSwitch
+                            checked={!!fields.marketValueEditOn}
+                            onToggle={next => handleChange('marketValueEditOn', next)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <SMFGAffixInput
+                        value={fields.marketValue || ''}
+                        onChange={val =>
+                          handleChange('marketValue', sanitizePositiveFloat(val))
+                        }
+                        disabled={isReadOnly}
+                        readOnly={isLocked}
+                        locked={isLocked}
+                        tooltip={tooltip}
+                        prefix="Rs."
+                        inputMode="decimal"
+                        className="font-bold"
+                        placeholder="Auto calculated"
+                      />
+                    </Field>
+                  );
+                })()}
+
+                {(() => {
+                  const isLocked = !fields.distressValueEditOn;
+                  const tooltip =
+                    'Auto calculating from Market Value of Property as on date of Valuation (in Rs.) (i+ii) * 0.80';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            Forced Sale Value (80%)
+                          </span>
+                          <SMFGEditSwitch
+                            checked={!!fields.distressValueEditOn}
+                            onToggle={next => handleChange('distressValueEditOn', next)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <SMFGAffixInput
+                        value={fields.distressValue || ''}
+                        onChange={val =>
+                          handleChange('distressValue', sanitizePositiveFloat(val))
+                        }
+                        disabled={isReadOnly}
+                        readOnly={isLocked}
+                        locked={isLocked}
+                        tooltip={tooltip}
+                        prefix="Rs."
+                        inputMode="decimal"
+                        className="font-bold"
+                        placeholder="Auto calculated"
+                      />
+                    </Field>
+                  );
+                })()}
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">Circle Rate (in Rs.)</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.circleRateNA}
+                        onChange={checked => handleChange('circleRateNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGAffixInput
+                    value={fields.circleRateNA ? 'NA' : (fields.circleRate || '')}
+                    onChange={val =>
+                      handleChange('circleRate', sanitizePositiveFloat(val))
+                    }
+                    disabled={isReadOnly || !!fields.circleRateNA}
+                    prefix={fields.circleRateNA ? undefined : 'Rs.'}
+                    inputMode="decimal"
+                    placeholder="Circle Rate"
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        Approx. Rentals in case of 100% complete property (in Rs.)
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.approxRentalsNA}
+                        onChange={checked => handleChange('approxRentalsNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGAffixInput
+                    value={fields.approxRentalsNA ? 'NA' : (fields.approxRentals || '')}
+                    onChange={val =>
+                      handleChange('approxRentals', sanitizePositiveFloat(val))
+                    }
+                    disabled={isReadOnly || !!fields.approxRentalsNA}
+                    prefix={fields.approxRentalsNA ? undefined : 'Rs.'}
+                    inputMode="decimal"
+                    placeholder="Approx. Rentals"
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Table: Structural & Soil Details (No Heading - Light Buttercream #FEF9E7) */}
+            <div
+              className="rounded-xl border p-5 text-[#1F2937]"
+              style={{ backgroundColor: '#FEF9E7', borderColor: '#FDE68A' }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                <Field
+                  label={
+                    <span className="text-[#1F2937]">
+                      Seismic zone (I/II/III/IV/V)
+                    </span>
+                  }
+                >
+                  <select
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                    value={fields.seismicZone || 'III'}
+                    onChange={e => handleChange('seismicZone', e.target.value)}
+                    disabled={isReadOnly}
+                  >
+                    {SMFG_SEISMIC_ZONES.map(z => (
+                      <option key={z} value={z}>
+                        {z}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                {(() => {
+                  const isNA = !!fields.structuralStructureTypeNA;
+                  const isLocked = !isNA && !fields.structuralStructureTypeEditOn;
+                  const tooltip = 'Prefill from section 3, "Type of structure"';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">
+                            Structure type (RCC/Load Bearing/MIS)
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <SMFGEditSwitch
+                              checked={!!fields.structuralStructureTypeEditOn}
+                              onToggle={next =>
+                                handleChange('structuralStructureTypeEditOn', next)
+                              }
+                              disabled={isReadOnly || isNA}
+                            />
+                            <SMFGNaCheckbox
+                              checked={isNA}
+                              onChange={checked =>
+                                handleChange('structuralStructureTypeNA', checked)
+                              }
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </div>
+                      }
+                    >
+                      <SMFGDropdownWithCustom
+                        value={
+                          isNA ? 'NA' : (fields.structuralStructureType || '')
+                        }
+                        options={SMFG_STRUCTURE_TYPE_OPTIONS}
+                        onChange={val => handleChange('structuralStructureType', val)}
+                        disabled={isReadOnly}
+                        isNA={isNA}
+                        isLocked={isLocked}
+                        title={isLocked ? tooltip : undefined}
+                        placeholder="-- Select Structure type --"
+                        customPlaceholder="Enter custom structure type..."
+                      />
+                    </Field>
+                  );
+                })()}
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        Footing type (Independent type/Raft footing/Pile footing)
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.footingTypeNA}
+                        onChange={checked => handleChange('footingTypeNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.footingType || ''}
+                    options={SMFG_FOOTING_TYPE_OPTIONS}
+                    onChange={val => handleChange('footingType', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.footingTypeNA}
+                    placeholder="-- Select Footing type --"
+                    customPlaceholder="Enter custom footing type..."
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        Roof type (RCC slab/AC roofing/T-Iron Stone Slab/Tin shed/Wooden grinder)
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.roofTypeNA}
+                        onChange={checked => handleChange('roofTypeNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.roofType || ''}
+                    options={SMFG_ROOF_TYPE_OPTIONS}
+                    onChange={val => handleChange('roofType', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.roofTypeNA}
+                    placeholder="-- Select Roof type --"
+                    customPlaceholder="Enter custom roof type..."
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        Type of masonry (Brick/Stone / Concrete)
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.masonryTypeNA}
+                        onChange={checked => handleChange('masonryTypeNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.masonryType || ''}
+                    options={SMFG_MASONRY_TYPE_OPTIONS}
+                    onChange={val => handleChange('masonryType', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.masonryTypeNA}
+                    placeholder="-- Select Type of masonry --"
+                    customPlaceholder="Enter custom masonry type..."
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">
+                        Type of soil (BC/Granullar/ Hard rock)
+                      </span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.soilTypeNA}
+                        onChange={checked => handleChange('soilTypeNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.soilType || ''}
+                    options={SMFG_SOIL_TYPE_OPTIONS}
+                    onChange={val => handleChange('soilType', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.soilTypeNA}
+                    placeholder="-- Select Type of soil --"
+                    customPlaceholder="Enter custom soil type..."
+                  />
+                </Field>
+              </div>
+            </div>
           </div>
         </Section>
 
