@@ -26,7 +26,6 @@ import {
   STANDARD_STRUCTURE_OPTIONS,
   STANDARD_ROOF_OPTIONS,
   inputCls,
-  selectCls,
   textareaCls,
   renderedParagraphCls,
   renderedBoxedContentCls,
@@ -248,6 +247,101 @@ const SMFG_SOIL_TYPE_OPTIONS = [
   'Hard rock',
   'Red soil',
 ] as const;
+
+const SMFG_FLOOR_USAGE_OPTIONS = [
+  'Residential',
+  'Commercial',
+  'Industrial',
+  'Mixed',
+  'Vacant',
+] as const;
+
+const SMFG_FLOORWISE_ROW_LABELS = [
+  'Basement',
+  'Ground',
+  'First',
+  'Second',
+  'Third',
+  '4th/above',
+] as const;
+
+interface SMFGFloorwiseUsageRow {
+  floor: string;
+  rowNA?: boolean;
+  usage: string;
+  usageNA?: boolean;
+  units: string;
+  unitsNA?: boolean;
+  tenantedYear: string;
+  tenantedYearNA?: boolean;
+  rentalAssessment: string;
+  rentalAssessmentNA?: boolean;
+}
+
+const DEFAULT_SMFG_FLOORWISE_ROWS: SMFGFloorwiseUsageRow[] = [
+  { floor: 'Basement', usage: 'NA', units: '', tenantedYear: '', rentalAssessment: '' },
+  { floor: 'Ground', usage: 'Residential', units: '', tenantedYear: 'Self', rentalAssessment: 'NA' },
+  { floor: 'First', usage: 'NA', units: '', tenantedYear: 'NA', rentalAssessment: 'NA' },
+  { floor: 'Second', usage: 'NA', units: '', tenantedYear: 'NA', rentalAssessment: 'NA' },
+  { floor: 'Third', usage: 'NA', units: '', tenantedYear: '', rentalAssessment: '' },
+  { floor: '4th/above', usage: 'NA', units: '', tenantedYear: '', rentalAssessment: '' },
+];
+
+const normalizeSMFGFloorwiseUsageRows = (rawRows: unknown): SMFGFloorwiseUsageRow[] => {
+  const srcList = Array.isArray(rawRows) ? rawRows : [];
+  return SMFG_FLOORWISE_ROW_LABELS.map((label, idx) => {
+    const found =
+      (srcList.find(
+        (r): r is Partial<SMFGFloorwiseUsageRow> =>
+          Boolean(
+            r &&
+              typeof r === 'object' &&
+              String((r as Partial<SMFGFloorwiseUsageRow>).floor ?? '').trim().toLowerCase() ===
+                label.toLowerCase()
+          )
+      ) ??
+        (srcList[idx] && typeof srcList[idx] === 'object'
+          ? (srcList[idx] as Partial<SMFGFloorwiseUsageRow>)
+          : undefined) ??
+        DEFAULT_SMFG_FLOORWISE_ROWS[idx]);
+
+    const usageNA =
+      found.usageNA !== undefined
+        ? Boolean(found.usageNA)
+        : /^n\/?a$/i.test(String(found.usage ?? '').trim());
+    const unitsNA =
+      found.unitsNA !== undefined
+        ? Boolean(found.unitsNA)
+        : /^n\/?a$/i.test(String(found.units ?? '').trim());
+    const tenantedYearNA =
+      found.tenantedYearNA !== undefined
+        ? Boolean(found.tenantedYearNA)
+        : /^n\/?a$/i.test(String(found.tenantedYear ?? '').trim());
+    const rentalAssessmentNA =
+      found.rentalAssessmentNA !== undefined
+        ? Boolean(found.rentalAssessmentNA)
+        : /^n\/?a$/i.test(String(found.rentalAssessment ?? '').trim());
+
+    const rowNA =
+      found.rowNA !== undefined
+        ? Boolean(found.rowNA)
+        : usageNA && unitsNA && tenantedYearNA && rentalAssessmentNA;
+
+    return {
+      floor: label,
+      rowNA,
+      usageNA: rowNA || usageNA,
+      usage: rowNA || usageNA ? 'NA' : String(found.usage ?? ''),
+      unitsNA: rowNA || unitsNA,
+      units: rowNA || unitsNA ? 'NA' : String(found.units ?? ''),
+      tenantedYearNA: rowNA || tenantedYearNA,
+      tenantedYear: rowNA || tenantedYearNA ? 'NA' : String(found.tenantedYear ?? ''),
+      rentalAssessmentNA: rowNA || rentalAssessmentNA,
+      rentalAssessment:
+        rowNA || rentalAssessmentNA ? 'NA' : String(found.rentalAssessment ?? ''),
+    };
+  });
+};
 
 const SMFG_SIMPLE_NA_FIELD_PAIRS = [
   ['structureType', 'structureTypeNA'],
@@ -1048,7 +1142,7 @@ export default function SMFGIndiaFullerton({
     { id: 'sec-valuation-immovable-property', title: 'VALUATION OF IMMOVABLE PROPERTY' },
     { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
     { id: 'sec-sanction', title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS' },
-    { id: 'sec-boundaries', title: 'Boundaries & Occupant' },
+    { id: 'sec-floorwise-usage', title: 'FLOORWISE DETAILS OF USAGE OF PROPERTY' },
     { id: 'sec-building', title: 'Building & Unit Details' },
     { id: 'sec-valuation', title: 'Valuation & Calculations' },
     { id: 'sec-documents', title: 'Documents' },
@@ -1636,17 +1730,10 @@ export default function SMFGIndiaFullerton({
       if (d[naKey]) d[valKey] = 'NA';
     }
 
-    // Page 3: Floorwise Details of Usage of Property
-    if (!d.floorwiseUsageRows) {
-      d.floorwiseUsageRows = [
-        { floor: 'Basement', usage: 'NA', units: '', tenantedYear: '', rentalAssessment: '' },
-        { floor: 'Ground', usage: 'Residential', units: '', tenantedYear: 'Self', rentalAssessment: 'NA' },
-        { floor: 'First', usage: 'NA', units: '', tenantedYear: 'NA', rentalAssessment: 'NA' },
-        { floor: 'Second', usage: 'NA', units: '', tenantedYear: 'NA', rentalAssessment: 'NA' },
-        { floor: 'Third', usage: 'NA', units: '', tenantedYear: '', rentalAssessment: '' },
-        { floor: '4th/above', usage: 'NA', units: '', tenantedYear: '', rentalAssessment: '' },
-      ];
-    }
+    // Section 4: Floorwise Details of Usage of Property
+    d.floorwiseUsageRows = normalizeSMFGFloorwiseUsageRows(
+      d.floorwiseUsageRows ?? DEFAULT_SMFG_FLOORWISE_ROWS
+    );
 
     // Remarks & Declaration
     if (!d.remarks) {
@@ -1961,6 +2048,48 @@ export default function SMFGIndiaFullerton({
       return { ...prev, floorwiseUsageRows: rows };
     });
   }, []);
+
+  const handleFloorwiseUsagePatch = useCallback(
+    (index: number, patch: Partial<SMFGFloorwiseUsageRow>) => {
+      setFields(prev => {
+        const currentRows = normalizeSMFGFloorwiseUsageRows(prev.floorwiseUsageRows);
+        const existing = currentRows[index] || DEFAULT_SMFG_FLOORWISE_ROWS[index];
+        const updated: SMFGFloorwiseUsageRow = { ...existing, ...patch };
+
+        if (patch.rowNA !== undefined) {
+          const isAllNA = Boolean(patch.rowNA);
+          updated.rowNA = isAllNA;
+          updated.usageNA = isAllNA;
+          updated.usage = isAllNA ? 'NA' : '';
+          updated.unitsNA = isAllNA;
+          updated.units = isAllNA ? 'NA' : '';
+          updated.tenantedYearNA = isAllNA;
+          updated.tenantedYear = isAllNA ? 'NA' : '';
+          updated.rentalAssessmentNA = isAllNA;
+          updated.rentalAssessment = isAllNA ? 'NA' : '';
+        } else {
+          if (patch.usageNA !== undefined) updated.usage = patch.usageNA ? 'NA' : '';
+          if (patch.unitsNA !== undefined) updated.units = patch.unitsNA ? 'NA' : '';
+          if (patch.tenantedYearNA !== undefined) {
+            updated.tenantedYear = patch.tenantedYearNA ? 'NA' : '';
+          }
+          if (patch.rentalAssessmentNA !== undefined) {
+            updated.rentalAssessment = patch.rentalAssessmentNA ? 'NA' : '';
+          }
+          updated.rowNA = Boolean(
+            updated.usageNA &&
+              updated.unitsNA &&
+              updated.tenantedYearNA &&
+              updated.rentalAssessmentNA
+          );
+        }
+
+        currentRows[index] = updated;
+        return { ...prev, floorwiseUsageRows: currentRows };
+      });
+    },
+    []
+  );
 
   // Save draft action
   const handleSaveDraft = async () => {
@@ -4804,132 +4933,174 @@ export default function SMFGIndiaFullerton({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 4: BOUNDARIES & OCCUPANCY DETAILS
+            SECTION 4: FLOORWISE DETAILS OF USAGE OF PROPERTY:
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Boundaries & Occupancy Details" number={4} id="sec-boundaries">
-          <div className="space-y-6">
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">
-                11. Boundaries as Per Documents & Site
-              </h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-slate-800">
-                  <thead className="bg-slate-200 text-slate-700 font-bold">
-                    <tr>
-                      <th className="p-2 text-left">Schedule</th>
-                      <th className="p-2 text-left">EAST</th>
-                      <th className="p-2 text-left">WEST</th>
-                      <th className="p-2 text-left">NORTH</th>
-                      <th className="p-2 text-left">SOUTH</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    <tr>
-                      <td className="p-2 font-bold">As per Documents</td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryEastDoc || ''} onChange={e => handleChange('boundaryEastDoc', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryWestDoc || ''} onChange={e => handleChange('boundaryWestDoc', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryNorthDoc || ''} onChange={e => handleChange('boundaryNorthDoc', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundarySouthDoc || ''} onChange={e => handleChange('boundarySouthDoc', e.target.value)} disabled={isReadOnly} /></td>
-                    </tr>
-                    <tr>
-                      <td className="p-2 font-bold">As per Sketch map</td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryEastSketch || ''} onChange={e => handleChange('boundaryEastSketch', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryWestSketch || ''} onChange={e => handleChange('boundaryWestSketch', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryNorthSketch || ''} onChange={e => handleChange('boundaryNorthSketch', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundarySouthSketch || ''} onChange={e => handleChange('boundarySouthSketch', e.target.value)} disabled={isReadOnly} /></td>
-                    </tr>
-                    <tr>
-                      <td className="p-2 font-bold">At site</td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryEastSite || ''} onChange={e => handleChange('boundaryEastSite', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryWestSite || ''} onChange={e => handleChange('boundaryWestSite', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundaryNorthSite || ''} onChange={e => handleChange('boundaryNorthSite', e.target.value)} disabled={isReadOnly} /></td>
-                      <td className="p-2"><input type="text" className={inputCls} value={fields.boundarySouthSite || ''} onChange={e => handleChange('boundarySouthSite', e.target.value)} disabled={isReadOnly} /></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div className="mt-3">
-                <Field label="Boundaries Matching:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.boundariesMatching || ''}
-                    onChange={e => handleChange('boundariesMatching', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
-            </div>
+        <Section
+          title="FLOORWISE DETAILS OF USAGE OF PROPERTY:"
+          number={4}
+          id="sec-floorwise-usage"
+        >
+          {/* Table: FLOORWISE DETAILS OF USAGE OF PROPERTY: (Light Periwinkle #EBF0FF) */}
+          <div
+            className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+            style={{ backgroundColor: '#EBF0FF', borderColor: '#C7D6FF' }}
+          >
+            <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+              FLOORWISE DETAILS OF USAGE OF PROPERTY:
+            </h3>
 
-            {/* Occupant Details */}
-            <div className="grid md:grid-cols-3 gap-4">
-              <Field label="12. Occupancy Status:">
-                <select
-                  className={selectCls}
-                  value={fields.occupancyStatus || 'Occupied'}
-                  onChange={e => handleChange('occupancyStatus', e.target.value)}
-                  disabled={isReadOnly}
-                >
-                  <option value="Occupied">Occupied</option>
-                  <option value="Self occupied">Self occupied</option>
-                  <option value="Vacant">Vacant</option>
-                  <option value="Tenant">Tenant</option>
-                </select>
-              </Field>
+            <div className="overflow-x-auto rounded-lg border border-gray-300 bg-white">
+              <table className="w-full text-xs text-left border-collapse min-w-[920px]">
+                <thead className="bg-indigo-100/70 font-bold text-[#1F2937]">
+                  <tr>
+                    <th className="border-b border-r border-gray-300 p-3 w-40">
+                      FLOOR
+                    </th>
+                    <th className="border-b border-r border-gray-300 p-3 min-w-[190px]">
+                      USAGE
+                    </th>
+                    <th className="border-b border-r border-gray-300 p-3 min-w-[140px]">
+                      UNITS
+                    </th>
+                    <th className="border-b border-r border-gray-300 p-3 min-w-[200px]">
+                      IF TENANTED, YR OF CURRENT TENANCY
+                    </th>
+                    <th className="border-b border-gray-300 p-3 min-w-[180px]">
+                      RENTAL ASSESSEMENT
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {normalizeSMFGFloorwiseUsageRows(fields.floorwiseUsageRows).map(
+                    (row, idx) => (
+                      <tr key={row.floor}>
+                        <td className="border-r border-gray-300 p-3 font-bold text-[#1F2937] align-top">
+                          <div className="space-y-2">
+                            <div className="text-sm font-semibold">{row.floor}</div>
+                            <SMFGNaCheckbox
+                              checked={!!row.rowNA}
+                              onChange={checked =>
+                                handleFloorwiseUsagePatch(idx, { rowNA: checked })
+                              }
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                        </td>
 
-              <Field label="Occupied From:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.occupiedFrom || ''}
-                  onChange={e => handleChange('occupiedFrom', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="e.g. Since 2020 / NA"
-                />
-              </Field>
+                        <td className="border-r border-gray-300 p-2.5 align-top">
+                          <div className="space-y-1.5">
+                            <div className="flex justify-end">
+                              <SMFGNaCheckbox
+                                checked={!!row.usageNA}
+                                onChange={checked =>
+                                  handleFloorwiseUsagePatch(idx, { usageNA: checked })
+                                }
+                                disabled={isReadOnly}
+                              />
+                            </div>
+                            <SMFGDropdownWithCustom
+                              value={row.usage}
+                              options={SMFG_FLOOR_USAGE_OPTIONS}
+                              onChange={val =>
+                                handleFloorwiseUsagePatch(idx, { usage: val })
+                              }
+                              disabled={isReadOnly}
+                              isNA={!!row.usageNA}
+                              placeholder="-- Select Usage --"
+                              customPlaceholder="Enter custom usage..."
+                            />
+                          </div>
+                        </td>
 
-              <Field label="Name of Occupant:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.occupantName || ''}
-                  onChange={e => handleChange('occupantName', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
+                        <td className="border-r border-gray-300 p-2.5 align-top">
+                          <div className="space-y-1.5">
+                            <div className="flex justify-end">
+                              <SMFGNaCheckbox
+                                checked={!!row.unitsNA}
+                                onChange={checked =>
+                                  handleFloorwiseUsagePatch(idx, { unitsNA: checked })
+                                }
+                                disabled={isReadOnly}
+                              />
+                            </div>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                              value={row.unitsNA ? 'NA' : row.units}
+                              onChange={e =>
+                                handleFloorwiseUsagePatch(idx, {
+                                  units: sanitizePositiveFloat(e.target.value),
+                                })
+                              }
+                              disabled={isReadOnly || !!row.unitsNA}
+                              placeholder="No. of units"
+                            />
+                          </div>
+                        </td>
 
-              <Field label="Relation with applicant:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.occupantRelation || ''}
-                  onChange={e => handleChange('occupantRelation', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
+                        <td className="border-r border-gray-300 p-2.5 align-top">
+                          <div className="space-y-1.5">
+                            <div className="flex justify-end">
+                              <SMFGNaCheckbox
+                                checked={!!row.tenantedYearNA}
+                                onChange={checked =>
+                                  handleFloorwiseUsagePatch(idx, {
+                                    tenantedYearNA: checked,
+                                  })
+                                }
+                                disabled={isReadOnly}
+                              />
+                            </div>
+                            <input
+                              type="text"
+                              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                              value={row.tenantedYearNA ? 'NA' : row.tenantedYear}
+                              onChange={e =>
+                                handleFloorwiseUsagePatch(idx, {
+                                  tenantedYear: e.target.value,
+                                })
+                              }
+                              disabled={isReadOnly || !!row.tenantedYearNA}
+                              placeholder="e.g. Self or years"
+                            />
+                          </div>
+                        </td>
 
-              <Field label="13. Property Demarcation:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.propertyDemarcation || ''}
-                  onChange={e => handleChange('propertyDemarcation', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="Yes / No"
-                />
-              </Field>
-
-              <div className="md:col-span-2">
-                <Field label="Property Identified through:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.identifiedThrough || ''}
-                    onChange={e => handleChange('identifiedThrough', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
+                        <td className="p-2.5 align-top">
+                          <div className="space-y-1.5">
+                            <div className="flex justify-end">
+                              <SMFGNaCheckbox
+                                checked={!!row.rentalAssessmentNA}
+                                onChange={checked =>
+                                  handleFloorwiseUsagePatch(idx, {
+                                    rentalAssessmentNA: checked,
+                                  })
+                                }
+                                disabled={isReadOnly}
+                              />
+                            </div>
+                            <SMFGAffixInput
+                              value={
+                                row.rentalAssessmentNA ? 'NA' : row.rentalAssessment
+                              }
+                              onChange={val =>
+                                handleFloorwiseUsagePatch(idx, {
+                                  rentalAssessment: sanitizePositiveFloat(val),
+                                })
+                              }
+                              disabled={isReadOnly || !!row.rentalAssessmentNA}
+                              prefix={row.rentalAssessmentNA ? undefined : 'Rs.'}
+                              inputMode="decimal"
+                              placeholder="Rental amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </Section>
