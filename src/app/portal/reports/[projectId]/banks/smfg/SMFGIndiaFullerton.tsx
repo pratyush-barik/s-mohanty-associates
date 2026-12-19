@@ -29,6 +29,7 @@ import {
   ReportActionBar,
   FloatingNavigator,
   NavItem,
+  BaseDateInput,
   formatReportDate,
   getEarliestFieldVisit,
   BasePhotoBucketModal,
@@ -49,6 +50,32 @@ const SMFG_PURPOSE_OPTIONS = [
   'Home Loan',
   'Loan Against Property (LAP)',
   'Revaluation',
+] as const;
+
+const SMFG_VERTICAL_OPTIONS = ['Retail', 'SME', 'HL', 'LAP'] as const;
+
+const SMFG_TYPE_OF_CASE_OPTIONS = [
+  'Mass LAP',
+  'Home Loan',
+  'LAP',
+  'NPA',
+  'Revaluation',
+] as const;
+
+const SMFG_PROPERTY_TYPE_OPTIONS = [
+  'Single storied Residential building',
+  'Multi storied Residential building',
+  'Flat / Apartment',
+  'Commercial Building',
+  'Vacant Land',
+] as const;
+
+const SMFG_CURRENT_USAGE_OPTIONS = [
+  'Residential',
+  'Commercial',
+  'Industrial',
+  'Mixed',
+  'Vacant',
 ] as const;
 
 const DEFAULT_SMFG_PREPARED_BY = [
@@ -103,7 +130,51 @@ const formatSMFGCoverRs = (val: unknown): string => {
   return `Rs. ${num.toLocaleString('en-IN', { maximumFractionDigits: 2 })}/-`;
 };
 
-const syncSMFGSection1DerivedFields = (next: Record<string, unknown>): void => {
+const extractSMFGValuerNameFromPreparedBy = (preparedBy: unknown): string => {
+  const lines = String(preparedBy ?? '')
+    .split(/\r?\n/)
+    .map(l => l.trim())
+    .filter(Boolean);
+  return lines[0] || '';
+};
+
+const formatSMFGPreviousValuation = (
+  choice?: string,
+  when?: string,
+  forWhom?: string
+): string => {
+  if (choice !== 'Yes') return 'No';
+  const w = (when || '').trim();
+  const fw = (forWhom || '').trim();
+  if (w && fw) return `Yes (When: ${w}, For Whom: ${fw})`;
+  if (w) return `Yes (When: ${w})`;
+  if (fw) return `Yes (For Whom: ${fw})`;
+  return 'Yes';
+};
+
+const syncSMFGDerivedFields = (next: Record<string, unknown>): void => {
+  // Section 2 derivations
+  if (!next.valuerNameEditOn) {
+    next.valuerName = extractSMFGValuerNameFromPreparedBy(next.preparedBy);
+  }
+  if (next.verticalNA) {
+    next.vertical = 'NA';
+  }
+  if (next.addressAsPerFiringNA) {
+    next.addressAsPerFiring = 'NA';
+  } else if (next.addressFiringSameAsDoc && !next.addressFiringEditOn) {
+    next.addressAsPerFiring = String(next.addressAsPerDocument ?? '');
+  }
+  if (next.addressSiteSameAsDoc && !next.addressSiteEditOn) {
+    next.addressAtSite = String(next.addressAsPerDocument ?? '');
+  }
+  next.previousValuation = formatSMFGPreviousValuation(
+    String(next.previousValuationChoice ?? 'No'),
+    String(next.previousValuationWhen ?? ''),
+    String(next.previousValuationForWhom ?? '')
+  );
+
+  // Section 1 derivations
   if (!next.coverAddressEditOn) {
     next.coverAddressOfProperty = String(
       next.addressAsPerDocument ?? next.addressAtSite ?? ''
@@ -153,12 +224,14 @@ function SMFGEditSwitch({
   );
 }
 
-/** Shared NA checkbox rendered beside applicable SMFG labels */
-function SMFGNaCheckbox({
+/** Shared inline checkbox rendered beside SMFG labels (NA & Helper Checkboxes) */
+function SMFGInlineCheckbox({
+  label,
   checked,
   onChange,
   disabled = false,
 }: {
+  label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
@@ -172,8 +245,28 @@ function SMFGNaCheckbox({
         disabled={disabled}
         className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
       />
-      <span>NA</span>
+      <span>{label}</span>
     </label>
+  );
+}
+
+/** Shared NA checkbox rendered beside applicable SMFG labels */
+function SMFGNaCheckbox({
+  checked,
+  onChange,
+  disabled = false,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <SMFGInlineCheckbox
+      label="NA"
+      checked={checked}
+      onChange={onChange}
+      disabled={disabled}
+    />
   );
 }
 
@@ -264,6 +357,7 @@ function SMFGDropdownWithCustom({
   disabled = false,
   placeholder = '-- Select --',
   customPlaceholder = 'Enter custom value...',
+  isNA = false,
 }: {
   value: string;
   options: readonly string[];
@@ -271,22 +365,29 @@ function SMFGDropdownWithCustom({
   disabled?: boolean;
   placeholder?: string;
   customPlaceholder?: string;
+  isNA?: boolean;
 }) {
-  const isCustomValue = Boolean(value && !options.includes(value));
+  const isCustomValue = !isNA && Boolean(value && !options.includes(value));
   const [manualCustom, setManualCustom] = useState<{ active: boolean; snapshotDisabled: boolean }>({
     active: false,
     snapshotDisabled: disabled,
   });
   const manualCustomActive =
-    manualCustom.active && manualCustom.snapshotDisabled === disabled && !value;
+    !isNA && manualCustom.active && manualCustom.snapshotDisabled === disabled && !value;
   const isCustomMode = isCustomValue || manualCustomActive;
 
-  const selectValue = isCustomMode ? '__CUSTOM__' : options.includes(value) ? value : '';
+  const selectValue = isNA
+    ? 'NA'
+    : isCustomMode
+      ? '__CUSTOM__'
+      : options.includes(value)
+        ? value
+        : '';
 
   return (
     <div className="space-y-2">
       <select
-        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
         value={selectValue}
         onChange={e => {
           const picked = e.target.value;
@@ -298,8 +399,9 @@ function SMFGDropdownWithCustom({
             onChange(picked);
           }
         }}
-        disabled={disabled}
+        disabled={disabled || isNA}
       >
+        {isNA && <option value="NA">NA</option>}
         <option value="">{placeholder}</option>
         {options.map(opt => (
           <option key={opt} value={opt}>
@@ -313,7 +415,12 @@ function SMFGDropdownWithCustom({
           type="text"
           className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
           value={isCustomValue ? value : ''}
-          onChange={e => onChange(e.target.value)}
+          onChange={e => {
+            if (!e.target.value) {
+              setManualCustom({ active: true, snapshotDisabled: disabled });
+            }
+            onChange(e.target.value);
+          }}
           disabled={disabled}
           placeholder={customPlaceholder}
         />
@@ -358,7 +465,7 @@ export default function SMFGIndiaFullerton({
 
   const navSections: NavItem[] = [
     { id: 'sec-valuation-immovable-property', title: 'VALUATION OF IMMOVABLE PROPERTY' },
-    { id: 'sec-property', title: 'Property & Locality' },
+    { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
     { id: 'sec-sanction', title: 'Sanction Plan & Docs' },
     { id: 'sec-boundaries', title: 'Boundaries & Occupant' },
     { id: 'sec-building', title: 'Building & Unit Details' },
@@ -435,14 +542,34 @@ export default function SMFGIndiaFullerton({
       d.preparedByMobile = initProfMobile;
     }
 
-    // Legacy Meta Header keys retained for downstream sections/renderer compatibility
+    // Section 2: VALUATION REPORT
     if (!d.dealNo) d.dealNo = '';
-    if (!d.vertical) d.vertical = '';
-    if (!d.branchName) d.branchName = '';
-    if (!d.typeOfCase) d.typeOfCase = 'Mass LAP';
-    if (!d.valuerName) d.valuerName = 'S MOHANTY ASSOCIATES';
+    if (d.verticalNA === undefined) {
+      d.verticalNA = /^n\/?a$/i.test(String(d.vertical ?? '').trim());
+    }
+    if (d.verticalNA) {
+      d.vertical = 'NA';
+    } else if (d.vertical === undefined) {
+      d.vertical = '';
+    }
+    if (d.branchName === undefined) d.branchName = '';
+    if (d.typeOfCase === undefined) d.typeOfCase = 'Mass LAP';
+    const baseValuerName = extractSMFGValuerNameFromPreparedBy(d.preparedBy);
+    if (d.valuerNameEditOn === undefined) {
+      d.valuerNameEditOn = Boolean(
+        d.valuerName &&
+          String(d.valuerName).trim() !== baseValuerName.trim()
+      );
+    }
+    if (!d.valuerNameEditOn) {
+      d.valuerName = baseValuerName;
+    }
     if (!d.dateOfInitiate) d.dateOfInitiate = formatReportDate(new Date());
-    if (!d.dateOfVisit) d.dateOfVisit = earliestVisit ? formatReportDate(earliestVisit.date) : formatReportDate(new Date());
+    if (!d.dateOfVisit) {
+      d.dateOfVisit = earliestVisit
+        ? formatReportDate(earliestVisit.date)
+        : formatReportDate(new Date());
+    }
     if (!d.dateOfReport) d.dateOfReport = formatReportDate(new Date());
     if (!d.contactPerson) {
       d.contactPerson = p.contactName
@@ -450,16 +577,65 @@ export default function SMFGIndiaFullerton({
         : '';
     }
 
-    // 1. Application Details
+    // Section 2: Applicant & Property Details
     if (!d.applicantName) d.applicantName = p.applicantName || '';
-    if (!d.propertyType) d.propertyType = 'Single storied Residential building';
-    if (!d.currentUsage) d.currentUsage = 'Residential';
-    if (!d.addressAtSite) {
-      d.addressAtSite = p.propertyAddress || '';
+    if (d.propertyType === undefined) d.propertyType = 'Single storied Residential building';
+    if (d.currentUsage === undefined) d.currentUsage = 'Residential';
+    if (!d.addressAsPerDocument) {
+      d.addressAsPerDocument = d.addressAtSite || p.propertyAddress || '';
     }
-    if (!d.addressAsPerFiring) d.addressAsPerFiring = d.addressAtSite;
-    if (!d.addressAsPerDocument) d.addressAsPerDocument = d.addressAtSite;
+    if (d.addressAsPerFiringNA === undefined) {
+      d.addressAsPerFiringNA = /^n\/?a$/i.test(String(d.addressAsPerFiring ?? '').trim());
+    }
+    if (d.addressAsPerFiringNA) {
+      d.addressAsPerFiring = 'NA';
+      d.addressFiringSameAsDoc = false;
+      d.addressFiringEditOn = false;
+    } else {
+      if (d.addressFiringSameAsDoc === undefined) {
+        d.addressFiringSameAsDoc = !(
+          d.addressAsPerFiring &&
+          String(d.addressAsPerFiring).trim() !== String(d.addressAsPerDocument).trim()
+        );
+      }
+      if (d.addressFiringEditOn === undefined) {
+        d.addressFiringEditOn = Boolean(
+          d.addressFiringSameAsDoc &&
+            d.addressAsPerFiring &&
+            String(d.addressAsPerFiring).trim() !== String(d.addressAsPerDocument).trim()
+        );
+      }
+    }
+    if (d.addressSiteSameAsDoc === undefined) {
+      d.addressSiteSameAsDoc = !(
+        d.addressAtSite &&
+        String(d.addressAtSite).trim() !== String(d.addressAsPerDocument).trim()
+      );
+    }
+    if (d.addressSiteEditOn === undefined) {
+      d.addressSiteEditOn = Boolean(
+        d.addressSiteSameAsDoc &&
+          d.addressAtSite &&
+          String(d.addressAtSite).trim() !== String(d.addressAsPerDocument).trim()
+      );
+    }
     if (!d.previousValuation) d.previousValuation = 'No';
+    if (d.previousValuationChoice === undefined) {
+      const pv = String(d.previousValuation || '').trim();
+      if (/^yes/i.test(pv)) {
+        d.previousValuationChoice = 'Yes';
+        const whenMatch = pv.match(/When:\s*([^,)]+)/i);
+        const whomMatch = pv.match(/For Whom:\s*([^)]+)/i);
+        if (whenMatch && d.previousValuationWhen === undefined) {
+          d.previousValuationWhen = whenMatch[1].trim();
+        }
+        if (whomMatch && d.previousValuationForWhom === undefined) {
+          d.previousValuationForWhom = whomMatch[1].trim();
+        }
+      } else {
+        d.previousValuationChoice = 'No';
+      }
+    }
 
     // 2. Sanction Plan & Documents Details
     if (!d.sanctionPlanDetails) d.sanctionPlanDetails = 'Plan no. NA, Structure: NA, Authority: NA, Area: NA';
@@ -639,7 +815,7 @@ export default function SMFGIndiaFullerton({
       );
     }
 
-    syncSMFGSection1DerivedFields(d);
+    syncSMFGDerivedFields(d);
     return d;
   });
 
@@ -666,6 +842,55 @@ export default function SMFGIndiaFullerton({
         next.preparedByMobile = profileMobile;
       }
 
+      // Section 2: VALUATION REPORT Edit Switch, Helper & NA resets
+      if (key === 'valuerNameEditOn' && !value) {
+        next.valuerName = extractSMFGValuerNameFromPreparedBy(next.preparedBy);
+      }
+      if (key === 'verticalNA') {
+        next.vertical = value ? 'NA' : '';
+      }
+      if (key === 'addressAsPerFiringNA') {
+        if (value) {
+          next.addressAsPerFiring = 'NA';
+          next.addressFiringSameAsDoc = false;
+          next.addressFiringEditOn = false;
+        } else {
+          next.addressAsPerFiring = '';
+        }
+      }
+      if (key === 'addressFiringSameAsDoc') {
+        if (value) {
+          next.addressAsPerFiringNA = false;
+          next.addressFiringEditOn = false;
+          next.addressAsPerFiring = String(next.addressAsPerDocument ?? '');
+        } else {
+          next.addressFiringEditOn = false;
+        }
+      }
+      if (
+        key === 'addressFiringEditOn' &&
+        !value &&
+        next.addressFiringSameAsDoc &&
+        !next.addressAsPerFiringNA
+      ) {
+        next.addressAsPerFiring = String(next.addressAsPerDocument ?? '');
+      }
+      if (key === 'addressSiteSameAsDoc') {
+        if (value) {
+          next.addressSiteEditOn = false;
+          next.addressAtSite = String(next.addressAsPerDocument ?? '');
+        } else {
+          next.addressSiteEditOn = false;
+        }
+      }
+      if (key === 'addressSiteEditOn' && !value && next.addressSiteSameAsDoc) {
+        next.addressAtSite = String(next.addressAsPerDocument ?? '');
+      }
+      if (key === 'previousValuationChoice' && value === 'No') {
+        next.previousValuationWhen = '';
+        next.previousValuationForWhom = '';
+      }
+
       // Live auto-calculation for SMFG Valuation
       if (key === 'landArea' || key === 'landRate' || key === 'constArea' || key === 'constRate' || key === 'distressPct') {
         const lArea = parseFloat(String(next.landArea).replace(/[^0-9.]/g, '')) || 0;
@@ -686,7 +911,7 @@ export default function SMFGIndiaFullerton({
         next.distressValue = dVal.toString();
       }
 
-      syncSMFGSection1DerivedFields(next);
+      syncSMFGDerivedFields(next);
       return next;
     });
   }, [profilePreparedBy, profilePhone, profileMobile]);
@@ -1064,76 +1289,374 @@ export default function SMFGIndiaFullerton({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 2: PROPERTY IDENTIFICATION & LOCALITY
+            SECTION 2: VALUATION REPORT
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Property Identification & Locality" number={2} id="sec-property">
-          <div className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-4">
-              <Field label="1. Name/s of the applicant/s">
+        <Section title="VALUATION REPORT" number={2} id="sec-valuation-report">
+          <div className="space-y-4">
+            {/* Container: Report Header (No Heading - Light Orange #FFF3E0) */}
+            <div
+              className="rounded-xl border p-5 text-[#1F2937]"
+              style={{ backgroundColor: '#FFF3E0', borderColor: '#FFE0B2' }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <Field label={<span className="text-[#1F2937]">Ref</span>}>
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                    value={fields.refNo || ''}
+                    onChange={e => handleChange('refNo', e.target.value)}
+                    disabled={isReadOnly}
+                    placeholder="e.g. SMA-2026/07-0001"
+                  />
+                </Field>
+
+                {(() => {
+                  const isValuerLocked = !fields.valuerNameEditOn;
+                  const valuerTooltip = 'Prefill from section 1, "PREPARED BY"';
+                  return (
+                    <Field
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">Valuer Name</span>
+                          <SMFGEditSwitch
+                            checked={!!fields.valuerNameEditOn}
+                            onToggle={next => handleChange('valuerNameEditOn', next)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <SMFGLockInputWrapper locked={isValuerLocked} tooltip={valuerTooltip}>
+                        <input
+                          type="text"
+                          className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                            isValuerLocked ? 'pr-9 cursor-not-allowed' : ''
+                          } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                          value={fields.valuerName || ''}
+                          onChange={e => handleChange('valuerName', e.target.value)}
+                          disabled={isReadOnly}
+                          readOnly={isValuerLocked}
+                          title={isValuerLocked ? valuerTooltip : undefined}
+                          placeholder="Valuer Name"
+                        />
+                      </SMFGLockInputWrapper>
+                    </Field>
+                  );
+                })()}
+
+                <Field label={<span className="text-[#1F2937]">Deal No</span>}>
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                    value={fields.dealNo || ''}
+                    onChange={e => handleChange('dealNo', e.target.value)}
+                    disabled={isReadOnly}
+                    placeholder="Enter Deal No"
+                  />
+                </Field>
+              </div>
+            </div>
+
+            {/* Table: Case Details (No Heading - Light Teal #E0F2F1) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#E0F2F1', borderColor: '#B2DFDB' }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">Vertical</span>
+                      <SMFGNaCheckbox
+                        checked={!!fields.verticalNA}
+                        onChange={checked => handleChange('verticalNA', checked)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGDropdownWithCustom
+                    value={fields.vertical || ''}
+                    options={SMFG_VERTICAL_OPTIONS}
+                    onChange={val => handleChange('vertical', val)}
+                    disabled={isReadOnly}
+                    isNA={!!fields.verticalNA}
+                    placeholder="-- Select Vertical --"
+                    customPlaceholder="Enter custom vertical..."
+                  />
+                </Field>
+
+                <Field label={<span className="text-[#1F2937]">Branch Name</span>}>
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                    value={fields.branchName || ''}
+                    onChange={e => handleChange('branchName', e.target.value)}
+                    disabled={isReadOnly}
+                    placeholder="Enter Branch Name"
+                  />
+                </Field>
+
+                <Field label={<span className="text-[#1F2937]">Type of Case</span>}>
+                  <SMFGDropdownWithCustom
+                    value={fields.typeOfCase || ''}
+                    options={SMFG_TYPE_OF_CASE_OPTIONS}
+                    onChange={val => handleChange('typeOfCase', val)}
+                    disabled={isReadOnly}
+                    placeholder="-- Select Type of Case --"
+                    customPlaceholder="Enter custom type of case..."
+                  />
+                </Field>
+
+                <Field label={<span className="text-[#1F2937]">Date of Initiate</span>}>
+                  <BaseDateInput
+                    value={fields.dateOfInitiate || ''}
+                    onChange={val => handleChange('dateOfInitiate', val)}
+                    disabled={isReadOnly}
+                    className="border-gray-300 !bg-white !text-[#1F2937]"
+                  />
+                </Field>
+
+                <Field label={<span className="text-[#1F2937]">Date of visit</span>}>
+                  <BaseDateInput
+                    value={fields.dateOfVisit || ''}
+                    onChange={val => handleChange('dateOfVisit', val)}
+                    disabled={isReadOnly}
+                    className="border-gray-300 !bg-white !text-[#1F2937]"
+                  />
+                </Field>
+
+                <Field label={<span className="text-[#1F2937]">Date of Report</span>}>
+                  <BaseDateInput
+                    value={fields.dateOfReport || ''}
+                    onChange={val => handleChange('dateOfReport', val)}
+                    disabled={isReadOnly}
+                    className="border-gray-300 !bg-white !text-[#1F2937]"
+                  />
+                </Field>
+
+                <div className="md:col-span-3">
+                  <Field
+                    label={
+                      <span className="text-[#1F2937]">
+                        Contacted Person at site (ID proof details)
+                      </span>
+                    }
+                  >
+                    <SMFGAutoTextarea
+                      value={fields.contactPerson || ''}
+                      onChange={val => handleChange('contactPerson', val)}
+                      disabled={isReadOnly}
+                      placeholder="Name, Mobile & ID proof details..."
+                    />
+                  </Field>
+                </div>
+              </div>
+            </div>
+
+            {/* Table: Applicant & Property Details (No Heading - Light Pink #FCE4EC) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#FCE4EC', borderColor: '#F8BBD0' }}
+            >
+              <Field label={<span className="text-[#1F2937]">1. Name/s of the applicant/s</span>}>
                 <input
                   type="text"
-                  className={`${inputCls} font-bold text-slate-900`}
+                  className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
                   value={fields.applicantName || ''}
                   onChange={e => handleChange('applicantName', e.target.value)}
                   disabled={isReadOnly}
+                  placeholder="Enter applicant name(s)"
                 />
               </Field>
 
-              <Field label="2. Type of property">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.propertyType || ''}
-                  onChange={e => handleChange('propertyType', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="Single storied Residential building"
-                />
-              </Field>
-
-              <div className="md:col-span-2">
-                <Field label="3. Address at site">
-                  <textarea
-                    rows={2}
-                    className={`${inputCls} text-justify`}
-                    value={fields.addressAtSite || ''}
-                    onChange={e => handleChange('addressAtSite', e.target.value)}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                <Field label={<span className="text-[#1F2937]">2. Type of property</span>}>
+                  <SMFGDropdownWithCustom
+                    value={fields.propertyType || ''}
+                    options={SMFG_PROPERTY_TYPE_OPTIONS}
+                    onChange={val => handleChange('propertyType', val)}
                     disabled={isReadOnly}
+                    placeholder="-- Select Type of property --"
+                    customPlaceholder="Enter custom property type..."
+                  />
+                </Field>
+
+                <Field label={<span className="text-[#1F2937]">2. Current Usage</span>}>
+                  <SMFGDropdownWithCustom
+                    value={fields.currentUsage || ''}
+                    options={SMFG_CURRENT_USAGE_OPTIONS}
+                    onChange={val => handleChange('currentUsage', val)}
+                    disabled={isReadOnly}
+                    placeholder="-- Select Current Usage --"
+                    customPlaceholder="Enter custom current usage..."
                   />
                 </Field>
               </div>
 
-              <div className="md:col-span-2">
-                <Field label="Address as per document">
-                  <textarea
-                    rows={2}
-                    className={`${inputCls} text-justify`}
-                    value={fields.addressAsPerDocument || ''}
-                    onChange={e => handleChange('addressAsPerDocument', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
+              {(() => {
+                const isFiringNA = !!fields.addressAsPerFiringNA;
+                const isFiringSynced = !isFiringNA && !!fields.addressFiringSameAsDoc;
+                const isFiringLocked = isFiringSynced && !fields.addressFiringEditOn;
+                const firingTooltip = 'Prefill from section 2, "3. Address as per document"';
+                return (
+                  <Field
+                    label={
+                      <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">3. Address as per firing</span>
+                        <div className="flex flex-wrap items-center gap-3">
+                          <SMFGInlineCheckbox
+                            label="Same as Address as per document"
+                            checked={!!fields.addressFiringSameAsDoc && !isFiringNA}
+                            onChange={checked => handleChange('addressFiringSameAsDoc', checked)}
+                            disabled={isReadOnly}
+                          />
+                          {isFiringSynced && (
+                            <SMFGEditSwitch
+                              checked={!!fields.addressFiringEditOn}
+                              onToggle={next => handleChange('addressFiringEditOn', next)}
+                              disabled={isReadOnly}
+                            />
+                          )}
+                          <SMFGNaCheckbox
+                            checked={isFiringNA}
+                            onChange={checked => handleChange('addressAsPerFiringNA', checked)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      </div>
+                    }
+                  >
+                    <SMFGLockInputWrapper
+                      locked={isFiringLocked}
+                      tooltip={firingTooltip}
+                      isTextarea={true}
+                    >
+                      <SMFGAutoTextarea
+                        value={isFiringNA ? 'NA' : (fields.addressAsPerFiring || '')}
+                        onChange={val => handleChange('addressAsPerFiring', val)}
+                        disabled={isReadOnly || isFiringNA}
+                        readOnly={isFiringLocked}
+                        title={isFiringLocked ? firingTooltip : undefined}
+                        className={`${isFiringLocked ? 'pr-9' : ''} ${
+                          isFiringNA ? 'text-gray-500' : 'text-justify'
+                        }`.trim()}
+                        placeholder="Enter address as per firing..."
+                      />
+                    </SMFGLockInputWrapper>
+                  </Field>
+                );
+              })()}
 
-              <Field label="4. Has valuator done valuation of this property before this?">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.previousValuation || ''}
-                  onChange={e => handleChange('previousValuation', e.target.value)}
+              {(() => {
+                const isSiteSynced = !!fields.addressSiteSameAsDoc;
+                const isSiteLocked = isSiteSynced && !fields.addressSiteEditOn;
+                const siteTooltip = 'Prefill from section 2, "3. Address as per document"';
+                return (
+                  <Field
+                    label={
+                      <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">3. Address at site</span>
+                        <div className="flex flex-wrap items-center gap-3">
+                          <SMFGInlineCheckbox
+                            label="Same as Address as per document"
+                            checked={isSiteSynced}
+                            onChange={checked => handleChange('addressSiteSameAsDoc', checked)}
+                            disabled={isReadOnly}
+                          />
+                          {isSiteSynced && (
+                            <SMFGEditSwitch
+                              checked={!!fields.addressSiteEditOn}
+                              onToggle={next => handleChange('addressSiteEditOn', next)}
+                              disabled={isReadOnly}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    }
+                  >
+                    <SMFGLockInputWrapper
+                      locked={isSiteLocked}
+                      tooltip={siteTooltip}
+                      isTextarea={true}
+                    >
+                      <SMFGAutoTextarea
+                        value={fields.addressAtSite || ''}
+                        onChange={val => handleChange('addressAtSite', val)}
+                        disabled={isReadOnly}
+                        readOnly={isSiteLocked}
+                        title={isSiteLocked ? siteTooltip : undefined}
+                        className={`${isSiteLocked ? 'pr-9' : ''} text-justify`.trim()}
+                        placeholder="Enter address at site..."
+                      />
+                    </SMFGLockInputWrapper>
+                  </Field>
+                );
+              })()}
+
+              <Field label={<span className="text-[#1F2937]">3. Address as per document</span>}>
+                <SMFGAutoTextarea
+                  value={fields.addressAsPerDocument || ''}
+                  onChange={val => handleChange('addressAsPerDocument', val)}
                   disabled={isReadOnly}
-                  placeholder="No / Yes"
+                  className="text-justify"
+                  placeholder="Enter master address as per document..."
                 />
               </Field>
 
-              <Field label="Current Usage">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.currentUsage || ''}
-                  onChange={e => handleChange('currentUsage', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="Residential / Commercial"
-                />
+              <Field
+                label={
+                  <span className="text-[#1F2937]">
+                    4. Has the valuator done valuation of this property before this? If yes, when, for whom?
+                  </span>
+                }
+              >
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-6 pt-1">
+                    {(['No', 'Yes'] as const).map(choice => (
+                      <label
+                        key={choice}
+                        className="flex items-center gap-2 cursor-pointer select-none"
+                      >
+                        <input
+                          type="radio"
+                          name="smfgPreviousValuationChoice"
+                          value={choice}
+                          checked={(fields.previousValuationChoice || 'No') === choice}
+                          onChange={() => handleChange('previousValuationChoice', choice)}
+                          disabled={isReadOnly}
+                          className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
+                        />
+                        <span className="text-sm font-medium text-[#1F2937]">{choice}</span>
+                      </label>
+                    ))}
+                  </div>
+
+                  {fields.previousValuationChoice === 'Yes' && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                      <Field label={<span className="text-[#1F2937]">When</span>}>
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                          value={fields.previousValuationWhen || ''}
+                          onChange={e => handleChange('previousValuationWhen', e.target.value)}
+                          disabled={isReadOnly}
+                          placeholder="e.g. DD/MM/YYYY or Year"
+                        />
+                      </Field>
+                      <Field label={<span className="text-[#1F2937]">For Whom</span>}>
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                          value={fields.previousValuationForWhom || ''}
+                          onChange={e => handleChange('previousValuationForWhom', e.target.value)}
+                          disabled={isReadOnly}
+                          placeholder="e.g. Client / Institution name"
+                        />
+                      </Field>
+                    </div>
+                  )}
+                </div>
               </Field>
             </div>
           </div>
