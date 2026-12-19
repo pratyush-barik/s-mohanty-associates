@@ -21,7 +21,6 @@ import {
   BankReportHeader,
   Section,
   Field,
-  BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
   ReportActionBar,
@@ -33,7 +32,6 @@ import {
   BasePhotoBucketModal,
   resolveReportService,
   resolveReportSubject,
-  useDocumentUploadHandlers,
   useMapUploadHandlers,
   usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
@@ -1207,9 +1205,9 @@ export default function SMFGIndiaFullerton({
     { id: 'sec-floorwise-usage', title: 'FLOORWISE DETAILS OF USAGE OF PROPERTY' },
     { id: 'sec-remarks', title: 'REMARKS' },
     { id: 'sec-declaration', title: 'Declaration' },
-    { id: 'sec-documents', title: 'Documents' },
+    { id: 'sec-photographs', title: 'PHOTOGRAPHS' },
     { id: 'sec-maps', title: 'Maps' },
-    { id: 'sec-photographs', title: 'Photographs' },
+    { id: 'sec-legacy-photographs', title: 'Photographs (Legacy)' },
   ];
 
   const earliestVisit = useMemo(() => {
@@ -2254,12 +2252,6 @@ export default function SMFGIndiaFullerton({
     }
   };
 
-  const { docUploading, getDocumentSectionProps } = useDocumentUploadHandlers({
-    projectId,
-    fields,
-    setFields,
-    onError: (msg) => setMessage({ text: msg, type: 'error' }),
-  });
   const { uploading: mapUploading, getMapSectionProps } = useMapUploadHandlers({
     projectId,
     fields,
@@ -5324,15 +5316,26 @@ export default function SMFGIndiaFullerton({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 7: DOCUMENTS
+            SECTION 7: PHOTOGRAPHS
         ═══════════════════════════════════════════════════════════════ */}
-        <BaseDocumentsSection
-          title="Documents"
-          sectionNumber={7}
-          sectionId="sec-documents"
-          isReadOnly={isReadOnly}
-          {...getDocumentSectionProps(fields)}
-        />
+        <Section title="PHOTOGRAPHS" number={7} id="sec-photographs">
+          {/* Container: PHOTOGRAPHS (Light Apricot #FFF1E6) */}
+          <div
+            className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+            style={{ backgroundColor: '#FFF1E6', borderColor: '#FED7AA' }}
+          >
+            <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+              PHOTOGRAPHS
+            </h3>
+            <BasePhotographsSection
+              withoutSectionWrapper={true}
+              isReadOnly={isReadOnly}
+              bucketCount={bucketImages.length}
+              onOpenBucketPicker={() => setShowBucketModal(true)}
+              {...getPhotoSectionProps(fields)}
+            />
+          </div>
+        </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
             SECTION 8: MAPS
@@ -5354,12 +5357,12 @@ export default function SMFGIndiaFullerton({
         />
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 9: PHOTOGRAPHS
+            SECTION 9: PHOTOGRAPHS (LEGACY)
         ═══════════════════════════════════════════════════════════════ */}
         <BasePhotographsSection
           title="Photographs"
           sectionNumber={9}
-          sectionId="sec-photographs"
+          sectionId="sec-legacy-photographs"
           isReadOnly={isReadOnly}
           bucketCount={bucketImages.length}
           onOpenBucketPicker={() => setShowBucketModal(true)}
@@ -5374,7 +5377,7 @@ export default function SMFGIndiaFullerton({
           userRole={userRole}
           autoSaveStatus={autoSaveStatus}
           message={message}
-          loading={saving || submitting || previewing || docUploading || !!mapUploading || photoUploading}
+          loading={saving || submitting || previewing || !!mapUploading || photoUploading}
           onSaveDraft={handleSaveDraft}
           onSubmit={handleSubmitReport}
           onPreviewPDF={handlePreviewPdf}
