@@ -1273,6 +1273,102 @@ function SMFGSingleImageUploader({
   );
 }
 
+/** Shared optional Single-Image Map Section with NA checkbox (used by Section 9 Mouza Map & Section 10 Sketch Map) */
+function SMFGOptionalMapSection({
+  sectionNumber,
+  sectionId,
+  title,
+  backgroundColor,
+  borderColor,
+  imageUrl,
+  isNA,
+  isUploading,
+  uploadError,
+  onDismissError,
+  onUpload,
+  onRemove,
+  onToggleNA,
+  isReadOnly,
+  emptyPrompt,
+  uploadLabel,
+  replaceLabel,
+  uploadingLabel,
+}: {
+  sectionNumber: number;
+  sectionId: string;
+  title: string;
+  backgroundColor: string;
+  borderColor: string;
+  imageUrl: string;
+  isNA: boolean;
+  isUploading: boolean;
+  uploadError?: string | null;
+  onDismissError?: () => void;
+  onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemove: () => void;
+  onToggleNA: (checked: boolean) => void;
+  isReadOnly: boolean;
+  emptyPrompt: string;
+  uploadLabel: string;
+  replaceLabel: string;
+  uploadingLabel: string;
+}) {
+  return (
+    <Section title={title} number={sectionNumber} id={sectionId}>
+      <div
+        className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+        style={{ backgroundColor, borderColor }}
+      >
+        <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+          {title}
+        </h3>
+
+        <Field
+          label={
+            <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+              <span className="text-[#1F2937]">{title}</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span
+                  className={`px-2 py-0.5 rounded text-[11px] font-semibold normal-case tracking-normal ${
+                    isNA
+                      ? 'bg-white text-gray-600 border border-gray-300'
+                      : imageUrl
+                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                        : 'bg-white text-gray-600 border border-gray-300'
+                  }`}
+                >
+                  {isNA ? 'NA' : imageUrl ? '1 / 1 Uploaded' : 'No Map Uploaded'}
+                </span>
+                <SMFGNaCheckbox
+                  checked={isNA}
+                  onChange={onToggleNA}
+                  disabled={isReadOnly}
+                />
+              </div>
+            </div>
+          }
+        >
+          <SMFGSingleImageUploader
+            imageUrl={imageUrl}
+            altText={title}
+            uploading={isUploading}
+            uploadError={uploadError}
+            onDismissError={onDismissError}
+            onUpload={onUpload}
+            onRemove={onRemove}
+            isReadOnly={isReadOnly}
+            isNA={isNA}
+            emptyPrompt={emptyPrompt}
+            uploadLabel={uploadLabel}
+            replaceLabel={replaceLabel}
+            uploadingLabel={uploadingLabel}
+          />
+        </Field>
+      </div>
+    </Section>
+  );
+}
+
 export const SMFG_FULLERTON_CONFIG: BankConfig = {
   bankId: 'SMFG INDIA-FULLERTON',
   subTemplateId: '',
@@ -1317,6 +1413,7 @@ export default function SMFGIndiaFullerton({
     { id: 'sec-photographs', title: 'PHOTOGRAPHS' },
     { id: 'sec-maps', title: 'LOCATION MAP' },
     { id: 'sec-mouza-map', title: 'MOUZA MAP' },
+    { id: 'sec-sketch-map', title: 'SKETCH MAP' },
   ];
 
   const earliestVisit = useMemo(() => {
@@ -1931,15 +2028,18 @@ export default function SMFGIndiaFullerton({
     if (!d.documentImages) d.documentImages = [];
     if (!d.documentImageNames) d.documentImageNames = [];
     if (!d.locationMapImages) d.locationMapImages = [];
-    if (!d.mouzaMapImages) d.mouzaMapImages = [];
-    if (d.mouzaMapNA === undefined) {
-      d.mouzaMapNA = /^n\/?a$/i.test(String(d.mouzaMap ?? '').trim());
+    for (const baseKey of ['mouzaMap', 'sketchMap'] as const) {
+      const imgsKey = `${baseKey}Images`;
+      const naKey = `${baseKey}NA`;
+      if (!d[imgsKey]) d[imgsKey] = [];
+      if (d[naKey] === undefined) {
+        d[naKey] = /^n\/?a$/i.test(String(d[baseKey] ?? '').trim());
+      }
+      if (d[naKey]) {
+        d[baseKey] = 'NA';
+        d[imgsKey] = [];
+      }
     }
-    if (d.mouzaMapNA) {
-      d.mouzaMap = 'NA';
-      d.mouzaMapImages = [];
-    }
-    if (!d.sketchMapImages) d.sketchMapImages = [];
     if (!d.cadastralMapImages) d.cadastralMapImages = [];
     if (!d.bdaMapImages) d.bdaMapImages = [];
     if (!d.propertyImages) d.propertyImages = [];
@@ -2244,13 +2344,15 @@ export default function SMFGIndiaFullerton({
         next.includeSignatureStamp = true;
       }
 
-      // Section 9: Mouza Map NA toggle
-      if (key === 'mouzaMapNA') {
-        if (value) {
-          next.mouzaMap = 'NA';
-          next.mouzaMapImages = [];
-        } else {
-          next.mouzaMap = '';
+      // Section 9 & Section 10: Optional Map NA toggles
+      for (const baseKey of ['mouzaMap', 'sketchMap'] as const) {
+        if (key === `${baseKey}NA`) {
+          if (value) {
+            next[baseKey] = 'NA';
+            next[`${baseKey}Images`] = [];
+          } else {
+            next[baseKey] = '';
+          }
         }
       }
 
@@ -2386,11 +2488,12 @@ export default function SMFGIndiaFullerton({
       if (fieldKey === 'locationMapImages') {
         return { locationMapImages: nextUrls.slice(-1) };
       }
-      if (fieldKey === 'mouzaMapImages') {
+      if (fieldKey === 'mouzaMapImages' || fieldKey === 'sketchMapImages') {
+        const baseKey = fieldKey.replace(/Images$/, '');
         return {
-          mouzaMapImages: nextUrls.slice(-1),
-          mouzaMapNA: false,
-          mouzaMap: '',
+          [fieldKey]: nextUrls.slice(-1),
+          [`${baseKey}NA`]: false,
+          [baseKey]: '',
         };
       }
       return {};
@@ -5607,79 +5710,71 @@ export default function SMFGIndiaFullerton({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 9: MOUZA MAP
+            SECTION 9: MOUZA MAP & SECTION 10: SKETCH MAP
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="MOUZA MAP" number={9} id="sec-mouza-map">
-          {/* Container: MOUZA MAP (Light Lilac #F5EEF8) */}
-          <div
-            className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
-            style={{ backgroundColor: '#F5EEF8', borderColor: '#E8DAEF' }}
-          >
-            <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
-              MOUZA MAP
-            </h3>
+        {(() => {
+          const mapProps = getMapSectionProps(fields);
+          const mouzaNA = !!fields.mouzaMapNA;
+          const mouzaUrl =
+            !mouzaNA &&
+            Array.isArray(mapProps.mouzaMapImages) &&
+            mapProps.mouzaMapImages[0]
+              ? String(mapProps.mouzaMapImages[0])
+              : '';
+          const sketchNA = !!fields.sketchMapNA;
+          const sketchUrl =
+            !sketchNA &&
+            Array.isArray(mapProps.sketchMapImages) &&
+            mapProps.sketchMapImages[0]
+              ? String(mapProps.sketchMapImages[0])
+              : '';
 
-            {(() => {
-              const mapProps = getMapSectionProps(fields);
-              const isMouzaNA = !!fields.mouzaMapNA;
-              const mouzaUrl: string =
-                !isMouzaNA &&
-                Array.isArray(mapProps.mouzaMapImages) &&
-                mapProps.mouzaMapImages[0]
-                  ? String(mapProps.mouzaMapImages[0])
-                  : '';
-              const isMouzaUploading = mapProps.uploading === 'mouzaMapImages';
+          return (
+            <>
+              <SMFGOptionalMapSection
+                sectionNumber={9}
+                sectionId="sec-mouza-map"
+                title="MOUZA MAP"
+                backgroundColor="#F5EEF8"
+                borderColor="#E8DAEF"
+                imageUrl={mouzaUrl}
+                isNA={mouzaNA}
+                isUploading={mapProps.uploading === 'mouzaMapImages'}
+                uploadError={mapProps.uploadError}
+                onDismissError={mapProps.onDismissError}
+                onUpload={mapProps.onMouzaMapUpload}
+                onRemove={() => mapProps.onMouzaMapRemove(0)}
+                onToggleNA={checked => handleChange('mouzaMapNA', checked)}
+                isReadOnly={isReadOnly}
+                emptyPrompt="Upload a single Mouza Map image for this property."
+                uploadLabel="Upload Mouza Map Image"
+                replaceLabel="Replace Mouza Map"
+                uploadingLabel="Uploading Mouza Map..."
+              />
 
-              return (
-                <Field
-                  label={
-                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
-                      <span className="text-[#1F2937]">MOUZA MAP</span>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-semibold normal-case tracking-normal ${
-                            isMouzaNA
-                              ? 'bg-white text-gray-600 border border-gray-300'
-                              : mouzaUrl
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                                : 'bg-white text-gray-600 border border-gray-300'
-                          }`}
-                        >
-                          {isMouzaNA
-                            ? 'NA'
-                            : mouzaUrl
-                              ? '1 / 1 Uploaded'
-                              : 'No Map Uploaded'}
-                        </span>
-                        <SMFGNaCheckbox
-                          checked={isMouzaNA}
-                          onChange={checked => handleChange('mouzaMapNA', checked)}
-                          disabled={isReadOnly}
-                        />
-                      </div>
-                    </div>
-                  }
-                >
-                  <SMFGSingleImageUploader
-                    imageUrl={mouzaUrl}
-                    altText="Mouza Map"
-                    uploading={isMouzaUploading}
-                    uploadError={mapProps.uploadError}
-                    onDismissError={mapProps.onDismissError}
-                    onUpload={mapProps.onMouzaMapUpload}
-                    onRemove={() => mapProps.onMouzaMapRemove(0)}
-                    isReadOnly={isReadOnly}
-                    isNA={isMouzaNA}
-                    emptyPrompt="Upload a single Mouza Map image for this property."
-                    uploadLabel="Upload Mouza Map Image"
-                    replaceLabel="Replace Mouza Map"
-                    uploadingLabel="Uploading Mouza Map..."
-                  />
-                </Field>
-              );
-            })()}
-          </div>
-        </Section>
+              <SMFGOptionalMapSection
+                sectionNumber={10}
+                sectionId="sec-sketch-map"
+                title="SKETCH MAP"
+                backgroundColor="#FAF3E0"
+                borderColor="#EEDEB8"
+                imageUrl={sketchUrl}
+                isNA={sketchNA}
+                isUploading={mapProps.uploading === 'sketchMapImages'}
+                uploadError={mapProps.uploadError}
+                onDismissError={mapProps.onDismissError}
+                onUpload={mapProps.onSketchMapUpload}
+                onRemove={() => mapProps.onSketchMapRemove(0)}
+                onToggleNA={checked => handleChange('sketchMapNA', checked)}
+                isReadOnly={isReadOnly}
+                emptyPrompt="Upload a single Sketch Map image for this property."
+                uploadLabel="Upload Sketch Map Image"
+                replaceLabel="Replace Sketch Map"
+                uploadingLabel="Uploading Sketch Map..."
+              />
+            </>
+          );
+        })()}
 
         {/* ═══════════════════════════════════════════════════════════════
             REPORT ACTION BAR
