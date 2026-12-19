@@ -21,13 +21,6 @@ import {
   BankReportHeader,
   Section,
   Field,
-  UnitInput,
-  SelectWithCustom,
-  STANDARD_ROOF_OPTIONS,
-  inputCls,
-  textareaCls,
-  renderedParagraphCls,
-  renderedBoxedContentCls,
   BaseDocumentsSection,
   BaseMapsSection,
   BasePhotographsSection,
@@ -44,7 +37,6 @@ import {
   useMapUploadHandlers,
   usePhotoUploadHandlers,
 } from '../BaseBankReportComponents';
-import { formatIndianCurrency } from '@/lib/numberToWords';
 import { PDFSMFGIndiaFullertonRenderer } from '@/lib/banks/pdf-smfg-india-fullerton-renderer';
 
 const DEFAULT_SMFG_PURPOSE = 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY';
@@ -262,6 +254,14 @@ const SMFG_FLOORWISE_ROW_LABELS = [
   'Second',
   'Third',
   '4th/above',
+] as const;
+
+const SMFG_DECLARATION_POINTS = [
+  '1. The property is physically inspected by our Engineer/Representative.',
+  '2. We have no direct/indirect interest in the property valued.',
+  '3. The information furnished above is true & correct to the best of our knowledge and belief and takes account information and or document submitted or shown to us by the client.',
+  '4. The ownership papers/sale deeds may please be verified at your end to ascertain the right title & area.',
+  '5. The fair market value indicated in the report is an opinion of the value prevailing on the date of the said report and is based on market feedback on values of similar properties. The client is free to obtain other independent opinions on the same. The fair market value of such properties/localities may increase or decrease depending on the future market conditions and scenarios. This report does not certify or confirm any ownership or title of the property that has been valued.',
 ] as const;
 
 interface SMFGFloorwiseUsageRow {
@@ -1206,7 +1206,7 @@ export default function SMFGIndiaFullerton({
     { id: 'sec-sanction', title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS' },
     { id: 'sec-floorwise-usage', title: 'FLOORWISE DETAILS OF USAGE OF PROPERTY' },
     { id: 'sec-remarks', title: 'REMARKS' },
-    { id: 'sec-valuation', title: 'Valuation & Calculations' },
+    { id: 'sec-declaration', title: 'Declaration' },
     { id: 'sec-documents', title: 'Documents' },
     { id: 'sec-maps', title: 'Maps' },
     { id: 'sec-photographs', title: 'Photographs' },
@@ -1802,6 +1802,20 @@ export default function SMFGIndiaFullerton({
       d.remarks = '';
     }
 
+    // Section 6: Declaration & Authorized Signatory
+    if (d.declarationConfirmed === undefined) {
+      d.declarationConfirmed = true;
+    }
+    if (d.valuerStampEditOn === undefined) {
+      d.valuerStampEditOn = Boolean(
+        d.includeSignatureImage ||
+          d.includeStampImage ||
+          d.signatureImageCleared ||
+          d.stampImageCleared ||
+          d.includeSignatureStamp === false
+      );
+    }
+
     // Coordinates
     if (!d.latitude) d.latitude = p.latitude || '';
     if (!d.longitude) d.longitude = p.longitude || '';
@@ -2107,18 +2121,19 @@ export default function SMFGIndiaFullerton({
         }
       }
 
+      // Section 6: Authorized Signatory Edit Switch reset to Valuer Profile defaults
+      if (key === 'valuerStampEditOn' && !value) {
+        next.includeSignatureImage = '';
+        next.signatureImageCleared = false;
+        next.includeStampImage = '';
+        next.stampImageCleared = false;
+        next.includeSignatureStamp = true;
+      }
+
       syncSMFGDerivedFields(next);
       return next;
     });
   }, [profilePreparedBy, profilePhone, profileMobile]);
-
-  const handleFloorwiseUsageChange = useCallback((index: number, colKey: string, val: string) => {
-    setFields(prev => {
-      const rows = [...(prev.floorwiseUsageRows || [])];
-      rows[index] = { ...rows[index], [colKey]: val };
-      return { ...prev, floorwiseUsageRows: rows };
-    });
-  }, []);
 
   const handleFloorwiseUsagePatch = useCallback(
     (index: number, patch: Partial<SMFGFloorwiseUsageRow>) => {
@@ -5228,617 +5243,85 @@ export default function SMFGIndiaFullerton({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 6: VALUATION & CALCULATIONS
+            SECTION 6: Declaration:
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Valuation & Calculations" number={6} id="sec-valuation">
-          <div className="space-y-6">
-            {/* 21. Floor Wise Area (In Sqft.) Table */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-              <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">
-                21. Floor Wise Area (In Sq.ft.)
-              </h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left border-collapse border border-slate-300">
-                  <thead className="bg-slate-100 font-bold text-slate-700">
-                    <tr>
-                      <th className="border border-slate-300 p-2">Area&apos;s</th>
-                      <th className="border border-slate-300 p-2">Base.</th>
-                      <th className="border border-slate-300 p-2">Stilt</th>
-                      <th className="border border-slate-300 p-2">Ground</th>
-                      <th className="border border-slate-300 p-2">First</th>
-                      <th className="border border-slate-300 p-2">Second</th>
-                      <th className="border border-slate-300 p-2">Third/above</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="border border-slate-300 p-2 font-semibold">Actual BUA</td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.actualBuaBase || ''}
-                          onChange={e => handleChange('actualBuaBase', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.actualBuaStilt || ''}
-                          onChange={e => handleChange('actualBuaStilt', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs font-bold`}
-                          value={fields.actualBuaGround || ''}
-                          onChange={e => handleChange('actualBuaGround', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.actualBuaFirst || ''}
-                          onChange={e => handleChange('actualBuaFirst', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.actualBuaSecond || ''}
-                          onChange={e => handleChange('actualBuaSecond', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.actualBuaThird || ''}
-                          onChange={e => handleChange('actualBuaThird', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="border border-slate-300 p-2 font-semibold">Permissible</td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaBase || ''}
-                          onChange={e => handleChange('permissibleBuaBase', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaStilt || ''}
-                          onChange={e => handleChange('permissibleBuaStilt', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaGround || ''}
-                          onChange={e => handleChange('permissibleBuaGround', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaFirst || ''}
-                          onChange={e => handleChange('permissibleBuaFirst', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaSecond || ''}
-                          onChange={e => handleChange('permissibleBuaSecond', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.permissibleBuaThird ?? ''}
-                          onChange={e => handleChange('permissibleBuaThird', e.target.value)}
-                          disabled={isReadOnly} placeholder="Nil" />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="border border-slate-300 p-2 font-semibold">Extra Coverage (%)</td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageBase || ''}
-                          onChange={e => handleChange('extraCoverageBase', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageStilt || ''}
-                          onChange={e => handleChange('extraCoverageStilt', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageGround || ''}
-                          onChange={e => handleChange('extraCoverageGround', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageFirst || ''}
-                          onChange={e => handleChange('extraCoverageFirst', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageSecond || ''}
-                          onChange={e => handleChange('extraCoverageSecond', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                      <td className="border border-slate-300 p-1">
-                        <input
-                          type="text"
-                          className={`${inputCls} py-1 text-xs`}
-                          value={fields.extraCoverageThird || ''}
-                          onChange={e => handleChange('extraCoverageThird', e.target.value)}
-                          disabled={isReadOnly}
-                        />
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+        <Section title="Declaration:" number={6} id="sec-declaration">
+          {/* Container: Declaration: (Light Pistachio #F1F8E9) */}
+          <div
+            className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+            style={{ backgroundColor: '#F1F8E9', borderColor: '#C5E1A5' }}
+          >
+            <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+              Declaration:
+            </h3>
+
+            <div className="space-y-3">
+              <div className="rounded-lg border border-gray-300 bg-white p-4 space-y-2.5 text-sm text-[#1F2937] leading-relaxed select-text">
+                {SMFG_DECLARATION_POINTS.map(point => (
+                  <p key={point.slice(0, 10)}>{point}</p>
+                ))}
               </div>
-              <div className="grid md:grid-cols-4 gap-3 pt-2">
-                <Field label="Total Actual (In Sq.ft.):">
+
+              <div className="px-3 py-2.5 rounded-lg border border-gray-300 bg-white">
+                <label
+                  className={`inline-flex items-center gap-2.5 select-none text-sm font-semibold text-[#1F2937] ${
+                    isReadOnly ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                  }`}
+                >
                   <input
-                    type="text"
-                    className={`${inputCls} font-bold`}
-                    value={fields.totalActualBua || ''}
-                    onChange={e => handleChange('totalActualBua', e.target.value)}
+                    type="checkbox"
+                    checked={!!fields.declarationConfirmed}
+                    onChange={e => handleChange('declarationConfirmed', e.target.checked)}
                     disabled={isReadOnly}
+                    className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
                   />
-                </Field>
-                <Field label="Total Permissible (In Sq.ft.):">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.totalPermissibleBua || ''}
-                    onChange={e => handleChange('totalPermissibleBua', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Saleable (In Sq.ft.):">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.saleableArea || ''}
-                    onChange={e => handleChange('saleableArea', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Composite Extra Coverage:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.compositeExtraCoverage || ''}
-                    onChange={e => handleChange('compositeExtraCoverage', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
+                  <span>I confirm and accept the above declaration</span>
+                </label>
               </div>
             </div>
 
-            {/* 22. (A) Description of Constructed Area and Rates */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">
-                22. (A) Description of Constructed Area and Rates
-              </h4>
-              <div className="grid md:grid-cols-3 gap-4">
-                <Field label="Land Area (Sq.ft.):">
-                  <UnitInput
-                    suffix="Sq.ft."
-                    inputClassName="font-bold"
-                    value={fields.landArea}
-                    onChange={v => handleChange('landArea', v)}
-                    naToggle
-                  disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="Land Rate (Rs./Sq.ft.):">
-                  <UnitInput
-                    prefix="Rs."
-                    suffix="/Sq.ft."
-                    inputClassName="font-bold"
-                    value={fields.landRate}
-                    onChange={v => handleChange('landRate', v)}
-                    naToggle
-                  disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="Total Land Value:">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold bg-indigo-50 text-indigo-900`}
-                    value={fields.landValue ? `₹ ${formatIndianCurrency(fields.landValue)}` : ''}
-                    readOnly
-                    disabled
-                  />
-                </Field>
-
-                <Field label="Measured RCC BUA (Sq.ft.):">
-                  <UnitInput
-                    suffix="Sq.ft."
-                    inputClassName="font-bold"
-                    value={fields.constArea}
-                    onChange={v => handleChange('constArea', v)}
-                    naToggle
-                  disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="Construction Rate (Rs./Sq.ft.):">
-                  <UnitInput
-                    prefix="Rs."
-                    suffix="/Sq.ft."
-                    inputClassName="font-bold"
-                    value={fields.constRate}
-                    onChange={v => handleChange('constRate', v)}
-                    naToggle
-                  disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="Total Building Value:">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold bg-indigo-50 text-indigo-900`}
-                    value={fields.buildingValue ? `₹ ${formatIndianCurrency(fields.buildingValue)}` : ''}
-                    readOnly
-                    disabled
-                  />
-                </Field>
-              </div>
-            </div>
-
-            {/* 22. (B) Value of Extra Amenities */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide">
-                22. (B) Value of Extra Amenities
-              </h4>
-              <div className="grid md:grid-cols-4 gap-3">
-                <Field label="Car Parking:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.amenityCarParking || ''}
-                    onChange={e => handleChange('amenityCarParking', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="PLC:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.amenityPlc || ''}
-                    onChange={e => handleChange('amenityPlc', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="IDC:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.amenityIdc || ''}
-                    onChange={e => handleChange('amenityIdc', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="EDC:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.amenityEdc || ''}
-                    onChange={e => handleChange('amenityEdc', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Power Backup:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.amenityPowerBackup || ''}
-                    onChange={e => handleChange('amenityPowerBackup', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Club Membership:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.amenityClub || ''}
-                    onChange={e => handleChange('amenityClub', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Other:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.amenityOther || ''}
-                    onChange={e => handleChange('amenityOther', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Total Amenities Charges (in Rs.):">
-                  <UnitInput
-                    prefix="Rs."
-                    naToggle
-                    value={fields.totalAmenitiesCharges}
-                    onChange={v => handleChange('totalAmenitiesCharges', v)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Approx. Rentals (100% complete):" className="md:col-span-2">
-                  <UnitInput
-                    prefix="Rs."
-                    suffix="/Month"
-                    naToggle
-                    value={fields.approxRentals}
-                    onChange={v => handleChange('approxRentals', v)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-              </div>
-            </div>
-
-            {/* Valuation Summary Box */}
-            <div className="bg-indigo-500/10 border border-indigo-500/30 p-5 rounded-2xl space-y-4">
-              <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-wider">
-                📊 Valuation Summary
-              </h4>
-              <div className="grid md:grid-cols-2 gap-4">
-                <Field label="Market Value of Property as on date:">
-                  <input
-                    type="text"
-                    className={`${inputCls} font-bold text-base bg-white text-emerald-700`}
-                    value={fields.marketValue ? `₹ ${formatIndianCurrency(fields.marketValue)}` : ''}
-                    readOnly
-                    disabled
-                  />
-                </Field>
-
-                <Field label={`Forced Sale / Distress Value (${String(fields.distressPct ?? '80').trim() || '0'}%):`}>
-                  <div className="flex gap-2 items-center">
-                    <div className="w-24 shrink-0">
-                      <UnitInput
-                        className={inputCls}
-                        value={fields.distressPct ?? '80'}
-                        onChange={(v) => handleChange('distressPct', v)}
+            {(() => {
+              const isSignLocked = !fields.valuerStampEditOn;
+              const signTooltip = 'Prefill from Valuer Profile';
+              return (
+                <div className="space-y-2 pt-3 border-t border-[#C5E1A5]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#1F2937]">
+                      (Authorized Signatory)
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {isSignLocked && (
+                        <span
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 cursor-help"
+                          title={signTooltip}
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                      <SMFGEditSwitch
+                        checked={!!fields.valuerStampEditOn}
+                        onToggle={next => handleChange('valuerStampEditOn', next)}
                         disabled={isReadOnly}
-                        suffix="%"
                       />
                     </div>
-                    <input
-                      type="text"
-                      className={`${inputCls} font-bold text-base bg-white text-rose-700 flex-1`}
-                      value={fields.distressValue ? `₹ ${formatIndianCurrency(fields.distressValue)}` : ''}
-                      readOnly
-                      disabled
+                  </div>
+
+                  <div
+                    className={`relative ${isSignLocked ? 'cursor-help' : ''}`}
+                    title={isSignLocked ? signTooltip : undefined}
+                  >
+                    <SignatureStampControl
+                      fields={fields}
+                      handleChange={handleChange}
+                      isReadOnly={isReadOnly || isSignLocked}
+                      title="(Authorized Signatory) — Digital Signature & Official Seal"
                     />
                   </div>
-                </Field>
-
-                <Field label="Govt. Circle Rate (in Rs.):">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.circleRate || ''}
-                    onChange={e => handleChange('circleRate', e.target.value)}
-                    disabled={isReadOnly}
-                  />
-                </Field>
-
-                <Field label="Stage of Construction:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.stageOfConstruction ?? ''}
-                    onChange={e => handleChange('stageOfConstruction', e.target.value)}
-                    disabled={isReadOnly} />
-                </Field>
-              </div>
-            </div>
-
-            {/* Structural & Engineering Specifications */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-              <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wide">
-                Structural & Engineering Specifications
-              </h4>
-              <div className="grid md:grid-cols-3 gap-3">
-                <Field label="Seismic Zone:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.seismicZone ?? ''}
-                    onChange={e => handleChange('seismicZone', e.target.value)}
-                    disabled={isReadOnly} placeholder="III" />
-                </Field>
-                <Field label="Type of Footing:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.footingType ?? ''}
-                    onChange={e => handleChange('footingType', e.target.value)}
-                    disabled={isReadOnly} placeholder="Independent Footing" />
-                </Field>
-                <Field label="Type of Roof:">
-                  <SelectWithCustom
-                    className={inputCls}
-                    value={fields.roofType ?? ''}
-                    onChange={val => handleChange('roofType', val)}
-                    options={STANDARD_ROOF_OPTIONS}
-                    includeNA
-                    disabled={isReadOnly}
-                  />
-                </Field>
-                <Field label="Type of Masonry:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.masonryType ?? ''}
-                    onChange={e => handleChange('masonryType', e.target.value)}
-                    disabled={isReadOnly} placeholder="Brick" />
-                </Field>
-                <Field label="Type of Soil:">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.soilType ?? ''}
-                    onChange={e => handleChange('soilType', e.target.value)}
-                    disabled={isReadOnly} placeholder="Red soil" />
-                </Field>
-              </div>
-            </div>
-
-            {/* Page 3: FLOORWISE DETAILS OF USAGE OF PROPERTY */}
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-              <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide">
-                Floorwise Details of Usage of Property (Page 3)
-              </h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left border-collapse border border-slate-300">
-                  <thead className="bg-slate-100 font-bold text-slate-700">
-                    <tr>
-                      <th className="border border-slate-300 p-2">Floor</th>
-                      <th className="border border-slate-300 p-2">Usage</th>
-                      <th className="border border-slate-300 p-2">Units</th>
-                      <th className="border border-slate-300 p-2">If Tenanted, Yr of Current Tenancy</th>
-                      <th className="border border-slate-300 p-2">Rental Assessment</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(fields.floorwiseUsageRows || []).map((row: any, idx: number) => (
-                      <tr key={idx} className="hover:bg-slate-100/50">
-                        <td className="border border-slate-300 p-2 font-semibold">
-                          <input
-                            type="text"
-                            className={`${inputCls} py-1 text-xs font-bold bg-transparent border-0 focus:ring-1`}
-                            value={row.floor || ''}
-                            onChange={e => handleFloorwiseUsageChange(idx, 'floor', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="border border-slate-300 p-1">
-                          <input
-                            type="text"
-                            className={`${inputCls} py-1 text-xs`}
-                            value={row.usage || ''}
-                            onChange={e => handleFloorwiseUsageChange(idx, 'usage', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="border border-slate-300 p-1">
-                          <input
-                            type="text"
-                            className={`${inputCls} py-1 text-xs`}
-                            value={row.units || ''}
-                            onChange={e => handleFloorwiseUsageChange(idx, 'units', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="border border-slate-300 p-1">
-                          <input
-                            type="text"
-                            className={`${inputCls} py-1 text-xs`}
-                            value={row.tenantedYear || ''}
-                            onChange={e => handleFloorwiseUsageChange(idx, 'tenantedYear', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                        <td className="border border-slate-300 p-1">
-                          <input
-                            type="text"
-                            className={`${inputCls} py-1 text-xs`}
-                            value={row.rentalAssessment || ''}
-                            onChange={e => handleFloorwiseUsageChange(idx, 'rentalAssessment', e.target.value)}
-                            disabled={isReadOnly}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Remarks & Declaration */}
-            <Field label="Remarks:">
-              <textarea
-                rows={4}
-                className={textareaCls}
-                value={fields.remarks || ''}
-                onChange={e => handleChange('remarks', e.target.value)}
-                disabled={isReadOnly}
-              />
-            </Field>
-
-            <div className={renderedBoxedContentCls}>
-              <h4 className="font-bold text-slate-800 uppercase tracking-wide">
-                Declaration:
-              </h4>
-              <p className={renderedParagraphCls}>1. The property is physically inspected by our Engineer/Representative.</p>
-              <p className={renderedParagraphCls}>2. We have no direct/indirect interest in the property valued.</p>
-              <p className={renderedParagraphCls}>3. The information furnished above is true & correct to the best of our knowledge and belief and takes account information and or document submitted or shown to us by the client.</p>
-              <p className={renderedParagraphCls}>4. The ownership papers/sale deeds may please be verified at your end to ascertain the right title & area.</p>
-              <p className={renderedParagraphCls}>5. The fair market value indicated in the report is an opinion of the value prevailing on the date of the said report and is based on market feedback on values of similar properties.</p>
-            </div>
+                </div>
+              );
+            })()}
           </div>
-        
-            <SignatureStampControl
-              fields={fields}
-              handleChange={handleChange}
-              isReadOnly={isReadOnly}
-              title="Valuer Signature & Official Seal"
-            />
-          </Section>
+        </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
             SECTION 7: DOCUMENTS
