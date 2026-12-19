@@ -1164,6 +1164,115 @@ function SMFGAffixInput({
   return inputControl;
 }
 
+/** Shared Single-Image File Uploader used by Location Map (Section 8) & Mouza Map (Section 9) */
+function SMFGSingleImageUploader({
+  imageUrl,
+  altText,
+  uploading = false,
+  uploadError,
+  onDismissError,
+  onUpload,
+  onRemove,
+  isReadOnly = false,
+  isNA = false,
+  emptyPrompt,
+  uploadLabel,
+  replaceLabel,
+  uploadingLabel,
+}: {
+  imageUrl: string;
+  altText: string;
+  uploading?: boolean;
+  uploadError?: string | null;
+  onDismissError?: () => void;
+  onUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemove: () => void;
+  isReadOnly?: boolean;
+  isNA?: boolean;
+  emptyPrompt: string;
+  uploadLabel: string;
+  replaceLabel: string;
+  uploadingLabel: string;
+}) {
+  return (
+    <div className="space-y-3">
+      {uploadError && (
+        <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+          <span>{uploadError}</span>
+          {onDismissError && (
+            <button
+              type="button"
+              onClick={onDismissError}
+              className="px-2 py-0.5 rounded border border-red-200 bg-white text-red-700 font-semibold hover:bg-red-100 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          )}
+        </div>
+      )}
+
+      {isNA ? (
+        <div className="rounded-xl border border-gray-300 bg-white px-4 py-5 text-center text-sm font-semibold text-gray-500 cursor-not-allowed">
+          NA
+        </div>
+      ) : imageUrl ? (
+        <div className="rounded-xl border border-gray-300 bg-white p-3 space-y-3">
+          <div className="relative rounded-lg overflow-hidden border border-gray-200 bg-slate-50 max-h-80 flex items-center justify-center">
+            <Image
+              src={imageUrl}
+              alt={altText}
+              width={800}
+              height={400}
+              unoptimized
+              className="max-h-80 w-full h-auto object-contain"
+            />
+          </div>
+          {!isReadOnly && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-100">
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-xs font-semibold hover:bg-gray-50 cursor-pointer transition-colors">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{uploading ? 'Uploading...' : replaceLabel}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={onUpload}
+                  disabled={uploading}
+                />
+              </label>
+              <button
+                type="button"
+                onClick={onRemove}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 cursor-pointer transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Remove</span>
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-xl border-2 border-dashed border-gray-300 bg-white p-6 text-center space-y-2.5">
+          <p className="text-xs text-[#1F2937]">{emptyPrompt}</p>
+          {!isReadOnly && (
+            <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-xs font-semibold hover:bg-gray-50 cursor-pointer transition-colors shadow-2xs">
+              <Upload className="w-4 h-4 text-emerald-700" />
+              <span>{uploading ? uploadingLabel : uploadLabel}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={onUpload}
+                disabled={uploading}
+              />
+            </label>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export const SMFG_FULLERTON_CONFIG: BankConfig = {
   bankId: 'SMFG INDIA-FULLERTON',
   subTemplateId: '',
@@ -1207,7 +1316,7 @@ export default function SMFGIndiaFullerton({
     { id: 'sec-declaration', title: 'Declaration' },
     { id: 'sec-photographs', title: 'PHOTOGRAPHS' },
     { id: 'sec-maps', title: 'LOCATION MAP' },
-    { id: 'sec-legacy-photographs', title: 'Photographs (Legacy)' },
+    { id: 'sec-mouza-map', title: 'MOUZA MAP' },
   ];
 
   const earliestVisit = useMemo(() => {
@@ -1823,6 +1932,13 @@ export default function SMFGIndiaFullerton({
     if (!d.documentImageNames) d.documentImageNames = [];
     if (!d.locationMapImages) d.locationMapImages = [];
     if (!d.mouzaMapImages) d.mouzaMapImages = [];
+    if (d.mouzaMapNA === undefined) {
+      d.mouzaMapNA = /^n\/?a$/i.test(String(d.mouzaMap ?? '').trim());
+    }
+    if (d.mouzaMapNA) {
+      d.mouzaMap = 'NA';
+      d.mouzaMapImages = [];
+    }
     if (!d.sketchMapImages) d.sketchMapImages = [];
     if (!d.cadastralMapImages) d.cadastralMapImages = [];
     if (!d.bdaMapImages) d.bdaMapImages = [];
@@ -2128,6 +2244,16 @@ export default function SMFGIndiaFullerton({
         next.includeSignatureStamp = true;
       }
 
+      // Section 9: Mouza Map NA toggle
+      if (key === 'mouzaMapNA') {
+        if (value) {
+          next.mouzaMap = 'NA';
+          next.mouzaMapImages = [];
+        } else {
+          next.mouzaMap = '';
+        }
+      }
+
       syncSMFGDerivedFields(next);
       return next;
     });
@@ -2256,10 +2382,19 @@ export default function SMFGIndiaFullerton({
     projectId,
     fields,
     setFields,
-    onFieldChange: (fieldKey, nextUrls) =>
-      fieldKey === 'locationMapImages'
-        ? { locationMapImages: nextUrls.slice(-1) }
-        : {},
+    onFieldChange: (fieldKey, nextUrls) => {
+      if (fieldKey === 'locationMapImages') {
+        return { locationMapImages: nextUrls.slice(-1) };
+      }
+      if (fieldKey === 'mouzaMapImages') {
+        return {
+          mouzaMapImages: nextUrls.slice(-1),
+          mouzaMapNA: false,
+          mouzaMap: '',
+        };
+      }
+      return {};
+    },
     onError: (msg) => setMessage({ text: msg, type: 'error' }),
   });
   const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
@@ -5451,85 +5586,20 @@ export default function SMFGIndiaFullerton({
                     </div>
                   }
                 >
-                  <div className="space-y-3">
-                    {mapProps.uploadError && (
-                      <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
-                        <span>{mapProps.uploadError}</span>
-                        <button
-                          type="button"
-                          onClick={mapProps.onDismissError}
-                          className="px-2 py-0.5 rounded border border-red-200 bg-white text-red-700 font-semibold hover:bg-red-100 cursor-pointer"
-                        >
-                          Dismiss
-                        </button>
-                      </div>
-                    )}
-
-                    {screenshotUrl ? (
-                      <div className="rounded-xl border border-gray-300 bg-white p-3 space-y-3">
-                        <div className="relative rounded-lg overflow-hidden border border-gray-200 bg-slate-50 max-h-80 flex items-center justify-center">
-                          <Image
-                            src={screenshotUrl}
-                            alt="Location Map Screenshot"
-                            width={800}
-                            height={400}
-                            unoptimized
-                            className="max-h-80 w-full h-auto object-contain"
-                          />
-                        </div>
-                        {!isReadOnly && (
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-100">
-                            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-xs font-semibold hover:bg-gray-50 cursor-pointer transition-colors">
-                              <Upload className="w-3.5 h-3.5" />
-                              <span>
-                                {isLocUploading
-                                  ? 'Uploading...'
-                                  : 'Replace Map Screenshot'}
-                              </span>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={mapProps.onLocationMapUpload}
-                                disabled={isLocUploading}
-                              />
-                            </label>
-                            <button
-                              type="button"
-                              onClick={() => mapProps.onLocationMapRemove(0)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 cursor-pointer transition-colors"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>Remove</span>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="rounded-xl border-2 border-dashed border-gray-300 bg-white p-6 text-center space-y-2.5">
-                        <p className="text-xs text-[#1F2937]">
-                          Upload a single Location Map screenshot for this property.
-                        </p>
-                        {!isReadOnly && (
-                          <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-xs font-semibold hover:bg-gray-50 cursor-pointer transition-colors shadow-2xs">
-                            <Upload className="w-4 h-4 text-emerald-700" />
-                            <span>
-                              {isLocUploading
-                                ? 'Uploading Map Screenshot...'
-                                : 'Upload Location Map Screenshot'}
-                            </span>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              className="hidden"
-                              onChange={mapProps.onLocationMapUpload}
-                              disabled={isLocUploading}
-                            />
-                          </label>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  <SMFGSingleImageUploader
+                    imageUrl={screenshotUrl}
+                    altText="Location Map Screenshot"
+                    uploading={isLocUploading}
+                    uploadError={mapProps.uploadError}
+                    onDismissError={mapProps.onDismissError}
+                    onUpload={mapProps.onLocationMapUpload}
+                    onRemove={() => mapProps.onLocationMapRemove(0)}
+                    isReadOnly={isReadOnly}
+                    emptyPrompt="Upload a single Location Map screenshot for this property."
+                    uploadLabel="Upload Location Map Screenshot"
+                    replaceLabel="Replace Map Screenshot"
+                    uploadingLabel="Uploading Map Screenshot..."
+                  />
                 </Field>
               );
             })()}
@@ -5537,17 +5607,79 @@ export default function SMFGIndiaFullerton({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 9: PHOTOGRAPHS (LEGACY)
+            SECTION 9: MOUZA MAP
         ═══════════════════════════════════════════════════════════════ */}
-        <BasePhotographsSection
-          title="Photographs"
-          sectionNumber={9}
-          sectionId="sec-legacy-photographs"
-          isReadOnly={isReadOnly}
-          bucketCount={bucketImages.length}
-          onOpenBucketPicker={() => setShowBucketModal(true)}
-          {...getPhotoSectionProps(fields)}
-        />
+        <Section title="MOUZA MAP" number={9} id="sec-mouza-map">
+          {/* Container: MOUZA MAP (Light Lilac #F5EEF8) */}
+          <div
+            className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+            style={{ backgroundColor: '#F5EEF8', borderColor: '#E8DAEF' }}
+          >
+            <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+              MOUZA MAP
+            </h3>
+
+            {(() => {
+              const mapProps = getMapSectionProps(fields);
+              const isMouzaNA = !!fields.mouzaMapNA;
+              const mouzaUrl: string =
+                !isMouzaNA &&
+                Array.isArray(mapProps.mouzaMapImages) &&
+                mapProps.mouzaMapImages[0]
+                  ? String(mapProps.mouzaMapImages[0])
+                  : '';
+              const isMouzaUploading = mapProps.uploading === 'mouzaMapImages';
+
+              return (
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">MOUZA MAP</span>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span
+                          className={`px-2 py-0.5 rounded text-[11px] font-semibold normal-case tracking-normal ${
+                            isMouzaNA
+                              ? 'bg-white text-gray-600 border border-gray-300'
+                              : mouzaUrl
+                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                : 'bg-white text-gray-600 border border-gray-300'
+                          }`}
+                        >
+                          {isMouzaNA
+                            ? 'NA'
+                            : mouzaUrl
+                              ? '1 / 1 Uploaded'
+                              : 'No Map Uploaded'}
+                        </span>
+                        <SMFGNaCheckbox
+                          checked={isMouzaNA}
+                          onChange={checked => handleChange('mouzaMapNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    </div>
+                  }
+                >
+                  <SMFGSingleImageUploader
+                    imageUrl={mouzaUrl}
+                    altText="Mouza Map"
+                    uploading={isMouzaUploading}
+                    uploadError={mapProps.uploadError}
+                    onDismissError={mapProps.onDismissError}
+                    onUpload={mapProps.onMouzaMapUpload}
+                    onRemove={() => mapProps.onMouzaMapRemove(0)}
+                    isReadOnly={isReadOnly}
+                    isNA={isMouzaNA}
+                    emptyPrompt="Upload a single Mouza Map image for this property."
+                    uploadLabel="Upload Mouza Map Image"
+                    replaceLabel="Replace Mouza Map"
+                    uploadingLabel="Uploading Mouza Map..."
+                  />
+                </Field>
+              );
+            })()}
+          </div>
+        </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
             REPORT ACTION BAR
