@@ -11,8 +11,9 @@ import {
 import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Lock } from 'lucide-react';
+import { Lock, Upload, Trash2, MapPin, ExternalLink } from 'lucide-react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
@@ -21,7 +22,6 @@ import {
   BankReportHeader,
   Section,
   Field,
-  BaseMapsSection,
   BasePhotographsSection,
   ReportActionBar,
   FloatingNavigator,
@@ -1206,7 +1206,7 @@ export default function SMFGIndiaFullerton({
     { id: 'sec-remarks', title: 'REMARKS' },
     { id: 'sec-declaration', title: 'Declaration' },
     { id: 'sec-photographs', title: 'PHOTOGRAPHS' },
-    { id: 'sec-maps', title: 'Maps' },
+    { id: 'sec-maps', title: 'LOCATION MAP' },
     { id: 'sec-legacy-photographs', title: 'Photographs (Legacy)' },
   ];
 
@@ -2256,6 +2256,10 @@ export default function SMFGIndiaFullerton({
     projectId,
     fields,
     setFields,
+    onFieldChange: (fieldKey, nextUrls) =>
+      fieldKey === 'locationMapImages'
+        ? { locationMapImages: nextUrls.slice(-1) }
+        : {},
     onError: (msg) => setMessage({ text: msg, type: 'error' }),
   });
   const { photoUploading, getPhotoSectionProps } = usePhotoUploadHandlers({
@@ -5338,23 +5342,199 @@ export default function SMFGIndiaFullerton({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 8: MAPS
+            SECTION 8: LOCATION MAP
         ═══════════════════════════════════════════════════════════════ */}
-        <BaseMapsSection
-          title="Maps"
-          sectionNumber={8}
-          sectionId="sec-maps"
-          latitude={fields.latitude || ''}
-          longitude={fields.longitude || ''}
-          technicalAddress={fields.addressAtSite || ''}
-          propertyAddress={fields.addressAsPerDocument || fields.addressAtSite || ''}
-          hasExternalCoordinatesField={true}
-          coordinatesSectionName="Location Coordinates"
-          isReadOnly={isReadOnly}
-          onLatitudeChange={v => handleChange('latitude', v)}
-          onLongitudeChange={v => handleChange('longitude', v)}
-          {...getMapSectionProps(fields)}
-        />
+        <Section title="LOCATION MAP" number={8} id="sec-maps">
+          {/* Container: LOCATION MAP (Light Aqua #E6FFFA) */}
+          <div
+            className="rounded-xl border p-5 space-y-5 text-[#1F2937]"
+            style={{ backgroundColor: '#E6FFFA', borderColor: '#99F6E4' }}
+          >
+            <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+              LOCATION MAP
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+              <Field label={<span className="text-[#1F2937]">LAT:</span>}>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                  value={fields.latitude || ''}
+                  onChange={e =>
+                    handleChange(
+                      'latitude',
+                      e.target.value.replace(/[^0-9.-]/g, '')
+                    )
+                  }
+                  disabled={isReadOnly}
+                  placeholder="e.g. 20.2961"
+                />
+              </Field>
+
+              <Field label={<span className="text-[#1F2937]">LONG:</span>}>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                  value={fields.longitude || ''}
+                  onChange={e =>
+                    handleChange(
+                      'longitude',
+                      e.target.value.replace(/[^0-9.-]/g, '')
+                    )
+                  }
+                  disabled={isReadOnly}
+                  placeholder="e.g. 85.8245"
+                />
+              </Field>
+            </div>
+
+            {(() => {
+              const mapProps = getMapSectionProps(fields);
+              const screenshotUrl: string =
+                Array.isArray(mapProps.locationMapImages) &&
+                mapProps.locationMapImages[0]
+                  ? String(mapProps.locationMapImages[0])
+                  : '';
+              const isLocUploading =
+                mapProps.uploading === 'locationMapImages' ||
+                mapProps.uploading === 'location';
+
+              const cleanLat = String(fields.latitude || '').trim();
+              const cleanLng = String(fields.longitude || '').trim();
+              const latNum = parseFloat(cleanLat);
+              const lngNum = parseFloat(cleanLng);
+              const hasValidCoords =
+                Boolean(cleanLat && cleanLng) &&
+                !isNaN(latNum) &&
+                !isNaN(lngNum) &&
+                latNum >= -90 &&
+                latNum <= 90 &&
+                lngNum >= -180 &&
+                lngNum <= 180;
+              const fallbackAddress = String(
+                fields.addressAsPerDocument || fields.addressAtSite || ''
+              ).trim();
+              const googleMapUrl = hasValidCoords
+                ? `https://www.google.com/maps?q=${cleanLat},${cleanLng}&z=17&t=k`
+                : fallbackAddress
+                  ? `https://www.google.com/maps/search/${encodeURIComponent(fallbackAddress)}?t=k`
+                  : 'https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite';
+
+              return (
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">LOCATION MAP</span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={googleMapUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#99F6E4] bg-white text-[#1F2937] text-[11px] font-semibold hover:bg-gray-50 transition-colors normal-case tracking-normal"
+                        >
+                          <MapPin className="w-3 h-3 text-emerald-700" />
+                          <span>Open Google Maps</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                        <span
+                          className={`px-2 py-0.5 rounded text-[11px] font-semibold normal-case tracking-normal ${
+                            screenshotUrl
+                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                              : 'bg-white text-gray-600 border border-gray-300'
+                          }`}
+                        >
+                          {screenshotUrl ? '1 / 1 Uploaded' : 'No Map Uploaded'}
+                        </span>
+                      </div>
+                    </div>
+                  }
+                >
+                  <div className="space-y-3">
+                    {mapProps.uploadError && (
+                      <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                        <span>{mapProps.uploadError}</span>
+                        <button
+                          type="button"
+                          onClick={mapProps.onDismissError}
+                          className="px-2 py-0.5 rounded border border-red-200 bg-white text-red-700 font-semibold hover:bg-red-100 cursor-pointer"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    )}
+
+                    {screenshotUrl ? (
+                      <div className="rounded-xl border border-gray-300 bg-white p-3 space-y-3">
+                        <div className="relative rounded-lg overflow-hidden border border-gray-200 bg-slate-50 max-h-80 flex items-center justify-center">
+                          <Image
+                            src={screenshotUrl}
+                            alt="Location Map Screenshot"
+                            width={800}
+                            height={400}
+                            unoptimized
+                            className="max-h-80 w-full h-auto object-contain"
+                          />
+                        </div>
+                        {!isReadOnly && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-100">
+                            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-xs font-semibold hover:bg-gray-50 cursor-pointer transition-colors">
+                              <Upload className="w-3.5 h-3.5" />
+                              <span>
+                                {isLocUploading
+                                  ? 'Uploading...'
+                                  : 'Replace Map Screenshot'}
+                              </span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={mapProps.onLocationMapUpload}
+                                disabled={isLocUploading}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => mapProps.onLocationMapRemove(0)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-white text-red-600 text-xs font-semibold hover:bg-red-50 cursor-pointer transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Remove</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="rounded-xl border-2 border-dashed border-gray-300 bg-white p-6 text-center space-y-2.5">
+                        <p className="text-xs text-[#1F2937]">
+                          Upload a single Location Map screenshot for this property.
+                        </p>
+                        {!isReadOnly && (
+                          <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 bg-white text-[#1F2937] text-xs font-semibold hover:bg-gray-50 cursor-pointer transition-colors shadow-2xs">
+                            <Upload className="w-4 h-4 text-emerald-700" />
+                            <span>
+                              {isLocUploading
+                                ? 'Uploading Map Screenshot...'
+                                : 'Upload Location Map Screenshot'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={mapProps.onLocationMapUpload}
+                              disabled={isLocUploading}
+                            />
+                          </label>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </Field>
+              );
+            })()}
+          </div>
+        </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
             SECTION 9: PHOTOGRAPHS (LEGACY)
