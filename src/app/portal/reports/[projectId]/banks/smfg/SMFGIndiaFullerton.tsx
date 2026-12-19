@@ -3,8 +3,9 @@
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { Lock } from 'lucide-react';
 import { saveReportDraft } from '@/app/actions/project';
 import { BankConfig } from '@/lib/bank-fields';
 import { BankReportBuilderProps } from '../../BankReportBuilder';
@@ -41,6 +42,286 @@ import {
 import { formatIndianCurrency } from '@/lib/numberToWords';
 import { PDFSMFGIndiaFullertonRenderer } from '@/lib/banks/pdf-smfg-india-fullerton-renderer';
 
+const DEFAULT_SMFG_PURPOSE = 'TO ASSESS THE FAIR MARKET VALUE OF THE COLLATERAL SECURITY';
+
+const SMFG_PURPOSE_OPTIONS = [
+  DEFAULT_SMFG_PURPOSE,
+  'Home Loan',
+  'Loan Against Property (LAP)',
+  'Revaluation',
+] as const;
+
+const DEFAULT_SMFG_PREPARED_BY = [
+  'S MOHANTY ASSOCIATES',
+  'EMPANELLED VALUER & CHARTERED ENGINEER',
+  'Plot no-859/2494/3232 & 858/2493/3295, Shiv Nagar Tankapani Road, Bhubaneswar, Odisha - 751018',
+].join('\n');
+const DEFAULT_SMFG_PHONE = '06742381145';
+const DEFAULT_SMFG_MOBILE = '9937023855/9437074855';
+
+interface SMFGPrefillData extends NonNullable<BankReportBuilderProps['prefill']> {
+  applicantName?: string;
+  nearestLandmark?: string;
+  latitude?: string | number;
+  longitude?: string | number;
+  plotArea?: string;
+  boundaryEast?: string;
+  boundaryWest?: string;
+  boundaryNorth?: string;
+  boundarySouth?: string;
+  organizationNameAndRegNo?: string;
+  organizationDetails?: string;
+  firmDetails?: string;
+  organizationPhone?: string;
+  organizationMobile?: string;
+  preparedByPhone?: string;
+  preparedByMobile?: string;
+}
+
+const resolveSMFGProfilePreparedBy = (p?: SMFGPrefillData): string => {
+  const raw =
+    p?.organizationNameAndRegNo || p?.organizationDetails || p?.firmDetails || '';
+  return String(raw).trim() || DEFAULT_SMFG_PREPARED_BY;
+};
+
+const resolveSMFGProfilePhone = (p?: SMFGPrefillData): string => {
+  const raw = p?.organizationPhone || p?.preparedByPhone || '';
+  return String(raw).trim() || DEFAULT_SMFG_PHONE;
+};
+
+const resolveSMFGProfileMobile = (p?: SMFGPrefillData): string => {
+  const raw = p?.organizationMobile || p?.preparedByMobile || '';
+  return String(raw).trim() || DEFAULT_SMFG_MOBILE;
+};
+
+const formatSMFGCoverRs = (val: unknown): string => {
+  const raw = String(val ?? '').trim();
+  if (!raw) return '';
+  if (/^n\/?a$/i.test(raw)) return 'NA';
+  const num = parseFloat(raw.replace(/,/g, '').replace(/Rs\.?|₹|\/-/gi, '').trim());
+  if (!Number.isFinite(num) || num <= 0) return '';
+  return `Rs. ${num.toLocaleString('en-IN', { maximumFractionDigits: 2 })}/-`;
+};
+
+const syncSMFGSection1DerivedFields = (next: Record<string, unknown>): void => {
+  if (!next.coverAddressEditOn) {
+    next.coverAddressOfProperty = String(
+      next.addressAsPerDocument ?? next.addressAtSite ?? ''
+    );
+  }
+  if (!next.presentMarketValueEditOn) {
+    next.presentMarketValue = formatSMFGCoverRs(
+      next.marketValueAsOnDate ?? next.marketValue ?? ''
+    );
+  }
+  if (!next.distressSaleValueEditOn) {
+    next.distressSaleValue = formatSMFGCoverRs(
+      next.forcedSaleValue ?? next.distressValue ?? ''
+    );
+  }
+  if (next.preparedByPhoneNA) {
+    next.preparedByPhone = 'NA';
+  }
+};
+
+/** SMFG Edit Switch: OFF (White) by default -> ON (Green) when unlocked for manual override */
+function SMFGEditSwitch({
+  checked,
+  onToggle,
+  disabled = false,
+}: {
+  checked: boolean;
+  onToggle: (next: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onToggle(!checked)}
+      disabled={disabled}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors shrink-0 normal-case tracking-normal ${
+        checked
+          ? 'bg-[#22C55E] border-[#16A34A] text-white'
+          : 'bg-white border-gray-300 text-[#1F2937] hover:bg-gray-50'
+      } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+    >
+      <span className={`w-2 h-2 rounded-full ${checked ? 'bg-white' : 'bg-gray-400'}`} />
+      <span>{checked ? 'Edit ON' : 'Edit OFF'}</span>
+    </button>
+  );
+}
+
+/** Shared NA checkbox rendered beside applicable SMFG labels */
+function SMFGNaCheckbox({
+  checked,
+  onChange,
+  disabled = false,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <label className="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-[11px] text-[#1F2937] normal-case tracking-normal shrink-0">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={e => onChange(e.target.checked)}
+        disabled={disabled}
+        className="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+      />
+      <span>NA</span>
+    </label>
+  );
+}
+
+/** Variable-size auto-expanding textarea */
+function SMFGAutoTextarea({
+  value,
+  onChange,
+  disabled = false,
+  readOnly = false,
+  placeholder = '',
+  title,
+  className = '',
+  minRows = 2,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  disabled?: boolean;
+  readOnly?: boolean;
+  placeholder?: string;
+  title?: string;
+  className?: string;
+  minRows?: number;
+}) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const minHeight = minRows * 22 + 22;
+    el.style.height = `${Math.max(el.scrollHeight, minHeight)}px`;
+  }, [value, minRows]);
+
+  return (
+    <textarea
+      ref={textareaRef}
+      rows={minRows}
+      className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 resize-none overflow-hidden transition-all ${
+        disabled || readOnly ? 'cursor-not-allowed' : ''
+      } ${className}`.trim()}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      disabled={disabled}
+      readOnly={readOnly}
+      placeholder={placeholder}
+      title={title}
+    />
+  );
+}
+
+/** Wraps locked prefilled controls so hovering over EITHER the Lock icon OR the entire input box displays the tooltip */
+function SMFGLockInputWrapper({
+  locked,
+  tooltip,
+  isTextarea = false,
+  children,
+}: {
+  locked: boolean;
+  tooltip: string;
+  isTextarea?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`relative ${locked ? 'cursor-help' : ''}`}
+      title={locked ? tooltip : undefined}
+    >
+      {children}
+      {locked && (
+        <div
+          className={`absolute ${
+            isTextarea ? 'top-2.5 right-3' : 'inset-y-0 right-3 flex items-center'
+          } cursor-help`}
+          title={tooltip}
+        >
+          <Lock className="w-3.5 h-3.5 text-emerald-700" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Dropdown with 'Custom' as the final option that reveals a Fixed-Size Input Box below */
+function SMFGDropdownWithCustom({
+  value,
+  options,
+  onChange,
+  disabled = false,
+  placeholder = '-- Select --',
+  customPlaceholder = 'Enter custom value...',
+}: {
+  value: string;
+  options: readonly string[];
+  onChange: (val: string) => void;
+  disabled?: boolean;
+  placeholder?: string;
+  customPlaceholder?: string;
+}) {
+  const isCustomValue = Boolean(value && !options.includes(value));
+  const [manualCustom, setManualCustom] = useState<{ active: boolean; snapshotDisabled: boolean }>({
+    active: false,
+    snapshotDisabled: disabled,
+  });
+  const manualCustomActive =
+    manualCustom.active && manualCustom.snapshotDisabled === disabled && !value;
+  const isCustomMode = isCustomValue || manualCustomActive;
+
+  const selectValue = isCustomMode ? '__CUSTOM__' : options.includes(value) ? value : '';
+
+  return (
+    <div className="space-y-2">
+      <select
+        className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+        value={selectValue}
+        onChange={e => {
+          const picked = e.target.value;
+          if (picked === '__CUSTOM__') {
+            setManualCustom({ active: true, snapshotDisabled: disabled });
+            onChange(isCustomValue ? value : '');
+          } else {
+            setManualCustom({ active: false, snapshotDisabled: disabled });
+            onChange(picked);
+          }
+        }}
+        disabled={disabled}
+      >
+        <option value="">{placeholder}</option>
+        {options.map(opt => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+        <option value="__CUSTOM__">Custom</option>
+      </select>
+      {isCustomMode && (
+        <input
+          type="text"
+          className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+          value={isCustomValue ? value : ''}
+          onChange={e => onChange(e.target.value)}
+          disabled={disabled}
+          placeholder={customPlaceholder}
+        />
+      )}
+    </div>
+  );
+}
+
 export const SMFG_FULLERTON_CONFIG: BankConfig = {
   bankId: 'SMFG INDIA-FULLERTON',
   subTemplateId: '',
@@ -76,7 +357,7 @@ export default function SMFGIndiaFullerton({
   const [showBucketModal, setShowBucketModal] = useState(false);
 
   const navSections: NavItem[] = [
-    { id: 'sec-meta', title: 'Application & Meta' },
+    { id: 'sec-valuation-immovable-property', title: 'VALUATION OF IMMOVABLE PROPERTY' },
     { id: 'sec-property', title: 'Property & Locality' },
     { id: 'sec-sanction', title: 'Sanction Plan & Docs' },
     { id: 'sec-boundaries', title: 'Boundaries & Occupant' },
@@ -91,13 +372,70 @@ export default function SMFGIndiaFullerton({
     return getEarliestFieldVisit(bucketImages, prefill);
   }, [bucketImages, prefill]);
 
+  const profilePreparedBy = useMemo(
+    () => resolveSMFGProfilePreparedBy(prefill as SMFGPrefillData),
+    [prefill]
+  );
+  const profilePhone = useMemo(
+    () => resolveSMFGProfilePhone(prefill as SMFGPrefillData),
+    [prefill]
+  );
+  const profileMobile = useMemo(
+    () => resolveSMFGProfileMobile(prefill as SMFGPrefillData),
+    [prefill]
+  );
+
   // Initial Fields with smart prefill fallback
   const [fields, setFields] = useState<Record<string, any>>(() => {
-    const d = { ...(rawInitialFields || {}), refNo: rawInitialFields?.refNo || projectCode || '' };
-    const p = (prefill || {}) as any;
+    const d: Record<string, any> = {
+      ...(rawInitialFields || {}),
+      refNo: rawInitialFields?.refNo || projectCode || '',
+    };
+    const p = (prefill || {}) as SMFGPrefillData;
 
-    // Cover & Meta Header
+    // Section 1: VALUATION OF IMMOVABLE PROPERTY
     if (!d.propertyOwner) d.propertyOwner = p.contactName ? `${p.contactName}` : '';
+    if (d.purposeOfValuation === undefined) d.purposeOfValuation = DEFAULT_SMFG_PURPOSE;
+
+    const initProfPreparedBy = resolveSMFGProfilePreparedBy(p);
+    const initProfPhone = resolveSMFGProfilePhone(p);
+    const initProfMobile = resolveSMFGProfileMobile(p);
+
+    if (d.preparedByEditOn === undefined) {
+      d.preparedByEditOn = Boolean(
+        d.preparedBy && String(d.preparedBy).trim() !== initProfPreparedBy
+      );
+    }
+    if (!d.preparedByEditOn) {
+      d.preparedBy = initProfPreparedBy;
+    }
+
+    if (d.preparedByPhoneNA === undefined) {
+      d.preparedByPhoneNA = /^n\/?a$/i.test(String(d.preparedByPhone ?? '').trim());
+    }
+    if (d.preparedByPhoneEditOn === undefined) {
+      d.preparedByPhoneEditOn = Boolean(
+        !d.preparedByPhoneNA &&
+          d.preparedByPhone &&
+          String(d.preparedByPhone).trim() !== initProfPhone
+      );
+    }
+    if (d.preparedByPhoneNA) {
+      d.preparedByPhone = 'NA';
+    } else if (!d.preparedByPhoneEditOn) {
+      d.preparedByPhone = initProfPhone;
+    }
+
+    if (d.preparedByMobileEditOn === undefined) {
+      d.preparedByMobileEditOn = Boolean(
+        d.preparedByMobile && String(d.preparedByMobile).trim() !== initProfMobile
+      );
+    }
+    if (!d.preparedByMobileEditOn) {
+      d.preparedByMobile = initProfMobile;
+    }
+
+    // Legacy Meta Header keys retained for downstream sections/renderer compatibility
     if (!d.dealNo) d.dealNo = '';
     if (!d.vertical) d.vertical = '';
     if (!d.branchName) d.branchName = '';
@@ -276,12 +614,57 @@ export default function SMFGIndiaFullerton({
     if (!d.propertyImages) d.propertyImages = [];
     if (!d.propertyImageNames) d.propertyImageNames = [];
 
+    // Section 1 cross-section prefill Edit Switch state
+    const baseCoverAddr = String(d.addressAsPerDocument ?? d.addressAtSite ?? '');
+    if (d.coverAddressEditOn === undefined) {
+      d.coverAddressEditOn = Boolean(
+        d.coverAddressOfProperty &&
+          String(d.coverAddressOfProperty).trim() !== baseCoverAddr.trim()
+      );
+    }
+
+    const basePresentMkt = formatSMFGCoverRs(d.marketValueAsOnDate ?? d.marketValue ?? '');
+    if (d.presentMarketValueEditOn === undefined) {
+      d.presentMarketValueEditOn = Boolean(
+        d.presentMarketValue &&
+          String(d.presentMarketValue).trim() !== basePresentMkt.trim()
+      );
+    }
+
+    const baseDistressVal = formatSMFGCoverRs(d.forcedSaleValue ?? d.distressValue ?? '');
+    if (d.distressSaleValueEditOn === undefined) {
+      d.distressSaleValueEditOn = Boolean(
+        d.distressSaleValue &&
+          String(d.distressSaleValue).trim() !== baseDistressVal.trim()
+      );
+    }
+
+    syncSMFGSection1DerivedFields(d);
     return d;
   });
 
-  const handleChange = useCallback((key: string, value: any) => {
+  const handleChange = useCallback((key: string, value: unknown) => {
     setFields(prev => {
-      const next = { ...prev, [key]: value };
+      const next: Record<string, any> = { ...prev, [key]: value };
+
+      // Section 1: VALUATION OF IMMOVABLE PROPERTY Edit Switch & NA resets
+      if (key === 'preparedByEditOn' && !value) {
+        next.preparedBy = profilePreparedBy;
+      }
+      if (key === 'preparedByPhoneNA') {
+        if (value) {
+          next.preparedByPhone = 'NA';
+          next.preparedByPhoneEditOn = false;
+        } else {
+          next.preparedByPhone = profilePhone;
+        }
+      }
+      if (key === 'preparedByPhoneEditOn' && !value && !next.preparedByPhoneNA) {
+        next.preparedByPhone = profilePhone;
+      }
+      if (key === 'preparedByMobileEditOn' && !value) {
+        next.preparedByMobile = profileMobile;
+      }
 
       // Live auto-calculation for SMFG Valuation
       if (key === 'landArea' || key === 'landRate' || key === 'constArea' || key === 'constRate' || key === 'distressPct') {
@@ -303,9 +686,10 @@ export default function SMFGIndiaFullerton({
         next.distressValue = dVal.toString();
       }
 
+      syncSMFGSection1DerivedFields(next);
       return next;
     });
-  }, []);
+  }, [profilePreparedBy, profilePhone, profileMobile]);
 
   const handleFloorwiseUsageChange = useCallback((index: number, colKey: string, val: string) => {
     setFields(prev => {
@@ -432,114 +816,249 @@ export default function SMFGIndiaFullerton({
         />
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 1: APPLICATION & PROPERTY META
+            SECTION 1: VALUATION OF IMMOVABLE PROPERTY
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Application & Property Meta" number={1} id="sec-meta">
-          <div className="grid md:grid-cols-4 gap-4">
-            <div className="md:col-span-4">
-              <Field label="Property Owner:">
+        <Section
+          title="VALUATION OF IMMOVABLE PROPERTY"
+          number={1}
+          id="sec-valuation-immovable-property"
+          defaultOpen={true}
+        >
+          <div className="space-y-4">
+            {/* Container: PROPERTY OWNER (Light Red #FFEBEE) */}
+            <div
+              className="rounded-xl border p-5 space-y-3 text-[#1F2937]"
+              style={{ backgroundColor: '#FFEBEE', borderColor: '#FFCDD2' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+                PROPERTY OWNER
+              </h3>
+              <Field label={<span className="text-[#1F2937]">PROPERTY OWNER</span>}>
                 <input
                   type="text"
-                  className={`${inputCls} font-bold text-slate-900`}
+                  className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
                   value={fields.propertyOwner || ''}
                   onChange={e => handleChange('propertyOwner', e.target.value)}
                   disabled={isReadOnly}
+                  placeholder="Enter owner name & S/O (e.g. PRASANNA NAYAK S/O PRAHALLAD NAYAK)"
                 />
               </Field>
             </div>
 
-            <Field label="Ref No:">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.refNo || projectCode || ''}
-                placeholder="SMA-YYYY/MM-NNNN"
-                disabled={true}
-                readOnly={true}
-              />
-            </Field>
+            {/* Container: ADDRESS OF THE PROPERTY (Light Blue #E3F2FD) */}
+            <div
+              className="rounded-xl border p-5 space-y-3 text-[#1F2937]"
+              style={{ backgroundColor: '#E3F2FD', borderColor: '#BBDEFB' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+                ADDRESS OF THE PROPERTY
+              </h3>
+              {(() => {
+                const isLocked = !fields.coverAddressEditOn;
+                const tooltip = 'Prefill from section 2, "3. Address as per document"';
+                return (
+                  <Field
+                    label={
+                      <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                        <span className="text-[#1F2937]">ADDRESS OF THE PROPERTY</span>
+                        <SMFGEditSwitch
+                          checked={!!fields.coverAddressEditOn}
+                          onToggle={next => handleChange('coverAddressEditOn', next)}
+                          disabled={isReadOnly}
+                        />
+                      </div>
+                    }
+                  >
+                    <SMFGLockInputWrapper
+                      locked={isLocked}
+                      tooltip={tooltip}
+                      isTextarea={true}
+                    >
+                      <SMFGAutoTextarea
+                        value={fields.coverAddressOfProperty || ''}
+                        onChange={val => handleChange('coverAddressOfProperty', val)}
+                        disabled={isReadOnly}
+                        readOnly={isLocked}
+                        title={isLocked ? tooltip : undefined}
+                        className={isLocked ? 'pr-9' : ''}
+                        placeholder="Property address as per document..."
+                      />
+                    </SMFGLockInputWrapper>
+                  </Field>
+                );
+              })()}
+            </div>
 
-            <Field label="Deal No:">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.dealNo || ''}
-                onChange={e => handleChange('dealNo', e.target.value)}
-                disabled={isReadOnly}
-              />
-            </Field>
+            {/* Container: VALUE OF THE PROPERTY (Light Green #E8F5E9) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#E8F5E9', borderColor: '#C8E6C9' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+                VALUE OF THE PROPERTY
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                {[
+                  {
+                    label: 'PRESENT MARKET VALUE:',
+                    fieldKey: 'presentMarketValue',
+                    editKey: 'presentMarketValueEditOn',
+                    tooltip:
+                      'Prefill from section 3, "Market Value of Property as on date of Valuation (in Rs.) (i+ii)"',
+                    placeholder: 'e.g. Rs. 44,04,200/-',
+                  },
+                  {
+                    label: 'DISTRESS SALE VALUE:',
+                    fieldKey: 'distressSaleValue',
+                    editKey: 'distressSaleValueEditOn',
+                    tooltip: 'Prefill from section 3, "Forced Sale Value (80%)"',
+                    placeholder: 'e.g. Rs. 35,23,360/-',
+                  },
+                ].map(cfg => {
+                  const isLocked = !fields[cfg.editKey];
+                  return (
+                    <Field
+                      key={cfg.fieldKey}
+                      label={
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <span className="text-[#1F2937]">{cfg.label}</span>
+                          <SMFGEditSwitch
+                            checked={!!fields[cfg.editKey]}
+                            onToggle={next => handleChange(cfg.editKey, next)}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                      }
+                    >
+                      <SMFGLockInputWrapper locked={isLocked} tooltip={cfg.tooltip}>
+                        <input
+                          type="text"
+                          className={`w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all ${
+                            isLocked ? 'pr-9 cursor-not-allowed' : ''
+                          } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
+                          value={fields[cfg.fieldKey] || ''}
+                          onChange={e => handleChange(cfg.fieldKey, e.target.value)}
+                          disabled={isReadOnly}
+                          readOnly={isLocked}
+                          title={isLocked ? cfg.tooltip : undefined}
+                          placeholder={cfg.placeholder}
+                        />
+                      </SMFGLockInputWrapper>
+                    </Field>
+                  );
+                })}
+              </div>
+            </div>
 
-            <Field label="Branch Name:">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.branchName || ''}
-                onChange={e => handleChange('branchName', e.target.value)}
-                disabled={isReadOnly}
-              />
-            </Field>
-
-            <Field label="Type of Case:">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.typeOfCase || ''}
-                onChange={e => handleChange('typeOfCase', e.target.value)}
-                disabled={isReadOnly}
-                placeholder="Mass LAP / Retail"
-              />
-            </Field>
-
-            <Field label="Date of Initiate:">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.dateOfInitiate || ''}
-                onChange={e => handleChange('dateOfInitiate', e.target.value)}
-                disabled={isReadOnly}
-              />
-            </Field>
-
-            <Field label="Date of Visit:">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.dateOfVisit || ''}
-                onChange={e => handleChange('dateOfVisit', e.target.value)}
-                disabled={isReadOnly}
-              />
-            </Field>
-
-            <Field label="Date of Report:">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.dateOfReport || ''}
-                onChange={e => handleChange('dateOfReport', e.target.value)}
-                disabled={isReadOnly}
-              />
-            </Field>
-
-            <Field label="Valuer Name:">
-              <input
-                type="text"
-                className={inputCls}
-                value={fields.valuerName || ''}
-                onChange={e => handleChange('valuerName', e.target.value)}
-                disabled={isReadOnly}
-              />
-            </Field>
-
-            <div className="md:col-span-4">
-              <Field label="Contacted Person at site (ID proof details):">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.contactPerson || ''}
-                  onChange={e => handleChange('contactPerson', e.target.value)}
+            {/* Container: PURPOSE OF VALUATION (Light Yellow #FFFDE7) */}
+            <div
+              className="rounded-xl border p-5 space-y-3 text-[#1F2937]"
+              style={{ backgroundColor: '#FFFDE7', borderColor: '#FFF59D' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+                PURPOSE OF VALUATION
+              </h3>
+              <Field label={<span className="text-[#1F2937]">PURPOSE OF VALUATION</span>}>
+                <SMFGDropdownWithCustom
+                  value={fields.purposeOfValuation || ''}
+                  options={SMFG_PURPOSE_OPTIONS}
+                  onChange={val => handleChange('purposeOfValuation', val)}
                   disabled={isReadOnly}
+                  placeholder="Select purpose of valuation"
+                  customPlaceholder="Enter custom purpose of valuation"
                 />
               </Field>
+            </div>
+
+            {/* Container: PREPARED BY (Light Purple #F3E5F5) */}
+            <div
+              className="rounded-xl border p-5 space-y-4 text-[#1F2937]"
+              style={{ backgroundColor: '#F3E5F5', borderColor: '#E1BEE7' }}
+            >
+              <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+                PREPARED BY
+              </h3>
+
+              <Field
+                label={
+                  <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                    <span className="text-[#1F2937]">
+                      PREPARED BY <span className="font-normal normal-case text-gray-600">(Firm Name, Designation, Address)</span>
+                    </span>
+                    <SMFGEditSwitch
+                      checked={!!fields.preparedByEditOn}
+                      onToggle={next => handleChange('preparedByEditOn', next)}
+                      disabled={isReadOnly}
+                    />
+                  </div>
+                }
+              >
+                <SMFGAutoTextarea
+                  value={fields.preparedBy || ''}
+                  onChange={val => handleChange('preparedBy', val)}
+                  disabled={isReadOnly}
+                  readOnly={!fields.preparedByEditOn}
+                  placeholder="Firm Name, Designation & Address..."
+                  minRows={3}
+                />
+              </Field>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">PHONE-</span>
+                      <div className="flex items-center gap-2.5">
+                        <SMFGNaCheckbox
+                          checked={!!fields.preparedByPhoneNA}
+                          onChange={checked => handleChange('preparedByPhoneNA', checked)}
+                          disabled={isReadOnly}
+                        />
+                        <SMFGEditSwitch
+                          checked={!!fields.preparedByPhoneEditOn}
+                          onToggle={next => handleChange('preparedByPhoneEditOn', next)}
+                          disabled={isReadOnly || !!fields.preparedByPhoneNA}
+                        />
+                      </div>
+                    </div>
+                  }
+                >
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:text-gray-500 disabled:cursor-not-allowed transition-all"
+                    value={fields.preparedByPhoneNA ? 'NA' : (fields.preparedByPhone || '')}
+                    onChange={e => handleChange('preparedByPhone', e.target.value)}
+                    disabled={isReadOnly || !!fields.preparedByPhoneNA}
+                    readOnly={!fields.preparedByPhoneEditOn}
+                    placeholder="Landline Phone No."
+                  />
+                </Field>
+
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">MOBILE-</span>
+                      <SMFGEditSwitch
+                        checked={!!fields.preparedByMobileEditOn}
+                        onToggle={next => handleChange('preparedByMobileEditOn', next)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    className="w-full px-3 py-2.5 rounded-lg border border-gray-300 !bg-white !text-[#1F2937] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed transition-all"
+                    value={fields.preparedByMobile || ''}
+                    onChange={e => handleChange('preparedByMobile', e.target.value)}
+                    disabled={isReadOnly}
+                    readOnly={!fields.preparedByMobileEditOn}
+                    placeholder="Mobile No."
+                  />
+                </Field>
+              </div>
             </div>
           </div>
         </Section>
