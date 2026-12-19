@@ -23,7 +23,6 @@ import {
   Field,
   UnitInput,
   SelectWithCustom,
-  STANDARD_STRUCTURE_OPTIONS,
   STANDARD_ROOF_OPTIONS,
   inputCls,
   textareaCls,
@@ -519,7 +518,65 @@ const formatSMFGDocumentsVerified = (
   return items.join(', ');
 };
 
-const syncSMFGDerivedFields = (next: Record<string, unknown>): void => {
+const composeSMFGRemarks = (next: Record<string, unknown>): string => {
+  const cleanStr = (v: unknown): string => String(v ?? '').trim();
+  const propType = cleanStr(next.propertyType) || 'property';
+  const currentUsage = cleanStr(next.currentUsage);
+  const plotArea = cleanStr(next.plotArea);
+  const plotAreaUnit = cleanStr(next.plotAreaUnit) || 'sqft';
+  const totalActualBua = cleanStr(next.totalActualBua);
+  const ageVal = next.propertyAgeNA
+    ? 'NA'
+    : cleanStr(next.propertyAge)
+      ? `${cleanStr(next.propertyAge)} Years`
+      : '';
+  const munLimits =
+    cleanStr(next.municipalLimitsDetails) ||
+    cleanStr(next.municipalLimits) ||
+    cleanStr(next.municipalLimitsChoice);
+
+  const lines: string[] = [];
+
+  const descParts: string[] = [`The subject property is a ${propType}`];
+  if (currentUsage) {
+    descParts.push(`currently used for ${currentUsage.toLowerCase()} purpose`);
+  }
+  lines.push(`1. ${descParts.join(', ')}.`);
+
+  const areaParts: string[] = [];
+  if (plotArea) areaParts.push(`Plot Area of ${plotArea} ${plotAreaUnit}`);
+  if (totalActualBua) {
+    areaParts.push(`Total Actual BUA (GF) of ${totalActualBua} Sq.ft.`);
+  }
+  if (areaParts.length > 0) {
+    lines.push(
+      `2. Area considered for valuation comprises ${areaParts.join(' with ')}.`
+    );
+  }
+
+  if (ageVal && !/^n\/?a$/i.test(ageVal)) {
+    lines.push(`3. Age of the property is observed to be approximately ${ageVal}.`);
+  } else if (ageVal === 'NA') {
+    lines.push('3. Age of the property: NA.');
+  }
+
+  if (munLimits) {
+    const munPrefix =
+      next.municipalLimitsChoice === 'No' && !/^no\b/i.test(munLimits)
+        ? `No (${munLimits})`
+        : munLimits;
+    lines.push(
+      `4. Municipal limits status: ${munPrefix}. Marketability and basic civic amenities in the locality are satisfactory.`
+    );
+  }
+
+  return lines.join('\n');
+};
+
+const syncSMFGDerivedFields = (
+  next: Record<string, unknown>,
+  options?: { skipRemarks?: boolean }
+): void => {
   // Section 2 derivations
   if (!next.valuerNameEditOn) {
     next.valuerName = extractSMFGValuerNameFromPreparedBy(next.preparedBy);
@@ -700,6 +757,11 @@ const syncSMFGDerivedFields = (next: Record<string, unknown>): void => {
     next.structuralStructureType = 'NA';
   } else if (!next.structuralStructureTypeEditOn) {
     next.structuralStructureType = String(next.structureType ?? '');
+  }
+
+  // Section 5: Auto-calculated Remarks
+  if (!options?.skipRemarks && !next.remarksEditOn) {
+    next.remarks = composeSMFGRemarks(next);
   }
 
   // Section 1 derivations
@@ -1143,7 +1205,7 @@ export default function SMFGIndiaFullerton({
     { id: 'sec-valuation-report', title: 'VALUATION REPORT' },
     { id: 'sec-sanction', title: 'SANCTION PLAN APPROVAL & OTHER DOCUMENTS DETAILS' },
     { id: 'sec-floorwise-usage', title: 'FLOORWISE DETAILS OF USAGE OF PROPERTY' },
-    { id: 'sec-building', title: 'Building & Unit Details' },
+    { id: 'sec-remarks', title: 'REMARKS' },
     { id: 'sec-valuation', title: 'Valuation & Calculations' },
     { id: 'sec-documents', title: 'Documents' },
     { id: 'sec-maps', title: 'Maps' },
@@ -1780,7 +1842,16 @@ export default function SMFGIndiaFullerton({
       );
     }
 
-    syncSMFGDerivedFields(d);
+    syncSMFGDerivedFields(d, { skipRemarks: true });
+    if (d.remarksEditOn === undefined) {
+      const baseRemarks = composeSMFGRemarks(d);
+      d.remarksEditOn = Boolean(
+        d.remarks && String(d.remarks).trim() !== baseRemarks.trim()
+      );
+    }
+    if (!d.remarksEditOn) {
+      d.remarks = composeSMFGRemarks(d);
+    }
     return d;
   });
 
@@ -5106,220 +5177,53 @@ export default function SMFGIndiaFullerton({
         </Section>
 
         {/* ═══════════════════════════════════════════════════════════════
-            SECTION 5: BUILDING & UNIT SPECIFICATIONS
+            SECTION 5: REMARKS:
         ═══════════════════════════════════════════════════════════════ */}
-        <Section title="Building & Unit Specifications" number={5} id="sec-building">
-          <div className="space-y-6">
-            <div className="grid md:grid-cols-3 gap-4">
-              <Field label="Type of Structure:">
-                <SelectWithCustom
-                  multiple
-                  className={inputCls}
-                  value={fields.structureType || ''}
-                  onChange={val => handleChange('structureType', val)}
-                  options={STANDARD_STRUCTURE_OPTIONS}
-                  includeNA
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="Plot Area (Sq.ft.):">
-                <input
-                  type="text"
-                  className={`${inputCls} font-bold`}
-                  value={fields.plotArea || ''}
-                  onChange={e => handleChange('plotArea', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="No. of Floors:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.noOfFloors || ''}
-                  onChange={e => handleChange('noOfFloors', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="GF"
-                />
-              </Field>
-
-              <Field label="Floor Valued:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.floorValued || ''}
-                  onChange={e => handleChange('floorValued', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="No of unit per floor:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.unitsPerFloor || ''}
-                  onChange={e => handleChange('unitsPerFloor', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="No. of Lifts:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.liftsCount || ''}
-                  onChange={e => handleChange('liftsCount', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <div className="md:col-span-2">
-                <Field label="14. No. of rooms (Unit details):">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.unitRooms || ''}
-                    onChange={e => handleChange('unitRooms', e.target.value)}
-                    disabled={isReadOnly}
-                    placeholder="GF:- 3-Room, 1-Toilets, 1-Hall, 1-Kitchen"
-                  />
+        <Section title="REMARKS:" number={5} id="sec-remarks">
+          {/* Container: REMARKS: (Light Rose #FFF0F5) */}
+          <div
+            className="rounded-xl border p-5 space-y-3 text-[#1F2937]"
+            style={{ backgroundColor: '#FFF0F5', borderColor: '#FBCFE8' }}
+          >
+            <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wide">
+              REMARKS:
+            </h3>
+            {(() => {
+              const isLocked = !fields.remarksEditOn;
+              const tooltip =
+                'Auto calculating from 2. Type of property + Plot Area + Total Actual (In Sqft) (GF) + 16. Age of the property + 18. Property within municipal Limits + 2. Current Usage';
+              return (
+                <Field
+                  label={
+                    <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                      <span className="text-[#1F2937]">REMARKS:</span>
+                      <SMFGEditSwitch
+                        checked={!!fields.remarksEditOn}
+                        onToggle={next => handleChange('remarksEditOn', next)}
+                        disabled={isReadOnly}
+                      />
+                    </div>
+                  }
+                >
+                  <SMFGLockInputWrapper
+                    locked={isLocked}
+                    tooltip={tooltip}
+                    isTextarea={true}
+                  >
+                    <SMFGAutoTextarea
+                      value={fields.remarks || ''}
+                      onChange={val => handleChange('remarks', val)}
+                      disabled={isReadOnly}
+                      readOnly={isLocked}
+                      title={isLocked ? tooltip : undefined}
+                      className={`${isLocked ? 'pr-9' : ''} text-justify`.trim()}
+                      placeholder="Auto-generated valuation remarks..."
+                      minRows={4}
+                    />
+                  </SMFGLockInputWrapper>
                 </Field>
-              </div>
-
-              <Field label="Carpet area (Actual):">
-                <UnitInput
-                  suffix="Sq.ft."
-                  value={fields.carpetArea}
-                  onChange={v => handleChange('carpetArea', v)}
-                  naToggle
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="15. Quality of construction:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.constructionQuality || ''}
-                  onChange={e => handleChange('constructionQuality', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="Good / Average"
-                />
-              </Field>
-
-              <Field label="16. Age of property:">
-                <UnitInput
-                  suffix="Years"
-                  naToggle
-                  value={fields.propertyAge}
-                  onChange={v => handleChange('propertyAge', v)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="Class of Locality:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.localityClass || ''}
-                  onChange={e => handleChange('localityClass', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="Middle class"
-                />
-              </Field>
-
-              <Field label="Site Development:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.siteDevStatus || ''}
-                  onChange={e => handleChange('siteDevStatus', e.target.value)}
-                  disabled={isReadOnly}
-                  placeholder="Developing"
-                />
-              </Field>
-
-              <Field label="Proximity to civic amenities:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.proximityAmenities || ''}
-                  onChange={e => handleChange('proximityAmenities', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="17. Close Vicinity / Landmark:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.landmark || ''}
-                  onChange={e => handleChange('landmark', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="18. Municipal Limits:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.municipalLimits || ''}
-                  onChange={e => handleChange('municipalLimits', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="Name of Municipality / GP:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.municipalityName || ''}
-                  onChange={e => handleChange('municipalityName', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="19. Site Access Road:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.siteAccessRoad || ''}
-                  onChange={e => handleChange('siteAccessRoad', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="20. Marketability:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.marketability || ''}
-                  onChange={e => handleChange('marketability', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="Latitude:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.latitude || ''}
-                  onChange={e => handleChange('latitude', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-
-              <Field label="Longitude:">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.longitude || ''}
-                  onChange={e => handleChange('longitude', e.target.value)}
-                  disabled={isReadOnly}
-                />
-              </Field>
-            </div>
+              );
+            })()}
           </div>
         </Section>
 
