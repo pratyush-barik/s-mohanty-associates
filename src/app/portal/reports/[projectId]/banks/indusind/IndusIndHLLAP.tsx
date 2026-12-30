@@ -5,7 +5,19 @@ import { sanitizeFilenameCode } from '@/lib/utils';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, LockOpen, RotateCcw } from 'lucide-react';
+import {
+  Lock,
+  LockOpen,
+  RotateCcw,
+  MapPin,
+  Navigation,
+  Search,
+  Upload,
+  RefreshCw,
+  ArrowLeftRight,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
 import {
   SignatureStampControl,
@@ -33,6 +45,7 @@ import {
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
+  uploadReportMediaFiles,
 } from '../BaseBankReportComponents';
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { BankConfig } from '@/lib/bank-fields';
@@ -1312,6 +1325,216 @@ function computeSyncedSection10State(next: Record<string, any>) {
   };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Section 11 (C24): PROPERTY LOCATION MAP Helpers (R118-R119)
+// ─────────────────────────────────────────────────────────────────────────────
+function parseIndusCoord(raw: unknown, axis: 'lat' | 'lon'): number | null {
+  if (raw === null || raw === undefined) return null;
+  let s = String(raw).trim();
+  if (!s) return null;
+  let sign = 1;
+  if (/[sS]/.test(s) && axis === 'lat') sign = -1;
+  if (/[wW]/.test(s) && axis === 'lon') sign = -1;
+  s = s.replace(/[°°,NSEWnsew\s]/g, '');
+  const n = Number(s);
+  if (!Number.isFinite(n)) return null;
+  const val = n * (n < 0 ? 1 : sign);
+  const limit = axis === 'lat' ? 90 : 180;
+  if (val < -limit || val > limit) return null;
+  return Math.round(val * 1e6) / 1e6;
+}
+
+function parseIndusCombinedCoords(raw: string): { lat: string; lon: string } | null {
+  const s = raw.trim();
+  if (!s.includes(',') && !s.includes(' ')) return null;
+  const parts = s.split(/[,\s]+/).filter(Boolean);
+  if (parts.length !== 2) return null;
+  const lat = parseIndusCoord(parts[0], 'lat');
+  const lon = parseIndusCoord(parts[1], 'lon');
+  if (lat === null || lon === null) return null;
+  return { lat: lat.toFixed(6), lon: lon.toFixed(6) };
+}
+
+function getIndusLocationMapHeading(latVal: unknown, lonVal: unknown): string {
+  const lat = parseIndusCoord(latVal, 'lat');
+  const lon = parseIndusCoord(lonVal, 'lon');
+  const latStr = lat !== null ? lat.toFixed(6) : '-';
+  const lonStr = lon !== null ? lon.toFixed(6) : '-';
+  return `PROPERTY LOCATION MAP (Latitude-${latStr}, Longitude-${lonStr})`;
+}
+
+function indusLatLonToTile(lat: number, lon: number, zoom: number): { x: number; y: number } {
+  const n = Math.pow(2, zoom);
+  const x = ((lon + 180) / 360) * n;
+  const rad = (lat * Math.PI) / 180;
+  const y = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n;
+  return { x, y };
+}
+
+function indusTileToLatLon(x: number, y: number, zoom: number): { lat: number; lon: number } {
+  const n = Math.pow(2, zoom);
+  const lon = (x / n) * 360 - 180;
+  const latRad = Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n)));
+  const lat = (latRad * 180) / Math.PI;
+  return { lat: Math.round(lat * 1e6) / 1e6, lon: Math.round(lon * 1e6) / 1e6 };
+}
+
+function indusTileUrl(z: number, x: number, y: number, satellite: boolean): string {
+  const n = Math.pow(2, z);
+  const wrapX = ((x % n) + n) % n;
+  if (satellite) {
+    return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${wrapX}`;
+  }
+  return `https://tile.openstreetmap.org/${z}/${wrapX}/${y}.png`;
+}
+
+async function resolveIndusImageBytes(src?: string | null): Promise<Uint8Array | null> {
+  if (!src) return null;
+  if (src.startsWith('data:')) {
+    try {
+      const idx = src.indexOf(',');
+      if (idx === -1) return null;
+      const b64 = src.slice(idx + 1);
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    } catch {
+      return null;
+    }
+  }
+  return await fetchBytes(src);
+}
+
+/**
+ * Renders a ~1.89:1 (680x360) PNG map snapshot onto an offscreen canvas with a centered red pin marker.
+ */
+async function renderIndusMapSnapshot(
+  lat: number,
+  lon: number,
+  includeSatelliteView: boolean,
+  zoom: number = 16
+): Promise<string> {
+  const W = 680;
+  const H = 360;
+  const TILE = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D context unavailable');
+
+  ctx.fillStyle = '#F3F4F6';
+  ctx.fillRect(0, 0, W, H);
+
+  const center = indusLatLonToTile(lat, lon, zoom);
+  const maxTile = Math.pow(2, zoom) - 1;
+  const startX = Math.floor(center.x - W / (2 * TILE));
+  const endX = Math.floor(center.x + W / (2 * TILE));
+  const startY = Math.max(0, Math.floor(center.y - H / (2 * TILE)));
+  const endY = Math.min(maxTile, Math.floor(center.y + H / (2 * TILE)));
+
+  const tasks: Promise<boolean>[] = [];
+  for (let tx = startX; tx <= endX; tx++) {
+    for (let ty = startY; ty <= endY; ty++) {
+      const drawX = Math.round(W / 2 + (tx - center.x) * TILE);
+      const drawY = Math.round(H / 2 + (ty - center.y) * TILE);
+      tasks.push(
+        new Promise<boolean>((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            try {
+              ctx.drawImage(img, drawX, drawY, TILE, TILE);
+              resolve(true);
+            } catch {
+              resolve(false);
+            }
+          };
+          img.onerror = () => resolve(false);
+          img.src = indusTileUrl(zoom, tx, ty, includeSatelliteView);
+        })
+      );
+    }
+  }
+
+  const results = await Promise.all(tasks);
+  if (!results.some(Boolean)) {
+    throw new Error('Map tiles could not be loaded');
+  }
+
+  // Draw crisp red pin marker centered on (lat, lon)
+  const px = W / 2;
+  const py = H / 2;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(px, py + 2, 8, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#DC2626';
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.bezierCurveTo(px - 14, py - 14, px - 14, py - 32, px, py - 32);
+  ctx.bezierCurveTo(px + 14, py - 32, px + 14, py - 14, px, py);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(px, py - 21, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Attribution & subtle coordinate stamp
+  ctx.fillStyle = 'rgba(255,255,255,0.82)';
+  ctx.fillRect(W - 190, H - 18, 188, 16);
+  ctx.fillStyle = '#111827';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(
+    includeSatelliteView ? 'Imagery © Esri' : '© OpenStreetMap contributors',
+    W - 6,
+    H - 6
+  );
+
+  try {
+    return canvas.toDataURL('image/png');
+  } catch {
+    throw new Error('Map canvas export blocked by CORS');
+  }
+}
+
+async function compressIndusMapFileToDataUrl(file: File): Promise<string> {
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read selected image file'));
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      const img = new Image();
+      img.onerror = () => resolve(dataUrl);
+      img.onload = () => {
+        const maxW = 1400;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = c.getContext('2d');
+        if (!ctx) return resolve(dataUrl);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 /** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
 function IndusEditSwitch({
   checked,
@@ -2230,6 +2453,29 @@ export default function IndusIndHLLAP({
       indusFMVWords: String(raw.indusFMVWords ?? ''),
       indusValuationPlace: raw.indusValuationPlace || 'Bhubaneswar',
 
+      // 11 Location Map (C24)
+      latitude: raw.latitude !== undefined && raw.latitude !== null ? String(raw.latitude) : '',
+      longitude: raw.longitude !== undefined && raw.longitude !== null ? String(raw.longitude) : '',
+      indusLatCaptured: Boolean(raw.indusLatCaptured),
+      indusLonCaptured: Boolean(raw.indusLonCaptured),
+      indusLatEditOn: Boolean(raw.indusLatEditOn),
+      indusLonEditOn: Boolean(raw.indusLonEditOn),
+      indusLocationMapSatellite: Boolean(raw.indusLocationMapSatellite),
+      indusLocationMapZoom:
+        Number(raw.indusLocationMapZoom) >= 12 && Number(raw.indusLocationMapZoom) <= 19
+          ? Number(raw.indusLocationMapZoom)
+          : 16,
+      indusLocationMapCustomEditOn:
+        raw.indusLocationMapCustomEditOn !== undefined
+          ? Boolean(raw.indusLocationMapCustomEditOn)
+          : Boolean(raw.indusLocationMapCustomImage || (Array.isArray(raw.locationMapImages) && raw.locationMapImages.length > 0)),
+      indusLocationMapCustomImage: String(
+        raw.indusLocationMapCustomImage || (Array.isArray(raw.locationMapImages) ? raw.locationMapImages[0] || '' : '')
+      ),
+      indusLocationMapSnapshot: String(raw.indusLocationMapSnapshot || ''),
+      indusLocationMapCustomAspectWarning: Boolean(raw.indusLocationMapCustomAspectWarning),
+      indusLocationMapCoordsChangedSinceUpload: Boolean(raw.indusLocationMapCoordsChangedSinceUpload),
+
       // Attachments
       documentImages: raw.documentImages || [],
       documentImageNames: raw.documentImageNames || [],
@@ -2354,6 +2600,233 @@ export default function IndusIndHLLAP({
       return { ...merged, ...computeSyncedSection10State(merged) };
     });
   };
+
+  // Section 11 (C24) Location Map state refs & interactive snapshot helpers
+  const [mapSnapshotStatus, setMapSnapshotStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [mapSnapshotError, setMapSnapshotError] = useState<string>('');
+  const [mapUploadBusy, setMapUploadBusy] = useState(false);
+  const [mapGeoBusy, setMapGeoBusy] = useState(false);
+  const [mapCoordNote, setMapCoordNote] = useState<string>('');
+  const [mapPinDrag, setMapPinDrag] = useState<{ startX: number; startY: number; startLat: number; startLon: number } | null>(null);
+  const lastSnapSigRef = useRef<string>('');
+  const mapSnapshotRetryRef = useRef<number>(0);
+
+  const parsedLat11 = useMemo(() => parseIndusCoord(fields.latitude, 'lat'), [fields.latitude]);
+  const parsedLon11 = useMemo(() => parseIndusCoord(fields.longitude, 'lon'), [fields.longitude]);
+  const zoom11 = Number(fields.indusLocationMapZoom) || 16;
+  const satellite11 = Boolean(fields.indusLocationMapSatellite);
+  const customMapMode11 = Boolean(fields.indusLocationMapCustomEditOn);
+
+  const regenerateMapSnapshot = (force = false) => {
+    if (customMapMode11 || parsedLat11 === null || parsedLon11 === null) return;
+    const sig = `${parsedLat11.toFixed(6)},${parsedLon11.toFixed(6)},${satellite11 ? 'sat' : 'str'},${zoom11}`;
+    if (!force && lastSnapSigRef.current === sig && fields.indusLocationMapSnapshot) return;
+    lastSnapSigRef.current = sig;
+    setMapSnapshotStatus('loading');
+    setMapSnapshotError('');
+    const reqId = ++mapSnapshotRetryRef.current;
+    renderIndusMapSnapshot(parsedLat11, parsedLon11, satellite11, zoom11)
+      .then((dataUrl) => {
+        if (reqId !== mapSnapshotRetryRef.current) return;
+        setFields((prev: any) =>
+          prev.indusLocationMapCustomEditOn ? prev : { ...prev, indusLocationMapSnapshot: dataUrl }
+        );
+        setMapSnapshotStatus('ready');
+      })
+      .catch((err: any) => {
+        if (reqId !== mapSnapshotRetryRef.current) return;
+        setMapSnapshotStatus('error');
+        setMapSnapshotError(err?.message || 'Unable to load map tiles.');
+      });
+  };
+
+  useEffect(() => {
+    if (customMapMode11 || parsedLat11 === null || parsedLon11 === null) return;
+    const timer = setTimeout(() => {
+      regenerateMapSnapshot(false);
+    }, 350);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parsedLat11, parsedLon11, satellite11, zoom11, customMapMode11]);
+
+  const updateCoord11 = (axis: 'lat' | 'lon', rawText: string) => {
+    const combined = parseIndusCombinedCoords(rawText);
+    if (combined) {
+      setFields((prev: any) => ({
+        ...prev,
+        latitude: combined.lat,
+        longitude: combined.lon,
+        indusLocationMapCoordsChangedSinceUpload: Boolean(prev.indusLocationMapCustomEditOn && prev.indusLocationMapCustomImage),
+      }));
+      setMapCoordNote('Auto-split pasted coordinates into Latitude & Longitude.');
+      return;
+    }
+    setMapCoordNote('');
+    setFields((prev: any) => ({
+      ...prev,
+      [axis === 'lat' ? 'latitude' : 'longitude']: rawText,
+      indusLocationMapCoordsChangedSinceUpload: Boolean(prev.indusLocationMapCustomEditOn && prev.indusLocationMapCustomImage),
+    }));
+  };
+
+  const handleUseCurrentGPS = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setMapCoordNote('Geolocation is not supported in this browser.');
+      return;
+    }
+    setMapGeoBusy(true);
+    setMapCoordNote('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setMapGeoBusy(false);
+        setFields((prev: any) => ({
+          ...prev,
+          latitude: pos.coords.latitude.toFixed(6),
+          longitude: pos.coords.longitude.toFixed(6),
+          indusLatCaptured: true,
+          indusLonCaptured: true,
+          indusLatEditOn: false,
+          indusLonEditOn: false,
+          indusLocationMapCoordsChangedSinceUpload: Boolean(prev.indusLocationMapCustomEditOn && prev.indusLocationMapCustomImage),
+        }));
+        setMapCoordNote('Captured GPS coordinates and locked Edit Switches (flip ON to adjust).');
+      },
+      (err) => {
+        setMapGeoBusy(false);
+        setMapCoordNote(`GPS capture failed: ${err.message}`);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const handleLocateFrom3A = async () => {
+    const query = String(fields.indusPropertyAddressSite || fields.indusNearbyLandmark || '').trim();
+    if (!query) {
+      setMapCoordNote('Enter Section 3.A address or 3.C landmark first.');
+      return;
+    }
+    setMapGeoBusy(true);
+    setMapCoordNote('');
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`
+      );
+      if (!res.ok) throw new Error('Geocoding service returned an error.');
+      const data = await res.json();
+      if (!Array.isArray(data) || data.length === 0) {
+        setMapCoordNote('No matching location found for 3.A address. Try entering coordinates or 3.C landmark.');
+        return;
+      }
+      const nextLat = Number(data[0].lat).toFixed(6);
+      const nextLon = Number(data[0].lon).toFixed(6);
+      const hasExisting = String(fields.latitude || '').trim() || String(fields.longitude || '').trim();
+      if (hasExisting && !confirm(`Replace existing coordinates with (${nextLat}, ${nextLon}) from "${data[0].display_name}"?`)) {
+        return;
+      }
+      setFields((prev: any) => ({
+        ...prev,
+        latitude: nextLat,
+        longitude: nextLon,
+        indusLatCaptured: true,
+        indusLonCaptured: true,
+        indusLatEditOn: false,
+        indusLonEditOn: false,
+        indusLocationMapCoordsChangedSinceUpload: Boolean(prev.indusLocationMapCustomEditOn && prev.indusLocationMapCustomImage),
+      }));
+      setMapCoordNote(`Located pin from 3.A address (${nextLat}, ${nextLon}).`);
+    } catch (e: any) {
+      setMapCoordNote(`Address lookup failed: ${e?.message || 'network error'}`);
+    } finally {
+      setMapGeoBusy(false);
+    }
+  };
+
+  const handleCustomMapUpload = async (file: File | undefined) => {
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      setMessage({ text: 'Only JPG, PNG, or WEBP map images are allowed.', type: 'error' });
+      return;
+    }
+    setMapUploadBusy(true);
+    try {
+      // Check image dimensions for portrait soft warning
+      const dataUrl = await compressIndusMapFileToDataUrl(file);
+      const isPortrait = await new Promise<boolean>((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve(im.height > im.width);
+        im.onerror = () => resolve(false);
+        im.src = dataUrl;
+      });
+      let storedUrl = dataUrl;
+      if (file.size <= 5 * 1024 * 1024) {
+        try {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          const uploaded = await uploadReportMediaFiles(dt.files, projectId, 'locmap-c24', 5, '');
+          if (uploaded?.[0]) storedUrl = uploaded[0];
+        } catch {
+          // Fallback cleanly to compressed data URL when offline / bucket unavailable
+          storedUrl = dataUrl;
+        }
+      }
+      setFields((prev: any) => ({
+        ...prev,
+        indusLocationMapCustomEditOn: true,
+        indusLocationMapCustomImage: storedUrl,
+        indusLocationMapCustomAspectWarning: isPortrait,
+        indusLocationMapCoordsChangedSinceUpload: false,
+      }));
+      if (file.size > 5 * 1024 * 1024) {
+        setMapCoordNote('Image exceeded 5 MB — auto-compressed for export.');
+      }
+    } catch (e: any) {
+      setMessage({ text: `Map upload error: ${e?.message || 'failed'}`, type: 'error' });
+    } finally {
+      setMapUploadBusy(false);
+    }
+  };
+
+  // Section 11 Validation Rules & Soft Warnings (C24 Property Location Map)
+  const { section11Errors, section11Warnings } = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const warns: Record<string, string> = {};
+    if (parsedLat11 === null) {
+      errs.latitude = 'Valid Latitude (-90 to 90) is required.';
+    }
+    if (parsedLon11 === null) {
+      errs.longitude = 'Valid Longitude (-180 to 180) is required.';
+    }
+    if (
+      parsedLat11 !== null &&
+      parsedLon11 !== null &&
+      Math.abs(parsedLat11) > 38 &&
+      Math.abs(parsedLon11) < 38
+    ) {
+      warns.swapped = 'Coordinates look swapped (|Lat| > 38, |Lon| < 38).';
+    }
+    const activeMapImg = customMapMode11
+      ? String(fields.indusLocationMapCustomImage || '').trim()
+      : String(fields.indusLocationMapSnapshot || fields.indusLocationMapCustomImage || '').trim();
+    if (!activeMapImg) {
+      errs.mapImage = 'Location Map Image is required (wait for snapshot or flip Edit Switch ON to upload).';
+    }
+    if (customMapMode11 && fields.indusLocationMapCustomAspectWarning) {
+      warns.portrait = 'Uploaded image is portrait — it will letterbox inside the ~1.89:1 landscape frame.';
+    }
+    if (customMapMode11 && fields.indusLocationMapCoordsChangedSinceUpload) {
+      warns.coordsChanged = 'Coordinates updated — custom map image kept; click Reset to regenerate snapshot';
+    }
+    return { section11Errors: errs, section11Warnings: warns };
+  }, [
+    parsedLat11,
+    parsedLon11,
+    customMapMode11,
+    fields.indusLocationMapCustomImage,
+    fields.indusLocationMapSnapshot,
+    fields.indusLocationMapCustomAspectWarning,
+    fields.indusLocationMapCoordsChangedSinceUpload,
+  ]);
 
   // Section 10 Validation Rules & Soft Warnings (C23 Declaration)
   const { section10Errors, section10Warnings } = useMemo(() => {
@@ -3092,6 +3565,14 @@ export default function IndusIndHLLAP({
       });
       return;
     }
+    const errKeys11 = Object.keys(section11Errors);
+    if (errKeys11.length > 0) {
+      setMessage({
+        text: `Please fix Section 11 validation error(s): ${section11Errors[errKeys11[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
     if (!confirm('Are you sure you want to submit this report for verification?')) return;
     setSubmitting(true);
     try {
@@ -3122,6 +3603,10 @@ export default function IndusIndHLLAP({
       }
     }
 
+    const locMapPrimarySrc = fields.indusLocationMapCustomEditOn
+      ? fields.indusLocationMapCustomImage
+      : fields.indusLocationMapSnapshot || fields.indusLocationMapCustomImage || (fields.locationMapImages?.[0] || '');
+    const indusLocationMapBytes = await resolveIndusImageBytes(locMapPrimarySrc);
     const locMapBytes = (await Promise.all((fields.locationMapImages || []).map(fetchBytes))).filter((b): b is Uint8Array => b !== null);
     const mouzaMapBytes = (await Promise.all((fields.mouzaMapImages || []).map(fetchBytes))).filter((b): b is Uint8Array => b !== null);
     const sketchMapBytes = (await Promise.all((fields.sketchMapImages || []).map(fetchBytes))).filter((b): b is Uint8Array => b !== null);
@@ -3131,9 +3616,10 @@ export default function IndusIndHLLAP({
     const renderer = new PDFIndusIndHLLAPRenderer({
       ...fields,
       projectCode,
+      indusLocationMapImageBytes: indusLocationMapBytes,
       documents: docBytesList,
       photos: photoBytesList,
-      locationMapImages: locMapBytes,
+      locationMapImages: indusLocationMapBytes ? [] : locMapBytes,
       mouzaMapImages: mouzaMapBytes,
       sketchMapImages: sketchMapBytes,
       cadastralMapImages: cadastralMapBytes,
@@ -3163,6 +3649,14 @@ export default function IndusIndHLLAP({
     if (errKeys10.length > 0) {
       setMessage({
         text: section10Errors[errKeys10[0]],
+        type: 'error',
+      });
+      return;
+    }
+    const errKeys11 = Object.keys(section11Errors);
+    if (errKeys11.length > 0) {
+      setMessage({
+        text: section11Errors[errKeys11[0]],
         type: 'error',
       });
       return;
@@ -3223,8 +3717,9 @@ export default function IndusIndHLLAP({
     { id: 'section-8', title: 'Valuation & Calculations' },
     { id: 'section-9', title: 'Deviation Details' },
     { id: 'section-10', title: 'Declaration & Signature' },
+    { id: 'section-11', title: 'Property Location Map' },
     { id: 'section-documents', title: 'Documents' },
-    { id: 'section-maps', title: 'Maps' },
+    { id: 'section-maps', title: 'Additional Maps' },
     { id: 'section-photos', title: 'Photographs' },
   ];
 
@@ -9578,17 +10073,342 @@ export default function IndusIndHLLAP({
             />
           </Section>
 
-          {/* SECTION 11: Documents */}
+          {/* SECTION 11: PROPERTY LOCATION MAP (C24 Light Aqua) */}
+          <Section id="section-11" title="PROPERTY LOCATION MAP" number={11}>
+            <div className="rounded-lg border border-[#0891B2] border-l-4 bg-[#C6F0F5] p-4 md:p-5 space-y-4 print:bg-white print:border-black print:break-inside-avoid">
+              {/* Top Coordinate Bar */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {/* Latitude */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="indus-map-lat" className="text-xs font-bold text-[#111827]">
+                      Latitude-
+                    </label>
+                    {fields.indusLatCaptured && (
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusLatEditOn)}
+                        disabled={isReadOnly}
+                        showReset={Boolean(fields.indusLatEditOn)}
+                        ariaLabel="Toggle manual edit for Latitude"
+                        onToggle={(n) => updateField('indusLatEditOn', n)}
+                        onReset={() => updateField('indusLatEditOn', false)}
+                      />
+                    )}
+                  </div>
+                  <input
+                    id="indus-map-lat"
+                    type="text"
+                    inputMode="decimal"
+                    readOnly={isReadOnly || (Boolean(fields.indusLatCaptured) && !fields.indusLatEditOn)}
+                    value={fields.latitude ?? ''}
+                    placeholder="e.g. 20.271370"
+                    onChange={(e) => updateCoord11('lat', e.target.value)}
+                    className={`w-full h-[38px] rounded border px-3 text-sm font-mono focus:outline-none ${
+                      fields.indusLatCaptured && !fields.indusLatEditOn
+                        ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                        : 'bg-white border-[#0891B2] text-[#111827]'
+                    }`}
+                  />
+                  {section11Errors.latitude && (
+                    <p className="text-xs font-semibold text-red-700 print:hidden">{section11Errors.latitude}</p>
+                  )}
+                </div>
+
+                {/* Longitude */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="indus-map-lon" className="text-xs font-bold text-[#111827]">
+                      Longitude-
+                    </label>
+                    {fields.indusLonCaptured && (
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusLonEditOn)}
+                        disabled={isReadOnly}
+                        showReset={Boolean(fields.indusLonEditOn)}
+                        ariaLabel="Toggle manual edit for Longitude"
+                        onToggle={(n) => updateField('indusLonEditOn', n)}
+                        onReset={() => updateField('indusLonEditOn', false)}
+                      />
+                    )}
+                  </div>
+                  <input
+                    id="indus-map-lon"
+                    type="text"
+                    inputMode="decimal"
+                    readOnly={isReadOnly || (Boolean(fields.indusLonCaptured) && !fields.indusLonEditOn)}
+                    value={fields.longitude ?? ''}
+                    placeholder="e.g. 85.859150"
+                    onChange={(e) => updateCoord11('lon', e.target.value)}
+                    className={`w-full h-[38px] rounded border px-3 text-sm font-mono focus:outline-none ${
+                      fields.indusLonCaptured && !fields.indusLonEditOn
+                        ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                        : 'bg-white border-[#0891B2] text-[#111827]'
+                    }`}
+                  />
+                  {section11Errors.longitude && (
+                    <p className="text-xs font-semibold text-red-700 print:hidden">{section11Errors.longitude}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Helper Buttons & Satellite / Zoom Controls */}
+              {!isReadOnly && (
+                <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={mapGeoBusy}
+                      onClick={handleUseCurrentGPS}
+                      className="inline-flex items-center gap-1.5 rounded border border-[#0891B2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#ECFEFF] cursor-pointer disabled:opacity-50"
+                    >
+                      <Navigation className="w-3.5 h-3.5 text-[#0891B2]" />
+                      <span>Use Current GPS</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={mapGeoBusy}
+                      onClick={handleLocateFrom3A}
+                      className="inline-flex items-center gap-1.5 rounded border border-[#0891B2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#ECFEFF] cursor-pointer disabled:opacity-50"
+                    >
+                      <Search className="w-3.5 h-3.5 text-[#0891B2]" />
+                      <span>Locate from 3.A Address</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={satellite11}
+                        onChange={(e) => updateField('indusLocationMapSatellite', e.target.checked)}
+                        className="w-3.5 h-3.5 accent-[#0891B2]"
+                      />
+                      <span>Include satellite view</span>
+                    </label>
+                    <div className="inline-flex items-center gap-1 rounded border border-[#0891B2]/60 bg-white px-1.5 py-0.5 text-xs">
+                      <button
+                        type="button"
+                        aria-label="Zoom out"
+                        onClick={() => updateField('indusLocationMapZoom', Math.max(12, zoom11 - 1))}
+                        className="p-0.5 hover:bg-[#ECFEFF] rounded cursor-pointer"
+                      >
+                        <ZoomOut className="w-3.5 h-3.5 text-[#111827]" />
+                      </button>
+                      <span className="font-mono px-1 text-[#111827]">z{zoom11}</span>
+                      <button
+                        type="button"
+                        aria-label="Zoom in"
+                        onClick={() => updateField('indusLocationMapZoom', Math.min(19, zoom11 + 1))}
+                        className="p-0.5 hover:bg-[#ECFEFF] rounded cursor-pointer"
+                      >
+                        <ZoomIn className="w-3.5 h-3.5 text-[#111827]" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {mapCoordNote && (
+                <p className="text-xs font-medium text-[#0E7490] bg-white/80 border border-[#0891B2]/40 rounded px-2.5 py-1 print:hidden">
+                  {mapCoordNote}
+                </p>
+              )}
+
+              {section11Warnings.swapped && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 print:hidden">
+                  <span>{section11Warnings.swapped}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFields((prev: any) => ({
+                        ...prev,
+                        latitude: prev.longitude,
+                        longitude: prev.latitude,
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 rounded border border-amber-400 bg-white px-2 py-0.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                  >
+                    <ArrowLeftRight className="w-3 h-3" />
+                    <span>Swap Lat/Lon</span>
+                  </button>
+                </div>
+              )}
+
+              {/* Read-Only R118 Exported Heading Preview Strip */}
+              <IndusPrefillFieldWrapper
+                id="indus-map-heading-preview"
+                locked={true}
+                editOn={false}
+                tooltip='Auto calculating from template("PROPERTY LOCATION MAP (Latitude-{Latitude.toFixed(6)}, Longitude-{Longitude.toFixed(6)})")'
+              >
+                <div className="w-full rounded border border-[#111827] bg-white px-3 py-2 text-center text-xs font-bold text-[#111827]">
+                  {getIndusLocationMapHeading(fields.latitude, fields.longitude)}
+                </div>
+              </IndusPrefillFieldWrapper>
+
+              {/* R119: Location Map Image Frame */}
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#111827]">
+                    Location Map Image <span className="font-normal text-[#374151]">(~1.89:1 landscape frame)</span>
+                  </span>
+                  <IndusEditSwitch
+                    checked={customMapMode11}
+                    disabled={isReadOnly}
+                    showReset={customMapMode11}
+                    ariaLabel="Toggle custom map image upload override"
+                    onToggle={(next) =>
+                      updateField('indusLocationMapCustomEditOn', next)
+                    }
+                    onReset={() => {
+                      setFields((prev: any) => ({
+                        ...prev,
+                        indusLocationMapCustomEditOn: false,
+                        indusLocationMapCustomImage: '',
+                        indusLocationMapCustomAspectWarning: false,
+                        indusLocationMapCoordsChangedSinceUpload: false,
+                      }));
+                      lastSnapSigRef.current = '';
+                    }}
+                  />
+                </div>
+
+                {section11Warnings.coordsChanged && (
+                  <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 print:hidden">
+                    {section11Warnings.coordsChanged}
+                  </p>
+                )}
+                {section11Warnings.portrait && (
+                  <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 print:hidden">
+                    {section11Warnings.portrait}
+                  </p>
+                )}
+
+                <IndusPrefillFieldWrapper
+                  id="indus-map-snapshot-wrapper"
+                  locked={!customMapMode11}
+                  editOn={customMapMode11}
+                  showLockIcon={false}
+                  tooltip="Auto calculating from renderMapSnapshot(Latitude, Longitude, includeSatelliteView)"
+                >
+                  <div
+                    className={`relative w-full aspect-[1.89/1] rounded border overflow-hidden flex items-center justify-center ${
+                      customMapMode11
+                        ? 'border-[#16A34A] bg-white'
+                        : 'border-[#111827] bg-[#F9FAFB]'
+                    }`}
+                    onMouseDown={(e) => {
+                      if (customMapMode11 || isReadOnly || parsedLat11 === null || parsedLon11 === null) return;
+                      if (fields.indusLatCaptured && !fields.indusLatEditOn) return;
+                      setMapPinDrag({
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        startLat: parsedLat11,
+                        startLon: parsedLon11,
+                      });
+                    }}
+                    onMouseMove={(e) => {
+                      if (!mapPinDrag) return;
+                      const dx = e.clientX - mapPinDrag.startX;
+                      const dy = e.clientY - mapPinDrag.startY;
+                      const c0 = indusLatLonToTile(mapPinDrag.startLat, mapPinDrag.startLon, zoom11);
+                      const moved = indusTileToLatLon(c0.x - dx / 256, c0.y - dy / 256, zoom11);
+                      setFields((prev: any) => ({
+                        ...prev,
+                        latitude: moved.lat.toFixed(6),
+                        longitude: moved.lon.toFixed(6),
+                      }));
+                    }}
+                    onMouseUp={() => setMapPinDrag(null)}
+                    onMouseLeave={() => setMapPinDrag(null)}
+                  >
+                    {customMapMode11 ? (
+                      fields.indusLocationMapCustomImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={fields.indusLocationMapCustomImage}
+                          alt="Uploaded Location Map"
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <div className="text-center p-4 space-y-1 text-xs text-[#374151]">
+                          <Upload className="w-6 h-6 mx-auto text-[#0891B2]" />
+                          <p className="font-semibold">Upload a custom map screenshot (JPG, PNG, or WEBP)</p>
+                        </div>
+                      )
+                    ) : fields.indusLocationMapSnapshot && mapSnapshotStatus !== 'error' ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={fields.indusLocationMapSnapshot}
+                        alt="Generated Location Map Snapshot"
+                        draggable={false}
+                        className="w-full h-full object-contain select-none"
+                      />
+                    ) : mapSnapshotStatus === 'loading' ? (
+                      <div className="text-xs font-medium text-[#374151]">
+                        Rendering map snapshot...
+                      </div>
+                    ) : mapSnapshotStatus === 'error' ? (
+                      <div className="text-center p-4 space-y-2 text-xs text-[#374151]">
+                        <p className="font-semibold text-red-700">{mapSnapshotError || 'Map tiles unreachable.'}</p>
+                        <p>Retry loading tiles or flip the Edit Switch <strong>ON</strong> (Green) to upload a saved map screenshot manually.</p>
+                        <button
+                          type="button"
+                          onClick={() => regenerateMapSnapshot(true)}
+                          className="inline-flex items-center gap-1 rounded border border-[#0891B2] bg-white px-2.5 py-1 text-xs font-semibold text-[#111827] hover:bg-[#ECFEFF] cursor-pointer"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          <span>Retry Snapshot</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="text-center p-4 space-y-1 text-xs text-[#374151]">
+                        <MapPin className="w-6 h-6 mx-auto text-[#0891B2]" />
+                        <p>Enter Latitude &amp; Longitude (or click <strong>Use Current GPS</strong>) to render map snapshot.</p>
+                      </div>
+                    )}
+                  </div>
+                </IndusPrefillFieldWrapper>
+
+                {customMapMode11 && !isReadOnly && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1 print:hidden">
+                    <label className="inline-flex items-center gap-1.5 rounded border border-[#16A34A] bg-white px-3 py-1.5 text-xs font-semibold text-[#15803D] hover:bg-green-50 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{mapUploadBusy ? 'Uploading...' : 'Upload Map Screenshot (JPG/PNG/WEBP)'}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        disabled={mapUploadBusy}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          void handleCustomMapUpload(f);
+                          e.target.value = '';
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                    <span className="text-[11px] text-[#374151]">Max 5 MB recommended (auto-compressed if larger).</span>
+                  </div>
+                )}
+
+                {section11Errors.mapImage && (
+                  <p className="text-xs font-semibold text-red-700 print:hidden">{section11Errors.mapImage}</p>
+                )}
+              </div>
+            </div>
+          </Section>
+
+          {/* SECTION 12: Documents */}
           <BaseDocumentsSection
-            title="Documents" sectionNumber={11}
+            title="Documents" sectionNumber={12}
             sectionId="section-documents"
             isReadOnly={isReadOnly}
             {...getDocumentSectionProps(fields)}
           />
 
-          {/* SECTION 12: Maps */}
+          {/* SECTION 13: Additional Maps */}
           <BaseMapsSection
-            title="Maps" sectionNumber={12}
+            title="Additional Maps" sectionNumber={13}
             sectionId="section-maps"
             latitude={fields.latitude}
             longitude={fields.longitude}
@@ -9598,9 +10418,9 @@ export default function IndusIndHLLAP({
             {...getMapSectionProps(fields)}
           />
 
-          {/* SECTION 13: Property Photographs */}
+          {/* SECTION 14: Property Photographs */}
           <BasePhotographsSection
-            title="Photographs" sectionNumber={13}
+            title="Photographs" sectionNumber={14}
             sectionId="section-photos"
             isReadOnly={isReadOnly}
             bucketCount={bucketImages?.length || 0}
