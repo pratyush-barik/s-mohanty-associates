@@ -10,4 +10,8 @@ This document contains all 4 remaining unstarted Bank and Financial Institution 
 | **4** | **PUNJAB NATIONAL BANK (PNB)** (#43) | `Standard` | `src/app/portal/reports/[projectId]/banks/punjab-national` |
 
 ---
+### Recently Completed
+- **INDUSIND BANK (#29.1) — `HL-LAP`**: ✅ Completed Report Draft Web UI (`src/app/portal/reports/[projectId]/banks/indusind/IndusIndHLLAP.tsx`) and dedicated PDF Renderer (`src/lib/banks/pdf-indusind-hllap-renderer.ts`) covering all 26 containers (`C01`–`C26`). *(Note: `IndusIndBBG` #29.2 remains `🔨 In Progress`.)*
+
+---
 *Extracted from [BANK_REPORT_PROGRESS.md](file:///d:/Projects/s-mohanty-associates/BANK_REPORT_PROGRESS.md)*

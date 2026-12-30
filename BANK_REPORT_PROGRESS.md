@@ -9,8 +9,8 @@ This document tracks all 60 Bank and Financial Institution report templates and 
 ### 📊 Overall Status Summary
 
 | :--- | :---: | :--- |
-| **✅ Completed** | **16 templates** | Full interactive report draft builder UI + dedicated PDF renderer complete |
-| **🔨 In Progress** | **60 templates** | Base structure created with draft UI components & dedicated PDF renderers undergoing section/field verification across all tracked templates |
+| **✅ Completed** | **20 templates** | Full interactive report draft builder UI + dedicated PDF renderer complete |
+| **🔨 In Progress** | **57 templates** | Base structure created with draft UI components & dedicated PDF renderers undergoing section/field verification across all tracked templates |
 | **⏳ Not Started** | **0 formats** | All formats have base components created |
 | **Total Tracked** | **61 institutions** (77 formats) | Full coverage of Indian Banks & NBFCs |
 
@@ -62,7 +62,7 @@ This document tracks all 60 Bank and Financial Institution report templates and 
 | **27** | **IKF FINANCE** | `Standard` | ✅ Created Base | 🔨 In Progress |
 | **28** | **INDIAN BANK** | `Standard` | ✅ Created Base | 🔨 In Progress |
 | **29** | **INDUSIND BANK** | | | |
-| 29.1 | INDUSIND BANK | `HL-LAP` | ✅ Created Base | 🔨 In Progress |
+| 29.1 | INDUSIND BANK | `HL-LAP` | ✅ Created Base | ✅ Completed |
 | 29.2 | INDUSIND BANK | `BBG` | ✅ Created Base | 🔨 In Progress |
 | **30** | **ISFC** | `Standard` | ✅ Created Base | 🔨 In Progress |
 | **31** | **JANA SMALL FINANCE BANK** | `Standard` | ✅ Created Base | 🔨 In Progress |
@@ -88,12 +88,12 @@ This document tracks all 60 Bank and Financial Institution report templates and 
 | **43** | **PUNJAB NATIONAL BANK** | `Standard` | ✅ Created Base | 🔨 In Progress |
 | **44** | **PURPLE FINANCE** | `Standard` | ✅ Created Base | 🔨 In Progress |
 | **45** | **SAMUNNATI FINANCE** | `Standard` | ✅ Created Base | 🔨 In Progress |
-| **46** | **SHRIRAM FINANCE** | `Standard` | ✅ Created Base | 🔨 In Progress |
-| **47** | **SMFG INDIA-FULLERTON** | `Standard` | ✅ Created Base | 🔨 In Progress |
+| **46** | **SHRIRAM FINANCE** | `Standard` | ✅ Created Base | ✅ Completed |
+| **47** | **SMFG INDIA-FULLERTON** | `Standard` | ✅ Created Base | ✅ Completed |
 | **48** | **STATE BANK OF INDIA-SBI** | | | |
 | 48.1 | STATE BANK OF INDIA-SBI | `Flat & Apartment` | ✅ Created Base | 🔨 In Progress |
 | 48.2 | STATE BANK OF INDIA-SBI | `Land & Building` | ✅ Created Base | 🔨 In Progress |
-| **49** | **SURYODAY SMALL FINANCE BANK** | `Standard` | ✅ Created Base | 🔨 In Progress |
+| **49** | **SURYODAY SMALL FINANCE BANK** | `Standard` | ✅ Created Base | ✅ Completed |
 | **50** | **SWARNA FINANCE** | `Standard` | ✅ Created Base | 🔨 In Progress |
 | **51** | **TATA CAPITAL LTD** | `SME-BLG` | ✅ Created Base | 🔨 In Progress |
 | **52** | **TATA HOUSING FINANCE LTD** | `Standard` | ✅ Created Base | 🔨 In Progress |
@@ -132,6 +132,10 @@ Templates with complete interactive report draft builder UI and full PDF rendere
 | **11.2** | BANDHAN BANK | `SME` | `src/app/portal/reports/[projectId]/banks/bandhan/BandhanSME.tsx` | `src/lib/banks/pdf-bandhan-sme-renderer.ts` | ✅ Completed |
 | **12** | BANK OF BARODA-BOB | `Standard` | `src/app/portal/reports/[projectId]/banks/bank-of-baroda/BankOfBaroda.tsx` | `src/lib/banks/pdf-bank-of-baroda-renderer.ts` | ✅ Completed |
 | **23** | HDFC BANK | `HL-LAP-BLG` | `src/app/portal/reports/[projectId]/banks/hdfc/HDFCBankHLLAPBLG.tsx` (+ `HDFCSections.tsx`, `HDFCTypes.ts`) | `src/lib/banks/pdf-hdfc-bank-renderer.ts` | ✅ Completed |
+| **29.1** | INDUSIND BANK | `HL-LAP` | `src/app/portal/reports/[projectId]/banks/indusind/IndusIndHLLAP.tsx` | `src/lib/banks/pdf-indusind-hllap-renderer.ts` | ✅ Completed |
+| **46** | SHRIRAM FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/shriram/ShriramFinance.tsx` | `src/lib/banks/pdf-shriram-finance-renderer.ts` | ✅ Completed |
+| **47** | SMFG INDIA-FULLERTON | `Standard` | `src/app/portal/reports/[projectId]/banks/smfg/SMFGIndiaFullerton.tsx` | `src/lib/banks/pdf-smfg-india-fullerton-renderer.ts` | ✅ Completed |
+| **49** | SURYODAY SMALL FINANCE BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/suryoday/SuryodaySmallFinanceBank.tsx` | `src/lib/banks/pdf-suryoday-renderer.ts` | ✅ Completed |
 
 ### 2. Base Structure Completed (`✅ Created Base` — Builder In Progress)
 Templates with base structure & draft UI files created, currently undergoing field customization or section buildout:
@@ -158,7 +162,6 @@ Templates with base structure & draft UI files created, currently undergoing fie
 | **26** | IDFC FIRST BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/idfc/IDFCFirstBank.tsx` | `src/lib/banks/pdf-idfc-first-bank-renderer.ts` | 🔨 In Progress |
 | **27** | IKF FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/ikf/IKFFinance.tsx` | `src/lib/banks/pdf-ikf-finance-renderer.ts` | 🔨 In Progress |
 | **28** | INDIAN BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/indian-bank/IndianBank.tsx` | `src/lib/banks/pdf-indian-bank-renderer.ts` | 🔨 In Progress |
-| **29.1** | INDUSIND BANK | `HL-LAP` | `src/app/portal/reports/[projectId]/banks/indusind/IndusIndHLLAP.tsx` | `src/lib/banks/pdf-indusind-hllap-renderer.ts` | 🔨 In Progress |
 | **29.2** | INDUSIND BANK | `BBG` | `src/app/portal/reports/[projectId]/banks/indusind/IndusIndBBG.tsx` | `src/lib/banks/pdf-indusind-bbg-renderer.ts` | 🔨 In Progress |
 | **30** | ISFC | `Standard` | `src/app/portal/reports/[projectId]/banks/isfc/ISFC.tsx` | `src/lib/banks/pdf-isfc-renderer.ts` | 🔨 In Progress |
 | **31** | JANA SMALL FINANCE BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/jana-sfb/JanaSmallFinanceBank.tsx` | `src/lib/banks/pdf-jana-small-finance-bank-renderer.ts` | 🔨 In Progress |
@@ -182,11 +185,8 @@ Templates with base structure & draft UI files created, currently undergoing fie
 | **43** | PUNJAB NATIONAL BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/punjab-national/PunjabNationalBank.tsx` | `src/lib/banks/pdf-punjab-national-bank-renderer.ts` | 🔨 In Progress |
 | **44** | PURPLE FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/purple/PurpleFinance.tsx` | `src/lib/banks/pdf-purple-finance-renderer.ts` | 🔨 In Progress |
 | **45** | SAMUNNATI FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/samunnati/SamunnatiFinance.tsx` | `src/lib/banks/pdf-samunnati-finance-renderer.ts` | 🔨 In Progress |
-| **46** | SHRIRAM FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/shriram/ShriramFinance.tsx` | `src/lib/banks/pdf-shriram-finance-renderer.ts` | 🔨 In Progress |
-| **47** | SMFG INDIA-FULLERTON | `Standard` | `src/app/portal/reports/[projectId]/banks/smfg/SMFGIndiaFullerton.tsx` | `src/lib/banks/pdf-smfg-india-fullerton-renderer.ts` | 🔨 In Progress |
 | **48.1** | STATE BANK OF INDIA-SBI | `Flat & Apartment` | `src/app/portal/reports/[projectId]/banks/sbi/StateBankOfIndiaFlatAndApartment.tsx` | `src/lib/banks/pdf-sbi-flat-and-apartment-renderer.ts` | 🔨 In Progress |
 | **48.2** | STATE BANK OF INDIA-SBI | `Land & Building` | `src/app/portal/reports/[projectId]/banks/sbi/StateBankOfIndiaLandAndBuilding.tsx` | `src/lib/banks/pdf-sbi-land-and-building-renderer.ts` | 🔨 In Progress |
-| **49** | SURYODAY SMALL FINANCE BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/suryoday/SuryodaySmallFinanceBank.tsx` | `src/lib/banks/pdf-suryoday-renderer.ts` | 🔨 In Progress |
 | **50** | SWARNA FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/swarna/SwarnaFinance.tsx` | `src/lib/banks/pdf-swarna-finance-renderer.ts` | 🔨 In Progress |
 | **51** | TATA CAPITAL LTD | `SME-BLG` | `src/app/portal/reports/[projectId]/banks/tata/TataCapitalSMEBLG.tsx` | `src/lib/banks/pdf-tata-capital-sme-blg-renderer.ts` | 🔨 In Progress |
 | **52** | TATA HOUSING FINANCE LTD | `Standard` | `src/app/portal/reports/[projectId]/banks/tata-housing/TataHousingFinance.tsx` | `src/lib/banks/pdf-tata-housing-finance-renderer.ts` | 🔨 In Progress |

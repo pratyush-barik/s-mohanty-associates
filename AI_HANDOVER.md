@@ -528,7 +528,8 @@ Outstanding items in **priority order**:
 ### Pending / Next Steps
 - **IBBI PDF Font Consistency** — The rendering of font sizes is not consistent across the entire IBBI PDF/preview output. Needs a pass to standardize all font sizes.
 - **IBBI Cover Page Blue Box** — The 1st page of the IBBI PDF must contain a blue rectangular box shown exactly as in the samples. It should dynamically create and adjust spacing of that box outside the content of that page.
-- **Remaining Bank Report Builders** — 54 other bank stubs need to be populated with their specific fields once samples are provided.
+- **IndusInd Bank — HL-LAP (`IndusIndHLLAP.tsx` + `pdf-indusind-hllap-renderer.ts`)** — **✅ Completed (Report Draft Web UI + Dedicated PDF Renderer):** Full 26-container specification (`C01`–`C26`, Sections 1–13) rewritten with container color differentiation, `Edit Switch` (`OFF` White / `ON` Green + `Reset`), `Lock UI` Type 1/Type 2 hover tooltips, `Custom` dropdown inputs, deterministic single-pass cross-section sync (`computeSyncedSection*State`), `C23` Declaration with `toIndianCurrencyWords()`, `C24` Property Location Map with OSM/Esri snapshot generator + GPS + custom upload, `C25` Photographs with drag-drop, captions, EXIF GPS/date checks & watermark, and `C26` Sign-Off Footer with signature pad, Date sync & Place extraction, plus matching plain-white black-bordered PDF output.
+- **Remaining Bank Report Builders** — Other in-progress bank templates continue section/field verification against sample reports (IndusInd `BBG` remains `🔨 In Progress`).
 
 ### Technical Gotchas & Formatting Rules
 
