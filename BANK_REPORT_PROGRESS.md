@@ -9,8 +9,8 @@ This document tracks all 60 Bank and Financial Institution report templates and 
 ### 📊 Overall Status Summary
 
 | :--- | :---: | :--- |
-| **✅ Completed** | **20 templates** | Full interactive report draft builder UI + dedicated PDF renderer complete |
-| **🔨 In Progress** | **57 templates** | Base structure created with draft UI components & dedicated PDF renderers undergoing section/field verification across all tracked templates |
+| **✅ Completed** | **21 templates** | Full interactive report draft builder UI + dedicated PDF renderer complete |
+| **🔨 In Progress** | **56 templates** | Base structure created with draft UI components & dedicated PDF renderers undergoing section/field verification across all tracked templates |
 | **⏳ Not Started** | **0 formats** | All formats have base components created |
 | **Total Tracked** | **61 institutions** (77 formats) | Full coverage of Indian Banks & NBFCs |
 
@@ -63,7 +63,7 @@ This document tracks all 60 Bank and Financial Institution report templates and 
 | **28** | **INDIAN BANK** | `Standard` | ✅ Created Base | 🔨 In Progress |
 | **29** | **INDUSIND BANK** | | | |
 | 29.1 | INDUSIND BANK | `HL-LAP` | ✅ Created Base | ✅ Completed |
-| 29.2 | INDUSIND BANK | `BBG` | ✅ Created Base | 🔨 In Progress |
+| 29.2 | INDUSIND BANK | `BBG` | ✅ Created Base | ✅ Completed |
 | **30** | **ISFC** | `Standard` | ✅ Created Base | 🔨 In Progress |
 | **31** | **JANA SMALL FINANCE BANK** | `Standard` | ✅ Created Base | 🔨 In Progress |
 | **32** | **KOTAK MAHINDRA BANK** | | | |
@@ -133,6 +133,7 @@ Templates with complete interactive report draft builder UI and full PDF rendere
 | **12** | BANK OF BARODA-BOB | `Standard` | `src/app/portal/reports/[projectId]/banks/bank-of-baroda/BankOfBaroda.tsx` | `src/lib/banks/pdf-bank-of-baroda-renderer.ts` | ✅ Completed |
 | **23** | HDFC BANK | `HL-LAP-BLG` | `src/app/portal/reports/[projectId]/banks/hdfc/HDFCBankHLLAPBLG.tsx` (+ `HDFCSections.tsx`, `HDFCTypes.ts`) | `src/lib/banks/pdf-hdfc-bank-renderer.ts` | ✅ Completed |
 | **29.1** | INDUSIND BANK | `HL-LAP` | `src/app/portal/reports/[projectId]/banks/indusind/IndusIndHLLAP.tsx` | `src/lib/banks/pdf-indusind-hllap-renderer.ts` | ✅ Completed |
+| **29.2** | INDUSIND BANK | `BBG` | `src/app/portal/reports/[projectId]/banks/indusind/IndusIndBBG.tsx` | `src/lib/banks/pdf-indusind-bbg-renderer.ts` | ✅ Completed |
 | **46** | SHRIRAM FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/shriram/ShriramFinance.tsx` | `src/lib/banks/pdf-shriram-finance-renderer.ts` | ✅ Completed |
 | **47** | SMFG INDIA-FULLERTON | `Standard` | `src/app/portal/reports/[projectId]/banks/smfg/SMFGIndiaFullerton.tsx` | `src/lib/banks/pdf-smfg-india-fullerton-renderer.ts` | ✅ Completed |
 | **49** | SURYODAY SMALL FINANCE BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/suryoday/SuryodaySmallFinanceBank.tsx` | `src/lib/banks/pdf-suryoday-renderer.ts` | ✅ Completed |
@@ -162,7 +163,6 @@ Templates with base structure & draft UI files created, currently undergoing fie
 | **26** | IDFC FIRST BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/idfc/IDFCFirstBank.tsx` | `src/lib/banks/pdf-idfc-first-bank-renderer.ts` | 🔨 In Progress |
 | **27** | IKF FINANCE | `Standard` | `src/app/portal/reports/[projectId]/banks/ikf/IKFFinance.tsx` | `src/lib/banks/pdf-ikf-finance-renderer.ts` | 🔨 In Progress |
 | **28** | INDIAN BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/indian-bank/IndianBank.tsx` | `src/lib/banks/pdf-indian-bank-renderer.ts` | 🔨 In Progress |
-| **29.2** | INDUSIND BANK | `BBG` | `src/app/portal/reports/[projectId]/banks/indusind/IndusIndBBG.tsx` | `src/lib/banks/pdf-indusind-bbg-renderer.ts` | 🔨 In Progress |
 | **30** | ISFC | `Standard` | `src/app/portal/reports/[projectId]/banks/isfc/ISFC.tsx` | `src/lib/banks/pdf-isfc-renderer.ts` | 🔨 In Progress |
 | **31** | JANA SMALL FINANCE BANK | `Standard` | `src/app/portal/reports/[projectId]/banks/jana-sfb/JanaSmallFinanceBank.tsx` | `src/lib/banks/pdf-jana-small-finance-bank-renderer.ts` | 🔨 In Progress |
 | **32.1** | KOTAK MAHINDRA BANK | `BUSINESS BANKING GROUP` (`kotak-bbg`) | `src/app/portal/reports/[projectId]/banks/kotak/KotakBBG.tsx` | `src/lib/banks/pdf-kotak-bbg-renderer.ts` | 🔨 In Progress |

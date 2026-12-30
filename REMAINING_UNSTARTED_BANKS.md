@@ -11,7 +11,8 @@ This document contains all 4 remaining unstarted Bank and Financial Institution 
 
 ---
 ### Recently Completed
-- **INDUSIND BANK (#29.1) — `HL-LAP`**: ✅ Completed Report Draft Web UI (`src/app/portal/reports/[projectId]/banks/indusind/IndusIndHLLAP.tsx`) and dedicated PDF Renderer (`src/lib/banks/pdf-indusind-hllap-renderer.ts`) covering all 26 containers (`C01`–`C26`). *(Note: `IndusIndBBG` #29.2 remains `🔨 In Progress`.)*
+- **INDUSIND BANK (#29.1) — `HL-LAP`**: ✅ Completed Report Draft Web UI (`src/app/portal/reports/[projectId]/banks/indusind/IndusIndHLLAP.tsx`) and dedicated PDF Renderer (`src/lib/banks/pdf-indusind-hllap-renderer.ts`) covering all 26 containers (`C01`–`C26`).
+- **INDUSIND BANK (#29.2) — `BBG`**: ✅ Completed Report Draft Web UI (`src/app/portal/reports/[projectId]/banks/indusind/IndusIndBBG.tsx`) and dedicated PDF Renderer (`src/lib/banks/pdf-indusind-bbg-renderer.ts`) covering all 26 containers (`C01`–`C26`) with strictly isolated `indusBbg*` field keys.
 
 ---
 *Extracted from [BANK_REPORT_PROGRESS.md](file:///d:/Projects/s-mohanty-associates/BANK_REPORT_PROGRESS.md)*
