@@ -329,57 +329,87 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     this.drawIndusPlainItemRow('C', 'Nearby landmark', landmarkDisplay);
 
     // ─────────────────────────────────────────────────────────────
-    // 4 DOCUMENT DETAILS
+    // C05 & C06: 4. DOCUMENT DETAILS (plain white, black borders)
     // ─────────────────────────────────────────────────────────────
-    this.drawIndusSectionHeader('4', 'DOCUMENT DETAILS');
+    this.drawIndusSectionHeaderPlain('4', 'DOCUMENT DETAILS');
 
     const numW = 28;
-    const labelW = 160;
-    const ynW = 60;
-    const authW = 110;
+    const labelW = 132;
+    const ynW = 44;
+    const authW = 134;
     const dateNumW = CONTENT_W - numW - labelW - ynW - authW;
 
-    const drawDocRow = (
+    const cleanYN = (v: unknown) => {
+      const s = String(v ?? '').trim();
+      return s === 'Yes' || s === 'No' ? s : '-';
+    };
+
+    const drawDocRowPlain = (
       letter: string,
       docTitle: string,
-      provided: string,
-      auth: string,
-      dateNum: string
+      providedRaw: unknown,
+      authRaw: unknown,
+      authNA: boolean,
+      dateNumRaw: unknown,
+      dateNumNA: boolean
     ) => {
-      this.drawKeyValueRow([
-        { label: letter, value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-        { label: docTitle, value: '', labelWidth: labelW, valueWidth: 0 },
-        { label: '', value: provided || '-', labelWidth: 0, valueWidth: ynW, valueBold: true },
-        { label: '', value: auth || '-', labelWidth: 0, valueWidth: authW },
-        { label: '', value: dateNum || '-', labelWidth: 0, valueWidth: dateNumW },
+      const yn = cleanYN(providedRaw);
+      const authText = yn === 'No' || authNA ? 'N.A.' : String(authRaw ?? '').trim() || '-';
+      const dateText = yn === 'No' || dateNumNA ? 'N.A.' : String(dateNumRaw ?? '').trim() || '-';
+      this.drawIndusPlainRow([
+        { text: letter, width: numW, bold: true, align: 'center' },
+        { text: docTitle, width: labelW, bold: false },
+        { text: yn, width: ynW, bold: true, align: 'center' },
+        { text: `Approving Authority: ${authText}`, width: authW, bold: false },
+        { text: `Approval date & Number: ${dateText}`, width: dateNumW, bold: false },
       ]);
     };
 
-    drawDocRow(
+    drawDocRowPlain(
       'A',
       'Layout Plan Provided',
-      this.getF('indusLayoutPlanProvided', 'Yes/No'),
-      `Approving Authority: ${this.getF('indusLayoutAuthority', '')}`,
-      `Approval date & No: ${this.getF('indusLayoutDateNumber', '')}`
+      this.getF('indusLayoutPlanProvided', ''),
+      this.getF('indusLayoutAuthority', ''),
+      Boolean(this.getF('indusLayoutAuthorityNA', false)),
+      this.getF('indusLayoutDateNumber', ''),
+      Boolean(this.getF('indusLayoutDateNumberNA', false))
     );
-    drawDocRow(
+    drawDocRowPlain(
       'B',
       'Building Plan Provided',
-      this.getF('indusBuildingPlanProvided', 'Yes/No'),
-      `Approving Authority: ${this.getF('indusBuildingAuthority', '')}`,
-      `Approval date & No: ${this.getF('indusBuildingDateNumber', '')}`
+      this.getF('indusBuildingPlanProvided', ''),
+      this.getF('indusBuildingAuthority', ''),
+      Boolean(this.getF('indusBuildingAuthorityNA', false)),
+      this.getF('indusBuildingDateNumber', ''),
+      Boolean(this.getF('indusBuildingDateNumberNA', false))
     );
-    drawDocRow(
+    drawDocRowPlain(
       'C',
       'Construction permission',
-      this.getF('indusConstPermissionProvided', 'Yes/No'),
-      `Approving Authority: ${this.getF('indusConstAuthority', '')}`,
-      `Approval date & No: ${this.getF('indusConstDateNumber', '')}`
+      this.getF('indusConstPermissionProvided', ''),
+      this.getF('indusConstAuthority', ''),
+      Boolean(this.getF('indusConstAuthorityNA', false)),
+      this.getF('indusConstDateNumber', ''),
+      Boolean(this.getF('indusConstDateNumberNA', false))
     );
 
-    this.drawIndusRow('D', 'Type of approved usage as per plan', this.getF('indusApprovedUsage'));
-    this.drawIndusRow('E', 'Type of Usage at site', this.getF('indusUsageAtSite'));
-    this.drawIndusRow('F', 'List of property document produced for perusal', this.getF('indusDocListPerusal'));
+    const approvedUsageDisplay = this.getF('indusApprovedUsageNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusApprovedUsage', '')).trim() || '-';
+    const usageSiteDisplay = this.getF('indusUsageAtSiteNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusUsageAtSite', '')).trim() || '-';
+    const docListDisplay = this.getF('indusDocListPerusalNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusDocListPerusal', '')).trim() || '-';
+
+    this.drawIndusPlainItemRow('D', 'Type of approved usage as per plan', approvedUsageDisplay);
+    this.drawIndusPlainItemRow('E', 'Type of Usage at site', usageSiteDisplay);
+    this.drawIndusPlainItemRow(
+      'F',
+      'List of property document produced for perusal',
+      docListDisplay
+    );
 
     // ─────────────────────────────────────────────────────────────
     // 5 PHYSICAL DETAILS
