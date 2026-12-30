@@ -748,6 +748,48 @@ function computeSyncedSection6State(next: Record<string, any>) {
   };
 }
 
+// Section 7 (C13) Auto-Draft Helper
+function deriveIndusFloorConfig(floors: any[]): string {
+  const active = (Array.isArray(floors) ? floors : []).filter((f) => f && f.included !== false);
+  if (active.length === 0) return '';
+  const hasBasement = active.some((f) => String(f.floor || '').toLowerCase().includes('basement'));
+  const aboveCount = active.filter((f) => !String(f.floor || '').toLowerCase().includes('basement')).length;
+  const gPart = aboveCount <= 0 ? '' : aboveCount === 1 ? 'G' : `G+${aboveCount - 1}`;
+  if (hasBasement && gPart) return `B+${gPart}`;
+  if (hasBasement) return 'Basement';
+  return gPart;
+}
+
+function deriveIndusSpecificComment(state: Record<string, any>): string {
+  const propType = String(state.indusTypeOfProperty ?? '').trim();
+  const fc = deriveIndusFloorConfig(state.indusFloorDescriptionItems || []);
+  if (!propType && !fc) return '';
+  if (propType.toLowerCase() === 'land') {
+    return 'Subject property is a vacant land/plot.';
+  }
+  const typeLower = propType ? propType.toLowerCase() : 'property';
+  return fc
+    ? `Subject property is a ${fc} ${typeLower} building.`
+    : `Subject property is a ${typeLower} building.`;
+}
+
+function computeSyncedSection7State(next: Record<string, any>) {
+  const isNA = Boolean(next.indusSpecificCommentsNA);
+  if (isNA) {
+    return {
+      indusSpecificCommentsNA: true,
+      indusSpecificComments: 'N.A.',
+    };
+  }
+  const autoDraft = deriveIndusSpecificComment(next);
+  return {
+    indusSpecificCommentsNA: false,
+    indusSpecificComments: !next.indusSpecificCommentsEditOn
+      ? autoDraft || String(next.indusSpecificComments ?? '')
+      : String(next.indusSpecificComments ?? ''),
+  };
+}
+
 /** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
 function IndusEditSwitch({
   checked,
@@ -1507,8 +1549,20 @@ export default function IndusIndHLLAP({
         };
       })(),
 
-      // 7 Specific comments
-      indusSpecificComments: raw.indusSpecificComments || '',
+      // 7 Specific comments (C13)
+      ...(() => {
+        const rawC = String(raw.indusSpecificComments ?? '').trim();
+        const isNA = Boolean(raw.indusSpecificCommentsNA) || /^n\/?\.?a\.?$/i.test(rawC);
+        const editOn =
+          raw.indusSpecificCommentsEditOn !== undefined
+            ? Boolean(raw.indusSpecificCommentsEditOn)
+            : Boolean(rawC && !isNA);
+        return {
+          indusSpecificCommentsNA: isNA,
+          indusSpecificCommentsEditOn: isNA ? false : editOn,
+          indusSpecificComments: isNA ? 'N.A.' : rawC,
+        };
+      })(),
 
       // 8 Valuation
       indusValuationMode: raw.indusValuationMode || 'land_building', // 'land_building' | 'flat'
@@ -1637,28 +1691,41 @@ export default function IndusIndHLLAP({
     });
   };
 
-  // Helper to update Section 4 (C05 & C06) cleanly with single-pass sync (+ propagate to Section 5)
+  // Helper to update Section 4 (C05 & C06) cleanly with single-pass sync (+ propagate to Section 5 & 7)
   const updateSection4 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
       const m4 = { ...prev, ...patch };
       const after4 = { ...m4, ...computeSyncedSection4State(m4) };
-      return {
-        ...after4,
-        ...computeSyncedSection5State(after4),
-      };
+      const after5 = { ...after4, ...computeSyncedSection5State(after4) };
+      return { ...after5, ...computeSyncedSection7State(after5) };
     });
   };
 
-  // Helper to update Section 5 (C07-C11) cleanly with single-pass sync
+  // Helper to update Section 5 (C07-C11) cleanly with single-pass sync (+ propagate to Section 7)
   const updateSection5 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
       const merged = { ...prev, ...patch };
-      return {
-        ...merged,
-        ...computeSyncedSection5State(merged),
-      };
+      const after5 = { ...merged, ...computeSyncedSection5State(merged) };
+      return { ...after5, ...computeSyncedSection7State(after5) };
     });
   };
+
+  // Helper to update Section 7 (C13) cleanly
+  const updateSection7 = (patch: Record<string, any>) => {
+    setFields((prev: any) => {
+      const merged = { ...prev, ...patch };
+      return { ...merged, ...computeSyncedSection7State(merged) };
+    });
+  };
+
+  // Section 7 Validation Rule (C13)
+  const section7Errors = useMemo(() => {
+    const errs: Record<string, string> = {};
+    if (!fields.indusSpecificCommentsNA && !String(fields.indusSpecificComments ?? '').trim()) {
+      errs.indusSpecificComments = 'Specific comments on property is required (or mark N.A.).';
+    }
+    return errs;
+  }, [fields.indusSpecificCommentsNA, fields.indusSpecificComments]);
 
   // Helper to update Section 6 (C12) cleanly with single-pass sync
   const updateSection6 = (patch: Record<string, any>) => {
@@ -2328,6 +2395,14 @@ export default function IndusIndHLLAP({
     if (errKeys6.length > 0) {
       setMessage({
         text: `Please fix Section 6 validation error(s): ${section6Errors[errKeys6[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
+    const errKeys7 = Object.keys(section7Errors);
+    if (errKeys7.length > 0) {
+      setMessage({
+        text: `Please fix Section 7 validation error(s): ${section7Errors[errKeys7[0]]}`,
         type: 'error',
       });
       return;
@@ -6924,16 +6999,101 @@ export default function IndusIndHLLAP({
             </div>
           </Section>
 
-          {/* Section 7: Specific Comments */}
+          {/* Section 7: Specific comments on property :- (Container C13 — Light Amber #FDE68A / #F59E0B) */}
           <Section id="section-7" title="Specific Comments" number={7}>
-            <Field label="Detailed Comments & Technical Observations">
-              <textarea
-                rows={3}
-                className={`${inputCls} text-justify`}
-                value={fields.indusSpecificComments}
-                onChange={(e) => updateField('indusSpecificComments', e.target.value)}
-              />
-            </Field>
+            <div
+              className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+              style={{
+                backgroundColor: '#FDE68A',
+                border: '1px solid #F59E0B',
+                borderLeftWidth: '4px',
+              }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F59E0B]/40 pb-2">
+                <label htmlFor="indus-7" className="text-sm font-bold text-[#111827]">
+                  <span className="mr-1.5">7.</span>
+                  <span className="font-semibold">Specific comments on property :-</span>
+                </label>
+                <div className="flex items-center gap-3">
+                  {!fields.indusSpecificCommentsNA && (
+                    <IndusEditSwitch
+                      checked={Boolean(fields.indusSpecificCommentsEditOn)}
+                      onToggle={(next) => updateSection7({ indusSpecificCommentsEditOn: next })}
+                      showReset={
+                        Boolean(fields.indusSpecificCommentsEditOn) ||
+                        String(fields.indusSpecificComments ?? '') !== deriveIndusSpecificComment(fields)
+                      }
+                      onReset={() => updateSection7({ indusSpecificCommentsEditOn: false })}
+                      disabled={isReadOnly}
+                      ariaLabel="Toggle edit for Specific comments on property"
+                    />
+                  )}
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(fields.indusSpecificCommentsNA)}
+                      disabled={isReadOnly}
+                      onChange={(e) =>
+                        updateSection7({
+                          indusSpecificCommentsNA: e.target.checked,
+                          indusSpecificCommentsEditOn: e.target.checked
+                            ? false
+                            : fields.indusSpecificCommentsEditOn,
+                        })
+                      }
+                      className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                    />
+                    <span>N.A.</span>
+                  </label>
+                </div>
+              </div>
+
+              <IndusPrefillFieldWrapper
+                id="indus-7"
+                locked={!fields.indusSpecificCommentsNA && (!fields.indusSpecificCommentsEditOn || isReadOnly)}
+                editOn={!fields.indusSpecificCommentsNA && Boolean(fields.indusSpecificCommentsEditOn)}
+                tooltip={
+                  fields.indusSpecificCommentsNA
+                    ? ''
+                    : 'Auto calculating from "Subject property is a " + floorConfig(5.M) + " " + lowercase(5.L) + " building."'
+                }
+                showLockIcon={!fields.indusSpecificCommentsNA}
+              >
+                <IndusAutoTextarea
+                  id="indus-7"
+                  ariaLabel="Specific comments on property"
+                  minRows={2}
+                  value={fields.indusSpecificCommentsNA ? 'N.A.' : fields.indusSpecificComments || ''}
+                  disabled={isReadOnly || Boolean(fields.indusSpecificCommentsNA)}
+                  readOnly={!fields.indusSpecificCommentsNA && !fields.indusSpecificCommentsEditOn}
+                  placeholder="Auto-drafted from Section 5.M & 5.L (flip Edit ON to customize)"
+                  onChange={(val) => updateSection7({ indusSpecificComments: val })}
+                  className={`text-justify ${!fields.indusSpecificCommentsNA ? 'pr-9' : ''} ${
+                    fields.indusSpecificCommentsNA
+                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                      : !fields.indusSpecificCommentsEditOn
+                        ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                        : 'bg-white border-[#16A34A] text-[#111827]'
+                  } ${section7Errors.indusSpecificComments ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                />
+              </IndusPrefillFieldWrapper>
+
+              {fields.indusSpecificCommentsNA && (
+                <p className="text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
+              )}
+              {section7Errors.indusSpecificComments && (
+                <p className="text-[11px] font-medium text-red-700">
+                  {section7Errors.indusSpecificComments}
+                </p>
+              )}
+              {!fields.indusSpecificCommentsNA &&
+                !fields.indusCompletionStatusNA &&
+                Number(fields.indusCompletionStatusPct ?? 100) < 100 && (
+                  <p className="text-[11px] font-medium text-amber-900 bg-white/70 border border-[#F59E0B]/60 rounded px-2.5 py-1">
+                    💡 Section 6 completion is {fields.indusCompletionStatusPct}% — consider noting the unfinished stage here (flip Edit ON).
+                  </p>
+                )}
+            </div>
           </Section>
 
           {/* Section 8: Valuation */}
