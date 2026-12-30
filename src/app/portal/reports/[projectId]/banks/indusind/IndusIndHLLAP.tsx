@@ -208,6 +208,176 @@ function getTodayISODate(): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
+// Section 4 (C05 & C06) Constants & Helpers
+const INDUS_AUTHORITY_DEFAULT = 'BDA,Bhubaneswar';
+const INDUS_AUTHORITY_OPTIONS = [
+  'BDA,Bhubaneswar',
+  'BMC, Bhubaneswar',
+  'CDA, Cuttack',
+  'CMC, Cuttack',
+  'PKDA',
+  'Municipality',
+  'NAC',
+  'Gram Panchayat',
+] as const;
+
+const INDUS_USAGE_OPTIONS = ['Residential', 'Commercial', 'Industrial'] as const;
+
+const INDUS_PERUSAL_DOCS_OPTIONS = [
+  'Copy of Sale Deed',
+  'Approved Building Plan',
+  'Layout Plan',
+  'ROR / Patta',
+  'Encumbrance Certificate (EC)',
+  'Tax Receipt',
+  'Allotment Letter',
+  'Gift / Partition Deed',
+] as const;
+
+function formatIndusDateDMY(iso: string): string {
+  const clean = toIndusISODate(iso);
+  if (!clean) return '';
+  const [yyyy, mm, dd] = clean.split('-');
+  return `${dd}-${mm}-${yyyy}`;
+}
+
+function getShortAuthorityLabel(auth: string): string {
+  const clean = String(auth ?? '').trim();
+  if (!clean) return '';
+  const commaIdx = clean.indexOf(',');
+  return commaIdx > 0 ? clean.slice(0, commaIdx).trim() : clean;
+}
+
+function composeIndusApprovalRef(refNo: string, authority: string, dateISO: string): string {
+  const parts: string[] = [];
+  const r = String(refNo ?? '').trim();
+  const a = getShortAuthorityLabel(authority);
+  const d = formatIndusDateDMY(dateISO);
+  if (r) parts.push(`Vide letter no-${r}`);
+  if (a) parts.push(a);
+  if (d) parts.push(`Dated- ${d}`);
+  return parts.join(', ');
+}
+
+function composeIndusDocList(selected: string[], includeOther: boolean, otherText: string): string {
+  const items = selected.filter(Boolean).map((s) => s.trim()).filter(Boolean);
+  if (includeOther && String(otherText ?? '').trim()) {
+    items.push(String(otherText).trim());
+  }
+  if (items.length === 0) return '';
+  if (items.length === 1) return items[0];
+  if (items.length === 2) return `${items[0]} & ${items[1]}`;
+  return `${items.slice(0, -1).join(', ')} & ${items[items.length - 1]}`;
+}
+
+function normalizeIndusYesNo(v: unknown): '' | 'Yes' | 'No' {
+  const s = String(v ?? '').trim();
+  if (s === 'Yes') return 'Yes';
+  if (s === 'No') return 'No';
+  return '';
+}
+
+function normalizeIndusUsagePreset(v: unknown): string {
+  const s = String(v ?? '').trim();
+  if (!s || /^residential\s*\/\s*commercial\s*\/\s*industrial$/i.test(s)) return '';
+  return s;
+}
+
+/** Single-pass sync for Section 4 (C05 plan/permission rows + C06 usage & perusal docs) */
+function computeSyncedSection4State(next: Record<string, any>) {
+  const aYN = normalizeIndusYesNo(next.indusLayoutPlanProvided);
+  const bYN = normalizeIndusYesNo(next.indusBuildingPlanProvided);
+  const cYN = normalizeIndusYesNo(next.indusConstPermissionProvided);
+
+  const aAuthNA = aYN === 'No' ? true : Boolean(next.indusLayoutAuthorityNA);
+  const aDateNA = aYN === 'No' ? true : Boolean(next.indusLayoutDateNumberNA);
+  const aAuth = aAuthNA ? 'N.A.' : String(next.indusLayoutAuthority ?? '');
+  const aDate = aDateNA
+    ? 'N.A.'
+    : next.indusSeparateApprovalInputs && !next.indusLayoutDateNumberEditOn
+      ? composeIndusApprovalRef(next.indusLayoutRefNo, aAuth, next.indusLayoutApprovalDate)
+      : String(next.indusLayoutDateNumber ?? '');
+
+  const canInheritFromA = aYN === 'Yes';
+
+  const bAuthNA = bYN === 'No' ? true : Boolean(next.indusBuildingAuthorityNA);
+  const bDateNA = bYN === 'No' ? true : Boolean(next.indusBuildingDateNumberNA);
+  const bAuth = bAuthNA
+    ? 'N.A.'
+    : canInheritFromA && !aAuthNA && bYN === 'Yes' && !next.indusBuildingAuthorityEditOn
+      ? aAuth
+      : String(next.indusBuildingAuthority ?? '');
+  const bDate = bDateNA
+    ? 'N.A.'
+    : next.indusSingleApprovalRef && canInheritFromA && !aDateNA && bYN === 'Yes' && !next.indusBuildingDateNumberEditOn
+      ? aDate
+      : next.indusSeparateApprovalInputs && !next.indusSingleApprovalRef && !next.indusBuildingDateNumberEditOn
+        ? composeIndusApprovalRef(next.indusBuildingRefNo, bAuth, next.indusBuildingApprovalDate)
+        : String(next.indusBuildingDateNumber ?? '');
+
+  const cAuthNA = cYN === 'No' ? true : Boolean(next.indusConstAuthorityNA);
+  const cDateNA = cYN === 'No' ? true : Boolean(next.indusConstDateNumberNA);
+  const cAuth = cAuthNA
+    ? 'N.A.'
+    : canInheritFromA && !aAuthNA && cYN === 'Yes' && !next.indusConstAuthorityEditOn
+      ? aAuth
+      : String(next.indusConstAuthority ?? '');
+  const cDate = cDateNA
+    ? 'N.A.'
+    : next.indusSingleApprovalRef && canInheritFromA && !aDateNA && cYN === 'Yes' && !next.indusConstDateNumberEditOn
+      ? aDate
+      : next.indusSeparateApprovalInputs && !next.indusSingleApprovalRef && !next.indusConstDateNumberEditOn
+        ? composeIndusApprovalRef(next.indusConstRefNo, cAuth, next.indusConstApprovalDate)
+        : String(next.indusConstDateNumber ?? '');
+
+  const approvedUsageNA = Boolean(next.indusApprovedUsageNA);
+  const approvedUsage = approvedUsageNA ? 'N.A.' : String(next.indusApprovedUsage ?? '');
+  const usageSiteNA = Boolean(next.indusUsageAtSiteNA);
+  const usageSite = usageSiteNA
+    ? 'N.A.'
+    : next.indusUsageSameAsApproved && !approvedUsageNA && !next.indusUsageAtSiteEditOn
+      ? approvedUsage
+      : String(next.indusUsageAtSite ?? '');
+
+  const docsNA = Boolean(next.indusDocListPerusalNA);
+  const selectedDocs: string[] = Array.isArray(next.indusSelectedPerusalDocs)
+    ? next.indusSelectedPerusalDocs
+    : [];
+  const docList = docsNA
+    ? 'N.A.'
+    : !next.indusDocListPerusalEditOn
+      ? composeIndusDocList(selectedDocs, Boolean(next.indusDocOtherChecked), next.indusDocOtherText)
+      : String(next.indusDocListPerusal ?? '');
+
+  return {
+    indusLayoutPlanProvided: aYN,
+    indusLayoutAuthorityNA: aAuthNA,
+    indusLayoutAuthority: aAuth,
+    indusLayoutDateNumberNA: aDateNA,
+    indusLayoutDateNumber: aDate,
+
+    indusBuildingPlanProvided: bYN,
+    indusBuildingAuthorityNA: bAuthNA,
+    indusBuildingAuthority: bAuth,
+    indusBuildingDateNumberNA: bDateNA,
+    indusBuildingDateNumber: bDate,
+
+    indusConstPermissionProvided: cYN,
+    indusConstAuthorityNA: cAuthNA,
+    indusConstAuthority: cAuth,
+    indusConstDateNumberNA: cDateNA,
+    indusConstDateNumber: cDate,
+
+    indusApprovedUsageNA: approvedUsageNA,
+    indusApprovedUsage: approvedUsage,
+    indusUsageAtSiteNA: usageSiteNA,
+    indusUsageAtSite: usageSite,
+
+    indusDocListPerusalNA: docsNA,
+    indusDocListPerusal: docList,
+  };
+}
+
 /** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
 function IndusEditSwitch({
   checked,
@@ -763,19 +933,81 @@ export default function IndusIndHLLAP({
         };
       })(),
 
-      // 4 Documents
-      indusLayoutPlanProvided: raw.indusLayoutPlanProvided || 'Yes/No',
-      indusLayoutAuthority: raw.indusLayoutAuthority || '',
-      indusLayoutDateNumber: raw.indusLayoutDateNumber || '',
-      indusBuildingPlanProvided: raw.indusBuildingPlanProvided || 'Yes/No',
-      indusBuildingAuthority: raw.indusBuildingAuthority || '',
-      indusBuildingDateNumber: raw.indusBuildingDateNumber || '',
-      indusConstPermissionProvided: raw.indusConstPermissionProvided || 'Yes/No',
-      indusConstAuthority: raw.indusConstAuthority || '',
-      indusConstDateNumber: raw.indusConstDateNumber || '',
-      indusApprovedUsage: raw.indusApprovedUsage || '',
-      indusUsageAtSite: raw.indusUsageAtSite || '',
-      indusDocListPerusal: raw.indusDocListPerusal || '',
+      // 4 Document Details (C05 & C06)
+      ...(() => {
+        const selectedDocs: string[] = Array.isArray(raw.indusSelectedPerusalDocs)
+          ? raw.indusSelectedPerusalDocs
+          : [];
+        const docListRaw = String(raw.indusDocListPerusal || '');
+        const hasLegacyDocText = selectedDocs.length === 0 && docListRaw.trim().length > 0 && !/^n\/?\.?a\.?$/i.test(docListRaw.trim());
+        const base4 = {
+          indusSingleApprovalRef:
+            raw.indusSingleApprovalRef !== undefined ? Boolean(raw.indusSingleApprovalRef) : true,
+          indusSeparateApprovalInputs: Boolean(raw.indusSeparateApprovalInputs),
+
+          indusLayoutPlanProvided: normalizeIndusYesNo(raw.indusLayoutPlanProvided),
+          indusLayoutAuthority: raw.indusLayoutAuthority || INDUS_AUTHORITY_DEFAULT,
+          indusLayoutAuthorityNA: Boolean(raw.indusLayoutAuthorityNA),
+          indusLayoutAuthorityEditOn: Boolean(raw.indusLayoutAuthorityEditOn),
+          indusLayoutAuthorityCustomMode: Boolean(raw.indusLayoutAuthorityCustomMode),
+          indusLayoutAuthorityCustomText: raw.indusLayoutAuthorityCustomText || '',
+          indusLayoutDateNumber: raw.indusLayoutDateNumber || '',
+          indusLayoutDateNumberNA: Boolean(raw.indusLayoutDateNumberNA),
+          indusLayoutDateNumberEditOn: Boolean(raw.indusLayoutDateNumberEditOn),
+          indusLayoutRefNo: raw.indusLayoutRefNo || '',
+          indusLayoutApprovalDate: toIndusISODate(raw.indusLayoutApprovalDate),
+
+          indusBuildingPlanProvided: normalizeIndusYesNo(raw.indusBuildingPlanProvided),
+          indusBuildingAuthority: raw.indusBuildingAuthority || '',
+          indusBuildingAuthorityNA: Boolean(raw.indusBuildingAuthorityNA),
+          indusBuildingAuthorityEditOn: Boolean(raw.indusBuildingAuthorityEditOn),
+          indusBuildingAuthorityCustomMode: Boolean(raw.indusBuildingAuthorityCustomMode),
+          indusBuildingAuthorityCustomText: raw.indusBuildingAuthorityCustomText || '',
+          indusBuildingDateNumber: raw.indusBuildingDateNumber || '',
+          indusBuildingDateNumberNA: Boolean(raw.indusBuildingDateNumberNA),
+          indusBuildingDateNumberEditOn: Boolean(raw.indusBuildingDateNumberEditOn),
+          indusBuildingRefNo: raw.indusBuildingRefNo || '',
+          indusBuildingApprovalDate: toIndusISODate(raw.indusBuildingApprovalDate),
+
+          indusConstPermissionProvided: normalizeIndusYesNo(raw.indusConstPermissionProvided),
+          indusConstAuthority: raw.indusConstAuthority || '',
+          indusConstAuthorityNA: Boolean(raw.indusConstAuthorityNA),
+          indusConstAuthorityEditOn: Boolean(raw.indusConstAuthorityEditOn),
+          indusConstAuthorityCustomMode: Boolean(raw.indusConstAuthorityCustomMode),
+          indusConstAuthorityCustomText: raw.indusConstAuthorityCustomText || '',
+          indusConstDateNumber: raw.indusConstDateNumber || '',
+          indusConstDateNumberNA: Boolean(raw.indusConstDateNumberNA),
+          indusConstDateNumberEditOn: Boolean(raw.indusConstDateNumberEditOn),
+          indusConstRefNo: raw.indusConstRefNo || '',
+          indusConstApprovalDate: toIndusISODate(raw.indusConstApprovalDate),
+
+          indusApprovedUsage: normalizeIndusUsagePreset(raw.indusApprovedUsage),
+          indusApprovedUsageNA: Boolean(raw.indusApprovedUsageNA),
+          indusApprovedUsageCustomMode: Boolean(raw.indusApprovedUsageCustomMode),
+          indusApprovedUsageCustomText: raw.indusApprovedUsageCustomText || '',
+
+          indusUsageSameAsApproved: Boolean(raw.indusUsageSameAsApproved),
+          indusUsageAtSite: normalizeIndusUsagePreset(raw.indusUsageAtSite),
+          indusUsageAtSiteNA: Boolean(raw.indusUsageAtSiteNA),
+          indusUsageAtSiteEditOn: Boolean(raw.indusUsageAtSiteEditOn),
+          indusUsageAtSiteCustomMode: Boolean(raw.indusUsageAtSiteCustomMode),
+          indusUsageAtSiteCustomText: raw.indusUsageAtSiteCustomText || '',
+
+          indusSelectedPerusalDocs: selectedDocs,
+          indusDocOtherChecked: Boolean(raw.indusDocOtherChecked),
+          indusDocOtherText: raw.indusDocOtherText || '',
+          indusDocListPerusalNA: Boolean(raw.indusDocListPerusalNA),
+          indusDocListPerusalEditOn:
+            raw.indusDocListPerusalEditOn !== undefined
+              ? Boolean(raw.indusDocListPerusalEditOn)
+              : hasLegacyDocText,
+          indusDocListPerusal: docListRaw,
+        };
+        return {
+          ...base4,
+          ...computeSyncedSection4State(base4),
+        };
+      })(),
 
       // 5 Physical
       indusBoundaryEastDoc: raw.indusBoundaryEastDoc || prefill?.boundaryEast || '',
@@ -948,6 +1180,159 @@ export default function IndusIndHLLAP({
       };
     });
   };
+
+  // Helper to update Section 4 (C05 & C06) cleanly with single-pass sync
+  const updateSection4 = (patch: Record<string, any>) => {
+    setFields((prev: any) => {
+      const merged = { ...prev, ...patch };
+      return {
+        ...merged,
+        ...computeSyncedSection4State(merged),
+      };
+    });
+  };
+
+  // Section 4 Validation Rules (C05 & C06)
+  const { section4Errors, section4Warnings } = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const warns: Record<string, string> = {};
+    const reportISO = toIndusISODate(fields.indusDateOfReport);
+
+    const rows = [
+      {
+        id: 'A',
+        label: 'Layout Plan Provided',
+        yn: fields.indusLayoutPlanProvided,
+        auth: fields.indusLayoutAuthority,
+        authNA: Boolean(fields.indusLayoutAuthorityNA),
+        authCustom: Boolean(fields.indusLayoutAuthorityCustomMode),
+        dateVal: fields.indusLayoutDateNumber,
+        dateNA: Boolean(fields.indusLayoutDateNumberNA),
+        helperDate: fields.indusLayoutApprovalDate,
+      },
+      {
+        id: 'B',
+        label: 'Building Plan Provided',
+        yn: fields.indusBuildingPlanProvided,
+        auth: fields.indusBuildingAuthority,
+        authNA: Boolean(fields.indusBuildingAuthorityNA),
+        authCustom: Boolean(fields.indusBuildingAuthorityCustomMode),
+        dateVal: fields.indusBuildingDateNumber,
+        dateNA: Boolean(fields.indusBuildingDateNumberNA),
+        helperDate: fields.indusBuildingApprovalDate,
+      },
+      {
+        id: 'C',
+        label: 'Construction permission',
+        yn: fields.indusConstPermissionProvided,
+        auth: fields.indusConstAuthority,
+        authNA: Boolean(fields.indusConstAuthorityNA),
+        authCustom: Boolean(fields.indusConstAuthorityCustomMode),
+        dateVal: fields.indusConstDateNumber,
+        dateNA: Boolean(fields.indusConstDateNumberNA),
+        helperDate: fields.indusConstApprovalDate,
+      },
+    ];
+
+    for (const r of rows) {
+      if (r.yn !== 'Yes' && r.yn !== 'No') {
+        errs[`row${r.id}_yn`] = `Select Yes or No for 4.${r.id} (${r.label}).`;
+      } else if (r.yn === 'Yes') {
+        if (!r.authNA && !String(r.auth || '').trim()) {
+          errs[`row${r.id}_auth`] = r.authCustom
+            ? `Enter custom authority for 4.${r.id}.`
+            : `Approving Authority is required for 4.${r.id} (or mark N.A.).`;
+        }
+        if (!r.dateNA && !String(r.dateVal || '').trim()) {
+          errs[`row${r.id}_date`] = `Approval date & Number is required for 4.${r.id} (or mark N.A.).`;
+        }
+        if (fields.indusSeparateApprovalInputs && !r.dateNA) {
+          const hd = toIndusISODate(r.helperDate);
+          if (hd && reportISO && hd > reportISO) {
+            errs[`row${r.id}_hdate`] = `Approval date for 4.${r.id} cannot be later than Report Date (1.D).`;
+          }
+        }
+      }
+    }
+
+    if (!fields.indusApprovedUsageNA) {
+      if (!String(fields.indusApprovedUsage || '').trim()) {
+        errs.indusApprovedUsage = fields.indusApprovedUsageCustomMode
+          ? 'Enter custom approved usage (4.D).'
+          : 'Select approved usage (4.D) or mark N.A.';
+      }
+    }
+    if (!fields.indusUsageAtSiteNA) {
+      if (!String(fields.indusUsageAtSite || '').trim()) {
+        errs.indusUsageAtSite = fields.indusUsageAtSiteCustomMode
+          ? 'Enter custom usage at site (4.E).'
+          : 'Select usage at site (4.E) or mark N.A.';
+      }
+    }
+    if (
+      !fields.indusApprovedUsageNA &&
+      !fields.indusUsageAtSiteNA &&
+      String(fields.indusApprovedUsage || '').trim() &&
+      String(fields.indusUsageAtSite || '').trim() &&
+      String(fields.indusApprovedUsage).trim().toLowerCase() !==
+        String(fields.indusUsageAtSite).trim().toLowerCase()
+    ) {
+      warns.usageDeviation = 'Usage deviation detected — document in Remarks';
+    }
+
+    if (!fields.indusDocListPerusalNA) {
+      if (fields.indusDocOtherChecked && !String(fields.indusDocOtherText || '').trim()) {
+        errs.indusDocOtherText = 'Enter the custom "Other" document name.';
+      }
+      const selectedCount = Array.isArray(fields.indusSelectedPerusalDocs)
+        ? fields.indusSelectedPerusalDocs.length
+        : 0;
+      const hasOverride =
+        Boolean(fields.indusDocListPerusalEditOn) &&
+        String(fields.indusDocListPerusal || '').trim().length > 0;
+      if (!hasOverride && selectedCount === 0 && !(fields.indusDocOtherChecked && String(fields.indusDocOtherText || '').trim())) {
+        errs.indusDocListPerusal = 'Select at least one document produced (4.F) or mark N.A.';
+      }
+    }
+
+    return { section4Errors: errs, section4Warnings: warns };
+  }, [
+    fields.indusDateOfReport,
+    fields.indusSeparateApprovalInputs,
+    fields.indusLayoutPlanProvided,
+    fields.indusLayoutAuthority,
+    fields.indusLayoutAuthorityNA,
+    fields.indusLayoutAuthorityCustomMode,
+    fields.indusLayoutDateNumber,
+    fields.indusLayoutDateNumberNA,
+    fields.indusLayoutApprovalDate,
+    fields.indusBuildingPlanProvided,
+    fields.indusBuildingAuthority,
+    fields.indusBuildingAuthorityNA,
+    fields.indusBuildingAuthorityCustomMode,
+    fields.indusBuildingDateNumber,
+    fields.indusBuildingDateNumberNA,
+    fields.indusBuildingApprovalDate,
+    fields.indusConstPermissionProvided,
+    fields.indusConstAuthority,
+    fields.indusConstAuthorityNA,
+    fields.indusConstAuthorityCustomMode,
+    fields.indusConstDateNumber,
+    fields.indusConstDateNumberNA,
+    fields.indusConstApprovalDate,
+    fields.indusApprovedUsage,
+    fields.indusApprovedUsageNA,
+    fields.indusApprovedUsageCustomMode,
+    fields.indusUsageAtSite,
+    fields.indusUsageAtSiteNA,
+    fields.indusUsageAtSiteCustomMode,
+    fields.indusDocListPerusalNA,
+    fields.indusDocListPerusalEditOn,
+    fields.indusDocListPerusal,
+    fields.indusSelectedPerusalDocs,
+    fields.indusDocOtherChecked,
+    fields.indusDocOtherText,
+  ]);
 
   // Helper to update Section 3 fields and keep 3.A base, 3.A export, and locked 3.B in sync
   const updateSection3 = (patch: Record<string, any>) => {
@@ -1295,6 +1680,14 @@ export default function IndusIndHLLAP({
     if (errKeys3.length > 0) {
       setMessage({
         text: `Please fix Section 3 validation error(s): ${section3Errors[errKeys3[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
+    const errKeys4 = Object.keys(section4Errors);
+    if (errKeys4.length > 0) {
+      setMessage({
+        text: `Please fix Section 4 validation error(s): ${section4Errors[errKeys4[0]]}`,
         type: 'error',
       });
       return;
@@ -3142,126 +3535,847 @@ export default function IndusIndHLLAP({
             </div>
           </Section>
 
-          {/* Section 4: Document Details */}
+          {/* Section 4: Document Details (Containers C05 & C06) */}
           <Section id="section-4" title="Document Details" number={4}>
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 border p-3 rounded bg-slate-50">
-                <Field label="Layout Plan Provided?">
-                  <select
-                    className={selectCls}
-                    value={fields.indusLayoutPlanProvided}
-                    onChange={(e) => updateField('indusLayoutPlanProvided', e.target.value)}
-                  >
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                    <option value="Yes/No">Yes/No</option>
-                  </select>
-                </Field>
-                <Field label="Approving Authority">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusLayoutAuthority}
-                    onChange={(e) => updateField('indusLayoutAuthority', e.target.value)}
-                  />
-                </Field>
-                <Field label="Approval Date & Number">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusLayoutDateNumber}
-                    onChange={(e) => updateField('indusLayoutDateNumber', e.target.value)}
-                  />
-                </Field>
+            <div className="space-y-5">
+              {/* Container C05: Plan & Permission Rows (A-C) — Light Yellow (#FEF08A / #EAB308) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-4"
+                style={{
+                  backgroundColor: '#FEF08A',
+                  border: '1px solid #EAB308',
+                  borderLeftWidth: '4px',
+                }}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#EAB308]/40 pb-2">
+                  <span className="text-sm font-bold text-[#111827] uppercase tracking-wider">
+                    4. DOCUMENT DETAILS
+                  </span>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(fields.indusSingleApprovalRef)}
+                        disabled={isReadOnly}
+                        onChange={(e) =>
+                          updateSection4({
+                            indusSingleApprovalRef: e.target.checked,
+                            indusBuildingDateNumberEditOn: false,
+                            indusConstDateNumberEditOn: false,
+                          })
+                        }
+                        className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                      />
+                      <span>Use single Approval Date &amp; Number across all provided rows</span>
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(fields.indusSeparateApprovalInputs)}
+                        disabled={isReadOnly}
+                        onChange={(e) =>
+                          updateSection4({
+                            indusSeparateApprovalInputs: e.target.checked,
+                            indusLayoutDateNumberEditOn: false,
+                            indusBuildingDateNumberEditOn: false,
+                            indusConstDateNumberEditOn: false,
+                          })
+                        }
+                        className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                      />
+                      <span>Use separate Date &amp; Letter No. helper inputs</span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Responsive 4-Column Table */}
+                <div className="overflow-x-auto rounded-md border border-[#EAB308]/60 bg-white/75">
+                  <table className="w-full text-left border-collapse min-w-[780px]">
+                    <thead>
+                      <tr className="bg-[#FEF9C3] border-b border-[#EAB308]/60 text-[11px] font-bold uppercase tracking-wider text-[#111827]">
+                        <th className="p-2.5 border-r border-[#EAB308]/40 w-[22%]">Document Row</th>
+                        <th className="p-2.5 border-r border-[#EAB308]/40 w-[13%]">Yes / No</th>
+                        <th className="p-2.5 border-r border-[#EAB308]/40 w-[30%]">Approving Authority</th>
+                        <th className="p-2.5 w-[35%]">Approval date &amp; Number</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EAB308]/40 text-xs">
+                      {(
+                        [
+                          {
+                            letter: 'A',
+                            label: 'Layout Plan Provided',
+                            ynKey: 'indusLayoutPlanProvided',
+                            authKey: 'indusLayoutAuthority',
+                            authNAKey: 'indusLayoutAuthorityNA',
+                            authEditKey: 'indusLayoutAuthorityEditOn',
+                            authCMKey: 'indusLayoutAuthorityCustomMode',
+                            authCTKey: 'indusLayoutAuthorityCustomText',
+                            dateKey: 'indusLayoutDateNumber',
+                            dateNAKey: 'indusLayoutDateNumberNA',
+                            dateEditKey: 'indusLayoutDateNumberEditOn',
+                            refNoKey: 'indusLayoutRefNo',
+                            hDateKey: 'indusLayoutApprovalDate',
+                          },
+                          {
+                            letter: 'B',
+                            label: 'Building Plan Provided',
+                            ynKey: 'indusBuildingPlanProvided',
+                            authKey: 'indusBuildingAuthority',
+                            authNAKey: 'indusBuildingAuthorityNA',
+                            authEditKey: 'indusBuildingAuthorityEditOn',
+                            authCMKey: 'indusBuildingAuthorityCustomMode',
+                            authCTKey: 'indusBuildingAuthorityCustomText',
+                            dateKey: 'indusBuildingDateNumber',
+                            dateNAKey: 'indusBuildingDateNumberNA',
+                            dateEditKey: 'indusBuildingDateNumberEditOn',
+                            refNoKey: 'indusBuildingRefNo',
+                            hDateKey: 'indusBuildingApprovalDate',
+                          },
+                          {
+                            letter: 'C',
+                            label: 'Construction permission',
+                            ynKey: 'indusConstPermissionProvided',
+                            authKey: 'indusConstAuthority',
+                            authNAKey: 'indusConstAuthorityNA',
+                            authEditKey: 'indusConstAuthorityEditOn',
+                            authCMKey: 'indusConstAuthorityCustomMode',
+                            authCTKey: 'indusConstAuthorityCustomText',
+                            dateKey: 'indusConstDateNumber',
+                            dateNAKey: 'indusConstDateNumberNA',
+                            dateEditKey: 'indusConstDateNumberEditOn',
+                            refNoKey: 'indusConstRefNo',
+                            hDateKey: 'indusConstApprovalDate',
+                          },
+                        ] as const
+                      ).map((r) => {
+                        const yn = fields[r.ynKey] as '' | 'Yes' | 'No';
+                        const isRowNo = yn === 'No';
+                        const isA = r.letter === 'A';
+                        const canInheritFromA = !isA && fields.indusLayoutPlanProvided === 'Yes';
+
+                        const authNA = Boolean(fields[r.authNAKey]);
+                        const dateNA = Boolean(fields[r.dateNAKey]);
+                        const authEditOn = Boolean(fields[r.authEditKey]);
+                        const dateEditOn = Boolean(fields[r.dateEditKey]);
+
+                        const inheritsAuth =
+                          canInheritFromA && !fields.indusLayoutAuthorityNA && yn === 'Yes';
+                        const authLocked =
+                          !authNA &&
+                          (isA
+                            ? !authEditOn
+                            : inheritsAuth
+                              ? !authEditOn
+                              : false);
+                        const authTooltip =
+                          !authNA && inheritsAuth
+                            ? 'Prefill from section 4.A, "Layout Plan Provided - Approving Authority"'
+                            : '';
+
+                        const inheritsSingleDate =
+                          !isA &&
+                          Boolean(fields.indusSingleApprovalRef) &&
+                          canInheritFromA &&
+                          !fields.indusLayoutDateNumberNA &&
+                          yn === 'Yes';
+                        const usesHelperDate =
+                          Boolean(fields.indusSeparateApprovalInputs) &&
+                          !dateNA &&
+                          (isA || !inheritsSingleDate);
+                        const dateLocked =
+                          !dateNA &&
+                          (inheritsSingleDate || usesHelperDate ? !dateEditOn : false);
+                        const dateTooltip = dateNA
+                          ? ''
+                          : inheritsSingleDate
+                            ? 'Prefill from section 4.A, "Layout Plan Provided - Approval date & Number"'
+                            : usesHelperDate
+                              ? 'Auto calculating from join("Vide letter no-", Ref No., ", ", Authority, ", Dated- ", Date[DD-MM-YYYY])'
+                              : '';
+
+                        return (
+                          <tr key={r.letter} className="align-top">
+                            {/* Document Row */}
+                            <td className="p-2.5 border-r border-[#EAB308]/40 font-semibold text-[#111827]">
+                              <span className="inline-block w-5 font-bold">{r.letter}</span>
+                              {r.label}
+                            </td>
+
+                            {/* Yes / No Radio Group */}
+                            <td className="p-2.5 border-r border-[#EAB308]/40">
+                              <div className="flex flex-col gap-1.5">
+                                <label className="inline-flex items-center gap-1.5 font-semibold text-[#111827] cursor-pointer">
+                                  <input
+                                    type="radio"
+                                    name={`indus-4-${r.letter}`}
+                                    value="Yes"
+                                    checked={yn === 'Yes'}
+                                    disabled={isReadOnly}
+                                    onChange={() =>
+                                      updateSection4({
+                                        [r.ynKey]: 'Yes',
+                                        [r.authNAKey]: false,
+                                        [r.dateNAKey]: false,
+                                        [r.authKey]:
+                                          isA && (!fields[r.authKey] || fields[r.authKey] === 'N.A.')
+                                            ? INDUS_AUTHORITY_DEFAULT
+                                            : fields[r.authKey] === 'N.A.'
+                                              ? ''
+                                              : fields[r.authKey],
+                                        [r.dateKey]:
+                                          fields[r.dateKey] === 'N.A.' ? '' : fields[r.dateKey],
+                                      })
+                                    }
+                                    className="w-3.5 h-3.5 text-[#16A34A] focus:ring-[#16A34A]"
+                                  />
+                                  <span>Yes</span>
+                                </label>
+                                <label className="inline-flex items-center gap-1.5 font-semibold text-[#111827] cursor-pointer">
+                                  <input
+                                    type="radio"
+                                    name={`indus-4-${r.letter}`}
+                                    value="No"
+                                    checked={yn === 'No'}
+                                    disabled={isReadOnly}
+                                    onChange={() =>
+                                      updateSection4({
+                                        [r.ynKey]: 'No',
+                                        [r.authNAKey]: true,
+                                        [r.dateNAKey]: true,
+                                        [r.authEditKey]: false,
+                                        [r.dateEditKey]: false,
+                                        [r.authCMKey]: false,
+                                      })
+                                    }
+                                    className="w-3.5 h-3.5 text-red-600 focus:ring-red-500"
+                                  />
+                                  <span>No</span>
+                                </label>
+                                {section4Errors[`row${r.letter}_yn`] && (
+                                  <p className="text-[10px] font-medium text-red-700 leading-tight">
+                                    {section4Errors[`row${r.letter}_yn`]}
+                                  </p>
+                                )}
+                              </div>
+                            </td>
+
+                            {/* Approving Authority */}
+                            <td className="p-2.5 border-r border-[#EAB308]/40 space-y-1.5">
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                {(isA || inheritsAuth) && !authNA && !isRowNo && (
+                                  <IndusEditSwitch
+                                    checked={authEditOn}
+                                    onToggle={(next) => updateSection4({ [r.authEditKey]: next })}
+                                    showReset={
+                                      isA
+                                        ? fields[r.authKey] !== INDUS_AUTHORITY_DEFAULT ||
+                                          Boolean(fields[r.authCMKey])
+                                        : fields[r.authKey] !== fields.indusLayoutAuthority
+                                    }
+                                    onReset={() =>
+                                      updateSection4({
+                                        [r.authEditKey]: false,
+                                        [r.authCMKey]: false,
+                                        [r.authKey]: isA
+                                          ? INDUS_AUTHORITY_DEFAULT
+                                          : fields.indusLayoutAuthority,
+                                      })
+                                    }
+                                    disabled={isReadOnly || authNA}
+                                    ariaLabel={`Toggle edit for 4.${r.letter} Approving Authority`}
+                                  />
+                                )}
+                                <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none ml-auto">
+                                  <input
+                                    type="checkbox"
+                                    checked={authNA}
+                                    disabled={isReadOnly || isRowNo}
+                                    onChange={(e) => {
+                                      const checked = e.target.checked;
+                                      updateSection4({
+                                        [r.authNAKey]: checked,
+                                        [r.authEditKey]: checked ? false : authEditOn,
+                                        [r.authCMKey]: checked ? false : fields[r.authCMKey],
+                                        [r.authKey]: checked ? 'N.A.' : '',
+                                      });
+                                    }}
+                                    className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                                  />
+                                  <span>N.A.</span>
+                                </label>
+                              </div>
+                              {authNA ? (
+                                <input
+                                  type="text"
+                                  value="N.A."
+                                  disabled
+                                  title="Marked as N.A."
+                                  className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-3 text-sm text-[#6B7280] cursor-not-allowed"
+                                />
+                              ) : (
+                                <IndusDropdownWithCustom
+                                  id={`indus-4${r.letter}-auth`}
+                                  ariaLabel={`4.${r.letter} Approving Authority`}
+                                  value={fields[r.authKey] || ''}
+                                  customMode={Boolean(fields[r.authCMKey])}
+                                  customText={fields[r.authCTKey] || ''}
+                                  options={INDUS_AUTHORITY_OPTIONS}
+                                  locked={authLocked || isReadOnly}
+                                  editOn={authEditOn && (isA || inheritsAuth)}
+                                  tooltip={authTooltip}
+                                  showLockIcon={isA || inheritsAuth}
+                                  disabled={isReadOnly}
+                                  placeholder="-- Select Authority --"
+                                  hasError={Boolean(section4Errors[`row${r.letter}_auth`])}
+                                  errorText={section4Errors[`row${r.letter}_auth`]}
+                                  onSelectPreset={(preset) =>
+                                    updateSection4({
+                                      [r.authKey]: preset,
+                                      [r.authCMKey]: false,
+                                    })
+                                  }
+                                  onSelectCustom={() =>
+                                    updateSection4({
+                                      [r.authCMKey]: true,
+                                      [r.authKey]: fields[r.authCTKey] || '',
+                                    })
+                                  }
+                                  onCustomTextChange={(txt) =>
+                                    updateSection4({
+                                      [r.authCMKey]: true,
+                                      [r.authCTKey]: txt,
+                                      [r.authKey]: txt,
+                                    })
+                                  }
+                                />
+                              )}
+                              {authNA && (
+                                <p className="text-[10px] font-medium text-[#374151]">Marked as N.A.</p>
+                              )}
+                            </td>
+
+                            {/* Approval date & Number */}
+                            <td className="p-2.5 space-y-1.5">
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                {(inheritsSingleDate || usesHelperDate) && !dateNA && !isRowNo && (
+                                  <IndusEditSwitch
+                                    checked={dateEditOn}
+                                    onToggle={(next) => updateSection4({ [r.dateEditKey]: next })}
+                                    showReset={dateEditOn}
+                                    onReset={() => updateSection4({ [r.dateEditKey]: false })}
+                                    disabled={isReadOnly || dateNA}
+                                    ariaLabel={`Toggle edit for 4.${r.letter} Approval date & Number`}
+                                  />
+                                )}
+                                <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none ml-auto">
+                                  <input
+                                    type="checkbox"
+                                    checked={dateNA}
+                                    disabled={isReadOnly || isRowNo}
+                                    onChange={(e) => {
+                                      const checked = e.target.checked;
+                                      updateSection4({
+                                        [r.dateNAKey]: checked,
+                                        [r.dateEditKey]: checked ? false : dateEditOn,
+                                        [r.dateKey]: checked ? 'N.A.' : '',
+                                      });
+                                    }}
+                                    className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                                  />
+                                  <span>N.A.</span>
+                                </label>
+                              </div>
+
+                              {usesHelperDate && !dateNA && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                  <input
+                                    type="text"
+                                    placeholder="Letter / Ref No."
+                                    disabled={isReadOnly}
+                                    value={fields[r.refNoKey] || ''}
+                                    onChange={(e) =>
+                                      updateSection4({ [r.refNoKey]: e.target.value })
+                                    }
+                                    className="w-full h-[34px] rounded-md border border-[#D1D5DB] bg-white px-2 text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                                  />
+                                  <div>
+                                    <input
+                                      type="date"
+                                      disabled={isReadOnly}
+                                      max={toIndusISODate(fields.indusDateOfReport) || undefined}
+                                      value={toIndusISODate(fields[r.hDateKey])}
+                                      onChange={(e) =>
+                                        updateSection4({ [r.hDateKey]: e.target.value })
+                                      }
+                                      className={`w-full h-[34px] rounded-md border bg-white px-2 text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                                        section4Errors[`row${r.letter}_hdate`]
+                                          ? 'border-red-500 ring-1 ring-red-400'
+                                          : 'border-[#D1D5DB]'
+                                      }`.trim()}
+                                    />
+                                    {section4Errors[`row${r.letter}_hdate`] && (
+                                      <p className="mt-0.5 text-[10px] font-medium text-red-700 leading-tight">
+                                        {section4Errors[`row${r.letter}_hdate`]}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+
+                              <IndusPrefillFieldWrapper
+                                id={`indus-4${r.letter}-date`}
+                                locked={!dateNA && (dateLocked || isReadOnly)}
+                                editOn={!dateNA && dateEditOn && (inheritsSingleDate || usesHelperDate)}
+                                tooltip={dateTooltip}
+                                showLockIcon={!dateNA && (inheritsSingleDate || usesHelperDate)}
+                              >
+                                <IndusAutoTextarea
+                                  id={`indus-4${r.letter}-date`}
+                                  ariaLabel={`4.${r.letter} Approval date & Number`}
+                                  minRows={2}
+                                  value={dateNA ? 'N.A.' : fields[r.dateKey] || ''}
+                                  disabled={isReadOnly || dateNA}
+                                  readOnly={!dateNA && dateLocked}
+                                  placeholder="e.g. Vide letter no-738/ BP, BDA, Dated- 07-03-2009"
+                                  onChange={(val) => updateSection4({ [r.dateKey]: val })}
+                                  className={`text-xs ${
+                                    !dateNA && (inheritsSingleDate || usesHelperDate) ? 'pr-8' : ''
+                                  } ${
+                                    dateNA
+                                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                                      : dateLocked
+                                        ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                        : dateEditOn && (inheritsSingleDate || usesHelperDate)
+                                          ? 'bg-white border-[#16A34A] text-[#111827]'
+                                          : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                  } ${section4Errors[`row${r.letter}_date`] ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                                />
+                              </IndusPrefillFieldWrapper>
+                              {dateNA && (
+                                <p className="text-[10px] font-medium text-[#374151]">Marked as N.A.</p>
+                              )}
+                              {section4Errors[`row${r.letter}_date`] && (
+                                <p className="text-[10px] font-medium text-red-700 leading-tight">
+                                  {section4Errors[`row${r.letter}_date`]}
+                                </p>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 border p-3 rounded bg-slate-50">
-                <Field label="Building Plan Provided?">
-                  <select
-                    className={selectCls}
-                    value={fields.indusBuildingPlanProvided}
-                    onChange={(e) => updateField('indusBuildingPlanProvided', e.target.value)}
-                  >
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                    <option value="Yes/No">Yes/No</option>
-                  </select>
-                </Field>
-                <Field label="Approving Authority">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusBuildingAuthority}
-                    onChange={(e) => updateField('indusBuildingAuthority', e.target.value)}
-                  />
-                </Field>
-                <Field label="Approval Date & Number">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusBuildingDateNumber}
-                    onChange={(e) => updateField('indusBuildingDateNumber', e.target.value)}
-                  />
-                </Field>
-              </div>
+              {/* Container C06: Usage & Perused Documents (D-F) — Light Purple (#E9D5FF / #A855F7) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-4"
+                style={{
+                  backgroundColor: '#E9D5FF',
+                  border: '1px solid #A855F7',
+                  borderLeftWidth: '4px',
+                }}
+              >
+                <div className="space-y-4">
+                  {/* R022 - 4.D Type of approved usage as per plan */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                      <label htmlFor="indus-4d" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">D</span>
+                        Type of approved usage as per plan
+                      </label>
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusApprovedUsageNA)}
+                          disabled={isReadOnly}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            updateSection4({
+                              indusApprovedUsageNA: checked,
+                              indusApprovedUsageCustomMode: checked
+                                ? false
+                                : fields.indusApprovedUsageCustomMode,
+                              indusApprovedUsage: checked ? 'N.A.' : '',
+                            });
+                          }}
+                          className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                        />
+                        <span>N.A.</span>
+                      </label>
+                    </div>
+                    <div className="w-full">
+                      {fields.indusApprovedUsageNA ? (
+                        <>
+                          <input
+                            type="text"
+                            value="N.A."
+                            disabled
+                            title="Marked as N.A."
+                            className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-3 text-sm text-[#6B7280] cursor-not-allowed"
+                          />
+                          <p className="mt-1 text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
+                        </>
+                      ) : (
+                        <IndusDropdownWithCustom
+                          id="indus-4d"
+                          ariaLabel="Type of approved usage as per plan"
+                          value={fields.indusApprovedUsage || ''}
+                          customMode={Boolean(fields.indusApprovedUsageCustomMode)}
+                          customText={fields.indusApprovedUsageCustomText || ''}
+                          options={INDUS_USAGE_OPTIONS}
+                          disabled={isReadOnly}
+                          placeholder="-- Select Usage --"
+                          hasError={Boolean(section4Errors.indusApprovedUsage)}
+                          errorText={section4Errors.indusApprovedUsage}
+                          onSelectPreset={(preset) =>
+                            updateSection4({
+                              indusApprovedUsage: preset,
+                              indusApprovedUsageCustomMode: false,
+                            })
+                          }
+                          onSelectCustom={() =>
+                            updateSection4({
+                              indusApprovedUsageCustomMode: true,
+                              indusApprovedUsage: fields.indusApprovedUsageCustomText || '',
+                            })
+                          }
+                          onCustomTextChange={(txt) =>
+                            updateSection4({
+                              indusApprovedUsageCustomMode: true,
+                              indusApprovedUsageCustomText: txt,
+                              indusApprovedUsage: txt,
+                            })
+                          }
+                        />
+                      )}
+                    </div>
+                  </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 border p-3 rounded bg-slate-50">
-                <Field label="Construction Permission?">
-                  <select
-                    className={selectCls}
-                    value={fields.indusConstPermissionProvided}
-                    onChange={(e) => updateField('indusConstPermissionProvided', e.target.value)}
-                  >
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                    <option value="Yes/No">Yes/No</option>
-                  </select>
-                </Field>
-                <Field label="Approving Authority">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusConstAuthority}
-                    onChange={(e) => updateField('indusConstAuthority', e.target.value)}
-                  />
-                </Field>
-                <Field label="Approval Date & Number">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusConstDateNumber}
-                    onChange={(e) => updateField('indusConstDateNumber', e.target.value)}
-                  />
-                </Field>
-              </div>
+                  {/* R023 - 4.E Type of Usage at site */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                    <div className="space-y-1.5 pt-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label htmlFor="indus-4e" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                          <span className="inline-block w-5 font-bold">E</span>
+                          Type of Usage at site
+                        </label>
+                        <div className="flex items-center gap-2">
+                          {!fields.indusUsageAtSiteNA && Boolean(fields.indusUsageSameAsApproved) && (
+                            <IndusEditSwitch
+                              checked={Boolean(fields.indusUsageAtSiteEditOn)}
+                              onToggle={(next) =>
+                                updateSection4({ indusUsageAtSiteEditOn: next })
+                              }
+                              showReset={
+                                String(fields.indusUsageAtSite || '') !==
+                                String(fields.indusApprovedUsage || '')
+                              }
+                              onReset={() =>
+                                updateSection4({
+                                  indusUsageAtSiteEditOn: false,
+                                  indusUsageAtSiteCustomMode: false,
+                                })
+                              }
+                              disabled={isReadOnly}
+                              ariaLabel="Toggle edit for Type of Usage at site"
+                            />
+                          )}
+                          <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(fields.indusUsageAtSiteNA)}
+                              disabled={isReadOnly}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                updateSection4({
+                                  indusUsageAtSiteNA: checked,
+                                  indusUsageAtSiteEditOn: checked
+                                    ? false
+                                    : fields.indusUsageAtSiteEditOn,
+                                  indusUsageAtSiteCustomMode: checked
+                                    ? false
+                                    : fields.indusUsageAtSiteCustomMode,
+                                  indusUsageAtSite: checked ? 'N.A.' : '',
+                                });
+                              }}
+                              className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                            />
+                            <span>N.A.</span>
+                          </label>
+                        </div>
+                      </div>
+                      {!fields.indusUsageAtSiteNA && (
+                        <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none pl-5">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusUsageSameAsApproved)}
+                            disabled={isReadOnly || Boolean(fields.indusApprovedUsageNA)}
+                            onChange={(e) =>
+                              updateSection4({
+                                indusUsageSameAsApproved: e.target.checked,
+                                indusUsageAtSiteEditOn: false,
+                                indusUsageAtSiteCustomMode: false,
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                          />
+                          <span>Same as approved usage (4.D)</span>
+                        </label>
+                      )}
+                    </div>
+                    <div className="w-full space-y-1">
+                      {fields.indusUsageAtSiteNA ? (
+                        <>
+                          <input
+                            type="text"
+                            value="N.A."
+                            disabled
+                            title="Marked as N.A."
+                            className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-3 text-sm text-[#6B7280] cursor-not-allowed"
+                          />
+                          <p className="text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
+                        </>
+                      ) : (
+                        <IndusDropdownWithCustom
+                          id="indus-4e"
+                          ariaLabel="Type of Usage at site"
+                          value={fields.indusUsageAtSite || ''}
+                          customMode={Boolean(fields.indusUsageAtSiteCustomMode)}
+                          customText={fields.indusUsageAtSiteCustomText || ''}
+                          options={INDUS_USAGE_OPTIONS}
+                          locked={
+                            Boolean(fields.indusUsageSameAsApproved) &&
+                            (!fields.indusUsageAtSiteEditOn || isReadOnly)
+                          }
+                          editOn={
+                            Boolean(fields.indusUsageSameAsApproved) &&
+                            Boolean(fields.indusUsageAtSiteEditOn)
+                          }
+                          tooltip={
+                            fields.indusUsageSameAsApproved
+                              ? 'Prefill from section 4.D, "Type of approved usage as per plan"'
+                              : ''
+                          }
+                          showLockIcon={Boolean(fields.indusUsageSameAsApproved)}
+                          disabled={isReadOnly}
+                          placeholder="-- Select Usage --"
+                          hasError={Boolean(section4Errors.indusUsageAtSite)}
+                          errorText={section4Errors.indusUsageAtSite}
+                          onSelectPreset={(preset) =>
+                            updateSection4({
+                              indusUsageAtSite: preset,
+                              indusUsageAtSiteCustomMode: false,
+                            })
+                          }
+                          onSelectCustom={() =>
+                            updateSection4({
+                              indusUsageAtSiteCustomMode: true,
+                              indusUsageAtSite: fields.indusUsageAtSiteCustomText || '',
+                            })
+                          }
+                          onCustomTextChange={(txt) =>
+                            updateSection4({
+                              indusUsageAtSiteCustomMode: true,
+                              indusUsageAtSiteCustomText: txt,
+                              indusUsageAtSite: txt,
+                            })
+                          }
+                        />
+                      )}
+                      {section4Warnings.usageDeviation && (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-100 border border-amber-400 text-amber-900 text-[11px] font-semibold">
+                          <span>⚠</span>
+                          <span>{section4Warnings.usageDeviation}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Type of Approved Usage as per Plan">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusApprovedUsage}
-                    onChange={(e) => updateField('indusApprovedUsage', e.target.value)}
-                  />
-                </Field>
-                <Field label="Type of Usage at Site">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusUsageAtSite}
-                    onChange={(e) => updateField('indusUsageAtSite', e.target.value)}
-                  />
-                </Field>
-              </div>
+                  {/* R024 - 4.F List of property document produced for perusal */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start pt-2 border-t border-[#A855F7]/30">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                      <label htmlFor="indus-4f" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">F</span>
+                        List of property document produced for perusal
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {!fields.indusDocListPerusalNA && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusDocListPerusalEditOn)}
+                            onToggle={(next) =>
+                              updateSection4({ indusDocListPerusalEditOn: next })
+                            }
+                            showReset={Boolean(fields.indusDocListPerusalEditOn)}
+                            onReset={() => updateSection4({ indusDocListPerusalEditOn: false })}
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for list of property documents"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusDocListPerusalNA)}
+                            disabled={isReadOnly}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              updateSection4({
+                                indusDocListPerusalNA: checked,
+                                indusDocListPerusalEditOn: checked
+                                  ? false
+                                  : fields.indusDocListPerusalEditOn,
+                                indusDocListPerusal: checked ? 'N.A.' : '',
+                              });
+                            }}
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
 
-              <Field label="List of Property Document Produced for Perusal">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.indusDocListPerusal}
-                  onChange={(e) => updateField('indusDocListPerusal', e.target.value)}
-                />
-              </Field>
+                    <div className="w-full space-y-2.5">
+                      {/* Multi-select checkbox chips */}
+                      <div className="flex flex-wrap gap-2">
+                        {INDUS_PERUSAL_DOCS_OPTIONS.map((doc) => {
+                          const selectedDocs: string[] = Array.isArray(fields.indusSelectedPerusalDocs)
+                            ? fields.indusSelectedPerusalDocs
+                            : [];
+                          const isChecked = selectedDocs.includes(doc);
+                          return (
+                            <label
+                              key={doc}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-colors select-none ${
+                                fields.indusDocListPerusalNA || isReadOnly
+                                  ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                                  : isChecked
+                                    ? 'bg-[#7E22CE] border-[#6B21A8] text-white cursor-pointer'
+                                    : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-purple-50 cursor-pointer'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                disabled={isReadOnly || Boolean(fields.indusDocListPerusalNA)}
+                                onChange={(e) => {
+                                  const nextDocs = e.target.checked
+                                    ? [...selectedDocs, doc]
+                                    : selectedDocs.filter((x) => x !== doc);
+                                  updateSection4({ indusSelectedPerusalDocs: nextDocs });
+                                }}
+                                className="sr-only"
+                              />
+                              <span>{doc}</span>
+                            </label>
+                          );
+                        })}
+
+                        {/* Other option */}
+                        <label
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-colors select-none ${
+                            fields.indusDocListPerusalNA || isReadOnly
+                              ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                              : fields.indusDocOtherChecked
+                                ? 'bg-[#7E22CE] border-[#6B21A8] text-white cursor-pointer'
+                                : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-purple-50 cursor-pointer'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusDocOtherChecked)}
+                            disabled={isReadOnly || Boolean(fields.indusDocListPerusalNA)}
+                            onChange={(e) =>
+                              updateSection4({
+                                indusDocOtherChecked: e.target.checked,
+                                indusDocOtherText: e.target.checked ? fields.indusDocOtherText : '',
+                              })
+                            }
+                            className="sr-only"
+                          />
+                          <span>Other</span>
+                        </label>
+                      </div>
+
+                      {!fields.indusDocListPerusalNA && Boolean(fields.indusDocOtherChecked) && (
+                        <div>
+                          <input
+                            type="text"
+                            disabled={isReadOnly}
+                            placeholder="Enter other document name"
+                            value={fields.indusDocOtherText || ''}
+                            onChange={(e) =>
+                              updateSection4({ indusDocOtherText: e.target.value })
+                            }
+                            className={`w-full h-[38px] rounded-md border bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                              section4Errors.indusDocOtherText
+                                ? 'border-red-500 ring-1 ring-red-400'
+                                : 'border-[#D1D5DB]'
+                            }`.trim()}
+                          />
+                          {section4Errors.indusDocOtherText && (
+                            <p className="mt-1 text-[11px] font-medium text-red-700">
+                              {section4Errors.indusDocOtherText}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      <IndusPrefillFieldWrapper
+                        id="indus-4f"
+                        locked={
+                          !fields.indusDocListPerusalNA &&
+                          (!fields.indusDocListPerusalEditOn || isReadOnly)
+                        }
+                        editOn={
+                          !fields.indusDocListPerusalNA &&
+                          Boolean(fields.indusDocListPerusalEditOn)
+                        }
+                        tooltip={
+                          fields.indusDocListPerusalNA
+                            ? ''
+                            : 'Auto calculating from join(selected checkboxes in section 4.F, ", " and " & ")'
+                        }
+                        showLockIcon={!fields.indusDocListPerusalNA}
+                      >
+                        <IndusAutoTextarea
+                          id="indus-4f"
+                          ariaLabel="List of property document produced for perusal"
+                          minRows={2}
+                          value={
+                            fields.indusDocListPerusalNA
+                              ? 'N.A.'
+                              : fields.indusDocListPerusal || ''
+                          }
+                          disabled={isReadOnly || Boolean(fields.indusDocListPerusalNA)}
+                          readOnly={
+                            !fields.indusDocListPerusalNA &&
+                            !fields.indusDocListPerusalEditOn
+                          }
+                          placeholder="Selected documents will auto-compose here"
+                          onChange={(val) => updateSection4({ indusDocListPerusal: val })}
+                          className={`${!fields.indusDocListPerusalNA ? 'pr-9' : ''} ${
+                            fields.indusDocListPerusalNA
+                              ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                              : !fields.indusDocListPerusalEditOn
+                                ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                : 'bg-white border-[#16A34A] text-[#111827]'
+                          } ${section4Errors.indusDocListPerusal ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                        />
+                      </IndusPrefillFieldWrapper>
+                      {fields.indusDocListPerusalNA && (
+                        <p className="text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
+                      )}
+                      {section4Errors.indusDocListPerusal && (
+                        <p className="text-[11px] font-medium text-red-700">
+                          {section4Errors.indusDocListPerusal}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </Section>
 
