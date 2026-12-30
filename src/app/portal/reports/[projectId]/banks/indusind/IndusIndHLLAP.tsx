@@ -17,6 +17,12 @@ import {
   ArrowLeftRight,
   ZoomIn,
   ZoomOut,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  RotateCw,
+  GripVertical,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
 import {
@@ -35,7 +41,6 @@ import {
   NavItem,
   BaseDateInput,
   BaseDocumentsSection,
-  BasePhotographsSection,
   BaseMapsSection,
   BasePhotoBucketModal,
   fetchBytes,
@@ -1535,6 +1540,296 @@ async function compressIndusMapFileToDataUrl(file: File): Promise<string> {
   });
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Section 12 (C25): PHOTOGRAPHS Helpers (R120-R123)
+// ─────────────────────────────────────────────────────────────────────────────
+const INDUS_PHOTO_CAPTION_OPTIONS = [
+  'Front Elevation',
+  'Approach Road',
+  'Side View',
+  'Living Room / Interior',
+  'Kitchen',
+  'Bathroom',
+  'Staircase / Roof',
+  'Boundary',
+  'Valuer Selfie at Site',
+] as const;
+
+const INDUS_RECOMMENDED_CAPTIONS = [
+  'Front Elevation',
+  'Approach Road',
+  'Living Room / Interior',
+  'Valuer Selfie at Site',
+] as const;
+
+interface IndusPhotoItem {
+  id: string;
+  url: string;
+  name: string;
+  size?: number;
+  hash?: string;
+  captionPreset: string;
+  captionCustomMode: boolean;
+  captionCustomText: string;
+  includeInExport: boolean;
+  rotation: number;
+  exifLat?: number | null;
+  exifLng?: number | null;
+  exifDate?: string;
+  stampEnabled?: boolean;
+  stampEditOn?: boolean;
+  stampText?: string;
+}
+
+function getIndusPhotoCaption(p: IndusPhotoItem): string {
+  if (p.captionCustomMode) return String(p.captionCustomText || '').trim();
+  return String(p.captionPreset || '').trim();
+}
+
+function haversineMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371000;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistanceMeters(m: number): string {
+  if (!Number.isFinite(m)) return '';
+  if (m >= 1000) return `${(m / 1000).toFixed(2)} km`;
+  return `${Math.round(m)} m`;
+}
+
+function formatIndusPhotoStamp(
+  p: IndusPhotoItem,
+  visitDate: string,
+  c24Lat: number | null,
+  c24Lon: number | null
+): string {
+  const datePart = p.exifDate || (visitDate ? String(visitDate).trim() : '');
+  const lat = p.exifLat ?? c24Lat;
+  const lon = p.exifLng ?? c24Lon;
+  const gpsPart =
+    lat !== null && lon !== null && Number.isFinite(lat) && Number.isFinite(lon)
+      ? `${lat.toFixed(6)}, ${lon.toFixed(6)}`
+      : '';
+  return [datePart, gpsPart].filter(Boolean).join(' | ');
+}
+
+function readAscii(view: DataView, offset: number, len: number): string {
+  let out = '';
+  for (let i = 0; i < len && offset + i < view.byteLength; i++) {
+    out += String.fromCharCode(view.getUint8(offset + i));
+  }
+  return out;
+}
+
+/**
+ * Lightweight zero-dependency EXIF parser for JPEG APP1 segments.
+ * Extracts GPS coordinates and DateTimeOriginal when available.
+ */
+function parseExifFromJpeg(buf: ArrayBuffer): { lat: number | null; lng: number | null; date: string } {
+  const empty = { lat: null, lng: null, date: '' };
+  try {
+    const view = new DataView(buf);
+    if (view.byteLength < 12 || view.getUint16(0, false) !== 0xffd8) return empty;
+    let offset = 2;
+    while (offset + 4 < view.byteLength) {
+      const marker = view.getUint16(offset, false);
+      offset += 2;
+      if (marker === 0xffda || marker === 0xffd9) break;
+      const segLen = view.getUint16(offset, false);
+      if (marker === 0xffe1 && segLen > 8 && readAscii(view, offset + 2, 6) === 'Exif\0\0') {
+        const tiff = offset + 8;
+        const le = readAscii(view, tiff, 2) === 'II';
+        const getU16 = (o: number) => view.getUint16(tiff + o, le);
+        const getU32 = (o: number) => view.getUint32(tiff + o, le);
+        const getRat = (o: number) => {
+          const num = view.getUint32(tiff + o, le);
+          const den = view.getUint32(tiff + o + 4, le);
+          return den ? num / den : 0;
+        };
+        const ifd0 = getU32(4);
+        let exifIfd = 0;
+        let gpsIfd = 0;
+        let dateStr = '';
+        const count0 = getU16(ifd0);
+        for (let i = 0; i < count0; i++) {
+          const e = ifd0 + 2 + i * 12;
+          if (tiff + e + 12 > view.byteLength) break;
+          const tag = getU16(e);
+          if (tag === 0x8769) exifIfd = getU32(e + 8);
+          else if (tag === 0x8825) gpsIfd = getU32(e + 8);
+          else if (tag === 0x0132 && !dateStr) dateStr = readAscii(view, tiff + getU32(e + 8), 10);
+        }
+        if (exifIfd) {
+          const ce = getU16(exifIfd);
+          for (let i = 0; i < ce; i++) {
+            const e = exifIfd + 2 + i * 12;
+            if (tiff + e + 12 > view.byteLength) break;
+            if (getU16(e) === 0x9003) {
+              dateStr = readAscii(view, tiff + getU32(e + 8), 10);
+              break;
+            }
+          }
+        }
+        let lat: number | null = null;
+        let lng: number | null = null;
+        if (gpsIfd) {
+          const cg = getU16(gpsIfd);
+          let latRef = 'N';
+          let lonRef = 'E';
+          let latArr: number[] | null = null;
+          let lonArr: number[] | null = null;
+          for (let i = 0; i < cg; i++) {
+            const e = gpsIfd + 2 + i * 12;
+            if (tiff + e + 12 > view.byteLength) break;
+            const tag = getU16(e);
+            if (tag === 1) latRef = readAscii(view, tiff + e + 8, 1);
+            else if (tag === 2) {
+              const vo = getU32(e + 8);
+              latArr = [getRat(vo), getRat(vo + 8), getRat(vo + 16)];
+            } else if (tag === 3) lonRef = readAscii(view, tiff + e + 8, 1);
+            else if (tag === 4) {
+              const vo = getU32(e + 8);
+              lonArr = [getRat(vo), getRat(vo + 8), getRat(vo + 16)];
+            }
+          }
+          if (latArr) lat = (latArr[0] + latArr[1] / 60 + latArr[2] / 3600) * (latRef === 'S' ? -1 : 1);
+          if (lonArr) lng = (lonArr[0] + lonArr[1] / 60 + lonArr[2] / 3600) * (lonRef === 'W' ? -1 : 1);
+        }
+        const isoDate = /^\d{4}:\d{2}:\d{2}$/.test(dateStr) ? dateStr.replace(/:/g, '-') : '';
+        return { lat, lng, date: isoDate };
+      }
+      offset += segLen;
+    }
+  } catch {
+    return empty;
+  }
+  return empty;
+}
+
+async function computeFileSha256(file: File): Promise<string> {
+  try {
+    if (typeof crypto === 'undefined' || !crypto.subtle) return '';
+    const buf = await file.arrayBuffer();
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  } catch {
+    return '';
+  }
+}
+
+async function renderIndusPhotoExportDataUrl(
+  src: string,
+  rotationDeg: number,
+  stampText?: string,
+  maxEdge: number = 1400
+): Promise<string> {
+  return await new Promise<string>((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onerror = () => reject(new Error('Image decode failed'));
+    img.onload = () => {
+      const rot = ((rotationDeg % 360) + 360) % 360;
+      const swap = rot === 90 || rot === 270;
+      const srcW = img.naturalWidth || img.width;
+      const srcH = img.naturalHeight || img.height;
+      const maxDim = Math.max(srcW, srcH);
+      const scale = maxDim > maxEdge ? maxEdge / maxDim : 1;
+      const drawW = Math.max(1, Math.round(srcW * scale));
+      const drawH = Math.max(1, Math.round(srcH * scale));
+      const c = document.createElement('canvas');
+      c.width = swap ? drawH : drawW;
+      c.height = swap ? drawW : drawH;
+      const ctx = c.getContext('2d');
+      if (!ctx) return reject(new Error('Canvas unavailable'));
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.save();
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+
+      if (stampText && stampText.trim()) {
+        const fontPx = Math.max(14, Math.round(c.width * 0.022));
+        ctx.font = `bold ${fontPx}px sans-serif`;
+        const pad = Math.round(fontPx * 0.45);
+        const tw = ctx.measureText(stampText).width;
+        const bx = c.width - tw - pad * 2 - 8;
+        const by = c.height - fontPx - pad * 2 - 8;
+        ctx.fillStyle = 'rgba(0,0,0,0.58)';
+        ctx.fillRect(Math.max(4, bx), Math.max(4, by), tw + pad * 2, fontPx + pad * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textBaseline = 'top';
+        ctx.fillText(stampText, Math.max(4, bx) + pad, Math.max(4, by) + pad);
+      }
+
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.src = src;
+  });
+}
+
+function hydrateIndusPhotoItems(raw: Record<string, any>): IndusPhotoItem[] {
+  if (Array.isArray(raw.indusPhotoItems)) {
+    return raw.indusPhotoItems.map((p: any, idx: number) => ({
+      id: String(p?.id || `photo-${idx}-${Date.now()}`),
+      url: String(p?.url || ''),
+      name: String(p?.name || `Photograph ${idx + 1}`),
+      size: typeof p?.size === 'number' ? p.size : undefined,
+      hash: p?.hash ? String(p.hash) : undefined,
+      captionPreset: String(p?.captionPreset ?? ''),
+      captionCustomMode: Boolean(p?.captionCustomMode),
+      captionCustomText: String(p?.captionCustomText ?? ''),
+      includeInExport: p?.includeInExport !== undefined ? Boolean(p.includeInExport) : true,
+      rotation: Number(p?.rotation) || 0,
+      exifLat: typeof p?.exifLat === 'number' ? p.exifLat : null,
+      exifLng: typeof p?.exifLng === 'number' ? p.exifLng : null,
+      exifDate: p?.exifDate ? String(p.exifDate) : '',
+      stampEnabled: Boolean(p?.stampEnabled),
+      stampEditOn: Boolean(p?.stampEditOn),
+      stampText: p?.stampText ? String(p.stampText) : '',
+    }));
+  }
+  const urls: string[] = Array.isArray(raw.propertyImages) ? raw.propertyImages : [];
+  const names: string[] = Array.isArray(raw.propertyImageNames) ? raw.propertyImageNames : [];
+  return urls.map((url, idx) => {
+    const nm = String(names[idx] || '');
+    const isPreset = (INDUS_PHOTO_CAPTION_OPTIONS as readonly string[]).includes(nm);
+    return {
+      id: `photo-migrated-${idx}`,
+      url: String(url),
+      name: nm || `Photograph ${idx + 1}`,
+      captionPreset: isPreset ? nm : '',
+      captionCustomMode: Boolean(nm && !isPreset),
+      captionCustomText: nm && !isPreset ? nm : '',
+      includeInExport: true,
+      rotation: 0,
+      exifLat: null,
+      exifLng: null,
+      exifDate: '',
+      stampEnabled: false,
+      stampEditOn: false,
+      stampText: '',
+    };
+  });
+}
+
+function syncLegacyPhotoArrays(items: IndusPhotoItem[]) {
+  return {
+    indusPhotoItems: items,
+    propertyImages: items.map((p) => p.url),
+    propertyImageNames: items.map((p) => getIndusPhotoCaption(p) || p.name),
+  };
+}
+
 /** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
 function IndusEditSwitch({
   checked,
@@ -2476,6 +2771,12 @@ export default function IndusIndHLLAP({
       indusLocationMapCustomAspectWarning: Boolean(raw.indusLocationMapCustomAspectWarning),
       indusLocationMapCoordsChangedSinceUpload: Boolean(raw.indusLocationMapCoordsChangedSinceUpload),
 
+      // 12 Photographs (C25)
+      indusPhotoItems: hydrateIndusPhotoItems(raw),
+      indusShowPhotoCaptions:
+        raw.indusShowPhotoCaptions !== undefined ? Boolean(raw.indusShowPhotoCaptions) : true,
+      indusPhotoGridCols: raw.indusPhotoGridCols === 3 ? 3 : 2,
+
       // Attachments
       documentImages: raw.documentImages || [],
       documentImageNames: raw.documentImageNames || [],
@@ -2786,6 +3087,138 @@ export default function IndusIndHLLAP({
       setMapUploadBusy(false);
     }
   };
+
+  // Section 12 (C25) Photographs state & handlers
+  const [c25Uploading, setC25Uploading] = useState(false);
+  const [c25DragOver, setC25DragOver] = useState(false);
+  const [c25DragIdx, setC25DragIdx] = useState<number | null>(null);
+  const [c25UploadErr, setC25UploadErr] = useState<string>('');
+
+  const photoItems12: IndusPhotoItem[] = useMemo(
+    () => (Array.isArray(fields.indusPhotoItems) ? fields.indusPhotoItems : []),
+    [fields.indusPhotoItems]
+  );
+  const photoGridCols12: 2 | 3 = fields.indusPhotoGridCols === 3 ? 3 : 2;
+  const showCaptions12 = fields.indusShowPhotoCaptions !== false;
+
+  const updatePhotoItems12 = (nextItems: IndusPhotoItem[]) => {
+    setFields((prev: any) => ({ ...prev, ...syncLegacyPhotoArrays(nextItems) }));
+  };
+
+  const handleC25AddFiles = async (fileList: FileList | File[] | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const files = Array.from(fileList);
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    setC25Uploading(true);
+    setC25UploadErr('');
+    const added: IndusPhotoItem[] = [];
+    const errors: string[] = [];
+
+    for (const file of files) {
+      if (!allowed.includes(file.type)) {
+        errors.push(`"${file.name}": only JPG, PNG, or WEBP files are accepted.`);
+        continue;
+      }
+      try {
+        const buf = await file.arrayBuffer();
+        const exif = file.type === 'image/jpeg' ? parseExifFromJpeg(buf) : { lat: null, lng: null, date: '' };
+        const hash = await computeFileSha256(file);
+        const compressedUrl = await compressIndusMapFileToDataUrl(file);
+        // Verify decodable
+        let finalUrl = compressedUrl;
+        if (file.size <= 10 * 1024 * 1024) {
+          try {
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            const uploaded = await uploadReportMediaFiles(dt.files, projectId, 'photo-c25', 10, 'temp-photos');
+            if (uploaded?.[0]) finalUrl = uploaded[0];
+          } catch {
+            finalUrl = compressedUrl;
+          }
+        }
+        added.push({
+          id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          url: finalUrl,
+          name: file.name,
+          size: file.size,
+          hash,
+          captionPreset: '',
+          captionCustomMode: false,
+          captionCustomText: '',
+          includeInExport: true,
+          rotation: 0,
+          exifLat: exif.lat,
+          exifLng: exif.lng,
+          exifDate: exif.date,
+          stampEnabled: false,
+          stampEditOn: false,
+          stampText: '',
+        });
+      } catch {
+        errors.push(`"${file.name}": corrupted or unreadable image.`);
+      }
+    }
+
+    if (errors.length > 0) setC25UploadErr(errors.join(' '));
+    if (added.length > 0) {
+      setFields((prev: any) => {
+        const existing: IndusPhotoItem[] = Array.isArray(prev.indusPhotoItems) ? prev.indusPhotoItems : [];
+        return { ...prev, ...syncLegacyPhotoArrays([...existing, ...added]) };
+      });
+    }
+    setC25Uploading(false);
+  };
+
+  const movePhoto12 = (from: number, to: number) => {
+    if (to < 0 || to >= photoItems12.length || from === to) return;
+    const copy = [...photoItems12];
+    const [moved] = copy.splice(from, 1);
+    copy.splice(to, 0, moved);
+    updatePhotoItems12(copy);
+  };
+
+  const duplicatePhotoIds12 = useMemo(() => {
+    const dups = new Set<string>();
+    const seenHash = new Map<string, string>();
+    const seenNameSize = new Map<string, string>();
+    for (const p of photoItems12) {
+      if (p.hash) {
+        if (seenHash.has(p.hash)) {
+          dups.add(p.id);
+        } else {
+          seenHash.set(p.hash, p.id);
+        }
+      } else if (p.name && p.size) {
+        const k = `${p.name.toLowerCase()}::${p.size}`;
+        if (seenNameSize.has(k)) dups.add(p.id);
+        else seenNameSize.set(k, p.id);
+      }
+    }
+    return dups;
+  }, [photoItems12]);
+
+  // Section 12 Validation Rules & Soft Warnings (C25 Photographs)
+  const { section12Errors, section12Warnings, includedPhotos12 } = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const warns: Record<string, string> = {};
+    const included = photoItems12.filter((p) => p.includeInExport !== false);
+    if (included.length === 0) {
+      errs.minPhotos = 'Include at least 1 site photograph before final PDF/XLS export.';
+    }
+    const missingCustom = included.filter((p) => p.captionCustomMode && !String(p.captionCustomText || '').trim());
+    if (missingCustom.length > 0) {
+      errs.customCaption = 'Enter non-empty custom caption text for all included photos set to "Custom".';
+    }
+    const presentCaps = new Set(included.map((p) => getIndusPhotoCaption(p)));
+    const missingRec = INDUS_RECOMMENDED_CAPTIONS.filter((c) => !presentCaps.has(c));
+    if (included.length < 4 || missingRec.length > 0) {
+      const parts: string[] = [];
+      if (included.length < 4) parts.push(`${included.length}/4 recommended photos`);
+      if (missingRec.length > 0) parts.push(`missing captions: ${missingRec.join(', ')}`);
+      warns.recommended = `Recommended checklist (non-blocking): ${parts.join(' · ')}`;
+    }
+    return { section12Errors: errs, section12Warnings: warns, includedPhotos12: included };
+  }, [photoItems12]);
 
   // Section 11 Validation Rules & Soft Warnings (C24 Property Location Map)
   const { section11Errors, section11Warnings } = useMemo(() => {
@@ -3573,6 +4006,14 @@ export default function IndusIndHLLAP({
       });
       return;
     }
+    const errKeys12 = Object.keys(section12Errors);
+    if (errKeys12.length > 0) {
+      setMessage({
+        text: `Please fix Section 12 validation error(s): ${section12Errors[errKeys12[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
     if (!confirm('Are you sure you want to submit this report for verification?')) return;
     setSubmitting(true);
     try {
@@ -3603,6 +4044,29 @@ export default function IndusIndHLLAP({
       }
     }
 
+    const c25PhotosForPdf: { bytes: Uint8Array; label?: string }[] = [];
+    for (const p of includedPhotos12) {
+      const stampText = p.stampEnabled
+        ? p.stampEditOn
+          ? String(p.stampText || '')
+          : formatIndusPhotoStamp(p, String(fields.indusDateOfVisit || ''), parsedLat11, parsedLon11)
+        : '';
+      let b: Uint8Array | null = null;
+      if (p.rotation || stampText) {
+        try {
+          const transformed = await renderIndusPhotoExportDataUrl(p.url, p.rotation || 0, stampText);
+          b = await resolveIndusImageBytes(transformed);
+        } catch {
+          b = await resolveIndusImageBytes(p.url);
+        }
+      } else {
+        b = await resolveIndusImageBytes(p.url);
+      }
+      if (b) {
+        c25PhotosForPdf.push({ bytes: b, label: getIndusPhotoCaption(p) });
+      }
+    }
+
     const locMapPrimarySrc = fields.indusLocationMapCustomEditOn
       ? fields.indusLocationMapCustomImage
       : fields.indusLocationMapSnapshot || fields.indusLocationMapCustomImage || (fields.locationMapImages?.[0] || '');
@@ -3617,8 +4081,11 @@ export default function IndusIndHLLAP({
       ...fields,
       projectCode,
       indusLocationMapImageBytes: indusLocationMapBytes,
+      indusSection12Photos: c25PhotosForPdf,
+      indusShowPhotoCaptions: showCaptions12,
+      indusPhotoGridCols: photoGridCols12,
       documents: docBytesList,
-      photos: photoBytesList,
+      photos: [],
       locationMapImages: indusLocationMapBytes ? [] : locMapBytes,
       mouzaMapImages: mouzaMapBytes,
       sketchMapImages: sketchMapBytes,
@@ -3657,6 +4124,14 @@ export default function IndusIndHLLAP({
     if (errKeys11.length > 0) {
       setMessage({
         text: section11Errors[errKeys11[0]],
+        type: 'error',
+      });
+      return;
+    }
+    const errKeys12 = Object.keys(section12Errors);
+    if (errKeys12.length > 0) {
+      setMessage({
+        text: section12Errors[errKeys12[0]],
         type: 'error',
       });
       return;
@@ -3718,9 +4193,9 @@ export default function IndusIndHLLAP({
     { id: 'section-9', title: 'Deviation Details' },
     { id: 'section-10', title: 'Declaration & Signature' },
     { id: 'section-11', title: 'Property Location Map' },
+    { id: 'section-12', title: 'Photographs' },
     { id: 'section-documents', title: 'Documents' },
     { id: 'section-maps', title: 'Additional Maps' },
-    { id: 'section-photos', title: 'Photographs' },
   ];
 
   return (
@@ -10398,17 +10873,400 @@ export default function IndusIndHLLAP({
             </div>
           </Section>
 
-          {/* SECTION 12: Documents */}
+          {/* SECTION 12: PHOTOGRAPHS (C25 Light Mauve) */}
+          <Section id="section-12" title="PHOTOGRAPHS" number={12}>
+            <div className="rounded-lg border border-[#9D4E88] border-l-4 bg-[#EAD6E5] p-4 md:p-5 space-y-4 print:bg-white print:border-black print:break-before-page">
+              {/* Top Toolbar Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#9D4E88]/40 pb-3 print:hidden">
+                <div className="flex flex-wrap items-center gap-2">
+                  {!isReadOnly && (
+                    <>
+                      <label className="inline-flex items-center gap-1.5 rounded border border-[#9D4E88] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#FAF5F9] cursor-pointer">
+                        <Upload className="w-3.5 h-3.5 text-[#9D4E88]" />
+                        <span>{c25Uploading ? 'Uploading...' : 'Add Photos (JPG/PNG/WEBP)'}</span>
+                        <input
+                          type="file"
+                          multiple
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={c25Uploading}
+                          onChange={(e) => {
+                            void handleC25AddFiles(e.target.files);
+                            e.target.value = '';
+                          }}
+                          className="sr-only"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setShowBucketModal(true)}
+                        className="inline-flex items-center gap-1.5 rounded border border-[#9D4E88]/70 bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#FAF5F9] cursor-pointer"
+                      >
+                        <ImageIcon className="w-3.5 h-3.5 text-[#9D4E88]" />
+                        <span>Bucket ({bucketImages?.length || 0})</span>
+                      </button>
+                    </>
+                  )}
+
+                  {/* Included Photos Count Badge (Type 2 Lock Tooltip) */}
+                  <IndusPrefillFieldWrapper
+                    id="indus-c25-count-badge"
+                    locked={true}
+                    showLockIcon={true}
+                    tooltip="Auto calculating from COUNT(C25 photos where includeInExport == true)"
+                  >
+                    <span className="inline-flex items-center rounded border border-[#9D4E88]/50 bg-[#F9FAFB] px-2.5 py-1 text-xs font-semibold text-[#111827]">
+                      {includedPhotos12.length} / {photoItems12.length} photos included
+                    </span>
+                  </IndusPrefillFieldWrapper>
+
+                  {/* Export Grid Preview Badge (Type 2 Lock Tooltip) */}
+                  <IndusPrefillFieldWrapper
+                    id="indus-c25-grid-badge"
+                    locked={true}
+                    showLockIcon={true}
+                    tooltip="Auto calculating from gridLayout(includedPhotos, rows=[R121, R122], cols=selectedCols)"
+                  >
+                    <span className="inline-flex items-center rounded border border-[#9D4E88]/50 bg-[#F9FAFB] px-2.5 py-1 text-xs font-semibold text-[#374151]">
+                      {photoGridCols12} cols × {Math.max(1, Math.ceil(includedPhotos12.length / photoGridCols12))} rows
+                    </span>
+                  </IndusPrefillFieldWrapper>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showCaptions12}
+                      disabled={isReadOnly}
+                      onChange={(e) => updateField('indusShowPhotoCaptions', e.target.checked)}
+                      className="w-3.5 h-3.5 accent-[#9D4E88]"
+                    />
+                    <span>Show captions under photos in PDF/Print export</span>
+                  </label>
+                  <div className="inline-flex items-center gap-1 rounded border border-[#9D4E88]/50 bg-white px-2 py-0.5 text-xs">
+                    <span className="text-[#374151] font-medium">Grid:</span>
+                    {([2, 3] as const).map((cols) => (
+                      <button
+                        key={cols}
+                        type="button"
+                        disabled={isReadOnly}
+                        onClick={() => updateField('indusPhotoGridCols', cols)}
+                        className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${
+                          photoGridCols12 === cols ? 'bg-[#9D4E88] text-white' : 'text-[#374151] hover:bg-[#FAF5F9]'
+                        }`}
+                      >
+                        {cols}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Drop Zone when empty or dragging */}
+              {!isReadOnly && (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setC25DragOver(true);
+                  }}
+                  onDragLeave={() => setC25DragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setC25DragOver(false);
+                    if (e.dataTransfer.files?.length > 0) {
+                      void handleC25AddFiles(e.dataTransfer.files);
+                    }
+                  }}
+                  className={`rounded-md border-2 border-dashed px-4 py-3 text-center text-xs transition-colors print:hidden ${
+                    c25DragOver
+                      ? 'border-[#9D4E88] bg-white text-[#111827]'
+                      : 'border-[#9D4E88]/50 bg-white/60 text-[#374151]'
+                  }`}
+                >
+                  Drag &amp; drop multiple site photos here (JPG, PNG, WEBP — recommended max 10 MB each).
+                </div>
+              )}
+
+              {c25UploadErr && (
+                <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded px-3 py-1.5 print:hidden">
+                  {c25UploadErr}
+                </p>
+              )}
+              {section12Errors.minPhotos && (
+                <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded px-3 py-1.5 print:hidden">
+                  {section12Errors.minPhotos}
+                </p>
+              )}
+              {section12Errors.customCaption && (
+                <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded px-3 py-1.5 print:hidden">
+                  {section12Errors.customCaption}
+                </p>
+              )}
+              {section12Warnings.recommended && (
+                <p className="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-300 rounded px-3 py-1.5 print:hidden">
+                  {section12Warnings.recommended}
+                </p>
+              )}
+
+              {/* Reorderable Photo Gallery Grid */}
+              {photoItems12.length > 0 && (
+                <div className={`grid grid-cols-1 md:grid-cols-2 ${photoGridCols12 === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-4`}>
+                  {photoItems12.map((p, idx) => {
+                    const isDup = duplicatePhotoIds12.has(p.id);
+                    const hasExifGps = typeof p.exifLat === 'number' && typeof p.exifLng === 'number';
+                    const distM =
+                      hasExifGps && parsedLat11 !== null && parsedLon11 !== null
+                        ? haversineMeters(p.exifLat!, p.exifLng!, parsedLat11, parsedLon11)
+                        : null;
+                    const farFromPin = distM !== null && distM > 500;
+                    const reportDateIso = toIndusISODate(fields.indusDateOfReport || '');
+                    const visitDateIso = toIndusISODate(fields.indusDateOfVisit || '');
+                    const dateFlag =
+                      p.exifDate &&
+                      ((reportDateIso && p.exifDate > reportDateIso) ||
+                        (visitDateIso &&
+                          Math.abs(new Date(p.exifDate).getTime() - new Date(visitDateIso).getTime()) >
+                            30 * 86400 * 1000));
+                    const autoStamp = formatIndusPhotoStamp(
+                      p,
+                      String(fields.indusDateOfVisit || ''),
+                      parsedLat11,
+                      parsedLon11
+                    );
+                    const patchPhoto = (patch: Partial<IndusPhotoItem>) => {
+                      const copy = [...photoItems12];
+                      copy[idx] = { ...copy[idx], ...patch };
+                      updatePhotoItems12(copy);
+                    };
+
+                    return (
+                      <div
+                        key={p.id}
+                        draggable={!isReadOnly}
+                        onDragStart={() => setC25DragIdx(idx)}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          if (c25DragIdx !== null && c25DragIdx !== idx) {
+                            movePhoto12(c25DragIdx, idx);
+                          }
+                          setC25DragIdx(null);
+                        }}
+                        className={`rounded-lg border bg-white p-3 space-y-2.5 shadow-sm transition-opacity ${
+                          p.includeInExport ? 'border-[#9D4E88]/60' : 'border-dashed border-gray-300 opacity-70'
+                        }`}
+                      >
+                        {/* Card Top Actions */}
+                        <div className="flex items-center justify-between gap-2 print:hidden">
+                          <div className="inline-flex items-center gap-1.5 min-w-0">
+                            {!isReadOnly && <GripVertical className="w-3.5 h-3.5 text-gray-400 cursor-grab shrink-0" />}
+                            <span className="text-[11px] font-bold text-[#111827] truncate">
+                              #{idx + 1} · {p.name}
+                            </span>
+                          </div>
+                          {!isReadOnly && (
+                            <div className="inline-flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                title="Rotate left 90°"
+                                onClick={() => patchPhoto({ rotation: (p.rotation + 270) % 360 })}
+                                className="p-1 rounded hover:bg-gray-100 text-[#374151] cursor-pointer"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                title="Rotate right 90°"
+                                onClick={() => patchPhoto({ rotation: (p.rotation + 90) % 360 })}
+                                className="p-1 rounded hover:bg-gray-100 text-[#374151] cursor-pointer"
+                              >
+                                <RotateCw className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                title="Move up"
+                                disabled={idx === 0}
+                                onClick={() => movePhoto12(idx, idx - 1)}
+                                className="p-1 rounded hover:bg-gray-100 text-[#374151] disabled:opacity-30 cursor-pointer"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                title="Move down"
+                                disabled={idx === photoItems12.length - 1}
+                                onClick={() => movePhoto12(idx, idx + 1)}
+                                className="p-1 rounded hover:bg-gray-100 text-[#374151] disabled:opacity-30 cursor-pointer"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                title="Delete photo"
+                                onClick={() => updatePhotoItems12(photoItems12.filter((_, i) => i !== idx))}
+                                className="p-1 rounded hover:bg-red-50 text-red-600 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Thumbnail */}
+                        <div className="w-full aspect-[4/3] rounded border border-gray-200 bg-[#F9FAFB] overflow-hidden flex items-center justify-center">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={p.url}
+                            alt={getIndusPhotoCaption(p) || p.name}
+                            style={{ transform: `rotate(${p.rotation || 0}deg)` }}
+                            className="w-full h-full object-contain transition-transform"
+                          />
+                        </div>
+
+                        {/* Include Checkbox */}
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#111827] cursor-pointer print:hidden">
+                          <input
+                            type="checkbox"
+                            checked={p.includeInExport !== false}
+                            disabled={isReadOnly}
+                            onChange={(e) => patchPhoto({ includeInExport: e.target.checked })}
+                            className="w-3.5 h-3.5 accent-[#16A34A]"
+                          />
+                          <span>Include in PDF/Print export</span>
+                        </label>
+
+                        {/* Caption Dropdown + Custom Fixed-Size Input */}
+                        <div className="space-y-1">
+                          <span className="block text-[11px] font-semibold text-[#374151]">Caption</span>
+                          <IndusDropdownWithCustom
+                            id={`indus-photo-cap-${p.id}`}
+                            value={p.captionPreset}
+                            customMode={p.captionCustomMode}
+                            customText={p.captionCustomText}
+                            options={INDUS_PHOTO_CAPTION_OPTIONS}
+                            disabled={isReadOnly}
+                            placeholder="Select caption..."
+                            customPlaceholder="Enter custom caption"
+                            hasError={Boolean(
+                              p.includeInExport && p.captionCustomMode && !p.captionCustomText.trim()
+                            )}
+                            errorText="Custom caption text is required."
+                            onSelectPreset={(val) =>
+                              patchPhoto({ captionPreset: val, captionCustomMode: false })
+                            }
+                            onSelectCustom={() =>
+                              patchPhoto({ captionCustomMode: true, captionPreset: '' })
+                            }
+                            onCustomTextChange={(txt) => patchPhoto({ captionCustomText: txt })}
+                          />
+                        </div>
+
+                        {/* Metadata & Verification Chips */}
+                        <div className="flex flex-wrap items-center gap-1.5 print:hidden">
+                          {isDup && (
+                            <span className="inline-flex items-center rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                              Possible duplicate
+                            </span>
+                          )}
+                          <IndusPrefillFieldWrapper
+                            id={`indus-photo-gps-${p.id}`}
+                            locked={true}
+                            showLockIcon={true}
+                            tooltip='Auto calculating from haversineDistance(photo.exifLat, photo.exifLng, C24 "Latitude-", C24 "Longitude-")'
+                          >
+                            <span
+                              className={`inline-flex items-center rounded border px-2 py-0.5 text-[10px] font-semibold ${
+                                farFromPin
+                                  ? 'border-amber-300 bg-amber-50 text-amber-800'
+                                  : distM !== null
+                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                  : 'border-gray-200 bg-[#F9FAFB] text-[#374151]'
+                              }`}
+                            >
+                              {farFromPin
+                                ? `EXIF GPS is ~${formatDistanceMeters(distM!)} from Section 11 pin — verify photo`
+                                : distM !== null
+                                ? `~${formatDistanceMeters(distM)} from pin`
+                                : 'No GPS metadata'}
+                            </span>
+                          </IndusPrefillFieldWrapper>
+                          {dateFlag && (
+                            <span className="inline-flex items-center rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                              Check capture date ({p.exifDate})
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Optional Watermark / Timestamp Control */}
+                        <div className="pt-1 border-t border-gray-100 space-y-1.5 print:hidden">
+                          <div className="flex items-center justify-between gap-2">
+                            <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#374151] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(p.stampEnabled)}
+                                disabled={isReadOnly}
+                                onChange={(e) => patchPhoto({ stampEnabled: e.target.checked })}
+                                className="w-3 h-3 accent-[#9D4E88]"
+                              />
+                              <span>Stamp date/GPS on export</span>
+                            </label>
+                            {p.stampEnabled && (
+                              <IndusEditSwitch
+                                checked={Boolean(p.stampEditOn)}
+                                disabled={isReadOnly}
+                                showReset={Boolean(p.stampEditOn)}
+                                ariaLabel={`Toggle custom watermark text for photo ${idx + 1}`}
+                                onToggle={(next) =>
+                                  patchPhoto({
+                                    stampEditOn: next,
+                                    stampText: next ? p.stampText || autoStamp : '',
+                                  })
+                                }
+                                onReset={() => patchPhoto({ stampEditOn: false, stampText: '' })}
+                              />
+                            )}
+                          </div>
+                          {p.stampEnabled && (
+                            <IndusPrefillFieldWrapper
+                              id={`indus-photo-stamp-${p.id}`}
+                              locked={!p.stampEditOn}
+                              editOn={Boolean(p.stampEditOn)}
+                              tooltip='Auto calculating from formatPhotoStamp(photo.exifDate || 1.E "date of visit", photo.exifLatLng || C24)'
+                            >
+                              <input
+                                type="text"
+                                readOnly={isReadOnly || !p.stampEditOn}
+                                value={p.stampEditOn ? p.stampText || '' : autoStamp}
+                                onChange={(e) => patchPhoto({ stampText: e.target.value })}
+                                placeholder="Date / GPS watermark"
+                                className={`w-full h-[30px] rounded border px-2 text-[11px] focus:outline-none ${
+                                  p.stampEditOn
+                                    ? 'bg-white border-[#16A34A] text-[#111827]'
+                                    : 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                }`}
+                              />
+                            </IndusPrefillFieldWrapper>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </Section>
+
+          {/* SECTION 13: Documents */}
           <BaseDocumentsSection
-            title="Documents" sectionNumber={12}
+            title="Documents" sectionNumber={13}
             sectionId="section-documents"
             isReadOnly={isReadOnly}
             {...getDocumentSectionProps(fields)}
           />
 
-          {/* SECTION 13: Additional Maps */}
+          {/* SECTION 14: Additional Maps */}
           <BaseMapsSection
-            title="Additional Maps" sectionNumber={13}
+            title="Additional Maps" sectionNumber={14}
             sectionId="section-maps"
             latitude={fields.latitude}
             longitude={fields.longitude}
@@ -10416,16 +11274,6 @@ export default function IndusIndHLLAP({
             propertyAddress={fields.indusPropertyAddressLegal || ''}
             isReadOnly={isReadOnly}
             {...getMapSectionProps(fields)}
-          />
-
-          {/* SECTION 14: Property Photographs */}
-          <BasePhotographsSection
-            title="Photographs" sectionNumber={14}
-            sectionId="section-photos"
-            isReadOnly={isReadOnly}
-            bucketCount={bucketImages?.length || 0}
-            onOpenBucketPicker={() => setShowBucketModal(true)}
-            {...getPhotoSectionProps(fields)}
           />
 
           {/* STANDARDIZED ACTION BAR */}
@@ -10455,14 +11303,29 @@ export default function IndusIndHLLAP({
           mode="propertyImages"
           onClose={() => setShowBucketModal(false)}
           onConfirm={(selectedUrls: string[]) => {
-            setFields((prev: any) => ({
-              ...prev,
-              propertyImages: [...(prev.propertyImages || []), ...selectedUrls],
-              propertyImageNames: [
-                ...(prev.propertyImageNames || []),
-                ...selectedUrls.map((_, i) => `Photograph ${(prev.propertyImages?.length || 0) + i + 1}`),
-              ],
-            }));
+            setFields((prev: any) => {
+              const existing: IndusPhotoItem[] = Array.isArray(prev.indusPhotoItems) ? prev.indusPhotoItems : [];
+              const nextItems: IndusPhotoItem[] = [
+                ...existing,
+                ...selectedUrls.map((url, i) => ({
+                  id: `photo-bucket-${Date.now()}-${i}`,
+                  url,
+                  name: `Photograph ${existing.length + i + 1}`,
+                  captionPreset: '',
+                  captionCustomMode: false,
+                  captionCustomText: '',
+                  includeInExport: true,
+                  rotation: 0,
+                  exifLat: null,
+                  exifLng: null,
+                  exifDate: '',
+                  stampEnabled: false,
+                  stampEditOn: false,
+                  stampText: '',
+                })),
+              ];
+              return { ...prev, ...syncLegacyPhotoArrays(nextItems) };
+            });
             setShowBucketModal(false);
           }}
         />
