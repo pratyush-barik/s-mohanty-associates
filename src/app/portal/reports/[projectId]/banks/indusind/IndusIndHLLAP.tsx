@@ -24,13 +24,6 @@ import {
   GripVertical,
   Image as ImageIcon,
   PenTool,
-  Trash2,
-  ArrowUp,
-  ArrowDown,
-  RotateCw,
-  GripVertical,
-  Image as ImageIcon,
-  PenTool,
 } from 'lucide-react';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
 import {
@@ -187,8 +180,8 @@ function computeSyncedSection3State(nextState: Record<string, any>) {
 
   const legalAddr =
     !nextState.indusPropertyAddressLegalNA &&
-      nextState.indusLegalAddrSameAsSite &&
-      !nextState.indusPropertyAddressLegalEditOn
+    nextState.indusLegalAddrSameAsSite &&
+    !nextState.indusPropertyAddressLegalEditOn
       ? stripTrailingMobSuffix(siteBase)
       : nextState.indusPropertyAddressLegalNA
         ? 'N.A.'
@@ -661,11 +654,11 @@ function computeSyncedSection5State(next: Record<string, any>) {
     ? 'N.A.'
     : !next.indusAmenitiesEditOn
       ? [
-        ...selAmen.filter(Boolean),
-        ...(next.indusAmenitiesOtherChecked && String(next.indusAmenitiesOtherText ?? '').trim()
-          ? [String(next.indusAmenitiesOtherText).trim()]
-          : []),
-      ].join(', ')
+          ...selAmen.filter(Boolean),
+          ...(next.indusAmenitiesOtherChecked && String(next.indusAmenitiesOtherText ?? '').trim()
+            ? [String(next.indusAmenitiesOtherText).trim()]
+            : []),
+        ].join(', ')
       : String(next.indusAmenities ?? '');
 
   return patch;
@@ -1080,10 +1073,11 @@ function deriveIndusDeviationRemarks(state: Record<string, any>): string {
   const actualBUA = toNum0(state.indusTotalActBUA);
   const planSentence =
     state.indusLayoutPlanProvided === 'Yes' && !state.indusLayoutAuthorityNA
-      ? `Plan has been approved by ${String(state.indusLayoutAuthority || '').trim()}${!state.indusLayoutDateNumberNA && String(state.indusLayoutDateNumber || '').trim()
-        ? `, ${String(state.indusLayoutDateNumber).trim()}`
-        : ''
-      }.`
+      ? `Plan has been approved by ${String(state.indusLayoutAuthority || '').trim()}${
+          !state.indusLayoutDateNumberNA && String(state.indusLayoutDateNumber || '').trim()
+            ? `, ${String(state.indusLayoutDateNumber).trim()}`
+            : ''
+        }.`
       : 'Approved plan was not provided.';
   const dist = String(state.indusDistanceFromOffice ?? '').trim() || 'nearby distance';
   const road = getApproachRoadFrom5A(state);
@@ -1104,11 +1098,11 @@ function buildDefaultDeviationRows(rawRows: any, bldgRows: any[]): any[] {
   const floorDefs = (Array.isArray(bldgRows) && bldgRows.length > 0
     ? bldgRows
     : [
-      { desc: 'Basement Floor' },
-      { desc: 'Ground Floor' },
-      { desc: 'First Floor' },
-      { desc: 'Second Floor' },
-    ]
+        { desc: 'Basement Floor' },
+        { desc: 'Ground Floor' },
+        { desc: 'First Floor' },
+        { desc: 'Second Floor' },
+      ]
   ).map((b: any) => {
     const d = String(b?.desc || '').trim();
     return d === 'Basement Floor' ? 'Basement' : d;
@@ -1304,8 +1298,8 @@ function computeSyncedSection10State(next: Record<string, any>) {
         ? 0
         : Math.round(toNum0(next.indusPropertyFMVFlatNum))
       : next.indus8aNA
-        ? 0
-        : Math.round(toNum0(next.indusTotalFMV8aNum));
+      ? 0
+      : Math.round(toNum0(next.indusTotalFMV8aNum));
 
   const fmvEditOn = Boolean(next.indusDeclFMVEditOn);
   const declFMVNum = fmvEditOn ? Math.round(toNum0(next.indusDeclFMVNum)) : activeFMV8;
@@ -1894,368 +1888,6 @@ function computeSyncedSection13State(next: Record<string, any>) {
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Section 12 (C25): PHOTOGRAPHS Helpers (R120-R123)
-// ─────────────────────────────────────────────────────────────────────────────
-const INDUS_PHOTO_CAPTION_OPTIONS = [
-  'Front Elevation',
-  'Approach Road',
-  'Side View',
-  'Living Room / Interior',
-  'Kitchen',
-  'Bathroom',
-  'Staircase / Roof',
-  'Boundary',
-  'Valuer Selfie at Site',
-] as const;
-
-const INDUS_RECOMMENDED_CAPTIONS = [
-  'Front Elevation',
-  'Approach Road',
-  'Living Room / Interior',
-  'Valuer Selfie at Site',
-] as const;
-
-interface IndusPhotoItem {
-  id: string;
-  url: string;
-  name: string;
-  size?: number;
-  hash?: string;
-  captionPreset: string;
-  captionCustomMode: boolean;
-  captionCustomText: string;
-  includeInExport: boolean;
-  rotation: number;
-  exifLat?: number | null;
-  exifLng?: number | null;
-  exifDate?: string;
-  stampEnabled?: boolean;
-  stampEditOn?: boolean;
-  stampText?: string;
-}
-
-function getIndusPhotoCaption(p: IndusPhotoItem): string {
-  if (p.captionCustomMode) return String(p.captionCustomText || '').trim();
-  return String(p.captionPreset || '').trim();
-}
-
-function haversineMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371000;
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function formatDistanceMeters(m: number): string {
-  if (!Number.isFinite(m)) return '';
-  if (m >= 1000) return `${(m / 1000).toFixed(2)} km`;
-  return `${Math.round(m)} m`;
-}
-
-function formatIndusPhotoStamp(
-  p: IndusPhotoItem,
-  visitDate: string,
-  c24Lat: number | null,
-  c24Lon: number | null
-): string {
-  const datePart = p.exifDate || (visitDate ? String(visitDate).trim() : '');
-  const lat = p.exifLat ?? c24Lat;
-  const lon = p.exifLng ?? c24Lon;
-  const gpsPart =
-    lat !== null && lon !== null && Number.isFinite(lat) && Number.isFinite(lon)
-      ? `${lat.toFixed(6)}, ${lon.toFixed(6)}`
-      : '';
-  return [datePart, gpsPart].filter(Boolean).join(' | ');
-}
-
-function readAscii(view: DataView, offset: number, len: number): string {
-  let out = '';
-  for (let i = 0; i < len && offset + i < view.byteLength; i++) {
-    out += String.fromCharCode(view.getUint8(offset + i));
-  }
-  return out;
-}
-
-/**
- * Lightweight zero-dependency EXIF parser for JPEG APP1 segments.
- * Extracts GPS coordinates and DateTimeOriginal when available.
- */
-function parseExifFromJpeg(buf: ArrayBuffer): { lat: number | null; lng: number | null; date: string } {
-  const empty = { lat: null, lng: null, date: '' };
-  try {
-    const view = new DataView(buf);
-    if (view.byteLength < 12 || view.getUint16(0, false) !== 0xffd8) return empty;
-    let offset = 2;
-    while (offset + 4 < view.byteLength) {
-      const marker = view.getUint16(offset, false);
-      offset += 2;
-      if (marker === 0xffda || marker === 0xffd9) break;
-      const segLen = view.getUint16(offset, false);
-      if (marker === 0xffe1 && segLen > 8 && readAscii(view, offset + 2, 6) === 'Exif\0\0') {
-        const tiff = offset + 8;
-        const le = readAscii(view, tiff, 2) === 'II';
-        const getU16 = (o: number) => view.getUint16(tiff + o, le);
-        const getU32 = (o: number) => view.getUint32(tiff + o, le);
-        const getRat = (o: number) => {
-          const num = view.getUint32(tiff + o, le);
-          const den = view.getUint32(tiff + o + 4, le);
-          return den ? num / den : 0;
-        };
-        const ifd0 = getU32(4);
-        let exifIfd = 0;
-        let gpsIfd = 0;
-        let dateStr = '';
-        const count0 = getU16(ifd0);
-        for (let i = 0; i < count0; i++) {
-          const e = ifd0 + 2 + i * 12;
-          if (tiff + e + 12 > view.byteLength) break;
-          const tag = getU16(e);
-          if (tag === 0x8769) exifIfd = getU32(e + 8);
-          else if (tag === 0x8825) gpsIfd = getU32(e + 8);
-          else if (tag === 0x0132 && !dateStr) dateStr = readAscii(view, tiff + getU32(e + 8), 10);
-        }
-        if (exifIfd) {
-          const ce = getU16(exifIfd);
-          for (let i = 0; i < ce; i++) {
-            const e = exifIfd + 2 + i * 12;
-            if (tiff + e + 12 > view.byteLength) break;
-            if (getU16(e) === 0x9003) {
-              dateStr = readAscii(view, tiff + getU32(e + 8), 10);
-              break;
-            }
-          }
-        }
-        let lat: number | null = null;
-        let lng: number | null = null;
-        if (gpsIfd) {
-          const cg = getU16(gpsIfd);
-          let latRef = 'N';
-          let lonRef = 'E';
-          let latArr: number[] | null = null;
-          let lonArr: number[] | null = null;
-          for (let i = 0; i < cg; i++) {
-            const e = gpsIfd + 2 + i * 12;
-            if (tiff + e + 12 > view.byteLength) break;
-            const tag = getU16(e);
-            if (tag === 1) latRef = readAscii(view, tiff + e + 8, 1);
-            else if (tag === 2) {
-              const vo = getU32(e + 8);
-              latArr = [getRat(vo), getRat(vo + 8), getRat(vo + 16)];
-            } else if (tag === 3) lonRef = readAscii(view, tiff + e + 8, 1);
-            else if (tag === 4) {
-              const vo = getU32(e + 8);
-              lonArr = [getRat(vo), getRat(vo + 8), getRat(vo + 16)];
-            }
-          }
-          if (latArr) lat = (latArr[0] + latArr[1] / 60 + latArr[2] / 3600) * (latRef === 'S' ? -1 : 1);
-          if (lonArr) lng = (lonArr[0] + lonArr[1] / 60 + lonArr[2] / 3600) * (lonRef === 'W' ? -1 : 1);
-        }
-        const isoDate = /^\d{4}:\d{2}:\d{2}$/.test(dateStr) ? dateStr.replace(/:/g, '-') : '';
-        return { lat, lng, date: isoDate };
-      }
-      offset += segLen;
-    }
-  } catch {
-    return empty;
-  }
-  return empty;
-}
-
-async function computeFileSha256(file: File): Promise<string> {
-  try {
-    if (typeof crypto === 'undefined' || !crypto.subtle) return '';
-    const buf = await file.arrayBuffer();
-    const hash = await crypto.subtle.digest('SHA-256', buf);
-    return Array.from(new Uint8Array(hash))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-  } catch {
-    return '';
-  }
-}
-
-async function renderIndusPhotoExportDataUrl(
-  src: string,
-  rotationDeg: number,
-  stampText?: string,
-  maxEdge: number = 1400
-): Promise<string> {
-  return await new Promise<string>((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onerror = () => reject(new Error('Image decode failed'));
-    img.onload = () => {
-      const rot = ((rotationDeg % 360) + 360) % 360;
-      const swap = rot === 90 || rot === 270;
-      const srcW = img.naturalWidth || img.width;
-      const srcH = img.naturalHeight || img.height;
-      const maxDim = Math.max(srcW, srcH);
-      const scale = maxDim > maxEdge ? maxEdge / maxDim : 1;
-      const drawW = Math.max(1, Math.round(srcW * scale));
-      const drawH = Math.max(1, Math.round(srcH * scale));
-      const c = document.createElement('canvas');
-      c.width = swap ? drawH : drawW;
-      c.height = swap ? drawW : drawH;
-      const ctx = c.getContext('2d');
-      if (!ctx) return reject(new Error('Canvas unavailable'));
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.save();
-      ctx.translate(c.width / 2, c.height / 2);
-      ctx.rotate((rot * Math.PI) / 180);
-      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
-      ctx.restore();
-
-      if (stampText && stampText.trim()) {
-        const fontPx = Math.max(14, Math.round(c.width * 0.022));
-        ctx.font = `bold ${fontPx}px sans-serif`;
-        const pad = Math.round(fontPx * 0.45);
-        const tw = ctx.measureText(stampText).width;
-        const bx = c.width - tw - pad * 2 - 8;
-        const by = c.height - fontPx - pad * 2 - 8;
-        ctx.fillStyle = 'rgba(0,0,0,0.58)';
-        ctx.fillRect(Math.max(4, bx), Math.max(4, by), tw + pad * 2, fontPx + pad * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.textBaseline = 'top';
-        ctx.fillText(stampText, Math.max(4, bx) + pad, Math.max(4, by) + pad);
-      }
-
-      resolve(c.toDataURL('image/jpeg', 0.82));
-    };
-    img.src = src;
-  });
-}
-
-function hydrateIndusPhotoItems(raw: Record<string, any>): IndusPhotoItem[] {
-  if (Array.isArray(raw.indusPhotoItems)) {
-    return raw.indusPhotoItems.map((p: any, idx: number) => ({
-      id: String(p?.id || `photo-${idx}-${Date.now()}`),
-      url: String(p?.url || ''),
-      name: String(p?.name || `Photograph ${idx + 1}`),
-      size: typeof p?.size === 'number' ? p.size : undefined,
-      hash: p?.hash ? String(p.hash) : undefined,
-      captionPreset: String(p?.captionPreset ?? ''),
-      captionCustomMode: Boolean(p?.captionCustomMode),
-      captionCustomText: String(p?.captionCustomText ?? ''),
-      includeInExport: p?.includeInExport !== undefined ? Boolean(p.includeInExport) : true,
-      rotation: Number(p?.rotation) || 0,
-      exifLat: typeof p?.exifLat === 'number' ? p.exifLat : null,
-      exifLng: typeof p?.exifLng === 'number' ? p.exifLng : null,
-      exifDate: p?.exifDate ? String(p.exifDate) : '',
-      stampEnabled: Boolean(p?.stampEnabled),
-      stampEditOn: Boolean(p?.stampEditOn),
-      stampText: p?.stampText ? String(p.stampText) : '',
-    }));
-  }
-  const urls: string[] = Array.isArray(raw.propertyImages) ? raw.propertyImages : [];
-  const names: string[] = Array.isArray(raw.propertyImageNames) ? raw.propertyImageNames : [];
-  return urls.map((url, idx) => {
-    const nm = String(names[idx] || '');
-    const isPreset = (INDUS_PHOTO_CAPTION_OPTIONS as readonly string[]).includes(nm);
-    return {
-      id: `photo-migrated-${idx}`,
-      url: String(url),
-      name: nm || `Photograph ${idx + 1}`,
-      captionPreset: isPreset ? nm : '',
-      captionCustomMode: Boolean(nm && !isPreset),
-      captionCustomText: nm && !isPreset ? nm : '',
-      includeInExport: true,
-      rotation: 0,
-      exifLat: null,
-      exifLng: null,
-      exifDate: '',
-      stampEnabled: false,
-      stampEditOn: false,
-      stampText: '',
-    };
-  });
-}
-
-function syncLegacyPhotoArrays(items: IndusPhotoItem[]) {
-  return {
-    indusPhotoItems: items,
-    propertyImages: items.map((p) => p.url),
-    propertyImageNames: items.map((p) => getIndusPhotoCaption(p) || p.name),
-  };
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Section 13 (C26): Sign-Off Footer Helpers (R124-R126)
-// ─────────────────────────────────────────────────────────────────────────────
-const INDUS_FOOTER_FIRM_DEFAULT = 'S MOHANTY ASSOCIATES';
-const INDUS_FOOTER_PLACE_OPTIONS = [
-  'Bhubaneswar',
-  'Cuttack',
-  'Puri',
-  'Khorda',
-  'Rourkela',
-  'Sambalpur',
-] as const;
-
-function extractCityOrDistrictFrom3A(next: Record<string, any>): string {
-  const tahasilHelper = String(next.indusAddrTahasil || '').trim();
-  if (tahasilHelper) return tahasilHelper;
-
-  const addr = String(next.indusPropertyAddressSite || '').trim();
-  if (addr) {
-    const cityMatch = addr.match(/(?:Tahasil|Tehsil|City)\s*[-:]\s*([A-Za-z][A-Za-z ]*?)(?=,|\s*(?:PS|Dist|Odisha|State|Pin|$))/i);
-    if (cityMatch?.[1]?.trim()) return cityMatch[1].trim();
-  }
-
-  const distHelper = String(next.indusAddrDist || '').trim();
-  if (distHelper) return distHelper;
-
-  if (addr) {
-    const distMatch = addr.match(/Dist(?:rict)?\s*[-:]\s*([A-Za-z][A-Za-z ]*?)(?=,|\s*(?:Odisha|State|Pin|$))/i);
-    if (distMatch?.[1]?.trim()) return distMatch[1].trim();
-  }
-
-  return 'Bhubaneswar';
-}
-
-function computeSyncedSection13State(next: Record<string, any>) {
-  const sameAsReport = next.indusFooterDateSameAsReport !== false;
-  const dateEditOn = Boolean(next.indusFooterDateEditOn);
-  const footerDate =
-    sameAsReport && !dateEditOn
-      ? toIndusISODate(next.indusDateOfReport)
-      : toIndusISODate(next.indusFooterDate);
-
-  const placeEditOn = Boolean(next.indusValuationPlaceEditOn);
-  if (!placeEditOn) {
-    const extracted = extractCityOrDistrictFrom3A(next);
-    const matched = INDUS_FOOTER_PLACE_OPTIONS.find(
-      (opt) => opt.toLowerCase() === extracted.toLowerCase()
-    );
-    if (matched) {
-      return {
-        indusFooterDate: footerDate,
-        indusValuationPlace: matched,
-        indusValuationPlaceCustomMode: false,
-      };
-    }
-    return {
-      indusFooterDate: footerDate,
-      indusValuationPlace: extracted,
-      indusValuationPlaceCustomMode: true,
-      indusValuationPlaceCustomText: extracted,
-    };
-  }
-
-  const curPlace = Boolean(next.indusValuationPlaceCustomMode)
-    ? String(next.indusValuationPlaceCustomText || '').trim()
-    : String(next.indusValuationPlace || '').trim();
-  return {
-    indusFooterDate: footerDate,
-    indusValuationPlace: curPlace,
-  };
-}
-
 /** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
 function IndusEditSwitch({
   checked,
@@ -2281,10 +1913,11 @@ function IndusEditSwitch({
         aria-label={ariaLabel || (checked ? 'Edit switch ON' : 'Edit switch OFF')}
         onClick={() => onToggle(!checked)}
         disabled={disabled}
-        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-colors normal-case tracking-normal shrink-0 ${checked
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-colors normal-case tracking-normal shrink-0 ${
+          checked
             ? 'bg-[#16A34A] hover:bg-[#15803D] border-[#16A34A] text-white'
             : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-gray-50'
-          } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+        } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
       >
         {checked ? <LockOpen className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
         <span>{checked ? 'ON' : 'OFF'}</span>
@@ -2392,8 +2025,9 @@ function IndusPrefillFieldWrapper({
       )}
       {showLockIcon && (locked || editOn) && (
         <span
-          className={`pointer-events-none absolute ${isSelect ? 'inset-y-0 right-8 flex items-center' : 'inset-y-0 right-2.5 flex items-center'
-            }`}
+          className={`pointer-events-none absolute ${
+            isSelect ? 'inset-y-0 right-8 flex items-center' : 'inset-y-0 right-2.5 flex items-center'
+          }`}
           aria-hidden="true"
         >
           {editOn ? (
@@ -2599,8 +2233,9 @@ function IndusDropdownWithCustom({
               onSelectPreset(v);
             }
           }}
-          className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${showLockIcon && (locked || editOn) ? 'pr-12' : 'pr-8'
-            } ${stateClasses} ${errorClasses}`.trim()}
+          className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${
+            showLockIcon && (locked || editOn) ? 'pr-12' : 'pr-8'
+          } ${stateClasses} ${errorClasses}`.trim()}
         >
           {!selectValue && <option value="">{placeholder}</option>}
           {options.map((opt) => (
@@ -2625,8 +2260,9 @@ function IndusDropdownWithCustom({
             disabled={disabled}
             placeholder={customPlaceholder}
             aria-label={ariaLabel ? `${ariaLabel} (Custom)` : 'Custom value'}
-            className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${stateClasses} ${showCustomEmptyError || hasError ? 'border-red-500 ring-1 ring-red-400' : ''
-              }`.trim()}
+            className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${stateClasses} ${
+              showCustomEmptyError || hasError ? 'border-red-500 ring-1 ring-red-400' : ''
+            }`.trim()}
           />
           {showCustomEmptyError && (
             <p className="mt-1 text-[11px] font-medium text-red-700">
@@ -3271,8 +2907,8 @@ export default function IndusIndHLLAP({
           : prev.indusPropertyOwnerName;
       const nextMetName =
         !prev.indusPersonMetNA &&
-          prev.indusPersonMetSameAsCustomer &&
-          !prev.indusPersonMetNameEditOn
+        prev.indusPersonMetSameAsCustomer &&
+        !prev.indusPersonMetNameEditOn
           ? nextName
           : prev.indusPersonMetName;
       return {
@@ -3742,138 +3378,6 @@ export default function IndusIndHLLAP({
     return { section12Errors: errs, section12Warnings: warns, includedPhotos12: included };
   }, [photoItems12]);
 
-  // Section 12 (C25) Photographs state & handlers
-  const [c25Uploading, setC25Uploading] = useState(false);
-  const [c25DragOver, setC25DragOver] = useState(false);
-  const [c25DragIdx, setC25DragIdx] = useState<number | null>(null);
-  const [c25UploadErr, setC25UploadErr] = useState<string>('');
-
-  const photoItems12: IndusPhotoItem[] = useMemo(
-    () => (Array.isArray(fields.indusPhotoItems) ? fields.indusPhotoItems : []),
-    [fields.indusPhotoItems]
-  );
-  const photoGridCols12: 2 | 3 = fields.indusPhotoGridCols === 3 ? 3 : 2;
-  const showCaptions12 = fields.indusShowPhotoCaptions !== false;
-
-  const updatePhotoItems12 = (nextItems: IndusPhotoItem[]) => {
-    setFields((prev: any) => ({ ...prev, ...syncLegacyPhotoArrays(nextItems) }));
-  };
-
-  const handleC25AddFiles = async (fileList: FileList | File[] | null) => {
-    if (!fileList || fileList.length === 0) return;
-    const files = Array.from(fileList);
-    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
-    setC25Uploading(true);
-    setC25UploadErr('');
-    const added: IndusPhotoItem[] = [];
-    const errors: string[] = [];
-
-    for (const file of files) {
-      if (!allowed.includes(file.type)) {
-        errors.push(`"${file.name}": only JPG, PNG, or WEBP files are accepted.`);
-        continue;
-      }
-      try {
-        const buf = await file.arrayBuffer();
-        const exif = file.type === 'image/jpeg' ? parseExifFromJpeg(buf) : { lat: null, lng: null, date: '' };
-        const hash = await computeFileSha256(file);
-        const compressedUrl = await compressIndusMapFileToDataUrl(file);
-        // Verify decodable
-        let finalUrl = compressedUrl;
-        if (file.size <= 10 * 1024 * 1024) {
-          try {
-            const dt = new DataTransfer();
-            dt.items.add(file);
-            const uploaded = await uploadReportMediaFiles(dt.files, projectId, 'photo-c25', 10, 'temp-photos');
-            if (uploaded?.[0]) finalUrl = uploaded[0];
-          } catch {
-            finalUrl = compressedUrl;
-          }
-        }
-        added.push({
-          id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          url: finalUrl,
-          name: file.name,
-          size: file.size,
-          hash,
-          captionPreset: '',
-          captionCustomMode: false,
-          captionCustomText: '',
-          includeInExport: true,
-          rotation: 0,
-          exifLat: exif.lat,
-          exifLng: exif.lng,
-          exifDate: exif.date,
-          stampEnabled: false,
-          stampEditOn: false,
-          stampText: '',
-        });
-      } catch {
-        errors.push(`"${file.name}": corrupted or unreadable image.`);
-      }
-    }
-
-    if (errors.length > 0) setC25UploadErr(errors.join(' '));
-    if (added.length > 0) {
-      setFields((prev: any) => {
-        const existing: IndusPhotoItem[] = Array.isArray(prev.indusPhotoItems) ? prev.indusPhotoItems : [];
-        return { ...prev, ...syncLegacyPhotoArrays([...existing, ...added]) };
-      });
-    }
-    setC25Uploading(false);
-  };
-
-  const movePhoto12 = (from: number, to: number) => {
-    if (to < 0 || to >= photoItems12.length || from === to) return;
-    const copy = [...photoItems12];
-    const [moved] = copy.splice(from, 1);
-    copy.splice(to, 0, moved);
-    updatePhotoItems12(copy);
-  };
-
-  const duplicatePhotoIds12 = useMemo(() => {
-    const dups = new Set<string>();
-    const seenHash = new Map<string, string>();
-    const seenNameSize = new Map<string, string>();
-    for (const p of photoItems12) {
-      if (p.hash) {
-        if (seenHash.has(p.hash)) {
-          dups.add(p.id);
-        } else {
-          seenHash.set(p.hash, p.id);
-        }
-      } else if (p.name && p.size) {
-        const k = `${p.name.toLowerCase()}::${p.size}`;
-        if (seenNameSize.has(k)) dups.add(p.id);
-        else seenNameSize.set(k, p.id);
-      }
-    }
-    return dups;
-  }, [photoItems12]);
-
-  // Section 12 Validation Rules & Soft Warnings (C25 Photographs)
-  const { section12Errors, section12Warnings, includedPhotos12 } = useMemo(() => {
-    const errs: Record<string, string> = {};
-    const warns: Record<string, string> = {};
-    const included = photoItems12.filter((p) => p.includeInExport !== false);
-    if (included.length === 0) {
-      errs.minPhotos = 'Include at least 1 site photograph before final PDF/XLS export.';
-    }
-    const missingCustom = included.filter((p) => p.captionCustomMode && !String(p.captionCustomText || '').trim());
-    if (missingCustom.length > 0) {
-      errs.customCaption = 'Enter non-empty custom caption text for all included photos set to "Custom".';
-    }
-    const presentCaps = new Set(included.map((p) => getIndusPhotoCaption(p)));
-    const missingRec = INDUS_RECOMMENDED_CAPTIONS.filter((c) => !presentCaps.has(c));
-    if (included.length < 4 || missingRec.length > 0) {
-      const parts: string[] = [];
-      if (included.length < 4) parts.push(`${included.length}/4 recommended photos`);
-      if (missingRec.length > 0) parts.push(`missing captions: ${missingRec.join(', ')}`);
-      warns.recommended = `Recommended checklist (non-blocking): ${parts.join(' · ')}`;
-    }
-    return { section12Errors: errs, section12Warnings: warns, includedPhotos12: included };
-  }, [photoItems12]);
-
   // Section 11 Validation Rules & Soft Warnings (C24 Property Location Map)
   const { section11Errors, section11Warnings } = useMemo(() => {
     const errs: Record<string, string> = {};
@@ -3932,8 +3436,8 @@ export default function IndusIndHLLAP({
           ? 0
           : Math.round(toNum0(fields.indusPropertyFMVFlatNum))
         : fields.indus8aNA
-          ? 0
-          : Math.round(toNum0(fields.indusTotalFMV8aNum));
+        ? 0
+        : Math.round(toNum0(fields.indusTotalFMV8aNum));
     const declFMV = Math.round(toNum0(fields.indusDeclFMVNum));
     if (declFMV <= 0) {
       errs.fmv = 'Total Fair Market Value (4) must be greater than Rs. 0/- before exporting';
@@ -4273,7 +3777,7 @@ export default function IndusIndHLLAP({
       String(fields.indusApprovedUsage || '').trim() &&
       String(fields.indusUsageAtSite || '').trim() &&
       String(fields.indusApprovedUsage).trim().toLowerCase() !==
-      String(fields.indusUsageAtSite).trim().toLowerCase()
+        String(fields.indusUsageAtSite).trim().toLowerCase()
     ) {
       warns.usageDeviation = 'Usage deviation detected — document in Remarks';
     }
@@ -4674,22 +4178,6 @@ export default function IndusIndHLLAP({
       });
       return;
     }
-    const errKeys12 = Object.keys(section12Errors);
-    if (errKeys12.length > 0) {
-      setMessage({
-        text: `Please fix Section 12 validation error(s): ${section12Errors[errKeys12[0]]}`,
-        type: 'error',
-      });
-      return;
-    }
-    const errKeys13 = Object.keys(section13Errors);
-    if (errKeys13.length > 0) {
-      setMessage({
-        text: `Please fix Section 13 validation error(s): ${section13Errors[errKeys13[0]]}`,
-        type: 'error',
-      });
-      return;
-    }
     if (!confirm('Are you sure you want to submit this report for verification?')) return;
     setSubmitting(true);
     try {
@@ -4758,9 +4246,6 @@ export default function IndusIndHLLAP({
       indusSection12Photos: c25PhotosForPdf,
       indusShowPhotoCaptions: showCaptions12,
       indusPhotoGridCols: photoGridCols12,
-      indusSection12Photos: c25PhotosForPdf,
-      indusShowPhotoCaptions: showCaptions12,
-      indusPhotoGridCols: photoGridCols12,
       documents: docBytesList,
       photos: [],
       locationMapImages: indusLocationMapBytes ? [] : locMapBytes,
@@ -4801,22 +4286,6 @@ export default function IndusIndHLLAP({
     if (errKeys11.length > 0) {
       setMessage({
         text: section11Errors[errKeys11[0]],
-        type: 'error',
-      });
-      return;
-    }
-    const errKeys12 = Object.keys(section12Errors);
-    if (errKeys12.length > 0) {
-      setMessage({
-        text: section12Errors[errKeys12[0]],
-        type: 'error',
-      });
-      return;
-    }
-    const errKeys13 = Object.keys(section13Errors);
-    if (errKeys13.length > 0) {
-      setMessage({
-        text: section13Errors[errKeys13[0]],
         type: 'error',
       });
       return;
@@ -4884,8 +4353,6 @@ export default function IndusIndHLLAP({
     { id: 'section-9', title: 'Deviation Details' },
     { id: 'section-10', title: 'Declaration' },
     { id: 'section-11', title: 'Property Location Map' },
-    { id: 'section-12', title: 'Photographs' },
-    { id: 'section-13', title: 'Sign-Off Footer' },
     { id: 'section-12', title: 'Photographs' },
     { id: 'section-13', title: 'Sign-Off Footer' },
     { id: 'section-documents', title: 'Documents' },
@@ -5234,10 +4701,11 @@ export default function IndusIndHLLAP({
                             if (!fields.indusDateOfReportEditOn || isReadOnly) return;
                             handleReportDateChange(e.target.value);
                           }}
-                          className={`w-full h-[38px] rounded-md border px-3 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${!fields.indusDateOfReportEditOn || isReadOnly
+                          className={`w-full h-[38px] rounded-md border px-3 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${
+                            !fields.indusDateOfReportEditOn || isReadOnly
                               ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                               : 'bg-white border-[#16A34A] text-[#111827]'
-                            } ${section1Errors.indusDateOfReport ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                          } ${section1Errors.indusDateOfReport ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                         />
                       </IndusPrefillFieldWrapper>
                       {section1Errors.indusDateOfReport && (
@@ -5382,15 +4850,17 @@ export default function IndusIndHLLAP({
                               }
                               updateField('indusDateOfVisit', e.target.value);
                             }}
-                            className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${fields.indusVisitDateSameAsReport ? 'pr-9' : ''
-                              } ${Boolean(fields.indusVisitDateSameAsReport) &&
-                                (!fields.indusDateOfVisitEditOn || isReadOnly)
+                            className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${
+                              fields.indusVisitDateSameAsReport ? 'pr-9' : ''
+                            } ${
+                              Boolean(fields.indusVisitDateSameAsReport) &&
+                              (!fields.indusDateOfVisitEditOn || isReadOnly)
                                 ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                 : Boolean(fields.indusVisitDateSameAsReport) &&
-                                  Boolean(fields.indusDateOfVisitEditOn)
+                                    Boolean(fields.indusDateOfVisitEditOn)
                                   ? 'bg-white border-[#16A34A] text-[#111827]'
                                   : 'bg-white border-[#D1D5DB] text-[#111827]'
-                              } ${section1Errors.indusDateOfVisit ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                            } ${section1Errors.indusDateOfVisit ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                           />
                         </IndusPrefillFieldWrapper>
                         {section1Errors.indusDateOfVisit && (
@@ -5521,8 +4991,9 @@ export default function IndusIndHLLAP({
                           handleCustomerNameChange(trimmed);
                         }
                       }}
-                      className={`w-full h-[38px] rounded-md border px-3 text-sm font-semibold uppercase bg-white border-[#D1D5DB] text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 disabled:opacity-60 ${section2Errors.indusCustomerName ? 'border-red-500 ring-1 ring-red-400' : ''
-                        }`.trim()}
+                      className={`w-full h-[38px] rounded-md border px-3 text-sm font-semibold uppercase bg-white border-[#D1D5DB] text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 disabled:opacity-60 ${
+                        section2Errors.indusCustomerName ? 'border-red-500 ring-1 ring-red-400' : ''
+                      }`.trim()}
                     />
                     {section2Errors.indusCustomerName && (
                       <p className="mt-1 text-[11px] font-medium text-red-700">
@@ -5571,10 +5042,11 @@ export default function IndusIndHLLAP({
                       onChange={(e) =>
                         updateField('indusApplicationNumber', e.target.value.replace(/\s+/g, '').toUpperCase())
                       }
-                      className={`w-full h-[38px] rounded-md border px-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${fields.indusApplicationNumberNA
+                      className={`w-full h-[38px] rounded-md border px-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                        fields.indusApplicationNumberNA
                           ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                           : 'bg-white border-[#D1D5DB] text-[#111827] uppercase'
-                        } ${section2Errors.indusApplicationNumber ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                      } ${section2Errors.indusApplicationNumber ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                     />
                     {fields.indusApplicationNumberNA && (
                       <p className="mt-1 text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
@@ -5669,15 +5141,17 @@ export default function IndusIndHLLAP({
                           isReadOnly
                         }
                         onChange={(val) => updateField('indusPropertyOwnerName', val)}
-                        className={`${fields.indusOwnerSameAsCustomer ? 'pr-9' : ''
-                          } ${Boolean(fields.indusOwnerSameAsCustomer) &&
-                            (!fields.indusPropertyOwnerNameEditOn || isReadOnly)
+                        className={`${
+                          fields.indusOwnerSameAsCustomer ? 'pr-9' : ''
+                        } ${
+                          Boolean(fields.indusOwnerSameAsCustomer) &&
+                          (!fields.indusPropertyOwnerNameEditOn || isReadOnly)
                             ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                             : Boolean(fields.indusOwnerSameAsCustomer) &&
-                              Boolean(fields.indusPropertyOwnerNameEditOn)
+                                Boolean(fields.indusPropertyOwnerNameEditOn)
                               ? 'bg-white border-[#16A34A] text-[#111827]'
                               : 'bg-white border-[#D1D5DB] text-[#111827]'
-                          } ${section2Errors.indusPropertyOwnerName ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                        } ${section2Errors.indusPropertyOwnerName ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                       />
                     </IndusPrefillFieldWrapper>
                     {section2Errors.indusPropertyOwnerName && (
@@ -5850,19 +5324,21 @@ export default function IndusIndHLLAP({
                                 ),
                               }));
                             }}
-                            className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${!fields.indusPersonMetNA && fields.indusPersonMetSameAsCustomer
+                            className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                              !fields.indusPersonMetNA && fields.indusPersonMetSameAsCustomer
                                 ? 'pr-9'
                                 : ''
-                              } ${fields.indusPersonMetNA
+                            } ${
+                              fields.indusPersonMetNA
                                 ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                                 : Boolean(fields.indusPersonMetSameAsCustomer) &&
-                                  !fields.indusPersonMetNameEditOn
+                                    !fields.indusPersonMetNameEditOn
                                   ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                   : Boolean(fields.indusPersonMetSameAsCustomer) &&
-                                    Boolean(fields.indusPersonMetNameEditOn)
+                                      Boolean(fields.indusPersonMetNameEditOn)
                                     ? 'bg-white border-[#16A34A] text-[#111827]'
                                     : 'bg-white border-[#D1D5DB] text-[#111827]'
-                              } ${section2Errors.indusPersonMetName ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                            } ${section2Errors.indusPersonMetName ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                           />
                         </IndusPrefillFieldWrapper>
                         {section2Errors.indusPersonMetName && (
@@ -5941,10 +5417,11 @@ export default function IndusIndHLLAP({
                               ...syncPhoneFrom2DTo3A(prev, clean, false),
                             }));
                           }}
-                          className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${fields.indusPersonMetNA || fields.indusPersonMetPhoneNA
+                          className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                            fields.indusPersonMetNA || fields.indusPersonMetPhoneNA
                               ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                               : 'bg-white border-[#D1D5DB] text-[#111827]'
-                            } ${section2Errors.indusPersonMetPhone ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                          } ${section2Errors.indusPersonMetPhone ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                         />
                         {section2Errors.indusPersonMetPhone && (
                           <p className="mt-1 text-[11px] font-medium text-red-700">
@@ -6222,8 +5699,9 @@ export default function IndusIndHLLAP({
                                 indusAddrPin: e.target.value.replace(/\D/g, '').slice(0, 6),
                               })
                             }
-                            className={`w-full h-[38px] rounded-md border bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${section3Errors.indusAddrPin ? 'border-red-500 ring-1 ring-red-400' : 'border-[#D1D5DB]'
-                              }`.trim()}
+                            className={`w-full h-[38px] rounded-md border bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                              section3Errors.indusAddrPin ? 'border-red-500 ring-1 ring-red-400' : 'border-[#D1D5DB]'
+                            }`.trim()}
                           />
                           {section3Errors.indusAddrPin && (
                             <p className="text-[11px] font-medium text-red-700">
@@ -6258,12 +5736,13 @@ export default function IndusIndHLLAP({
                         isReadOnly
                       }
                       onChange={(val) => updateSection3({ indusPropertyAddressSiteBase: val })}
-                      className={`${fields.indusSiteAddrUseHelper ? 'pr-9' : ''} ${Boolean(fields.indusSiteAddrUseHelper) && (!fields.indusSiteAddrEditOn || isReadOnly)
+                      className={`${fields.indusSiteAddrUseHelper ? 'pr-9' : ''} ${
+                        Boolean(fields.indusSiteAddrUseHelper) && (!fields.indusSiteAddrEditOn || isReadOnly)
                           ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                           : Boolean(fields.indusSiteAddrUseHelper) && Boolean(fields.indusSiteAddrEditOn)
                             ? 'bg-white border-[#16A34A] text-[#111827]'
                             : 'bg-white border-[#D1D5DB] text-[#111827]'
-                        } ${section3Errors.indusPropertyAddressSite ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                      } ${section3Errors.indusPropertyAddressSite ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                     />
                   </IndusPrefillFieldWrapper>
                   {section3Errors.indusPropertyAddressSite && (
@@ -6387,15 +5866,17 @@ export default function IndusIndHLLAP({
                           onChange={(e) =>
                             updateSection3({ indusSitePhone: sanitizeIndusPhone(e.target.value) })
                           }
-                          className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${!fields.indusSitePhoneNA && fields.indusSitePhoneFrom2D ? 'pr-9' : ''
-                            } ${fields.indusSitePhoneNA
+                          className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                            !fields.indusSitePhoneNA && fields.indusSitePhoneFrom2D ? 'pr-9' : ''
+                          } ${
+                            fields.indusSitePhoneNA
                               ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                               : Boolean(fields.indusSitePhoneFrom2D) && !fields.indusSitePhoneEditOn
                                 ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                 : Boolean(fields.indusSitePhoneFrom2D) && Boolean(fields.indusSitePhoneEditOn)
                                   ? 'bg-white border-[#16A34A] text-[#111827]'
                                   : 'bg-white border-[#D1D5DB] text-[#111827]'
-                            } ${section3Errors.indusSitePhone ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                          } ${section3Errors.indusSitePhone ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                         />
                       </IndusPrefillFieldWrapper>
                     </div>
@@ -6529,19 +6010,21 @@ export default function IndusIndHLLAP({
                       }
                       placeholder="Enter address as per legal document (Sur.no / Kh. no / Plot no)"
                       onChange={(val) => updateSection3({ indusPropertyAddressLegal: val })}
-                      className={`${!fields.indusPropertyAddressLegalNA && fields.indusLegalAddrSameAsSite
+                      className={`${
+                        !fields.indusPropertyAddressLegalNA && fields.indusLegalAddrSameAsSite
                           ? 'pr-9'
                           : ''
-                        } ${fields.indusPropertyAddressLegalNA
+                      } ${
+                        fields.indusPropertyAddressLegalNA
                           ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                           : Boolean(fields.indusLegalAddrSameAsSite) &&
-                            !fields.indusPropertyAddressLegalEditOn
+                              !fields.indusPropertyAddressLegalEditOn
                             ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                             : Boolean(fields.indusLegalAddrSameAsSite) &&
-                              Boolean(fields.indusPropertyAddressLegalEditOn)
+                                Boolean(fields.indusPropertyAddressLegalEditOn)
                               ? 'bg-white border-[#16A34A] text-[#111827]'
                               : 'bg-white border-[#D1D5DB] text-[#111827]'
-                        } ${section3Errors.indusPropertyAddressLegal ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                      } ${section3Errors.indusPropertyAddressLegal ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                     />
                   </IndusPrefillFieldWrapper>
                   {fields.indusPropertyAddressLegalNA && (
@@ -6587,10 +6070,11 @@ export default function IndusIndHLLAP({
                     title={fields.indusNearbyLandmarkNA ? 'Marked as N.A.' : undefined}
                     placeholder="Enter nearby landmark"
                     onChange={(e) => updateField('indusNearbyLandmark', e.target.value)}
-                    className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${fields.indusNearbyLandmarkNA
+                    className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                      fields.indusNearbyLandmarkNA
                         ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                         : 'bg-white border-[#D1D5DB] text-[#111827]'
-                      } ${section3Errors.indusNearbyLandmark ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                    } ${section3Errors.indusNearbyLandmark ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                   />
                   {fields.indusNearbyLandmarkNA && (
                     <p className="text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
@@ -6840,7 +6324,7 @@ export default function IndusIndHLLAP({
                                     showReset={
                                       isA
                                         ? fields[r.authKey] !== INDUS_AUTHORITY_DEFAULT ||
-                                        Boolean(fields[r.authCMKey])
+                                          Boolean(fields[r.authCMKey])
                                         : fields[r.authKey] !== fields.indusLayoutAuthority
                                     }
                                     onReset={() =>
@@ -6978,10 +6462,11 @@ export default function IndusIndHLLAP({
                                       onChange={(e) =>
                                         updateSection4({ [r.hDateKey]: e.target.value })
                                       }
-                                      className={`w-full h-[34px] rounded-md border bg-white px-2 text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${section4Errors[`row${r.letter}_hdate`]
+                                      className={`w-full h-[34px] rounded-md border bg-white px-2 text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                                        section4Errors[`row${r.letter}_hdate`]
                                           ? 'border-red-500 ring-1 ring-red-400'
                                           : 'border-[#D1D5DB]'
-                                        }`.trim()}
+                                      }`.trim()}
                                     />
                                     {section4Errors[`row${r.letter}_hdate`] && (
                                       <p className="mt-0.5 text-[10px] font-medium text-red-700 leading-tight">
@@ -7008,15 +6493,17 @@ export default function IndusIndHLLAP({
                                   readOnly={!dateNA && dateLocked}
                                   placeholder="e.g. Vide letter no-738/ BP, BDA, Dated- 07-03-2009"
                                   onChange={(val) => updateSection4({ [r.dateKey]: val })}
-                                  className={`text-xs ${!dateNA && (inheritsSingleDate || usesHelperDate) ? 'pr-8' : ''
-                                    } ${dateNA
+                                  className={`text-xs ${
+                                    !dateNA && (inheritsSingleDate || usesHelperDate) ? 'pr-8' : ''
+                                  } ${
+                                    dateNA
                                       ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                                       : dateLocked
                                         ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                         : dateEditOn && (inheritsSingleDate || usesHelperDate)
                                           ? 'bg-white border-[#16A34A] text-[#111827]'
                                           : 'bg-white border-[#D1D5DB] text-[#111827]'
-                                    } ${section4Errors[`row${r.letter}_date`] ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                                  } ${section4Errors[`row${r.letter}_date`] ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                                 />
                               </IndusPrefillFieldWrapper>
                               {dateNA && (
@@ -7314,12 +6801,13 @@ export default function IndusIndHLLAP({
                           return (
                             <label
                               key={doc}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-colors select-none ${fields.indusDocListPerusalNA || isReadOnly
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-colors select-none ${
+                                fields.indusDocListPerusalNA || isReadOnly
                                   ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                                   : isChecked
                                     ? 'bg-[#7E22CE] border-[#6B21A8] text-white cursor-pointer'
                                     : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-purple-50 cursor-pointer'
-                                }`}
+                              }`}
                             >
                               <input
                                 type="checkbox"
@@ -7340,12 +6828,13 @@ export default function IndusIndHLLAP({
 
                         {/* Other option */}
                         <label
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-colors select-none ${fields.indusDocListPerusalNA || isReadOnly
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-colors select-none ${
+                            fields.indusDocListPerusalNA || isReadOnly
                               ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                               : fields.indusDocOtherChecked
                                 ? 'bg-[#7E22CE] border-[#6B21A8] text-white cursor-pointer'
                                 : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-purple-50 cursor-pointer'
-                            }`}
+                          }`}
                         >
                           <input
                             type="checkbox"
@@ -7373,10 +6862,11 @@ export default function IndusIndHLLAP({
                             onChange={(e) =>
                               updateSection4({ indusDocOtherText: e.target.value })
                             }
-                            className={`w-full h-[38px] rounded-md border bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${section4Errors.indusDocOtherText
+                            className={`w-full h-[38px] rounded-md border bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                              section4Errors.indusDocOtherText
                                 ? 'border-red-500 ring-1 ring-red-400'
                                 : 'border-[#D1D5DB]'
-                              }`.trim()}
+                            }`.trim()}
                           />
                           {section4Errors.indusDocOtherText && (
                             <p className="mt-1 text-[11px] font-medium text-red-700">
@@ -7419,12 +6909,13 @@ export default function IndusIndHLLAP({
                           }
                           placeholder="Selected documents will auto-compose here"
                           onChange={(val) => updateSection4({ indusDocListPerusal: val })}
-                          className={`${!fields.indusDocListPerusalNA ? 'pr-9' : ''} ${fields.indusDocListPerusalNA
+                          className={`${!fields.indusDocListPerusalNA ? 'pr-9' : ''} ${
+                            fields.indusDocListPerusalNA
                               ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                               : !fields.indusDocListPerusalEditOn
                                 ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                 : 'bg-white border-[#16A34A] text-[#111827]'
-                            } ${section4Errors.indusDocListPerusal ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                          } ${section4Errors.indusDocListPerusal ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                         />
                       </IndusPrefillFieldWrapper>
                       {fields.indusDocListPerusalNA && (
@@ -7527,10 +7018,11 @@ export default function IndusIndHLLAP({
                                 title={docNA ? 'Marked as N.A.' : undefined}
                                 placeholder={`${dir} boundary as per documents`}
                                 onChange={(e) => updateSection5({ [docKey]: e.target.value })}
-                                className={`w-full h-[36px] rounded-md border px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${docNA
+                                className={`w-full h-[36px] rounded-md border px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                                  docNA
                                     ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                                     : 'bg-white border-[#D1D5DB] text-[#111827]'
-                                  }`}
+                                }`}
                               />
                               {docNA && <p className="text-[10px] text-[#374151]">Marked as N.A.</p>}
                             </td>
@@ -7577,13 +7069,15 @@ export default function IndusIndHLLAP({
                                   disabled={isReadOnly}
                                   placeholder={`${dir} boundary at site`}
                                   onChange={(e) => updateSection5({ [siteKey]: e.target.value })}
-                                  className={`w-full h-[36px] rounded-md border px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${sameDoc && !docNA ? 'pr-9' : ''
-                                    } ${siteLocked
+                                  className={`w-full h-[36px] rounded-md border px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                                    sameDoc && !docNA ? 'pr-9' : ''
+                                  } ${
+                                    siteLocked
                                       ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                       : sameDoc && editOn
                                         ? 'bg-white border-[#16A34A] text-[#111827]'
                                         : 'bg-white border-[#D1D5DB] text-[#111827]'
-                                    }`}
+                                  }`}
                                 />
                               </IndusPrefillFieldWrapper>
                             </td>
@@ -7651,10 +7145,11 @@ export default function IndusIndHLLAP({
                         isSelect={true}
                       >
                         <div
-                          className={`flex items-center gap-4 rounded-md border px-3 py-2 pr-9 ${!fields.indusBoundariesMatchingEditOn || isReadOnly
+                          className={`flex items-center gap-4 rounded-md border px-3 py-2 pr-9 ${
+                            !fields.indusBoundariesMatchingEditOn || isReadOnly
                               ? 'bg-[#F9FAFB] border-[#D1D5DB]'
                               : 'bg-white border-[#16A34A]'
-                            }`}
+                          }`}
                         >
                           {(['Yes', 'No'] as const).map((opt) => (
                             <label key={opt} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#111827] cursor-pointer">
@@ -7737,12 +7232,13 @@ export default function IndusIndHLLAP({
                         disabled={isReadOnly || Boolean(fields.indusBoundariesRemarksNA)}
                         readOnly={!fields.indusBoundariesRemarksNA && !fields.indusBoundariesRemarksEditOn}
                         onChange={(val) => updateSection5({ indusBoundariesRemarks: val })}
-                        className={`${!fields.indusBoundariesRemarksNA ? 'pr-9' : ''} ${fields.indusBoundariesRemarksNA
+                        className={`${!fields.indusBoundariesRemarksNA ? 'pr-9' : ''} ${
+                          fields.indusBoundariesRemarksNA
                             ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                             : !fields.indusBoundariesRemarksEditOn
                               ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                               : 'bg-white border-[#16A34A] text-[#111827]'
-                          }`}
+                        }`}
                       />
                     </IndusPrefillFieldWrapper>
                     {fields.indusBoundariesRemarksNA && (
@@ -7830,14 +7326,15 @@ export default function IndusIndHLLAP({
                       readOnly={!fields.indusPlotDetailsDocNA && Boolean(fields.indusPlotDetailsExtract3B) && !fields.indusPlotDetailsDocEditOn}
                       placeholder="Enter plot/khata details as per document"
                       onChange={(val) => updateSection5({ indusPlotDetailsDoc: val })}
-                      className={`${!fields.indusPlotDetailsDocNA && fields.indusPlotDetailsExtract3B ? 'pr-9' : ''} ${fields.indusPlotDetailsDocNA
+                      className={`${!fields.indusPlotDetailsDocNA && fields.indusPlotDetailsExtract3B ? 'pr-9' : ''} ${
+                        fields.indusPlotDetailsDocNA
                           ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                           : fields.indusPlotDetailsExtract3B && !fields.indusPlotDetailsDocEditOn
                             ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                             : fields.indusPlotDetailsExtract3B && fields.indusPlotDetailsDocEditOn
                               ? 'bg-white border-[#16A34A] text-[#111827]'
                               : 'bg-white border-[#D1D5DB] text-[#111827]'
-                        }`}
+                      }`}
                     />
                   </IndusPrefillFieldWrapper>
                   {fields.indusPlotDetailsDocNA && <p className="text-[11px] text-[#374151]">Marked as N.A.</p>}
@@ -7930,12 +7427,13 @@ export default function IndusIndHLLAP({
                               indusApprovedLandUseNA: val === 'NA',
                             });
                           }}
-                          className={`w-full h-[38px] rounded-md border px-3 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${fields.indusApprovedLandUseNA
+                          className={`w-full h-[38px] rounded-md border px-3 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                            fields.indusApprovedLandUseNA
                               ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                               : !fields.indusApprovedLandUseEditOn
                                 ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                 : 'bg-white border-[#16A34A] text-[#111827]'
-                            }`}
+                          }`}
                         >
                           <option value="">-- Select --</option>
                           {INDUS_LAND_USE_OPTIONS.map((o) => (
@@ -8287,10 +7785,11 @@ export default function IndusIndHLLAP({
                                       [cntKey]: e.target.value === '' ? '' : String(Math.max(0, parseInt(e.target.value, 10) || 0)),
                                     })
                                   }
-                                  className={`w-full h-[34px] rounded-md border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${rowDisabled
+                                  className={`w-full h-[34px] rounded-md border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                                    rowDisabled
                                       ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                                       : 'bg-white border-[#D1D5DB] text-[#111827]'
-                                    }`}
+                                  }`}
                                 />
                               </td>
                             ))}
@@ -8588,10 +8087,11 @@ export default function IndusIndHLLAP({
                             indusAgeOfProperty: e.target.value === '' ? '' : String(Math.max(0, parseInt(e.target.value, 10) || 0)),
                           })
                         }
-                        className={`w-full h-[38px] rounded-l-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${fields.indusAgeOfPropertyNA
+                        className={`w-full h-[38px] rounded-l-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                          fields.indusAgeOfPropertyNA
                             ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                             : 'bg-white border-[#D1D5DB] text-[#111827]'
-                          }`}
+                        }`}
                       />
                       <span className="h-[38px] px-3 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold text-[#374151] shrink-0">
                         -Years
@@ -8662,13 +8162,15 @@ export default function IndusIndHLLAP({
                               indusResidualAge: e.target.value === '' ? '' : String(Math.max(0, parseInt(e.target.value, 10) || 0)),
                             })
                           }
-                          className={`w-full h-[38px] rounded-l-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${!fields.indusResidualAgeNA ? 'pr-9' : ''
-                            } ${fields.indusResidualAgeNA
+                          className={`w-full h-[38px] rounded-l-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                            !fields.indusResidualAgeNA ? 'pr-9' : ''
+                          } ${
+                            fields.indusResidualAgeNA
                               ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                               : !fields.indusResidualAgeEditOn
                                 ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                 : 'bg-white border-[#16A34A] text-[#111827]'
-                            }`}
+                          }`}
                         />
                         <span className="h-[38px] px-3 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold text-[#374151] shrink-0">
                           -Years
@@ -8724,12 +8226,13 @@ export default function IndusIndHLLAP({
                         return (
                           <label
                             key={am}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold select-none ${fields.indusAmenitiesNA || isReadOnly
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold select-none ${
+                              fields.indusAmenitiesNA || isReadOnly
                                 ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                                 : isChecked
                                   ? 'bg-[#0E7490] border-[#155E75] text-white cursor-pointer'
                                   : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-cyan-50 cursor-pointer'
-                              }`}
+                            }`}
                           >
                             <input
                               type="checkbox"
@@ -8748,12 +8251,13 @@ export default function IndusIndHLLAP({
                         );
                       })}
                       <label
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold select-none ${fields.indusAmenitiesNA || isReadOnly
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold select-none ${
+                          fields.indusAmenitiesNA || isReadOnly
                             ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                             : fields.indusAmenitiesOtherChecked
                               ? 'bg-[#0E7490] border-[#155E75] text-white cursor-pointer'
                               : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-cyan-50 cursor-pointer'
-                          }`}
+                        }`}
                       >
                         <input
                           type="checkbox"
@@ -8778,8 +8282,9 @@ export default function IndusIndHLLAP({
                           placeholder="Enter other amenity"
                           value={fields.indusAmenitiesOtherText || ''}
                           onChange={(e) => updateSection5({ indusAmenitiesOtherText: e.target.value })}
-                          className={`w-full h-[38px] rounded-md border bg-white px-3 text-sm text-[#111827] ${section5Errors.indusAmenitiesOtherText ? 'border-red-500 ring-1 ring-red-400' : 'border-[#D1D5DB]'
-                            }`}
+                          className={`w-full h-[38px] rounded-md border bg-white px-3 text-sm text-[#111827] ${
+                            section5Errors.indusAmenitiesOtherText ? 'border-red-500 ring-1 ring-red-400' : 'border-[#D1D5DB]'
+                          }`}
                         />
                         {section5Errors.indusAmenitiesOtherText && (
                           <p className="mt-1 text-[11px] font-medium text-red-700">{section5Errors.indusAmenitiesOtherText}</p>
@@ -8802,12 +8307,13 @@ export default function IndusIndHLLAP({
                         readOnly={!fields.indusAmenitiesNA && !fields.indusAmenitiesEditOn}
                         placeholder="Selected amenities will auto-compose here"
                         onChange={(val) => updateSection5({ indusAmenities: val })}
-                        className={`${!fields.indusAmenitiesNA ? 'pr-9' : ''} ${fields.indusAmenitiesNA
+                        className={`${!fields.indusAmenitiesNA ? 'pr-9' : ''} ${
+                          fields.indusAmenitiesNA
                             ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                             : !fields.indusAmenitiesEditOn
                               ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                               : 'bg-white border-[#16A34A] text-[#111827]'
-                          }`}
+                        }`}
                       />
                     </IndusPrefillFieldWrapper>
                     {fields.indusAmenitiesNA && <p className="text-[11px] text-[#374151]">Marked as N.A.</p>}
@@ -9041,13 +8547,15 @@ export default function IndusIndHLLAP({
                         readOnly={!fields.indusRelationshipOccupantNA && !fields.indusRelationshipOccupantEditOn}
                         placeholder="e.g. Son, Brother, Lessee"
                         onChange={(e) => updateSection6({ indusRelationshipOccupant: e.target.value })}
-                        className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${!fields.indusRelationshipOccupantNA ? 'pr-9' : ''
-                          } ${fields.indusRelationshipOccupantNA
+                        className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                          !fields.indusRelationshipOccupantNA ? 'pr-9' : ''
+                        } ${
+                          fields.indusRelationshipOccupantNA
                             ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                             : !fields.indusRelationshipOccupantEditOn
                               ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                               : 'bg-white border-[#16A34A] text-[#111827]'
-                          } ${section6Errors.indusRelationshipOccupant ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                        } ${section6Errors.indusRelationshipOccupant ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                       />
                     </IndusPrefillFieldWrapper>
                     {fields.indusRelationshipOccupantNA && <p className="text-[11px] text-[#374151]">Marked as N.A. (exports as NA)</p>}
@@ -9109,13 +8617,15 @@ export default function IndusIndHLLAP({
                         readOnly={!fields.indusOccupantSinceNA && !fields.indusOccupantSinceEditOn}
                         placeholder="e.g. 2018 or 04/2021"
                         onChange={(e) => updateSection6({ indusOccupantSince: e.target.value })}
-                        className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${!fields.indusOccupantSinceNA ? 'pr-9' : ''
-                          } ${fields.indusOccupantSinceNA
+                        className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                          !fields.indusOccupantSinceNA ? 'pr-9' : ''
+                        } ${
+                          fields.indusOccupantSinceNA
                             ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                             : !fields.indusOccupantSinceEditOn
                               ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                               : 'bg-white border-[#16A34A] text-[#111827]'
-                          } ${section6Errors.indusOccupantSince ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                        } ${section6Errors.indusOccupantSince ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                       />
                     </IndusPrefillFieldWrapper>
                     {fields.indusOccupantSinceNA && <p className="text-[11px] text-[#374151]">Marked as N.A.</p>}
@@ -9198,10 +8708,11 @@ export default function IndusIndHLLAP({
                             onChange={(e) =>
                               updateSection6({ indusCompletionStatusPct: clampIndusPct(e.target.value) })
                             }
-                            className={`w-20 h-[38px] rounded-l-md border px-2 text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${!fields.indusCompletionStatusEditOn
+                            className={`w-20 h-[38px] rounded-l-md border px-2 text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                              !fields.indusCompletionStatusEditOn
                                 ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                 : 'bg-white border-[#16A34A] text-[#111827]'
-                              }`}
+                            }`}
                           />
                           <span className="h-[38px] px-2.5 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold text-[#374151]">
                             %
@@ -9286,13 +8797,15 @@ export default function IndusIndHLLAP({
                               indusRentalValue: e.target.value === '' ? '' : String(Math.max(0, Number(e.target.value) || 0)),
                             })
                           }
-                          className={`w-full h-[38px] border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${!fields.indusRentalValueNA ? 'pr-9' : ''
-                            } ${fields.indusRentalValueNA
+                          className={`w-full h-[38px] border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                            !fields.indusRentalValueNA ? 'pr-9' : ''
+                          } ${
+                            fields.indusRentalValueNA
                               ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                               : !fields.indusRentalValueEditOn
                                 ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                 : 'bg-white border-[#16A34A] text-[#111827]'
-                            }`}
+                          }`}
                         />
                         <span className="h-[38px] px-2.5 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-medium text-[#374151] shrink-0">
                           /month
@@ -9385,12 +8898,13 @@ export default function IndusIndHLLAP({
                   readOnly={!fields.indusSpecificCommentsNA && !fields.indusSpecificCommentsEditOn}
                   placeholder="Auto-drafted from Section 5.M & 5.L (flip Edit ON to customize)"
                   onChange={(val) => updateSection7({ indusSpecificComments: val })}
-                  className={`text-justify ${!fields.indusSpecificCommentsNA ? 'pr-9' : ''} ${fields.indusSpecificCommentsNA
+                  className={`text-justify ${!fields.indusSpecificCommentsNA ? 'pr-9' : ''} ${
+                    fields.indusSpecificCommentsNA
                       ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                       : !fields.indusSpecificCommentsEditOn
                         ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                         : 'bg-white border-[#16A34A] text-[#111827]'
-                    } ${section7Errors.indusSpecificComments ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                  } ${section7Errors.indusSpecificComments ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
                 />
               </IndusPrefillFieldWrapper>
 
@@ -9571,12 +9085,13 @@ export default function IndusIndHLLAP({
                                       readOnly={Boolean(fields.indusLandActualSameAsApproved) && !fields.indusValuationLandAreaActEditOn}
                                       value={fields.indusValuationLandAreaAct || ''}
                                       onChange={(e) => updateSection8({ indusValuationLandAreaAct: e.target.value })}
-                                      className={`w-full h-[34px] rounded-l-md border px-2 text-sm ${fields.indusLandActualSameAsApproved && !fields.indusValuationLandAreaActEditOn
+                                      className={`w-full h-[34px] rounded-l-md border px-2 text-sm ${
+                                        fields.indusLandActualSameAsApproved && !fields.indusValuationLandAreaActEditOn
                                           ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                           : fields.indusLandActualSameAsApproved && fields.indusValuationLandAreaActEditOn
                                             ? 'bg-white border-[#16A34A] text-[#111827]'
                                             : 'bg-white border-[#D1D5DB] text-[#111827]'
-                                        }`}
+                                      }`}
                                     />
                                     <span className="h-[34px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-semibold">sqft</span>
                                   </div>
@@ -9647,12 +9162,13 @@ export default function IndusIndHLLAP({
                                               value={isNA ? '' : row[valKey] || ''}
                                               placeholder={isNA ? 'N.A.' : '0.00'}
                                               onChange={(e) => updateRow({ [valKey]: e.target.value })}
-                                              className={`w-full h-[34px] rounded-l-md border px-2 text-sm ${isNA
+                                              className={`w-full h-[34px] rounded-l-md border px-2 text-sm ${
+                                                isNA
                                                   ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
                                                   : locked
                                                     ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                                     : 'bg-white border-[#D1D5DB] text-[#111827]'
-                                                }`}
+                                              }`}
                                             />
                                             <span className="h-[34px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-semibold">sqft</span>
                                           </div>
@@ -9702,10 +9218,11 @@ export default function IndusIndHLLAP({
                                           readOnly={!fields[editKey]}
                                           value={fields[key] || ''}
                                           onChange={(e) => updateSection8({ [key]: e.target.value })}
-                                          className={`w-full h-[34px] rounded-l-md border px-2 text-sm font-bold ${!fields[editKey]
+                                          className={`w-full h-[34px] rounded-l-md border px-2 text-sm font-bold ${
+                                            !fields[editKey]
                                               ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                               : 'bg-white border-[#16A34A] text-[#111827]'
-                                            }`}
+                                          }`}
                                         />
                                         <span className="h-[34px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-semibold">sqft</span>
                                       </div>
@@ -9754,8 +9271,9 @@ export default function IndusIndHLLAP({
                                 value={fields.indusPrevailingLandHigh || ''}
                                 onChange={(e) => updateSection8({ indusPrevailingLandHigh: e.target.value })}
                                 placeholder="High"
-                                className={`w-full h-[36px] border bg-white px-2 text-sm ${section8Errors.indusPrevailingLandHigh ? 'border-red-500' : 'border-[#D1D5DB]'
-                                  }`}
+                                className={`w-full h-[36px] border bg-white px-2 text-sm ${
+                                  section8Errors.indusPrevailingLandHigh ? 'border-red-500' : 'border-[#D1D5DB]'
+                                }`}
                               />
                               <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-semibold">
                                 /- {fields.indusLandRateUnit === 'Per Sq.yd' ? 'Per Sq.yd' : 'Per Sqft'}
@@ -9801,10 +9319,11 @@ export default function IndusIndHLLAP({
                                       readOnly={!fields.indusLandRateAdoptedEditOn}
                                       value={fields.indusLandRateAdopted || ''}
                                       onChange={(e) => updateSection8({ indusLandRateAdopted: e.target.value })}
-                                      className={`w-full h-[36px] rounded-r-md border px-2 pr-8 text-sm ${!fields.indusLandRateAdoptedEditOn
+                                      className={`w-full h-[36px] rounded-r-md border px-2 pr-8 text-sm ${
+                                        !fields.indusLandRateAdoptedEditOn
                                           ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                           : 'bg-white border-[#16A34A] text-[#111827]'
-                                        }`}
+                                      }`}
                                     />
                                   </div>
                                 </IndusPrefillFieldWrapper>
@@ -9872,10 +9391,11 @@ export default function IndusIndHLLAP({
                                 readOnly={!fields.indusTotalLandValueEditOn}
                                 value={fields.indusTotalLandValueNum ?? 0}
                                 onChange={(e) => updateSection8({ indusTotalLandValueNum: toNum0(e.target.value) })}
-                                className={`w-full h-[36px] border px-2 pr-8 text-sm font-bold ${!fields.indusTotalLandValueEditOn
+                                className={`w-full h-[36px] border px-2 pr-8 text-sm font-bold ${
+                                  !fields.indusTotalLandValueEditOn
                                     ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                     : 'bg-white border-[#16A34A] text-[#111827]'
-                                  }`}
+                                }`}
                               />
                               <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">/-</span>
                             </div>
@@ -9967,12 +9487,13 @@ export default function IndusIndHLLAP({
                                         value={areaNA ? '' : row.area || ''}
                                         placeholder={areaNA ? 'N.A.' : '0.00'}
                                         onChange={(e) => updateRow({ area: e.target.value })}
-                                        className={`w-full h-[34px] rounded-md border px-2 pr-8 text-sm ${areaNA
+                                        className={`w-full h-[34px] rounded-md border px-2 pr-8 text-sm ${
+                                          areaNA
                                             ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
                                             : !row.areaEditOn
                                               ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                               : 'bg-white border-[#16A34A] text-[#111827]'
-                                          }`}
+                                        }`}
                                       />
                                     </IndusPrefillFieldWrapper>
                                   </td>
@@ -9986,8 +9507,9 @@ export default function IndusIndHLLAP({
                                         value={areaNA ? '' : row.rate || ''}
                                         placeholder="0"
                                         onChange={(e) => updateRow({ rate: e.target.value })}
-                                        className={`w-full h-[34px] rounded-r-md border px-2 text-sm ${areaNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : 'bg-white border-[#D1D5DB] text-[#111827]'
-                                          }`}
+                                        className={`w-full h-[34px] rounded-r-md border px-2 text-sm ${
+                                          areaNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                        }`}
                                       />
                                     </div>
                                   </td>
@@ -10019,12 +9541,13 @@ export default function IndusIndHLLAP({
                                         value={areaNA ? '' : row.total || ''}
                                         placeholder={areaNA ? 'N.A.' : '0'}
                                         onChange={(e) => updateRow({ total: e.target.value })}
-                                        className={`w-full h-[34px] rounded-md border px-2 pr-8 text-sm font-semibold ${areaNA
+                                        className={`w-full h-[34px] rounded-md border px-2 pr-8 text-sm font-semibold ${
+                                          areaNA
                                             ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
                                             : !row.totalEditOn
                                               ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                                               : 'bg-white border-[#16A34A] text-[#111827]'
-                                          }`}
+                                        }`}
                                       />
                                     </IndusPrefillFieldWrapper>
                                   </td>
@@ -10074,8 +9597,9 @@ export default function IndusIndHLLAP({
                               readOnly={!fields.indusTotalConstructionValEditOn}
                               value={fields.indusTotalConstructionValNum ?? 0}
                               onChange={(e) => updateSection8({ indusTotalConstructionValNum: toNum0(e.target.value) })}
-                              className={`w-full h-[36px] border px-2 pr-8 text-sm font-semibold ${!fields.indusTotalConstructionValEditOn ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]' : 'bg-white border-[#16A34A] text-[#111827]'
-                                }`}
+                              className={`w-full h-[36px] border px-2 pr-8 text-sm font-semibold ${
+                                !fields.indusTotalConstructionValEditOn ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]' : 'bg-white border-[#16A34A] text-[#111827]'
+                              }`}
                             />
                             <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">/-</span>
                           </div>
@@ -10141,8 +9665,9 @@ export default function IndusIndHLLAP({
                                   value={fields.indusDepreciationNA ? '' : fields.indusDepreciationPct}
                                   placeholder={fields.indusDepreciationNA ? 'N.A.' : '0'}
                                   onChange={(e) => updateSection8({ indusDepreciationPct: e.target.value })}
-                                  className={`w-full h-[36px] rounded-l-md border px-2 text-sm ${fields.indusDepreciationNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : 'bg-white border-[#D1D5DB] text-[#111827]'
-                                    }`}
+                                  className={`w-full h-[36px] rounded-l-md border px-2 text-sm ${
+                                    fields.indusDepreciationNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                  }`}
                                 />
                                 <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">%</span>
                               </div>
@@ -10188,8 +9713,9 @@ export default function IndusIndHLLAP({
                                   value={fields.indusDepreciationNA ? '' : fields.indusDepreciatedConstValNum ?? 0}
                                   placeholder={fields.indusDepreciationNA ? 'N.A.' : '0'}
                                   onChange={(e) => updateSection8({ indusDepreciatedConstValNum: toNum0(e.target.value) })}
-                                  className={`w-full h-[36px] border px-2 pr-8 text-sm ${fields.indusDepreciationNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : !fields.indusDepreciatedConstValEditOn ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]' : 'bg-white border-[#16A34A] text-[#111827]'
-                                    }`}
+                                  className={`w-full h-[36px] border px-2 pr-8 text-sm ${
+                                    fields.indusDepreciationNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : !fields.indusDepreciatedConstValEditOn ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]' : 'bg-white border-[#16A34A] text-[#111827]'
+                                  }`}
                                 />
                                 <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">/-</span>
                               </div>
@@ -10245,18 +9771,6 @@ export default function IndusIndHLLAP({
                         </IndusPrefillFieldWrapper>
                       </div>
 
-                              disabled={isReadOnly}
-                              readOnly={!fields.indusFinalConstValEditOn}
-                              value={fields.indusFinalConstValNum ?? 0}
-                              onChange={(e) => updateSection8({ indusFinalConstValNum: toNum0(e.target.value) })}
-                              className={`w-full h-[36px] border px-2 pr-8 text-sm font-bold ${!fields.indusFinalConstValEditOn ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]' : 'bg-white border-[#16A34A] text-[#111827]'
-                                }`}
-                            />
-                            <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">/-</span>
-                          </div>
-                        </IndusPrefillFieldWrapper>
-                      </div>
-
                       {/* R076 Fair market value (Land & Building) */}
                       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 items-center pt-2 border-t border-[#059669]/40">
                         <div className="flex items-center justify-between gap-2">
@@ -10287,8 +9801,9 @@ export default function IndusIndHLLAP({
                                 readOnly={!fields.indusTotalFMV8aEditOn}
                                 value={fields.indusTotalFMV8aNum ?? 0}
                                 onChange={(e) => updateSection8({ indusTotalFMV8aNum: toNum0(e.target.value) })}
-                                className={`w-full h-[40px] border px-3 pr-9 text-base font-extrabold ${!fields.indusTotalFMV8aEditOn ? 'bg-[#F9FAFB] border-[#059669] text-[#065F46]' : 'bg-white border-[#16A34A] text-[#111827]'
-                                  }`}
+                                className={`w-full h-[40px] border px-3 pr-9 text-base font-extrabold ${
+                                  !fields.indusTotalFMV8aEditOn ? 'bg-[#F9FAFB] border-[#059669] text-[#065F46]' : 'bg-white border-[#16A34A] text-[#111827]'
+                                }`}
                               />
                               <span className="h-[40px] px-2.5 inline-flex items-center rounded-r-md border border-l-0 border-[#059669] bg-white text-xs font-bold">/-</span>
                             </div>
@@ -10364,41 +9879,309 @@ export default function IndusIndHLLAP({
                                   const isNA = !hideNA && Boolean(fields[naKey]);
                                   return (
                                     <td key={side} className={`p-2 space-y-1 ${side === 'app' ? 'border-r border-[#C026D3]/30' : ''}`}>
-                                      checked={Boolean(d.appEditOn)}
-                                      onToggle={(n) => updateDevRow({ appEditOn: n })}
-                                      showReset={Boolean(d.appEditOn)}
-                                      onReset={() => updateDevRow({ appEditOn: false })}
-                                      disabled={isReadOnly}
-                                  />
+                                      {!hideNA && (
+                                        <div className="flex justify-end">
+                                          <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer">
+                                            <input
+                                              type="checkbox"
+                                              checked={isNA}
+                                              disabled={isReadOnly}
+                                              onChange={(e) => updateSection8({ [naKey]: e.target.checked, [key]: e.target.checked ? '' : fields[key] })}
+                                              className="w-3 h-3"
+                                            />
+                                            <span>N.A.</span>
+                                          </label>
+                                        </div>
+                                      )}
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        disabled={isReadOnly || isNA}
+                                        value={isNA ? '' : fields[key] || ''}
+                                        placeholder={isNA ? 'N.A.' : r.unit}
+                                        onChange={(e) => updateSection8({ [key]: e.target.value })}
+                                        className={`w-full h-[34px] rounded-md border px-2 text-sm ${
+                                          isNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                        } ${hideNA && section8Errors.indusFlatAct_BUA ? 'border-red-500 ring-1 ring-red-400' : ''}`}
+                                      />
+                                      {hideNA && section8Errors.indusFlatAct_BUA && (
+                                        <p className="text-[10px] font-medium text-red-700">{section8Errors.indusFlatAct_BUA}</p>
+                                      )}
+                                    </td>
+                                  );
+                                })}
+                              </tr>
+                            ))}
+
+                            {/* R084 Flat/Shop/ value (auto-calc) */}
+                            <tr>
+                              <td className="p-2 border-r border-[#C026D3]/30 font-semibold">Flat/Shop/ value (as per approved area)</td>
+                              {(['App', 'Act'] as const).map((side) => {
+                                const key = `indusFlatVal${side}`;
+                                const editKey = `${key}EditOn`;
+                                return (
+                                  <td key={side} className={`p-2 space-y-1 ${side === 'App' ? 'border-r border-[#C026D3]/30' : ''}`}>
+                                    <div className="flex justify-end">
+                                      <IndusEditSwitch
+                                        checked={Boolean(fields[editKey])}
+                                        onToggle={(n) => updateSection8({ [editKey]: n })}
+                                        showReset={Boolean(fields[editKey])}
+                                        onReset={() => updateSection8({ [editKey]: false })}
+                                        disabled={isReadOnly}
+                                      />
                                     </div>
-                                  )
-                                }
-                              <IndusPrefillFieldWrapper
-                                    id={`indus-9-app-${idx}`}
-                                    locked={!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat' && !d.appEditOn}
-                                    editOn={!rowNA && isSyncedApp && Boolean(d.appEditOn)}
-                                    tooltip={isSyncedApp ? `Prefill from section 8a, "${d.detail} - Approved Area"` : ''}
-                                    showLockIcon={!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat'}
-                                  >
-                                    <input
-                                      id={`indus-9-app-${idx}`}
-                                      type="text"
-                                      disabled={isReadOnly || rowNA}
-                                      readOnly={!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat' && !d.appEditOn}
-                                      value={rowNA ? 'N.A.' : d.app}
-                                      onChange={(e) => updateDevRow({ app: e.target.value })}
-                                      className={`w-full h-[32px] rounded border px-2 text-xs text-center ${rowNA
-                                          ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
-                                          : isSyncedApp && fields.indusValuationMode !== 'flat' && !d.appEditOn
-                                            ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
-                                            : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                    <IndusPrefillFieldWrapper
+                                      id={`indus-8b-val-${side}`}
+                                      locked={!fields[editKey]}
+                                      editOn={Boolean(fields[editKey])}
+                                      tooltip={`Auto calculating from (8b "Super Built up/Saleable area" ${side === 'App' ? 'Approved' : 'Actual'} || 8b "Built up area" ${side === 'App' ? 'Approved' : 'Actual'}) * 8b "Prevailing Market rate" ${side === 'App' ? 'Approved' : 'Actual'}`}
+                                      showLockIcon={true}
+                                    >
+                                      <input
+                                        id={`indus-8b-val-${side}`}
+                                        type="number"
+                                        min={0}
+                                        disabled={isReadOnly}
+                                        readOnly={!fields[editKey]}
+                                        value={fields[key] || 0}
+                                        onChange={(e) => updateSection8({ [key]: e.target.value })}
+                                        className={`w-full h-[34px] rounded-md border px-2 pr-8 text-sm font-semibold ${
+                                          !fields[editKey] ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]' : 'bg-white border-[#16A34A] text-[#111827]'
                                         }`}
+                                      />
+                                    </IndusPrefillFieldWrapper>
+                                  </td>
+                                );
+                              })}
+                            </tr>
+
+                            {/* R085 Terrace value + rate helper */}
+                            <tr>
+                              <td className="p-2 border-r border-[#C026D3]/30 space-y-1">
+                                <div className="font-semibold">Terrace</div>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  disabled={isReadOnly}
+                                  value={fields.indusFlatTerraceRate || ''}
+                                  onChange={(e) => updateSection8({ indusFlatTerraceRate: e.target.value })}
+                                  placeholder="Adopted Terrace Rate (Rs./sqft)"
+                                  className="w-full h-[30px] rounded border border-[#D1D5DB] bg-white px-2 text-xs"
+                                />
+                              </td>
+                              <td className="p-2 border-r border-[#C026D3]/30">
+                                <input type="text" readOnly value={fields.indusFlatApp_TerraceNA ? 'N.A.' : fields.indusFlatTerrValApp || '0'} className="w-full h-[34px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-sm" />
+                              </td>
+                              <td className="p-2">
+                                <input type="text" readOnly value={fields.indusFlatAct_TerraceNA ? 'N.A.' : fields.indusFlatTerrValAct || '0'} className="w-full h-[34px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-sm" />
+                              </td>
+                            </tr>
+
+                            {/* R087 Depreciation */}
+                            <tr>
+                              <td className="p-2 border-r border-[#C026D3]/30 font-semibold">
+                                Depreciation considered (on building value)
+                                <label className="ml-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer">
+                                  <input type="checkbox" checked={Boolean(fields.indusFlatDepNA)} disabled={isReadOnly} onChange={(e) => updateSection8({ indusFlatDepNA: e.target.checked })} className="w-3 h-3" />
+                                  <span>N.A.</span>
+                                </label>
+                              </td>
+                              <td className="p-2 border-r border-[#C026D3]/30">
+                                <input type="number" min={0} max={100} disabled={isReadOnly || Boolean(fields.indusFlatDepNA)} value={fields.indusFlatDepNA ? '' : fields.indusFlatDepPct} placeholder="% (0–100)" onChange={(e) => updateSection8({ indusFlatDepPct: e.target.value })} className="w-full h-[34px] rounded border border-[#D1D5DB] bg-white px-2 text-sm" />
+                              </td>
+                              <td className="p-2">
+                                <input type="text" readOnly value={fields.indusFlatDepNA ? 'N.A.' : fields.indusFlatDepAmt || '0'} className="w-full h-[34px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-sm" />
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* C19: Flat / Shop FMV Summary — Light Peach (#FBD3B6 / #EA580C) */}
+                    <div
+                      className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                      style={{ backgroundColor: '#FBD3B6', border: '1px solid #EA580C', borderLeftWidth: '4px' }}
+                    >
+                      <div className="text-sm font-bold uppercase tracking-wider border-b border-[#EA580C]/40 pb-2">
+                        Flat / Shop FMV Summary (C19)
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                        <div className="rounded bg-white/80 border border-[#EA580C]/40 p-3">
+                          <span className="text-xs font-semibold text-[#374151] block">Fair market value of the Flat Rs.</span>
+                          <span className="text-base font-bold text-[#111827]">{fields.indusFlatFMV}</span>
+                        </div>
+                        <div className="rounded bg-white/80 border border-[#EA580C]/40 p-3">
+                          <span className="text-xs font-semibold text-[#374151] block">Fair market value of the Terrace Rs.</span>
+                          <span className="text-base font-bold text-[#111827]">{fields.indusTerraceFMV}</span>
+                        </div>
+                      </div>
+                      <div className="rounded bg-white/90 border border-[#EA580C] p-3 flex flex-wrap justify-between items-center gap-2">
+                        <span className="text-sm font-extrabold">Fair market value of the property Rs.</span>
+                        <div className="text-right">
+                          <div className="text-lg font-extrabold text-[#9A3412]">{fields.indusPropertyFMVFlat}</div>
+                          <div className="text-[11px] font-medium italic text-[#7C2D12]">{rupeesInWords(fields.indusPropertyFMVFlatNum || 0)}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* C20: c. Remarks — Light Lavender (#E6E6FA / #818CF8) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-2"
+                style={{ backgroundColor: '#E6E6FA', border: '1px solid #818CF8', borderLeftWidth: '4px' }}
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-[#818CF8]/40 pb-2">
+                  <label htmlFor="indus-8c-remarks" className="text-sm font-bold text-[#111827]">
+                    c. Remarks
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(fields.indusValuationRemarksNA)}
+                      disabled={isReadOnly}
+                      onChange={(e) =>
+                        updateSection8({
+                          indusValuationRemarksNA: e.target.checked,
+                          indusValuationRemarks: e.target.checked ? 'NA' : '',
+                        })
+                      }
+                      className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                    />
+                    <span>N.A.</span>
+                  </label>
+                </div>
+                <IndusAutoTextarea
+                  id="indus-8c-remarks"
+                  ariaLabel="Valuation Remarks"
+                  minRows={2}
+                  value={fields.indusValuationRemarksNA ? 'NA' : fields.indusValuationRemarks || ''}
+                  disabled={isReadOnly || Boolean(fields.indusValuationRemarksNA)}
+                  placeholder="Enter valuation remarks (e.g. extra ACC roofing details)"
+                  onChange={(val) => updateSection8({ indusValuationRemarks: val })}
+                  className={
+                    fields.indusValuationRemarksNA
+                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                      : 'bg-white border-[#D1D5DB] text-[#111827]'
+                  }
+                />
+              </div>
+            </div>
+          </Section>
+
+          {/* Section 9: SPECIFIC DETAILS OF DEVIATION AT SITE (Containers C21 & C22) */}
+          <Section id="section-9" title="Deviation Details" number={9}>
+            <div className="space-y-5">
+              {/* Container C21: Deviation Table — Light Sage (#D8ECDC / #4D9B6A) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                style={{ backgroundColor: '#D8ECDC', border: '1px solid #4D9B6A', borderLeftWidth: '4px' }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#4D9B6A]/40 pb-2">
+                  <span className="text-sm font-bold uppercase tracking-wider text-[#111827]">
+                    SPECIFIC DETAILS OF DEVIATION AT SITE
+                  </span>
+                  {fields.indusValuationMode === 'flat' && (
+                    <span className="text-[11px] font-semibold text-amber-900 bg-amber-100 border border-amber-400 rounded px-2 py-0.5">
+                      Valuation Mode is 8b (Flat/Shop) — enter manually or mark inapplicable rows N.A.
+                    </span>
+                  )}
+                </div>
+
+                <div className="overflow-x-auto rounded-md border border-[#4D9B6A]/60 bg-white/85">
+                  <table className="w-full text-left border-collapse min-w-[820px] text-xs">
+                    <thead>
+                      <tr className="bg-[#E6F4EA] border-b border-[#4D9B6A]/60 text-[11px] font-bold uppercase text-[#111827]">
+                        <th className="p-2 border-r border-[#4D9B6A]/40 w-[26%]">Detail</th>
+                        <th className="p-2 border-r border-[#4D9B6A]/40 w-[18%] text-center">As Per Approved</th>
+                        <th className="p-2 border-r border-[#4D9B6A]/40 w-[18%] text-center">As per Site</th>
+                        <th className="p-2 border-r border-[#4D9B6A]/40 w-[19%] text-center">Deviation in Sqft</th>
+                        <th className="p-2 w-[19%] text-center">Percentage of deviation</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#4D9B6A]/40">
+                      {(fields.indusDeviationRows || []).map((d: any, idx: number) => {
+                        const updateDevRow = (patch: Record<string, any>) => {
+                          const copy = [...(fields.indusDeviationRows || [])];
+                          copy[idx] = { ...copy[idx], ...patch };
+                          updateSection9({ indusDeviationRows: copy });
+                        };
+                        const isCount = d.kind === 'count';
+                        const isSyncedApp = d.sourceKind === 'land_8a' || d.sourceKind === 'total_bua_8a' || d.sourceKind === 'floor_8a';
+                        const isSyncedSite = isSyncedApp || d.sourceKind === 'floors_5m';
+                        const rowNA = Boolean(d.rowNA);
+                        const devMeta = calcDevVal(d.app, d.site, d.kind);
+                        const devColor =
+                          rowNA || isCount
+                            ? 'text-[#111827]'
+                            : devMeta.devNum < 0
+                              ? 'text-amber-700 font-semibold'
+                              : devMeta.devNum > 0
+                                ? 'text-red-700 font-semibold'
+                                : 'text-[#111827]';
+
+                        return (
+                          <tr key={`${d.detail}-${idx}`} className={rowNA ? 'bg-[#F3F4F6]/80 align-top' : 'align-top'}>
+                            <td className="p-2 border-r border-[#4D9B6A]/40 font-semibold">
+                              <div className="flex items-center justify-between gap-2">
+                                <span>{d.detail}</span>
+                                {(['Basement', 'Ground Floor', 'First Floor', 'Second Floor', 'FSI', 'Plot Coverage'].includes(d.detail) || d.floorIdx >= 0) && (
+                                  <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={rowNA}
+                                      disabled={isReadOnly}
+                                      onChange={(e) => updateDevRow({ rowNA: e.target.checked, appEditOn: false, siteEditOn: false, devEditOn: false, pctEditOn: false })}
+                                      className="w-3 h-3"
                                     />
-                                  </IndusPrefillFieldWrapper>
+                                    <span>N.A.</span>
+                                  </label>
+                                )}
+                              </div>
                             </td>
 
-                            {/* As per Site */ }
-                              < td className = "p-2 border-r border-[#4D9B6A]/40 space-y-1" >
+                            {/* As Per Approved */}
+                            <td className="p-2 border-r border-[#4D9B6A]/40 space-y-1">
+                              {!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat' && (
+                                <div className="flex justify-end">
+                                  <IndusEditSwitch
+                                    checked={Boolean(d.appEditOn)}
+                                    onToggle={(n) => updateDevRow({ appEditOn: n })}
+                                    showReset={Boolean(d.appEditOn)}
+                                    onReset={() => updateDevRow({ appEditOn: false })}
+                                    disabled={isReadOnly}
+                                  />
+                                </div>
+                              )}
+                              <IndusPrefillFieldWrapper
+                                id={`indus-9-app-${idx}`}
+                                locked={!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat' && !d.appEditOn}
+                                editOn={!rowNA && isSyncedApp && Boolean(d.appEditOn)}
+                                tooltip={isSyncedApp ? `Prefill from section 8a, "${d.detail} - Approved Area"` : ''}
+                                showLockIcon={!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat'}
+                              >
+                                <input
+                                  id={`indus-9-app-${idx}`}
+                                  type="text"
+                                  disabled={isReadOnly || rowNA}
+                                  readOnly={!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat' && !d.appEditOn}
+                                  value={rowNA ? 'N.A.' : d.app}
+                                  onChange={(e) => updateDevRow({ app: e.target.value })}
+                                  className={`w-full h-[32px] rounded border px-2 text-xs text-center ${
+                                    rowNA
+                                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
+                                      : isSyncedApp && fields.indusValuationMode !== 'flat' && !d.appEditOn
+                                        ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                        : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                  }`}
+                                />
+                              </IndusPrefillFieldWrapper>
+                            </td>
+
+                            {/* As per Site */}
+                            <td className="p-2 border-r border-[#4D9B6A]/40 space-y-1">
                               {!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat') && (
                                 <div className="flex justify-end">
                                   <IndusEditSwitch
@@ -10410,258 +10193,263 @@ export default function IndusIndHLLAP({
                                   />
                                 </div>
                               )}
-                            <IndusPrefillFieldWrapper
-                              id={`indus-9-site-${idx}`}
-                              locked={!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat') && !d.siteEditOn}
-                              editOn={!rowNA && isSyncedSite && Boolean(d.siteEditOn)}
-                              tooltip={
-                                d.sourceKind === 'floors_5m'
-                                  ? 'Auto calculating from COUNT(5.M active/checked floor rows)'
-                                  : isSyncedApp
-                                    ? `Prefill from section 8a, "${d.detail} - Actual area"`
-                                    : ''
-                              }
-                              showLockIcon={!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat')}
-                            >
-                              <input
+                              <IndusPrefillFieldWrapper
                                 id={`indus-9-site-${idx}`}
-                                type="text"
-                                disabled={isReadOnly || rowNA}
-                                readOnly={!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat') && !d.siteEditOn}
-                                value={rowNA ? 'N.A.' : d.site}
-                                onChange={(e) => updateDevRow({ site: e.target.value })}
-                                className={`w-full h-[32px] rounded border px-2 text-xs text-center ${rowNA
-                                    ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
-                                    : isSyncedSite && !d.siteEditOn
-                                      ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
-                                      : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                locked={!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat') && !d.siteEditOn}
+                                editOn={!rowNA && isSyncedSite && Boolean(d.siteEditOn)}
+                                tooltip={
+                                  d.sourceKind === 'floors_5m'
+                                    ? 'Auto calculating from COUNT(5.M active/checked floor rows)'
+                                    : isSyncedApp
+                                      ? `Prefill from section 8a, "${d.detail} - Actual area"`
+                                      : ''
+                                }
+                                showLockIcon={!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat')}
+                              >
+                                <input
+                                  id={`indus-9-site-${idx}`}
+                                  type="text"
+                                  disabled={isReadOnly || rowNA}
+                                  readOnly={!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat') && !d.siteEditOn}
+                                  value={rowNA ? 'N.A.' : d.site}
+                                  onChange={(e) => updateDevRow({ site: e.target.value })}
+                                  className={`w-full h-[32px] rounded border px-2 text-xs text-center ${
+                                    rowNA
+                                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
+                                      : isSyncedSite && !d.siteEditOn
+                                        ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                        : 'bg-white border-[#D1D5DB] text-[#111827]'
                                   }`}
-                              />
-                            </IndusPrefillFieldWrapper>
-                          </td>
-
-                          {/* Deviation */}
-                          <td className="p-2 border-r border-[#4D9B6A]/40 space-y-1">
-                            {!rowNA && !isCount && (
-                              <div className="flex justify-end">
-                                <IndusEditSwitch
-                                  checked={Boolean(d.devEditOn)}
-                                  onToggle={(n) => updateDevRow({ devEditOn: n })}
-                                  showReset={Boolean(d.devEditOn)}
-                                  onReset={() => updateDevRow({ devEditOn: false })}
-                                  disabled={isReadOnly}
                                 />
-                              </div>
-                            )}
-                            <IndusPrefillFieldWrapper
-                              id={`indus-9-dev-${idx}`}
-                              locked={!rowNA && !isCount && !d.devEditOn}
-                              editOn={!rowNA && !isCount && Boolean(d.devEditOn)}
-                              tooltip={!rowNA && !isCount ? 'Auto calculating from As per Site - As Per Approved' : ''}
-                              showLockIcon={!rowNA && !isCount}
-                            >
-                              <input
-                                id={`indus-9-dev-${idx}`}
-                                type="text"
-                                disabled={isReadOnly || rowNA || isCount}
-                                readOnly={!rowNA && !isCount && !d.devEditOn}
-                                value={rowNA ? 'N.A.' : isCount ? '-' : d.dev}
-                                onChange={(e) => updateDevRow({ dev: e.target.value })}
-                                className={`w-full h-[32px] rounded border px-2 text-xs text-center ${devColor} ${rowNA || isCount
-                                    ? 'bg-[#F3F4F6] border-[#D1D5DB]'
-                                    : !d.devEditOn
-                                      ? 'bg-[#F9FAFB] border-[#D1D5DB]'
-                                      : 'bg-white border-[#16A34A]'
-                                  }`}
-                              />
-                            </IndusPrefillFieldWrapper>
-                          </td>
+                              </IndusPrefillFieldWrapper>
+                            </td>
 
-                          {/* Percentage */}
-                          <td className="p-2 space-y-1">
-                            {!rowNA && (
-                              <div className="flex items-center justify-between gap-1">
-                                <IndusEditSwitch
-                                  checked={Boolean(d.pctEditOn)}
-                                  onToggle={(n) => updateDevRow({ pctEditOn: n })}
-                                  showReset={Boolean(d.pctEditOn)}
-                                  onReset={() => updateDevRow({ pctEditOn: false })}
-                                  disabled={isReadOnly}
-                                />
-                                <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer">
-                                  <input
-                                    type="checkbox"
-                                    checked={Boolean(d.pctNA)}
+                            {/* Deviation */}
+                            <td className="p-2 border-r border-[#4D9B6A]/40 space-y-1">
+                              {!rowNA && !isCount && (
+                                <div className="flex justify-end">
+                                  <IndusEditSwitch
+                                    checked={Boolean(d.devEditOn)}
+                                    onToggle={(n) => updateDevRow({ devEditOn: n })}
+                                    showReset={Boolean(d.devEditOn)}
+                                    onReset={() => updateDevRow({ devEditOn: false })}
                                     disabled={isReadOnly}
-                                    onChange={(e) => updateDevRow({ pctNA: e.target.checked, pctEditOn: true, pct: e.target.checked ? 'NA' : '' })}
-                                    className="w-3 h-3"
                                   />
-                                  <span>N.A.</span>
-                                </label>
-                              </div>
-                            )}
-                            <IndusPrefillFieldWrapper
-                              id={`indus-9-pct-${idx}`}
-                              locked={!rowNA && !d.pctNA && !d.pctEditOn}
-                              editOn={!rowNA && !d.pctNA && Boolean(d.pctEditOn)}
-                              tooltip={!rowNA && !d.pctNA ? 'Auto calculating from (As Per Approved == 0 ? "NA" : ((As per Site - As Per Approved) / As Per Approved) * 100)' : ''}
-                              showLockIcon={!rowNA && !d.pctNA}
-                            >
-                              <input
-                                id={`indus-9-pct-${idx}`}
-                                type="text"
-                                disabled={isReadOnly || rowNA || Boolean(d.pctNA)}
-                                readOnly={!rowNA && !d.pctNA && !d.pctEditOn}
-                                value={rowNA ? 'N.A.' : d.pctNA ? 'NA' : d.pct}
-                                onChange={(e) => updateDevRow({ pct: e.target.value })}
-                                className={`w-full h-[32px] rounded border px-2 text-xs text-center ${devColor} ${rowNA || d.pctNA
-                                    ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
-                                    : !d.pctEditOn
-                                      ? 'bg-[#F9FAFB] border-[#D1D5DB]'
-                                      : 'bg-white border-[#16A34A]'
+                                </div>
+                              )}
+                              <IndusPrefillFieldWrapper
+                                id={`indus-9-dev-${idx}`}
+                                locked={!rowNA && !isCount && !d.devEditOn}
+                                editOn={!rowNA && !isCount && Boolean(d.devEditOn)}
+                                tooltip={!rowNA && !isCount ? 'Auto calculating from As per Site - As Per Approved' : ''}
+                                showLockIcon={!rowNA && !isCount}
+                              >
+                                <input
+                                  id={`indus-9-dev-${idx}`}
+                                  type="text"
+                                  disabled={isReadOnly || rowNA || isCount}
+                                  readOnly={!rowNA && !isCount && !d.devEditOn}
+                                  value={rowNA ? 'N.A.' : isCount ? '-' : d.dev}
+                                  onChange={(e) => updateDevRow({ dev: e.target.value })}
+                                  className={`w-full h-[32px] rounded border px-2 text-xs text-center ${devColor} ${
+                                    rowNA || isCount
+                                      ? 'bg-[#F3F4F6] border-[#D1D5DB]'
+                                      : !d.devEditOn
+                                        ? 'bg-[#F9FAFB] border-[#D1D5DB]'
+                                        : 'bg-white border-[#16A34A]'
                                   }`}
-                              />
-                            </IndusPrefillFieldWrapper>
-                          </td>
-                        </tr>
+                                />
+                              </IndusPrefillFieldWrapper>
+                            </td>
+
+                            {/* Percentage */}
+                            <td className="p-2 space-y-1">
+                              {!rowNA && (
+                                <div className="flex items-center justify-between gap-1">
+                                  <IndusEditSwitch
+                                    checked={Boolean(d.pctEditOn)}
+                                    onToggle={(n) => updateDevRow({ pctEditOn: n })}
+                                    showReset={Boolean(d.pctEditOn)}
+                                    onReset={() => updateDevRow({ pctEditOn: false })}
+                                    disabled={isReadOnly}
+                                  />
+                                  <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={Boolean(d.pctNA)}
+                                      disabled={isReadOnly}
+                                      onChange={(e) => updateDevRow({ pctNA: e.target.checked, pctEditOn: true, pct: e.target.checked ? 'NA' : '' })}
+                                      className="w-3 h-3"
+                                    />
+                                    <span>N.A.</span>
+                                  </label>
+                                </div>
+                              )}
+                              <IndusPrefillFieldWrapper
+                                id={`indus-9-pct-${idx}`}
+                                locked={!rowNA && !d.pctNA && !d.pctEditOn}
+                                editOn={!rowNA && !d.pctNA && Boolean(d.pctEditOn)}
+                                tooltip={!rowNA && !d.pctNA ? 'Auto calculating from (As Per Approved == 0 ? "NA" : ((As per Site - As Per Approved) / As Per Approved) * 100)' : ''}
+                                showLockIcon={!rowNA && !d.pctNA}
+                              >
+                                <input
+                                  id={`indus-9-pct-${idx}`}
+                                  type="text"
+                                  disabled={isReadOnly || rowNA || Boolean(d.pctNA)}
+                                  readOnly={!rowNA && !d.pctNA && !d.pctEditOn}
+                                  value={rowNA ? 'N.A.' : d.pctNA ? 'NA' : d.pct}
+                                  onChange={(e) => updateDevRow({ pct: e.target.value })}
+                                  className={`w-full h-[32px] rounded border px-2 text-xs text-center ${devColor} ${
+                                    rowNA || d.pctNA
+                                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
+                                      : !d.pctEditOn
+                                        ? 'bg-[#F9FAFB] border-[#D1D5DB]'
+                                        : 'bg-white border-[#16A34A]'
+                                  }`}
+                                />
+                              </IndusPrefillFieldWrapper>
+                            </td>
+                          </tr>
                         );
                       })}
 
-                        {/* R105 Setbacks Sub-Header */}
-                        <tr className="bg-[#E6F4EA] font-bold">
-                          <td className="p-2 border-r border-[#4D9B6A]/40">Setbacks:</td>
-                          <td className="p-2 border-r border-[#4D9B6A]/40" colSpan={2}>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={Boolean(fields.indusSetbacksNA)}
-                                  disabled={isReadOnly}
-                                  onChange={(e) =>
-                                    updateSection9({
-                                      indusSetbacksNA: e.target.checked,
-                                      indusSetbackPlanNoteEditOn: false,
-                                      indusSetbackRows: buildDefaultSetbackRows(fields.indusSetbackRows).map((s) => ({
-                                        ...s,
-                                        rowNA: e.target.checked,
-                                      })),
-                                    })
-                                  }
-                                  className="w-3.5 h-3.5"
-                                />
-                                <span>Plan details not provided (Setbacks N.A.)</span>
-                              </label>
-                              {!fields.indusSetbacksNA && (
-                                <div className="inline-flex rounded overflow-hidden border border-[#4D9B6A]/60 text-[10px]">
-                                  {(['ft', 'm'] as const).map((u) => (
-                                    <button
-                                      key={u}
-                                      type="button"
-                                      disabled={isReadOnly}
-                                      onClick={() => updateSection9({ indusSetbackUnit: u })}
-                                      className={`px-2 py-0.5 font-bold cursor-pointer ${fields.indusSetbackUnit === u
-                                          ? 'bg-[#4D9B6A] text-white'
-                                          : 'bg-white text-[#374151]'
-                                        }`}
-                                    >
-                                      {u}
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          </td>
-                          <td className="p-2" colSpan={2}>
-                            <div className="flex items-center gap-2">
-                              <IndusPrefillFieldWrapper
-                                id="indus-9-sb-note"
-                                locked={Boolean(fields.indusSetbacksNA) && !fields.indusSetbackPlanNoteEditOn}
-                                editOn={Boolean(fields.indusSetbacksNA) && Boolean(fields.indusSetbackPlanNoteEditOn)}
-                                tooltip={fields.indusSetbacksNA ? 'Auto calculating from (R105 checkbox == checked ? "Plan details not provided" : "")' : ''}
-                                showLockIcon={Boolean(fields.indusSetbacksNA)}
-                              >
-                                <input
-                                  id="indus-9-sb-note"
-                                  type="text"
-                                  disabled={isReadOnly}
-                                  readOnly={Boolean(fields.indusSetbacksNA) && !fields.indusSetbackPlanNoteEditOn}
-                                  value={fields.indusSetbackPlanNote || ''}
-                                  placeholder="Setbacks status note"
-                                  onChange={(e) => updateSection9({ indusSetbackPlanNote: e.target.value })}
-                                  className={`w-full h-[30px] rounded border px-2 text-xs font-normal ${fields.indusSetbacksNA && !fields.indusSetbackPlanNoteEditOn
-                                      ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
-                                      : 'bg-white border-[#D1D5DB] text-[#111827]'
+                      {/* R105 Setbacks Sub-Header */}
+                      <tr className="bg-[#E6F4EA] font-bold">
+                        <td className="p-2 border-r border-[#4D9B6A]/40">Setbacks:</td>
+                        <td className="p-2 border-r border-[#4D9B6A]/40" colSpan={2}>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(fields.indusSetbacksNA)}
+                                disabled={isReadOnly}
+                                onChange={(e) =>
+                                  updateSection9({
+                                    indusSetbacksNA: e.target.checked,
+                                    indusSetbackPlanNoteEditOn: false,
+                                    indusSetbackRows: buildDefaultSetbackRows(fields.indusSetbackRows).map((s) => ({
+                                      ...s,
+                                      rowNA: e.target.checked,
+                                    })),
+                                  })
+                                }
+                                className="w-3.5 h-3.5"
+                              />
+                              <span>Plan details not provided (Setbacks N.A.)</span>
+                            </label>
+                            {!fields.indusSetbacksNA && (
+                              <div className="inline-flex rounded overflow-hidden border border-[#4D9B6A]/60 text-[10px]">
+                                {(['ft', 'm'] as const).map((u) => (
+                                  <button
+                                    key={u}
+                                    type="button"
+                                    disabled={isReadOnly}
+                                    onClick={() => updateSection9({ indusSetbackUnit: u })}
+                                    className={`px-2 py-0.5 font-bold cursor-pointer ${
+                                      fields.indusSetbackUnit === u
+                                        ? 'bg-[#4D9B6A] text-white'
+                                        : 'bg-white text-[#374151]'
                                     }`}
-                                />
-                              </IndusPrefillFieldWrapper>
-                              {Boolean(fields.indusSetbacksNA) && (
-                                <IndusEditSwitch
-                                  checked={Boolean(fields.indusSetbackPlanNoteEditOn)}
-                                  onToggle={(n) => updateSection9({ indusSetbackPlanNoteEditOn: n })}
-                                  showReset={Boolean(fields.indusSetbackPlanNoteEditOn)}
-                                  onReset={() => updateSection9({ indusSetbackPlanNoteEditOn: false })}
-                                  disabled={isReadOnly}
-                                />
-                              )}
-                            </div>
-                          </td>
-                        </tr>
+                                  >
+                                    {u}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td className="p-2" colSpan={2}>
+                          <div className="flex items-center gap-2">
+                            <IndusPrefillFieldWrapper
+                              id="indus-9-sb-note"
+                              locked={Boolean(fields.indusSetbacksNA) && !fields.indusSetbackPlanNoteEditOn}
+                              editOn={Boolean(fields.indusSetbacksNA) && Boolean(fields.indusSetbackPlanNoteEditOn)}
+                              tooltip={fields.indusSetbacksNA ? 'Auto calculating from (R105 checkbox == checked ? "Plan details not provided" : "")' : ''}
+                              showLockIcon={Boolean(fields.indusSetbacksNA)}
+                            >
+                              <input
+                                id="indus-9-sb-note"
+                                type="text"
+                                disabled={isReadOnly}
+                                readOnly={Boolean(fields.indusSetbacksNA) && !fields.indusSetbackPlanNoteEditOn}
+                                value={fields.indusSetbackPlanNote || ''}
+                                placeholder="Setbacks status note"
+                                onChange={(e) => updateSection9({ indusSetbackPlanNote: e.target.value })}
+                                className={`w-full h-[30px] rounded border px-2 text-xs font-normal ${
+                                  fields.indusSetbacksNA && !fields.indusSetbackPlanNoteEditOn
+                                    ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                    : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                }`}
+                              />
+                            </IndusPrefillFieldWrapper>
+                            {Boolean(fields.indusSetbacksNA) && (
+                              <IndusEditSwitch
+                                checked={Boolean(fields.indusSetbackPlanNoteEditOn)}
+                                onToggle={(n) => updateSection9({ indusSetbackPlanNoteEditOn: n })}
+                                showReset={Boolean(fields.indusSetbackPlanNoteEditOn)}
+                                onReset={() => updateSection9({ indusSetbackPlanNoteEditOn: false })}
+                                disabled={isReadOnly}
+                              />
+                            )}
+                          </div>
+                        </td>
+                      </tr>
 
-                        {/* R106–R109 Front / Rear / Left / Right */}
-                        {(fields.indusSetbackRows || []).map((sb: any, sIdx: number) => {
-                          const rowNA = Boolean(fields.indusSetbacksNA) || Boolean(sb.rowNA);
-                          const updateSb = (patch: Record<string, any>) => {
-                            const copy = [...(fields.indusSetbackRows || [])];
-                            copy[sIdx] = { ...copy[sIdx], ...patch };
-                            updateSection9({ indusSetbackRows: copy });
-                          };
-                          return (
-                            <tr key={sb.side} className={rowNA ? 'bg-[#F3F4F6]/80' : ''}>
-                              <td className="p-2 border-r border-[#4D9B6A]/40 font-medium pl-5">{sb.side}</td>
-                              <td className="p-2 border-r border-[#4D9B6A]/40">
-                                <input
-                                  type="text"
-                                  disabled={isReadOnly || rowNA}
-                                  value={rowNA ? 'N.A.' : sb.app}
-                                  placeholder={fields.indusSetbackUnit || 'ft'}
-                                  onChange={(e) => updateSb({ app: e.target.value })}
-                                  className={`w-full h-[30px] rounded border px-2 text-xs text-center ${rowNA ? 'bg-[#F3F4F6] text-[#6B7280]' : 'bg-white'}`}
-                                />
-                              </td>
-                              <td className="p-2 border-r border-[#4D9B6A]/40">
-                                <input
-                                  type="text"
-                                  disabled={isReadOnly || rowNA}
-                                  value={rowNA ? 'N.A.' : sb.site}
-                                  placeholder={fields.indusSetbackUnit || 'ft'}
-                                  onChange={(e) => updateSb({ site: e.target.value })}
-                                  className={`w-full h-[30px] rounded border px-2 text-xs text-center ${rowNA ? 'bg-[#F3F4F6] text-[#6B7280]' : 'bg-white'}`}
-                                />
-                              </td>
-                              <td className="p-2 border-r border-[#4D9B6A]/40">
-                                <input
-                                  type="text"
-                                  readOnly
-                                  disabled={rowNA}
-                                  value={rowNA ? 'N.A.' : sb.dev}
-                                  className="w-full h-[30px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-xs text-center"
-                                />
-                              </td>
-                              <td className="p-2">
-                                <input
-                                  type="text"
-                                  readOnly
-                                  disabled={rowNA}
-                                  value={rowNA ? 'N.A.' : sb.pct}
-                                  className="w-full h-[30px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-xs text-center"
-                                />
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                      {/* R106–R109 Front / Rear / Left / Right */}
+                      {(fields.indusSetbackRows || []).map((sb: any, sIdx: number) => {
+                        const rowNA = Boolean(fields.indusSetbacksNA) || Boolean(sb.rowNA);
+                        const updateSb = (patch: Record<string, any>) => {
+                          const copy = [...(fields.indusSetbackRows || [])];
+                          copy[sIdx] = { ...copy[sIdx], ...patch };
+                          updateSection9({ indusSetbackRows: copy });
+                        };
+                        return (
+                          <tr key={sb.side} className={rowNA ? 'bg-[#F3F4F6]/80' : ''}>
+                            <td className="p-2 border-r border-[#4D9B6A]/40 font-medium pl-5">{sb.side}</td>
+                            <td className="p-2 border-r border-[#4D9B6A]/40">
+                              <input
+                                type="text"
+                                disabled={isReadOnly || rowNA}
+                                value={rowNA ? 'N.A.' : sb.app}
+                                placeholder={fields.indusSetbackUnit || 'ft'}
+                                onChange={(e) => updateSb({ app: e.target.value })}
+                                className={`w-full h-[30px] rounded border px-2 text-xs text-center ${rowNA ? 'bg-[#F3F4F6] text-[#6B7280]' : 'bg-white'}`}
+                              />
+                            </td>
+                            <td className="p-2 border-r border-[#4D9B6A]/40">
+                              <input
+                                type="text"
+                                disabled={isReadOnly || rowNA}
+                                value={rowNA ? 'N.A.' : sb.site}
+                                placeholder={fields.indusSetbackUnit || 'ft'}
+                                onChange={(e) => updateSb({ site: e.target.value })}
+                                className={`w-full h-[30px] rounded border px-2 text-xs text-center ${rowNA ? 'bg-[#F3F4F6] text-[#6B7280]' : 'bg-white'}`}
+                              />
+                            </td>
+                            <td className="p-2 border-r border-[#4D9B6A]/40">
+                              <input
+                                type="text"
+                                readOnly
+                                disabled={rowNA}
+                                value={rowNA ? 'N.A.' : sb.dev}
+                                className="w-full h-[30px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-xs text-center"
+                              />
+                            </td>
+                            <td className="p-2">
+                              <input
+                                type="text"
+                                readOnly
+                                disabled={rowNA}
+                                value={rowNA ? 'N.A.' : sb.pct}
+                                className="w-full h-[30px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-xs text-center"
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
               {/* Container C22: Remarks : Block — Light Coral (#F9C6B8 / #DC4A30) */}
@@ -10698,10 +10486,11 @@ export default function IndusIndHLLAP({
                     readOnly={!fields.indusSynthesizedRemarksEditOn}
                     placeholder="Auto-drafted narrative summary..."
                     onChange={(val) => updateSection9({ indusSynthesizedRemarks: val })}
-                    className={`pr-9 text-justify ${!fields.indusSynthesizedRemarksEditOn
+                    className={`pr-9 text-justify ${
+                      !fields.indusSynthesizedRemarksEditOn
                         ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                         : 'bg-white border-[#16A34A] text-[#111827]'
-                      }`}
+                    }`}
                   />
                 </IndusPrefillFieldWrapper>
               </div>
@@ -10820,10 +10609,11 @@ export default function IndusIndHLLAP({
                             onChange={(e) =>
                               updateSection10({ indusDeclFMVNum: Math.round(toNum0(e.target.value)) })
                             }
-                            className={`flex-1 min-w-0 h-[38px] border px-3 text-sm font-bold text-right focus:outline-none ${fields.indusDeclFMVEditOn && !isReadOnly
+                            className={`flex-1 min-w-0 h-[38px] border px-3 text-sm font-bold text-right focus:outline-none ${
+                              fields.indusDeclFMVEditOn && !isReadOnly
                                 ? 'bg-white border-[#16A34A] text-[#111827]'
                                 : 'bg-[#F9FAFB] border-[#D1D5DB] text-[#111827]'
-                              }`}
+                            }`}
                           />
                           <span className="inline-flex items-center h-[38px] px-2.5 rounded-r border border-l-0 border-[#D1D5DB] bg-[#F3F4F6] text-xs font-semibold text-[#374151]">
                             /-
@@ -10877,10 +10667,11 @@ export default function IndusIndHLLAP({
                         value={fields.indusFMVWords || ''}
                         placeholder="(Rupees Zero Only)"
                         onChange={(val) => updateSection10({ indusFMVWords: val })}
-                        className={`w-full rounded border px-3 py-2 text-sm font-bold resize-y focus:outline-none ${fields.indusDeclFMVWordsEditOn && !isReadOnly
+                        className={`w-full rounded border px-3 py-2 text-sm font-bold resize-y focus:outline-none ${
+                          fields.indusDeclFMVWordsEditOn && !isReadOnly
                             ? 'bg-white border-[#16A34A] text-[#111827]'
                             : 'bg-[#F9FAFB] border-[#D1D5DB] text-[#111827]'
-                          }`}
+                        }`}
                       />
                     </IndusPrefillFieldWrapper>
                     {section10Errors.fmvWords && (
@@ -10927,10 +10718,11 @@ export default function IndusIndHLLAP({
                     value={fields.latitude ?? ''}
                     placeholder="e.g. 20.271370"
                     onChange={(e) => updateCoord11('lat', e.target.value)}
-                    className={`w-full h-[38px] rounded border px-3 text-sm font-mono focus:outline-none ${fields.indusLatCaptured && !fields.indusLatEditOn
+                    className={`w-full h-[38px] rounded border px-3 text-sm font-mono focus:outline-none ${
+                      fields.indusLatCaptured && !fields.indusLatEditOn
                         ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                         : 'bg-white border-[#0891B2] text-[#111827]'
-                      }`}
+                    }`}
                   />
                   {section11Errors.latitude && (
                     <p className="text-xs font-semibold text-red-700 print:hidden">{section11Errors.latitude}</p>
@@ -10962,10 +10754,11 @@ export default function IndusIndHLLAP({
                     value={fields.longitude ?? ''}
                     placeholder="e.g. 85.859150"
                     onChange={(e) => updateCoord11('lon', e.target.value)}
-                    className={`w-full h-[38px] rounded border px-3 text-sm font-mono focus:outline-none ${fields.indusLonCaptured && !fields.indusLonEditOn
+                    className={`w-full h-[38px] rounded border px-3 text-sm font-mono focus:outline-none ${
+                      fields.indusLonCaptured && !fields.indusLonEditOn
                         ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                         : 'bg-white border-[#0891B2] text-[#111827]'
-                      }`}
+                    }`}
                   />
                   {section11Errors.longitude && (
                     <p className="text-xs font-semibold text-red-700 print:hidden">{section11Errors.longitude}</p>
@@ -11114,10 +10907,11 @@ export default function IndusIndHLLAP({
                   tooltip="Auto calculating from renderMapSnapshot(Latitude, Longitude, includeSatelliteView)"
                 >
                   <div
-                    className={`relative w-full aspect-[1.89/1] rounded border overflow-hidden flex items-center justify-center ${customMapMode11
+                    className={`relative w-full aspect-[1.89/1] rounded border overflow-hidden flex items-center justify-center ${
+                      customMapMode11
                         ? 'border-[#16A34A] bg-white'
                         : 'border-[#111827] bg-[#F9FAFB]'
-                      }`}
+                    }`}
                     onMouseDown={(e) => {
                       if (customMapMode11 || isReadOnly || parsedLat11 === null || parsedLon11 === null) return;
                       if (fields.indusLatCaptured && !fields.indusLatEditOn) return;
@@ -11297,8 +11091,9 @@ export default function IndusIndHLLAP({
                         type="button"
                         disabled={isReadOnly}
                         onClick={() => updateField('indusPhotoGridCols', cols)}
-                        className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${photoGridCols12 === cols ? 'bg-[#9D4E88] text-white' : 'text-[#374151] hover:bg-[#FAF5F9]'
-                          }`}
+                        className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${
+                          photoGridCols12 === cols ? 'bg-[#9D4E88] text-white' : 'text-[#374151] hover:bg-[#FAF5F9]'
+                        }`}
                       >
                         {cols}
                       </button>
@@ -11322,10 +11117,11 @@ export default function IndusIndHLLAP({
                       void handleC25AddFiles(e.dataTransfer.files);
                     }
                   }}
-                  className={`rounded-md border-2 border-dashed px-4 py-3 text-center text-xs transition-colors print:hidden ${c25DragOver
+                  className={`rounded-md border-2 border-dashed px-4 py-3 text-center text-xs transition-colors print:hidden ${
+                    c25DragOver
                       ? 'border-[#9D4E88] bg-white text-[#111827]'
                       : 'border-[#9D4E88]/50 bg-white/60 text-[#374151]'
-                    }`}
+                  }`}
                 >
                   Drag &amp; drop multiple site photos here (JPG, PNG, WEBP — recommended max 10 MB each).
                 </div>
@@ -11370,7 +11166,7 @@ export default function IndusIndHLLAP({
                       ((reportDateIso && p.exifDate > reportDateIso) ||
                         (visitDateIso &&
                           Math.abs(new Date(p.exifDate).getTime() - new Date(visitDateIso).getTime()) >
-                          30 * 86400 * 1000));
+                            30 * 86400 * 1000));
                     const autoStamp = formatIndusPhotoStamp(
                       p,
                       String(fields.indusDateOfVisit || ''),
@@ -11396,8 +11192,9 @@ export default function IndusIndHLLAP({
                           }
                           setC25DragIdx(null);
                         }}
-                        className={`rounded-lg border bg-white p-3 space-y-2.5 shadow-sm transition-opacity ${p.includeInExport ? 'border-[#9D4E88]/60' : 'border-dashed border-gray-300 opacity-70'
-                          }`}
+                        className={`rounded-lg border bg-white p-3 space-y-2.5 shadow-sm transition-opacity ${
+                          p.includeInExport ? 'border-[#9D4E88]/60' : 'border-dashed border-gray-300 opacity-70'
+                        }`}
                       >
                         {/* Card Top Actions */}
                         <div className="flex items-center justify-between gap-2 print:hidden">
@@ -11518,18 +11315,19 @@ export default function IndusIndHLLAP({
                             tooltip='Auto calculating from haversineDistance(photo.exifLat, photo.exifLng, C24 "Latitude-", C24 "Longitude-")'
                           >
                             <span
-                              className={`inline-flex items-center rounded border px-2 py-0.5 text-[10px] font-semibold ${farFromPin
+                              className={`inline-flex items-center rounded border px-2 py-0.5 text-[10px] font-semibold ${
+                                farFromPin
                                   ? 'border-amber-300 bg-amber-50 text-amber-800'
                                   : distM !== null
-                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                                    : 'border-gray-200 bg-[#F9FAFB] text-[#374151]'
-                                }`}
+                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                  : 'border-gray-200 bg-[#F9FAFB] text-[#374151]'
+                              }`}
                             >
                               {farFromPin
                                 ? `EXIF GPS is ~${formatDistanceMeters(distM!)} from Section 11 pin — verify photo`
                                 : distM !== null
-                                  ? `~${formatDistanceMeters(distM)} from pin`
-                                  : 'No GPS metadata'}
+                                ? `~${formatDistanceMeters(distM)} from pin`
+                                : 'No GPS metadata'}
                             </span>
                           </IndusPrefillFieldWrapper>
                           {dateFlag && (
@@ -11581,10 +11379,11 @@ export default function IndusIndHLLAP({
                                 value={p.stampEditOn ? p.stampText || '' : autoStamp}
                                 onChange={(e) => patchPhoto({ stampText: e.target.value })}
                                 placeholder="Date / GPS watermark"
-                                className={`w-full h-[30px] rounded border px-2 text-[11px] focus:outline-none ${p.stampEditOn
+                                className={`w-full h-[30px] rounded border px-2 text-[11px] focus:outline-none ${
+                                  p.stampEditOn
                                     ? 'bg-white border-[#16A34A] text-[#111827]'
                                     : 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
-                                  }`}
+                                }`}
                               />
                             </IndusPrefillFieldWrapper>
                           )}
@@ -11631,10 +11430,11 @@ export default function IndusIndHLLAP({
                       readOnly={isReadOnly || !fields.indusFooterFirmNameEditOn}
                       value={fields.indusFooterFirmName ?? ''}
                       onChange={(e) => updateSection13({ indusFooterFirmName: e.target.value })}
-                      className={`w-full h-[36px] rounded border px-3 text-sm font-medium focus:outline-none ${fields.indusFooterFirmNameEditOn && !isReadOnly
+                      className={`w-full h-[36px] rounded border px-3 text-sm font-medium focus:outline-none ${
+                        fields.indusFooterFirmNameEditOn && !isReadOnly
                           ? 'bg-white border-[#16A34A] text-[#111827]'
                           : 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
-                        }`}
+                      }`}
                     />
                     <p className="text-[11px] text-[#374151]">
                       Signing valuer (1.F): <span className="font-semibold text-[#111827]">{fields.indusVettedByName || '-'}</span>
@@ -11846,12 +11646,13 @@ export default function IndusIndHLLAP({
                         }
                         value={toIndusISODate(fields.indusFooterDate)}
                         onChange={(e) => updateSection13({ indusFooterDate: e.target.value })}
-                        className={`w-full h-[36px] rounded border px-3 text-sm focus:outline-none ${fields.indusFooterDateSameAsReport !== false && !fields.indusFooterDateEditOn
+                        className={`w-full h-[36px] rounded border px-3 text-sm focus:outline-none ${
+                          fields.indusFooterDateSameAsReport !== false && !fields.indusFooterDateEditOn
                             ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
                             : fields.indusFooterDateEditOn
-                              ? 'bg-white border-[#16A34A] text-[#111827]'
-                              : 'bg-white border-[#D1D5DB] text-[#111827]'
-                          }`}
+                            ? 'bg-white border-[#16A34A] text-[#111827]'
+                            : 'bg-white border-[#D1D5DB] text-[#111827]'
+                        }`}
                       />
                     </IndusPrefillFieldWrapper>
                     {section13Errors.date && (
@@ -11950,7 +11751,7 @@ export default function IndusIndHLLAP({
             userRole={userRole}
             autoSaveStatus={autoSaveStatus}
             message={message}
-            loading={saving || submitting || previewing || docUploading || !!mapUploading || photoUploading}
+            loading={saving || submitting || previewing || docUploading || !!mapUploading || c25Uploading || mapUploadBusy || sigUploadBusy}
             onSaveDraft={handleSaveDraft}
             onSubmit={handleSubmit}
             onPreviewPDF={handlePreviewPDF}
