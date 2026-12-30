@@ -1,21 +1,14 @@
-import { PDFBankRenderer } from '../pdf-bank-renderer';
+/* eslint-disable @typescript-eslint/no-explicit-any -- dynamic JSON report draft fields passed to pdf-lib renderer */
+import { PDFBankRenderer, formatReportDate } from '../pdf-bank-renderer';
 import { rgb } from 'pdf-lib';
 import {
   FONT_SIZE,
-  FONT_SIZE_HEADER,
-  FONT_SIZE_TITLE,
   LINE_HEIGHT,
   BORDER_W,
-  LBL_BG,
-  OPT_BG,
-  VAL_BG,
-  BG_OPACITY,
-  hexToRgb,
   MARGIN_L,
   CONTENT_W,
 } from '../pdf-bank-renderer';
-import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue, parseSafeFloat, sumDecimals } from '../bank-input-constraints';
+import { formatIndianCurrency } from '../numberToWords';
 
 export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
   private fields: any;
@@ -37,19 +30,191 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
     return await this.save();
   }
 
-  /** Section header matching the blue-banner styling of IndusInd BBG */
-  private drawBBGSectionHeader(code: string, title: string) {
-    const codeW = 28;
-    const titleW = CONTENT_W - codeW;
+  /**
+   * Helper to draw a plain white table row (no container/label tint) with standard black borders.
+   */
+  private drawIndusBbgPlainRow(
+    cells: { text: string; width: number; bold?: boolean; align?: 'left' | 'center' | 'justify' }[]
+  ) {
+    const fontSize = FONT_SIZE;
+    const pad = 3;
+    const totalW = cells.reduce((sum, c) => sum + c.width, 0);
+    const scale = totalW > 0 && Math.abs(totalW - CONTENT_W) > 0.01 ? CONTENT_W / totalW : 1;
+
+    const scaled = cells.map((c) => {
+      const width = c.width * scale;
+      const lines = this.wrapText(
+        c.text || '',
+        Math.max(4, width - pad * 2),
+        fontSize,
+        Boolean(c.bold)
+      );
+      return { ...c, width, lines };
+    });
+
+    const maxLines = Math.max(1, ...scaled.map((c) => c.lines.length));
+    const rowH = Math.max(18, maxLines * fontSize * LINE_HEIGHT + pad * 2);
+
+    if (this.availableHeight < rowH) {
+      this.addPage();
+    } else {
+      this.checkPageBreak(rowH);
+    }
+
+    const y = this.pdfY(this.cursorY);
+    let curX = MARGIN_L;
+
+    for (const c of scaled) {
+      // Plain white fill (zero draft tint) + crisp black border
+      this.page.drawRectangle({
+        x: curX,
+        y: y - rowH,
+        width: c.width,
+        height: rowH,
+        color: rgb(1, 1, 1),
+        borderColor: rgb(0, 0, 0),
+        borderWidth: BORDER_W,
+      });
+
+      const textStartY = this.cursorY + pad + (rowH - pad * 2 - c.lines.length * fontSize * LINE_HEIGHT) / 2;
+      for (let li = 0; li < c.lines.length; li++) {
+        const lineY = this.pdfY(textStartY + li * fontSize * LINE_HEIGHT + fontSize * 0.85);
+        const font = c.bold ? this.fontBold : this.fontRegular;
+        const safeLine = this.sanitizeText(c.lines[li]);
+        if (!safeLine) continue;
+        let tx = curX + pad;
+        if (c.align === 'center') {
+          const tw = font.widthOfTextAtSize(safeLine, fontSize);
+          tx = curX + Math.max(pad, (c.width - tw) / 2);
+        }
+        this.page.drawText(safeLine, {
+          x: tx,
+          y: lineY,
+          size: fontSize,
+          font,
+          color: rgb(0, 0, 0),
+        });
+      }
+
+      curX += c.width;
+    }
+
+    this.cursorY += rowH;
+  }
+
+  /**
+   * Helper to draw a plain white outer-bordered row with left label and right value
+   * and NO internal vertical divider (matches Declaration row R116).
+   */
+  private drawIndusBbgPlainSplitRow(
+    leftText: string,
+    rightText: string,
+    options?: { leftBold?: boolean; rightBold?: boolean; rightSize?: number }
+  ) {
+    const leftSize = FONT_SIZE;
+    const rightSize = options?.rightSize ?? FONT_SIZE;
+    const pad = 4;
+    const rowH = Math.max(20, Math.max(leftSize, rightSize) * LINE_HEIGHT + pad * 2);
+
+    if (this.availableHeight < rowH) {
+      this.addPage();
+    } else {
+      this.checkPageBreak(rowH);
+    }
+
+    const y = this.pdfY(this.cursorY);
+    this.page.drawRectangle({
+      x: MARGIN_L,
+      y: y - rowH,
+      width: CONTENT_W,
+      height: rowH,
+      color: rgb(1, 1, 1),
+      borderColor: rgb(0, 0, 0),
+      borderWidth: BORDER_W,
+    });
+
+    const leftFont = options?.leftBold ? this.fontBold : this.fontRegular;
+    const rightFont = options?.rightBold ? this.fontBold : this.fontRegular;
+    const safeLeft = this.sanitizeText(leftText);
+    const safeRight = this.sanitizeText(rightText);
+
+    if (safeLeft) {
+      this.page.drawText(safeLeft, {
+        x: MARGIN_L + pad,
+        y: this.pdfY(this.cursorY + rowH / 2 + leftSize * 0.35),
+        size: leftSize,
+        font: leftFont,
+        color: rgb(0, 0, 0),
+      });
+    }
+    if (safeRight) {
+      const rw = rightFont.widthOfTextAtSize(safeRight, rightSize);
+      this.page.drawText(safeRight, {
+        x: MARGIN_L + CONTENT_W - pad - rw,
+        y: this.pdfY(this.cursorY + rowH / 2 + rightSize * 0.35),
+        size: rightSize,
+        font: rightFont,
+        color: rgb(0, 0, 0),
+      });
+    }
+
+    this.cursorY += rowH;
+  }
+
+  /**
+   * Helper to draw a plain white section header row with crisp black borders (e.g. "1", "GENERAL DETAILS")
+   */
+  private drawIndusBbgSectionHeaderPlain(num: string, title: string) {
+    const numW = 28;
+    const titleW = CONTENT_W - numW;
+    this.drawIndusBbgPlainRow([
+      { text: num, width: numW, bold: true, align: 'center' },
+      { text: title, width: titleW, bold: true },
+    ]);
+  }
+
+  /**
+   * Helper to draw a plain white labeled row with sub-bullet letter (A..F) and optional bold emphasis
+   */
+  private drawIndusBbgPlainItemRow(
+    letter: string,
+    label: string,
+    value: string,
+    valCol2?: string,
+    valCol2Width?: number,
+    options?: { labelBold?: boolean; valueBold?: boolean }
+  ) {
+    const numW = 28;
+    const labelW = 210;
+    const val2W = valCol2Width ?? (valCol2 !== undefined ? 110 : 0);
+    const val1W = CONTENT_W - numW - labelW - val2W;
+    const cols: { text: string; width: number; bold?: boolean; align?: 'left' | 'center' | 'justify' }[] = [
+      { text: letter, width: numW, bold: true, align: 'center' },
+      { text: label, width: labelW, bold: Boolean(options?.labelBold) },
+      { text: value || '-', width: val1W, bold: Boolean(options?.valueBold) },
+    ];
+    if (valCol2 !== undefined) {
+      cols.push({ text: valCol2 || '-', width: val2W, bold: Boolean(options?.valueBold) });
+    }
+    this.drawIndusBbgPlainRow(cols);
+  }
+
+  /**
+   * Helper to draw a section row with numbering (e.g. "1", "GENERAL DETAILS")
+   */
+  private drawIndusBbgSectionHeader(num: string, title: string) {
+    const numW = 28;
+    const titleW = CONTENT_W - numW;
 
     this.drawKeyValueRow([
       {
-        label: code,
+        label: num,
         value: '',
-        labelWidth: codeW,
+        labelWidth: numW,
         valueWidth: 0,
         labelBold: true,
         highlight: true,
+        hideBottom: false,
       },
       {
         label: title,
@@ -58,512 +223,1157 @@ export class PDFIndusIndBBGRenderer extends PDFBankRenderer {
         valueWidth: 0,
         labelBold: true,
         highlight: true,
+        hideBottom: false,
       },
     ]);
   }
 
-  /** Standard numbered row under section */
-  private drawBBGRow(num: string | number, label: string, value: string) {
+  /**
+   * Helper to draw a labeled row under a section with sub-bullet letter (A, B, C...)
+   */
+  private drawIndusBbgRow(letter: string, label: string, value: string, valCol2?: string, valCol2Width?: number) {
     const numW = 28;
-    const labelW = 220;
-    const valW = CONTENT_W - numW - labelW;
+    const val2W = valCol2Width ?? (valCol2 !== undefined ? 110 : 0);
+    const labelW = 210;
+    const val1W = CONTENT_W - numW - labelW - val2W;
 
-    this.drawKeyValueRow([
-      { label: String(num), value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-      { label, value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: value || '-', labelWidth: 0, valueWidth: valW },
-    ]);
+    const cols: any[] = [
+      {
+        label: letter,
+        value: '',
+        labelWidth: numW,
+        valueWidth: 0,
+        labelBold: true,
+      },
+      {
+        label: label,
+        value: '',
+        labelWidth: labelW,
+        valueWidth: 0,
+        labelBold: false,
+      },
+      {
+        label: '',
+        value: value || '-',
+        labelWidth: 0,
+        valueWidth: val1W,
+        valueBold: false,
+      },
+    ];
+
+    if (valCol2 !== undefined) {
+      cols.push({
+        label: '',
+        value: valCol2 || '-',
+        labelWidth: 0,
+        valueWidth: val2W,
+        valueBold: false,
+      });
+    }
+
+    this.drawKeyValueRow(cols);
   }
 
   async drawContent(): Promise<void> {
     // NOTE: init() already adds page 1. Do NOT call this.addPage() here.
 
-    // Top Main Title
-    this.drawCenteredTitle('VALUATION REPORT', 14, true);
-    this.advanceCursor(4);
-    this.drawCenteredTitle(
-      'Subject : Valuation of property for ABG/BBG/CBG - IndusInd Bank',
-      11,
-      false
-    );
+    // C01 Main Title Banner (plain white, black text — zero draft container tint)
+    const reportTitle =
+      String(this.getF('indusBbgReportTitle', 'Valuation Report for BBG – INDUSIND BANK LTD.')).trim() ||
+      'Valuation Report for BBG – INDUSIND BANK LTD.';
+    this.drawCenteredTitle(reportTitle, 14, true);
     this.advanceCursor(6);
 
-    // Ref No & Dated Row
-    const halfW = CONTENT_W / 2;
-    this.drawKeyValueRow([
-      {
-        label: `Ref. No. : ${this.getF('refNo', this.getF('indusBBGRefNo', this.projectCode || ''))}`,
-        value: '',
-        labelWidth: halfW,
-        valueWidth: 0,
-        labelBold: true,
-      },
-      {
-        label: `DATED : ${this.getF('indusBBGReportDate', this.getF('valuationDate', ''))}`,
-        value: '',
-        labelWidth: halfW,
-        valueWidth: 0,
-        labelBold: true,
-      },
-    ]);
+    // ─────────────────────────────────────────────────────────────
+    // C02: 1. GENERAL DETAILS (plain white, black borders)
+    // ─────────────────────────────────────────────────────────────
+    this.drawIndusBbgSectionHeaderPlain('1', 'GENERAL DETAILS');
+    const reportDateRaw = String(this.getF('indusBbgDateOfReport', '')).trim();
+    const visitDateRaw = String(this.getF('indusBbgDateOfVisit', '')).trim();
+    const reportDateDisplay = reportDateRaw ? formatReportDate(reportDateRaw) : '-';
+    const visitDateDisplay = visitDateRaw ? formatReportDate(visitDateRaw) : '-';
+
+    this.drawIndusBbgPlainItemRow(
+      'A',
+      'Valuation request given by',
+      String(this.getF('indusBbgValuationRequestedBy', '')).trim() || '-'
+    );
+    this.drawIndusBbgPlainItemRow(
+      'B',
+      'The property is occupied by',
+      String(this.getF('indusBbgPropertyOccupiedBy', '')).trim() || '-'
+    );
+    this.drawIndusBbgPlainItemRow(
+      'C',
+      'Purpose of valuation',
+      String(this.getF('indusBbgPurposeOfValuation', '')).trim() || '-'
+    );
+    this.drawIndusBbgPlainItemRow('D', 'Date of Valuation report', reportDateDisplay);
+    this.drawIndusBbgPlainItemRow(
+      'E',
+      'Valuation done by (Name of field engineer) & date of visit',
+      String(this.getF('indusBbgFieldEngineerName', '')).trim() || '-',
+      visitDateDisplay,
+      110
+    );
+    this.drawIndusBbgPlainItemRow(
+      'F',
+      'Name of the person who has done assessment of FMV & vetted field investigation report & signed the report',
+      String(this.getF('indusBbgVettedByName', '')).trim() || '-'
+    );
 
     // ─────────────────────────────────────────────────────────────
-    // A. GENERAL DETAILS
+    // C03: 2. CUSTOMER DETAILS (plain white, black borders; bold parity with Sheet1 (2))
     // ─────────────────────────────────────────────────────────────
-    this.drawBBGSectionHeader('A', 'GENERAL DETAILS');
-    this.drawBBGRow(1, 'Name of the customer', this.getF('indusBBGCustomerName', this.getF('applicantName', '')));
-    this.drawBBGRow(2, 'Request received from', this.getF('indusBBGRequestFrom', 'IndusInd Bank Ltd.'));
-    this.drawBBGRow(3, 'Name of document holder (as per sale deed)', this.getF('indusBBGDocHolderName', this.getF('ownerName', '')));
-    this.drawBBGRow(4, 'Property address (as per request)', this.getF('indusBBGAddressRequest', ''));
-    this.drawBBGRow(5, 'Property address (on-site inspection)', this.getF('indusBBGAddressSite', this.getF('propertyAddress', '')));
-    this.drawBBGRow(6, 'Property Legal address (as per docs)', this.getF('indusBBGAddressLegal', ''));
-    this.drawBBGRow(7, 'Google Coordinates', this.getF('indusBBGCoordinates', ''));
-    this.drawBBGRow('7b', 'Landmark', this.getF('indusBBGLandmark', this.getF('landmark', '')));
-    this.drawBBGRow(8, 'Date of inspection', this.getF('indusBBGInspectionDate', this.getF('inspectionDate', '')));
+    this.drawIndusBbgSectionHeaderPlain('2', 'CUSTOMER DETAILS');
+    const appNoDisplay = this.getF('indusBbgApplicationNumberNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusBbgApplicationNumber', '')).trim() || '-';
+
+    this.drawIndusBbgPlainItemRow(
+      'A',
+      'Name of Customer/Applicant',
+      String(this.getF('indusBbgCustomerName', '')).trim() || '-',
+      undefined,
+      undefined,
+      { labelBold: true, valueBold: true }
+    );
+    this.drawIndusBbgPlainItemRow(
+      'B',
+      'Application Number (of file)',
+      appNoDisplay,
+      undefined,
+      undefined,
+      { labelBold: false, valueBold: true }
+    );
+    this.drawIndusBbgPlainItemRow(
+      'C',
+      'Property Owner Name (as reported)',
+      String(this.getF('indusBbgPropertyOwnerName', '')).trim() || '-'
+    );
+    this.drawIndusBbgPlainItemRow(
+      'D',
+      'Name of the person met (With phone no)',
+      String(this.getF('indusBbgPersonMetAtSite', '')).trim() || '-'
+    );
 
     // ─────────────────────────────────────────────────────────────
-    // B. SURROUNDING LOCALITY DETAILS
+    // C04: 3. PROPERTY DETAILS (plain white, black borders; uniform font size)
     // ─────────────────────────────────────────────────────────────
-    this.drawBBGSectionHeader('B', 'SURROUNDING LOCALITY DETAILS');
-    this.drawBBGRow(1, 'Ward no./Municipal land no.', this.getF('indusBBGWardNo', ''));
-    this.drawBBGRow(2, 'Vicinity', this.getF('indusBBGVicinity', ''));
-    this.drawBBGRow(3, 'Classification of locality', this.getF('indusBBGLocalityClass', 'Middle Class'));
+    this.drawIndusBbgSectionHeaderPlain('3', 'PROPERTY DETAILS');
+    const legalAddrDisplay = this.getF('indusBbgPropertyAddressLegalNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusBbgPropertyAddressLegal', '')).trim() || '-';
+    const landmarkDisplay = this.getF('indusBbgNearbyLandmarkNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusBbgNearbyLandmark', '')).trim() || '-';
 
-    // 4. Proximity to civic amenities table
+    this.drawIndusBbgPlainItemRow(
+      'A',
+      'Address of Property (at site) i.e. Postal address with Pin-code & Phone no of customer',
+      String(this.getF('indusBbgPropertyAddressSite', '')).trim() || '-'
+    );
+    this.drawIndusBbgPlainItemRow(
+      'B',
+      'Address as per Legal document (Sur.no/ Kh. no / Plot no)',
+      legalAddrDisplay
+    );
+    this.drawIndusBbgPlainItemRow('C', 'Nearby landmark', landmarkDisplay);
+
+    // ─────────────────────────────────────────────────────────────
+    // C05 & C06: 4. DOCUMENT DETAILS (plain white, black borders)
+    // ─────────────────────────────────────────────────────────────
+    this.drawIndusBbgSectionHeaderPlain('4', 'DOCUMENT DETAILS');
+
     const numW = 28;
-    const labelW = 220;
-    const valW = CONTENT_W - numW - labelW;
-    const amenities = this.getF('indusBBGAmenitiesList', ['Railway Station / Bus Stand', 'Hospital / Clinic', 'School / College', 'Market / Commercial Hub']);
-    for (let i = 0; i < amenities.length; i++) {
-      this.drawKeyValueRow([
-        { label: i === 0 ? '4' : '', value: '', labelWidth: numW, valueWidth: 0, labelBold: i === 0 },
-        { label: i === 0 ? 'Proximity to civic amenities' : '', value: '', labelWidth: labelW, valueWidth: 0 },
-        { label: '', value: `: ${amenities[i]}`, labelWidth: 0, valueWidth: valW },
+    const labelW = 132;
+    const ynW = 44;
+    const authW = 134;
+    const dateNumW = CONTENT_W - numW - labelW - ynW - authW;
+
+    const cleanYN = (v: unknown) => {
+      const s = String(v ?? '').trim();
+      return s === 'Yes' || s === 'No' ? s : '-';
+    };
+
+    const drawDocRowPlain = (
+      letter: string,
+      docTitle: string,
+      providedRaw: unknown,
+      authRaw: unknown,
+      authNA: boolean,
+      dateNumRaw: unknown,
+      dateNumNA: boolean
+    ) => {
+      const yn = cleanYN(providedRaw);
+      const authText = yn === 'No' || authNA ? 'N.A.' : String(authRaw ?? '').trim() || '-';
+      const dateText = yn === 'No' || dateNumNA ? 'N.A.' : String(dateNumRaw ?? '').trim() || '-';
+      this.drawIndusBbgPlainRow([
+        { text: letter, width: numW, bold: true, align: 'center' },
+        { text: docTitle, width: labelW, bold: false },
+        { text: yn, width: ynW, bold: true, align: 'center' },
+        { text: `Approving Authority: ${authText}`, width: authW, bold: false },
+        { text: `Approval date & Number: ${dateText}`, width: dateNumW, bold: false },
+      ]);
+    };
+
+    drawDocRowPlain(
+      'A',
+      'Layout Plan Provided',
+      this.getF('indusBbgLayoutPlanProvided', ''),
+      this.getF('indusBbgLayoutAuthority', ''),
+      Boolean(this.getF('indusBbgLayoutAuthorityNA', false)),
+      this.getF('indusBbgLayoutDateNumber', ''),
+      Boolean(this.getF('indusBbgLayoutDateNumberNA', false))
+    );
+    drawDocRowPlain(
+      'B',
+      'Building Plan Provided',
+      this.getF('indusBbgBuildingPlanProvided', ''),
+      this.getF('indusBbgBuildingAuthority', ''),
+      Boolean(this.getF('indusBbgBuildingAuthorityNA', false)),
+      this.getF('indusBbgBuildingDateNumber', ''),
+      Boolean(this.getF('indusBbgBuildingDateNumberNA', false))
+    );
+    drawDocRowPlain(
+      'C',
+      'Construction permission',
+      this.getF('indusBbgConstPermissionProvided', ''),
+      this.getF('indusBbgConstAuthority', ''),
+      Boolean(this.getF('indusBbgConstAuthorityNA', false)),
+      this.getF('indusBbgConstDateNumber', ''),
+      Boolean(this.getF('indusBbgConstDateNumberNA', false))
+    );
+
+    const approvedUsageDisplay = this.getF('indusBbgApprovedUsageNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusBbgApprovedUsage', '')).trim() || '-';
+    const usageSiteDisplay = this.getF('indusBbgUsageAtSiteNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusBbgUsageAtSite', '')).trim() || '-';
+    const docListDisplay = this.getF('indusBbgDocListPerusalNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusBbgDocListPerusal', '')).trim() || '-';
+
+    this.drawIndusBbgPlainItemRow('D', 'Type of approved usage as per plan', approvedUsageDisplay);
+    this.drawIndusBbgPlainItemRow('E', 'Type of Usage at site', usageSiteDisplay);
+    this.drawIndusBbgPlainItemRow(
+      'F',
+      'List of property document produced for perusal',
+      docListDisplay
+    );
+
+    // ─────────────────────────────────────────────────────────────
+    // C07–C11: 5. PHYSICAL DETAILS (plain white, black borders)
+    // ─────────────────────────────────────────────────────────────
+    this.drawIndusBbgSectionHeaderPlain('5', 'PHYSICAL DETAILS');
+
+    const cleanVal = (v: unknown, isNA = false) => {
+      if (isNA) return 'N.A.';
+      const s = String(v ?? '').trim();
+      return s || '-';
+    };
+    const fmtYears = (v: unknown, isNA = false) => {
+      if (isNA) return 'N.A.';
+      const s = String(v ?? '').trim();
+      if (!s) return '-';
+      if (/^n\/?\.?a\.?$/i.test(s)) return 'N.A.';
+      const m = s.match(/\d+/);
+      return m ? `${m[0]}-Years` : s;
+    };
+
+    // C07: 5.A Boundaries on Site
+    const bNumW = 28;
+    const bTitleW = 100;
+    const bDirW = 60;
+    const bDocW = 150;
+    const bSiteW = CONTENT_W - bNumW - bTitleW - bDirW - bDocW;
+
+    this.drawIndusBbgPlainRow([
+      { text: 'A', width: bNumW, bold: true, align: 'center' },
+      { text: 'Boundaries on Site', width: bTitleW, bold: true },
+      { text: 'Directions', width: bDirW, bold: true },
+      { text: 'As per documents', width: bDocW, bold: true },
+      { text: 'Actual at site', width: bSiteW, bold: true },
+    ]);
+
+    for (const dir of ['East', 'West', 'North', 'South']) {
+      const docNA = Boolean(this.getF(`indusBbgBoundary${dir}DocNA`, false));
+      const docText = docNA ? 'N.A.' : String(this.getF(`indusBbgBoundary${dir}Doc`, '')).trim() || '-';
+      const siteText = String(this.getF(`indusBbgBoundary${dir}Site`, '')).trim() || '-';
+      this.drawIndusBbgPlainRow([
+        { text: '', width: bNumW },
+        { text: '', width: bTitleW },
+        { text: dir, width: bDirW },
+        { text: docText, width: bDocW },
+        { text: siteText, width: bSiteW },
       ]);
     }
 
-    this.drawBBGRow(5, 'Condition of approach road', this.getF('indusBBGApproachRoad'));
-    this.drawBBGRow(6, 'Plot demarcated at site (Yes/No)', this.getF('indusBBGPlotDemarcated', 'Yes'));
-
-    // Boundaries Grid
-    const bSubW = (CONTENT_W - numW - labelW) / 2;
-    this.drawKeyValueRow([
-      { label: '7', value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-      { label: 'Boundaries as per document', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: `North: ${this.getF('indusBBGBoundaryDocNorth', '')}`, labelWidth: 0, valueWidth: bSubW, highlight: true },
-      { label: '', value: `South: ${this.getF('indusBBGBoundaryDocSouth', '')}`, labelWidth: 0, valueWidth: bSubW, highlight: true },
-    ]);
-    this.drawKeyValueRow([
-      { label: '', value: '', labelWidth: numW, valueWidth: 0 },
-      { label: '', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: `East: ${this.getF('indusBBGBoundaryDocEast', '')}`, labelWidth: 0, valueWidth: bSubW, highlight: true },
-      { label: '', value: `West: ${this.getF('indusBBGBoundaryDocWest', '')}`, labelWidth: 0, valueWidth: bSubW, highlight: true },
-    ]);
-
-    this.drawKeyValueRow([
-      { label: '8', value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-      { label: 'Boundaries as per site', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: `North: ${this.getF('indusBBGBoundarySiteNorth', '')}`, labelWidth: 0, valueWidth: bSubW, highlight: true },
-      { label: '', value: `South: ${this.getF('indusBBGBoundarySiteSouth', '')}`, labelWidth: 0, valueWidth: bSubW, highlight: true },
-    ]);
-    this.drawKeyValueRow([
-      { label: '', value: '', labelWidth: numW, valueWidth: 0 },
-      { label: '', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: `East: ${this.getF('indusBBGBoundarySiteEast', '')}`, labelWidth: 0, valueWidth: bSubW, highlight: true },
-      { label: '', value: `West: ${this.getF('indusBBGBoundarySiteWest', '')}`, labelWidth: 0, valueWidth: bSubW, highlight: true },
-    ]);
-
-    this.drawBBGRow(9, 'Boundaries Matching (Yes/No)', this.getF('indusBBGBoundariesMatching', 'Yes'));
-    this.drawBBGRow(10, 'Property identified through', this.getF('indusBBGPropertyIdentified'));
-
-    // ─────────────────────────────────────────────────────────────
-    // C. PROPERTY DETAILS
-    // ─────────────────────────────────────────────────────────────
-    this.drawBBGSectionHeader('C', 'PROPERTY DETAILS');
-    this.drawBBGRow(1, 'Description of property', this.getF('indusBBGPropertyDesc', ''));
-    this.drawBBGRow(2, 'Type of property', this.getF('indusBBGTypeOfProperty'));
-
-    // 3. Usage & 4. Accommodation sub-tables
-    const floorList = [
-      { name: 'Basement', usageKey: 'indusBBGUsage_BF', accKey: 'indusBBGAcc_BF' },
-      { name: 'GF', usageKey: 'indusBBGUsage_GF', accKey: 'indusBBGAcc_GF' },
-      { name: 'FF', usageKey: 'indusBBGUsage_FF', accKey: 'indusBBGAcc_FF' },
-      { name: 'SF', usageKey: 'indusBBGUsage_SF', accKey: 'indusBBGAcc_SF' },
-    ];
-
-    for (let i = 0; i < floorList.length; i++) {
-      this.drawKeyValueRow([
-        { label: i === 0 ? '3' : '', value: '', labelWidth: numW, valueWidth: 0, labelBold: i === 0 },
-        { label: i === 0 ? 'Type of usage of entire property' : '', value: '', labelWidth: labelW, valueWidth: 0 },
-        { label: floorList[i].name, value: '', labelWidth: 70, valueWidth: 0, highlight: true },
-        { label: '', value: `: ${this.getF(floorList[i].usageKey, '')}`, labelWidth: 0, valueWidth: valW - 70 },
-      ]);
-    }
-
-    for (let i = 0; i < floorList.length; i++) {
-      this.drawKeyValueRow([
-        { label: i === 0 ? '4' : '', value: '', labelWidth: numW, valueWidth: 0, labelBold: i === 0 },
-        { label: i === 0 ? 'Accommodation details' : '', value: '', labelWidth: labelW, valueWidth: 0 },
-        { label: floorList[i].name, value: '', labelWidth: 70, valueWidth: 0, highlight: true },
-        { label: '', value: `: ${this.getF(floorList[i].accKey, '')}`, labelWidth: 0, valueWidth: valW - 70 },
-      ]);
-    }
-
-    this.drawBBGRow(5, 'Additional amenities', this.getF('indusBBGAdditionalAmenities', ''));
-    this.drawBBGRow(6, 'Area of property (actual)', this.getF('indusBBGAreaActual', ''));
-    this.drawBBGRow(7, 'Carpet area (approx..)', this.getF('indusBBGCarpetArea', ''));
-    this.drawBBGRow(8, 'Built up / saleable area', this.getF('indusBBGBuiltUpSaleableArea', ''));
-
-    // 9. Permitted Area sub-table
-    const permFloors = [
-      { name: 'Basement', key: 'indusBBGPerm_BF' },
-      { name: 'GF', key: 'indusBBGPerm_GF' },
-      { name: 'FF', key: 'indusBBGPerm_FF' },
-      { name: 'SF', key: 'indusBBGPerm_SF' },
-      { name: 'TF', key: 'indusBBGPerm_TF' },
-    ];
-    for (let i = 0; i < permFloors.length; i++) {
-      this.drawKeyValueRow([
-        { label: i === 0 ? '9' : '', value: '', labelWidth: numW, valueWidth: 0, labelBold: i === 0 },
-        { label: i === 0 ? 'Area of property (permitted as per approved plan/building byelaws)' : '', value: '', labelWidth: labelW, valueWidth: 0 },
-        { label: permFloors[i].name, value: '', labelWidth: 70, valueWidth: 0, highlight: true },
-        { label: '', value: `: ${this.getF(permFloors[i].key, '0.00 Sq.ft.')}`, labelWidth: 0, valueWidth: valW - 70 },
-      ]);
-    }
-    const permTotalExplicit = this.getF('indusBBGPerm_Total');
-    const permFloorSum = sumDecimals(permFloors.map(f => parseSafeFloat(this.getF(f.key), 0)));
-    const permDevRows = Array.isArray(this.fields.indusBBGDeviationRows) ? this.fields.indusBBGDeviationRows : [];
-    const devPermSum = sumDecimals(permDevRows.map((r: any) => parseSafeFloat(r?.perm, 0)));
-    const resolvedPermTotal = permTotalExplicit || (permFloorSum > 0 ? `${permFloorSum.toFixed(2)} Sq.ft.` : (devPermSum > 0 ? `${devPermSum.toFixed(2)} Sq.ft.` : '0.00 Sq.ft.'));
-
-    this.drawKeyValueRow([
-      { label: '', value: '', labelWidth: numW, valueWidth: 0 },
-      { label: '', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: 'Total', value: '', labelWidth: 70, valueWidth: 0, labelBold: true, highlight: true },
-      { label: '', value: `: ${resolvedPermTotal}`, labelWidth: 0, valueWidth: valW - 70, valueBold: true },
-    ]);
-
-    this.drawBBGRow(10, 'Area as per sale Deed/Sale agreement', this.getF('indusBBGAreaSaleDeed', ''));
-    this.drawBBGRow(11, 'Adherence to sanction plan', this.getF('indusBBGAdherenceSanctionPlan'));
-
-    // 12. Deviations Table
-    this.drawKeyValueRow([
-      { label: '12', value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-      { label: 'Deviation from sanction plan/building byelaws (if any)', value: '', labelWidth: CONTENT_W - numW, valueWidth: 0, labelBold: true },
-    ]);
-
-    const devH1 = 50;
-    const devColW = (CONTENT_W - devH1) / 6;
-    this.drawKeyValueRow([
-      { label: 'Floor', value: '', labelWidth: devH1, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Actual area', value: '', labelWidth: devColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: '%', value: '', labelWidth: devColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Permissible area', value: '', labelWidth: devColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: '%', value: '', labelWidth: devColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Excess coverage', value: '', labelWidth: devColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: '%', value: '', labelWidth: devColW, valueWidth: 0, labelBold: true, highlight: true },
-    ]);
-
-    const devRows = this.getF('indusBBGDeviationRows', [
-      { floor: 'BF', actual: '', actPct: '', perm: '', permPct: '', excess: '', excessPct: '' },
-      { floor: 'GF', actual: '', actPct: '', perm: '', permPct: '', excess: '', excessPct: '' },
-      { floor: 'FF', actual: '', actPct: '', perm: '', permPct: '', excess: '', excessPct: '' },
-      { floor: 'SF', actual: '', actPct: '', perm: '', permPct: '', excess: '', excessPct: '' },
-      { floor: 'TF', actual: '', actPct: '', perm: '', permPct: '', excess: '', excessPct: '' },
-    ]);
-
-    for (const dr of devRows) {
-      this.drawKeyValueRow([
-        { label: dr.floor, value: '', labelWidth: devH1, valueWidth: 0, labelBold: true },
-        { label: '', value: dr.actual || '-', labelWidth: 0, valueWidth: devColW },
-        { label: '', value: dr.actPct || '-', labelWidth: 0, valueWidth: devColW },
-        { label: '', value: dr.perm || '-', labelWidth: 0, valueWidth: devColW },
-        { label: '', value: dr.permPct || '-', labelWidth: 0, valueWidth: devColW },
-        { label: '', value: dr.excess || '-', labelWidth: 0, valueWidth: devColW },
-        { label: '', value: dr.excessPct || '-', labelWidth: 0, valueWidth: devColW },
-      ]);
-    }
-
-    this.drawBBGRow(13, 'Risk of demolition (valuers views) (Low/High/Medium)', this.getF('indusBBGRiskDemolition'));
-    this.drawBBGRow(14, 'Property currently occupied by (owner/self/tenant/vacant)', this.getF('indusBBGOccupiedBy'));
-    this.drawBBGRow(15, 'If occupied, then since ___ yrs', this.getF('indusBBGOccupiedSince', ''));
-
-    // ─────────────────────────────────────────────────────────────
-    // D. SUBJECT PROPERTY DETAILS
-    // ─────────────────────────────────────────────────────────────
-    this.drawBBGSectionHeader('D', 'SUBJECT PROPERTY DETAILS');
-    this.drawBBGRow(1, 'Land freehold or leasehold', this.getF('indusBBGLandTenure'));
-    this.drawBBGRow(2, 'Approval for drawings / OC / ULC / FSI / TDR', this.getF('indusBBGDrawingApprovals'));
-    this.drawBBGRow(3, 'Name of the co-operative housing society:', this.getF('indusBBGSocietyName', '-'));
-    this.drawBBGRow(4, 'Registration no. of society:', this.getF('indusBBGSocietyRegNo', '-'));
-    this.drawBBGRow(5, 'No. of shares held and certificate no.:', this.getF('indusBBGSharesCertificateNo', '-'));
-    this.drawBBGRow(6, 'Outgoes per month :', this.getF('indusBBGOutgoesPerMonth', '-'));
-
-    // ─────────────────────────────────────────────────────────────
-    // E. STRUCTURAL DETAILS
-    // ─────────────────────────────────────────────────────────────
-    this.drawBBGSectionHeader('E', 'STRUCTURAL DETAILS');
-    this.drawBBGRow(1, 'Type of structure', this.getF('indusBBGStructureType'));
-    this.drawBBGRow(2, 'No. of floors', this.getF('indusBBGNoOfFloors'));
-    this.drawBBGRow(3, 'No. of wings', this.getF('indusBBGNoOfWings'));
-    this.drawBBGRow(4, 'No. of flats on each floor', this.getF('indusBBGFlatsPerFloor'));
-    this.drawBBGRow(5, 'No. of lifts in each wing', this.getF('indusBBGLiftsPerWing', '-'));
-    this.drawBBGRow(6, 'Age of the property', formatYearsValue(this.getF('indusBBGAgeOfProperty')));
-    this.drawBBGRow(7, 'Estimated future life (considering 60 yrs Building life)', formatYearsValue(this.getF('indusBBGFutureLife')));
-
-    // Quality of construction
-    this.drawKeyValueRow([
-      { label: '', value: '', labelWidth: numW, valueWidth: 0 },
-      { label: 'Quality of construction', value: '', labelWidth: CONTENT_W - numW, valueWidth: 0, labelBold: true, highlight: true },
-    ]);
-    this.drawBBGRow('A.1', 'Beam & column structure', this.getF('indusBBGBeamColumn'));
-    this.drawBBGRow('A.2', 'Appearance of the building', this.getF('indusBBGAppearance'));
-    this.drawBBGRow('A.3', 'Maintenance of the building', this.getF('indusBBGMaintenance'));
-
-    // Common areas remarks
-    const caList = [
-      { name: 'Reception', key: 'indusBBG_CA_Reception' },
-      { name: 'Staircase', key: 'indusBBG_CA_Staircase' },
-      { name: 'O/h water tank', key: 'indusBBG_CA_WaterTank' },
-      { name: 'Sanitation', key: 'indusBBG_CA_Sanitation' },
-    ];
-    for (let i = 0; i < caList.length; i++) {
-      this.drawKeyValueRow([
-        { label: i === 0 ? 'A.4' : '', value: '', labelWidth: numW, valueWidth: 0, labelBold: i === 0 },
-        { label: i === 0 ? 'Common areas remarks' : '', value: '', labelWidth: labelW, valueWidth: 0 },
-        { label: caList[i].name, value: '', labelWidth: 90, valueWidth: 0, highlight: true },
-        { label: '', value: `: ${this.getF(caList[i].key, 'Good')}`, labelWidth: 0, valueWidth: valW - 90 },
-      ]);
-    }
-
-    this.drawBBGRow('B.1', 'Flooring (Interiors)', this.getF('indusBBGFlooringInteriors'));
-    this.drawBBGRow('B.2', 'Finishing (Interiors)', this.getF('indusBBGFinishingInteriors'));
-    this.drawBBGRow('B.3', 'Roofing & terracing', this.getF('indusBBGRoofingTerracing'));
-
-    // ─────────────────────────────────────────────────────────────
-    // F. UNIT DETAILS
-    // ─────────────────────────────────────────────────────────────
-    this.drawBBGSectionHeader('F', 'UNIT DETAILS');
-    this.drawBBGRow(1, 'Situated on floor no.', this.getF('indusBBGUnitFloorNo'));
-    this.drawBBGRow(2, 'Internal composition', this.getF('indusBBGInternalComposition'));
-    this.drawBBGRow(3, 'Flooring', this.getF('indusBBGUnitFlooring'));
-    this.drawBBGRow(4, 'Quality of fittings', this.getF('indusBBGFittingsQuality'));
-    this.drawBBGRow(5, 'Woodwork', this.getF('indusBBGWoodwork'));
-
-    // ─────────────────────────────────────────────────────────────
-    // G. VALUATION
-    // ─────────────────────────────────────────────────────────────
-    this.drawBBGSectionHeader('G', 'VALUATION');
-    this.drawBBGRow(1, 'Drawings and approvals', this.getF('indusBBGValDrawingsApprovals'));
-    this.drawBBGRow(2, 'Area considered for the purpose of valuation', this.getF('indusBBGValAreaConsidered', ''));
-
-    // Age & Future Life 2-cell split
-    const ageHalfW = (CONTENT_W - numW - labelW) / 2;
-    this.drawKeyValueRow([
-      { label: '3', value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-      { label: 'Age of the building & future life', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: 'Age (Yrs)', value: '', labelWidth: ageHalfW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Future Life (Yrs)', value: '', labelWidth: ageHalfW, valueWidth: 0, labelBold: true, highlight: true },
-    ]);
-    this.drawKeyValueRow([
-      { label: '', value: '', labelWidth: numW, valueWidth: 0 },
-      { label: '', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: formatYearsValue(this.getF('indusBBGAgeYrs', '')), labelWidth: 0, valueWidth: ageHalfW },
-      { label: '', value: formatYearsValue(this.getF('indusBBGFutureLifeYrs', '')), labelWidth: 0, valueWidth: ageHalfW },
-    ]);
-
-    this.drawBBGRow(4, 'Present condition of property and structure', this.getF('indusBBGPresentCondition'));
-    this.drawBBGRow(6, 'Comments on specifications & amenities', this.getF('indusBBGCommentsSpecs'));
-    this.drawBBGRow(7, 'Market rates of properties in the vicinity and surrounding area', this.getF('indusBBGMarketRatesVicinity', ''));
-    this.drawBBGRow(8, 'Inquiries made from', this.getF('indusBBGInquiriesFrom'));
-    this.drawBBGRow(9, 'Remarks (if any)', this.getF('indusBBGValRemarks'));
-    this.drawBBGRow(10, 'Govt. Guideline value (Ready Reckoner/Circle Rate/ Jantri rate as for Stamp Duty', this.getF('indusBBGGovtGuidelineValue', ''));
-
-    // (I) For Land & Building Table
-    this.drawKeyValueRow([
+    // C08: 5.B Boundaries Matching & Remarks
+    const bMatchW = 70;
+    const bRemLabelW = 60;
+    const bRemValW = CONTENT_W - numW - 140 - bMatchW - bRemLabelW;
+    this.drawIndusBbgPlainRow([
+      { text: 'B', width: numW, bold: true, align: 'center' },
+      { text: 'Boundaries Matching', width: 140 },
       {
-        label: 'In view of the data available and basis for valuation, the valuation of the property under reference will as under :-',
-        value: '',
-        labelWidth: CONTENT_W,
-        valueWidth: 0,
-        highlight: true,
-        labelBold: true,
+        text: cleanVal(this.getF('indusBbgBoundariesMatching', ''), Boolean(this.getF('indusBbgBoundariesMatchingNA', false))),
+        width: bMatchW,
+        bold: true,
+        align: 'center',
       },
-    ]);
-    this.drawKeyValueRow([
-      { label: '(I) For land & building', value: '', labelWidth: CONTENT_W, valueWidth: 0, labelBold: true },
-    ]);
-
-    const lbCol1W = 120;
-    const lbCol2W = 160;
-    const lbCol3W = CONTENT_W - lbCol1W - lbCol2W;
-
-    this.drawKeyValueRow([
-      { label: 'A', value: '', labelWidth: 20, valueWidth: 0, labelBold: true },
-      { label: 'Land area (Sq.ft.)', value: '', labelWidth: lbCol1W - 20, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Rate adopted', value: '', labelWidth: lbCol2W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Land value (In Rs.)', value: '', labelWidth: lbCol3W, valueWidth: 0, labelBold: true, highlight: true },
-    ]);
-    const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
-    const rawLandVal = this.getF('indusBBGLandValue', '0');
-    const rawBldgVal = this.getF('indusBBGBuildingValue', '0');
-    const rawLandArea = this.getF('indusBBGLandAreaSqft', '0.00');
-    const rawLandRate = this.getF('indusBBGLandRate', '0.00');
-    const isLandNA = isNAVal(rawLandVal) || isNAVal(rawLandArea) || isNAVal(rawLandRate);
-    const rawBua = this.getF('indusBBGBuiltUpAreaSqft', '0.00');
-    const rawBldgRate = this.getF('indusBBGBldgRateDep', '0.00');
-    const rawRepairs = this.getF('indusBBGLessRepairs', '0.00');
-    const isBldgNA = isNAVal(rawBldgVal) || isNAVal(rawBua) || isNAVal(rawBldgRate);
-    const isTotalLBNA = isLandNA && isBldgNA;
-
-    this.drawKeyValueRow([
-      { label: '', value: '', labelWidth: 20, valueWidth: 0 },
-      { label: '', value: rawLandArea, labelWidth: 0, valueWidth: lbCol1W - 20 },
-      { label: '', value: rawLandRate, labelWidth: 0, valueWidth: lbCol2W },
-      { label: '', value: isLandNA ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawLandVal) || 0)}/-`, labelWidth: 0, valueWidth: lbCol3W, valueBold: true },
-    ]);
-
-    const b4W = (CONTENT_W - 20) / 4;
-    this.drawKeyValueRow([
-      { label: 'B', value: '', labelWidth: 20, valueWidth: 0, labelBold: true },
-      { label: 'Built up area(Sq.ft.)', value: '', labelWidth: b4W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Rate adopted (after dep.)', value: '', labelWidth: b4W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Less for repairs (if any)', value: '', labelWidth: b4W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Building value (In Rs.)', value: '', labelWidth: b4W, valueWidth: 0, labelBold: true, highlight: true },
-    ]);
-    this.drawKeyValueRow([
-      { label: '', value: '', labelWidth: 20, valueWidth: 0 },
-      { label: '', value: rawBua, labelWidth: 0, valueWidth: b4W },
-      { label: '', value: rawBldgRate, labelWidth: 0, valueWidth: b4W },
-      { label: '', value: rawRepairs, labelWidth: 0, valueWidth: b4W },
-      { label: '', value: isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawBldgVal) || 0)}/-`, labelWidth: 0, valueWidth: b4W, valueBold: true },
-    ]);
-
-    const totalVal = (isLandNA ? 0 : parseSafeFloat(rawLandVal) || 0) + (isBldgNA ? 0 : parseSafeFloat(rawBldgVal) || 0);
-    this.drawKeyValueRow([
-      { label: 'C', value: '', labelWidth: 20, valueWidth: 0, labelBold: true },
-      { label: 'Total value of property (A + B ) (In Rs.)', value: '', labelWidth: 220, valueWidth: 0, labelBold: true },
-      { label: '', value: isTotalLBNA ? 'NA' : `Rs.${formatIndianCurrency(totalVal)}/-`, labelWidth: 0, valueWidth: CONTENT_W - 240, valueBold: true, highlight: true },
-    ]);
-    this.drawKeyValueRow([
-      { label: '', value: '', labelWidth: 20, valueWidth: 0 },
-      { label: 'Valuation in words :', value: '', labelWidth: 150, valueWidth: 0, labelBold: true },
-      { label: '', value: isTotalLBNA ? 'NA' : `(${rupeesInWords(totalVal)})`, labelWidth: 0, valueWidth: CONTENT_W - 170, valueBold: true },
-    ]);
-
-    // (II) For Flat/Shop/Floor
-    this.drawKeyValueRow([
-      { label: '(II) For flat/shop/floor', value: '', labelWidth: CONTENT_W, valueWidth: 0, labelBold: true },
-    ]);
-    const f3W = CONTENT_W / 3;
-    this.drawKeyValueRow([
-      { label: 'Built up area', value: '', labelWidth: f3W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Rate adopted', value: '', labelWidth: f3W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Present value', value: '', labelWidth: f3W, valueWidth: 0, labelBold: true, highlight: true },
-    ]);
-    const rawFlatBua = this.getF('indusBBGFlatBUA', '0.00');
-    const rawFlatRate = this.getF('indusBBGFlatRate', '0.00');
-    const rawFlatPresent = this.getF('indusBBGFlatPresentValue', '0');
-    const isFlatNA = isNAVal(rawFlatPresent) || isNAVal(rawFlatBua) || isNAVal(rawFlatRate);
-    this.drawKeyValueRow([
-      { label: '', value: isNAVal(rawFlatBua) ? 'NA' : `${rawFlatBua} Sq.ft.`, labelWidth: 0, valueWidth: f3W },
-      { label: '', value: isNAVal(rawFlatRate) ? 'NA' : `Rs. ${rawFlatRate}`, labelWidth: 0, valueWidth: f3W },
-      { label: '', value: isFlatNA ? 'NA' : `Rs. ${formatIndianCurrency(parseSafeFloat(rawFlatPresent) || 0)}`, labelWidth: 0, valueWidth: f3W, valueBold: true },
-    ]);
-
-    const rawMortgage = this.getF('indusBBGMortgageValue', isTotalLBNA ? 'NA' : String(totalVal));
-    const dPctRaw = String(this.getF('indusBBGDistressPct', '85') || '85').trim();
-    const dPctNum = parseFloat(dPctRaw);
-    const effectiveDPct = !isNaN(dPctNum) ? dPctNum : 85;
-    const rawDistress = this.getF('indusBBGDistressValue', isTotalLBNA ? 'NA' : String(Math.round(totalVal * (effectiveDPct / 100))));
-    const rawInsurance = this.getF('indusBBGInsuranceValue', '0');
-    this.drawBBGRow(11, 'Construction estimate given by the customer', this.getF('indusBBGConstructionEstimate', ''));
-    this.drawBBGRow(12, 'Is the estimate given by the customer valid', this.getF('indusBBGEstimateValid'));
-    this.drawBBGRow(13, 'Value of the property (i.e mortgage value)(as on date) (In Rs.)', isNAVal(rawMortgage) ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawMortgage) || 0)}/-`);
-    this.drawBBGRow(14, `Forced/distress sale value (${dPctRaw}%) (In Rs.)`, isNAVal(rawDistress) ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawDistress) || 0)}/-`);
-    this.drawBBGRow(15, 'Replacement value for insurance purposes (In Rs.)', isNAVal(rawInsurance) ? 'NA' : `Rs.${formatIndianCurrency(parseSafeFloat(rawInsurance) || 0)}/-`);
-
-    this.drawBBGRow('1', 'For sale', this.getF('indusBBGForSale'));
-    this.drawBBGRow('2', 'For lease – estimated rental Income', this.getF('indusBBGForLeaseRental'));
-    this.drawBBGRow('3', 'Volatility of property prices', this.getF('indusBBGVolatility'));
-
-    // ─────────────────────────────────────────────────────────────
-    // VII) Disclosure Statement
-    // ─────────────────────────────────────────────────────────────
-    this.drawSectionHeader('VII) Disclosure Statement');
-    const disclosures = [
-      'Statements of facts are true and correct.',
-      'Limiting conditions have been disclosed.',
-      'We (valuer) have no interest (present or future) in the transaction or property.',
-      'Compensation is not contingent upon rendering a specified value.',
-      'We have complied with all of the real estate appraisal program requirements.',
-      'An inspection of the property was performed by our site engineer.',
-      'No support received.',
-    ];
-    for (let i = 0; i < disclosures.length; i++) {
-      this.drawKeyValueRow([
-        { label: String(i + 1), value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-        { label: disclosures[i], value: '', labelWidth: CONTENT_W - numW, valueWidth: 0 },
-      ]);
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // VIII) Declaration
-    // ─────────────────────────────────────────────────────────────
-    this.drawSectionHeader('VIII) Declaration');
-    const declarations = [
-      `I have deputed my engineer to inspect the property, who has personally inspected the property on ${this.getF('indusBBGInspectionDate', this.getF('inspectionDate', ''))}`,
-      'I have no direct or indirect interest in the property valued.',
-      'Information furnished in the report is true and correct to the best of my knowledge and belief.',
-      'This report does not certify of confirm any ownership or title of the property that has been valued. The ownership papers/sale deeds may please be verified at your end to ascertain the right title & area.',
-      'Fair market value indicated in the report is an opinion of the value prevailing on the date of the said report and is based on market feedback on values of similar properties. Client is free to obtain other independent opinions on the same. Fair, market value of such properties/localities may increase or decrease, depending on the future market conditions & scenarios. This report does not certify or confirm any ownership or title of the property that has been valued.',
-      'No structural survey was conducted by us.',
-      'Validity of this report is for 45 days from date.',
-      'Permissible area considered for valuation are as per byelaws',
-      'The Report will reflect matters, as they currently exist. Changes may materially affect the information contained in the Report.',
-      'We do not take any responsibility of unauthorized use of said report.',
-      'We do not possess legal expertise and hence recommend you to take opinion of legal expert in order to ensure that there are no elements, restriction or charges contained which are likely to have detrimental effect upon the value or marketability of property.',
-      'The Report will reflect matters, as they currently exist. Changes may materially affect the information contained in the Report.',
-      'The Report will reflect matters, as they currently exist. Changes may materially affect the information contained in the Report.',
-      'Report is prepared based on the information furnished to us or documents submitted or shown to us by the client.',
-    ];
-
-    for (let i = 0; i < declarations.length; i++) {
-      this.drawKeyValueRow([
-        { label: String(i + 1), value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-        { label: declarations[i], value: '', labelWidth: CONTENT_W - numW, valueWidth: 0 },
-      ]);
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // Sign-off Block
-    // ─────────────────────────────────────────────────────────────
-    this.advanceCursor(10);
-    const signW = CONTENT_W / 2;
-    this.drawKeyValueRow([
+      { text: 'Remarks', width: bRemLabelW, bold: true },
       {
-        label: `Place : ${this.getF('indusBBGPlace')}\nDate : ${this.getF('indusBBGReportDate', this.getF('valuationDate', ''))}`,
-        value: '',
-        labelWidth: signW,
-        valueWidth: 0,
-        labelBold: true,
-      },
-      {
-        label: 'Sign & Stamp\n\n\n\nS MOHANTY ASSOCIATES\nValuer & Chartered Engineer',
-        value: '',
-        labelWidth: signW,
-        valueWidth: 0,
-        labelBold: true,
+        text: cleanVal(this.getF('indusBbgBoundariesRemarks', ''), Boolean(this.getF('indusBbgBoundariesRemarksNA', false))),
+        width: bRemValW,
       },
     ]);
 
+    // C09: 5.C–5.L Plot, Locality & Property Info
+    this.drawIndusBbgPlainItemRow(
+      'C',
+      'Plot details as per document',
+      cleanVal(this.getF('indusBbgPlotDetailsDoc', ''), Boolean(this.getF('indusBbgPlotDetailsDocNA', false)))
+    );
+    this.drawIndusBbgPlainItemRow('D', 'Flat / Plot demarcated at site', cleanVal(this.getF('indusBbgPlotDemarcated', '')));
+    this.drawIndusBbgPlainItemRow(
+      'E',
+      'Approved Land/Building Use.',
+      cleanVal(this.getF('indusBbgApprovedLandUse', ''), Boolean(this.getF('indusBbgApprovedLandUseNA', false)))
+    );
+    this.drawIndusBbgPlainItemRow('F', 'Infrastructure of the surrounding area', cleanVal(this.getF('indusBbgSurroundingInfrastructure', '')));
+    this.drawIndusBbgPlainItemRow('G', 'Nature of Locality', cleanVal(this.getF('indusBbgNatureOfLocality', '')));
+    this.drawIndusBbgPlainItemRow('H', 'Class of Locality', cleanVal(this.getF('indusBbgClassOfLocality', '')));
+    this.drawIndusBbgPlainItemRow('I', 'Property Location', cleanVal(this.getF('indusBbgPropertyLocationLimit', '')));
+    this.drawIndusBbgPlainItemRow('J', 'Distance from Indusind office (Km)', cleanVal(this.getF('indusBbgDistanceFromOffice', '')));
+    this.drawIndusBbgPlainItemRow(
+      'K',
+      'Electricity service connection',
+      cleanVal(this.getF('indusBbgElectricityConnection', ''), Boolean(this.getF('indusBbgElectricityConnectionNA', false)))
+    );
+    this.drawIndusBbgPlainItemRow('L', 'Type of Property', cleanVal(this.getF('indusBbgTypeOfProperty', '')));
+
+    // C10: 5.M Property description (Floor-wise) Table
+    const fTitleW = 112;
+    const fCntW = 58;
+    const fUsageW = CONTENT_W - numW - fTitleW - fCntW * 4;
+
+    this.drawIndusBbgPlainRow([
+      { text: 'M', width: numW, bold: true, align: 'center' },
+      { text: 'Property description (Floor-wise)', width: fTitleW, bold: true },
+      { text: 'No. of Rooms', width: fCntW, bold: true, align: 'center' },
+      { text: 'No. of Kitchens', width: fCntW, bold: true, align: 'center' },
+      { text: 'No. of Bathrooms', width: fCntW, bold: true, align: 'center' },
+      { text: 'No. of Hall', width: fCntW, bold: true, align: 'center' },
+      { text: 'Usage & Remarks if any', width: fUsageW, bold: true },
+    ]);
+
+    const floorItems: any[] = this.getF('indusBbgFloorDescriptionItems', []);
+    for (const item of floorItems) {
+      const inc = item.included !== false;
+      const cleanCnt = (v: unknown) => {
+        if (!inc) return '';
+        const s = String(v ?? '').trim();
+        return !s || s === '`' ? '-' : s;
+      };
+      this.drawIndusBbgPlainRow([
+        { text: '', width: numW },
+        { text: String(item.floor || ''), width: fTitleW },
+        { text: cleanCnt(item.rooms), width: fCntW, align: 'center' },
+        { text: cleanCnt(item.kitchens), width: fCntW, align: 'center' },
+        { text: cleanCnt(item.bathrooms), width: fCntW, align: 'center' },
+        { text: cleanCnt(item.halls), width: fCntW, align: 'center' },
+        { text: inc ? (item.usageNA ? 'N.A.' : String(item.usage || '').trim() || '-') : '', width: fUsageW },
+      ]);
+    }
+
+    // C11: 5.N–5.R Structure, Finishing, Age & Amenities
+    this.drawIndusBbgPlainItemRow(
+      'N',
+      'Type of Structure',
+      cleanVal(this.getF('indusBbgTypeOfStructure', ''), Boolean(this.getF('indusBbgTypeOfStructureNA', false)))
+    );
+
+    const intLabelW = 100;
+    const intValW = 115;
+    const extLabelW = 70;
+    const extValW = CONTENT_W - numW - intLabelW - intValW - extLabelW;
+    this.drawIndusBbgPlainRow([
+      { text: 'O', width: numW, bold: true, align: 'center' },
+      { text: 'Interiors finishing', width: intLabelW },
+      {
+        text: cleanVal(this.getF('indusBbgInteriorsFinishing', ''), Boolean(this.getF('indusBbgInteriorsFinishingNA', false))),
+        width: intValW,
+        bold: true,
+      },
+      { text: 'Exteriors', width: extLabelW },
+      {
+        text: cleanVal(this.getF('indusBbgExteriorsFinishing', ''), Boolean(this.getF('indusBbgExteriorsFinishingNA', false))),
+        width: extValW,
+        bold: true,
+      },
+    ]);
+
+    this.drawIndusBbgPlainItemRow(
+      'P',
+      'Maintenance level',
+      cleanVal(this.getF('indusBbgMaintenanceLevel', ''), Boolean(this.getF('indusBbgMaintenanceLevelNA', false)))
+    );
+
+    const ageLabelW = 100;
+    const ageValW = 115;
+    const resLabelW = 120;
+    const resValW = CONTENT_W - numW - ageLabelW - ageValW - resLabelW;
+    this.drawIndusBbgPlainRow([
+      { text: 'Q', width: numW, bold: true, align: 'center' },
+      { text: 'Age of Property', width: ageLabelW },
+      {
+        text: fmtYears(this.getF('indusBbgAgeOfProperty', ''), Boolean(this.getF('indusBbgAgeOfPropertyNA', false))),
+        width: ageValW,
+      },
+      { text: 'Residual age (in years):', width: resLabelW },
+      {
+        text: fmtYears(this.getF('indusBbgResidualAge', ''), Boolean(this.getF('indusBbgResidualAgeNA', false))),
+        width: resValW,
+      },
+    ]);
+
+    this.drawIndusBbgPlainItemRow(
+      'R',
+      'Amenities',
+      cleanVal(this.getF('indusBbgAmenities', ''), Boolean(this.getF('indusBbgAmenitiesNA', false)))
+    );
+
     // ─────────────────────────────────────────────────────────────
-    // Inherited Galleries
+    // C12: 6. OCCUPANCY DETAILS (plain white, black borders, centered values, no C0 letter prefixes)
+    // ─────────────────────────────────────────────────────────────
+    this.drawIndusBbgSectionHeaderPlain('6', 'OCCUPANCY DETAILS');
+
+    const occCol1W = 165;
+    const occVal1W = 90;
+    const occCol2W = 90;
+    const occVal2W = CONTENT_W - occCol1W - occVal1W - occCol2W;
+
+    const rentNA = Boolean(this.getF('indusBbgRentalValueNA', false));
+    const rentRaw = String(this.getF('indusBbgRentalValue', '')).replace(/[^0-9.]/g, '');
+    const rentDisplay = rentNA
+      ? 'N.A.'
+      : rentRaw
+        ? `Rs. ${formatIndianCurrency(Math.round(parseFloat(rentRaw)))}/-`
+        : String(this.getF('indusBbgRentalValue', '')).trim() || '-';
+
+    const compDisplay = this.getF('indusBbgCompletionStatusNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusBbgCompletionStatus', '')).trim() || '-';
+
+    this.drawIndusBbgPlainRow([
+      { text: 'Status of Occupancy (Mention floor wise)', width: occCol1W },
+      { text: String(this.getF('indusBbgOccupancyStatus', '')).trim() || '-', width: occVal1W, align: 'center' },
+      { text: 'Occupied by', width: occCol2W },
+      {
+        text: this.getF('indusBbgOccupiedByNA', false)
+          ? 'N.A.'
+          : String(this.getF('indusBbgOccupiedBy', '')).trim() || '-',
+        width: occVal2W,
+        align: 'center',
+      },
+    ]);
+
+    this.drawIndusBbgPlainRow([
+      { text: 'Relationship of Occupant with customer', width: occCol1W },
+      {
+        text: this.getF('indusBbgRelationshipOccupantNA', false)
+          ? 'NA'
+          : String(this.getF('indusBbgRelationshipOccupant', '')).trim() || '-',
+        width: occVal1W,
+        align: 'center',
+      },
+      { text: 'Since', width: occCol2W },
+      {
+        text: this.getF('indusBbgOccupantSinceNA', false)
+          ? 'N.A.'
+          : String(this.getF('indusBbgOccupantSince', '')).trim() || '-',
+        width: occVal2W,
+        align: 'center',
+      },
+    ]);
+
+    this.drawIndusBbgPlainRow([
+      { text: 'Completion Status of building / property', width: occCol1W },
+      { text: compDisplay, width: occVal1W, align: 'center' },
+      { text: 'Rental value', width: occCol2W },
+      { text: rentDisplay, width: occVal2W, align: 'center' },
+    ]);
+
+    // ─────────────────────────────────────────────────────────────
+    // C13: 7. Specific comments on property :- (inline single-row, plain white, black borders)
+    // ─────────────────────────────────────────────────────────────
+    const commentDisplay = this.getF('indusBbgSpecificCommentsNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusBbgSpecificComments', '')).trim() || '-';
+    this.drawIndusBbgPlainItemRow(
+      '7',
+      'Specific comments on property :-',
+      commentDisplay,
+      undefined,
+      undefined,
+      { labelBold: false, valueBold: false }
+    );
+
+    // ─────────────────────────────────────────────────────────────
+    // C14–C20: 8. VALUATION (plain white, black borders; clean suffixes & N.A. parity)
+    // ─────────────────────────────────────────────────────────────
+    this.drawIndusBbgSectionHeaderPlain('8', 'VALUATION');
+
+    const sec8aNA = Boolean(this.getF('indusBbg8aNA', this.getF('indusBbgValuationMode', 'land_building') === 'flat'));
+    const sec8bNA = Boolean(this.getF('indusBbg8bNA', this.getF('indusBbgValuationMode', 'land_building') !== 'flat'));
+
+    const fmtSqft = (v: unknown, na = false) => {
+      if (na || sec8aNA) return 'N.A.';
+      const s = String(v ?? '').trim();
+      if (!s || /^n\/?\.?a\.?$/i.test(s)) return 'N.A.';
+      const n = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+      return Number.isFinite(n) ? `${n.toFixed(2)} sqft` : s;
+    };
+    const fmtRateSqft = (v: unknown, na = false) => {
+      if (na) return 'N.A.';
+      const s = String(v ?? '').trim();
+      if (!s || /^n\/?\.?a\.?$/i.test(s)) return 'N.A.';
+      const n = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+      return Number.isFinite(n) ? `@ Rs.${formatIndianCurrency(Math.round(n))}/- Per Sqft` : s;
+    };
+
+    // 8.a Row House / Bungalow / Kothi (Land & Building)
+    this.drawIndusBbgPlainRow([
+      { text: 'a', width: 28, bold: true, align: 'center' },
+      { text: 'Area details & deviations ( Row house / Bungalow / Kothi )', width: CONTENT_W - 28, bold: true },
+    ]);
+
+    const vCol1W = 160;
+    const vCol2W = (CONTENT_W - vCol1W) / 2;
+
+    this.drawIndusBbgPlainRow([
+      { text: 'Description', width: vCol1W, bold: true },
+      { text: 'Approved Area (As per Bylaws/Plan)', width: vCol2W, bold: true, align: 'center' },
+      { text: 'Actual area (as per measured)', width: vCol2W, bold: true, align: 'center' },
+    ]);
+
+    this.drawIndusBbgPlainRow([
+      { text: 'Land area', width: vCol1W },
+      { text: fmtSqft(this.getF('indusBbgValuationLandAreaApp', '')), width: vCol2W, align: 'center' },
+      { text: fmtSqft(this.getF('indusBbgValuationLandAreaAct', '')), width: vCol2W, align: 'center' },
+    ]);
+
+    const bldgRows8: any[] = Array.isArray(this.fields.indusBbgBldgValueRows) ? this.fields.indusBbgBldgValueRows : [];
+    for (const r of bldgRows8) {
+      this.drawIndusBbgPlainRow([
+        { text: String(r?.desc || ''), width: vCol1W },
+        { text: fmtSqft(r?.appArea, Boolean(r?.appNA)), width: vCol2W, align: 'center' },
+        { text: fmtSqft(r?.actArea, Boolean(r?.actNA)), width: vCol2W, align: 'center' },
+      ]);
+    }
+
+    this.drawIndusBbgPlainRow([
+      { text: 'Total Built-up Area', width: vCol1W, bold: true },
+      { text: fmtSqft(this.getF('indusBbgTotalAppBUA', '')), width: vCol2W, bold: true, align: 'center' },
+      { text: fmtSqft(this.getF('indusBbgTotalActBUA', '')), width: vCol2W, bold: true, align: 'center' },
+    ]);
+
+    // C15: Land rates
+    const lrLabelW = 240;
+    const lrValW = CONTENT_W - lrLabelW;
+    const unit8a = String(this.getF('indusBbgLandRateUnit', 'Per Sq.ft'));
+    const adopted8aStr = sec8aNA
+      ? 'N.A.'
+      : this.getF('indusBbgLandRateAdopted', '')
+        ? `Rs.${formatIndianCurrency(Math.round(parseFloat(String(this.getF('indusBbgLandRateAdopted', '0')).replace(/[^0-9.]/g, '')) || 0))}/- ${unit8a}`
+        : '-';
+
+    this.drawIndusBbgPlainRow([
+      { text: 'Prevailing Market Range/ Rate of Land in the locality', width: lrLabelW },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusBbgPrevailingLandRange', '')).trim() || '-', width: lrValW },
+    ]);
+    this.drawIndusBbgPlainRow([
+      { text: `Land Rate adopted in Rs. (${unit8a})`, width: lrLabelW },
+      { text: adopted8aStr, width: lrValW },
+    ]);
+    this.drawIndusBbgPlainRow([
+      { text: 'Total Land value:', width: lrLabelW, bold: true },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusBbgTotalLandValue', '')).trim() || '-', width: lrValW, bold: true },
+    ]);
+
+    // C16: Building value rows
+    const bvLabelW = 165;
+    const bvAreaW = 85;
+    const bvRateW = 125;
+    const bvTotW = CONTENT_W - bvLabelW - bvAreaW - bvRateW;
+
+    this.drawIndusBbgPlainRow([
+      { text: 'Building value (as per approved area)', width: bvLabelW, bold: true },
+      { text: 'Area', width: bvAreaW, bold: true, align: 'center' },
+      { text: 'Rate (Per sqft)', width: bvRateW, bold: true, align: 'center' },
+      { text: 'Total', width: bvTotW, bold: true, align: 'center' },
+    ]);
+
+    for (const b of bldgRows8) {
+      const na = sec8aNA || Boolean(b?.areaNA);
+      const tRaw = String(b?.total ?? '').replace(/[^0-9.]/g, '');
+      const tStr = na ? 'N.A.' : tRaw ? `Rs.${formatIndianCurrency(Math.round(parseFloat(tRaw)))}/-` : '-';
+      this.drawIndusBbgPlainRow([
+        { text: String(b?.desc || ''), width: bvLabelW },
+        { text: fmtSqft(b?.area, na), width: bvAreaW, align: 'center' },
+        { text: fmtRateSqft(b?.rate, na), width: bvRateW, align: 'center' },
+        { text: tStr, width: bvTotW, align: 'center' },
+      ]);
+    }
+
+    // C17: Summary
+    this.drawIndusBbgPlainRow([
+      { text: 'Total Construction:', width: CONTENT_W - bvTotW, bold: true },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusBbgTotalConstructionVal', '')).trim() || '-', width: bvTotW, bold: true, align: 'center' },
+    ]);
+
+    const depLabelW = 240;
+    const depPctW = 135;
+    const depTotW = CONTENT_W - depLabelW - depPctW;
+    this.drawIndusBbgPlainRow([
+      { text: 'Depreciation considered (on building value)', width: depLabelW },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusBbgDepreciationPctText', '')).trim() || '-', width: depPctW, align: 'center' },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusBbgDepreciatedConstVal', '')).trim() || '-', width: depTotW, align: 'center' },
+    ]);
+    this.drawIndusBbgPlainRow([
+      { text: 'Total value of construction (after depreciated)', width: depLabelW + depPctW, bold: true },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusBbgFinalConstVal', '')).trim() || '-', width: depTotW, bold: true, align: 'center' },
+    ]);
+    this.drawIndusBbgPlainRow([
+      { text: 'Fair market value of the property (Land & Building):', width: depLabelW + depPctW, bold: true },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusBbgTotalFMV8a', '')).trim() || '-', width: depTotW, bold: true, align: 'center' },
+    ]);
+
+    // C18 & C19: 8.b Flat / Shop (clean — no stray 'Sqft' on rupee rows or duplicate '/-')
+    this.drawIndusBbgPlainRow([
+      { text: 'b', width: 28, bold: true, align: 'center' },
+      { text: 'Area details & deviations (Flat /Shop)', width: CONTENT_W - 28, bold: true },
+    ]);
+
+    const f8Col1W = 195;
+    const f8Col2W = (CONTENT_W - f8Col1W) / 2;
+    this.drawIndusBbgPlainRow([
+      { text: '', width: f8Col1W },
+      { text: 'As per approved Plan', width: f8Col2W, bold: true, align: 'center' },
+      { text: 'Actual area (as observed/measured)', width: f8Col2W, bold: true, align: 'center' },
+    ]);
+
+    const flatValCell = (v: unknown, na: boolean, unit = '') => {
+      if (sec8bNA || na) return 'N.A.';
+      const s = String(v ?? '').trim();
+      if (!s || /^n\/?\.?a\.?$/i.test(s)) return 'N.A.';
+      if (unit === 'Rs.') {
+        const n = parseFloat(s.replace(/[^0-9.]/g, ''));
+        return Number.isFinite(n) ? `Rs.${formatIndianCurrency(Math.round(n))}/-` : s;
+      }
+      if (unit === 'sqft') return `${s} sqft`;
+      if (unit === '%') return `${s}%`;
+      return s;
+    };
+
+    const flatTableRows = [
+      ['Land Area/UDS (wherever possible)', flatValCell(this.getF('indusBbgFlatApp_UDS'), Boolean(this.getF('indusBbgFlatApp_UDSNA')), 'sqft'), flatValCell(this.getF('indusBbgFlatAct_UDS'), Boolean(this.getF('indusBbgFlatAct_UDSNA')), 'sqft')],
+      ['Built up area (mandatory as per actual measurement)', flatValCell(this.getF('indusBbgFlatApp_BUA'), Boolean(this.getF('indusBbgFlatApp_BUANA')), 'sqft'), flatValCell(this.getF('indusBbgFlatAct_BUA'), false, 'sqft')],
+      ['Terrace Area', flatValCell(this.getF('indusBbgFlatApp_Terrace'), Boolean(this.getF('indusBbgFlatApp_TerraceNA')), 'sqft'), flatValCell(this.getF('indusBbgFlatAct_Terrace'), Boolean(this.getF('indusBbgFlatAct_TerraceNA')), 'sqft')],
+      ['Super Built up/Saleable area', flatValCell(this.getF('indusBbgFlatApp_SBUA'), Boolean(this.getF('indusBbgFlatApp_SBUANA')), 'sqft'), flatValCell(this.getF('indusBbgFlatAct_SBUA'), Boolean(this.getF('indusBbgFlatAct_SBUANA')), 'sqft')],
+      ['Prevailing Market rate', flatValCell(this.getF('indusBbgFlatRateApp'), Boolean(this.getF('indusBbgFlatRateAppNA')), 'Rs.'), flatValCell(this.getF('indusBbgFlatRateAct'), Boolean(this.getF('indusBbgFlatRateActNA')), 'Rs.')],
+      ['Flat/Shop/ value (as per approved area)', flatValCell(this.getF('indusBbgFlatValApp'), Boolean(this.getF('indusBbgFlatValAppNA')), 'Rs.'), flatValCell(this.getF('indusBbgFlatValAct'), Boolean(this.getF('indusBbgFlatValActNA')), 'Rs.')],
+      ['Terrace', flatValCell(this.getF('indusBbgFlatTerrValApp'), Boolean(this.getF('indusBbgFlatApp_TerraceNA')), 'Rs.'), flatValCell(this.getF('indusBbgFlatTerrValAct'), Boolean(this.getF('indusBbgFlatAct_TerraceNA')), 'Rs.')],
+      ['Amenities cost', flatValCell(this.getF('indusBbgFlatAmenitiesApp'), Boolean(this.getF('indusBbgFlatAmenitiesAppNA')), 'Rs.'), flatValCell(this.getF('indusBbgFlatAmenitiesAct'), Boolean(this.getF('indusBbgFlatAmenitiesActNA')), 'Rs.')],
+      ['Depreciation considered (on building value)', flatValCell(this.getF('indusBbgFlatDepPct'), Boolean(this.getF('indusBbgFlatDepNA')), '%'), flatValCell(this.getF('indusBbgFlatDepAmt'), Boolean(this.getF('indusBbgFlatDepNA')), 'Rs.')],
+    ];
+
+    for (const [label, appT, actT] of flatTableRows) {
+      this.drawIndusBbgPlainRow([
+        { text: label, width: f8Col1W },
+        { text: appT, width: f8Col2W, align: 'center' },
+        { text: actT, width: f8Col2W, align: 'center' },
+      ]);
+    }
+
+    this.drawIndusBbgPlainRow([
+      { text: 'Fair market value of the Flat Rs.', width: f8Col1W, bold: true },
+      { text: sec8bNA ? 'NA' : String(this.getF('indusBbgFlatFMV', 'NA')), width: CONTENT_W - f8Col1W, bold: true, align: 'center' },
+    ]);
+    this.drawIndusBbgPlainRow([
+      { text: 'Fair market value of the Terrace Rs.', width: f8Col1W },
+      { text: this.getF('indusBbgTerraceFMVNA', sec8bNA) ? 'NA' : String(this.getF('indusBbgTerraceFMV', 'NA')), width: CONTENT_W - f8Col1W, align: 'center' },
+    ]);
+    this.drawIndusBbgPlainRow([
+      { text: 'Fair market value of the property Rs.', width: f8Col1W, bold: true },
+      { text: sec8bNA ? 'NA' : String(this.getF('indusBbgPropertyFMVFlat', 'NA')), width: CONTENT_W - f8Col1W, bold: true, align: 'center' },
+    ]);
+
+    // C20: 8.c Remarks (no stray '/-')
+    this.drawIndusBbgPlainRow([
+      { text: 'c', width: 28, bold: true, align: 'center' },
+      { text: 'Remarks', width: 130, bold: true },
+      {
+        text: this.getF('indusBbgValuationRemarksNA', false)
+          ? 'NA'
+          : String(this.getF('indusBbgValuationRemarks', '')).trim() || '-',
+        width: CONTENT_W - 158,
+      },
+    ]);
+
+    // ─────────────────────────────────────────────────────────────
+    // C21 & C22: SPECIFIC DETAILS OF DEVIATION AT SITE (plain white, black borders)
+    // ─────────────────────────────────────────────────────────────
+    this.drawCenteredTitle('SPECIFIC DETAILS OF DEVIATION AT SITE', 12, true);
+
+    const devCol1W = 140;
+    const devCol2W = 75;
+    const devCol3W = 75;
+    const devCol4W = 92;
+    const devCol5W = CONTENT_W - devCol1W - devCol2W - devCol3W - devCol4W;
+
+    this.drawIndusBbgPlainRow([
+      { text: 'Detail', width: devCol1W, bold: true, align: 'center' },
+      { text: 'As Per Approved', width: devCol2W, bold: true, align: 'center' },
+      { text: 'As per Site', width: devCol3W, bold: true, align: 'center' },
+      { text: 'Deviation in Sqft', width: devCol4W, bold: true, align: 'center' },
+      { text: 'Percentage of deviation', width: devCol5W, bold: true, align: 'center' },
+    ]);
+
+    const deviationRows: any[] = Array.isArray(this.fields.indusBbgDeviationRows)
+      ? this.fields.indusBbgDeviationRows
+      : [];
+
+    for (const dr of deviationRows) {
+      const rNA = Boolean(dr?.rowNA);
+      this.drawIndusBbgPlainRow([
+        { text: String(dr?.detail || ''), width: devCol1W },
+        { text: rNA ? 'N.A.' : String(dr?.app ?? '-'), width: devCol2W, align: 'center' },
+        { text: rNA ? 'N.A.' : String(dr?.site ?? '-'), width: devCol3W, align: 'center' },
+        { text: rNA ? 'N.A.' : String(dr?.dev ?? '-'), width: devCol4W, align: 'center' },
+        { text: rNA ? 'N.A.' : dr?.pctNA ? 'NA' : String(dr?.pct ?? '-'), width: devCol5W, align: 'center' },
+      ]);
+    }
+
+    // Setbacks sub-header & rows
+    const sbAllNA = Boolean(this.getF('indusBbgSetbacksNA', true));
+    this.drawIndusBbgPlainRow([
+      { text: 'Setbacks:', width: devCol1W, bold: true },
+      { text: String(this.getF('indusBbgSetbackPlanNote', sbAllNA ? 'Plan details not provided' : '')), width: CONTENT_W - devCol1W },
+    ]);
+
+    const setbackRows: any[] = Array.isArray(this.fields.indusBbgSetbackRows)
+      ? this.fields.indusBbgSetbackRows
+      : [
+          { side: 'Front', rowNA: true },
+          { side: 'Rear', rowNA: true },
+          { side: 'Left', rowNA: true },
+          { side: 'Right', rowNA: true },
+        ];
+
+    for (const sb of setbackRows) {
+      const na = sbAllNA || Boolean(sb?.rowNA);
+      this.drawIndusBbgPlainRow([
+        { text: String(sb?.side || ''), width: devCol1W },
+        { text: na ? 'N.A.' : String(sb?.app ?? '-'), width: devCol2W, align: 'center' },
+        { text: na ? 'N.A.' : String(sb?.site ?? '-'), width: devCol3W, align: 'center' },
+        { text: na ? 'N.A.' : String(sb?.dev ?? '-'), width: devCol4W, align: 'center' },
+        { text: na ? 'N.A.' : sb?.pctNA ? 'NA' : String(sb?.pct ?? '-'), width: devCol5W, align: 'center' },
+      ]);
+    }
+
+    // C22: Remarks : Block (single full-width justified cell, plain white)
+    const remarksNarrative = String(this.getF('indusBbgSynthesizedRemarks', '')).trim();
+    this.drawIndusBbgPlainRow([
+      {
+        text: `Remarks : ${remarksNarrative || '-'}`,
+        width: CONTENT_W,
+        bold: true,
+        align: 'justify',
+      },
+    ]);
+
+    // ─────────────────────────────────────────────────────────────
+    // C23: DECLARATION (plain white, outer box borders, keep grouped together)
+    // ─────────────────────────────────────────────────────────────
+    if (this.availableHeight < 135) {
+      this.addPage();
+    }
+    this.drawIndusBbgPlainRow([
+      { text: 'Declaration :', width: CONTENT_W, bold: true },
+    ]);
+    this.drawIndusBbgPlainRow([
+      { text: 'I/We hereby declare that :', width: CONTENT_W },
+    ]);
+    this.drawIndusBbgPlainRow([
+      { text: '(1) The property was inspected by me/us', width: CONTENT_W },
+    ]);
+    this.drawIndusBbgPlainRow([
+      { text: '(2) I/We have no direct or Indirect Interest in the property valued', width: CONTENT_W },
+    ]);
+    this.drawIndusBbgPlainRow([
+      { text: '(3) The information furnished above is true and correct to my/our knowledge', width: CONTENT_W },
+    ]);
+
+    const rawDeclNum = this.fields.indusBbgDeclFMVNum;
+    const declNum =
+      rawDeclNum !== undefined && rawDeclNum !== null && !Number.isNaN(Number(rawDeclNum))
+        ? Math.round(Number(rawDeclNum))
+        : 0;
+    const fallbackFmvStr = String(this.getF('indusBbgTotalFMVLandBldg', '')).trim();
+    const fmvVal =
+      declNum > 0
+        ? `Rs.${formatIndianCurrency(declNum).replace(/\.00$/, '')}/-`
+        : fallbackFmvStr && fallbackFmvStr.toUpperCase() !== 'NA'
+        ? fallbackFmvStr
+        : 'Rs.0/-';
+    const fmvWords = String(this.getF('indusBbgFMVWords', '')).trim();
+
+    this.drawIndusBbgPlainSplitRow(
+      '(4) Total Fair Market Value of the property is',
+      fmvVal,
+      { leftBold: false, rightBold: true, rightSize: FONT_SIZE + 1 }
+    );
+    if (fmvWords) {
+      this.drawIndusBbgPlainRow([
+        { text: fmvWords, width: CONTENT_W, bold: true, align: 'left' },
+      ]);
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // C24: PROPERTY LOCATION MAP (R118 heading + R119 270pt landscape frame, plain white)
+    // ─────────────────────────────────────────────────────────────
+    const rawLat = String(this.getF('indusBbgLatitude', '') ?? '').trim();
+    const rawLon = String(this.getF('indusBbgLongitude', '') ?? '').trim();
+    const parsePdfCoord = (val: string, axis: 'lat' | 'lon'): string => {
+      if (!val) return '-';
+      const neg = (axis === 'lat' && /[sS]/.test(val)) || (axis === 'lon' && /[wW]/.test(val));
+      const n = Number(val.replace(/[°°,NSEWnsew\s]/g, ''));
+      if (!Number.isFinite(n)) return '-';
+      const signed = neg && n > 0 ? -n : n;
+      return signed.toFixed(6);
+    };
+    const latDisp = parsePdfCoord(rawLat, 'lat');
+    const lonDisp = parsePdfCoord(rawLon, 'lon');
+    const mapHeading = `PROPERTY LOCATION MAP (Latitude-${latDisp}, Longitude-${lonDisp})`;
+
+    const mapBoxH = 270;
+    const mapHeadH = 20;
+    if (this.availableHeight < mapHeadH + mapBoxH + 8) {
+      this.addPage();
+    }
+
+    // R118: Heading row (bold, 10 pt, centered H & V, white fill, thin black outer border)
+    const mhY = this.pdfY(this.cursorY);
+    this.page.drawRectangle({
+      x: MARGIN_L,
+      y: mhY - mapHeadH,
+      width: CONTENT_W,
+      height: mapHeadH,
+      color: rgb(1, 1, 1),
+      borderColor: rgb(0, 0, 0),
+      borderWidth: BORDER_W,
+    });
+    const safeMapHeading = this.sanitizeText(mapHeading);
+    const mhFontSize = 10;
+    const mhW = this.fontBold.widthOfTextAtSize(safeMapHeading, mhFontSize);
+    this.page.drawText(safeMapHeading, {
+      x: MARGIN_L + Math.max(4, (CONTENT_W - mhW) / 2),
+      y: this.pdfY(this.cursorY + mapHeadH / 2 + mhFontSize * 0.35),
+      size: mhFontSize,
+      font: this.fontBold,
+      color: rgb(0, 0, 0),
+    });
+    this.cursorY += mapHeadH;
+
+    // R119: Large landscape frame (270pt tall, white fill, thin black outer border)
+    const mbY = this.pdfY(this.cursorY);
+    this.page.drawRectangle({
+      x: MARGIN_L,
+      y: mbY - mapBoxH,
+      width: CONTENT_W,
+      height: mapBoxH,
+      color: rgb(1, 1, 1),
+      borderColor: rgb(0, 0, 0),
+      borderWidth: BORDER_W,
+    });
+
+    const locMapBytesInput: Uint8Array | null =
+      this.fields.indusBbgLocationMapImageBytes instanceof Uint8Array
+        ? this.fields.indusBbgLocationMapImageBytes
+        : Array.isArray(this.fields.locationMapImages) && this.fields.locationMapImages[0] instanceof Uint8Array
+        ? this.fields.locationMapImages[0]
+        : null;
+
+    if (locMapBytesInput && locMapBytesInput.length > 0) {
+      const embeddedMap = await this.embedImgSafe(locMapBytesInput);
+      if (embeddedMap) {
+        const innerPad = 5;
+        const maxW = CONTENT_W - innerPad * 2;
+        const maxH = mapBoxH - innerPad * 2;
+        const scale = Math.min(maxW / embeddedMap.width, maxH / embeddedMap.height);
+        const drawW = embeddedMap.width * scale;
+        const drawH = embeddedMap.height * scale;
+        const drawX = MARGIN_L + (CONTENT_W - drawW) / 2;
+        const drawTopY = this.cursorY + (mapBoxH - drawH) / 2;
+        this.page.drawImage(embeddedMap, {
+          x: drawX,
+          y: this.pdfY(drawTopY + drawH),
+          width: drawW,
+          height: drawH,
+        });
+      }
+    }
+    this.cursorY += mapBoxH;
+
+    // ─────────────────────────────────────────────────────────────
+    // C25: PHOTOGRAPHS (R120 heading + R121-R122 clean outer-bordered grid, plain white)
+    // ─────────────────────────────────────────────────────────────
+    const c25Photos: { bytes?: Uint8Array; label?: string }[] = Array.isArray(this.fields.indusBbgSection12Photos)
+      ? this.fields.indusBbgSection12Photos
+      : [];
+    const showCaptions = this.fields.indusBbgShowPhotoCaptions !== false;
+    const gridCols = this.fields.indusBbgPhotoGridCols === 3 ? 3 : 2;
+    const perPage = 6;
+    const photoHeadH = 22;
+    const photoBodyH = 504; // Combined R121 (326.25pt) + R122 (178.5pt), skipping R123 spacer quirk
+
+    if (c25Photos.length > 0) {
+      for (let pageStart = 0; pageStart < c25Photos.length; pageStart += perPage) {
+        const chunk = c25Photos.slice(pageStart, pageStart + perPage);
+        // Start cleanly on a new page (break-before: page) so heading + photos never split
+        if (this.cursorY > 120 || this.availableHeight < photoHeadH + photoBodyH) {
+          this.addPage();
+        }
+        const headingText = pageStart === 0 ? 'PHOTOGRAPHS' : 'PHOTOGRAPHS (Continued)';
+        const phY = this.pdfY(this.cursorY);
+        this.page.drawRectangle({
+          x: MARGIN_L,
+          y: phY - photoHeadH,
+          width: CONTENT_W,
+          height: photoHeadH,
+          color: rgb(1, 1, 1),
+          borderColor: rgb(0, 0, 0),
+          borderWidth: BORDER_W,
+        });
+        const safePh = this.sanitizeText(headingText);
+        const phSize = 10;
+        const phW = this.fontBold.widthOfTextAtSize(safePh, phSize);
+        this.page.drawText(safePh, {
+          x: MARGIN_L + Math.max(4, (CONTENT_W - phW) / 2),
+          y: this.pdfY(this.cursorY + photoHeadH / 2 + phSize * 0.35),
+          size: phSize,
+          font: this.fontBold,
+          color: rgb(0, 0, 0),
+        });
+        this.cursorY += photoHeadH;
+
+        const gridRows = Math.max(1, Math.ceil(chunk.length / gridCols));
+        const actualBodyH = Math.min(photoBodyH, Math.max(180, gridRows * (gridCols === 3 ? 210 : 168)));
+        const pbY = this.pdfY(this.cursorY);
+        // Single clean outer border rectangle (no spacer internal vertical dividers)
+        this.page.drawRectangle({
+          x: MARGIN_L,
+          y: pbY - actualBodyH,
+          width: CONTENT_W,
+          height: actualBodyH,
+          color: rgb(1, 1, 1),
+          borderColor: rgb(0, 0, 0),
+          borderWidth: BORDER_W,
+        });
+
+        const cellW = CONTENT_W / gridCols;
+        const cellH = actualBodyH / gridRows;
+        const innerPad = 7;
+
+        for (let ci = 0; ci < chunk.length; ci++) {
+          const item = chunk[ci];
+          const rIdx = Math.floor(ci / gridCols);
+          const cIdx = ci % gridCols;
+          const slotX = MARGIN_L + cIdx * cellW;
+          const slotTopY = this.cursorY + rIdx * cellH;
+          const captionText = showCaptions ? String(item?.label || '').trim() : '';
+          const captionReserve = captionText ? 14 : 0;
+
+          if (item?.bytes && item.bytes.length > 0) {
+            const img = await this.embedImgSafe(item.bytes);
+            if (img) {
+              const maxW = Math.max(20, cellW - innerPad * 2);
+              const maxH = Math.max(20, cellH - innerPad * 2 - captionReserve);
+              const scale = Math.min(maxW / img.width, maxH / img.height);
+              const drawW = img.width * scale;
+              const drawH = img.height * scale;
+              const drawX = slotX + (cellW - drawW) / 2;
+              const drawTopY = slotTopY + innerPad + (maxH - drawH) / 2;
+              this.page.drawImage(img, {
+                x: drawX,
+                y: this.pdfY(drawTopY + drawH),
+                width: drawW,
+                height: drawH,
+              });
+            }
+          }
+
+          if (captionText) {
+            const safeCap = this.sanitizeText(captionText);
+            const capSize = 8;
+            const capW = this.fontRegular.widthOfTextAtSize(safeCap, capSize);
+            this.page.drawText(safeCap, {
+              x: slotX + Math.max(innerPad, (cellW - capW) / 2),
+              y: this.pdfY(slotTopY + cellH - innerPad),
+              size: capSize,
+              font: this.fontRegular,
+              color: rgb(0, 0, 0),
+            });
+          }
+        }
+
+        this.cursorY += actualBodyH;
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // C26: SIGN-OFF FOOTER (R124-R126, plain white, thin black borders, break-inside: avoid)
+    // ─────────────────────────────────────────────────────────────
+    const attachSigSeal = this.fields.indusBbgFooterAttachSigSeal !== false;
+    const footerH = attachSigSeal ? 100 : 64;
+    const r124H = 24;
+    const r125H = 24;
+    const r126H = footerH - r124H - r125H;
+
+    if (this.availableHeight < footerH + 6) {
+      this.addPage();
+    }
+
+    const leftW = Math.round(CONTENT_W * 0.51); // C0-C4 (~348px)
+    const metaLabelW = 60; // C5
+    const metaValW = CONTENT_W - leftW - metaLabelW; // C6-C8
+    const footTopY = this.cursorY;
+    const footY = this.pdfY(footTopY);
+
+    // Left merged box (R124-R126, C0-C4): white fill, thin black outer border
+    this.page.drawRectangle({
+      x: MARGIN_L,
+      y: footY - footerH,
+      width: leftW,
+      height: footerH,
+      color: rgb(1, 1, 1),
+      borderColor: rgb(0, 0, 0),
+      borderWidth: BORDER_W,
+    });
+
+    const firmName = String(this.getF('indusBbgFooterFirmName', 'S MOHANTY ASSOCIATES')).trim() || 'S MOHANTY ASSOCIATES';
+    const sigTitleText = this.sanitizeText(`Signature & Seal of Valuer (${firmName})`);
+    this.page.drawText(sigTitleText, {
+      x: MARGIN_L + 6,
+      y: this.pdfY(footTopY + 13),
+      size: 10,
+      font: this.fontRegular,
+      color: rgb(0, 0, 0),
+    });
+
+    if (attachSigSeal) {
+      const customSigBytes: Uint8Array | null =
+        this.fields.indusBbgFooterSigImageBytes instanceof Uint8Array
+          ? this.fields.indusBbgFooterSigImageBytes
+          : null;
+      if (customSigBytes && customSigBytes.length > 0) {
+        const sigImg = await this.embedImgSafe(customSigBytes);
+        if (sigImg) {
+          const maxW = leftW - 16;
+          const maxH = footerH - 26;
+          const scale = Math.min(maxW / sigImg.width, maxH / sigImg.height);
+          const drawW = sigImg.width * scale;
+          const drawH = sigImg.height * scale;
+          this.page.drawImage(sigImg, {
+            x: MARGIN_L + (leftW - drawW) / 2,
+            y: this.pdfY(footTopY + 20 + maxH - (maxH - drawH) / 2),
+            width: drawW,
+            height: drawH,
+          });
+        }
+      } else {
+        this.drawSignatureAndStamp(
+          MARGIN_L,
+          leftW,
+          footTopY + 52,
+          footTopY + 24,
+          96,
+          28,
+          56,
+          56,
+          false
+        );
+      }
+    }
+
+    // Right metadata block (R124 Date:, R125 Place:, R126 blank spacer)
+    const footerDateRaw = String(
+      this.getF('indusBbgFooterDate', this.getF('indusBbgDateOfReport', ''))
+    ).trim();
+    const footerDateDisplay = footerDateRaw ? formatReportDate(footerDateRaw) : '-';
+    const footerPlace = String(this.getF('indusBbgValuationPlace', '')).trim() || '-';
+
+    const drawMetaRow = (yTop: number, h: number, label: string, val: string) => {
+      const ry = this.pdfY(yTop);
+      this.page.drawRectangle({
+        x: MARGIN_L + leftW,
+        y: ry - h,
+        width: metaLabelW,
+        height: h,
+        color: rgb(1, 1, 1),
+        borderColor: rgb(0, 0, 0),
+        borderWidth: BORDER_W,
+      });
+      this.page.drawRectangle({
+        x: MARGIN_L + leftW + metaLabelW,
+        y: ry - h,
+        width: metaValW,
+        height: h,
+        color: rgb(1, 1, 1),
+        borderColor: rgb(0, 0, 0),
+        borderWidth: BORDER_W,
+      });
+      if (label) {
+        const sLbl = this.sanitizeText(label);
+        const lw = this.fontRegular.widthOfTextAtSize(sLbl, 10);
+        this.page.drawText(sLbl, {
+          x: MARGIN_L + leftW + metaLabelW - 5 - lw,
+          y: this.pdfY(yTop + h - 6),
+          size: 10,
+          font: this.fontRegular,
+          color: rgb(0, 0, 0),
+        });
+      }
+      if (val) {
+        const sVal = this.sanitizeText(val);
+        this.page.drawText(sVal, {
+          x: MARGIN_L + leftW + metaLabelW + 5,
+          y: this.pdfY(yTop + h - 6),
+          size: 10,
+          font: this.fontRegular,
+          color: rgb(0, 0, 0),
+        });
+      }
+    };
+
+    drawMetaRow(footTopY, r124H, 'Date:', footerDateDisplay);
+    drawMetaRow(footTopY + r124H, r125H, 'Place:', footerPlace);
+    drawMetaRow(footTopY + r124H + r125H, r126H, '', '');
+
+    this.cursorY += footerH;
+
+    // ─────────────────────────────────────────────────────────────
+    // INHERITED ATTACHMENTS (DOCUMENTS, MAPS, PHOTOGRAPHS)
     // ─────────────────────────────────────────────────────────────
     if (this.fields.documents?.length > 0) {
       await this.drawDocumentsGallery(this.fields.documents);
     }
-    await this.drawCategorizedMaps(this.fields);
+    await this.drawCategorizedMaps(
+      locMapBytesInput ? { ...this.fields, locationMapImages: [] } : this.fields
+    );
     if (this.fields.photos?.length > 0) {
       await this.drawPhotoGrid(this.fields.photos);
     }
