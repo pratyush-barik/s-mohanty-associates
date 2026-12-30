@@ -68,6 +68,121 @@ const INDUS_PURPOSE_OPTIONS = [
 const INDUS_SIGNING_VALUER_DEFAULT = 'Er. Satyajit Mohanty';
 const INDUS_SIGNING_VALUER_OPTIONS = ['Er. Satyajit Mohanty'] as const;
 
+// Section 3 (C04) Indian State options for optional structured address helper
+const INDUS_STATE_OPTIONS = [
+  'Odisha',
+  'Andhra Pradesh',
+  'Assam',
+  'Bihar',
+  'Chhattisgarh',
+  'Delhi',
+  'Gujarat',
+  'Jharkhand',
+  'Karnataka',
+  'Kerala',
+  'Madhya Pradesh',
+  'Maharashtra',
+  'Punjab',
+  'Rajasthan',
+  'Tamil Nadu',
+  'Telangana',
+  'Uttar Pradesh',
+  'Uttarakhand',
+  'West Bengal',
+] as const;
+
+/** Compose base 3.A address from structured helper fields (without phone suffix) */
+function composeIndusStructuredAddress(parts: {
+  khata?: string;
+  plot?: string;
+  scheme?: string;
+  house?: string;
+  mouza?: string;
+  tahasil?: string;
+  ps?: string;
+  dist?: string;
+  state?: string;
+  pin?: string;
+}): string {
+  const segs: string[] = [];
+  const t = (v?: string) => String(v ?? '').trim().replace(/\s+/g, ' ');
+  if (t(parts.khata)) segs.push(`Khata No- ${t(parts.khata)}`);
+  if (t(parts.plot)) segs.push(`Plot No-${t(parts.plot)}`);
+  if (t(parts.scheme)) segs.push(`"${t(parts.scheme)}"`);
+  if (t(parts.house)) segs.push(`House No. ${t(parts.house)}`);
+  if (t(parts.mouza)) segs.push(`Mouza-${t(parts.mouza)}`);
+  if (t(parts.tahasil)) segs.push(`Tahasil-${t(parts.tahasil)}`);
+  if (t(parts.ps)) segs.push(`PS-${t(parts.ps)}`);
+  if (t(parts.dist)) segs.push(`Dist-${t(parts.dist)}`);
+  if (t(parts.state)) segs.push(t(parts.state));
+  if (t(parts.pin)) segs.push(`Pin-${t(parts.pin)}`);
+  return segs.join(', ');
+}
+
+/** Remove any trailing ", Mob- ..." phone suffix so 3.B stays clean when mirroring 3.A */
+function stripTrailingMobSuffix(addr: string): string {
+  return String(addr ?? '').trim().replace(/,?\s*Mob\.?\s*[-:]?\s*(?:N\.?A\.?|\+?\d[\d\s\-()]*)\s*$/i, '').trim();
+}
+
+/** Export string for 3.A (R015): appends ", Mob- {phone}" only when included & not marked N.A. */
+function formatIndusSiteAddressExport(
+  baseAddr: string,
+  includeFrom2D: boolean,
+  phoneNA: boolean,
+  phone: string
+): string {
+  const cleanBase = stripTrailingMobSuffix(baseAddr);
+  if (phoneNA) return cleanBase;
+  const cleanPhone = sanitizeIndusPhone(phone || '');
+  if ((includeFrom2D || cleanPhone) && cleanPhone) {
+    return cleanBase ? `${cleanBase}, Mob- ${cleanPhone}` : `Mob- ${cleanPhone}`;
+  }
+  return cleanBase;
+}
+
+/** Single-pass helper to derive synced 3.A & 3.B values whenever 3.A base, helper fields, or phone change */
+function computeSyncedSection3State(nextState: Record<string, any>) {
+  const helperComposed = composeIndusStructuredAddress({
+    khata: nextState.indusAddrKhataNo,
+    plot: nextState.indusAddrPlotNo,
+    scheme: nextState.indusAddrScheme,
+    house: nextState.indusAddrHouseNo,
+    mouza: nextState.indusAddrMouza,
+    tahasil: nextState.indusAddrTahasil,
+    ps: nextState.indusAddrPS,
+    dist: nextState.indusAddrDist,
+    state: nextState.indusAddrState,
+    pin: nextState.indusAddrPin,
+  });
+
+  const siteBase =
+    nextState.indusSiteAddrUseHelper && !nextState.indusSiteAddrEditOn
+      ? helperComposed
+      : String(nextState.indusPropertyAddressSiteBase ?? '');
+
+  const siteExport = formatIndusSiteAddressExport(
+    siteBase,
+    Boolean(nextState.indusSitePhoneFrom2D),
+    Boolean(nextState.indusSitePhoneNA),
+    String(nextState.indusSitePhone ?? '')
+  );
+
+  const legalAddr =
+    !nextState.indusPropertyAddressLegalNA &&
+    nextState.indusLegalAddrSameAsSite &&
+    !nextState.indusPropertyAddressLegalEditOn
+      ? stripTrailingMobSuffix(siteBase)
+      : nextState.indusPropertyAddressLegalNA
+        ? 'N.A.'
+        : String(nextState.indusPropertyAddressLegal ?? '');
+
+  return {
+    indusPropertyAddressSiteBase: siteBase,
+    indusPropertyAddressSite: siteExport,
+    indusPropertyAddressLegal: legalAddr,
+  };
+}
+
 /** Normalize any incoming date string (DD/MM/YYYY or YYYY-MM-DD) to ISO YYYY-MM-DD */
 function toIndusISODate(val: unknown): string {
   const s = String(val ?? '').trim();
@@ -596,10 +711,57 @@ export default function IndusIndHLLAP({
         };
       })(),
 
-      // 3 Property
-      indusPropertyAddressSite: raw.indusPropertyAddressSite || raw.propertyAddress || '',
-      indusPropertyAddressLegal: raw.indusPropertyAddressLegal || '',
-      indusNearbyLandmark: raw.indusNearbyLandmark || raw.landmark || '',
+      // 3 Property Details (C04)
+      ...(() => {
+        const rawSite = String(raw.indusPropertyAddressSite || p.propertyAddress || '');
+        const initialBase =
+          raw.indusPropertyAddressSiteBase !== undefined
+            ? String(raw.indusPropertyAddressSiteBase)
+            : stripTrailingMobSuffix(rawSite);
+        const sitePhoneNA = Boolean(raw.indusSitePhoneNA);
+        const sitePhoneFrom2D = Boolean(raw.indusSitePhoneFrom2D);
+        const sitePhone = sitePhoneNA ? '' : sanitizeIndusPhone(raw.indusSitePhone || '');
+        const legalNA = Boolean(raw.indusPropertyAddressLegalNA);
+        const legalVal = legalNA ? 'N.A.' : String(raw.indusPropertyAddressLegal || '');
+        const landmarkNA = Boolean(raw.indusNearbyLandmarkNA);
+        return {
+          indusSiteAddrUseHelper: Boolean(raw.indusSiteAddrUseHelper),
+          indusSiteAddrEditOn: Boolean(raw.indusSiteAddrEditOn),
+          indusAddrKhataNo: raw.indusAddrKhataNo || '',
+          indusAddrPlotNo: raw.indusAddrPlotNo || '',
+          indusAddrScheme: raw.indusAddrScheme || '',
+          indusAddrHouseNo: raw.indusAddrHouseNo || '',
+          indusAddrMouza: raw.indusAddrMouza || '',
+          indusAddrTahasil: raw.indusAddrTahasil || '',
+          indusAddrPS: raw.indusAddrPS || '',
+          indusAddrDist: raw.indusAddrDist || '',
+          indusAddrState: raw.indusAddrState || 'Odisha',
+          indusAddrStateCustomMode: Boolean(raw.indusAddrStateCustomMode),
+          indusAddrStateCustomText: raw.indusAddrStateCustomText || '',
+          indusAddrPin: String(raw.indusAddrPin || '').replace(/\D/g, '').slice(0, 6),
+
+          indusSitePhoneFrom2D: sitePhoneFrom2D,
+          indusSitePhoneEditOn: Boolean(raw.indusSitePhoneEditOn),
+          indusSitePhoneNA: sitePhoneNA,
+          indusSitePhone: sitePhone,
+
+          indusPropertyAddressSiteBase: initialBase,
+          indusPropertyAddressSite: formatIndusSiteAddressExport(
+            initialBase,
+            sitePhoneFrom2D,
+            sitePhoneNA,
+            sitePhone
+          ),
+
+          indusPropertyAddressLegalNA: legalNA,
+          indusLegalAddrSameAsSite: Boolean(raw.indusLegalAddrSameAsSite),
+          indusPropertyAddressLegalEditOn: Boolean(raw.indusPropertyAddressLegalEditOn),
+          indusPropertyAddressLegal: legalVal,
+
+          indusNearbyLandmarkNA: landmarkNA,
+          indusNearbyLandmark: landmarkNA ? 'N.A.' : raw.indusNearbyLandmark || p.nearestLandmark || '',
+        };
+      })(),
 
       // 4 Documents
       indusLayoutPlanProvided: raw.indusLayoutPlanProvided || 'Yes/No',
@@ -786,6 +948,100 @@ export default function IndusIndHLLAP({
       };
     });
   };
+
+  // Helper to update Section 3 fields and keep 3.A base, 3.A export, and locked 3.B in sync
+  const updateSection3 = (patch: Record<string, any>) => {
+    setFields((prev: any) => {
+      const merged = { ...prev, ...patch };
+      return {
+        ...merged,
+        ...computeSyncedSection3State(merged),
+      };
+    });
+  };
+
+  // Sync 2.D Phone -> 3.A Customer Phone sub-field when "Include Customer Phone from 2.D" is checked & locked
+  const syncPhoneFrom2DTo3A = (prev: any, next2DPhone: string, next2DPhoneNA: boolean) => {
+    if (!prev.indusSitePhoneFrom2D || prev.indusSitePhoneEditOn || prev.indusSitePhoneNA) {
+      return {};
+    }
+    const nextSitePhone = next2DPhoneNA ? '' : sanitizeIndusPhone(next2DPhone || '');
+    const merged = { ...prev, indusSitePhone: nextSitePhone };
+    return {
+      indusSitePhone: nextSitePhone,
+      ...computeSyncedSection3State(merged),
+    };
+  };
+
+  // Section 3 Validation Rules (C04)
+  const { section3Errors, section3Warnings } = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const warns: Record<string, string> = {};
+
+    const siteBase = String(fields.indusPropertyAddressSiteBase ?? '').trim();
+    if (!siteBase) {
+      errs.indusPropertyAddressSite = 'Site address (3.A) is required.';
+    } else if (siteBase.length < 10) {
+      errs.indusPropertyAddressSite = 'Enter at least 10 characters for the site address.';
+    } else if (!/\b[1-9]\d{5}\b/.test(siteBase)) {
+      warns.indusPropertyAddressSite =
+        'No 6-digit Pin-code detected in address text (recommended for postal address).';
+    }
+
+    if (fields.indusSiteAddrUseHelper) {
+      const pin = String(fields.indusAddrPin ?? '').trim();
+      if (pin && !/^[1-9]\d{5}$/.test(pin)) {
+        errs.indusAddrPin = 'Pin-code must be 6 digits and cannot start with 0.';
+      }
+      if (fields.indusAddrStateCustomMode && !String(fields.indusAddrState || '').trim()) {
+        errs.indusAddrState = 'Enter custom state name.';
+      }
+    }
+
+    if (!fields.indusSitePhoneNA) {
+      const sPhone = sanitizeIndusPhone(fields.indusSitePhone || '');
+      if (fields.indusSitePhoneFrom2D && !sPhone) {
+        warns.indusSitePhone = 'No phone number available in 2.D (enter one or mark N.A.).';
+      } else if (sPhone) {
+        if (!/^\d{10}$/.test(sPhone)) {
+          errs.indusSitePhone = 'Enter a valid 10-digit phone number.';
+        } else if (!/^[6-9]\d{9}$/.test(sPhone)) {
+          warns.indusSitePhone =
+            'Number does not start with 6–9 (verify if this is an intentional landline number).';
+        }
+      }
+    }
+
+    if (!fields.indusPropertyAddressLegalNA) {
+      const legal = String(fields.indusPropertyAddressLegal ?? '').trim();
+      if (!legal) {
+        errs.indusPropertyAddressLegal =
+          'Legal document address (3.B) is required (or mark N.A.).';
+      }
+    }
+
+    if (!fields.indusNearbyLandmarkNA) {
+      const lm = String(fields.indusNearbyLandmark ?? '').trim();
+      if (!lm) {
+        errs.indusNearbyLandmark = 'Nearby landmark (3.C) is required (or mark N.A.).';
+      }
+    }
+
+    return { section3Errors: errs, section3Warnings: warns };
+  }, [
+    fields.indusPropertyAddressSiteBase,
+    fields.indusSiteAddrUseHelper,
+    fields.indusAddrPin,
+    fields.indusAddrStateCustomMode,
+    fields.indusAddrState,
+    fields.indusSitePhoneNA,
+    fields.indusSitePhoneFrom2D,
+    fields.indusSitePhone,
+    fields.indusPropertyAddressLegalNA,
+    fields.indusPropertyAddressLegal,
+    fields.indusNearbyLandmarkNA,
+    fields.indusNearbyLandmark,
+  ]);
 
   // Section 2 Validation Rules (C03)
   const { section2Errors, section2Warnings } = useMemo(() => {
@@ -1031,6 +1287,14 @@ export default function IndusIndHLLAP({
     if (errKeys2.length > 0) {
       setMessage({
         text: `Please fix Section 2 validation error(s): ${section2Errors[errKeys2[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
+    const errKeys3 = Object.keys(section3Errors);
+    if (errKeys3.length > 0) {
+      setMessage({
+        text: `Please fix Section 3 validation error(s): ${section3Errors[errKeys3[0]]}`,
         type: 'error',
       });
       return;
@@ -1988,6 +2252,7 @@ export default function IndusIndHLLAP({
                                   nextPhoneNA,
                                   nextPhone
                                 ),
+                                ...syncPhoneFrom2DTo3A(prev, nextPhone, nextPhoneNA),
                               };
                             });
                           }}
@@ -2149,17 +2414,21 @@ export default function IndusIndHLLAP({
                               disabled={isReadOnly || Boolean(fields.indusPersonMetNA)}
                               onChange={(e) => {
                                 const checked = e.target.checked;
-                                setFields((prev: any) => ({
-                                  ...prev,
-                                  indusPersonMetPhoneNA: checked,
-                                  indusPersonMetPhone: checked ? '' : prev.indusPersonMetPhone,
-                                  indusPersonMetAtSite: formatIndusPersonMetExport(
-                                    Boolean(prev.indusPersonMetNA),
-                                    prev.indusPersonMetName,
-                                    checked,
-                                    checked ? '' : prev.indusPersonMetPhone
-                                  ),
-                                }));
+                                setFields((prev: any) => {
+                                  const nextPhone = checked ? '' : prev.indusPersonMetPhone;
+                                  return {
+                                    ...prev,
+                                    indusPersonMetPhoneNA: checked,
+                                    indusPersonMetPhone: nextPhone,
+                                    indusPersonMetAtSite: formatIndusPersonMetExport(
+                                      Boolean(prev.indusPersonMetNA),
+                                      prev.indusPersonMetName,
+                                      checked,
+                                      nextPhone
+                                    ),
+                                    ...syncPhoneFrom2DTo3A(prev, nextPhone, checked),
+                                  };
+                                });
                               }}
                               className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
                             />
@@ -2198,6 +2467,7 @@ export default function IndusIndHLLAP({
                                 false,
                                 clean
                               ),
+                              ...syncPhoneFrom2DTo3A(prev, clean, false),
                             }));
                           }}
                           className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
@@ -2242,33 +2512,633 @@ export default function IndusIndHLLAP({
             </div>
           </Section>
 
-          {/* Section 3: Property Details */}
+          {/* Section 3: Property Details (Container C04 — Light Green #BBF7D0 / #22C55E) */}
           <Section id="section-3" title="Property Details" number={3}>
-            <div className="space-y-4">
-              <Field label="Address of Property (at site) i.e. Postal address with Pin-code & Phone no">
-                <textarea
-                  rows={3}
-                  className={`${inputCls} text-justify`}
-                  value={fields.indusPropertyAddressSite}
-                  onChange={(e) => updateField('indusPropertyAddressSite', e.target.value)}
-                />
-              </Field>
-              <Field label="Address as per Legal Document (Khata / Plot / Mouza / Tahasil)">
-                <textarea
-                  rows={3}
-                  className={`${inputCls} text-justify`}
-                  value={fields.indusPropertyAddressLegal}
-                  onChange={(e) => updateField('indusPropertyAddressLegal', e.target.value)}
-                />
-              </Field>
-              <Field label="Nearby Landmark">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.indusNearbyLandmark}
-                  onChange={(e) => updateField('indusNearbyLandmark', e.target.value)}
-                />
-              </Field>
+            <div
+              className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-5"
+              style={{
+                backgroundColor: '#BBF7D0',
+                border: '1px solid #22C55E',
+                borderLeftWidth: '4px',
+              }}
+            >
+              <div className="text-sm font-bold text-[#111827] uppercase tracking-wider border-b border-[#22C55E]/40 pb-2">
+                3. PROPERTY DETAILS
+              </div>
+
+              <div className="space-y-5">
+                {/* R015 - 3.A Address of Property (at site) */}
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="indus-3a"
+                      className="text-xs sm:text-sm font-semibold text-[#111827]"
+                    >
+                      <span className="inline-block w-5 font-bold">A</span>
+                      Address of Property (at site) i.e. Postal address with Pin-code &amp; Phone no of customer
+                    </label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusSiteAddrUseHelper)}
+                          disabled={isReadOnly}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            updateSection3({
+                              indusSiteAddrUseHelper: checked,
+                              indusSiteAddrEditOn: false,
+                            });
+                          }}
+                          className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                        />
+                        <span>Use structured address helper fields</span>
+                      </label>
+                      {Boolean(fields.indusSiteAddrUseHelper) && (
+                        <IndusEditSwitch
+                          checked={Boolean(fields.indusSiteAddrEditOn)}
+                          onToggle={(next) => updateSection3({ indusSiteAddrEditOn: next })}
+                          showReset={
+                            String(fields.indusPropertyAddressSiteBase || '') !==
+                            composeIndusStructuredAddress({
+                              khata: fields.indusAddrKhataNo,
+                              plot: fields.indusAddrPlotNo,
+                              scheme: fields.indusAddrScheme,
+                              house: fields.indusAddrHouseNo,
+                              mouza: fields.indusAddrMouza,
+                              tahasil: fields.indusAddrTahasil,
+                              ps: fields.indusAddrPS,
+                              dist: fields.indusAddrDist,
+                              state: fields.indusAddrState,
+                              pin: fields.indusAddrPin,
+                            })
+                          }
+                          onReset={() => updateSection3({ indusSiteAddrEditOn: false })}
+                          disabled={isReadOnly}
+                          ariaLabel="Toggle edit for composed site address"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Optional Collapsible Structured Helper Grid inside 3.A */}
+                  {Boolean(fields.indusSiteAddrUseHelper) && (
+                    <div className="rounded-md border border-[#22C55E]/50 bg-white/75 p-3.5 space-y-3">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#374151]">
+                        Structured Address Helper Fields
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="space-y-1">
+                          <label htmlFor="indus-addr-khata" className="block text-[11px] font-medium text-[#374151]">
+                            Khata No. / Survey No.
+                          </label>
+                          <input
+                            id="indus-addr-khata"
+                            type="text"
+                            disabled={isReadOnly}
+                            placeholder="e.g. 715/329"
+                            value={fields.indusAddrKhataNo || ''}
+                            onChange={(e) => updateSection3({ indusAddrKhataNo: e.target.value })}
+                            className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="indus-addr-plot" className="block text-[11px] font-medium text-[#374151]">
+                            Plot No.
+                          </label>
+                          <input
+                            id="indus-addr-plot"
+                            type="text"
+                            disabled={isReadOnly}
+                            placeholder="e.g. 652/1577/2317"
+                            value={fields.indusAddrPlotNo || ''}
+                            onChange={(e) => updateSection3({ indusAddrPlotNo: e.target.value })}
+                            className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="indus-addr-scheme" className="block text-[11px] font-medium text-[#374151]">
+                            Scheme / Colony / Apartment
+                          </label>
+                          <input
+                            id="indus-addr-scheme"
+                            type="text"
+                            disabled={isReadOnly}
+                            placeholder="Optional"
+                            value={fields.indusAddrScheme || ''}
+                            onChange={(e) => updateSection3({ indusAddrScheme: e.target.value })}
+                            className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="indus-addr-house" className="block text-[11px] font-medium text-[#374151]">
+                            House No. / Flat No.
+                          </label>
+                          <input
+                            id="indus-addr-house"
+                            type="text"
+                            disabled={isReadOnly}
+                            placeholder="Optional"
+                            value={fields.indusAddrHouseNo || ''}
+                            onChange={(e) => updateSection3({ indusAddrHouseNo: e.target.value })}
+                            className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="indus-addr-mouza" className="block text-[11px] font-medium text-[#374151]">
+                            Mouza / Village / Locality
+                          </label>
+                          <input
+                            id="indus-addr-mouza"
+                            type="text"
+                            disabled={isReadOnly}
+                            placeholder="Enter mouza / locality"
+                            value={fields.indusAddrMouza || ''}
+                            onChange={(e) => updateSection3({ indusAddrMouza: e.target.value })}
+                            className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="indus-addr-tahasil" className="block text-[11px] font-medium text-[#374151]">
+                            Tahasil / Tehsil
+                          </label>
+                          <input
+                            id="indus-addr-tahasil"
+                            type="text"
+                            disabled={isReadOnly}
+                            placeholder="Enter tahasil"
+                            value={fields.indusAddrTahasil || ''}
+                            onChange={(e) => updateSection3({ indusAddrTahasil: e.target.value })}
+                            className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="indus-addr-ps" className="block text-[11px] font-medium text-[#374151]">
+                            PS (Police Station)
+                          </label>
+                          <input
+                            id="indus-addr-ps"
+                            type="text"
+                            disabled={isReadOnly}
+                            placeholder="Enter police station"
+                            value={fields.indusAddrPS || ''}
+                            onChange={(e) => updateSection3({ indusAddrPS: e.target.value })}
+                            className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="indus-addr-dist" className="block text-[11px] font-medium text-[#374151]">
+                            Dist (District)
+                          </label>
+                          <input
+                            id="indus-addr-dist"
+                            type="text"
+                            disabled={isReadOnly}
+                            placeholder="Enter district"
+                            value={fields.indusAddrDist || ''}
+                            onChange={(e) => updateSection3({ indusAddrDist: e.target.value })}
+                            className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="indus-addr-state" className="block text-[11px] font-medium text-[#374151]">
+                            State
+                          </label>
+                          <IndusDropdownWithCustom
+                            id="indus-addr-state"
+                            ariaLabel="State"
+                            value={fields.indusAddrState || ''}
+                            customMode={Boolean(fields.indusAddrStateCustomMode)}
+                            customText={fields.indusAddrStateCustomText || ''}
+                            options={INDUS_STATE_OPTIONS}
+                            disabled={isReadOnly}
+                            hasError={Boolean(section3Errors.indusAddrState)}
+                            errorText={section3Errors.indusAddrState}
+                            onSelectPreset={(preset) =>
+                              updateSection3({
+                                indusAddrState: preset,
+                                indusAddrStateCustomMode: false,
+                              })
+                            }
+                            onSelectCustom={() =>
+                              updateSection3({
+                                indusAddrStateCustomMode: true,
+                                indusAddrState: fields.indusAddrStateCustomText || '',
+                              })
+                            }
+                            onCustomTextChange={(txt) =>
+                              updateSection3({
+                                indusAddrStateCustomMode: true,
+                                indusAddrStateCustomText: txt,
+                                indusAddrState: txt,
+                              })
+                            }
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="indus-addr-pin" className="block text-[11px] font-medium text-[#374151]">
+                            Pin-code
+                          </label>
+                          <input
+                            id="indus-addr-pin"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            disabled={isReadOnly}
+                            placeholder="6-digit Pin-code"
+                            value={fields.indusAddrPin || ''}
+                            onChange={(e) =>
+                              updateSection3({
+                                indusAddrPin: e.target.value.replace(/\D/g, '').slice(0, 6),
+                              })
+                            }
+                            className={`w-full h-[38px] rounded-md border bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                              section3Errors.indusAddrPin ? 'border-red-500 ring-1 ring-red-400' : 'border-[#D1D5DB]'
+                            }`.trim()}
+                          />
+                          {section3Errors.indusAddrPin && (
+                            <p className="text-[11px] font-medium text-red-700">
+                              {section3Errors.indusAddrPin}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Primary Full Address Output (Variable-Size Auto-Grow Textarea) */}
+                  <IndusPrefillFieldWrapper
+                    id="indus-3a"
+                    locked={Boolean(fields.indusSiteAddrUseHelper) && (!fields.indusSiteAddrEditOn || isReadOnly)}
+                    editOn={Boolean(fields.indusSiteAddrUseHelper) && Boolean(fields.indusSiteAddrEditOn)}
+                    tooltip={
+                      fields.indusSiteAddrUseHelper
+                        ? 'Auto calculating from join(Khata No., Plot No., Scheme, House No., Mouza, Tahasil, PS, Dist, State, Pin-code, Phone)'
+                        : ''
+                    }
+                    showLockIcon={Boolean(fields.indusSiteAddrUseHelper)}
+                  >
+                    <IndusAutoTextarea
+                      id="indus-3a"
+                      ariaLabel="Address of Property (at site)"
+                      minRows={3}
+                      placeholder="Enter full postal address with Pin-code"
+                      value={fields.indusPropertyAddressSiteBase || ''}
+                      readOnly={
+                        (Boolean(fields.indusSiteAddrUseHelper) && !fields.indusSiteAddrEditOn) ||
+                        isReadOnly
+                      }
+                      onChange={(val) => updateSection3({ indusPropertyAddressSiteBase: val })}
+                      className={`${fields.indusSiteAddrUseHelper ? 'pr-9' : ''} ${
+                        Boolean(fields.indusSiteAddrUseHelper) && (!fields.indusSiteAddrEditOn || isReadOnly)
+                          ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                          : Boolean(fields.indusSiteAddrUseHelper) && Boolean(fields.indusSiteAddrEditOn)
+                            ? 'bg-white border-[#16A34A] text-[#111827]'
+                            : 'bg-white border-[#D1D5DB] text-[#111827]'
+                      } ${section3Errors.indusPropertyAddressSite ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                    />
+                  </IndusPrefillFieldWrapper>
+                  {section3Errors.indusPropertyAddressSite && (
+                    <p className="text-[11px] font-medium text-red-700">
+                      {section3Errors.indusPropertyAddressSite}
+                    </p>
+                  )}
+                  {!section3Errors.indusPropertyAddressSite && section3Warnings.indusPropertyAddressSite && (
+                    <p className="text-[11px] font-medium text-amber-800">
+                      {section3Warnings.indusPropertyAddressSite}
+                    </p>
+                  )}
+
+                  {/* Optional Customer Phone Sub-Field inside 3.A */}
+                  <div className="rounded-md border border-[#22C55E]/40 bg-white/60 p-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-[11px] font-semibold text-[#111827]">
+                          Customer Phone <span className="font-normal text-[#374151]">(optional suffix inside 3.A)</span>
+                        </span>
+                        <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusSitePhoneFrom2D)}
+                            disabled={isReadOnly || Boolean(fields.indusSitePhoneNA)}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              const nextPhone = checked
+                                ? fields.indusPersonMetPhoneNA
+                                  ? ''
+                                  : sanitizeIndusPhone(fields.indusPersonMetPhone || '')
+                                : fields.indusSitePhone;
+                              updateSection3({
+                                indusSitePhoneFrom2D: checked,
+                                indusSitePhoneEditOn: false,
+                                indusSitePhone: nextPhone,
+                              });
+                            }}
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                          />
+                          <span>Include Customer Phone from 2.D</span>
+                        </label>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        {!fields.indusSitePhoneNA && Boolean(fields.indusSitePhoneFrom2D) && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusSitePhoneEditOn)}
+                            onToggle={(next) => updateSection3({ indusSitePhoneEditOn: next })}
+                            showReset={
+                              String(fields.indusSitePhone || '') !==
+                              (fields.indusPersonMetPhoneNA
+                                ? ''
+                                : sanitizeIndusPhone(fields.indusPersonMetPhone || ''))
+                            }
+                            onReset={() =>
+                              updateSection3({
+                                indusSitePhoneEditOn: false,
+                                indusSitePhone: fields.indusPersonMetPhoneNA
+                                  ? ''
+                                  : sanitizeIndusPhone(fields.indusPersonMetPhone || ''),
+                              })
+                            }
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for 3.A Customer Phone"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusSitePhoneNA)}
+                            disabled={isReadOnly}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              updateSection3({
+                                indusSitePhoneNA: checked,
+                                indusSitePhoneEditOn: checked ? false : fields.indusSitePhoneEditOn,
+                                indusSitePhone: checked ? '' : fields.indusSitePhone,
+                              });
+                            }}
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="max-w-xs">
+                      <IndusPrefillFieldWrapper
+                        id="indus-3a-phone"
+                        locked={
+                          !fields.indusSitePhoneNA &&
+                          Boolean(fields.indusSitePhoneFrom2D) &&
+                          (!fields.indusSitePhoneEditOn || isReadOnly)
+                        }
+                        editOn={
+                          !fields.indusSitePhoneNA &&
+                          Boolean(fields.indusSitePhoneFrom2D) &&
+                          Boolean(fields.indusSitePhoneEditOn)
+                        }
+                        tooltip={
+                          !fields.indusSitePhoneNA && fields.indusSitePhoneFrom2D
+                            ? 'Prefill from section 2.D, "Name of the person met (With phone no)"'
+                            : ''
+                        }
+                        showLockIcon={!fields.indusSitePhoneNA && Boolean(fields.indusSitePhoneFrom2D)}
+                      >
+                        <input
+                          id="indus-3a-phone"
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          value={fields.indusSitePhoneNA ? 'N.A.' : fields.indusSitePhone || ''}
+                          disabled={isReadOnly || Boolean(fields.indusSitePhoneNA)}
+                          readOnly={
+                            !fields.indusSitePhoneNA &&
+                            Boolean(fields.indusSitePhoneFrom2D) &&
+                            !fields.indusSitePhoneEditOn
+                          }
+                          title={fields.indusSitePhoneNA ? 'Marked as N.A.' : undefined}
+                          placeholder="10-digit customer phone (optional)"
+                          onChange={(e) =>
+                            updateSection3({ indusSitePhone: sanitizeIndusPhone(e.target.value) })
+                          }
+                          className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                            !fields.indusSitePhoneNA && fields.indusSitePhoneFrom2D ? 'pr-9' : ''
+                          } ${
+                            fields.indusSitePhoneNA
+                              ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                              : Boolean(fields.indusSitePhoneFrom2D) && !fields.indusSitePhoneEditOn
+                                ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                : Boolean(fields.indusSitePhoneFrom2D) && Boolean(fields.indusSitePhoneEditOn)
+                                  ? 'bg-white border-[#16A34A] text-[#111827]'
+                                  : 'bg-white border-[#D1D5DB] text-[#111827]'
+                          } ${section3Errors.indusSitePhone ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                        />
+                      </IndusPrefillFieldWrapper>
+                    </div>
+                    {fields.indusSitePhoneNA && (
+                      <p className="text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
+                    )}
+                    {section3Errors.indusSitePhone && (
+                      <p className="text-[11px] font-medium text-red-700">
+                        {section3Errors.indusSitePhone}
+                      </p>
+                    )}
+                    {!section3Errors.indusSitePhone && section3Warnings.indusSitePhone && (
+                      <p className="text-[11px] font-medium text-amber-800">
+                        {section3Warnings.indusSitePhone}
+                      </p>
+                    )}
+                    <p className="text-[11px] text-[#374151]">
+                      Export value (3.A):{' '}
+                      <strong className="text-[#111827]">
+                        {fields.indusPropertyAddressSite || '—'}
+                      </strong>
+                    </p>
+                  </div>
+                </div>
+
+                {/* R016 - 3.B Address as per Legal document */}
+                <div className="space-y-2 pt-2 border-t border-[#22C55E]/30">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="indus-3b"
+                      className="text-xs sm:text-sm font-semibold text-[#111827]"
+                    >
+                      <span className="inline-block w-5 font-bold">B</span>
+                      Address as per Legal document (Sur.no/ Kh. no / Plot no)
+                    </label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      {!fields.indusPropertyAddressLegalNA && (
+                        <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusLegalAddrSameAsSite)}
+                            disabled={isReadOnly}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              updateSection3({
+                                indusLegalAddrSameAsSite: checked,
+                                indusPropertyAddressLegalEditOn: false,
+                                indusPropertyAddressLegal: checked
+                                  ? stripTrailingMobSuffix(fields.indusPropertyAddressSiteBase || '')
+                                  : fields.indusPropertyAddressLegal,
+                              });
+                            }}
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                          />
+                          <span>Same as Site Address (3.A)</span>
+                        </label>
+                      )}
+                      {!fields.indusPropertyAddressLegalNA && Boolean(fields.indusLegalAddrSameAsSite) && (
+                        <IndusEditSwitch
+                          checked={Boolean(fields.indusPropertyAddressLegalEditOn)}
+                          onToggle={(next) =>
+                            updateSection3({ indusPropertyAddressLegalEditOn: next })
+                          }
+                          showReset={
+                            String(fields.indusPropertyAddressLegal || '') !==
+                            stripTrailingMobSuffix(fields.indusPropertyAddressSiteBase || '')
+                          }
+                          onReset={() =>
+                            updateSection3({ indusPropertyAddressLegalEditOn: false })
+                          }
+                          disabled={isReadOnly}
+                          ariaLabel="Toggle edit for Legal document address"
+                        />
+                      )}
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusPropertyAddressLegalNA)}
+                          disabled={isReadOnly}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            updateSection3({
+                              indusPropertyAddressLegalNA: checked,
+                              indusPropertyAddressLegalEditOn: checked
+                                ? false
+                                : fields.indusPropertyAddressLegalEditOn,
+                              indusPropertyAddressLegal: checked ? 'N.A.' : '',
+                            });
+                          }}
+                          className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                        />
+                        <span>N.A.</span>
+                      </label>
+                    </div>
+                  </div>
+                  <IndusPrefillFieldWrapper
+                    id="indus-3b"
+                    locked={
+                      !fields.indusPropertyAddressLegalNA &&
+                      Boolean(fields.indusLegalAddrSameAsSite) &&
+                      (!fields.indusPropertyAddressLegalEditOn || isReadOnly)
+                    }
+                    editOn={
+                      !fields.indusPropertyAddressLegalNA &&
+                      Boolean(fields.indusLegalAddrSameAsSite) &&
+                      Boolean(fields.indusPropertyAddressLegalEditOn)
+                    }
+                    tooltip={
+                      !fields.indusPropertyAddressLegalNA && fields.indusLegalAddrSameAsSite
+                        ? 'Prefill from section 3.A, "Address of Property (at site) i.e. Postal address with Pin-code & Phone no of customer"'
+                        : ''
+                    }
+                    showLockIcon={
+                      !fields.indusPropertyAddressLegalNA && Boolean(fields.indusLegalAddrSameAsSite)
+                    }
+                  >
+                    <IndusAutoTextarea
+                      id="indus-3b"
+                      ariaLabel="Address as per Legal document"
+                      minRows={3}
+                      value={
+                        fields.indusPropertyAddressLegalNA
+                          ? 'N.A.'
+                          : fields.indusPropertyAddressLegal || ''
+                      }
+                      disabled={isReadOnly || Boolean(fields.indusPropertyAddressLegalNA)}
+                      readOnly={
+                        !fields.indusPropertyAddressLegalNA &&
+                        Boolean(fields.indusLegalAddrSameAsSite) &&
+                        !fields.indusPropertyAddressLegalEditOn
+                      }
+                      placeholder="Enter address as per legal document (Sur.no / Kh. no / Plot no)"
+                      onChange={(val) => updateSection3({ indusPropertyAddressLegal: val })}
+                      className={`${
+                        !fields.indusPropertyAddressLegalNA && fields.indusLegalAddrSameAsSite
+                          ? 'pr-9'
+                          : ''
+                      } ${
+                        fields.indusPropertyAddressLegalNA
+                          ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                          : Boolean(fields.indusLegalAddrSameAsSite) &&
+                              !fields.indusPropertyAddressLegalEditOn
+                            ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                            : Boolean(fields.indusLegalAddrSameAsSite) &&
+                                Boolean(fields.indusPropertyAddressLegalEditOn)
+                              ? 'bg-white border-[#16A34A] text-[#111827]'
+                              : 'bg-white border-[#D1D5DB] text-[#111827]'
+                      } ${section3Errors.indusPropertyAddressLegal ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                    />
+                  </IndusPrefillFieldWrapper>
+                  {fields.indusPropertyAddressLegalNA && (
+                    <p className="text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
+                  )}
+                  {section3Errors.indusPropertyAddressLegal && (
+                    <p className="text-[11px] font-medium text-red-700">
+                      {section3Errors.indusPropertyAddressLegal}
+                    </p>
+                  )}
+                </div>
+
+                {/* R017 - 3.C Nearby landmark (Manual, Fixed-Size, optional N.A.) */}
+                <div className="space-y-1.5 pt-2 border-t border-[#22C55E]/30">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="indus-3c"
+                      className="text-xs sm:text-sm font-semibold text-[#111827]"
+                    >
+                      <span className="inline-block w-5 font-bold">C</span>
+                      Nearby landmark
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(fields.indusNearbyLandmarkNA)}
+                        disabled={isReadOnly}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          updateField('indusNearbyLandmarkNA', checked);
+                          updateField('indusNearbyLandmark', checked ? 'N.A.' : '');
+                        }}
+                        className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                      />
+                      <span>N.A.</span>
+                    </label>
+                  </div>
+                  <input
+                    id="indus-3c"
+                    type="text"
+                    value={fields.indusNearbyLandmarkNA ? 'N.A.' : fields.indusNearbyLandmark || ''}
+                    disabled={isReadOnly || Boolean(fields.indusNearbyLandmarkNA)}
+                    title={fields.indusNearbyLandmarkNA ? 'Marked as N.A.' : undefined}
+                    placeholder="Enter nearby landmark"
+                    onChange={(e) => updateField('indusNearbyLandmark', e.target.value)}
+                    className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                      fields.indusNearbyLandmarkNA
+                        ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                        : 'bg-white border-[#D1D5DB] text-[#111827]'
+                    } ${section3Errors.indusNearbyLandmark ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                  />
+                  {fields.indusNearbyLandmarkNA && (
+                    <p className="text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
+                  )}
+                  {section3Errors.indusNearbyLandmark && (
+                    <p className="text-[11px] font-medium text-red-700">
+                      {section3Errors.indusNearbyLandmark}
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </Section>
 
