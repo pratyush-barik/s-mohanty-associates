@@ -1050,6 +1050,92 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     }
 
     // ─────────────────────────────────────────────────────────────
+    // C24: PROPERTY LOCATION MAP (R118 heading + R119 270pt landscape frame, plain white)
+    // ─────────────────────────────────────────────────────────────
+    const rawLat = String(this.getF('latitude', '') ?? '').trim();
+    const rawLon = String(this.getF('longitude', '') ?? '').trim();
+    const parsePdfCoord = (val: string, axis: 'lat' | 'lon'): string => {
+      if (!val) return '-';
+      const neg = (axis === 'lat' && /[sS]/.test(val)) || (axis === 'lon' && /[wW]/.test(val));
+      const n = Number(val.replace(/[°°,NSEWnsew\s]/g, ''));
+      if (!Number.isFinite(n)) return '-';
+      const signed = neg && n > 0 ? -n : n;
+      return signed.toFixed(6);
+    };
+    const latDisp = parsePdfCoord(rawLat, 'lat');
+    const lonDisp = parsePdfCoord(rawLon, 'lon');
+    const mapHeading = `PROPERTY LOCATION MAP (Latitude-${latDisp}, Longitude-${lonDisp})`;
+
+    const mapBoxH = 270;
+    const mapHeadH = 20;
+    if (this.availableHeight < mapHeadH + mapBoxH + 8) {
+      this.addPage();
+    }
+
+    // R118: Heading row (bold, 10 pt, centered H & V, white fill, thin black outer border)
+    const mhY = this.pdfY(this.cursorY);
+    this.page.drawRectangle({
+      x: MARGIN_L,
+      y: mhY - mapHeadH,
+      width: CONTENT_W,
+      height: mapHeadH,
+      color: rgb(1, 1, 1),
+      borderColor: rgb(0, 0, 0),
+      borderWidth: BORDER_W,
+    });
+    const safeMapHeading = this.sanitizeText(mapHeading);
+    const mhFontSize = 10;
+    const mhW = this.fontBold.widthOfTextAtSize(safeMapHeading, mhFontSize);
+    this.page.drawText(safeMapHeading, {
+      x: MARGIN_L + Math.max(4, (CONTENT_W - mhW) / 2),
+      y: this.pdfY(this.cursorY + mapHeadH / 2 + mhFontSize * 0.35),
+      size: mhFontSize,
+      font: this.fontBold,
+      color: rgb(0, 0, 0),
+    });
+    this.cursorY += mapHeadH;
+
+    // R119: Large landscape frame (270pt tall, white fill, thin black outer border)
+    const mbY = this.pdfY(this.cursorY);
+    this.page.drawRectangle({
+      x: MARGIN_L,
+      y: mbY - mapBoxH,
+      width: CONTENT_W,
+      height: mapBoxH,
+      color: rgb(1, 1, 1),
+      borderColor: rgb(0, 0, 0),
+      borderWidth: BORDER_W,
+    });
+
+    const locMapBytesInput: Uint8Array | null =
+      this.fields.indusLocationMapImageBytes instanceof Uint8Array
+        ? this.fields.indusLocationMapImageBytes
+        : Array.isArray(this.fields.locationMapImages) && this.fields.locationMapImages[0] instanceof Uint8Array
+        ? this.fields.locationMapImages[0]
+        : null;
+
+    if (locMapBytesInput && locMapBytesInput.length > 0) {
+      const embeddedMap = await this.embedImgSafe(locMapBytesInput);
+      if (embeddedMap) {
+        const innerPad = 5;
+        const maxW = CONTENT_W - innerPad * 2;
+        const maxH = mapBoxH - innerPad * 2;
+        const scale = Math.min(maxW / embeddedMap.width, maxH / embeddedMap.height);
+        const drawW = embeddedMap.width * scale;
+        const drawH = embeddedMap.height * scale;
+        const drawX = MARGIN_L + (CONTENT_W - drawW) / 2;
+        const drawTopY = this.cursorY + (mapBoxH - drawH) / 2;
+        this.page.drawImage(embeddedMap, {
+          x: drawX,
+          y: this.pdfY(drawTopY + drawH),
+          width: drawW,
+          height: drawH,
+        });
+      }
+    }
+    this.cursorY += mapBoxH;
+
+    // ─────────────────────────────────────────────────────────────
     // SIGNATURE & SEAL BLOCK
     // ─────────────────────────────────────────────────────────────
     const sigLabelW = 240;
@@ -1073,7 +1159,9 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     if (this.fields.documents?.length > 0) {
       await this.drawDocumentsGallery(this.fields.documents);
     }
-    await this.drawCategorizedMaps(this.fields);
+    await this.drawCategorizedMaps(
+      locMapBytesInput ? { ...this.fields, locationMapImages: [] } : this.fields
+    );
     if (this.fields.photos?.length > 0) {
       await this.drawPhotoGrid(this.fields.photos);
     }
