@@ -1136,6 +1136,112 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     this.cursorY += mapBoxH;
 
     // ─────────────────────────────────────────────────────────────
+    // C25: PHOTOGRAPHS (R120 heading + R121-R122 clean outer-bordered grid, plain white)
+    // ─────────────────────────────────────────────────────────────
+    const c25Photos: { bytes?: Uint8Array; label?: string }[] = Array.isArray(this.fields.indusSection12Photos)
+      ? this.fields.indusSection12Photos
+      : [];
+    const showCaptions = this.fields.indusShowPhotoCaptions !== false;
+    const gridCols = this.fields.indusPhotoGridCols === 3 ? 3 : 2;
+    const perPage = 6;
+    const photoHeadH = 22;
+    const photoBodyH = 504; // Combined R121 (326.25pt) + R122 (178.5pt), skipping R123 spacer quirk
+
+    if (c25Photos.length > 0) {
+      for (let pageStart = 0; pageStart < c25Photos.length; pageStart += perPage) {
+        const chunk = c25Photos.slice(pageStart, pageStart + perPage);
+        // Start cleanly on a new page (break-before: page) so heading + photos never split
+        if (this.cursorY > 120 || this.availableHeight < photoHeadH + photoBodyH) {
+          this.addPage();
+        }
+        const headingText = pageStart === 0 ? 'PHOTOGRAPHS' : 'PHOTOGRAPHS (Continued)';
+        const phY = this.pdfY(this.cursorY);
+        this.page.drawRectangle({
+          x: MARGIN_L,
+          y: phY - photoHeadH,
+          width: CONTENT_W,
+          height: photoHeadH,
+          color: rgb(1, 1, 1),
+          borderColor: rgb(0, 0, 0),
+          borderWidth: BORDER_W,
+        });
+        const safePh = this.sanitizeText(headingText);
+        const phSize = 10;
+        const phW = this.fontBold.widthOfTextAtSize(safePh, phSize);
+        this.page.drawText(safePh, {
+          x: MARGIN_L + Math.max(4, (CONTENT_W - phW) / 2),
+          y: this.pdfY(this.cursorY + photoHeadH / 2 + phSize * 0.35),
+          size: phSize,
+          font: this.fontBold,
+          color: rgb(0, 0, 0),
+        });
+        this.cursorY += photoHeadH;
+
+        const gridRows = Math.max(1, Math.ceil(chunk.length / gridCols));
+        const actualBodyH = Math.min(photoBodyH, Math.max(180, gridRows * (gridCols === 3 ? 210 : 168)));
+        const pbY = this.pdfY(this.cursorY);
+        // Single clean outer border rectangle (no spacer internal vertical dividers)
+        this.page.drawRectangle({
+          x: MARGIN_L,
+          y: pbY - actualBodyH,
+          width: CONTENT_W,
+          height: actualBodyH,
+          color: rgb(1, 1, 1),
+          borderColor: rgb(0, 0, 0),
+          borderWidth: BORDER_W,
+        });
+
+        const cellW = CONTENT_W / gridCols;
+        const cellH = actualBodyH / gridRows;
+        const innerPad = 7;
+
+        for (let ci = 0; ci < chunk.length; ci++) {
+          const item = chunk[ci];
+          const rIdx = Math.floor(ci / gridCols);
+          const cIdx = ci % gridCols;
+          const slotX = MARGIN_L + cIdx * cellW;
+          const slotTopY = this.cursorY + rIdx * cellH;
+          const captionText = showCaptions ? String(item?.label || '').trim() : '';
+          const captionReserve = captionText ? 14 : 0;
+
+          if (item?.bytes && item.bytes.length > 0) {
+            const img = await this.embedImgSafe(item.bytes);
+            if (img) {
+              const maxW = Math.max(20, cellW - innerPad * 2);
+              const maxH = Math.max(20, cellH - innerPad * 2 - captionReserve);
+              const scale = Math.min(maxW / img.width, maxH / img.height);
+              const drawW = img.width * scale;
+              const drawH = img.height * scale;
+              const drawX = slotX + (cellW - drawW) / 2;
+              const drawTopY = slotTopY + innerPad + (maxH - drawH) / 2;
+              this.page.drawImage(img, {
+                x: drawX,
+                y: this.pdfY(drawTopY + drawH),
+                width: drawW,
+                height: drawH,
+              });
+            }
+          }
+
+          if (captionText) {
+            const safeCap = this.sanitizeText(captionText);
+            const capSize = 8;
+            const capW = this.fontRegular.widthOfTextAtSize(safeCap, capSize);
+            this.page.drawText(safeCap, {
+              x: slotX + Math.max(innerPad, (cellW - capW) / 2),
+              y: this.pdfY(slotTopY + cellH - innerPad),
+              size: capSize,
+              font: this.fontRegular,
+              color: rgb(0, 0, 0),
+            });
+          }
+        }
+
+        this.cursorY += actualBodyH;
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────
     // SIGNATURE & SEAL BLOCK
     // ─────────────────────────────────────────────────────────────
     const sigLabelW = 240;
