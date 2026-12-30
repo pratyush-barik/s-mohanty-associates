@@ -594,34 +594,64 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     );
 
     // ─────────────────────────────────────────────────────────────
-    // 6 OCCUPANCY DETAILS
+    // C12: 6. OCCUPANCY DETAILS (plain white, black borders, centered values, no C0 letter prefixes)
     // ─────────────────────────────────────────────────────────────
-    this.drawIndusSectionHeader('6', 'OCCUPANCY DETAILS');
+    this.drawIndusSectionHeaderPlain('6', 'OCCUPANCY DETAILS');
 
-    const occCol1W = 170;
+    const occCol1W = 165;
     const occVal1W = 90;
-    const occCol2W = 100;
+    const occCol2W = 90;
     const occVal2W = CONTENT_W - occCol1W - occVal1W - occCol2W;
 
-    this.drawKeyValueRow([
-      { label: 'Status of Occupancy (Mention floor wise)', value: '', labelWidth: occCol1W, valueWidth: 0 },
-      { label: '', value: this.getF('indusOccupancyStatus'), labelWidth: 0, valueWidth: occVal1W },
-      { label: 'Occupied by', value: '', labelWidth: occCol2W, valueWidth: 0 },
-      { label: '', value: this.getF('indusOccupiedBy'), labelWidth: 0, valueWidth: occVal2W },
+    const rentNA = Boolean(this.getF('indusRentalValueNA', false));
+    const rentRaw = String(this.getF('indusRentalValue', '')).replace(/[^0-9.]/g, '');
+    const rentDisplay = rentNA
+      ? 'N.A.'
+      : rentRaw
+        ? `Rs. ${formatIndianCurrency(Math.round(parseFloat(rentRaw)))}/-`
+        : String(this.getF('indusRentalValue', '')).trim() || '-';
+
+    const compDisplay = this.getF('indusCompletionStatusNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusCompletionStatus', '')).trim() || '-';
+
+    this.drawIndusPlainRow([
+      { text: 'Status of Occupancy (Mention floor wise)', width: occCol1W },
+      { text: String(this.getF('indusOccupancyStatus', '')).trim() || '-', width: occVal1W, align: 'center' },
+      { text: 'Occupied by', width: occCol2W },
+      {
+        text: this.getF('indusOccupiedByNA', false)
+          ? 'N.A.'
+          : String(this.getF('indusOccupiedBy', '')).trim() || '-',
+        width: occVal2W,
+        align: 'center',
+      },
     ]);
 
-    this.drawKeyValueRow([
-      { label: 'Relationship of Occupant with customer', value: '', labelWidth: occCol1W, valueWidth: 0 },
-      { label: '', value: this.getF('indusRelationshipOccupant'), labelWidth: 0, valueWidth: occVal1W },
-      { label: 'Since', value: '', labelWidth: occCol2W, valueWidth: 0 },
-      { label: '', value: this.getF('indusOccupantSince', '-'), labelWidth: 0, valueWidth: occVal2W },
+    this.drawIndusPlainRow([
+      { text: 'Relationship of Occupant with customer', width: occCol1W },
+      {
+        text: this.getF('indusRelationshipOccupantNA', false)
+          ? 'NA'
+          : String(this.getF('indusRelationshipOccupant', '')).trim() || '-',
+        width: occVal1W,
+        align: 'center',
+      },
+      { text: 'Since', width: occCol2W },
+      {
+        text: this.getF('indusOccupantSinceNA', false)
+          ? 'N.A.'
+          : String(this.getF('indusOccupantSince', '')).trim() || '-',
+        width: occVal2W,
+        align: 'center',
+      },
     ]);
 
-    this.drawKeyValueRow([
-      { label: 'Completion Status of building / property', value: '', labelWidth: occCol1W, valueWidth: 0 },
-      { label: '', value: this.getF('indusCompletionStatus'), labelWidth: 0, valueWidth: occVal1W },
-      { label: 'Rental value', value: '', labelWidth: occCol2W, valueWidth: 0 },
-      { label: '', value: formatRatePerUnitValue(this.getF('indusRentalValue', '-'), 'Month') || this.getF('indusRentalValue', '-'), labelWidth: 0, valueWidth: occVal2W },
+    this.drawIndusPlainRow([
+      { text: 'Completion Status of building / property', width: occCol1W },
+      { text: compDisplay, width: occVal1W, align: 'center' },
+      { text: 'Rental value', width: occCol2W },
+      { text: rentDisplay, width: occVal2W, align: 'center' },
     ]);
 
     // ─────────────────────────────────────────────────────────────
