@@ -1027,6 +1027,219 @@ function computeSyncedSection8State(next: Record<string, any>) {
   };
 }
 
+// Section 9 (C21-C22) Deviation Table & Narrative Remarks Helpers
+const INDUS_SETBACK_SIDES = ['Front', 'Rear', 'Left', 'Right'] as const;
+
+function calcDevVal(appVal: unknown, siteVal: unknown, mode: 'sqft' | 'count' | 'fsi' | 'pct' | 'ft' | 'm'): {
+  devStr: string;
+  pctStr: string;
+  devNum: number;
+} {
+  if (mode === 'count') {
+    const a = toNum0(appVal);
+    const s = toNum0(siteVal);
+    const pct = a === 0 ? 'NA' : `${(((s - a) / a) * 100).toFixed(2)}%`;
+    return { devStr: '-', pctStr: pct, devNum: s - a };
+  }
+  const a = toNum0(appVal);
+  const s = toNum0(siteVal);
+  const diff = s - a;
+  const pct = a === 0 ? 'NA' : `${((diff / a) * 100).toFixed(2)}%`;
+  const devStr =
+    mode === 'sqft'
+      ? `${diff.toFixed(2)} sqft`
+      : mode === 'pct'
+        ? `${diff.toFixed(2)}%`
+        : mode === 'fsi'
+          ? diff.toFixed(2)
+          : `${diff.toFixed(2)} ${mode}`;
+  return { devStr, pctStr: pct, devNum: diff };
+}
+
+function getApproachRoadFrom5A(state: Record<string, any>): string {
+  for (const dir of INDUS_DIRECTIONS) {
+    const siteVal = String(state[`indusBoundary${dir}Site`] ?? '').trim();
+    const docVal = state[`indusBoundary${dir}DocNA`] ? '' : String(state[`indusBoundary${dir}Doc`] ?? '').trim();
+    if (/road/i.test(docVal)) return docVal;
+    if (/road/i.test(siteVal)) return siteVal;
+  }
+  return 'accessible road';
+}
+
+function deriveIndusDeviationRemarks(state: Record<string, any>): string {
+  const fc = deriveIndusFloorConfig(state.indusFloorDescriptionItems || []) || 'G';
+  const propType = String(state.indusTypeOfProperty ?? '').trim().toLowerCase() || 'residential';
+  const landArea = toNum0(state.indusValuationLandAreaAct || state.indusValuationLandAreaApp);
+  const actualBUA = toNum0(state.indusTotalActBUA);
+  const planSentence =
+    state.indusLayoutPlanProvided === 'Yes' && !state.indusLayoutAuthorityNA
+      ? `Plan has been approved by ${String(state.indusLayoutAuthority || '').trim()}${
+          !state.indusLayoutDateNumberNA && String(state.indusLayoutDateNumber || '').trim()
+            ? `, ${String(state.indusLayoutDateNumber).trim()}`
+            : ''
+        }.`
+      : 'Approved plan was not provided.';
+  const dist = String(state.indusDistanceFromOffice ?? '').trim() || 'nearby distance';
+  const road = getApproachRoadFrom5A(state);
+  const occ = String(state.indusPropertyOccupiedBy ?? '').trim().toLowerCase() || 'vacant';
+  const basisSummary =
+    state.indusValuationMode === 'flat'
+      ? 'flat / unit area valuation basis'
+      : `${state.indusUseLeastArea !== false ? 'least' : 'approved'} BUA of ${fc} ${propType} building`;
+
+  return `Subject property is a ${fc} ${propType} building having land extent ${landArea} sqft, having measured BUA ${actualBUA} sqft. ${planSentence} All civic amenities are present within ${dist} from the property & accessible with ${road}. This building is ${occ} at the time of technical visit. Valuation has been done for land & ${basisSummary}.`;
+}
+
+function buildDefaultDeviationRows(rawRows: any, bldgRows: any[]): any[] {
+  const existing = Array.isArray(rawRows) ? rawRows : [];
+  const findEx = (label: string) =>
+    existing.find((r: any) => String(r?.detail ?? '').trim().toLowerCase() === label.toLowerCase()) || {};
+
+  const floorDefs = (Array.isArray(bldgRows) && bldgRows.length > 0
+    ? bldgRows
+    : [
+        { desc: 'Basement Floor' },
+        { desc: 'Ground Floor' },
+        { desc: 'First Floor' },
+        { desc: 'Second Floor' },
+      ]
+  ).map((b: any) => {
+    const d = String(b?.desc || '').trim();
+    return d === 'Basement Floor' ? 'Basement' : d;
+  });
+
+  const makeRow = (detail: string, kind: 'sqft' | 'count' | 'fsi' | 'pct', sourceKind: string, defaultNA = false, floorIdx = -1) => {
+    const ex = findEx(detail);
+    const rowNA = ex.rowNA !== undefined ? Boolean(ex.rowNA) : defaultNA || /^n\/?\.?a\.?$/i.test(String(ex.app ?? '').trim());
+    return {
+      detail,
+      kind,
+      sourceKind,
+      floorIdx,
+      rowNA,
+      app: rowNA ? 'N.A.' : String(ex.app ?? (kind === 'count' ? '0' : '0.00')),
+      appEditOn: Boolean(ex.appEditOn),
+      site: rowNA ? 'N.A.' : String(ex.site ?? (kind === 'count' ? '0' : '0.00')),
+      siteEditOn: Boolean(ex.siteEditOn),
+      dev: rowNA ? 'N.A.' : String(ex.dev ?? (kind === 'count' ? '-' : '0.00')),
+      devEditOn: Boolean(ex.devEditOn),
+      pct: rowNA ? 'N.A.' : String(ex.pct ?? 'NA'),
+      pctNA: ex.pctNA !== undefined ? Boolean(ex.pctNA) : rowNA || String(ex.pct ?? '').trim().toUpperCase() === 'NA',
+      pctEditOn: Boolean(ex.pctEditOn),
+    };
+  };
+
+  return [
+    makeRow('Total Plot area (sq.ft)', 'sqft', 'land_8a'),
+    makeRow('No. of Floors', 'count', 'floors_5m'),
+    makeRow('No. Of Units', 'count', 'manual'),
+    makeRow('Total Built-up area (sqft)', 'sqft', 'total_bua_8a'),
+    ...floorDefs.map((flLabel, i) => makeRow(flLabel, 'sqft', 'floor_8a', false, i)),
+    makeRow('FSI', 'fsi', 'manual', true),
+    makeRow('Plot Coverage', 'pct', 'manual', true),
+  ];
+}
+
+function buildDefaultSetbackRows(rawSetbacks: any): any[] {
+  const existing = Array.isArray(rawSetbacks) ? rawSetbacks : [];
+  return INDUS_SETBACK_SIDES.map((side) => {
+    const ex = existing.find((s: any) => s?.side === side) || {};
+    return {
+      side,
+      app: String(ex.app ?? 'N.A.'),
+      site: String(ex.site ?? 'N.A.'),
+      dev: String(ex.dev ?? 'N.A.'),
+      devEditOn: Boolean(ex.devEditOn),
+      pct: String(ex.pct ?? 'N.A.'),
+      pctNA: ex.pctNA !== undefined ? Boolean(ex.pctNA) : true,
+      pctEditOn: Boolean(ex.pctEditOn),
+      rowNA: ex.rowNA !== undefined ? Boolean(ex.rowNA) : true,
+    };
+  });
+}
+
+/** Single-pass sync for Section 9 (C21 Deviation Table + Setbacks + C22 Remarks) */
+function computeSyncedSection9State(next: Record<string, any>) {
+  const is8aActive = next.indusValuationMode !== 'flat' && !next.indus8aNA;
+  const bldgRows: any[] = Array.isArray(next.indusBldgValueRows) ? next.indusBldgValueRows : [];
+  const floorItems5M: any[] = Array.isArray(next.indusFloorDescriptionItems) ? next.indusFloorDescriptionItems : [];
+  const activeFloorCount = floorItems5M.filter((f) => f && f.included !== false).length;
+
+  const baseRows = buildDefaultDeviationRows(next.indusDeviationRows, bldgRows);
+  const syncedRows = baseRows.map((r) => {
+    if (r.rowNA) {
+      return { ...r, app: 'N.A.', site: 'N.A.', dev: 'N.A.', pct: 'N.A.', pctNA: true };
+    }
+    let appVal = r.app;
+    let siteVal = r.site;
+
+    if (r.sourceKind === 'land_8a' && is8aActive) {
+      if (!r.appEditOn) appVal = String(toNum0(next.indusValuationLandAreaApp).toFixed(2));
+      if (!r.siteEditOn) siteVal = String(toNum0(next.indusValuationLandAreaAct).toFixed(2));
+    } else if (r.sourceKind === 'floors_5m') {
+      if (!r.siteEditOn) siteVal = String(activeFloorCount);
+    } else if (r.sourceKind === 'total_bua_8a' && is8aActive) {
+      if (!r.appEditOn) appVal = String(toNum0(next.indusTotalAppBUA).toFixed(2));
+      if (!r.siteEditOn) siteVal = String(toNum0(next.indusTotalActBUA).toFixed(2));
+    } else if (r.sourceKind === 'floor_8a' && is8aActive && r.floorIdx >= 0 && bldgRows[r.floorIdx]) {
+      const br = bldgRows[r.floorIdx];
+      if (!r.appEditOn) appVal = br.appNA ? '0.00' : String(toNum0(br.appArea).toFixed(2));
+      if (!r.siteEditOn) siteVal = br.actNA ? '0.00' : String(toNum0(br.actArea).toFixed(2));
+    }
+
+    const { devStr, pctStr } = calcDevVal(appVal, siteVal, r.kind);
+    const autoPctNA = toNum0(appVal) === 0;
+    const finalPctNA = r.pctEditOn ? Boolean(r.pctNA) : autoPctNA;
+
+    return {
+      ...r,
+      app: appVal,
+      site: siteVal,
+      dev: r.devEditOn ? r.dev : devStr,
+      pctNA: finalPctNA,
+      pct: finalPctNA ? 'NA' : r.pctEditOn ? r.pct : pctStr,
+    };
+  });
+
+  // Setbacks R105–R109
+  const sbNA = Boolean(next.indusSetbacksNA);
+  const sbUnit: 'ft' | 'm' = next.indusSetbackUnit === 'm' ? 'm' : 'ft';
+  const sbNote = sbNA
+    ? !next.indusSetbackPlanNoteEditOn
+      ? 'Plan details not provided'
+      : String(next.indusSetbackPlanNote ?? 'Plan details not provided')
+    : String(next.indusSetbackPlanNote ?? '');
+  const sbRows = buildDefaultSetbackRows(next.indusSetbackRows).map((sb) => {
+    if (sbNA || sb.rowNA) {
+      return sb;
+    }
+    const { devStr, pctStr } = calcDevVal(sb.app, sb.site, sbUnit);
+    const autoPctNA = toNum0(sb.app) === 0;
+    const finalPctNA = sb.pctEditOn ? Boolean(sb.pctNA) : autoPctNA;
+    return {
+      ...sb,
+      dev: sb.devEditOn ? sb.dev : devStr,
+      pctNA: finalPctNA,
+      pct: finalPctNA ? 'NA' : sb.pctEditOn ? sb.pct : pctStr,
+    };
+  });
+
+  // C22 Remarks
+  const autoRemarks = deriveIndusDeviationRemarks({ ...next, indusDeviationRows: syncedRows });
+  const finalRemarks = !next.indusSynthesizedRemarksEditOn
+    ? autoRemarks
+    : String(next.indusSynthesizedRemarks ?? '');
+
+  return {
+    indusDeviationRows: syncedRows,
+    indusSetbacksNA: sbNA,
+    indusSetbackUnit: sbUnit,
+    indusSetbackPlanNote: sbNote,
+    indusSetbackRows: sbRows,
+    indusSynthesizedRemarks: finalRemarks,
+  };
+}
+
 /** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
 function IndusEditSwitch({
   checked,
@@ -1461,7 +1674,7 @@ export default function IndusIndHLLAP({
   const [fields, setFields] = useState<any>(() => {
     const raw = initialFields || {};
     const p = (prefill || {}) as any;
-    return {
+    const initState = {
       ...raw,
       bankName: 'INDUSIND BANK',
       organisationTemplate: 'INDUSIND BANK',
@@ -1913,23 +2126,24 @@ export default function IndusIndHLLAP({
         };
       })(),
 
-      // 9 Deviation
-      indusDeviationRows: raw.indusDeviationRows || [
-        { detail: 'Total Plot area (Sq.ft.)', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
-        { detail: 'No. of Floors', app: '0', site: '0', dev: '-', pct: 'NA' },
-        { detail: 'No. Of Units', app: '0', site: '0', dev: '-', pct: 'NA' },
-        { detail: 'Total Built-up area (Sq.ft.)', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
-        { detail: 'Basement', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
-        { detail: 'Ground Floor', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
-        { detail: 'First Floor', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
-        { detail: 'Second Floor', app: '0.00 Sq.ft.', site: '0.00 Sq.ft.', dev: '0.00 Sq.ft.', pct: 'NA' },
-        { detail: 'FSI', app: 'N.A.', site: '', dev: 'N.A.', pct: 'N.A.' },
-        { detail: 'Plot Coverage', app: 'N.A.', site: '', dev: 'N.A.', pct: 'N.A.' },
-      ],
-      indusSetbackPlanNote: raw.indusSetbackPlanNote || '',
-
-      // 10 Remarks & Declaration
-      indusSynthesizedRemarks: raw.indusSynthesizedRemarks || '',
+      // 9 Deviation & Remarks (C21 & C22 — omits broken #REF! row R102)
+      ...(() => {
+        const sbNA = raw.indusSetbacksNA !== undefined ? Boolean(raw.indusSetbacksNA) : true;
+        const base9 = {
+          indusDeviationRows: buildDefaultDeviationRows(raw.indusDeviationRows, raw.indusBldgValueRows || []),
+          indusSetbacksNA: sbNA,
+          indusSetbackUnit: raw.indusSetbackUnit === 'm' ? 'm' : 'ft',
+          indusSetbackPlanNote: raw.indusSetbackPlanNote || (sbNA ? 'Plan details not provided' : ''),
+          indusSetbackPlanNoteEditOn: Boolean(raw.indusSetbackPlanNoteEditOn),
+          indusSetbackRows: buildDefaultSetbackRows(raw.indusSetbackRows),
+          indusSynthesizedRemarks: String(raw.indusSynthesizedRemarks ?? ''),
+          indusSynthesizedRemarksEditOn:
+            raw.indusSynthesizedRemarksEditOn !== undefined
+              ? Boolean(raw.indusSynthesizedRemarksEditOn)
+              : Boolean(String(raw.indusSynthesizedRemarks ?? '').trim()),
+        };
+        return base9;
+      })(),
       indusValuationPlace: raw.indusValuationPlace || 'Bhubaneswar',
 
       // Attachments
@@ -1943,6 +2157,7 @@ export default function IndusIndHLLAP({
       propertyImages: raw.propertyImages || [],
       propertyImageNames: raw.propertyImageNames || [],
     };
+    return { ...initState, ...computeSyncedSection9State(initState) };
   });
 
   const updateField = (key: string, val: any) => {
@@ -2004,31 +2219,43 @@ export default function IndusIndHLLAP({
     });
   };
 
-  // Helper to update Section 4 (C05 & C06) cleanly with single-pass sync (+ propagate to Section 5 & 7)
+  // Helper to update Section 4 (C05 & C06) cleanly with single-pass sync (+ propagate to Section 5, 7, 8 & 9)
   const updateSection4 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
       const m4 = { ...prev, ...patch };
       const after4 = { ...m4, ...computeSyncedSection4State(m4) };
       const after5 = { ...after4, ...computeSyncedSection5State(after4) };
-      return { ...after5, ...computeSyncedSection7State(after5) };
+      const after7 = { ...after5, ...computeSyncedSection7State(after5) };
+      const after8 = { ...after7, ...computeSyncedSection8State(after7) };
+      return { ...after8, ...computeSyncedSection9State(after8) };
     });
   };
 
-  // Helper to update Section 5 (C07-C11) cleanly with single-pass sync (+ propagate to Section 7 & 8)
+  // Helper to update Section 5 (C07-C11) cleanly with single-pass sync (+ propagate to Section 7, 8 & 9)
   const updateSection5 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
       const merged = { ...prev, ...patch };
       const after5 = { ...merged, ...computeSyncedSection5State(merged) };
       const after7 = { ...after5, ...computeSyncedSection7State(after5) };
-      return { ...after7, ...computeSyncedSection8State(after7) };
+      const after8 = { ...after7, ...computeSyncedSection8State(after7) };
+      return { ...after8, ...computeSyncedSection9State(after8) };
     });
   };
 
-  // Helper to update Section 8 (C14–C20) cleanly with single-pass deterministic recalculation
+  // Helper to update Section 8 (C14–C20) cleanly with single-pass deterministic recalculation (+ propagate to Section 9)
   const updateSection8 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
       const merged = { ...prev, ...patch };
-      return { ...merged, ...computeSyncedSection8State(merged) };
+      const after8 = { ...merged, ...computeSyncedSection8State(merged) };
+      return { ...after8, ...computeSyncedSection9State(after8) };
+    });
+  };
+
+  // Helper to update Section 9 (C21 Deviation Table + Setbacks + C22 Remarks)
+  const updateSection9 = (patch: Record<string, any>) => {
+    setFields((prev: any) => {
+      const merged = { ...prev, ...patch };
+      return { ...merged, ...computeSyncedSection9State(merged) };
     });
   };
 
@@ -3039,7 +3266,8 @@ export default function IndusIndHLLAP({
                             indusPropertyOccupiedBy: preset,
                             indusPropertyOccupiedByCustomMode: false,
                           };
-                          return { ...m, ...computeSyncedSection6State(m) };
+                          const after6 = { ...m, ...computeSyncedSection6State(m) };
+                          return { ...after6, ...computeSyncedSection9State(after6) };
                         })
                       }
                       onSelectCustom={() =>
@@ -3049,7 +3277,8 @@ export default function IndusIndHLLAP({
                             indusPropertyOccupiedByCustomMode: true,
                             indusPropertyOccupiedBy: prev.indusPropertyOccupiedByCustomText || '',
                           };
-                          return { ...m, ...computeSyncedSection6State(m) };
+                          const after6 = { ...m, ...computeSyncedSection6State(m) };
+                          return { ...after6, ...computeSyncedSection9State(after6) };
                         })
                       }
                       onCustomTextChange={(txt) =>
@@ -3060,7 +3289,8 @@ export default function IndusIndHLLAP({
                             indusPropertyOccupiedByCustomText: txt,
                             indusPropertyOccupiedBy: txt,
                           };
-                          return { ...m, ...computeSyncedSection6State(m) };
+                          const after6 = { ...m, ...computeSyncedSection6State(m) };
+                          return { ...after6, ...computeSyncedSection9State(after6) };
                         })
                       }
                     />
@@ -8543,101 +8773,435 @@ export default function IndusIndHLLAP({
             </div>
           </Section>
 
-          {/* Section 9: Deviations */}
+          {/* Section 9: SPECIFIC DETAILS OF DEVIATION AT SITE (Containers C21 & C22) */}
           <Section id="section-9" title="Deviation Details" number={9}>
-            <div className="space-y-4">
-              <div className="overflow-x-auto border rounded">
-                <table className="w-full text-sm">
-                  <thead className="bg-slate-100 border-b">
-                    <tr>
-                      <th className="p-2 text-left">Detail</th>
-                      <th className="p-2 text-left">As Per Approved</th>
-                      <th className="p-2 text-left">As Per Site</th>
-                      <th className="p-2 text-left">Deviation</th>
-                      <th className="p-2 text-left">% of Deviation</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {(fields.indusDeviationRows || []).map((d: any, idx: number) => (
-                      <tr key={idx}>
-                        <td className="p-2 font-medium">{d.detail}</td>
-                        <td className="p-2">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={d.app}
-                            onChange={(e) => {
-                              const copy = [...fields.indusDeviationRows];
-                              copy[idx].app = e.target.value;
-                              updateField('indusDeviationRows', copy);
-                            }}
-                          />
+            <div className="space-y-5">
+              {/* Container C21: Deviation Table — Light Sage (#D8ECDC / #4D9B6A) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                style={{ backgroundColor: '#D8ECDC', border: '1px solid #4D9B6A', borderLeftWidth: '4px' }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#4D9B6A]/40 pb-2">
+                  <span className="text-sm font-bold uppercase tracking-wider text-[#111827]">
+                    SPECIFIC DETAILS OF DEVIATION AT SITE
+                  </span>
+                  {fields.indusValuationMode === 'flat' && (
+                    <span className="text-[11px] font-semibold text-amber-900 bg-amber-100 border border-amber-400 rounded px-2 py-0.5">
+                      Valuation Mode is 8b (Flat/Shop) — enter manually or mark inapplicable rows N.A.
+                    </span>
+                  )}
+                </div>
+
+                <div className="overflow-x-auto rounded-md border border-[#4D9B6A]/60 bg-white/85">
+                  <table className="w-full text-left border-collapse min-w-[820px] text-xs">
+                    <thead>
+                      <tr className="bg-[#E6F4EA] border-b border-[#4D9B6A]/60 text-[11px] font-bold uppercase text-[#111827]">
+                        <th className="p-2 border-r border-[#4D9B6A]/40 w-[26%]">Detail</th>
+                        <th className="p-2 border-r border-[#4D9B6A]/40 w-[18%] text-center">As Per Approved</th>
+                        <th className="p-2 border-r border-[#4D9B6A]/40 w-[18%] text-center">As per Site</th>
+                        <th className="p-2 border-r border-[#4D9B6A]/40 w-[19%] text-center">Deviation in Sqft</th>
+                        <th className="p-2 w-[19%] text-center">Percentage of deviation</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#4D9B6A]/40">
+                      {(fields.indusDeviationRows || []).map((d: any, idx: number) => {
+                        const updateDevRow = (patch: Record<string, any>) => {
+                          const copy = [...(fields.indusDeviationRows || [])];
+                          copy[idx] = { ...copy[idx], ...patch };
+                          updateSection9({ indusDeviationRows: copy });
+                        };
+                        const isCount = d.kind === 'count';
+                        const isSyncedApp = d.sourceKind === 'land_8a' || d.sourceKind === 'total_bua_8a' || d.sourceKind === 'floor_8a';
+                        const isSyncedSite = isSyncedApp || d.sourceKind === 'floors_5m';
+                        const rowNA = Boolean(d.rowNA);
+                        const devMeta = calcDevVal(d.app, d.site, d.kind);
+                        const devColor =
+                          rowNA || isCount
+                            ? 'text-[#111827]'
+                            : devMeta.devNum < 0
+                              ? 'text-amber-700 font-semibold'
+                              : devMeta.devNum > 0
+                                ? 'text-red-700 font-semibold'
+                                : 'text-[#111827]';
+
+                        return (
+                          <tr key={`${d.detail}-${idx}`} className={rowNA ? 'bg-[#F3F4F6]/80 align-top' : 'align-top'}>
+                            <td className="p-2 border-r border-[#4D9B6A]/40 font-semibold">
+                              <div className="flex items-center justify-between gap-2">
+                                <span>{d.detail}</span>
+                                {(['Basement', 'Ground Floor', 'First Floor', 'Second Floor', 'FSI', 'Plot Coverage'].includes(d.detail) || d.floorIdx >= 0) && (
+                                  <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={rowNA}
+                                      disabled={isReadOnly}
+                                      onChange={(e) => updateDevRow({ rowNA: e.target.checked, appEditOn: false, siteEditOn: false, devEditOn: false, pctEditOn: false })}
+                                      className="w-3 h-3"
+                                    />
+                                    <span>N.A.</span>
+                                  </label>
+                                )}
+                              </div>
+                            </td>
+
+                            {/* As Per Approved */}
+                            <td className="p-2 border-r border-[#4D9B6A]/40 space-y-1">
+                              {!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat' && (
+                                <div className="flex justify-end">
+                                  <IndusEditSwitch
+                                    checked={Boolean(d.appEditOn)}
+                                    onToggle={(n) => updateDevRow({ appEditOn: n })}
+                                    showReset={Boolean(d.appEditOn)}
+                                    onReset={() => updateDevRow({ appEditOn: false })}
+                                    disabled={isReadOnly}
+                                  />
+                                </div>
+                              )}
+                              <IndusPrefillFieldWrapper
+                                id={`indus-9-app-${idx}`}
+                                locked={!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat' && !d.appEditOn}
+                                editOn={!rowNA && isSyncedApp && Boolean(d.appEditOn)}
+                                tooltip={isSyncedApp ? `Prefill from section 8a, "${d.detail} - Approved Area"` : ''}
+                                showLockIcon={!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat'}
+                              >
+                                <input
+                                  id={`indus-9-app-${idx}`}
+                                  type="text"
+                                  disabled={isReadOnly || rowNA}
+                                  readOnly={!rowNA && isSyncedApp && fields.indusValuationMode !== 'flat' && !d.appEditOn}
+                                  value={rowNA ? 'N.A.' : d.app}
+                                  onChange={(e) => updateDevRow({ app: e.target.value })}
+                                  className={`w-full h-[32px] rounded border px-2 text-xs text-center ${
+                                    rowNA
+                                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
+                                      : isSyncedApp && fields.indusValuationMode !== 'flat' && !d.appEditOn
+                                        ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                        : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                  }`}
+                                />
+                              </IndusPrefillFieldWrapper>
+                            </td>
+
+                            {/* As per Site */}
+                            <td className="p-2 border-r border-[#4D9B6A]/40 space-y-1">
+                              {!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat') && (
+                                <div className="flex justify-end">
+                                  <IndusEditSwitch
+                                    checked={Boolean(d.siteEditOn)}
+                                    onToggle={(n) => updateDevRow({ siteEditOn: n })}
+                                    showReset={Boolean(d.siteEditOn)}
+                                    onReset={() => updateDevRow({ siteEditOn: false })}
+                                    disabled={isReadOnly}
+                                  />
+                                </div>
+                              )}
+                              <IndusPrefillFieldWrapper
+                                id={`indus-9-site-${idx}`}
+                                locked={!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat') && !d.siteEditOn}
+                                editOn={!rowNA && isSyncedSite && Boolean(d.siteEditOn)}
+                                tooltip={
+                                  d.sourceKind === 'floors_5m'
+                                    ? 'Auto calculating from COUNT(5.M active/checked floor rows)'
+                                    : isSyncedApp
+                                      ? `Prefill from section 8a, "${d.detail} - Actual area"`
+                                      : ''
+                                }
+                                showLockIcon={!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat')}
+                              >
+                                <input
+                                  id={`indus-9-site-${idx}`}
+                                  type="text"
+                                  disabled={isReadOnly || rowNA}
+                                  readOnly={!rowNA && isSyncedSite && (d.sourceKind === 'floors_5m' || fields.indusValuationMode !== 'flat') && !d.siteEditOn}
+                                  value={rowNA ? 'N.A.' : d.site}
+                                  onChange={(e) => updateDevRow({ site: e.target.value })}
+                                  className={`w-full h-[32px] rounded border px-2 text-xs text-center ${
+                                    rowNA
+                                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
+                                      : isSyncedSite && !d.siteEditOn
+                                        ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                        : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                  }`}
+                                />
+                              </IndusPrefillFieldWrapper>
+                            </td>
+
+                            {/* Deviation */}
+                            <td className="p-2 border-r border-[#4D9B6A]/40 space-y-1">
+                              {!rowNA && !isCount && (
+                                <div className="flex justify-end">
+                                  <IndusEditSwitch
+                                    checked={Boolean(d.devEditOn)}
+                                    onToggle={(n) => updateDevRow({ devEditOn: n })}
+                                    showReset={Boolean(d.devEditOn)}
+                                    onReset={() => updateDevRow({ devEditOn: false })}
+                                    disabled={isReadOnly}
+                                  />
+                                </div>
+                              )}
+                              <IndusPrefillFieldWrapper
+                                id={`indus-9-dev-${idx}`}
+                                locked={!rowNA && !isCount && !d.devEditOn}
+                                editOn={!rowNA && !isCount && Boolean(d.devEditOn)}
+                                tooltip={!rowNA && !isCount ? 'Auto calculating from As per Site - As Per Approved' : ''}
+                                showLockIcon={!rowNA && !isCount}
+                              >
+                                <input
+                                  id={`indus-9-dev-${idx}`}
+                                  type="text"
+                                  disabled={isReadOnly || rowNA || isCount}
+                                  readOnly={!rowNA && !isCount && !d.devEditOn}
+                                  value={rowNA ? 'N.A.' : isCount ? '-' : d.dev}
+                                  onChange={(e) => updateDevRow({ dev: e.target.value })}
+                                  className={`w-full h-[32px] rounded border px-2 text-xs text-center ${devColor} ${
+                                    rowNA || isCount
+                                      ? 'bg-[#F3F4F6] border-[#D1D5DB]'
+                                      : !d.devEditOn
+                                        ? 'bg-[#F9FAFB] border-[#D1D5DB]'
+                                        : 'bg-white border-[#16A34A]'
+                                  }`}
+                                />
+                              </IndusPrefillFieldWrapper>
+                            </td>
+
+                            {/* Percentage */}
+                            <td className="p-2 space-y-1">
+                              {!rowNA && (
+                                <div className="flex items-center justify-between gap-1">
+                                  <IndusEditSwitch
+                                    checked={Boolean(d.pctEditOn)}
+                                    onToggle={(n) => updateDevRow({ pctEditOn: n })}
+                                    showReset={Boolean(d.pctEditOn)}
+                                    onReset={() => updateDevRow({ pctEditOn: false })}
+                                    disabled={isReadOnly}
+                                  />
+                                  <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={Boolean(d.pctNA)}
+                                      disabled={isReadOnly}
+                                      onChange={(e) => updateDevRow({ pctNA: e.target.checked, pctEditOn: true, pct: e.target.checked ? 'NA' : '' })}
+                                      className="w-3 h-3"
+                                    />
+                                    <span>N.A.</span>
+                                  </label>
+                                </div>
+                              )}
+                              <IndusPrefillFieldWrapper
+                                id={`indus-9-pct-${idx}`}
+                                locked={!rowNA && !d.pctNA && !d.pctEditOn}
+                                editOn={!rowNA && !d.pctNA && Boolean(d.pctEditOn)}
+                                tooltip={!rowNA && !d.pctNA ? 'Auto calculating from (As Per Approved == 0 ? "NA" : ((As per Site - As Per Approved) / As Per Approved) * 100)' : ''}
+                                showLockIcon={!rowNA && !d.pctNA}
+                              >
+                                <input
+                                  id={`indus-9-pct-${idx}`}
+                                  type="text"
+                                  disabled={isReadOnly || rowNA || Boolean(d.pctNA)}
+                                  readOnly={!rowNA && !d.pctNA && !d.pctEditOn}
+                                  value={rowNA ? 'N.A.' : d.pctNA ? 'NA' : d.pct}
+                                  onChange={(e) => updateDevRow({ pct: e.target.value })}
+                                  className={`w-full h-[32px] rounded border px-2 text-xs text-center ${devColor} ${
+                                    rowNA || d.pctNA
+                                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
+                                      : !d.pctEditOn
+                                        ? 'bg-[#F9FAFB] border-[#D1D5DB]'
+                                        : 'bg-white border-[#16A34A]'
+                                  }`}
+                                />
+                              </IndusPrefillFieldWrapper>
+                            </td>
+                          </tr>
+                        );
+                      })}
+
+                      {/* R105 Setbacks Sub-Header */}
+                      <tr className="bg-[#E6F4EA] font-bold">
+                        <td className="p-2 border-r border-[#4D9B6A]/40">Setbacks:</td>
+                        <td className="p-2 border-r border-[#4D9B6A]/40" colSpan={2}>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(fields.indusSetbacksNA)}
+                                disabled={isReadOnly}
+                                onChange={(e) =>
+                                  updateSection9({
+                                    indusSetbacksNA: e.target.checked,
+                                    indusSetbackPlanNoteEditOn: false,
+                                    indusSetbackRows: buildDefaultSetbackRows(fields.indusSetbackRows).map((s) => ({
+                                      ...s,
+                                      rowNA: e.target.checked,
+                                    })),
+                                  })
+                                }
+                                className="w-3.5 h-3.5"
+                              />
+                              <span>Plan details not provided (Setbacks N.A.)</span>
+                            </label>
+                            {!fields.indusSetbacksNA && (
+                              <div className="inline-flex rounded overflow-hidden border border-[#4D9B6A]/60 text-[10px]">
+                                {(['ft', 'm'] as const).map((u) => (
+                                  <button
+                                    key={u}
+                                    type="button"
+                                    disabled={isReadOnly}
+                                    onClick={() => updateSection9({ indusSetbackUnit: u })}
+                                    className={`px-2 py-0.5 font-bold cursor-pointer ${
+                                      fields.indusSetbackUnit === u
+                                        ? 'bg-[#4D9B6A] text-white'
+                                        : 'bg-white text-[#374151]'
+                                    }`}
+                                  >
+                                    {u}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         </td>
-                        <td className="p-2">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={d.site}
-                            onChange={(e) => {
-                              const copy = [...fields.indusDeviationRows];
-                              copy[idx].site = e.target.value;
-                              updateField('indusDeviationRows', copy);
-                            }}
-                          />
-                        </td>
-                        <td className="p-2">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={d.dev}
-                            onChange={(e) => {
-                              const copy = [...fields.indusDeviationRows];
-                              copy[idx].dev = e.target.value;
-                              updateField('indusDeviationRows', copy);
-                            }}
-                          />
-                        </td>
-                        <td className="p-2">
-                          <input
-                            type="text"
-                            className={inputCls}
-                            value={d.pct}
-                            onChange={(e) => {
-                              const copy = [...fields.indusDeviationRows];
-                              copy[idx].pct = e.target.value;
-                              updateField('indusDeviationRows', copy);
-                            }}
-                          />
+                        <td className="p-2" colSpan={2}>
+                          <div className="flex items-center gap-2">
+                            <IndusPrefillFieldWrapper
+                              id="indus-9-sb-note"
+                              locked={Boolean(fields.indusSetbacksNA) && !fields.indusSetbackPlanNoteEditOn}
+                              editOn={Boolean(fields.indusSetbacksNA) && Boolean(fields.indusSetbackPlanNoteEditOn)}
+                              tooltip={fields.indusSetbacksNA ? 'Auto calculating from (R105 checkbox == checked ? "Plan details not provided" : "")' : ''}
+                              showLockIcon={Boolean(fields.indusSetbacksNA)}
+                            >
+                              <input
+                                id="indus-9-sb-note"
+                                type="text"
+                                disabled={isReadOnly}
+                                readOnly={Boolean(fields.indusSetbacksNA) && !fields.indusSetbackPlanNoteEditOn}
+                                value={fields.indusSetbackPlanNote || ''}
+                                placeholder="Setbacks status note"
+                                onChange={(e) => updateSection9({ indusSetbackPlanNote: e.target.value })}
+                                className={`w-full h-[30px] rounded border px-2 text-xs font-normal ${
+                                  fields.indusSetbacksNA && !fields.indusSetbackPlanNoteEditOn
+                                    ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                    : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                }`}
+                              />
+                            </IndusPrefillFieldWrapper>
+                            {Boolean(fields.indusSetbacksNA) && (
+                              <IndusEditSwitch
+                                checked={Boolean(fields.indusSetbackPlanNoteEditOn)}
+                                onToggle={(n) => updateSection9({ indusSetbackPlanNoteEditOn: n })}
+                                showReset={Boolean(fields.indusSetbackPlanNoteEditOn)}
+                                onReset={() => updateSection9({ indusSetbackPlanNoteEditOn: false })}
+                                disabled={isReadOnly}
+                              />
+                            )}
+                          </div>
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+
+                      {/* R106–R109 Front / Rear / Left / Right */}
+                      {(fields.indusSetbackRows || []).map((sb: any, sIdx: number) => {
+                        const rowNA = Boolean(fields.indusSetbacksNA) || Boolean(sb.rowNA);
+                        const updateSb = (patch: Record<string, any>) => {
+                          const copy = [...(fields.indusSetbackRows || [])];
+                          copy[sIdx] = { ...copy[sIdx], ...patch };
+                          updateSection9({ indusSetbackRows: copy });
+                        };
+                        return (
+                          <tr key={sb.side} className={rowNA ? 'bg-[#F3F4F6]/80' : ''}>
+                            <td className="p-2 border-r border-[#4D9B6A]/40 font-medium pl-5">{sb.side}</td>
+                            <td className="p-2 border-r border-[#4D9B6A]/40">
+                              <input
+                                type="text"
+                                disabled={isReadOnly || rowNA}
+                                value={rowNA ? 'N.A.' : sb.app}
+                                placeholder={fields.indusSetbackUnit || 'ft'}
+                                onChange={(e) => updateSb({ app: e.target.value })}
+                                className={`w-full h-[30px] rounded border px-2 text-xs text-center ${rowNA ? 'bg-[#F3F4F6] text-[#6B7280]' : 'bg-white'}`}
+                              />
+                            </td>
+                            <td className="p-2 border-r border-[#4D9B6A]/40">
+                              <input
+                                type="text"
+                                disabled={isReadOnly || rowNA}
+                                value={rowNA ? 'N.A.' : sb.site}
+                                placeholder={fields.indusSetbackUnit || 'ft'}
+                                onChange={(e) => updateSb({ site: e.target.value })}
+                                className={`w-full h-[30px] rounded border px-2 text-xs text-center ${rowNA ? 'bg-[#F3F4F6] text-[#6B7280]' : 'bg-white'}`}
+                              />
+                            </td>
+                            <td className="p-2 border-r border-[#4D9B6A]/40">
+                              <input
+                                type="text"
+                                readOnly
+                                disabled={rowNA}
+                                value={rowNA ? 'N.A.' : sb.dev}
+                                className="w-full h-[30px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-xs text-center"
+                              />
+                            </td>
+                            <td className="p-2">
+                              <input
+                                type="text"
+                                readOnly
+                                disabled={rowNA}
+                                value={rowNA ? 'N.A.' : sb.pct}
+                                className="w-full h-[30px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-xs text-center"
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
-              <Field label="Setback Plan Note">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.indusSetbackPlanNote}
-                  onChange={(e) => updateField('indusSetbackPlanNote', e.target.value)}
-                />
-              </Field>
+              {/* Container C22: Remarks : Block — Light Coral (#F9C6B8 / #DC4A30) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-2.5"
+                style={{ backgroundColor: '#F9C6B8', border: '1px solid #DC4A30', borderLeftWidth: '4px' }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DC4A30]/40 pb-2">
+                  <label htmlFor="indus-9-remarks" className="text-sm font-bold text-[#111827]">
+                    Remarks :
+                  </label>
+                  <IndusEditSwitch
+                    checked={Boolean(fields.indusSynthesizedRemarksEditOn)}
+                    onToggle={(n) => updateSection9({ indusSynthesizedRemarksEditOn: n })}
+                    showReset={Boolean(fields.indusSynthesizedRemarksEditOn)}
+                    onReset={() => updateSection9({ indusSynthesizedRemarksEditOn: false })}
+                    disabled={isReadOnly}
+                    ariaLabel="Toggle edit for Deviation Remarks narrative"
+                  />
+                </div>
+                <IndusPrefillFieldWrapper
+                  id="indus-9-remarks"
+                  locked={!fields.indusSynthesizedRemarksEditOn || isReadOnly}
+                  editOn={Boolean(fields.indusSynthesizedRemarksEditOn)}
+                  tooltip='Auto calculating from template(5.L, 5.M, 8a "Land area", 8a "Total Built-up Area", 4.A "Approving Authority", 4.A "Approval date & Number", 5.J, 5.A "North", 1.B)'
+                  showLockIcon={true}
+                >
+                  <IndusAutoTextarea
+                    id="indus-9-remarks"
+                    ariaLabel="Remarks narrative"
+                    minRows={4}
+                    value={fields.indusSynthesizedRemarks || ''}
+                    disabled={isReadOnly}
+                    readOnly={!fields.indusSynthesizedRemarksEditOn}
+                    placeholder="Auto-drafted narrative summary..."
+                    onChange={(val) => updateSection9({ indusSynthesizedRemarks: val })}
+                    className={`pr-9 text-justify ${
+                      !fields.indusSynthesizedRemarksEditOn
+                        ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                        : 'bg-white border-[#16A34A] text-[#111827]'
+                    }`}
+                  />
+                </IndusPrefillFieldWrapper>
+              </div>
             </div>
           </Section>
 
-          {/* Section 10: Remarks & Declaration */}
+          {/* Section 10: Declaration & Signature */}
           <Section id="section-10" title="Declaration & Signature" number={10}>
             <div className="space-y-4">
-              <Field label="Synthesized Remarks">
-                <textarea
-                  rows={4}
-                  className={`${inputCls} text-justify`}
-                  value={fields.indusSynthesizedRemarks}
-                  onChange={(e) => updateField('indusSynthesizedRemarks', e.target.value)}
-                />
-              </Field>
-
               <div className="border p-4 rounded bg-slate-50 space-y-2 text-sm text-slate-700 leading-relaxed text-justify">
                 <p className="font-semibold">I/We hereby declare that :</p>
                 <p>(1) The property was inspected by me/us</p>
