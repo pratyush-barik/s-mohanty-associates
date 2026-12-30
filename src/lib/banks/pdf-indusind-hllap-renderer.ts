@@ -110,6 +110,65 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
   }
 
   /**
+   * Helper to draw a plain white outer-bordered row with left label and right value
+   * and NO internal vertical divider (matches Declaration row R116).
+   */
+  private drawIndusPlainSplitRow(
+    leftText: string,
+    rightText: string,
+    options?: { leftBold?: boolean; rightBold?: boolean; rightSize?: number }
+  ) {
+    const leftSize = FONT_SIZE;
+    const rightSize = options?.rightSize ?? FONT_SIZE;
+    const pad = 4;
+    const rowH = Math.max(20, Math.max(leftSize, rightSize) * LINE_HEIGHT + pad * 2);
+
+    if (this.availableHeight < rowH) {
+      this.addPage();
+    } else {
+      this.checkPageBreak(rowH);
+    }
+
+    const y = this.pdfY(this.cursorY);
+    this.page.drawRectangle({
+      x: MARGIN_L,
+      y: y - rowH,
+      width: CONTENT_W,
+      height: rowH,
+      color: rgb(1, 1, 1),
+      borderColor: rgb(0, 0, 0),
+      borderWidth: BORDER_W,
+    });
+
+    const leftFont = options?.leftBold ? this.fontBold : this.fontRegular;
+    const rightFont = options?.rightBold ? this.fontBold : this.fontRegular;
+    const safeLeft = this.sanitizeText(leftText);
+    const safeRight = this.sanitizeText(rightText);
+
+    if (safeLeft) {
+      this.page.drawText(safeLeft, {
+        x: MARGIN_L + pad,
+        y: this.pdfY(this.cursorY + rowH / 2 + leftSize * 0.35),
+        size: leftSize,
+        font: leftFont,
+        color: rgb(0, 0, 0),
+      });
+    }
+    if (safeRight) {
+      const rw = rightFont.widthOfTextAtSize(safeRight, rightSize);
+      this.page.drawText(safeRight, {
+        x: MARGIN_L + CONTENT_W - pad - rw,
+        y: this.pdfY(this.cursorY + rowH / 2 + rightSize * 0.35),
+        size: rightSize,
+        font: rightFont,
+        color: rgb(0, 0, 0),
+      });
+    }
+
+    this.cursorY += rowH;
+  }
+
+  /**
    * Helper to draw a plain white section header row with crisp black borders (e.g. "1", "GENERAL DETAILS")
    */
   private drawIndusSectionHeaderPlain(num: string, title: string) {
@@ -944,32 +1003,49 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     ]);
 
     // ─────────────────────────────────────────────────────────────
-    // DECLARATION
+    // C23: DECLARATION (plain white, outer box borders, keep grouped together)
     // ─────────────────────────────────────────────────────────────
-    this.drawSectionHeader('Declaration :');
-    this.drawKeyValueRow([
-      { label: 'I/We hereby declare that :', value: '', labelWidth: CONTENT_W, valueWidth: 0, labelBold: true },
+    if (this.availableHeight < 135) {
+      this.addPage();
+    }
+    this.drawIndusPlainRow([
+      { text: 'Declaration :', width: CONTENT_W, bold: true },
     ]);
-    this.drawKeyValueRow([
-      { label: '(1) The property was inspected by me/us', value: '', labelWidth: CONTENT_W, valueWidth: 0 },
+    this.drawIndusPlainRow([
+      { text: 'I/We hereby declare that :', width: CONTENT_W },
     ]);
-    this.drawKeyValueRow([
-      { label: '(2) I/We have no direct or Indirect Interest in the property valued', value: '', labelWidth: CONTENT_W, valueWidth: 0 },
+    this.drawIndusPlainRow([
+      { text: '(1) The property was inspected by me/us', width: CONTENT_W },
     ]);
-    this.drawKeyValueRow([
-      { label: '(3) The information furnished above is true and correct to my/our knowledge', value: '', labelWidth: CONTENT_W, valueWidth: 0 },
+    this.drawIndusPlainRow([
+      { text: '(2) I/We have no direct or Indirect Interest in the property valued', width: CONTENT_W },
+    ]);
+    this.drawIndusPlainRow([
+      { text: '(3) The information furnished above is true and correct to my/our knowledge', width: CONTENT_W },
     ]);
 
-    const fmvVal = this.getF('indusTotalFMVLandBldg', '');
-    const fmvWords = this.getF('indusFMVWords', '');
+    const rawDeclNum = this.fields.indusDeclFMVNum;
+    const declNum =
+      rawDeclNum !== undefined && rawDeclNum !== null && !Number.isNaN(Number(rawDeclNum))
+        ? Math.round(Number(rawDeclNum))
+        : 0;
+    const fallbackFmvStr = String(this.getF('indusTotalFMVLandBldg', '')).trim();
+    const fmvVal =
+      declNum > 0
+        ? `Rs.${formatIndianCurrency(declNum).replace(/\.00$/, '')}/-`
+        : fallbackFmvStr && fallbackFmvStr.toUpperCase() !== 'NA'
+        ? fallbackFmvStr
+        : 'Rs.0/-';
+    const fmvWords = String(this.getF('indusFMVWords', '')).trim();
 
-    this.drawKeyValueRow([
-      { label: '(4) Total Fair Market Value of the property is', value: '', labelWidth: 230, valueWidth: 0, labelBold: true },
-      { label: '', value: fmvVal, labelWidth: 0, valueWidth: CONTENT_W - 230, valueBold: true },
-    ]);
+    this.drawIndusPlainSplitRow(
+      '(4) Total Fair Market Value of the property is',
+      fmvVal,
+      { leftBold: false, rightBold: true, rightSize: FONT_SIZE + 1 }
+    );
     if (fmvWords) {
-      this.drawKeyValueRow([
-        { label: '', value: fmvWords, labelWidth: 0, valueWidth: CONTENT_W, valueBold: true },
+      this.drawIndusPlainRow([
+        { text: fmvWords, width: CONTENT_W, bold: true, align: 'left' },
       ]);
     }
 
