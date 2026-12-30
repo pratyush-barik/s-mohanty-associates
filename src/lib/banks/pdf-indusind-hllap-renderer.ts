@@ -655,17 +655,19 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     ]);
 
     // ─────────────────────────────────────────────────────────────
-    // 7 SPECIFIC COMMENTS ON PROPERTY
+    // C13: 7. Specific comments on property :- (inline single-row, plain white, black borders)
     // ─────────────────────────────────────────────────────────────
-    this.drawIndusSectionHeader('7', 'SPECIFIC COMMENTS ON PROPERTY');
-    this.drawKeyValueRow([
-      {
-        label: 'Specific comments on property :-',
-        value: this.getF('indusSpecificComments'),
-        labelWidth: 170,
-        valueWidth: CONTENT_W - 170,
-      },
-    ]);
+    const commentDisplay = this.getF('indusSpecificCommentsNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusSpecificComments', '')).trim() || '-';
+    this.drawIndusPlainItemRow(
+      '7',
+      'Specific comments on property :-',
+      commentDisplay,
+      undefined,
+      undefined,
+      { labelBold: false, valueBold: false }
+    );
 
     // ─────────────────────────────────────────────────────────────
     // 8 VALUATION
