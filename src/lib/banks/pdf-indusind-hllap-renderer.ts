@@ -1242,22 +1242,135 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // SIGNATURE & SEAL BLOCK
+    // C26: SIGN-OFF FOOTER (R124-R126, plain white, thin black borders, break-inside: avoid)
     // ─────────────────────────────────────────────────────────────
-    const sigLabelW = 240;
-    const dateLabelW = 60;
-    const dateValW = CONTENT_W - sigLabelW - dateLabelW;
+    const attachSigSeal = this.fields.indusFooterAttachSigSeal !== false;
+    const footerH = attachSigSeal ? 100 : 64;
+    const r124H = 24;
+    const r125H = 24;
+    const r126H = footerH - r124H - r125H;
 
-    this.drawKeyValueRow([
-      { label: 'Signature & Seal of Valuer(S MOHANTY ASSOCIATES)', value: '', labelWidth: sigLabelW, valueWidth: 0, labelBold: true },
-      { label: 'Date:', value: '', labelWidth: dateLabelW, valueWidth: 0 },
-      { label: this.getF('indusDateOfReport', '') ? formatReportDate(String(this.getF('indusDateOfReport', ''))) : '-', value: '', labelWidth: dateValW, valueWidth: 0 },
-    ]);
-    this.drawKeyValueRow([
-      { label: '', value: '', labelWidth: sigLabelW, valueWidth: 0 },
-      { label: 'Place:', value: '', labelWidth: dateLabelW, valueWidth: 0 },
-      { label: this.getF('indusValuationPlace'), value: '', labelWidth: dateValW, valueWidth: 0 },
-    ]);
+    if (this.availableHeight < footerH + 6) {
+      this.addPage();
+    }
+
+    const leftW = Math.round(CONTENT_W * 0.51); // C0-C4 (~348px)
+    const metaLabelW = 60; // C5
+    const metaValW = CONTENT_W - leftW - metaLabelW; // C6-C8
+    const footTopY = this.cursorY;
+    const footY = this.pdfY(footTopY);
+
+    // Left merged box (R124-R126, C0-C4): white fill, thin black outer border
+    this.page.drawRectangle({
+      x: MARGIN_L,
+      y: footY - footerH,
+      width: leftW,
+      height: footerH,
+      color: rgb(1, 1, 1),
+      borderColor: rgb(0, 0, 0),
+      borderWidth: BORDER_W,
+    });
+
+    const firmName = String(this.getF('indusFooterFirmName', 'S MOHANTY ASSOCIATES')).trim() || 'S MOHANTY ASSOCIATES';
+    const sigTitleText = this.sanitizeText(`Signature & Seal of Valuer (${firmName})`);
+    this.page.drawText(sigTitleText, {
+      x: MARGIN_L + 6,
+      y: this.pdfY(footTopY + 13),
+      size: 10,
+      font: this.fontRegular,
+      color: rgb(0, 0, 0),
+    });
+
+    if (attachSigSeal) {
+      const customSigBytes: Uint8Array | null =
+        this.fields.indusFooterSigImageBytes instanceof Uint8Array
+          ? this.fields.indusFooterSigImageBytes
+          : null;
+      if (customSigBytes && customSigBytes.length > 0) {
+        const sigImg = await this.embedImgSafe(customSigBytes);
+        if (sigImg) {
+          const maxW = leftW - 16;
+          const maxH = footerH - 26;
+          const scale = Math.min(maxW / sigImg.width, maxH / sigImg.height);
+          const drawW = sigImg.width * scale;
+          const drawH = sigImg.height * scale;
+          this.page.drawImage(sigImg, {
+            x: MARGIN_L + (leftW - drawW) / 2,
+            y: this.pdfY(footTopY + 20 + maxH - (maxH - drawH) / 2),
+            width: drawW,
+            height: drawH,
+          });
+        }
+      } else {
+        this.drawSignatureAndStamp(
+          MARGIN_L,
+          leftW,
+          footTopY + 52,
+          footTopY + 24,
+          96,
+          28,
+          56,
+          56,
+          false
+        );
+      }
+    }
+
+    // Right metadata block (R124 Date:, R125 Place:, R126 blank spacer)
+    const footerDateRaw = String(
+      this.getF('indusFooterDate', this.getF('indusDateOfReport', ''))
+    ).trim();
+    const footerDateDisplay = footerDateRaw ? formatReportDate(footerDateRaw) : '-';
+    const footerPlace = String(this.getF('indusValuationPlace', '')).trim() || '-';
+
+    const drawMetaRow = (yTop: number, h: number, label: string, val: string) => {
+      const ry = this.pdfY(yTop);
+      this.page.drawRectangle({
+        x: MARGIN_L + leftW,
+        y: ry - h,
+        width: metaLabelW,
+        height: h,
+        color: rgb(1, 1, 1),
+        borderColor: rgb(0, 0, 0),
+        borderWidth: BORDER_W,
+      });
+      this.page.drawRectangle({
+        x: MARGIN_L + leftW + metaLabelW,
+        y: ry - h,
+        width: metaValW,
+        height: h,
+        color: rgb(1, 1, 1),
+        borderColor: rgb(0, 0, 0),
+        borderWidth: BORDER_W,
+      });
+      if (label) {
+        const sLbl = this.sanitizeText(label);
+        const lw = this.fontRegular.widthOfTextAtSize(sLbl, 10);
+        this.page.drawText(sLbl, {
+          x: MARGIN_L + leftW + metaLabelW - 5 - lw,
+          y: this.pdfY(yTop + h - 6),
+          size: 10,
+          font: this.fontRegular,
+          color: rgb(0, 0, 0),
+        });
+      }
+      if (val) {
+        const sVal = this.sanitizeText(val);
+        this.page.drawText(sVal, {
+          x: MARGIN_L + leftW + metaLabelW + 5,
+          y: this.pdfY(yTop + h - 6),
+          size: 10,
+          font: this.fontRegular,
+          color: rgb(0, 0, 0),
+        });
+      }
+    };
+
+    drawMetaRow(footTopY, r124H, 'Date:', footerDateDisplay);
+    drawMetaRow(footTopY + r124H, r125H, 'Place:', footerPlace);
+    drawMetaRow(footTopY + r124H + r125H, r126H, '', '');
+
+    this.cursorY += footerH;
 
     // ─────────────────────────────────────────────────────────────
     // INHERITED ATTACHMENTS (DOCUMENTS, MAPS, PHOTOGRAPHS)
