@@ -1,4 +1,4 @@
-import { PDFBankRenderer } from '../pdf-bank-renderer';
+import { PDFBankRenderer, formatReportDate } from '../pdf-bank-renderer';
 import { rgb } from 'pdf-lib';
 import {
   FONT_SIZE,
@@ -35,6 +35,116 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     await this.init();
     await this.drawContent();
     return await this.save();
+  }
+
+  /**
+   * Helper to draw a plain white table row (no container/label tint) with standard black borders.
+   */
+  private drawIndusPlainRow(
+    cells: { text: string; width: number; bold?: boolean; align?: 'left' | 'center' | 'justify' }[]
+  ) {
+    const fontSize = FONT_SIZE;
+    const pad = 3;
+    const totalW = cells.reduce((sum, c) => sum + c.width, 0);
+    const scale = totalW > 0 && Math.abs(totalW - CONTENT_W) > 0.01 ? CONTENT_W / totalW : 1;
+
+    const scaled = cells.map((c) => {
+      const width = c.width * scale;
+      const lines = this.wrapText(
+        c.text || '',
+        Math.max(4, width - pad * 2),
+        fontSize,
+        Boolean(c.bold)
+      );
+      return { ...c, width, lines };
+    });
+
+    const maxLines = Math.max(1, ...scaled.map((c) => c.lines.length));
+    const rowH = Math.max(18, maxLines * fontSize * LINE_HEIGHT + pad * 2);
+
+    if (this.availableHeight < rowH) {
+      this.addPage();
+    } else {
+      this.checkPageBreak(rowH);
+    }
+
+    const y = this.pdfY(this.cursorY);
+    let curX = MARGIN_L;
+
+    for (const c of scaled) {
+      // Plain white fill (zero draft tint) + crisp black border
+      this.page.drawRectangle({
+        x: curX,
+        y: y - rowH,
+        width: c.width,
+        height: rowH,
+        color: rgb(1, 1, 1),
+        borderColor: rgb(0, 0, 0),
+        borderWidth: BORDER_W,
+      });
+
+      const textStartY = this.cursorY + pad + (rowH - pad * 2 - c.lines.length * fontSize * LINE_HEIGHT) / 2;
+      for (let li = 0; li < c.lines.length; li++) {
+        const lineY = this.pdfY(textStartY + li * fontSize * LINE_HEIGHT + fontSize * 0.85);
+        const font = c.bold ? this.fontBold : this.fontRegular;
+        const safeLine = this.sanitizeText(c.lines[li]);
+        if (!safeLine) continue;
+        let tx = curX + pad;
+        if (c.align === 'center') {
+          const tw = font.widthOfTextAtSize(safeLine, fontSize);
+          tx = curX + Math.max(pad, (c.width - tw) / 2);
+        }
+        this.page.drawText(safeLine, {
+          x: tx,
+          y: lineY,
+          size: fontSize,
+          font,
+          color: rgb(0, 0, 0),
+        });
+      }
+
+      curX += c.width;
+    }
+
+    this.cursorY += rowH;
+  }
+
+  /**
+   * Helper to draw a plain white section header row with crisp black borders (e.g. "1", "GENERAL DETAILS")
+   */
+  private drawIndusSectionHeaderPlain(num: string, title: string) {
+    const numW = 28;
+    const titleW = CONTENT_W - numW;
+    this.drawIndusPlainRow([
+      { text: num, width: numW, bold: true, align: 'center' },
+      { text: title, width: titleW, bold: true },
+    ]);
+  }
+
+  /**
+   * Helper to draw a plain white labeled row with sub-bullet letter (A..F) and optional bold emphasis
+   */
+  private drawIndusPlainItemRow(
+    letter: string,
+    label: string,
+    value: string,
+    valCol2?: string,
+    valCol2Width?: number,
+    options?: { labelBold?: boolean; valueBold?: boolean }
+  ) {
+    const numW = 28;
+    const labelW = 210;
+    const val2W = valCol2Width ?? (valCol2 !== undefined ? 110 : 0);
+    const val1W = CONTENT_W - numW - labelW - val2W;
+    const cols: { text: string; width: number; bold?: boolean; align?: 'left' | 'center' | 'justify' }[] = [
+      { text: letter, width: numW, bold: true, align: 'center' },
+      { text: label, width: labelW, bold: Boolean(options?.labelBold) },
+      { text: value || '-', width: val1W, bold: Boolean(options?.valueBold) },
+    ];
+    if (valCol2 !== undefined) {
+      cols.push({ text: valCol2 || '-', width: val2W, bold: Boolean(options?.valueBold) });
+    }
+    this.drawIndusPlainRow(cols);
   }
 
   /**
@@ -115,39 +225,85 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
   async drawContent(): Promise<void> {
     // NOTE: init() already adds page 1. Do NOT call this.addPage() here.
 
-    // Main Title Banner
-    this.drawCenteredTitle('Valuation Report for LAP – INDUSIND BANK LTD.', 14, true);
+    // C01 Main Title Banner (plain white, black text — zero draft container tint)
+    const reportTitle =
+      String(this.getF('indusReportTitle', 'Valuation Report for LAP – INDUSIND BANK LTD.')).trim() ||
+      'Valuation Report for LAP – INDUSIND BANK LTD.';
+    this.drawCenteredTitle(reportTitle, 14, true);
     this.advanceCursor(6);
 
     // ─────────────────────────────────────────────────────────────
-    // 1 GENERAL DETAILS
+    // C02: 1. GENERAL DETAILS (plain white, black borders)
     // ─────────────────────────────────────────────────────────────
-    this.drawIndusSectionHeader('1', 'GENERAL DETAILS');
-    this.drawIndusRow('A', 'Valuation request given by', this.getF('indusValuationRequestedBy', 'Indusind Bank Ltd.'));
-    this.drawIndusRow('B', 'The property is occupied by', this.getF('indusPropertyOccupiedBy', 'Vacant'));
-    this.drawIndusRow('C', 'Purpose of valuation', this.getF('indusPurposeOfValuation'));
-    this.drawIndusRow('D', 'Date of Valuation report', this.getF('indusDateOfReport', this.getF('valuationDate', '')));
-    this.drawIndusRow(
+    this.drawIndusSectionHeaderPlain('1', 'GENERAL DETAILS');
+    const reportDateRaw = String(this.getF('indusDateOfReport', '')).trim();
+    const visitDateRaw = String(this.getF('indusDateOfVisit', '')).trim();
+    const reportDateDisplay = reportDateRaw ? formatReportDate(reportDateRaw) : '-';
+    const visitDateDisplay = visitDateRaw ? formatReportDate(visitDateRaw) : '-';
+
+    this.drawIndusPlainItemRow(
+      'A',
+      'Valuation request given by',
+      String(this.getF('indusValuationRequestedBy', '')).trim() || '-'
+    );
+    this.drawIndusPlainItemRow(
+      'B',
+      'The property is occupied by',
+      String(this.getF('indusPropertyOccupiedBy', '')).trim() || '-'
+    );
+    this.drawIndusPlainItemRow(
+      'C',
+      'Purpose of valuation',
+      String(this.getF('indusPurposeOfValuation', '')).trim() || '-'
+    );
+    this.drawIndusPlainItemRow('D', 'Date of Valuation report', reportDateDisplay);
+    this.drawIndusPlainItemRow(
       'E',
       'Valuation done by (Name of field engineer) & date of visit',
-      this.getF('indusFieldEngineerName', ''),
-      this.getF('indusDateOfVisit', ''),
+      String(this.getF('indusFieldEngineerName', '')).trim() || '-',
+      visitDateDisplay,
       110
     );
-    this.drawIndusRow(
+    this.drawIndusPlainItemRow(
       'F',
       'Name of the person who has done assessment of FMV & vetted field investigation report & signed the report',
-      this.getF('indusVettedByName', 'Er. Satyajit Mohanty')
+      String(this.getF('indusVettedByName', '')).trim() || '-'
     );
 
     // ─────────────────────────────────────────────────────────────
-    // 2 CUSTOMER DETAILS
+    // C03: 2. CUSTOMER DETAILS (plain white, black borders; bold parity with Sheet1 (2))
     // ─────────────────────────────────────────────────────────────
-    this.drawIndusSectionHeader('2', 'CUSTOMER DETAILS');
-    this.drawIndusRow('A', 'Name of Customer/Applicant', this.getF('indusCustomerName', this.getF('applicantName', '')));
-    this.drawIndusRow('B', 'Application Number (of file)', this.getF('indusApplicationNumber', this.getF('applicationNo', '')));
-    this.drawIndusRow('C', 'Property Owner Name (as reported)', this.getF('indusPropertyOwnerName', this.getF('ownerName', '')));
-    this.drawIndusRow('D', 'Name of the person met (With phone no)', this.getF('indusPersonMetAtSite', ''));
+    this.drawIndusSectionHeaderPlain('2', 'CUSTOMER DETAILS');
+    const appNoDisplay = this.getF('indusApplicationNumberNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusApplicationNumber', '')).trim() || '-';
+
+    this.drawIndusPlainItemRow(
+      'A',
+      'Name of Customer/Applicant',
+      String(this.getF('indusCustomerName', '')).trim() || '-',
+      undefined,
+      undefined,
+      { labelBold: true, valueBold: true }
+    );
+    this.drawIndusPlainItemRow(
+      'B',
+      'Application Number (of file)',
+      appNoDisplay,
+      undefined,
+      undefined,
+      { labelBold: false, valueBold: true }
+    );
+    this.drawIndusPlainItemRow(
+      'C',
+      'Property Owner Name (as reported)',
+      String(this.getF('indusPropertyOwnerName', '')).trim() || '-'
+    );
+    this.drawIndusPlainItemRow(
+      'D',
+      'Name of the person met (With phone no)',
+      String(this.getF('indusPersonMetAtSite', '')).trim() || '-'
+    );
 
     // ─────────────────────────────────────────────────────────────
     // 3 PROPERTY DETAILS
@@ -688,7 +844,7 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     this.drawKeyValueRow([
       { label: 'Signature & Seal of Valuer(S MOHANTY ASSOCIATES)', value: '', labelWidth: sigLabelW, valueWidth: 0, labelBold: true },
       { label: 'Date:', value: '', labelWidth: dateLabelW, valueWidth: 0 },
-      { label: this.getF('indusDateOfReport', this.getF('valuationDate', '')), value: '', labelWidth: dateValW, valueWidth: 0 },
+      { label: this.getF('indusDateOfReport', '') ? formatReportDate(String(this.getF('indusDateOfReport', ''))) : '-', value: '', labelWidth: dateValW, valueWidth: 0 },
     ]);
     this.drawKeyValueRow([
       { label: '', value: '', labelWidth: sigLabelW, valueWidth: 0 },
