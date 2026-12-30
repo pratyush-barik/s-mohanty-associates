@@ -1,21 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- dynamic JSON report draft fields passed to pdf-lib renderer */
 import { PDFBankRenderer, formatReportDate } from '../pdf-bank-renderer';
 import { rgb } from 'pdf-lib';
 import {
   FONT_SIZE,
-  FONT_SIZE_HEADER,
-  FONT_SIZE_TITLE,
   LINE_HEIGHT,
   BORDER_W,
-  LBL_BG,
-  OPT_BG,
-  VAL_BG,
-  BG_OPACITY,
-  hexToRgb,
   MARGIN_L,
   CONTENT_W,
 } from '../pdf-bank-renderer';
-import { formatIndianCurrency, rupeesInWords } from '../numberToWords';
-import { formatYearsValue, formatRupeesValue, formatRatePerUnitValue } from '../bank-input-constraints';
+import { formatIndianCurrency } from '../numberToWords';
 
 export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
   private fields: any;
