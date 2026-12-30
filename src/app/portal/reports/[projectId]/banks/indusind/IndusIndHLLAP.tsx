@@ -790,6 +790,243 @@ function computeSyncedSection7State(next: Record<string, any>) {
   };
 }
 
+// Section 8 (C14-C20) Valuation Helpers
+function toNum0(v: unknown): number {
+  const s = String(v ?? '').replace(/[^0-9.\-]/g, '');
+  if (!s) return 0;
+  const n = parseFloat(s);
+  return Number.isFinite(n) && n >= 0 ? n : 0;
+}
+
+function isNAFlag(val: unknown, flag?: boolean): boolean {
+  if (flag) return true;
+  return /^n\/?\.?a\.?$/i.test(String(val ?? '').trim());
+}
+
+function fmtIndusRs(n: number): string {
+  return `Rs.${formatIndianCurrency(Math.round(n))}/-`;
+}
+
+function normalizeIndusBldgRows(rawRows: any, floorItems: any[]): any[] {
+  const baseRows = Array.isArray(rawRows) ? rawRows : [];
+  const defaultLabels = ['Basement Floor', 'Ground Floor', 'First Floor', 'Second Floor'];
+  const srcFloors = Array.isArray(floorItems) && floorItems.length > 0 ? floorItems : defaultLabels.map((l) => ({ floor: l, included: l !== 'Basement Floor' }));
+
+  return srcFloors.map((fl: any, idx: number) => {
+    const flNameRaw = String(fl?.floor ?? defaultLabels[idx] ?? `Floor ${idx + 1}`).trim();
+    const mappedLabel = flNameRaw === 'Basement' ? 'Basement Floor' : flNameRaw === '2nd Floor' ? 'Second Floor' : flNameRaw;
+    const existing = baseRows.find((r: any) => {
+      const d = String(r?.desc ?? '').trim().toLowerCase();
+      return d === mappedLabel.toLowerCase() || d === flNameRaw.toLowerCase();
+    }) || baseRows[idx] || {};
+    const appNA = Boolean(existing.appNA) || isNAFlag(existing.appArea);
+    const actNA = Boolean(existing.actNA) || isNAFlag(existing.actArea);
+    const isInc = fl?.included !== false;
+    return {
+      desc: mappedLabel,
+      included: isInc,
+      appArea: appNA ? 'N.A.' : String(existing.appArea ?? ''),
+      appNA,
+      appEditOn: Boolean(existing.appEditOn),
+      actArea: actNA ? 'N.A.' : String(existing.actArea ?? ''),
+      actNA,
+      actEditOn: Boolean(existing.actEditOn),
+      area: existing.area !== undefined ? String(existing.area) : '',
+      areaNA: Boolean(existing.areaNA),
+      areaEditOn: Boolean(existing.areaEditOn),
+      rate: String(existing.rate ?? ''),
+      total: String(existing.total ?? ''),
+      totalEditOn: Boolean(existing.totalEditOn),
+    };
+  });
+}
+
+/** Single-pass deterministic valuation engine for Section 8 (C14-C20) */
+function computeSyncedSection8State(next: Record<string, any>) {
+  const mode: 'land_building' | 'flat' = next.indusValuationMode === 'flat' ? 'flat' : 'land_building';
+  const sec8aNA = mode === 'flat' ? true : Boolean(next.indus8aNA);
+  const sec8bNA = mode === 'land_building' ? true : Boolean(next.indus8bNA);
+
+  // Sync C14 & C16 floor rows from 5.M
+  const syncedRows = normalizeIndusBldgRows(next.indusBldgValueRows, next.indusFloorDescriptionItems || []);
+
+  // C14 Land Area
+  const landAppNum = toNum0(next.indusValuationLandAreaApp);
+  const landAct = next.indusLandActualSameAsApproved && !next.indusValuationLandAreaActEditOn
+    ? String(next.indusValuationLandAreaApp ?? '')
+    : String(next.indusValuationLandAreaAct ?? '');
+  const landActNum = toNum0(landAct);
+
+  // C14 Floors & Totals
+  let totalAppBUA = 0;
+  let totalActBUA = 0;
+  let totalConstCost = 0;
+  const useLeast = next.indusUseLeastArea !== false;
+
+  const finalRows = syncedRows.map((r) => {
+    const appA = r.appNA ? 0 : !r.included && !r.appEditOn ? 0 : toNum0(r.appArea);
+    const actA = r.actNA ? 0 : !r.included && !r.actEditOn ? 0 : toNum0(r.actArea);
+    const outApp = r.appNA ? 'N.A.' : !r.included && !r.appEditOn ? '0' : String(r.appArea ?? '');
+    const outAct = r.actNA ? 'N.A.' : !r.included && !r.actEditOn ? '0' : String(r.actArea ?? '');
+
+    if (!r.appNA) totalAppBUA += appA;
+    if (!r.actNA) totalActBUA += actA;
+
+    const autoBasisArea = useLeast ? Math.min(appA, actA) : appA;
+    const areaNA = !r.included && !r.areaEditOn ? true : Boolean(r.areaNA);
+    const bAreaNum = areaNA ? 0 : r.areaEditOn ? toNum0(r.area) : autoBasisArea;
+    const bAreaStr = areaNA ? 'N.A.' : r.areaEditOn ? String(r.area ?? '') : autoBasisArea > 0 ? autoBasisArea.toFixed(2) : '0.00';
+
+    const rateNum = toNum0(r.rate);
+    const autoRowTot = areaNA ? 0 : Math.round(bAreaNum * rateNum);
+    const rowTotNum = r.totalEditOn ? toNum0(r.total) : autoRowTot;
+    if (!sec8aNA && !areaNA) {
+      totalConstCost += rowTotNum;
+    }
+
+    return {
+      ...r,
+      appArea: outApp,
+      actArea: outAct,
+      areaNA,
+      area: bAreaStr,
+      total: areaNA ? 'N.A.' : r.totalEditOn ? String(r.total ?? '') : String(autoRowTot),
+    };
+  });
+
+  const finalAppBUA = next.indusTotalAppBUAEditOn ? toNum0(next.indusTotalAppBUA) : totalAppBUA;
+  const finalActBUA = next.indusTotalActBUAEditOn ? toNum0(next.indusTotalActBUA) : totalActBUA;
+
+  // C15 Land Valuation
+  const rateLowNum = toNum0(next.indusPrevailingLandLow);
+  const rateHighNum = toNum0(next.indusPrevailingLandHigh);
+  const adoptedRate = !next.indusLandRateAdoptedEditOn
+    ? String(next.indusPrevailingLandHigh ?? '')
+    : String(next.indusLandRateAdopted ?? '');
+  const adoptedRateNum = toNum0(adoptedRate);
+  const rateUnit: 'Per Sq.ft' | 'Per Sq.yd' = next.indusLandRateUnit === 'Per Sq.yd' ? 'Per Sq.yd' : 'Per Sq.ft';
+  const minLandArea = Math.min(landAppNum, landActNum);
+  const calcLandVal = sec8aNA
+    ? 0
+    : rateUnit === 'Per Sq.yd'
+      ? Math.round((minLandArea / 9) * adoptedRateNum)
+      : Math.round(minLandArea * adoptedRateNum);
+  const finalLandVal = next.indusTotalLandValueEditOn ? toNum0(next.indusTotalLandValueNum) : calcLandVal;
+
+  // C17 Construction & FMV Summary
+  const finalConstVal = next.indusTotalConstructionValEditOn ? toNum0(next.indusTotalConstructionValNum) : totalConstCost;
+  const depNA = Boolean(next.indusDepreciationNA);
+  const age5Q = parseInt(cleanIndusYearsNum(next.indusAgeOfProperty), 10);
+  const baseLife = getStructureBaseLife(next.indusTypeOfStructure || '');
+  const autoAgeDepPct = !Number.isNaN(age5Q) ? Math.min(100, Math.max(0, Number(((age5Q / baseLife) * 100).toFixed(2)))) : 0;
+  const depPct = depNA
+    ? 0
+    : next.indusDepSuggestFromAge && !next.indusDepreciationPctEditOn
+      ? autoAgeDepPct
+      : Math.min(100, Math.max(0, toNum0(next.indusDepreciationPct)));
+  const depDeducted = depNA ? 0 : Math.round((finalConstVal * depPct) / 100);
+  const calcAfterDep = Math.max(0, finalConstVal - depDeducted);
+  const finalAfterDep = next.indusDepreciatedConstValEditOn ? toNum0(next.indusDepreciatedConstValNum) : calcAfterDep;
+  const finalConstTotal = next.indusFinalConstValEditOn
+    ? toNum0(next.indusFinalConstValNum)
+    : depNA
+      ? finalConstVal
+      : finalAfterDep;
+  const calcFMV8a = finalLandVal + finalConstTotal;
+  const finalFMV8a = next.indusTotalFMV8aEditOn ? toNum0(next.indusTotalFMV8aNum) : calcFMV8a;
+
+  // C18 & C19 Flat / Shop Valuation (8b)
+  const flatBUAAppNum = next.indusFlatApp_BUANA ? 0 : toNum0(next.indusFlatApp_BUA);
+  const flatBUAActNum = sec8bNA ? 0 : toNum0(next.indusFlatAct_BUA);
+  const flatSBUAAppNum = next.indusFlatApp_SBUANA ? 0 : toNum0(next.indusFlatApp_SBUA);
+  const flatSBUAActNum = next.indusFlatAct_SBUANA ? 0 : toNum0(next.indusFlatAct_SBUA);
+  const flatTerrAppNum = next.indusFlatApp_TerraceNA ? 0 : toNum0(next.indusFlatApp_Terrace);
+  const flatTerrActNum = next.indusFlatAct_TerraceNA ? 0 : toNum0(next.indusFlatAct_Terrace);
+  const flatRateAppNum = toNum0(next.indusFlatRateApp);
+  const flatRateActNum = toNum0(next.indusFlatRateAct);
+  const flatTerrRateNum = toNum0(next.indusFlatTerraceRate);
+  const flatAmenAppNum = next.indusFlatAmenitiesAppNA ? 0 : toNum0(next.indusFlatAmenitiesApp);
+  const flatAmenActNum = next.indusFlatAmenitiesActNA ? 0 : toNum0(next.indusFlatAmenitiesAct);
+
+  const flatValAppCalc = Math.round((flatSBUAAppNum > 0 ? flatSBUAAppNum : flatBUAAppNum) * flatRateAppNum);
+  const flatValActCalc = Math.round((flatSBUAActNum > 0 ? flatSBUAActNum : flatBUAActNum) * flatRateActNum);
+  const flatValAppFinal = next.indusFlatValAppEditOn ? toNum0(next.indusFlatValApp) : flatValAppCalc;
+  const flatValActFinal = next.indusFlatValActEditOn ? toNum0(next.indusFlatValAct) : flatValActCalc;
+
+  const terrValAppCalc = Math.round(flatTerrAppNum * flatTerrRateNum);
+  const terrValActCalc = Math.round(flatTerrActNum * flatTerrRateNum);
+  const terrValAppFinal = next.indusFlatTerrValAppEditOn ? toNum0(next.indusFlatTerrValApp) : terrValAppCalc;
+  const terrValActFinal = next.indusFlatTerrValActEditOn ? toNum0(next.indusFlatTerrValAct) : terrValActCalc;
+
+  const flatDepNA = sec8bNA ? true : Boolean(next.indusFlatDepNA);
+  const flatDepPct = flatDepNA ? 0 : Math.min(100, Math.max(0, toNum0(next.indusFlatDepPct)));
+  const flatDepAmtCalc = Math.round((flatValActFinal * flatDepPct) / 100);
+  const flatDepAmtFinal = next.indusFlatDepAmtEditOn ? toNum0(next.indusFlatDepAmt) : flatDepAmtCalc;
+
+  const fmvFlatCalc = Math.max(0, flatValActFinal + flatAmenActNum - (flatDepNA ? 0 : flatDepAmtFinal));
+  const fmvFlatFinal = next.indusFlatFMVEditOn ? toNum0(next.indusFlatFMVNum) : fmvFlatCalc;
+  const fmvTerrNA = sec8bNA || Boolean(next.indusFlatApp_TerraceNA && next.indusFlatAct_TerraceNA) || Boolean(next.indusTerraceFMVNA);
+  const fmvTerrFinal = fmvTerrNA ? 0 : next.indusTerraceFMVEditOn ? toNum0(next.indusTerraceFMVNum) : terrValActFinal;
+  const fmvProp8bCalc = fmvFlatFinal + fmvTerrFinal;
+  const fmvProp8bFinal = next.indusPropertyFMVFlatEditOn ? toNum0(next.indusPropertyFMVFlatNum) : fmvProp8bCalc;
+
+  // Routing Declaration (4) strictly from active mode
+  const activeFMV = mode === 'flat' ? (sec8bNA ? 0 : fmvProp8bFinal) : (sec8aNA ? 0 : finalFMV8a);
+  const activeNA = mode === 'flat' ? sec8bNA : sec8aNA;
+  const formattedActiveFMV = activeNA ? 'NA' : fmtIndusRs(activeFMV);
+  const formattedWords = activeNA ? 'NA' : `(${rupeesInWords(activeFMV)})`;
+
+  const prevailingRangeStr = rateLowNum || rateHighNum
+    ? `Rs. ${formatIndianCurrency(Math.round(rateLowNum))}/- to @ Rs. ${formatIndianCurrency(Math.round(rateHighNum))}/- ${rateUnit}`
+    : '';
+
+  return {
+    indusValuationMode: mode,
+    indus8aNA: sec8aNA,
+    indus8bNA: sec8bNA,
+    indusValuationLandAreaAct: landAct,
+    indusBldgValueRows: finalRows,
+    indusTotalAppBUA: sec8aNA ? 'N.A.' : next.indusTotalAppBUAEditOn ? String(next.indusTotalAppBUA ?? '') : finalAppBUA.toFixed(2),
+    indusTotalActBUA: sec8aNA ? 'N.A.' : next.indusTotalActBUAEditOn ? String(next.indusTotalActBUA ?? '') : finalActBUA.toFixed(2),
+    indusPrevailingLandRange: sec8aNA ? 'N.A.' : prevailingRangeStr,
+    indusLandRateAdopted: adoptedRate,
+    indusLandRateUnit: rateUnit,
+    indusTotalLandValueNum: finalLandVal,
+    indusTotalLandValue: sec8aNA ? 'N.A.' : fmtIndusRs(finalLandVal),
+    indusTotalConstructionValNum: finalConstVal,
+    indusTotalConstructionVal: sec8aNA ? 'N.A.' : fmtIndusRs(finalConstVal),
+    indusDepreciationPct: depNA ? 'N.A.' : String(depPct),
+    indusDepreciationDeductedNum: depDeducted,
+    indusDepreciationPctText: depNA
+      ? 'N.A.'
+      : `${depPct}%${next.indusDepreciationBasisNote ? ` ${String(next.indusDepreciationBasisNote).trim()}` : ''}`,
+    indusDepreciatedConstValNum: finalAfterDep,
+    indusDepreciatedConstVal: sec8aNA || depNA ? 'N.A.' : fmtIndusRs(finalAfterDep),
+    indusFinalConstValNum: finalConstTotal,
+    indusFinalConstVal: sec8aNA ? 'N.A.' : fmtIndusRs(finalConstTotal),
+    indusTotalFMV8aNum: finalFMV8a,
+    indusTotalFMV8a: sec8aNA ? 'N.A.' : fmtIndusRs(finalFMV8a),
+
+    indusFlatValApp: sec8bNA || next.indusFlatValAppNA ? 'N.A.' : String(flatValAppFinal),
+    indusFlatValAct: sec8bNA || next.indusFlatValActNA ? 'N.A.' : String(flatValActFinal),
+    indusFlatTerrValApp: sec8bNA || next.indusFlatApp_TerraceNA ? 'N.A.' : String(terrValAppFinal),
+    indusFlatTerrValAct: sec8bNA || next.indusFlatAct_TerraceNA ? 'N.A.' : String(terrValActFinal),
+    indusFlatDepNA: flatDepNA,
+    indusFlatDepPct: flatDepNA ? 'N.A.' : String(flatDepPct),
+    indusFlatDepAmt: flatDepNA ? 'N.A.' : String(flatDepAmtFinal),
+    indusFlatFMVNum: fmvFlatFinal,
+    indusFlatFMV: sec8bNA ? 'NA' : fmtIndusRs(fmvFlatFinal),
+    indusTerraceFMVNA: fmvTerrNA,
+    indusTerraceFMVNum: fmvTerrFinal,
+    indusTerraceFMV: fmvTerrNA ? 'NA' : fmtIndusRs(fmvTerrFinal),
+    indusPropertyFMVFlatNum: fmvProp8bFinal,
+    indusPropertyFMVFlat: sec8bNA ? 'NA' : fmtIndusRs(fmvProp8bFinal),
+
+    indusTotalFMVLandBldg: formattedActiveFMV,
+    indusFMVWords: formattedWords,
+  };
+}
+
 /** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
 function IndusEditSwitch({
   checked,
@@ -1564,41 +1801,117 @@ export default function IndusIndHLLAP({
         };
       })(),
 
-      // 8 Valuation
-      indusValuationMode: raw.indusValuationMode || 'land_building', // 'land_building' | 'flat'
+      // 8 Valuation (C14–C20)
+      ...(() => {
+        const mode: 'land_building' | 'flat' = raw.indusValuationMode === 'flat' ? 'flat' : 'land_building';
+        const depRaw = String(raw.indusDepreciationPct ?? '').trim();
+        const depNA = Boolean(raw.indusDepreciationNA) || isNAFlag(depRaw);
+        const remRaw = String(raw.indusValuationRemarks ?? '').trim();
+        const remNA = raw.indusValuationRemarksNA !== undefined ? Boolean(raw.indusValuationRemarksNA) : !remRaw || isNAFlag(remRaw);
+        const base8 = {
+          indusValuationMode: mode,
+          indus8aNA: raw.indus8aNA !== undefined ? Boolean(raw.indus8aNA) : mode === 'flat',
+          indus8bNA: raw.indus8bNA !== undefined ? Boolean(raw.indus8bNA) : mode === 'land_building',
 
-      // 8.a Land & Building
-      indusValuationLandAreaApp: raw.indusValuationLandAreaApp ?? (prefill?.property?.plotArea ? String(prefill.property.plotArea) : ''),
-      indusValuationLandAreaAct: raw.indusValuationLandAreaAct ?? (prefill?.property?.plotArea ? String(prefill.property.plotArea) : ''),
-      indusPrevailingLandRange: raw.indusPrevailingLandRange || '',
-      indusLandRateAdopted: raw.indusLandRateAdopted ?? (prefill?.property?.marketRate ? String(prefill.property.marketRate) : '0'),
-      indusLandRateUnit: raw.indusLandRateUnit || 'Per sq.ft',
+          // C14
+          indusValuationLandAreaApp: raw.indusValuationLandAreaApp ?? (p?.property?.plotArea ? String(p.property.plotArea) : ''),
+          indusValuationLandAreaAct: raw.indusValuationLandAreaAct ?? (p?.property?.plotArea ? String(p.property.plotArea) : ''),
+          indusLandActualSameAsApproved: Boolean(raw.indusLandActualSameAsApproved),
+          indusValuationLandAreaActEditOn: Boolean(raw.indusValuationLandAreaActEditOn),
+          indusTotalAppBUA: String(raw.indusTotalAppBUA ?? ''),
+          indusTotalAppBUAEditOn: Boolean(raw.indusTotalAppBUAEditOn),
+          indusTotalActBUA: String(raw.indusTotalActBUA ?? ''),
+          indusTotalActBUAEditOn: Boolean(raw.indusTotalActBUAEditOn),
 
-      indusBldgValueRows: raw.indusBldgValueRows || [
-        { desc: 'Basement Floor', appArea: '0.00', actArea: '0.00', rate: '0', total: '0' },
-        { desc: 'Ground Floor', appArea: '0.00', actArea: '0.00', rate: '0', total: '0' },
-        { desc: 'First Floor', appArea: '0.00', actArea: '0.00', rate: '0', total: '0' },
-        { desc: 'Second Floor', appArea: '0.00', actArea: '0.00', rate: '0', total: '0' },
-      ],
-      indusDepreciationPct: raw.indusDepreciationPct ?? '0',
-      indusDepreciationPctText: raw.indusDepreciationPctText || '',
+          // C15
+          indusPrevailingLandLow: String(raw.indusPrevailingLandLow ?? ''),
+          indusPrevailingLandHigh: String(raw.indusPrevailingLandHigh ?? (p?.property?.marketRate ? String(p.property.marketRate) : '')),
+          indusLandRateAdopted: String(raw.indusLandRateAdopted ?? ''),
+          indusLandRateAdoptedEditOn: Boolean(raw.indusLandRateAdoptedEditOn),
+          indusLandRateUnit: raw.indusLandRateUnit === 'Per Sq.yd' ? 'Per Sq.yd' : 'Per Sq.ft',
+          indusTotalLandValueNum: toNum0(raw.indusTotalLandValueNum),
+          indusTotalLandValueEditOn: Boolean(raw.indusTotalLandValueEditOn),
 
-      // 8.b Flat / Shop
-      indusFlatApp_UDS: raw.indusFlatApp_UDS || '',
-      indusFlatAct_UDS: raw.indusFlatAct_UDS || '',
-      indusFlatApp_BUA: raw.indusFlatApp_BUA || '',
-      indusFlatAct_BUA: raw.indusFlatAct_BUA || '',
-      indusFlatApp_Terrace: raw.indusFlatApp_Terrace || '',
-      indusFlatAct_Terrace: raw.indusFlatAct_Terrace || '',
-      indusFlatApp_SBUA: raw.indusFlatApp_SBUA || '',
-      indusFlatAct_SBUA: raw.indusFlatAct_SBUA || 'NA',
-      indusFlatPrevailingRate: raw.indusFlatPrevailingRate || 'NA',
-      indusFlatFMV: raw.indusFlatFMV || 'NA',
-      indusTerraceFMV: raw.indusTerraceFMV || 'NA',
-      indusPropertyFMVFlat: raw.indusPropertyFMVFlat || '',
+          // C16
+          indusUseLeastArea: raw.indusUseLeastArea !== undefined ? Boolean(raw.indusUseLeastArea) : true,
+          indusBldgValueRows: normalizeIndusBldgRows(raw.indusBldgValueRows, raw.indusFloorDescriptionItems || []),
 
-      // 8.c Remarks
-      indusValuationRemarks: raw.indusValuationRemarks || 'NA',
+          // C17
+          indusTotalConstructionValNum: toNum0(raw.indusTotalConstructionValNum),
+          indusTotalConstructionValEditOn: Boolean(raw.indusTotalConstructionValEditOn),
+          indusDepreciationNA: depNA,
+          indusDepSuggestFromAge: Boolean(raw.indusDepSuggestFromAge),
+          indusDepreciationPctEditOn: Boolean(raw.indusDepreciationPctEditOn),
+          indusDepreciationPct: depNA ? 'N.A.' : String(toNum0(depRaw || 0)),
+          indusDepreciationBasisNote: String(raw.indusDepreciationBasisNote ?? ''),
+          indusDepreciatedConstValNum: toNum0(raw.indusDepreciatedConstValNum),
+          indusDepreciatedConstValEditOn: Boolean(raw.indusDepreciatedConstValEditOn),
+          indusFinalConstValNum: toNum0(raw.indusFinalConstValNum),
+          indusFinalConstValEditOn: Boolean(raw.indusFinalConstValEditOn),
+          indusTotalFMV8aNum: toNum0(raw.indusTotalFMV8aNum),
+          indusTotalFMV8aEditOn: Boolean(raw.indusTotalFMV8aEditOn),
+
+          // C18 & C19 (8b Flat / Shop)
+          indusFlatApp_UDS: String(raw.indusFlatApp_UDS ?? ''),
+          indusFlatApp_UDSNA: raw.indusFlatApp_UDSNA !== undefined ? Boolean(raw.indusFlatApp_UDSNA) : mode === 'land_building',
+          indusFlatAct_UDS: String(raw.indusFlatAct_UDS ?? ''),
+          indusFlatAct_UDSNA: raw.indusFlatAct_UDSNA !== undefined ? Boolean(raw.indusFlatAct_UDSNA) : mode === 'land_building',
+          indusFlatApp_BUA: String(raw.indusFlatApp_BUA ?? ''),
+          indusFlatApp_BUANA: raw.indusFlatApp_BUANA !== undefined ? Boolean(raw.indusFlatApp_BUANA) : mode === 'land_building',
+          indusFlatAct_BUA: String(raw.indusFlatAct_BUA ?? ''),
+          indusFlatApp_Terrace: String(raw.indusFlatApp_Terrace ?? ''),
+          indusFlatApp_TerraceNA: raw.indusFlatApp_TerraceNA !== undefined ? Boolean(raw.indusFlatApp_TerraceNA) : mode === 'land_building',
+          indusFlatAct_Terrace: String(raw.indusFlatAct_Terrace ?? ''),
+          indusFlatAct_TerraceNA: raw.indusFlatAct_TerraceNA !== undefined ? Boolean(raw.indusFlatAct_TerraceNA) : mode === 'land_building',
+          indusFlatApp_SBUA: String(raw.indusFlatApp_SBUA ?? ''),
+          indusFlatApp_SBUANA: raw.indusFlatApp_SBUANA !== undefined ? Boolean(raw.indusFlatApp_SBUANA) : mode === 'land_building',
+          indusFlatAct_SBUA: String(raw.indusFlatAct_SBUA ?? ''),
+          indusFlatAct_SBUANA: raw.indusFlatAct_SBUANA !== undefined ? Boolean(raw.indusFlatAct_SBUANA) : mode === 'land_building',
+          indusFlatRateApp: String(raw.indusFlatRateApp ?? ''),
+          indusFlatRateAppNA: raw.indusFlatRateAppNA !== undefined ? Boolean(raw.indusFlatRateAppNA) : mode === 'land_building',
+          indusFlatRateAct: String(raw.indusFlatRateAct ?? ''),
+          indusFlatRateActNA: raw.indusFlatRateActNA !== undefined ? Boolean(raw.indusFlatRateActNA) : mode === 'land_building',
+          indusFlatTerraceRate: String(raw.indusFlatTerraceRate ?? ''),
+          indusFlatValApp: String(raw.indusFlatValApp ?? ''),
+          indusFlatValAppNA: Boolean(raw.indusFlatValAppNA),
+          indusFlatValAppEditOn: Boolean(raw.indusFlatValAppEditOn),
+          indusFlatValAct: String(raw.indusFlatValAct ?? ''),
+          indusFlatValActNA: Boolean(raw.indusFlatValActNA),
+          indusFlatValActEditOn: Boolean(raw.indusFlatValActEditOn),
+          indusFlatTerrValApp: String(raw.indusFlatTerrValApp ?? ''),
+          indusFlatTerrValAppEditOn: Boolean(raw.indusFlatTerrValAppEditOn),
+          indusFlatTerrValAct: String(raw.indusFlatTerrValAct ?? ''),
+          indusFlatTerrValActEditOn: Boolean(raw.indusFlatTerrValActEditOn),
+          indusFlatAmenitiesApp: String(raw.indusFlatAmenitiesApp ?? ''),
+          indusFlatAmenitiesAppNA: raw.indusFlatAmenitiesAppNA !== undefined ? Boolean(raw.indusFlatAmenitiesAppNA) : mode === 'land_building',
+          indusFlatAmenitiesAct: String(raw.indusFlatAmenitiesAct ?? ''),
+          indusFlatAmenitiesActNA: raw.indusFlatAmenitiesActNA !== undefined ? Boolean(raw.indusFlatAmenitiesActNA) : mode === 'land_building',
+          indusFlatDepNA: Boolean(raw.indusFlatDepNA),
+          indusFlatDepPct: String(raw.indusFlatDepPct ?? '0'),
+          indusFlatDepAmt: String(raw.indusFlatDepAmt ?? ''),
+          indusFlatDepAmtEditOn: Boolean(raw.indusFlatDepAmtEditOn),
+          indusFlatFMVNum: toNum0(raw.indusFlatFMVNum),
+          indusFlatFMVEditOn: Boolean(raw.indusFlatFMVEditOn),
+          indusTerraceFMVNA: Boolean(raw.indusTerraceFMVNA),
+          indusTerraceFMVNum: toNum0(raw.indusTerraceFMVNum),
+          indusTerraceFMVEditOn: Boolean(raw.indusTerraceFMVEditOn),
+          indusPropertyFMVFlatNum: toNum0(raw.indusPropertyFMVFlatNum),
+          indusPropertyFMVFlatEditOn: Boolean(raw.indusPropertyFMVFlatEditOn),
+
+          // C20
+          indusValuationRemarksNA: remNA,
+          indusValuationRemarks: remNA ? 'NA' : remRaw,
+        };
+        return {
+          ...base8,
+          ...computeSyncedSection8State({
+            ...base8,
+            indusFloorDescriptionItems: raw.indusFloorDescriptionItems || [],
+            indusAgeOfProperty: raw.indusAgeOfProperty || '',
+            indusTypeOfStructure: raw.indusTypeOfStructure || '',
+          }),
+        };
+      })(),
 
       // 9 Deviation
       indusDeviationRows: raw.indusDeviationRows || [
@@ -1701,14 +2014,74 @@ export default function IndusIndHLLAP({
     });
   };
 
-  // Helper to update Section 5 (C07-C11) cleanly with single-pass sync (+ propagate to Section 7)
+  // Helper to update Section 5 (C07-C11) cleanly with single-pass sync (+ propagate to Section 7 & 8)
   const updateSection5 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
       const merged = { ...prev, ...patch };
       const after5 = { ...merged, ...computeSyncedSection5State(merged) };
-      return { ...after5, ...computeSyncedSection7State(after5) };
+      const after7 = { ...after5, ...computeSyncedSection7State(after5) };
+      return { ...after7, ...computeSyncedSection8State(after7) };
     });
   };
+
+  // Helper to update Section 8 (C14–C20) cleanly with single-pass deterministic recalculation
+  const updateSection8 = (patch: Record<string, any>) => {
+    setFields((prev: any) => {
+      const merged = { ...prev, ...patch };
+      return { ...merged, ...computeSyncedSection8State(merged) };
+    });
+  };
+
+  // Section 8 Validation Rules & Soft Warnings (C14–C20)
+  const { section8Errors, section8Warnings } = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const warns: Record<string, string> = {};
+    const mode = fields.indusValuationMode === 'flat' ? 'flat' : 'land_building';
+
+    if (mode === 'land_building' && !fields.indus8aNA) {
+      const low = toNum0(fields.indusPrevailingLandLow);
+      const high = toNum0(fields.indusPrevailingLandHigh);
+      const adopted = toNum0(fields.indusLandRateAdopted);
+      if (high > 0 && low > 0 && high < low) {
+        errs.indusPrevailingLandHigh = 'Range High must be >= Range Low.';
+      }
+      if (low > 0 && high >= low && adopted > 0 && (adopted < low || adopted > high)) {
+        warns.landRateOutsideRange = `Adopted rate (Rs. ${formatIndianCurrency(adopted)}) is outside range [Rs. ${formatIndianCurrency(low)} – Rs. ${formatIndianCurrency(high)}].`;
+      }
+      if (toNum0(fields.indusTotalFMV8aNum) <= 0) {
+        warns.fmvZero = 'Active 8a Fair Market Value is Rs. 0/- — verify land/building entries.';
+      }
+      const bRows: any[] = Array.isArray(fields.indusBldgValueRows) ? fields.indusBldgValueRows : [];
+      const mismatches = bRows.filter(
+        (r) => r.included && toNum0(r.appArea) === 0 && toNum0(r.actArea) === 0
+      );
+      if (mismatches.length > 0) {
+        warns.floorSync = `Active floor(s) in 5.M with 0 sqft in 8a: ${mismatches.map((m) => m.desc).join(', ')}.`;
+      }
+    }
+
+    if (mode === 'flat' && !fields.indus8bNA) {
+      if (toNum0(fields.indusFlatAct_BUA) <= 0) {
+        errs.indusFlatAct_BUA = 'Actual Built-up area (R080) is mandatory and must be > 0 when 8b is active.';
+      }
+      if (toNum0(fields.indusPropertyFMVFlatNum) <= 0) {
+        warns.fmvZero = 'Active 8b Fair Market Value is Rs. 0/- — verify flat area and rate.';
+      }
+    }
+
+    return { section8Errors: errs, section8Warnings: warns };
+  }, [
+    fields.indusValuationMode,
+    fields.indus8aNA,
+    fields.indus8bNA,
+    fields.indusPrevailingLandLow,
+    fields.indusPrevailingLandHigh,
+    fields.indusLandRateAdopted,
+    fields.indusTotalFMV8aNum,
+    fields.indusBldgValueRows,
+    fields.indusFlatAct_BUA,
+    fields.indusPropertyFMVFlatNum,
+  ]);
 
   // Helper to update Section 7 (C13) cleanly
   const updateSection7 = (patch: Record<string, any>) => {
@@ -2252,85 +2625,6 @@ export default function IndusIndHLLAP({
   ]);
 
   // ─────────────────────────────────────────────────────────────
-  // Auto Calculations for Land & Building Valuation
-  // ─────────────────────────────────────────────────────────────
-  const isNAVal = (v: any) => /^n\/?a$/i.test(String(v ?? '').trim());
-  const isLandNA = isNAVal(fields.indusValuationLandAreaAct) || isNAVal(fields.indusLandRateAdopted);
-
-  const calculatedLandValue = useMemo(() => {
-    if (isLandNA) return 0;
-    const area = parseSafeFloat(fields.indusValuationLandAreaAct) || 0;
-    const rate = parseSafeFloat(fields.indusLandRateAdopted) || 0;
-    return Math.round(area * rate);
-  }, [fields.indusValuationLandAreaAct, fields.indusLandRateAdopted, isLandNA]);
-
-  const { totalAppBUA, totalActBUA, totalConstCost, netConstValue, totalFMV, isBldgNA } = useMemo(() => {
-    let appSum = 0;
-    let actSum = 0;
-    let constCost = 0;
-    let anyActive = false;
-
-    const bldgRows = Array.isArray(fields.indusBldgValueRows) ? fields.indusBldgValueRows : [];
-    for (const r of bldgRows) {
-      const rowNA = isNAVal(r.actArea) || isNAVal(r.rate);
-      const appA = isNAVal(r.appArea) ? 0 : parseSafeFloat(r.appArea) || 0;
-      const actA = rowNA ? 0 : parseSafeFloat(r.actArea) || 0;
-      const rate = rowNA ? 0 : parseSafeFloat(r.rate) || 0;
-      appSum += appA;
-      if (!rowNA) {
-        anyActive = true;
-        actSum += actA;
-        constCost += Math.round(actA * rate);
-      }
-    }
-
-    const depPct = isNAVal(fields.indusDepreciationPct) ? 0 : parseSafeFloat(fields.indusDepreciationPct) || 0;
-    const depVal = Math.round((constCost * depPct) / 100);
-    const netConst = constCost - depVal;
-    const fmv = calculatedLandValue + netConst;
-
-    return {
-      totalAppBUA: appSum,
-      totalActBUA: actSum,
-      totalConstCost: constCost,
-      netConstValue: netConst,
-      totalFMV: fmv,
-      isBldgNA: bldgRows.length > 0 && !anyActive,
-    };
-  }, [fields.indusBldgValueRows, fields.indusDepreciationPct, calculatedLandValue]);
-
-  const isBothLBNA = isLandNA && isBldgNA;
-
-  // Sync formatted strings to fields
-  useEffect(() => {
-    setFields((prev: any) => {
-      const formattedLandVal = isLandNA ? 'NA' : `Rs.${formatIndianCurrency(calculatedLandValue)}/-`;
-      const formattedConstVal = isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(totalConstCost)}/-`;
-      const formattedNetConst = isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(netConstValue)}/-`;
-      const formattedFMV = isBothLBNA ? 'NA' : `Rs.${formatIndianCurrency(totalFMV)}/-`;
-      const words = isBothLBNA ? 'NA' : `(${rupeesInWords(totalFMV)})`;
-
-      if (
-        prev.indusTotalLandValue === formattedLandVal &&
-        prev.indusTotalFMVLandBldg === formattedFMV &&
-        prev.indusFMVWords === words
-      ) {
-        return prev;
-      }
-
-      return {
-        ...prev,
-        indusTotalLandValue: formattedLandVal,
-        indusTotalConstructionVal: formattedConstVal,
-        indusDepreciatedConstVal: formattedNetConst,
-        indusTotalFMVLandBldg: formattedFMV,
-        indusFMVWords: words,
-        indusTotalAppBUA: isBldgNA ? 'NA' : `${totalAppBUA.toFixed(2)} Sq.ft.`,
-        indusTotalActBUA: isBldgNA ? 'NA' : `${totalActBUA.toFixed(2)} Sq.ft.`,
-      };
-    });
-  }, [calculatedLandValue, totalAppBUA, totalActBUA, totalConstCost, netConstValue, totalFMV, isLandNA, isBldgNA, isBothLBNA]);
-
   // ─────────────────────────────────────────────────────────────
   // Action Handlers
   // ─────────────────────────────────────────────────────────────
@@ -2403,6 +2697,14 @@ export default function IndusIndHLLAP({
     if (errKeys7.length > 0) {
       setMessage({
         text: `Please fix Section 7 validation error(s): ${section7Errors[errKeys7[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
+    const errKeys8 = Object.keys(section8Errors);
+    if (errKeys8.length > 0) {
+      setMessage({
+        text: `Please fix Section 8 validation error(s): ${section8Errors[errKeys8[0]]}`,
         type: 'error',
       });
       return;
@@ -7096,235 +7398,1148 @@ export default function IndusIndHLLAP({
             </div>
           </Section>
 
-          {/* Section 8: Valuation */}
+          {/* Section 8: 8. VALUATION (Sub-sections a, b, c — Containers C14–C20) */}
           <Section id="section-8" title="Valuation & Calculations" number={8}>
-            <div className="space-y-6">
-              <div className="flex items-center gap-4 border-b pb-3">
-                <label className="text-sm font-semibold text-slate-700">Valuation Mode:</label>
-                <div className="flex gap-4">
-                  <label className="flex items-center gap-2 cursor-pointer text-sm">
+            <div className="space-y-5">
+              {/* Top-Level Closed Valuation Mode Selector */}
+              <div className="rounded-lg border border-slate-300 bg-white p-4 space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#111827]">
+                  Valuation Mode Selector (Draft UI Control)
+                </div>
+                <div className="flex flex-wrap gap-6 text-sm text-[#111827]">
+                  <label className="inline-flex items-center gap-2 font-semibold cursor-pointer">
                     <input
                       type="radio"
-                      name="valMode"
-                      value="land_building"
+                      name="indus-val-mode"
                       checked={fields.indusValuationMode === 'land_building'}
-                      onChange={() => updateField('indusValuationMode', 'land_building')}
+                      disabled={isReadOnly}
+                      onChange={() =>
+                        updateSection8({
+                          indusValuationMode: 'land_building',
+                          indus8aNA: false,
+                          indus8bNA: true,
+                        })
+                      }
+                      className="w-4 h-4 text-[#059669]"
                     />
-                    8.a Row house / Bungalow / Land & Building
+                    <span>8a. Area details &amp; deviations ( Row house / Bungalow / Kothi )</span>
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer text-sm">
+                  <label className="inline-flex items-center gap-2 font-semibold cursor-pointer">
                     <input
                       type="radio"
-                      name="valMode"
-                      value="flat"
+                      name="indus-val-mode"
                       checked={fields.indusValuationMode === 'flat'}
-                      onChange={() => updateField('indusValuationMode', 'flat')}
+                      disabled={isReadOnly}
+                      onChange={() =>
+                        updateSection8({
+                          indusValuationMode: 'flat',
+                          indus8aNA: true,
+                          indus8bNA: false,
+                        })
+                      }
+                      className="w-4 h-4 text-[#C026D3]"
                     />
-                    8.b Flat / Shop (UDS / Super Built-up)
+                    <span>8b. Area details &amp; deviations (Flat /Shop)</span>
                   </label>
                 </div>
+                {section8Warnings.fmvZero && (
+                  <p className="text-[11px] font-medium text-amber-900 bg-amber-100 border border-amber-400 rounded px-2.5 py-1 inline-block">
+                    ⚠ {section8Warnings.fmvZero}
+                  </p>
+                )}
               </div>
 
-              {/* 8.a Land & Building Table */}
-              {fields.indusValuationMode === 'land_building' && (
-                <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-slate-700">8.a Land & Building Construction Valuation</h4>
+              {/* ───────── SUB-SECTION 8a ───────── */}
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <span className="text-sm font-bold text-[#111827]">
+                    a. Area details &amp; deviations ( Row house / Bungalow / Kothi )
+                  </span>
+                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#374151] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(fields.indus8aNA)}
+                      disabled={isReadOnly}
+                      onChange={(e) => updateSection8({ indus8aNA: e.target.checked })}
+                      className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                    />
+                    <span>Mark entire 8a as N.A.</span>
+                  </label>
+                </div>
 
-                  {/* Land Component */}
-                  <div className="border p-4 rounded bg-slate-50 space-y-3">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-slate-600">Land Valuation</h5>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                      <Field label="Land Area (Sq.ft.)">
-                        <UnitInput
-                          className={inputCls}
-                          value={fields.indusValuationLandAreaAct}
-                          onChange={(val) => updateField('indusValuationLandAreaAct', val)}
-                          suffix="Sq.ft."
-                          naToggle
-                        />
-                      </Field>
-                      <Field label="Adopted Rate (Rs.)">
-                        <UnitInput
-                          className={inputCls}
-                          value={fields.indusLandRateAdopted}
-                          onChange={(val) => updateField('indusLandRateAdopted', val)}
-                          prefix="Rs."
-                          naToggle
-                        />
-                      </Field>
-                      <Field label="Rate Unit">
-                        <input
-                          type="text"
-                          className={inputCls}
-                          value={fields.indusLandRateUnit}
-                          onChange={(e) => updateField('indusLandRateUnit', e.target.value)}
-                        />
-                      </Field>
-                      <Field label="Total Land Value (Auto)">
-                        <input
-                          type="text"
-                          className={`${inputCls} font-bold bg-slate-100`}
-                          value={isLandNA ? 'NA' : `Rs.${formatIndianCurrency(calculatedLandValue)}/-`}
-                          readOnly
-                        />
-                      </Field>
+                {fields.indus8aNA ? (
+                  <div className="rounded-lg border border-[#D1D5DB] bg-[#F3F4F6] p-4 text-sm text-[#6B7280] font-medium">
+                    Sub-section 8a is marked as N.A. (Declaration (4) routes to 8b).
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* C14: Area Details — Light Rose (#F8C8DC / #E11D48) */}
+                    <div
+                      className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                      style={{ backgroundColor: '#F8C8DC', border: '1px solid #E11D48', borderLeftWidth: '4px' }}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E11D48]/40 pb-2">
+                        <span className="text-sm font-bold uppercase tracking-wider">Area Details (C14)</span>
+                        {section8Warnings.floorSync && (
+                          <span className="text-[11px] font-semibold text-amber-900 bg-amber-100 border border-amber-400 rounded px-2 py-0.5">
+                            ⚠ {section8Warnings.floorSync}
+                          </span>
+                        )}
+                      </div>
+                      <div className="overflow-x-auto rounded-md border border-[#E11D48]/50 bg-white/80">
+                        <table className="w-full text-left border-collapse min-w-[680px] text-xs">
+                          <thead>
+                            <tr className="bg-[#FCE7F3] border-b border-[#E11D48]/50 text-[11px] font-bold uppercase text-[#111827]">
+                              <th className="p-2 border-r border-[#E11D48]/40 w-[30%]">Description</th>
+                              <th className="p-2 border-r border-[#E11D48]/40 w-[35%] text-center">Approved Area (As per Bylaws/Plan)</th>
+                              <th className="p-2 w-[35%] text-center">Actual area (as per measured)</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E11D48]/30">
+                            {/* R060 Land area */}
+                            <tr>
+                              <td className="p-2 border-r border-[#E11D48]/30 font-semibold">Land area</td>
+                              <td className="p-2 border-r border-[#E11D48]/30">
+                                <div className="flex items-center">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    step="0.01"
+                                    disabled={isReadOnly}
+                                    value={fields.indusValuationLandAreaApp || ''}
+                                    onChange={(e) => updateSection8({ indusValuationLandAreaApp: e.target.value })}
+                                    className="w-full h-[34px] rounded-l-md border border-[#D1D5DB] bg-white px-2 text-sm text-[#111827]"
+                                  />
+                                  <span className="h-[34px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-semibold">sqft</span>
+                                </div>
+                              </td>
+                              <td className="p-2 space-y-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={Boolean(fields.indusLandActualSameAsApproved)}
+                                      disabled={isReadOnly}
+                                      onChange={(e) =>
+                                        updateSection8({
+                                          indusLandActualSameAsApproved: e.target.checked,
+                                          indusValuationLandAreaActEditOn: false,
+                                        })
+                                      }
+                                      className="w-3 h-3"
+                                    />
+                                    <span>Actual = Approved</span>
+                                  </label>
+                                  {Boolean(fields.indusLandActualSameAsApproved) && (
+                                    <IndusEditSwitch
+                                      checked={Boolean(fields.indusValuationLandAreaActEditOn)}
+                                      onToggle={(n) => updateSection8({ indusValuationLandAreaActEditOn: n })}
+                                      showReset={Boolean(fields.indusValuationLandAreaActEditOn)}
+                                      onReset={() => updateSection8({ indusValuationLandAreaActEditOn: false })}
+                                      disabled={isReadOnly}
+                                    />
+                                  )}
+                                </div>
+                                <IndusPrefillFieldWrapper
+                                  id="indus-8a-land-act"
+                                  locked={Boolean(fields.indusLandActualSameAsApproved) && (!fields.indusValuationLandAreaActEditOn || isReadOnly)}
+                                  editOn={Boolean(fields.indusLandActualSameAsApproved) && Boolean(fields.indusValuationLandAreaActEditOn)}
+                                  tooltip={fields.indusLandActualSameAsApproved ? 'Prefill from section 8a, "Land area - Approved Area (As per Bylaws/Plan)"' : ''}
+                                  showLockIcon={Boolean(fields.indusLandActualSameAsApproved)}
+                                >
+                                  <div className="flex items-center">
+                                    <input
+                                      id="indus-8a-land-act"
+                                      type="number"
+                                      min={0}
+                                      step="0.01"
+                                      disabled={isReadOnly}
+                                      readOnly={Boolean(fields.indusLandActualSameAsApproved) && !fields.indusValuationLandAreaActEditOn}
+                                      value={fields.indusValuationLandAreaAct || ''}
+                                      onChange={(e) => updateSection8({ indusValuationLandAreaAct: e.target.value })}
+                                      className={`w-full h-[34px] rounded-l-md border px-2 text-sm ${
+                                        fields.indusLandActualSameAsApproved && !fields.indusValuationLandAreaActEditOn
+                                          ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                          : fields.indusLandActualSameAsApproved && fields.indusValuationLandAreaActEditOn
+                                            ? 'bg-white border-[#16A34A] text-[#111827]'
+                                            : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                      }`}
+                                    />
+                                    <span className="h-[34px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-semibold">sqft</span>
+                                  </div>
+                                </IndusPrefillFieldWrapper>
+                              </td>
+                            </tr>
+
+                            {/* Floor Rows (synced from 5.M) */}
+                            {(fields.indusBldgValueRows || []).map((row: any, idx: number) => {
+                              const updateRow = (patch: Record<string, any>) => {
+                                const copy = [...(fields.indusBldgValueRows || [])];
+                                copy[idx] = { ...copy[idx], ...patch };
+                                updateSection8({ indusBldgValueRows: copy });
+                              };
+                              const inactiveTip = !row.included
+                                ? `Auto calculating from (5.M "${row.desc}" Include == unchecked ? 0 : manual_entry)`
+                                : '';
+                              return (
+                                <tr key={`${row.desc}-${idx}`} className={!row.included ? 'bg-[#F3F4F6]/70' : ''}>
+                                  <td className="p-2 border-r border-[#E11D48]/30 font-medium">
+                                    {row.desc}
+                                    {!row.included && <span className="ml-1.5 text-[10px] text-[#6B7280]">(unchecked in 5.M)</span>}
+                                  </td>
+                                  {(['app', 'act'] as const).map((side) => {
+                                    const valKey = side === 'app' ? 'appArea' : 'actArea';
+                                    const naKey = side === 'app' ? 'appNA' : 'actNA';
+                                    const editKey = side === 'app' ? 'appEditOn' : 'actEditOn';
+                                    const isNA = Boolean(row[naKey]);
+                                    const locked = !isNA && !row.included && !row[editKey];
+                                    return (
+                                      <td key={side} className={`p-2 space-y-1 ${side === 'app' ? 'border-r border-[#E11D48]/30' : ''}`}>
+                                        <div className="flex items-center justify-between gap-2">
+                                          {!isNA && !row.included && (
+                                            <IndusEditSwitch
+                                              checked={Boolean(row[editKey])}
+                                              onToggle={(n) => updateRow({ [editKey]: n })}
+                                              showReset={Boolean(row[editKey])}
+                                              onReset={() => updateRow({ [editKey]: false })}
+                                              disabled={isReadOnly}
+                                            />
+                                          )}
+                                          <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer ml-auto">
+                                            <input
+                                              type="checkbox"
+                                              checked={isNA}
+                                              disabled={isReadOnly}
+                                              onChange={(e) => updateRow({ [naKey]: e.target.checked, [valKey]: e.target.checked ? 'N.A.' : '' })}
+                                              className="w-3 h-3"
+                                            />
+                                            <span>N.A.</span>
+                                          </label>
+                                        </div>
+                                        <IndusPrefillFieldWrapper
+                                          id={`indus-8a-c14-${idx}-${side}`}
+                                          locked={locked}
+                                          editOn={!isNA && !row.included && Boolean(row[editKey])}
+                                          tooltip={isNA ? '' : inactiveTip}
+                                          showLockIcon={!isNA && !row.included}
+                                        >
+                                          <div className="flex items-center">
+                                            <input
+                                              id={`indus-8a-c14-${idx}-${side}`}
+                                              type="number"
+                                              min={0}
+                                              step="0.01"
+                                              disabled={isReadOnly || isNA}
+                                              readOnly={locked}
+                                              value={isNA ? '' : row[valKey] || ''}
+                                              placeholder={isNA ? 'N.A.' : '0.00'}
+                                              onChange={(e) => updateRow({ [valKey]: e.target.value })}
+                                              className={`w-full h-[34px] rounded-l-md border px-2 text-sm ${
+                                                isNA
+                                                  ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                                                  : locked
+                                                    ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                                    : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                              }`}
+                                            />
+                                            <span className="h-[34px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-semibold">sqft</span>
+                                          </div>
+                                        </IndusPrefillFieldWrapper>
+                                      </td>
+                                    );
+                                  })}
+                                </tr>
+                              );
+                            })}
+
+                            {/* R065 Total Built-up Area */}
+                            <tr className="bg-[#FCE7F3]/70 font-bold">
+                              <td className="p-2 border-r border-[#E11D48]/30">Total Built-up Area</td>
+                              {(['App', 'Act'] as const).map((side) => {
+                                const key = side === 'App' ? 'indusTotalAppBUA' : 'indusTotalActBUA';
+                                const editKey = `${key}EditOn`;
+                                const tip =
+                                  side === 'App'
+                                    ? 'Auto calculating from SUM(8a Approved: Basement Floor + Ground Floor + First Floor + Second Floor)'
+                                    : 'Auto calculating from SUM(8a Actual: Basement Floor + Ground Floor + First Floor + Second Floor)';
+                                return (
+                                  <td key={side} className={`p-2 space-y-1 ${side === 'App' ? 'border-r border-[#E11D48]/30' : ''}`}>
+                                    <div className="flex justify-end">
+                                      <IndusEditSwitch
+                                        checked={Boolean(fields[editKey])}
+                                        onToggle={(n) => updateSection8({ [editKey]: n })}
+                                        showReset={Boolean(fields[editKey])}
+                                        onReset={() => updateSection8({ [editKey]: false })}
+                                        disabled={isReadOnly}
+                                      />
+                                    </div>
+                                    <IndusPrefillFieldWrapper
+                                      id={`indus-8a-tot-${side}`}
+                                      locked={!fields[editKey] || isReadOnly}
+                                      editOn={Boolean(fields[editKey])}
+                                      tooltip={tip}
+                                      showLockIcon={true}
+                                    >
+                                      <div className="flex items-center">
+                                        <input
+                                          id={`indus-8a-tot-${side}`}
+                                          type="number"
+                                          min={0}
+                                          step="0.01"
+                                          disabled={isReadOnly}
+                                          readOnly={!fields[editKey]}
+                                          value={fields[key] || ''}
+                                          onChange={(e) => updateSection8({ [key]: e.target.value })}
+                                          className={`w-full h-[34px] rounded-l-md border px-2 text-sm font-bold ${
+                                            !fields[editKey]
+                                              ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                              : 'bg-white border-[#16A34A] text-[#111827]'
+                                          }`}
+                                        />
+                                        <span className="h-[34px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-semibold">sqft</span>
+                                      </div>
+                                    </IndusPrefillFieldWrapper>
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* C15: Land Valuation — Light Violet (#D6BCFA / #7C3AED) */}
+                    <div
+                      className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                      style={{ backgroundColor: '#D6BCFA', border: '1px solid #7C3AED', borderLeftWidth: '4px' }}
+                    >
+                      <div className="text-sm font-bold uppercase tracking-wider border-b border-[#7C3AED]/40 pb-2">
+                        Land Valuation (C15)
+                      </div>
+                      <div className="space-y-3">
+                        {/* R066 Range Low/High */}
+                        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,60%)] gap-3 items-center">
+                          <span className="text-xs sm:text-sm font-semibold">Prevailing Market Range/ Rate of Land in the locality</span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex items-center flex-1 min-w-[140px]">
+                              <span className="h-[36px] px-2 inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">Rs.</span>
+                              <input
+                                type="number"
+                                min={0}
+                                disabled={isReadOnly}
+                                value={fields.indusPrevailingLandLow || ''}
+                                onChange={(e) => updateSection8({ indusPrevailingLandLow: e.target.value })}
+                                placeholder="Low"
+                                className="w-full h-[36px] border border-[#D1D5DB] bg-white px-2 text-sm"
+                              />
+                              <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-semibold">/- to</span>
+                            </div>
+                            <div className="flex items-center flex-1 min-w-[160px]">
+                              <span className="h-[36px] px-2 inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">@ Rs.</span>
+                              <input
+                                type="number"
+                                min={0}
+                                disabled={isReadOnly}
+                                value={fields.indusPrevailingLandHigh || ''}
+                                onChange={(e) => updateSection8({ indusPrevailingLandHigh: e.target.value })}
+                                placeholder="High"
+                                className={`w-full h-[36px] border bg-white px-2 text-sm ${
+                                  section8Errors.indusPrevailingLandHigh ? 'border-red-500' : 'border-[#D1D5DB]'
+                                }`}
+                              />
+                              <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-semibold">
+                                /- {fields.indusLandRateUnit === 'Per Sq.yd' ? 'Per Sq.yd' : 'Per Sqft'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        {section8Errors.indusPrevailingLandHigh && (
+                          <p className="text-[11px] font-medium text-red-700">{section8Errors.indusPrevailingLandHigh}</p>
+                        )}
+
+                        {/* R067 Adopted Rate + Unit Helper */}
+                        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,60%)] gap-3 items-start">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                            <label htmlFor="indus-8a-rate" className="text-xs sm:text-sm font-semibold">
+                              Land Rate adopted in Rs. (In Per Sqyds)
+                            </label>
+                            <IndusEditSwitch
+                              checked={Boolean(fields.indusLandRateAdoptedEditOn)}
+                              onToggle={(n) => updateSection8({ indusLandRateAdoptedEditOn: n })}
+                              showReset={Boolean(fields.indusLandRateAdoptedEditOn)}
+                              onReset={() => updateSection8({ indusLandRateAdoptedEditOn: false })}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <div className="flex-1 min-w-[160px]">
+                                <IndusPrefillFieldWrapper
+                                  id="indus-8a-rate"
+                                  locked={!fields.indusLandRateAdoptedEditOn || isReadOnly}
+                                  editOn={Boolean(fields.indusLandRateAdoptedEditOn)}
+                                  tooltip='Prefill from section 8a, "Prevailing Market Range/ Rate of Land in the locality (High)"'
+                                  showLockIcon={true}
+                                >
+                                  <div className="flex items-center">
+                                    <span className="h-[36px] px-2 inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">Rs.</span>
+                                    <input
+                                      id="indus-8a-rate"
+                                      type="number"
+                                      min={0}
+                                      disabled={isReadOnly}
+                                      readOnly={!fields.indusLandRateAdoptedEditOn}
+                                      value={fields.indusLandRateAdopted || ''}
+                                      onChange={(e) => updateSection8({ indusLandRateAdopted: e.target.value })}
+                                      className={`w-full h-[36px] rounded-r-md border px-2 pr-8 text-sm ${
+                                        !fields.indusLandRateAdoptedEditOn
+                                          ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                          : 'bg-white border-[#16A34A] text-[#111827]'
+                                      }`}
+                                    />
+                                  </div>
+                                </IndusPrefillFieldWrapper>
+                              </div>
+                              <select
+                                value={fields.indusLandRateUnit === 'Per Sq.yd' ? 'Per Sq.yd' : 'Per Sq.ft'}
+                                disabled={isReadOnly}
+                                onChange={(e) => {
+                                  const nextUnit = e.target.value as 'Per Sq.ft' | 'Per Sq.yd';
+                                  const areaMin = Math.min(toNum0(fields.indusValuationLandAreaApp), toNum0(fields.indusValuationLandAreaAct));
+                                  const rateN = toNum0(fields.indusLandRateAdopted);
+                                  const recalc = nextUnit === 'Per Sq.yd' ? Math.round((areaMin / 9) * rateN) : Math.round(areaMin * rateN);
+                                  updateSection8({ indusLandRateUnit: nextUnit });
+                                  setMessage({
+                                    text: `Unit switched to ${nextUnit} — Total Land Value recalculated to ${fmtIndusRs(recalc)}`,
+                                    type: 'success',
+                                  });
+                                  setTimeout(() => setMessage(null), 3500);
+                                }}
+                                className="h-[36px] rounded-md border border-[#D1D5DB] bg-white px-2.5 text-xs font-semibold text-[#111827]"
+                              >
+                                <option value="Per Sq.ft">Per Sq.ft</option>
+                                <option value="Per Sq.yd">Per Sq.yd</option>
+                              </select>
+                            </div>
+                            <p className="text-[11px] font-medium text-amber-950 bg-amber-100 border border-amber-400 rounded px-2 py-1">
+                              Note: Source sheet label prints &quot;Per Sqyds&quot; while sample math multiplies directly in Sq.ft. Select <strong>Per Sq.yd</strong> only to apply ÷9 conversion.
+                            </p>
+                            {section8Warnings.landRateOutsideRange && (
+                              <p className="text-[11px] font-medium text-amber-900">⚠ {section8Warnings.landRateOutsideRange}</p>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* R068 Total Land value */}
+                        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,60%)] gap-3 items-center pt-1 border-t border-[#7C3AED]/30">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs sm:text-sm font-bold">Total Land value:</span>
+                            <IndusEditSwitch
+                              checked={Boolean(fields.indusTotalLandValueEditOn)}
+                              onToggle={(n) => updateSection8({ indusTotalLandValueEditOn: n })}
+                              showReset={Boolean(fields.indusTotalLandValueEditOn)}
+                              onReset={() => updateSection8({ indusTotalLandValueEditOn: false })}
+                              disabled={isReadOnly}
+                            />
+                          </div>
+                          <IndusPrefillFieldWrapper
+                            id="indus-8a-land-tot"
+                            locked={!fields.indusTotalLandValueEditOn || isReadOnly}
+                            editOn={Boolean(fields.indusTotalLandValueEditOn)}
+                            tooltip={
+                              fields.indusLandRateUnit === 'Per Sq.yd'
+                                ? 'Auto calculating from (min(8a "Land area" Approved, 8a "Land area" Actual) / 9) * 8a "Land Rate adopted in Rs. (In Per Sqyds)"'
+                                : 'Auto calculating from min(8a "Land area" Approved, 8a "Land area" Actual) * 8a "Land Rate adopted in Rs. (In Per Sqyds)"'
+                            }
+                            showLockIcon={true}
+                          >
+                            <div className="flex items-center">
+                              <span className="h-[36px] px-2 inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">Rs.</span>
+                              <input
+                                id="indus-8a-land-tot"
+                                type="number"
+                                min={0}
+                                disabled={isReadOnly}
+                                readOnly={!fields.indusTotalLandValueEditOn}
+                                value={fields.indusTotalLandValueNum ?? 0}
+                                onChange={(e) => updateSection8({ indusTotalLandValueNum: toNum0(e.target.value) })}
+                                className={`w-full h-[36px] border px-2 pr-8 text-sm font-bold ${
+                                  !fields.indusTotalLandValueEditOn
+                                    ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                    : 'bg-white border-[#16A34A] text-[#111827]'
+                                }`}
+                              />
+                              <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">/-</span>
+                            </div>
+                          </IndusPrefillFieldWrapper>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* C16: Building value — Light Sky (#BAE6FD / #0284C7) */}
+                    <div
+                      className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                      style={{ backgroundColor: '#BAE6FD', border: '1px solid #0284C7', borderLeftWidth: '4px' }}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0284C7]/40 pb-2">
+                        <span className="text-sm font-bold uppercase tracking-wider">Building value (as per approved area) (C16)</span>
+                        <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={fields.indusUseLeastArea !== false}
+                            disabled={isReadOnly}
+                            onChange={(e) => updateSection8({ indusUseLeastArea: e.target.checked })}
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A]"
+                          />
+                          <span>Use Least of (Approved, Actual) area per floor</span>
+                        </label>
+                      </div>
+
+                      <div className="overflow-x-auto rounded-md border border-[#0284C7]/50 bg-white/80">
+                        <table className="w-full text-left border-collapse min-w-[700px] text-xs">
+                          <thead>
+                            <tr className="bg-[#E0F2FE] border-b border-[#0284C7]/50 text-[11px] font-bold uppercase">
+                              <th className="p-2 border-r border-[#0284C7]/30 w-[26%]">Floor</th>
+                              <th className="p-2 border-r border-[#0284C7]/30 w-[26%]">Area (sqft)</th>
+                              <th className="p-2 border-r border-[#0284C7]/30 w-[22%]">Rate (Per sqft)</th>
+                              <th className="p-2 w-[26%]">Total (Rs.)</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#0284C7]/30">
+                            {(fields.indusBldgValueRows || []).map((row: any, idx: number) => {
+                              const updateRow = (patch: Record<string, any>) => {
+                                const copy = [...(fields.indusBldgValueRows || [])];
+                                copy[idx] = { ...copy[idx], ...patch };
+                                updateSection8({ indusBldgValueRows: copy });
+                              };
+                              const areaNA = Boolean(row.areaNA);
+                              const useLeast = fields.indusUseLeastArea !== false;
+                              const areaTip = useLeast
+                                ? `Auto calculating from min(8a "${row.desc}" Approved, 8a "${row.desc}" Actual)`
+                                : `Prefill from section 8a, "${row.desc} - Approved Area (As per Bylaws/Plan)"`;
+                              return (
+                                <tr key={`bldg-${row.desc}-${idx}`}>
+                                  <td className="p-2 border-r border-[#0284C7]/30 font-semibold">{row.desc}</td>
+                                  <td className="p-2 border-r border-[#0284C7]/30 space-y-1">
+                                    <div className="flex items-center justify-between gap-2">
+                                      {!areaNA && (
+                                        <IndusEditSwitch
+                                          checked={Boolean(row.areaEditOn)}
+                                          onToggle={(n) => updateRow({ areaEditOn: n })}
+                                          showReset={Boolean(row.areaEditOn)}
+                                          onReset={() => updateRow({ areaEditOn: false })}
+                                          disabled={isReadOnly}
+                                        />
+                                      )}
+                                      <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer ml-auto">
+                                        <input
+                                          type="checkbox"
+                                          checked={areaNA}
+                                          disabled={isReadOnly}
+                                          onChange={(e) => updateRow({ areaNA: e.target.checked, areaEditOn: false })}
+                                          className="w-3 h-3"
+                                        />
+                                        <span>N.A.</span>
+                                      </label>
+                                    </div>
+                                    <IndusPrefillFieldWrapper
+                                      id={`indus-8a-barea-${idx}`}
+                                      locked={!areaNA && (!row.areaEditOn || isReadOnly)}
+                                      editOn={!areaNA && Boolean(row.areaEditOn)}
+                                      tooltip={areaNA ? '' : areaTip}
+                                      showLockIcon={!areaNA}
+                                    >
+                                      <input
+                                        id={`indus-8a-barea-${idx}`}
+                                        type="number"
+                                        min={0}
+                                        step="0.01"
+                                        disabled={isReadOnly || areaNA}
+                                        readOnly={!areaNA && !row.areaEditOn}
+                                        value={areaNA ? '' : row.area || ''}
+                                        placeholder={areaNA ? 'N.A.' : '0.00'}
+                                        onChange={(e) => updateRow({ area: e.target.value })}
+                                        className={`w-full h-[34px] rounded-md border px-2 pr-8 text-sm ${
+                                          areaNA
+                                            ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
+                                            : !row.areaEditOn
+                                              ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                              : 'bg-white border-[#16A34A] text-[#111827]'
+                                        }`}
+                                      />
+                                    </IndusPrefillFieldWrapper>
+                                  </td>
+                                  <td className="p-2 border-r border-[#0284C7]/30 align-bottom">
+                                    <div className="flex items-center">
+                                      <span className="h-[34px] px-2 inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">Rs.</span>
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        disabled={isReadOnly || areaNA}
+                                        value={areaNA ? '' : row.rate || ''}
+                                        placeholder="0"
+                                        onChange={(e) => updateRow({ rate: e.target.value })}
+                                        className={`w-full h-[34px] rounded-r-md border px-2 text-sm ${
+                                          areaNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                        }`}
+                                      />
+                                    </div>
+                                  </td>
+                                  <td className="p-2 space-y-1">
+                                    {!areaNA && (
+                                      <div className="flex justify-end">
+                                        <IndusEditSwitch
+                                          checked={Boolean(row.totalEditOn)}
+                                          onToggle={(n) => updateRow({ totalEditOn: n })}
+                                          showReset={Boolean(row.totalEditOn)}
+                                          onReset={() => updateRow({ totalEditOn: false })}
+                                          disabled={isReadOnly}
+                                        />
+                                      </div>
+                                    )}
+                                    <IndusPrefillFieldWrapper
+                                      id={`indus-8a-btot-${idx}`}
+                                      locked={!areaNA && (!row.totalEditOn || isReadOnly)}
+                                      editOn={!areaNA && Boolean(row.totalEditOn)}
+                                      tooltip={areaNA ? '' : `Auto calculating from 8a Building "${row.desc} Area" * 8a Building "${row.desc} Rate (Per sqft)"`}
+                                      showLockIcon={!areaNA}
+                                    >
+                                      <input
+                                        id={`indus-8a-btot-${idx}`}
+                                        type="number"
+                                        min={0}
+                                        disabled={isReadOnly || areaNA}
+                                        readOnly={!areaNA && !row.totalEditOn}
+                                        value={areaNA ? '' : row.total || ''}
+                                        placeholder={areaNA ? 'N.A.' : '0'}
+                                        onChange={(e) => updateRow({ total: e.target.value })}
+                                        className={`w-full h-[34px] rounded-md border px-2 pr-8 text-sm font-semibold ${
+                                          areaNA
+                                            ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]'
+                                            : !row.totalEditOn
+                                              ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                              : 'bg-white border-[#16A34A] text-[#111827]'
+                                        }`}
+                                      />
+                                    </IndusPrefillFieldWrapper>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* C17: Construction & FMV Summary — Light Emerald (#A7F3D0 / #059669) */}
+                    <div
+                      className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                      style={{ backgroundColor: '#A7F3D0', border: '1px solid #059669', borderLeftWidth: '4px' }}
+                    >
+                      <div className="text-sm font-bold uppercase tracking-wider border-b border-[#059669]/40 pb-2">
+                        Construction &amp; FMV Summary (C17)
+                      </div>
+
+                      {/* R073 Total Construction */}
+                      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 items-center">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs sm:text-sm font-semibold">Total Construction:</span>
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusTotalConstructionValEditOn)}
+                            onToggle={(n) => updateSection8({ indusTotalConstructionValEditOn: n })}
+                            showReset={Boolean(fields.indusTotalConstructionValEditOn)}
+                            onReset={() => updateSection8({ indusTotalConstructionValEditOn: false })}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                        <IndusPrefillFieldWrapper
+                          id="indus-8a-const-tot"
+                          locked={!fields.indusTotalConstructionValEditOn || isReadOnly}
+                          editOn={Boolean(fields.indusTotalConstructionValEditOn)}
+                          tooltip="Auto calculating from SUM(8a Building value: Basement Floor Total + Ground Floor Total + First/Second Floor Total)"
+                          showLockIcon={true}
+                        >
+                          <div className="flex items-center">
+                            <span className="h-[36px] px-2 inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">Rs.</span>
+                            <input
+                              id="indus-8a-const-tot"
+                              type="number"
+                              min={0}
+                              disabled={isReadOnly}
+                              readOnly={!fields.indusTotalConstructionValEditOn}
+                              value={fields.indusTotalConstructionValNum ?? 0}
+                              onChange={(e) => updateSection8({ indusTotalConstructionValNum: toNum0(e.target.value) })}
+                              className={`w-full h-[36px] border px-2 pr-8 text-sm font-semibold ${
+                                !fields.indusTotalConstructionValEditOn ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]' : 'bg-white border-[#16A34A] text-[#111827]'
+                              }`}
+                            />
+                            <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">/-</span>
+                          </div>
+                        </IndusPrefillFieldWrapper>
+                      </div>
+
+                      {/* R074 Depreciation considered */}
+                      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 items-start">
+                        <div className="space-y-1">
+                          <span className="text-xs sm:text-sm font-semibold block">Depreciation considered (on building value)</span>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(fields.indusDepSuggestFromAge)}
+                                disabled={isReadOnly || Boolean(fields.indusDepreciationNA)}
+                                onChange={(e) => updateSection8({ indusDepSuggestFromAge: e.target.checked, indusDepreciationPctEditOn: false })}
+                                className="w-3.5 h-3.5"
+                              />
+                              <span>Suggest % from 5.Q Age</span>
+                            </label>
+                            <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(fields.indusDepreciationNA)}
+                                disabled={isReadOnly}
+                                onChange={(e) => updateSection8({ indusDepreciationNA: e.target.checked, indusDepreciationPctEditOn: false, indusDepreciatedConstValEditOn: false })}
+                                className="w-3.5 h-3.5"
+                              />
+                              <span>N.A.</span>
+                            </label>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div className="space-y-1">
+                            {!fields.indusDepreciationNA && fields.indusDepSuggestFromAge && (
+                              <div className="flex justify-end">
+                                <IndusEditSwitch
+                                  checked={Boolean(fields.indusDepreciationPctEditOn)}
+                                  onToggle={(n) => updateSection8({ indusDepreciationPctEditOn: n })}
+                                  showReset={Boolean(fields.indusDepreciationPctEditOn)}
+                                  onReset={() => updateSection8({ indusDepreciationPctEditOn: false })}
+                                  disabled={isReadOnly}
+                                />
+                              </div>
+                            )}
+                            <IndusPrefillFieldWrapper
+                              id="indus-8a-dep-pct"
+                              locked={!fields.indusDepreciationNA && Boolean(fields.indusDepSuggestFromAge) && !fields.indusDepreciationPctEditOn}
+                              editOn={!fields.indusDepreciationNA && Boolean(fields.indusDepSuggestFromAge) && Boolean(fields.indusDepreciationPctEditOn)}
+                              tooltip={!fields.indusDepreciationNA && fields.indusDepSuggestFromAge ? `Auto calculating from round((5.Q "Age of Property" / ${getStructureBaseLife(fields.indusTypeOfStructure || '')}) * 100, 2)` : ''}
+                              showLockIcon={!fields.indusDepreciationNA && Boolean(fields.indusDepSuggestFromAge)}
+                            >
+                              <div className="flex items-center">
+                                <input
+                                  id="indus-8a-dep-pct"
+                                  type="number"
+                                  min={0}
+                                  max={100}
+                                  step="0.01"
+                                  disabled={isReadOnly || Boolean(fields.indusDepreciationNA)}
+                                  readOnly={!fields.indusDepreciationNA && Boolean(fields.indusDepSuggestFromAge) && !fields.indusDepreciationPctEditOn}
+                                  value={fields.indusDepreciationNA ? '' : fields.indusDepreciationPct}
+                                  placeholder={fields.indusDepreciationNA ? 'N.A.' : '0'}
+                                  onChange={(e) => updateSection8({ indusDepreciationPct: e.target.value })}
+                                  className={`w-full h-[36px] rounded-l-md border px-2 text-sm ${
+                                    fields.indusDepreciationNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                  }`}
+                                />
+                                <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">%</span>
+                              </div>
+                            </IndusPrefillFieldWrapper>
+                            {!fields.indusDepreciationNA && (
+                              <input
+                                type="text"
+                                disabled={isReadOnly}
+                                value={fields.indusDepreciationBasisNote || ''}
+                                onChange={(e) => updateSection8({ indusDepreciationBasisNote: e.target.value })}
+                                placeholder="Basis note e.g. (average cost)"
+                                className="w-full h-[30px] rounded border border-[#D1D5DB] bg-white px-2 text-xs text-[#111827]"
+                              />
+                            )}
+                          </div>
+                          <div className="space-y-1">
+                            {!fields.indusDepreciationNA && (
+                              <div className="flex justify-end">
+                                <IndusEditSwitch
+                                  checked={Boolean(fields.indusDepreciatedConstValEditOn)}
+                                  onToggle={(n) => updateSection8({ indusDepreciatedConstValEditOn: n })}
+                                  showReset={Boolean(fields.indusDepreciatedConstValEditOn)}
+                                  onReset={() => updateSection8({ indusDepreciatedConstValEditOn: false })}
+                                  disabled={isReadOnly}
+                                />
+                              </div>
+                            )}
+                            <IndusPrefillFieldWrapper
+                              id="indus-8a-after-dep"
+                              locked={!fields.indusDepreciationNA && !fields.indusDepreciatedConstValEditOn}
+                              editOn={!fields.indusDepreciationNA && Boolean(fields.indusDepreciatedConstValEditOn)}
+                              tooltip={!fields.indusDepreciationNA ? 'Auto calculating from 8a "Total Construction:" * (1 - (8a "Depreciation %" / 100))' : ''}
+                              showLockIcon={!fields.indusDepreciationNA}
+                            >
+                              <div className="flex items-center">
+                                <span className="h-[36px] px-2 inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">Rs.</span>
+                                <input
+                                  id="indus-8a-after-dep"
+                                  type="number"
+                                  min={0}
+                                  disabled={isReadOnly || Boolean(fields.indusDepreciationNA)}
+                                  readOnly={!fields.indusDepreciationNA && !fields.indusDepreciatedConstValEditOn}
+                                  value={fields.indusDepreciationNA ? '' : fields.indusDepreciatedConstValNum ?? 0}
+                                  placeholder={fields.indusDepreciationNA ? 'N.A.' : '0'}
+                                  onChange={(e) => updateSection8({ indusDepreciatedConstValNum: toNum0(e.target.value) })}
+                                  className={`w-full h-[36px] border px-2 pr-8 text-sm ${
+                                    fields.indusDepreciationNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : !fields.indusDepreciatedConstValEditOn ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]' : 'bg-white border-[#16A34A] text-[#111827]'
+                                  }`}
+                                />
+                                <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">/-</span>
+                              </div>
+                            </IndusPrefillFieldWrapper>
+                            {!fields.indusDepreciationNA && (
+                              <span className="inline-block text-[10px] font-medium text-[#374151]">
+                                - {fmtIndusRs(fields.indusDepreciationDeductedNum || 0)} deducted
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* R075 Total value of construction (after depreciated) */}
+                      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 items-center">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs sm:text-sm font-bold">Total value of construction (after depreciated)</span>
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusFinalConstValEditOn)}
+                            onToggle={(n) => updateSection8({ indusFinalConstValEditOn: n })}
+                            showReset={Boolean(fields.indusFinalConstValEditOn)}
+                            onReset={() => updateSection8({ indusFinalConstValEditOn: false })}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                        <IndusPrefillFieldWrapper
+                          id="indus-8a-final-const"
+                          locked={!fields.indusFinalConstValEditOn || isReadOnly}
+                          editOn={Boolean(fields.indusFinalConstValEditOn)}
+                          tooltip={
+                            fields.indusDepreciationNA
+                              ? 'Auto calculating from (R074 == "N.A." ? R073 "Total Construction:" : R074 "Value After Depreciation")'
+                              : 'Prefill from section 8a, "Depreciation considered (on building value) - Value After Depreciation"'
+                          }
+                          showLockIcon={true}
+                        >
+                          <div className="flex items-center">
+                            <span className="h-[36px] px-2 inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">Rs.</span>
+                            <input
+                              id="indus-8a-final-const"
+                              type="number"
+                              min={0}
+                              disabled={isReadOnly}
+                              readOnly={!fields.indusFinalConstValEditOn}
+                              value={fields.indusFinalConstValNum ?? 0}
+                              onChange={(e) => updateSection8({ indusFinalConstValNum: toNum0(e.target.value) })}
+                              className={`w-full h-[36px] border px-2 pr-8 text-sm font-bold ${
+                                !fields.indusFinalConstValEditOn ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]' : 'bg-white border-[#16A34A] text-[#111827]'
+                              }`}
+                            />
+                            <span className="h-[36px] px-2 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold">/-</span>
+                          </div>
+                        </IndusPrefillFieldWrapper>
+                      </div>
+
+                      {/* R076 Fair market value (Land & Building) */}
+                      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 items-center pt-2 border-t border-[#059669]/40">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-extrabold">Fair market value of the property (Land &amp; Building):</span>
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusTotalFMV8aEditOn)}
+                            onToggle={(n) => updateSection8({ indusTotalFMV8aEditOn: n })}
+                            showReset={Boolean(fields.indusTotalFMV8aEditOn)}
+                            onReset={() => updateSection8({ indusTotalFMV8aEditOn: false })}
+                            disabled={isReadOnly}
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <IndusPrefillFieldWrapper
+                            id="indus-8a-fmv"
+                            locked={!fields.indusTotalFMV8aEditOn || isReadOnly}
+                            editOn={Boolean(fields.indusTotalFMV8aEditOn)}
+                            tooltip='Auto calculating from 8a "Total Land value:" + 8a "Total value of construction (after depreciated)"'
+                            showLockIcon={true}
+                          >
+                            <div className="flex items-center">
+                              <span className="h-[40px] px-2.5 inline-flex items-center rounded-l-md border border-r-0 border-[#059669] bg-white text-xs font-bold">Rs.</span>
+                              <input
+                                id="indus-8a-fmv"
+                                type="number"
+                                min={0}
+                                disabled={isReadOnly}
+                                readOnly={!fields.indusTotalFMV8aEditOn}
+                                value={fields.indusTotalFMV8aNum ?? 0}
+                                onChange={(e) => updateSection8({ indusTotalFMV8aNum: toNum0(e.target.value) })}
+                                className={`w-full h-[40px] border px-3 pr-9 text-base font-extrabold ${
+                                  !fields.indusTotalFMV8aEditOn ? 'bg-[#F9FAFB] border-[#059669] text-[#065F46]' : 'bg-white border-[#16A34A] text-[#111827]'
+                                }`}
+                              />
+                              <span className="h-[40px] px-2.5 inline-flex items-center rounded-r-md border border-l-0 border-[#059669] bg-white text-xs font-bold">/-</span>
+                            </div>
+                          </IndusPrefillFieldWrapper>
+                          <p className="text-[11px] font-semibold italic text-[#065F46]">
+                            {rupeesInWords(fields.indusTotalFMV8aNum || 0)}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
+                )}
+              </div>
 
-                  {/* Building Component Table */}
-                  <div className="border p-4 rounded bg-slate-50 space-y-3">
-                    <div className="flex justify-between items-center">
-                      <h5 className="text-xs font-bold uppercase tracking-wider text-slate-600">Building Floor Breakdown</h5>
-                    </div>
-                    <div className="overflow-x-auto border rounded">
-                      <table className="w-full text-sm">
-                        <thead className="bg-slate-100 border-b">
-                          <tr>
-                            <th className="p-2 text-left">Floor / Item</th>
-                            <th className="p-2 text-left">Approved Area (Sq.ft.)</th>
-                            <th className="p-2 text-left">Actual Area (Sq.ft.)</th>
-                            <th className="p-2 text-left">Rate (Per Sq.ft.)</th>
-                            <th className="p-2 text-left">Total (Rs.)</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                          {(fields.indusBldgValueRows || []).map((row: any, idx: number) => {
-                            const rowNA = isNAVal(row.actArea) || isNAVal(row.rate);
-                            const rowTot = rowNA ? 0 : Math.round((parseSafeFloat(row.actArea) || 0) * (parseSafeFloat(row.rate) || 0));
-                            return (
-                              <tr key={idx}>
-                                <td className="p-2 font-medium">{row.desc}</td>
-                                <td className="p-2">
-                                  <UnitInput
-                                    className={inputCls}
-                                    inputClassName="font-mono"
-                                    value={row.appArea}
-                                    onChange={(val) => {
-                                      const copy = [...fields.indusBldgValueRows];
-                                      copy[idx].appArea = val;
-                                      updateField('indusBldgValueRows', copy);
-                                    }}
-                                    naToggle
-                                  />
-                                </td>
-                                <td className="p-2">
-                                  <UnitInput
-                                    className={inputCls}
-                                    inputClassName="font-mono"
-                                    value={row.actArea}
-                                    onChange={(val) => {
-                                      const copy = [...fields.indusBldgValueRows];
-                                      copy[idx].actArea = val;
-                                      copy[idx].total = (isNAVal(val) || isNAVal(row.rate))
-                                        ? 'NA'
-                                        : String(Math.round((parseSafeFloat(val) || 0) * (parseSafeFloat(row.rate) || 0)));
-                                      updateField('indusBldgValueRows', copy);
-                                    }}
-                                    naToggle
-                                  />
-                                </td>
-                                <td className="p-2">
-                                  <UnitInput
-                                    className={inputCls}
-                                    inputClassName="font-mono"
-                                    value={row.rate}
-                                    onChange={(val) => {
-                                      const copy = [...fields.indusBldgValueRows];
-                                      copy[idx].rate = val;
-                                      copy[idx].total = (isNAVal(row.actArea) || isNAVal(val))
-                                        ? 'NA'
-                                        : String(Math.round((parseSafeFloat(row.actArea) || 0) * (parseSafeFloat(val) || 0)));
-                                      updateField('indusBldgValueRows', copy);
-                                    }}
-                                    naToggle
-                                  />
-                                </td>
-                                <td className="p-2 font-semibold font-mono">
-                                  {rowNA ? 'NA' : `Rs. ${formatIndianCurrency(rowTot)}/-`}
-                                </td>
+              {/* ───────── SUB-SECTION 8b ───────── */}
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <span className="text-sm font-bold text-[#111827]">
+                    b. Area details &amp; deviations (Flat /Shop)
+                  </span>
+                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#374151] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(fields.indus8bNA)}
+                      disabled={isReadOnly}
+                      onChange={(e) => updateSection8({ indus8bNA: e.target.checked })}
+                      className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                    />
+                    <span>Mark entire 8b as N.A.</span>
+                  </label>
+                </div>
+
+                {fields.indus8bNA ? (
+                  <div className="rounded-lg border border-[#D1D5DB] bg-[#F3F4F6] p-4 text-sm text-[#6B7280] font-medium">
+                    Sub-section 8b is marked as N.A. (Declaration (4) routes to 8a).
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* C18: Flat / Shop Area & Value Table — Light Fuchsia (#F5D0FE / #C026D3) */}
+                    <div
+                      className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                      style={{ backgroundColor: '#F5D0FE', border: '1px solid #C026D3', borderLeftWidth: '4px' }}
+                    >
+                      <div className="text-sm font-bold uppercase tracking-wider border-b border-[#C026D3]/40 pb-2">
+                        Flat / Shop Area &amp; Value Table (C18)
+                      </div>
+                      <div className="overflow-x-auto rounded-md border border-[#C026D3]/50 bg-white/80">
+                        <table className="w-full text-left border-collapse min-w-[680px] text-xs">
+                          <thead>
+                            <tr className="bg-[#FAE8FF] border-b border-[#C026D3]/50 text-[11px] font-bold uppercase">
+                              <th className="p-2 border-r border-[#C026D3]/30 w-[34%]">Item</th>
+                              <th className="p-2 border-r border-[#C026D3]/30 w-[33%]">As per approved Plan</th>
+                              <th className="p-2 w-[33%]">Actual area (as observed/measured)</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#C026D3]/30">
+                            {(
+                              [
+                                { label: 'Land Area/UDS (wherever possible)', app: 'indusFlatApp_UDS', act: 'indusFlatAct_UDS', unit: 'sqft', allowNA: true },
+                                { label: 'Built up area (mandatory as per actual measurement)', app: 'indusFlatApp_BUA', act: 'indusFlatAct_BUA', unit: 'sqft', allowNA: true, actRequired: true },
+                                { label: 'Terrace Area', app: 'indusFlatApp_Terrace', act: 'indusFlatAct_Terrace', unit: 'sqft', allowNA: true },
+                                { label: 'Super Built up/Saleable area', app: 'indusFlatApp_SBUA', act: 'indusFlatAct_SBUA', unit: 'sqft', allowNA: true },
+                                { label: 'Prevailing Market rate', app: 'indusFlatRateApp', act: 'indusFlatRateAct', unit: 'Rs./sqft', allowNA: true },
+                                { label: 'Amenities cost', app: 'indusFlatAmenitiesApp', act: 'indusFlatAmenitiesAct', unit: 'Rs.', allowNA: true },
+                              ] as const
+                            ).map((r) => (
+                              <tr key={r.app}>
+                                <td className="p-2 border-r border-[#C026D3]/30 font-semibold">{r.label}</td>
+                                {(['app', 'act'] as const).map((side) => {
+                                  const key = r[side];
+                                  const naKey = `${key}NA`;
+                                  const hideNA = side === 'act' && (r as any).actRequired;
+                                  const isNA = !hideNA && Boolean(fields[naKey]);
+                                  return (
+                                    <td key={side} className={`p-2 space-y-1 ${side === 'app' ? 'border-r border-[#C026D3]/30' : ''}`}>
+                                      {!hideNA && (
+                                        <div className="flex justify-end">
+                                          <label className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer">
+                                            <input
+                                              type="checkbox"
+                                              checked={isNA}
+                                              disabled={isReadOnly}
+                                              onChange={(e) => updateSection8({ [naKey]: e.target.checked, [key]: e.target.checked ? '' : fields[key] })}
+                                              className="w-3 h-3"
+                                            />
+                                            <span>N.A.</span>
+                                          </label>
+                                        </div>
+                                      )}
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        disabled={isReadOnly || isNA}
+                                        value={isNA ? '' : fields[key] || ''}
+                                        placeholder={isNA ? 'N.A.' : r.unit}
+                                        onChange={(e) => updateSection8({ [key]: e.target.value })}
+                                        className={`w-full h-[34px] rounded-md border px-2 text-sm ${
+                                          isNA ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280]' : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                        } ${hideNA && section8Errors.indusFlatAct_BUA ? 'border-red-500 ring-1 ring-red-400' : ''}`}
+                                      />
+                                      {hideNA && section8Errors.indusFlatAct_BUA && (
+                                        <p className="text-[10px] font-medium text-red-700">{section8Errors.indusFlatAct_BUA}</p>
+                                      )}
+                                    </td>
+                                  );
+                                })}
                               </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
+                            ))}
+
+                            {/* R084 Flat/Shop/ value (auto-calc) */}
+                            <tr>
+                              <td className="p-2 border-r border-[#C026D3]/30 font-semibold">Flat/Shop/ value (as per approved area)</td>
+                              {(['App', 'Act'] as const).map((side) => {
+                                const key = `indusFlatVal${side}`;
+                                const editKey = `${key}EditOn`;
+                                return (
+                                  <td key={side} className={`p-2 space-y-1 ${side === 'App' ? 'border-r border-[#C026D3]/30' : ''}`}>
+                                    <div className="flex justify-end">
+                                      <IndusEditSwitch
+                                        checked={Boolean(fields[editKey])}
+                                        onToggle={(n) => updateSection8({ [editKey]: n })}
+                                        showReset={Boolean(fields[editKey])}
+                                        onReset={() => updateSection8({ [editKey]: false })}
+                                        disabled={isReadOnly}
+                                      />
+                                    </div>
+                                    <IndusPrefillFieldWrapper
+                                      id={`indus-8b-val-${side}`}
+                                      locked={!fields[editKey]}
+                                      editOn={Boolean(fields[editKey])}
+                                      tooltip={`Auto calculating from (8b "Super Built up/Saleable area" ${side === 'App' ? 'Approved' : 'Actual'} || 8b "Built up area" ${side === 'App' ? 'Approved' : 'Actual'}) * 8b "Prevailing Market rate" ${side === 'App' ? 'Approved' : 'Actual'}`}
+                                      showLockIcon={true}
+                                    >
+                                      <input
+                                        id={`indus-8b-val-${side}`}
+                                        type="number"
+                                        min={0}
+                                        disabled={isReadOnly}
+                                        readOnly={!fields[editKey]}
+                                        value={fields[key] || 0}
+                                        onChange={(e) => updateSection8({ [key]: e.target.value })}
+                                        className={`w-full h-[34px] rounded-md border px-2 pr-8 text-sm font-semibold ${
+                                          !fields[editKey] ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]' : 'bg-white border-[#16A34A] text-[#111827]'
+                                        }`}
+                                      />
+                                    </IndusPrefillFieldWrapper>
+                                  </td>
+                                );
+                              })}
+                            </tr>
+
+                            {/* R085 Terrace value + rate helper */}
+                            <tr>
+                              <td className="p-2 border-r border-[#C026D3]/30 space-y-1">
+                                <div className="font-semibold">Terrace</div>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  disabled={isReadOnly}
+                                  value={fields.indusFlatTerraceRate || ''}
+                                  onChange={(e) => updateSection8({ indusFlatTerraceRate: e.target.value })}
+                                  placeholder="Adopted Terrace Rate (Rs./sqft)"
+                                  className="w-full h-[30px] rounded border border-[#D1D5DB] bg-white px-2 text-xs"
+                                />
+                              </td>
+                              <td className="p-2 border-r border-[#C026D3]/30">
+                                <input type="text" readOnly value={fields.indusFlatApp_TerraceNA ? 'N.A.' : fields.indusFlatTerrValApp || '0'} className="w-full h-[34px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-sm" />
+                              </td>
+                              <td className="p-2">
+                                <input type="text" readOnly value={fields.indusFlatAct_TerraceNA ? 'N.A.' : fields.indusFlatTerrValAct || '0'} className="w-full h-[34px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-sm" />
+                              </td>
+                            </tr>
+
+                            {/* R087 Depreciation */}
+                            <tr>
+                              <td className="p-2 border-r border-[#C026D3]/30 font-semibold">
+                                Depreciation considered (on building value)
+                                <label className="ml-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[#374151] cursor-pointer">
+                                  <input type="checkbox" checked={Boolean(fields.indusFlatDepNA)} disabled={isReadOnly} onChange={(e) => updateSection8({ indusFlatDepNA: e.target.checked })} className="w-3 h-3" />
+                                  <span>N.A.</span>
+                                </label>
+                              </td>
+                              <td className="p-2 border-r border-[#C026D3]/30">
+                                <input type="number" min={0} max={100} disabled={isReadOnly || Boolean(fields.indusFlatDepNA)} value={fields.indusFlatDepNA ? '' : fields.indusFlatDepPct} placeholder="% (0–100)" onChange={(e) => updateSection8({ indusFlatDepPct: e.target.value })} className="w-full h-[34px] rounded border border-[#D1D5DB] bg-white px-2 text-sm" />
+                              </td>
+                              <td className="p-2">
+                                <input type="text" readOnly value={fields.indusFlatDepNA ? 'N.A.' : fields.indusFlatDepAmt || '0'} className="w-full h-[34px] rounded border border-[#D1D5DB] bg-[#F9FAFB] px-2 text-sm" />
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-                      <Field label="Total Construction Cost">
-                        <input
-                          type="text"
-                          className={`${inputCls} font-bold bg-slate-100`}
-                          value={isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(totalConstCost)}/-`}
-                          readOnly
-                        />
-                      </Field>
-                      <Field label="Depreciation (%)">
-                        <UnitInput
-                          className={inputCls}
-                          suffix="%"
-                          value={fields.indusDepreciationPct}
-                          onChange={(val) => updateField('indusDepreciationPct', val)}
-                          naToggle
-                        />
-                      </Field>
-                      <Field label="Net Value of Construction">
-                        <input
-                          type="text"
-                          className={`${inputCls} font-bold bg-slate-100`}
-                          value={isBldgNA ? 'NA' : `Rs.${formatIndianCurrency(netConstValue)}/-`}
-                          readOnly
-                        />
-                      </Field>
+                    {/* C19: Flat / Shop FMV Summary — Light Peach (#FBD3B6 / #EA580C) */}
+                    <div
+                      className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                      style={{ backgroundColor: '#FBD3B6', border: '1px solid #EA580C', borderLeftWidth: '4px' }}
+                    >
+                      <div className="text-sm font-bold uppercase tracking-wider border-b border-[#EA580C]/40 pb-2">
+                        Flat / Shop FMV Summary (C19)
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                        <div className="rounded bg-white/80 border border-[#EA580C]/40 p-3">
+                          <span className="text-xs font-semibold text-[#374151] block">Fair market value of the Flat Rs.</span>
+                          <span className="text-base font-bold text-[#111827]">{fields.indusFlatFMV}</span>
+                        </div>
+                        <div className="rounded bg-white/80 border border-[#EA580C]/40 p-3">
+                          <span className="text-xs font-semibold text-[#374151] block">Fair market value of the Terrace Rs.</span>
+                          <span className="text-base font-bold text-[#111827]">{fields.indusTerraceFMV}</span>
+                        </div>
+                      </div>
+                      <div className="rounded bg-white/90 border border-[#EA580C] p-3 flex flex-wrap justify-between items-center gap-2">
+                        <span className="text-sm font-extrabold">Fair market value of the property Rs.</span>
+                        <div className="text-right">
+                          <div className="text-lg font-extrabold text-[#9A3412]">{fields.indusPropertyFMVFlat}</div>
+                          <div className="text-[11px] font-medium italic text-[#7C2D12]">{rupeesInWords(fields.indusPropertyFMVFlatNum || 0)}</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
+                )}
+              </div>
 
-                  {/* Total FMV Highlight Banner */}
-                  <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-bold text-emerald-800">
-                        Total Fair Market Value (Land + Building):
-                      </span>
-                      <span className="text-xl font-extrabold text-emerald-900">
-                        {isBothLBNA ? 'NA' : `Rs.${formatIndianCurrency(totalFMV)}/-`}
-                      </span>
-                    </div>
-                    <p className="text-xs font-medium text-emerald-700 italic">
-                      {isBothLBNA ? 'Not Applicable (NA)' : rupeesInWords(totalFMV)}
-                    </p>
-                  </div>
+              {/* C20: c. Remarks — Light Lavender (#E6E6FA / #818CF8) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-2"
+                style={{ backgroundColor: '#E6E6FA', border: '1px solid #818CF8', borderLeftWidth: '4px' }}
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-[#818CF8]/40 pb-2">
+                  <label htmlFor="indus-8c-remarks" className="text-sm font-bold text-[#111827]">
+                    c. Remarks
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(fields.indusValuationRemarksNA)}
+                      disabled={isReadOnly}
+                      onChange={(e) =>
+                        updateSection8({
+                          indusValuationRemarksNA: e.target.checked,
+                          indusValuationRemarks: e.target.checked ? 'NA' : '',
+                        })
+                      }
+                      className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                    />
+                    <span>N.A.</span>
+                  </label>
                 </div>
-              )}
-
-              {/* 8.b Flat / Shop Table */}
-              {fields.indusValuationMode === 'flat' && (
-                <div className="space-y-4 border p-4 rounded bg-slate-50">
-                  <h4 className="text-sm font-semibold text-slate-700">8.b Flat / Shop Valuation Details</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Field label="Land Area / UDS">
-                      <UnitInput className={inputCls} value={fields.indusFlatAct_UDS} onChange={(val) => updateField('indusFlatAct_UDS', val)} suffix="Sq.ft." naToggle />
-                    </Field>
-                    <Field label="Built-up Area (Measured)">
-                      <UnitInput className={inputCls} value={fields.indusFlatAct_BUA} onChange={(val) => updateField('indusFlatAct_BUA', val)} suffix="Sq.ft." naToggle />
-                    </Field>
-                    <Field label="Super Built-up Area">
-                      <UnitInput className={inputCls} value={fields.indusFlatAct_SBUA} onChange={(val) => updateField('indusFlatAct_SBUA', val)} suffix="Sq.ft." naToggle />
-                    </Field>
-                    <Field label="Prevailing Market Rate">
-                      <UnitInput className={inputCls} value={fields.indusFlatPrevailingRate} onChange={(val) => updateField('indusFlatPrevailingRate', val)} prefix="Rs." suffix="/Sq.ft." naToggle />
-                    </Field>
-                    <Field label="FMV of Flat (Rs.)">
-                      <UnitInput className={inputCls} value={fields.indusFlatFMV} onChange={(val) => updateField('indusFlatFMV', val)} prefix="Rs." naToggle />
-                    </Field>
-                    <Field label="FMV of Terrace (Rs.)">
-                      <UnitInput className={inputCls} value={fields.indusTerraceFMV} onChange={(val) => updateField('indusTerraceFMV', val)} prefix="Rs." naToggle />
-                    </Field>
-                  </div>
-                </div>
-              )}
-
-              <Field label="Valuation Remarks">
-                <input type="text" className={inputCls} value={fields.indusValuationRemarks} onChange={(e) => updateField('indusValuationRemarks', e.target.value)} />
-              </Field>
+                <IndusAutoTextarea
+                  id="indus-8c-remarks"
+                  ariaLabel="Valuation Remarks"
+                  minRows={2}
+                  value={fields.indusValuationRemarksNA ? 'NA' : fields.indusValuationRemarks || ''}
+                  disabled={isReadOnly || Boolean(fields.indusValuationRemarksNA)}
+                  placeholder="Enter valuation remarks (e.g. extra ACC roofing details)"
+                  onChange={(val) => updateSection8({ indusValuationRemarks: val })}
+                  className={
+                    fields.indusValuationRemarksNA
+                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                      : 'bg-white border-[#D1D5DB] text-[#111827]'
+                  }
+                />
+              </div>
             </div>
           </Section>
 
@@ -7429,10 +8644,10 @@ export default function IndusIndHLLAP({
                 <p>(2) I/We have no direct or Indirect Interest in the property valued</p>
                 <p>(3) The information furnished above is true and correct to my/our knowledge</p>
                 <p className="font-bold text-slate-900">
-                  (4) Total Fair Market Value of the property is {fields.indusTotalFMVLandBldg || `Rs.${formatIndianCurrency(totalFMV)}/-`}
+                  (4) Total Fair Market Value of the property is {fields.indusTotalFMVLandBldg || 'Rs.0/-'}
                 </p>
                 <p className="italic text-slate-600 font-medium">
-                  {fields.indusFMVWords || `(${rupeesInWords(totalFMV)})`}
+                  {fields.indusFMVWords || ''}
                 </p>
               </div>
 
