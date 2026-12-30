@@ -659,6 +659,95 @@ function computeSyncedSection5State(next: Record<string, any>) {
   return patch;
 }
 
+// Section 6 (C12) Constants & Helpers
+const INDUS_OCC_STATUS_OPTIONS = ['Occupied', 'Vacant', 'Partially Occupied'] as const;
+const INDUS_OCC_BY_OPTIONS = ['Owner', 'Tenant', 'Relative', 'Vacant'] as const;
+
+function deriveOccupancyStatusFrom1B(occ1B: unknown): string {
+  const s = String(occ1B ?? '').trim();
+  if (!s) return '';
+  if (s === 'Vacant') return 'Vacant';
+  if (s === 'Mixed') return 'Partially Occupied';
+  return 'Occupied';
+}
+
+function clampIndusPct(val: unknown): number {
+  const n = parseFloat(String(val ?? '').replace(/[^0-9.\-]/g, ''));
+  if (Number.isNaN(n)) return 100;
+  return Math.min(100, Math.max(0, Math.round(n)));
+}
+
+function formatIndusCurrencyDisplay(val: unknown, isNA: boolean): string {
+  if (isNA) return 'N.A.';
+  const s = String(val ?? '').replace(/[^0-9.]/g, '');
+  if (!s) return '';
+  const n = parseFloat(s);
+  if (Number.isNaN(n)) return '';
+  return `Rs. ${formatIndianCurrency(Math.round(n))}/-`;
+}
+
+/** Single-pass sync for Section 6 (C12: Occupancy Details) driven by 1.B and internal R053 rules */
+function computeSyncedSection6State(next: Record<string, any>) {
+  const occ1B = String(next.indusPropertyOccupiedBy ?? '').trim();
+
+  // R053 Left: Status of Occupancy (derived from 1.B when Edit Switch is OFF)
+  const occStatus = !next.indusOccupancyStatusEditOn
+    ? deriveOccupancyStatusFrom1B(occ1B) || String(next.indusOccupancyStatus ?? '')
+    : String(next.indusOccupancyStatus ?? '');
+
+  // R053 Right: Occupied by (direct prefill from 1.B when Edit Switch is OFF & not N.A.)
+  const occByNA = Boolean(next.indusOccupiedByNA);
+  const occBy = occByNA
+    ? 'N.A.'
+    : !next.indusOccupiedByEditOn
+      ? occ1B || String(next.indusOccupiedBy ?? '')
+      : String(next.indusOccupiedBy ?? '');
+
+  // R054 Left: Relationship of Occupant with customer
+  const autoRelNA = ['Owner', 'Vacant', 'N.A.'].includes(occBy);
+  const relNA = !next.indusRelationshipOccupantEditOn
+    ? autoRelNA
+    : Boolean(next.indusRelationshipOccupantNA);
+  const relVal = relNA ? 'NA' : String(next.indusRelationshipOccupant ?? '');
+
+  // R054 Right: Since
+  const autoSinceNA = occStatus === 'Vacant';
+  const sinceNA = !next.indusOccupantSinceEditOn
+    ? autoSinceNA
+    : Boolean(next.indusOccupantSinceNA);
+  const sinceVal = sinceNA ? 'N.A.' : String(next.indusOccupantSince ?? '');
+
+  // R055 Left: Completion Status (default 100% / 1.0 decimal for XLS 0% parity)
+  const compNA = Boolean(next.indusCompletionStatusNA);
+  const compPct = compNA ? 0 : clampIndusPct(next.indusCompletionStatusPct ?? next.indusCompletionStatus ?? 100);
+  const compExport = compNA ? 'N.A.' : `${compPct}%`;
+  const compDecimal = compNA ? null : Number((compPct / 100).toFixed(4));
+
+  // R055 Right: Rental value
+  const isTenantLike = occBy.toLowerCase().includes('tenant');
+  const autoRentNA = !isTenantLike;
+  const rentNA = !next.indusRentalValueEditOn
+    ? autoRentNA
+    : Boolean(next.indusRentalValueNA);
+  const rentRaw = rentNA ? '' : String(next.indusRentalValue ?? '').replace(/[^0-9.]/g, '');
+
+  return {
+    indusOccupancyStatus: occStatus,
+    indusOccupiedByNA: occByNA,
+    indusOccupiedBy: occBy,
+    indusRelationshipOccupantNA: relNA,
+    indusRelationshipOccupant: relVal,
+    indusOccupantSinceNA: sinceNA,
+    indusOccupantSince: sinceVal,
+    indusCompletionStatusNA: compNA,
+    indusCompletionStatusPct: compPct,
+    indusCompletionStatus: compExport,
+    indusCompletionStatusDecimal: compDecimal,
+    indusRentalValueNA: rentNA,
+    indusRentalValue: rentNA ? 'N.A.' : rentRaw,
+  };
+}
+
 /** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
 function IndusEditSwitch({
   checked,
@@ -1369,13 +1458,54 @@ export default function IndusIndHLLAP({
         return base5;
       })(),
 
-      // 6 Occupancy
-      indusOccupancyStatus: raw.indusOccupancyStatus || '',
-      indusOccupiedBy: raw.indusOccupiedBy || '',
-      indusRelationshipOccupant: raw.indusRelationshipOccupant || '',
-      indusOccupantSince: raw.indusOccupantSince || '',
-      indusCompletionStatus: raw.indusCompletionStatus || '',
-      indusRentalValue: raw.indusRentalValue || '',
+      // 6 Occupancy Details (C12)
+      ...(() => {
+        const compRaw = raw.indusCompletionStatus;
+        const compNA = Boolean(raw.indusCompletionStatusNA) || /^n\/?\.?a\.?$/i.test(String(compRaw ?? '').trim());
+        const compPct =
+          raw.indusCompletionStatusPct !== undefined
+            ? clampIndusPct(raw.indusCompletionStatusPct)
+            : String(compRaw ?? '').trim()
+              ? clampIndusPct(compRaw)
+              : 100;
+        const base6 = {
+          indusOccupancyStatus: String(raw.indusOccupancyStatus ?? ''),
+          indusOccupancyStatusEditOn: Boolean(raw.indusOccupancyStatusEditOn),
+          indusOccupancyStatusCustomMode: Boolean(raw.indusOccupancyStatusCustomMode),
+          indusOccupancyStatusCustomText: raw.indusOccupancyStatusCustomText || '',
+
+          indusOccupiedBy: String(raw.indusOccupiedBy ?? ''),
+          indusOccupiedByNA: Boolean(raw.indusOccupiedByNA),
+          indusOccupiedByEditOn: Boolean(raw.indusOccupiedByEditOn),
+          indusOccupiedByCustomMode: Boolean(raw.indusOccupiedByCustomMode),
+          indusOccupiedByCustomText: raw.indusOccupiedByCustomText || '',
+
+          indusRelationshipOccupant: String(raw.indusRelationshipOccupant ?? ''),
+          indusRelationshipOccupantNA: Boolean(raw.indusRelationshipOccupantNA),
+          indusRelationshipOccupantEditOn: Boolean(raw.indusRelationshipOccupantEditOn),
+
+          indusOccupantSince: String(raw.indusOccupantSince ?? ''),
+          indusOccupantSinceNA: Boolean(raw.indusOccupantSinceNA),
+          indusOccupantSinceEditOn: Boolean(raw.indusOccupantSinceEditOn),
+
+          indusCompletionStatusNA: compNA,
+          indusCompletionStatusEditOn: Boolean(raw.indusCompletionStatusEditOn),
+          indusCompletionStatusPct: compPct,
+          indusCompletionStatus: compNA ? 'N.A.' : `${compPct}%`,
+          indusCompletionStatusDecimal: compNA ? null : Number((compPct / 100).toFixed(4)),
+
+          indusRentalValue: String(raw.indusRentalValue ?? ''),
+          indusRentalValueNA: Boolean(raw.indusRentalValueNA),
+          indusRentalValueEditOn: Boolean(raw.indusRentalValueEditOn),
+        };
+        return {
+          ...base6,
+          ...computeSyncedSection6State({
+            ...base6,
+            indusPropertyOccupiedBy: raw.indusPropertyOccupiedBy || 'Vacant',
+          }),
+        };
+      })(),
 
       // 7 Specific comments
       indusSpecificComments: raw.indusSpecificComments || '',
@@ -1529,6 +1659,90 @@ export default function IndusIndHLLAP({
       };
     });
   };
+
+  // Helper to update Section 6 (C12) cleanly with single-pass sync
+  const updateSection6 = (patch: Record<string, any>) => {
+    setFields((prev: any) => {
+      const merged = { ...prev, ...patch };
+      return {
+        ...merged,
+        ...computeSyncedSection6State(merged),
+      };
+    });
+  };
+
+  // Section 6 Validation Rules & Cross-Section Contradiction Warnings (C12)
+  const { section6Errors, section6Warnings } = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const warns: Record<string, string> = {};
+    const occ1B = String(fields.indusPropertyOccupiedBy ?? '').trim();
+    const expectedStatus = deriveOccupancyStatusFrom1B(occ1B);
+
+    if (!String(fields.indusOccupancyStatus ?? '').trim()) {
+      errs.indusOccupancyStatus = fields.indusOccupancyStatusCustomMode
+        ? 'Enter custom occupancy status.'
+        : 'Status of Occupancy is required.';
+    }
+    if (!fields.indusOccupiedByNA && !String(fields.indusOccupiedBy ?? '').trim()) {
+      errs.indusOccupiedBy = fields.indusOccupiedByCustomMode
+        ? 'Enter custom occupant type.'
+        : 'Occupied by is required (or mark N.A.).';
+    }
+    if (
+      occ1B &&
+      ((fields.indusOccupancyStatus && expectedStatus && fields.indusOccupancyStatus !== expectedStatus) ||
+        (!fields.indusOccupiedByNA && fields.indusOccupiedBy && fields.indusOccupiedBy !== occ1B))
+    ) {
+      warns.differsFrom1B = `Differs from Section 1.B ('${occ1B}') — verify before export`;
+    }
+
+    if (
+      !fields.indusRelationshipOccupantNA &&
+      ['Relative', 'Tenant'].includes(String(fields.indusOccupiedBy ?? '').trim()) &&
+      !String(fields.indusRelationshipOccupant ?? '').trim()
+    ) {
+      errs.indusRelationshipOccupant = 'Relationship with customer is required (or mark N.A.).';
+    }
+    if (!fields.indusOccupantSinceNA && !String(fields.indusOccupantSince ?? '').trim()) {
+      errs.indusOccupantSince = 'Enter occupancy Since (or mark N.A.).';
+    }
+    if (!fields.indusCompletionStatusNA) {
+      const pct = Number(fields.indusCompletionStatusPct);
+      if (Number.isNaN(pct) || pct < 0 || pct > 100) {
+        errs.indusCompletionStatus = 'Completion % must be between 0 and 100.';
+      } else if (pct < 100) {
+        warns.incomplete = 'Completion is below 100% — note the unfinished stage in Section 7 / Remarks.';
+      }
+      if (String(fields.indusTypeOfProperty ?? '').trim() === 'Land') {
+        warns.landComp = 'Property type is "Land" — consider marking Completion Status as N.A. (or 0%).';
+      }
+    }
+    if (!fields.indusRentalValueNA) {
+      const rStr = String(fields.indusRentalValue ?? '').replace(/[^0-9.]/g, '');
+      const rNum = parseFloat(rStr);
+      if (String(fields.indusOccupiedBy ?? '').toLowerCase().includes('tenant') && (!rStr || rNum === 0)) {
+        warns.rentalPrompt = 'Occupied by Tenant — verify Rental value (currently empty or 0).';
+      }
+    }
+
+    return { section6Errors: errs, section6Warnings: warns };
+  }, [
+    fields.indusPropertyOccupiedBy,
+    fields.indusOccupancyStatus,
+    fields.indusOccupancyStatusCustomMode,
+    fields.indusOccupiedByNA,
+    fields.indusOccupiedBy,
+    fields.indusOccupiedByCustomMode,
+    fields.indusRelationshipOccupantNA,
+    fields.indusRelationshipOccupant,
+    fields.indusOccupantSinceNA,
+    fields.indusOccupantSince,
+    fields.indusCompletionStatusNA,
+    fields.indusCompletionStatusPct,
+    fields.indusTypeOfProperty,
+    fields.indusRentalValueNA,
+    fields.indusRentalValue,
+  ]);
 
   // Section 5 Validation Rules & Soft Warnings (C07-C11)
   const { section5Errors, section5Warnings, boundaryMatchMeta } = useMemo(() => {
@@ -2110,6 +2324,14 @@ export default function IndusIndHLLAP({
       });
       return;
     }
+    const errKeys6 = Object.keys(section6Errors);
+    if (errKeys6.length > 0) {
+      setMessage({
+        text: `Please fix Section 6 validation error(s): ${section6Errors[errKeys6[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
     if (!confirm('Are you sure you want to submit this report for verification?')) return;
     setSubmitting(true);
     try {
@@ -2434,26 +2656,35 @@ export default function IndusIndHLLAP({
                       hasError={Boolean(section1Errors.indusPropertyOccupiedBy)}
                       errorText={section1Errors.indusPropertyOccupiedBy}
                       onSelectPreset={(preset) =>
-                        setFields((prev: any) => ({
-                          ...prev,
-                          indusPropertyOccupiedBy: preset,
-                          indusPropertyOccupiedByCustomMode: false,
-                        }))
+                        setFields((prev: any) => {
+                          const m = {
+                            ...prev,
+                            indusPropertyOccupiedBy: preset,
+                            indusPropertyOccupiedByCustomMode: false,
+                          };
+                          return { ...m, ...computeSyncedSection6State(m) };
+                        })
                       }
                       onSelectCustom={() =>
-                        setFields((prev: any) => ({
-                          ...prev,
-                          indusPropertyOccupiedByCustomMode: true,
-                          indusPropertyOccupiedBy: prev.indusPropertyOccupiedByCustomText || '',
-                        }))
+                        setFields((prev: any) => {
+                          const m = {
+                            ...prev,
+                            indusPropertyOccupiedByCustomMode: true,
+                            indusPropertyOccupiedBy: prev.indusPropertyOccupiedByCustomText || '',
+                          };
+                          return { ...m, ...computeSyncedSection6State(m) };
+                        })
                       }
                       onCustomTextChange={(txt) =>
-                        setFields((prev: any) => ({
-                          ...prev,
-                          indusPropertyOccupiedByCustomMode: true,
-                          indusPropertyOccupiedByCustomText: txt,
-                          indusPropertyOccupiedBy: txt,
-                        }))
+                        setFields((prev: any) => {
+                          const m = {
+                            ...prev,
+                            indusPropertyOccupiedByCustomMode: true,
+                            indusPropertyOccupiedByCustomText: txt,
+                            indusPropertyOccupiedBy: txt,
+                          };
+                          return { ...m, ...computeSyncedSection6State(m) };
+                        })
                       }
                     />
                   </div>
@@ -6187,27 +6418,509 @@ export default function IndusIndHLLAP({
             </div>
           </Section>
 
-          {/* Section 6: Occupancy Details */}
+          {/* Section 6: Occupancy Details (Container C12 — Light Lime #D9F99D / #84CC16) */}
           <Section id="section-6" title="Occupancy Details" number={6}>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Field label="Status of Occupancy">
-                <input type="text" className={inputCls} value={fields.indusOccupancyStatus} onChange={(e) => updateField('indusOccupancyStatus', e.target.value)} />
-              </Field>
-              <Field label="Occupied By">
-                <input type="text" className={inputCls} value={fields.indusOccupiedBy} onChange={(e) => updateField('indusOccupiedBy', e.target.value)} />
-              </Field>
-              <Field label="Relationship with Customer">
-                <input type="text" className={inputCls} value={fields.indusRelationshipOccupant} onChange={(e) => updateField('indusRelationshipOccupant', e.target.value)} />
-              </Field>
-              <Field label="Occupied Since">
-                <input type="text" className={inputCls} value={fields.indusOccupantSince} onChange={(e) => updateField('indusOccupantSince', e.target.value)} />
-              </Field>
-              <Field label="Completion Status (%)">
-                <input type="text" className={inputCls} value={fields.indusCompletionStatus} onChange={(e) => updateField('indusCompletionStatus', e.target.value)} />
-              </Field>
-              <Field label="Rental Value">
-                <UnitInput className={inputCls} value={fields.indusRentalValue} onChange={(val) => updateField('indusRentalValue', val)} prefix="Rs." suffix="/Month" naToggle />
-              </Field>
+            <div
+              className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-4"
+              style={{
+                backgroundColor: '#D9F99D',
+                border: '1px solid #84CC16',
+                borderLeftWidth: '4px',
+              }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#84CC16]/50 pb-2">
+                <span className="text-sm font-bold text-[#111827] uppercase tracking-wider">
+                  6. OCCUPANCY DETAILS
+                </span>
+                {section6Warnings.differsFrom1B && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-100 border border-amber-400 text-amber-900 text-[11px] font-semibold">
+                    <span>⚠</span>
+                    <span>{section6Warnings.differsFrom1B}</span>
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-4">
+                {/* R053: Status of Occupancy | Occupied by */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-6-status" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        Status of Occupancy (Mention floor wise)
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusOccupancyStatusEditOn)}
+                        onToggle={(next) => updateSection6({ indusOccupancyStatusEditOn: next })}
+                        showReset={Boolean(fields.indusOccupancyStatusEditOn)}
+                        onReset={() =>
+                          updateSection6({
+                            indusOccupancyStatusEditOn: false,
+                            indusOccupancyStatusCustomMode: false,
+                          })
+                        }
+                        disabled={isReadOnly}
+                        ariaLabel="Toggle edit for Status of Occupancy"
+                      />
+                    </div>
+                    <IndusDropdownWithCustom
+                      id="indus-6-status"
+                      ariaLabel="Status of Occupancy (Mention floor wise)"
+                      value={fields.indusOccupancyStatus || ''}
+                      customMode={Boolean(fields.indusOccupancyStatusCustomMode)}
+                      customText={fields.indusOccupancyStatusCustomText || ''}
+                      options={INDUS_OCC_STATUS_OPTIONS}
+                      locked={!fields.indusOccupancyStatusEditOn || isReadOnly}
+                      editOn={Boolean(fields.indusOccupancyStatusEditOn)}
+                      tooltip='Auto calculating from (1.B "The property is occupied by" == "Vacant" ? "Vacant" : 1.B == "Mixed" ? "Partially Occupied" : "Occupied")'
+                      showLockIcon={true}
+                      disabled={isReadOnly}
+                      hasError={Boolean(section6Errors.indusOccupancyStatus)}
+                      errorText={section6Errors.indusOccupancyStatus}
+                      onSelectPreset={(preset) =>
+                        updateSection6({
+                          indusOccupancyStatus: preset,
+                          indusOccupancyStatusCustomMode: false,
+                        })
+                      }
+                      onSelectCustom={() =>
+                        updateSection6({
+                          indusOccupancyStatusCustomMode: true,
+                          indusOccupancyStatus: fields.indusOccupancyStatusCustomText || '',
+                        })
+                      }
+                      onCustomTextChange={(txt) =>
+                        updateSection6({
+                          indusOccupancyStatusCustomMode: true,
+                          indusOccupancyStatusCustomText: txt,
+                          indusOccupancyStatus: txt,
+                        })
+                      }
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-6-occby" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        Occupied by
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {!fields.indusOccupiedByNA && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusOccupiedByEditOn)}
+                            onToggle={(next) => updateSection6({ indusOccupiedByEditOn: next })}
+                            showReset={Boolean(fields.indusOccupiedByEditOn)}
+                            onReset={() =>
+                              updateSection6({
+                                indusOccupiedByEditOn: false,
+                                indusOccupiedByCustomMode: false,
+                              })
+                            }
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for Occupied by"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusOccupiedByNA)}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection6({
+                                indusOccupiedByNA: e.target.checked,
+                                indusOccupiedByEditOn: e.target.checked ? false : fields.indusOccupiedByEditOn,
+                                indusOccupiedByCustomMode: e.target.checked ? false : fields.indusOccupiedByCustomMode,
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
+                    {fields.indusOccupiedByNA ? (
+                      <>
+                        <input
+                          type="text"
+                          value="N.A."
+                          disabled
+                          title="Marked as N.A."
+                          className="w-full h-[38px] rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-3 text-sm text-[#6B7280] cursor-not-allowed"
+                        />
+                        <p className="text-[11px] text-[#374151]">Marked as N.A.</p>
+                      </>
+                    ) : (
+                      <IndusDropdownWithCustom
+                        id="indus-6-occby"
+                        ariaLabel="Occupied by"
+                        value={fields.indusOccupiedBy || ''}
+                        customMode={Boolean(fields.indusOccupiedByCustomMode)}
+                        customText={fields.indusOccupiedByCustomText || ''}
+                        options={INDUS_OCC_BY_OPTIONS}
+                        locked={!fields.indusOccupiedByEditOn || isReadOnly}
+                        editOn={Boolean(fields.indusOccupiedByEditOn)}
+                        tooltip='Prefill from section 1.B, "The property is occupied by"'
+                        showLockIcon={true}
+                        disabled={isReadOnly}
+                        hasError={Boolean(section6Errors.indusOccupiedBy)}
+                        errorText={section6Errors.indusOccupiedBy}
+                        onSelectPreset={(preset) =>
+                          updateSection6({
+                            indusOccupiedBy: preset,
+                            indusOccupiedByCustomMode: false,
+                          })
+                        }
+                        onSelectCustom={() =>
+                          updateSection6({
+                            indusOccupiedByCustomMode: true,
+                            indusOccupiedBy: fields.indusOccupiedByCustomText || '',
+                          })
+                        }
+                        onCustomTextChange={(txt) =>
+                          updateSection6({
+                            indusOccupiedByCustomMode: true,
+                            indusOccupiedByCustomText: txt,
+                            indusOccupiedBy: txt,
+                          })
+                        }
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {/* R054: Relationship of Occupant with customer | Since */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start pt-2 border-t border-[#84CC16]/40">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-6-rel" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        Relationship of Occupant with customer
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {!fields.indusRelationshipOccupantNA && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusRelationshipOccupantEditOn)}
+                            onToggle={(next) => updateSection6({ indusRelationshipOccupantEditOn: next })}
+                            showReset={Boolean(fields.indusRelationshipOccupantEditOn)}
+                            onReset={() => updateSection6({ indusRelationshipOccupantEditOn: false })}
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for Relationship of Occupant"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusRelationshipOccupantNA)}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection6({
+                                indusRelationshipOccupantNA: e.target.checked,
+                                indusRelationshipOccupantEditOn: e.target.checked ? false : true,
+                                indusRelationshipOccupant: e.target.checked ? 'NA' : '',
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
+                    <IndusPrefillFieldWrapper
+                      id="indus-6-rel"
+                      locked={!fields.indusRelationshipOccupantNA && (!fields.indusRelationshipOccupantEditOn || isReadOnly)}
+                      editOn={!fields.indusRelationshipOccupantNA && Boolean(fields.indusRelationshipOccupantEditOn)}
+                      tooltip={
+                        fields.indusRelationshipOccupantNA
+                          ? ''
+                          : 'Auto calculating from (6. "Occupied by" in ["Owner", "Vacant", "N.A."] ? "NA" : "")'
+                      }
+                      showLockIcon={!fields.indusRelationshipOccupantNA}
+                    >
+                      <input
+                        id="indus-6-rel"
+                        type="text"
+                        value={fields.indusRelationshipOccupantNA ? 'NA' : fields.indusRelationshipOccupant || ''}
+                        disabled={isReadOnly || Boolean(fields.indusRelationshipOccupantNA)}
+                        readOnly={!fields.indusRelationshipOccupantNA && !fields.indusRelationshipOccupantEditOn}
+                        placeholder="e.g. Son, Brother, Lessee"
+                        onChange={(e) => updateSection6({ indusRelationshipOccupant: e.target.value })}
+                        className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                          !fields.indusRelationshipOccupantNA ? 'pr-9' : ''
+                        } ${
+                          fields.indusRelationshipOccupantNA
+                            ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                            : !fields.indusRelationshipOccupantEditOn
+                              ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                              : 'bg-white border-[#16A34A] text-[#111827]'
+                        } ${section6Errors.indusRelationshipOccupant ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                      />
+                    </IndusPrefillFieldWrapper>
+                    {fields.indusRelationshipOccupantNA && <p className="text-[11px] text-[#374151]">Marked as N.A. (exports as NA)</p>}
+                    {section6Errors.indusRelationshipOccupant && (
+                      <p className="text-[11px] font-medium text-red-700">{section6Errors.indusRelationshipOccupant}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-6-since" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        Since
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {!fields.indusOccupantSinceNA && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusOccupantSinceEditOn)}
+                            onToggle={(next) => updateSection6({ indusOccupantSinceEditOn: next })}
+                            showReset={Boolean(fields.indusOccupantSinceEditOn)}
+                            onReset={() => updateSection6({ indusOccupantSinceEditOn: false })}
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for Since"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusOccupantSinceNA)}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection6({
+                                indusOccupantSinceNA: e.target.checked,
+                                indusOccupantSinceEditOn: e.target.checked ? false : true,
+                                indusOccupantSince: e.target.checked ? 'N.A.' : '',
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
+                    <IndusPrefillFieldWrapper
+                      id="indus-6-since"
+                      locked={!fields.indusOccupantSinceNA && (!fields.indusOccupantSinceEditOn || isReadOnly)}
+                      editOn={!fields.indusOccupantSinceNA && Boolean(fields.indusOccupantSinceEditOn)}
+                      tooltip={
+                        fields.indusOccupantSinceNA
+                          ? ''
+                          : 'Auto calculating from (6. "Status of Occupancy" == "Vacant" ? "N.A." : "")'
+                      }
+                      showLockIcon={!fields.indusOccupantSinceNA}
+                    >
+                      <input
+                        id="indus-6-since"
+                        type="text"
+                        value={fields.indusOccupantSinceNA ? 'N.A.' : fields.indusOccupantSince || ''}
+                        disabled={isReadOnly || Boolean(fields.indusOccupantSinceNA)}
+                        readOnly={!fields.indusOccupantSinceNA && !fields.indusOccupantSinceEditOn}
+                        placeholder="e.g. 2018 or 04/2021"
+                        onChange={(e) => updateSection6({ indusOccupantSince: e.target.value })}
+                        className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                          !fields.indusOccupantSinceNA ? 'pr-9' : ''
+                        } ${
+                          fields.indusOccupantSinceNA
+                            ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                            : !fields.indusOccupantSinceEditOn
+                              ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                              : 'bg-white border-[#16A34A] text-[#111827]'
+                        } ${section6Errors.indusOccupantSince ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                      />
+                    </IndusPrefillFieldWrapper>
+                    {fields.indusOccupantSinceNA && <p className="text-[11px] text-[#374151]">Marked as N.A.</p>}
+                    {section6Errors.indusOccupantSince && (
+                      <p className="text-[11px] font-medium text-red-700">{section6Errors.indusOccupantSince}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* R055: Completion Status of building / property | Rental value */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start pt-2 border-t border-[#84CC16]/40">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-6-comp" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        Completion Status of building / property
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {!fields.indusCompletionStatusNA && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusCompletionStatusEditOn)}
+                            onToggle={(next) => updateSection6({ indusCompletionStatusEditOn: next })}
+                            showReset={Number(fields.indusCompletionStatusPct) !== 100}
+                            onReset={() =>
+                              updateSection6({
+                                indusCompletionStatusEditOn: false,
+                                indusCompletionStatusPct: 100,
+                              })
+                            }
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for Completion Status"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusCompletionStatusNA)}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection6({
+                                indusCompletionStatusNA: e.target.checked,
+                                indusCompletionStatusEditOn: e.target.checked ? false : fields.indusCompletionStatusEditOn,
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
+                    {fields.indusCompletionStatusNA ? (
+                      <>
+                        <div className="rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-3 py-2 text-sm text-[#6B7280]">
+                          Marked as N.A.
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={1}
+                          disabled={isReadOnly || !fields.indusCompletionStatusEditOn}
+                          value={Number(fields.indusCompletionStatusPct ?? 100)}
+                          onChange={(e) =>
+                            updateSection6({ indusCompletionStatusPct: clampIndusPct(e.target.value) })
+                          }
+                          className="flex-1 accent-[#16A34A] disabled:opacity-50"
+                        />
+                        <div className="flex items-center shrink-0">
+                          <input
+                            id="indus-6-comp"
+                            type="number"
+                            min={0}
+                            max={100}
+                            step={1}
+                            readOnly={!fields.indusCompletionStatusEditOn || isReadOnly}
+                            disabled={isReadOnly}
+                            value={Number(fields.indusCompletionStatusPct ?? 100)}
+                            onChange={(e) =>
+                              updateSection6({ indusCompletionStatusPct: clampIndusPct(e.target.value) })
+                            }
+                            className={`w-20 h-[38px] rounded-l-md border px-2 text-sm text-right focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                              !fields.indusCompletionStatusEditOn
+                                ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                : 'bg-white border-[#16A34A] text-[#111827]'
+                            }`}
+                          />
+                          <span className="h-[38px] px-2.5 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold text-[#374151]">
+                            %
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    {section6Errors.indusCompletionStatus && (
+                      <p className="text-[11px] font-medium text-red-700">{section6Errors.indusCompletionStatus}</p>
+                    )}
+                    {section6Warnings.incomplete && (
+                      <p className="text-[11px] font-medium text-amber-900 bg-amber-100 border border-amber-400 rounded px-2 py-0.5">
+                        ⚠ {section6Warnings.incomplete}
+                      </p>
+                    )}
+                    {section6Warnings.landComp && (
+                      <p className="text-[11px] font-medium text-amber-900 bg-amber-100 border border-amber-400 rounded px-2 py-0.5">
+                        💡 {section6Warnings.landComp}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-6-rent" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        Rental value
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {!fields.indusRentalValueNA && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusRentalValueEditOn)}
+                            onToggle={(next) => updateSection6({ indusRentalValueEditOn: next })}
+                            showReset={Boolean(fields.indusRentalValueEditOn)}
+                            onReset={() => updateSection6({ indusRentalValueEditOn: false })}
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for Rental value"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusRentalValueNA)}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection6({
+                                indusRentalValueNA: e.target.checked,
+                                indusRentalValueEditOn: e.target.checked ? false : true,
+                                indusRentalValue: e.target.checked ? 'N.A.' : '',
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
+                    <IndusPrefillFieldWrapper
+                      id="indus-6-rent"
+                      locked={!fields.indusRentalValueNA && (!fields.indusRentalValueEditOn || isReadOnly)}
+                      editOn={!fields.indusRentalValueNA && Boolean(fields.indusRentalValueEditOn)}
+                      tooltip={
+                        fields.indusRentalValueNA
+                          ? ''
+                          : 'Auto calculating from (6. "Occupied by" != "Tenant" ? "N.A." : "")'
+                      }
+                      showLockIcon={!fields.indusRentalValueNA}
+                    >
+                      <div className="flex items-center">
+                        <span className="h-[38px] px-2.5 inline-flex items-center rounded-l-md border border-r-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold text-[#374151]">
+                          Rs.
+                        </span>
+                        <input
+                          id="indus-6-rent"
+                          type="number"
+                          min={0}
+                          disabled={isReadOnly || Boolean(fields.indusRentalValueNA)}
+                          readOnly={!fields.indusRentalValueNA && !fields.indusRentalValueEditOn}
+                          value={fields.indusRentalValueNA ? '' : String(fields.indusRentalValue ?? '').replace(/[^0-9.]/g, '')}
+                          placeholder={fields.indusRentalValueNA ? 'N.A.' : '0'}
+                          onChange={(e) =>
+                            updateSection6({
+                              indusRentalValue: e.target.value === '' ? '' : String(Math.max(0, Number(e.target.value) || 0)),
+                            })
+                          }
+                          className={`w-full h-[38px] border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                            !fields.indusRentalValueNA ? 'pr-9' : ''
+                          } ${
+                            fields.indusRentalValueNA
+                              ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                              : !fields.indusRentalValueEditOn
+                                ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                : 'bg-white border-[#16A34A] text-[#111827]'
+                          }`}
+                        />
+                        <span className="h-[38px] px-2.5 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-[11px] font-medium text-[#374151] shrink-0">
+                          /month
+                        </span>
+                      </div>
+                    </IndusPrefillFieldWrapper>
+                    {fields.indusRentalValueNA && <p className="text-[11px] text-[#374151]">Marked as N.A.</p>}
+                    {section6Warnings.rentalPrompt && (
+                      <p className="text-[11px] font-medium text-amber-900 bg-amber-100 border border-amber-400 rounded px-2 py-0.5">
+                        ⚠ {section6Warnings.rentalPrompt}
+                      </p>
+                    )}
+                    {!fields.indusRentalValueNA && fields.indusRentalValue && (
+                      <p className="text-[11px] text-[#374151]">
+                        Export: <strong className="text-[#111827]">{formatIndusCurrencyDisplay(fields.indusRentalValue, false)}</strong>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </Section>
 
