@@ -972,9 +972,6 @@ function computeSyncedSection8State(next: Record<string, any>) {
 
   // Routing Declaration (4) strictly from active mode
   const activeFMV = mode === 'flat' ? (sec8bNA ? 0 : fmvProp8bFinal) : (sec8aNA ? 0 : finalFMV8a);
-  const activeNA = mode === 'flat' ? sec8bNA : sec8aNA;
-  const formattedActiveFMV = activeNA ? 'NA' : fmtIndusRs(activeFMV);
-  const formattedWords = activeNA ? 'NA' : `(${rupeesInWords(activeFMV)})`;
 
   const prevailingRangeStr = rateLowNum || rateHighNum
     ? `Rs. ${formatIndianCurrency(Math.round(rateLowNum))}/- to @ Rs. ${formatIndianCurrency(Math.round(rateHighNum))}/- ${rateUnit}`
@@ -1022,8 +1019,7 @@ function computeSyncedSection8State(next: Record<string, any>) {
     indusPropertyFMVFlatNum: fmvProp8bFinal,
     indusPropertyFMVFlat: sec8bNA ? 'NA' : fmtIndusRs(fmvProp8bFinal),
 
-    indusTotalFMVLandBldg: formattedActiveFMV,
-    indusFMVWords: formattedWords,
+    indusActiveFMV8Num: activeFMV,
   };
 }
 
@@ -1237,6 +1233,82 @@ function computeSyncedSection9State(next: Record<string, any>) {
     indusSetbackPlanNote: sbNote,
     indusSetbackRows: sbRows,
     indusSynthesizedRemarks: finalRemarks,
+  };
+}
+
+// Section 10 (C23) Declaration & Indian Currency Words Helpers
+function formatIndianWhole(amount: number | string | null | undefined): string {
+  const n = Math.round(toNum0(amount));
+  return formatIndianCurrency(n).replace(/\.00$/, '');
+}
+
+const INDUS_WORDS_ONES = [
+  '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+  'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+  'Seventeen', 'Eighteen', 'Nineteen',
+];
+const INDUS_WORDS_TENS = [
+  '', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety',
+];
+
+function indusTwoDigits(n: number): string {
+  if (n < 20) return INDUS_WORDS_ONES[n];
+  return INDUS_WORDS_TENS[Math.floor(n / 10)] + (n % 10 ? ` ${INDUS_WORDS_ONES[n % 10]}` : '');
+}
+
+function indusThreeDigits(n: number): string {
+  if (n === 0) return '';
+  if (n < 100) return indusTwoDigits(n);
+  return `${INDUS_WORDS_ONES[Math.floor(n / 100)]} Hundred${n % 100 ? ` ${indusTwoDigits(n % 100)}` : ''}`;
+}
+
+/**
+ * Converts a rupee amount into parenthesized Indian currency words with exact
+ * singular/plural rules: "1 Crore" vs "2 Crores", "1 Lakh" vs "80 Lakhs".
+ * Example: 8057164 -> "(Rupees Eighty Lakhs Fifty Seven Thousand One Hundred Sixty Four Only)"
+ */
+function toIndianCurrencyWords(amount: number | string | null | undefined): string {
+  const n = Math.round(toNum0(amount));
+  if (n <= 0) return '(Rupees Zero Only)';
+
+  const crore = Math.floor(n / 10000000);
+  const lakh = Math.floor((n % 10000000) / 100000);
+  const thousand = Math.floor((n % 100000) / 1000);
+  const remainder = n % 1000;
+
+  const parts: string[] = [];
+  if (crore > 0) parts.push(`${indusTwoDigits(crore)} ${crore === 1 ? 'Crore' : 'Crores'}`);
+  if (lakh > 0) parts.push(`${indusTwoDigits(lakh)} ${lakh === 1 ? 'Lakh' : 'Lakhs'}`);
+  if (thousand > 0) parts.push(`${indusTwoDigits(thousand)} Thousand`);
+  if (remainder > 0) parts.push(indusThreeDigits(remainder));
+
+  return `(Rupees ${parts.join(' ')} Only)`;
+}
+
+/** Single-pass sync for Section 10 (C23 Declaration) respecting Edit Switches */
+function computeSyncedSection10State(next: Record<string, any>) {
+  const mode = next.indusValuationMode === 'flat' ? 'flat' : 'land_building';
+  const activeFMV8 =
+    mode === 'flat'
+      ? next.indus8bNA
+        ? 0
+        : Math.round(toNum0(next.indusPropertyFMVFlatNum))
+      : next.indus8aNA
+      ? 0
+      : Math.round(toNum0(next.indusTotalFMV8aNum));
+
+  const fmvEditOn = Boolean(next.indusDeclFMVEditOn);
+  const declFMVNum = fmvEditOn ? Math.round(toNum0(next.indusDeclFMVNum)) : activeFMV8;
+  const formattedFMV = fmtIndusRs(declFMVNum);
+
+  const wordsEditOn = Boolean(next.indusDeclFMVWordsEditOn);
+  const fmvWords = wordsEditOn ? String(next.indusFMVWords ?? '') : toIndianCurrencyWords(declFMVNum);
+
+  return {
+    indusActiveFMV8Num: activeFMV8,
+    indusDeclFMVNum: declFMVNum,
+    indusTotalFMVLandBldg: formattedFMV,
+    indusFMVWords: fmvWords,
   };
 }
 
@@ -2144,6 +2216,18 @@ export default function IndusIndHLLAP({
         };
         return base9;
       })(),
+      // 10 Declaration (C23)
+      indusDeclConfirm1: Boolean(raw.indusDeclConfirm1),
+      indusDeclConfirm2: Boolean(raw.indusDeclConfirm2),
+      indusDeclConfirm3: Boolean(raw.indusDeclConfirm3),
+      indusDeclFMVNum:
+        raw.indusDeclFMVNum !== undefined
+          ? Math.round(toNum0(raw.indusDeclFMVNum))
+          : Math.round(toNum0(raw.indusTotalFMVLandBldg)),
+      indusDeclFMVEditOn: Boolean(raw.indusDeclFMVEditOn),
+      indusDeclFMVWordsEditOn: Boolean(raw.indusDeclFMVWordsEditOn),
+      indusTotalFMVLandBldg: String(raw.indusTotalFMVLandBldg ?? ''),
+      indusFMVWords: String(raw.indusFMVWords ?? ''),
       indusValuationPlace: raw.indusValuationPlace || 'Bhubaneswar',
 
       // Attachments
@@ -2157,7 +2241,8 @@ export default function IndusIndHLLAP({
       propertyImages: raw.propertyImages || [],
       propertyImageNames: raw.propertyImageNames || [],
     };
-    return { ...initState, ...computeSyncedSection9State(initState) };
+    const after9Init = { ...initState, ...computeSyncedSection9State(initState) };
+    return { ...after9Init, ...computeSyncedSection10State(after9Init) };
   });
 
   const updateField = (key: string, val: any) => {
@@ -2219,7 +2304,7 @@ export default function IndusIndHLLAP({
     });
   };
 
-  // Helper to update Section 4 (C05 & C06) cleanly with single-pass sync (+ propagate to Section 5, 7, 8 & 9)
+  // Helper to update Section 4 (C05 & C06) cleanly with single-pass sync (+ propagate to Section 5, 7, 8, 9 & 10)
   const updateSection4 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
       const m4 = { ...prev, ...patch };
@@ -2227,27 +2312,30 @@ export default function IndusIndHLLAP({
       const after5 = { ...after4, ...computeSyncedSection5State(after4) };
       const after7 = { ...after5, ...computeSyncedSection7State(after5) };
       const after8 = { ...after7, ...computeSyncedSection8State(after7) };
-      return { ...after8, ...computeSyncedSection9State(after8) };
+      const after9 = { ...after8, ...computeSyncedSection9State(after8) };
+      return { ...after9, ...computeSyncedSection10State(after9) };
     });
   };
 
-  // Helper to update Section 5 (C07-C11) cleanly with single-pass sync (+ propagate to Section 7, 8 & 9)
+  // Helper to update Section 5 (C07-C11) cleanly with single-pass sync (+ propagate to Section 7, 8, 9 & 10)
   const updateSection5 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
       const merged = { ...prev, ...patch };
       const after5 = { ...merged, ...computeSyncedSection5State(merged) };
       const after7 = { ...after5, ...computeSyncedSection7State(after5) };
       const after8 = { ...after7, ...computeSyncedSection8State(after7) };
-      return { ...after8, ...computeSyncedSection9State(after8) };
+      const after9 = { ...after8, ...computeSyncedSection9State(after8) };
+      return { ...after9, ...computeSyncedSection10State(after9) };
     });
   };
 
-  // Helper to update Section 8 (C14–C20) cleanly with single-pass deterministic recalculation (+ propagate to Section 9)
+  // Helper to update Section 8 (C14–C20) cleanly with single-pass deterministic recalculation (+ propagate to Section 9 & 10)
   const updateSection8 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
       const merged = { ...prev, ...patch };
       const after8 = { ...merged, ...computeSyncedSection8State(merged) };
-      return { ...after8, ...computeSyncedSection9State(after8) };
+      const after9 = { ...after8, ...computeSyncedSection9State(after8) };
+      return { ...after9, ...computeSyncedSection10State(after9) };
     });
   };
 
@@ -2258,6 +2346,66 @@ export default function IndusIndHLLAP({
       return { ...merged, ...computeSyncedSection9State(merged) };
     });
   };
+
+  // Helper to update Section 10 (C23 Declaration)
+  const updateSection10 = (patch: Record<string, any>) => {
+    setFields((prev: any) => {
+      const merged = { ...prev, ...patch };
+      return { ...merged, ...computeSyncedSection10State(merged) };
+    });
+  };
+
+  // Section 10 Validation Rules & Soft Warnings (C23 Declaration)
+  const { section10Errors, section10Warnings } = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const warns: Record<string, string> = {};
+    const c1 = Boolean(fields.indusDeclConfirm1);
+    const c2 = Boolean(fields.indusDeclConfirm2);
+    const c3 = Boolean(fields.indusDeclConfirm3);
+    if (!c1 || !c2 || !c3) {
+      errs.confirmations = 'Confirm all three declaration statements before exporting';
+    }
+    const mode = fields.indusValuationMode === 'flat' ? 'flat' : 'land_building';
+    const activeFMV8 =
+      mode === 'flat'
+        ? fields.indus8bNA
+          ? 0
+          : Math.round(toNum0(fields.indusPropertyFMVFlatNum))
+        : fields.indus8aNA
+        ? 0
+        : Math.round(toNum0(fields.indusTotalFMV8aNum));
+    const declFMV = Math.round(toNum0(fields.indusDeclFMVNum));
+    if (declFMV <= 0) {
+      errs.fmv = 'Total Fair Market Value (4) must be greater than Rs. 0/- before exporting';
+      if (fields.indusDeclFMVEditOn) {
+        warns.fmvZeroOverride = 'Declared FMV is overridden to Rs. 0/- — verify before export.';
+      }
+    }
+    if (fields.indusDeclFMVEditOn && declFMV !== activeFMV8) {
+      warns.fmvMismatch = `Differs from Section 8 FMV ('Rs. ${formatIndianWhole(activeFMV8)}/-') — verify before export`;
+    }
+    const wordsStr = String(fields.indusFMVWords ?? '').trim();
+    if (fields.indusDeclFMVWordsEditOn) {
+      if (wordsStr.length < 10) {
+        errs.fmvWords = 'Amount in words must be at least 10 characters.';
+      }
+      warns.wordsOverride = `Manual words override active — verify match with Rs. ${formatIndianWhole(declFMV)}/-`;
+    }
+    return { section10Errors: errs, section10Warnings: warns };
+  }, [
+    fields.indusDeclConfirm1,
+    fields.indusDeclConfirm2,
+    fields.indusDeclConfirm3,
+    fields.indusValuationMode,
+    fields.indus8aNA,
+    fields.indus8bNA,
+    fields.indusTotalFMV8aNum,
+    fields.indusPropertyFMVFlatNum,
+    fields.indusDeclFMVNum,
+    fields.indusDeclFMVEditOn,
+    fields.indusDeclFMVWordsEditOn,
+    fields.indusFMVWords,
+  ]);
 
   // Section 8 Validation Rules & Soft Warnings (C14–C20)
   const { section8Errors, section8Warnings } = useMemo(() => {
@@ -2936,6 +3084,14 @@ export default function IndusIndHLLAP({
       });
       return;
     }
+    const errKeys10 = Object.keys(section10Errors);
+    if (errKeys10.length > 0) {
+      setMessage({
+        text: `Please fix Section 10 validation error(s): ${section10Errors[errKeys10[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
     if (!confirm('Are you sure you want to submit this report for verification?')) return;
     setSubmitting(true);
     try {
@@ -3003,6 +3159,14 @@ export default function IndusIndHLLAP({
   };
 
   const handleDownloadPDF = async () => {
+    const errKeys10 = Object.keys(section10Errors);
+    if (errKeys10.length > 0) {
+      setMessage({
+        text: section10Errors[errKeys10[0]],
+        type: 'error',
+      });
+      return;
+    }
     try {
       const pdfBytes = await compilePdfBytes();
       const blob = new Blob([pdfBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
@@ -9199,20 +9363,193 @@ export default function IndusIndHLLAP({
             </div>
           </Section>
 
-          {/* Section 10: Declaration & Signature */}
-          <Section id="section-10" title="Declaration & Signature" number={10}>
+          {/* Section 10: Declaration : (C23 Light Sand) & Sign-off */}
+          <Section id="section-10" title="Declaration :" number={10}>
             <div className="space-y-4">
-              <div className="border p-4 rounded bg-slate-50 space-y-2 text-sm text-slate-700 leading-relaxed text-justify">
-                <p className="font-semibold">I/We hereby declare that :</p>
-                <p>(1) The property was inspected by me/us</p>
-                <p>(2) I/We have no direct or Indirect Interest in the property valued</p>
-                <p>(3) The information furnished above is true and correct to my/our knowledge</p>
-                <p className="font-bold text-slate-900">
-                  (4) Total Fair Market Value of the property is {fields.indusTotalFMVLandBldg || 'Rs.0/-'}
-                </p>
-                <p className="italic text-slate-600 font-medium">
-                  {fields.indusFMVWords || ''}
-                </p>
+              {/* C23: Light Sand Container */}
+              <div className="rounded-lg border border-[#C4A035] border-l-4 bg-[#F3E5AB] p-4 md:p-5 space-y-4 print:bg-white print:border-black print:break-inside-avoid">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C4A035]/60 pb-2">
+                  <h4 className="text-sm font-bold text-[#111827]">Declaration :</h4>
+                  {!isReadOnly && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const allChecked =
+                          Boolean(fields.indusDeclConfirm1) &&
+                          Boolean(fields.indusDeclConfirm2) &&
+                          Boolean(fields.indusDeclConfirm3);
+                        updateSection10({
+                          indusDeclConfirm1: !allChecked,
+                          indusDeclConfirm2: !allChecked,
+                          indusDeclConfirm3: !allChecked,
+                        });
+                      }}
+                      className="text-xs font-semibold px-2.5 py-1 rounded border border-[#C4A035] bg-white text-[#111827] hover:bg-[#FEFCE8] cursor-pointer print:hidden"
+                    >
+                      {fields.indusDeclConfirm1 && fields.indusDeclConfirm2 && fields.indusDeclConfirm3
+                        ? 'Uncheck all declarations'
+                        : 'Check all declarations'}
+                    </button>
+                  )}
+                </div>
+
+                <p className="text-sm font-medium text-[#111827]">I/We hereby declare that :</p>
+
+                {/* Required Confirmation Checkboxes (1)-(3) */}
+                <div className="space-y-2.5">
+                  {(
+                    [
+                      {
+                        key: 'indusDeclConfirm1',
+                        text: '(1) The property was inspected by me/us',
+                      },
+                      {
+                        key: 'indusDeclConfirm2',
+                        text: '(2) I/We have no direct or Indirect Interest in the property valued',
+                      },
+                      {
+                        key: 'indusDeclConfirm3',
+                        text: '(3) The information furnished above is true and correct to my/our knowledge',
+                      },
+                    ] as const
+                  ).map((clause) => (
+                    <label
+                      key={clause.key}
+                      className="flex items-start gap-2.5 rounded border border-[#C4A035]/50 bg-white/70 px-3 py-2 text-sm text-[#111827] cursor-pointer hover:bg-white transition-colors"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={Boolean(fields[clause.key])}
+                        disabled={isReadOnly}
+                        onChange={(e) => updateSection10({ [clause.key]: e.target.checked })}
+                        className="mt-0.5 h-4 w-4 accent-[#16A34A] shrink-0 print:hidden"
+                      />
+                      <span className="leading-snug">{clause.text}</span>
+                    </label>
+                  ))}
+                  {section10Errors.confirmations && (
+                    <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded px-3 py-1.5 print:hidden">
+                      {section10Errors.confirmations}
+                    </p>
+                  )}
+                </div>
+
+                {/* Emphasized Two-Row FMV Summary Box: R116 + R117 */}
+                <div className="rounded-md border border-[#C4A035] bg-white/80 p-3.5 space-y-3">
+                  {/* R116: (4) Total Fair Market Value */}
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="text-sm font-bold text-[#111827]">
+                        (4) Total Fair Market Value of the property is
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusDeclFMVEditOn)}
+                        disabled={isReadOnly}
+                        showReset={Boolean(fields.indusDeclFMVEditOn)}
+                        ariaLabel="Toggle manual override for declared Fair Market Value"
+                        onToggle={(next) => updateSection10({ indusDeclFMVEditOn: next })}
+                        onReset={() => updateSection10({ indusDeclFMVEditOn: false })}
+                      />
+                    </div>
+                    <IndusPrefillFieldWrapper
+                      id="indus-decl-fmv-wrapper"
+                      locked={!fields.indusDeclFMVEditOn}
+                      editOn={Boolean(fields.indusDeclFMVEditOn)}
+                      tooltip={
+                        fields.indusValuationMode === 'flat'
+                          ? 'Prefill from section 8b, "Fair market value of the of the property Rs."'
+                          : 'Prefill from section 8a, "Fair market value of the of the property (Land & Building):"'
+                      }
+                    >
+                      <div className="flex items-center w-full gap-2">
+                        <div className="flex items-center flex-1 min-w-0">
+                          <span className="inline-flex items-center h-[38px] px-2.5 rounded-l border border-r-0 border-[#D1D5DB] bg-[#F3F4F6] text-xs font-semibold text-[#374151]">
+                            Rs.
+                          </span>
+                          <input
+                            type="number"
+                            min={0}
+                            step="1"
+                            readOnly={!fields.indusDeclFMVEditOn || isReadOnly}
+                            value={fields.indusDeclFMVNum ?? 0}
+                            onChange={(e) =>
+                              updateSection10({ indusDeclFMVNum: Math.round(toNum0(e.target.value)) })
+                            }
+                            className={`flex-1 min-w-0 h-[38px] border px-3 text-sm font-bold text-right focus:outline-none ${
+                              fields.indusDeclFMVEditOn && !isReadOnly
+                                ? 'bg-white border-[#16A34A] text-[#111827]'
+                                : 'bg-[#F9FAFB] border-[#D1D5DB] text-[#111827]'
+                            }`}
+                          />
+                          <span className="inline-flex items-center h-[38px] px-2.5 rounded-r border border-l-0 border-[#D1D5DB] bg-[#F3F4F6] text-xs font-semibold text-[#374151]">
+                            /-
+                          </span>
+                        </div>
+                        <span className="text-xs font-semibold text-[#374151] whitespace-nowrap shrink-0">
+                          Rs. {formatIndianWhole(fields.indusDeclFMVNum)}/-
+                        </span>
+                      </div>
+                    </IndusPrefillFieldWrapper>
+                    {section10Errors.fmv && (
+                      <p className="text-xs font-semibold text-red-700 print:hidden">{section10Errors.fmv}</p>
+                    )}
+                    {section10Warnings.fmvMismatch && (
+                      <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 print:hidden">
+                        {section10Warnings.fmvMismatch}
+                      </p>
+                    )}
+                    {section10Warnings.fmvZeroOverride && (
+                      <p className="text-xs font-semibold text-amber-800 print:hidden">
+                        {section10Warnings.fmvZeroOverride}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* R117: Amount in Words (Parenthesized Indian Currency Words) */}
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="text-xs font-semibold text-[#374151]">
+                        Amount in words (Indian currency format)
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusDeclFMVWordsEditOn)}
+                        disabled={isReadOnly}
+                        showReset={Boolean(fields.indusDeclFMVWordsEditOn)}
+                        ariaLabel="Toggle manual override for declared FMV in words"
+                        onToggle={(next) => updateSection10({ indusDeclFMVWordsEditOn: next })}
+                        onReset={() => updateSection10({ indusDeclFMVWordsEditOn: false })}
+                      />
+                    </div>
+                    <IndusPrefillFieldWrapper
+                      id="indus-decl-fmv-words-wrapper"
+                      locked={!fields.indusDeclFMVWordsEditOn}
+                      editOn={Boolean(fields.indusDeclFMVWordsEditOn)}
+                      tooltip='Auto calculating from toIndianCurrencyWords(Declaration "(4) Total Fair Market Value of the property is")'
+                    >
+                      <IndusAutoTextarea
+                        id="indus-decl-fmv-words"
+                        minRows={2}
+                        readOnly={!fields.indusDeclFMVWordsEditOn || isReadOnly}
+                        value={fields.indusFMVWords || ''}
+                        placeholder="(Rupees Zero Only)"
+                        onChange={(val) => updateSection10({ indusFMVWords: val })}
+                        className={`w-full rounded border px-3 py-2 text-sm font-bold resize-y focus:outline-none ${
+                          fields.indusDeclFMVWordsEditOn && !isReadOnly
+                            ? 'bg-white border-[#16A34A] text-[#111827]'
+                            : 'bg-[#F9FAFB] border-[#D1D5DB] text-[#111827]'
+                        }`}
+                      />
+                    </IndusPrefillFieldWrapper>
+                    {section10Errors.fmvWords && (
+                      <p className="text-xs font-semibold text-red-700 print:hidden">{section10Errors.fmvWords}</p>
+                    )}
+                    {section10Warnings.wordsOverride && (
+                      <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 print:hidden">
+                        {section10Warnings.wordsOverride}
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
@@ -9232,7 +9569,7 @@ export default function IndusIndHLLAP({
                 </Field>
               </div>
             </div>
-          
+
             <SignatureStampControl
               fields={fields}
               handleChange={updateField}
