@@ -378,6 +378,287 @@ function computeSyncedSection4State(next: Record<string, any>) {
   };
 }
 
+// Section 5 (C07-C11) Constants & Helpers
+const INDUS_DIRECTIONS = ['East', 'West', 'North', 'South'] as const;
+const INDUS_LAND_USE_OPTIONS = ['Residential', 'Commercial', 'Industrial', 'Agriculture', 'NA'] as const;
+const INDUS_INFRA_OPTIONS = ['Residential-developed', 'Commercial-developed', 'Mixed-developed'] as const;
+const INDUS_LOCALITY_NATURE_OPTIONS = ['Developed', 'Developing', 'Under Developed'] as const;
+const INDUS_LOCALITY_CLASS_OPTIONS = ['Posh', 'Upper Middle Class', 'Middle Class', 'Lower Middle Class'] as const;
+const INDUS_LOCATION_LIMIT_OPTIONS = ['B.D.A. Limit', 'Nagar Nigam', 'Municipal Limit', 'Gram Panchayat'] as const;
+const INDUS_ELECTRICITY_OPTIONS = ['Residential', 'Commercial'] as const;
+const INDUS_PROPERTY_TYPE_OPTIONS = ['Residential', 'Commercial', 'Industrial', 'Land'] as const;
+const INDUS_FLOOR_USAGE_OPTIONS = ['Residential', 'Commercial', 'Parking', 'Storage', 'Vacant'] as const;
+const INDUS_STRUCTURE_TYPE_OPTIONS = ['RCC Framed', 'Load Bearing', 'Mixed'] as const;
+const INDUS_RATING_OPTIONS = ['Good', 'Fair', 'Average', 'Poor'] as const;
+const INDUS_AMENITIES_OPTIONS = [
+  'Municipal Water',
+  'Borewell',
+  'Overhead Tank',
+  'Electricity',
+  'Sewerage / Septic Tank',
+  'Boundary Wall',
+  'Parking',
+  'Lift',
+  '24x7 Security',
+  'Power Backup',
+] as const;
+
+function stripIndusPlaceholderSlash(v: unknown): string {
+  const s = String(v ?? '').trim();
+  if (!s) return '';
+  if (/^(yes\s*\/\s*no)$/i.test(s)) return '';
+  if (s.includes('/') && /(residential|developed|posh|good|rcc framed|b\.d\.a\. limit)/i.test(s)) return '';
+  return s;
+}
+
+function cleanIndusCount(v: unknown): string {
+  const s = String(v ?? '').trim();
+  if (!s || s === '`') return '';
+  const n = parseInt(s.replace(/[^\d]/g, ''), 10);
+  return Number.isNaN(n) || n < 0 ? '' : String(n);
+}
+
+function cleanIndusYearsNum(v: unknown): string {
+  const s = String(v ?? '').trim();
+  if (!s || /^n\/?\.?a\.?$/i.test(s)) return '';
+  const match = s.match(/\d+/);
+  return match ? String(Math.max(0, parseInt(match[0], 10))) : '';
+}
+
+function formatIndusYearsExport(v: unknown, isNA: boolean): string {
+  if (isNA) return 'N.A.';
+  const n = cleanIndusYearsNum(v);
+  return n ? `${n}-Years` : '';
+}
+
+function authorityLimitMap(auth: string): string {
+  const a = String(auth ?? '').toLowerCase();
+  if (!a || /^n\/?\.?a\.?$/i.test(a.trim())) return '';
+  if (a.includes('bda')) return 'B.D.A. Limit';
+  if (a.includes('municipal corporation') || a.includes('bmc') || a.includes('cmc') || a.includes('nagar nigam')) {
+    return 'Nagar Nigam';
+  }
+  if (a.includes('municipality') || a.includes('nac')) return 'Municipal Limit';
+  if (a.includes('gram panchayat')) return 'Gram Panchayat';
+  return '';
+}
+
+function extractPlotAndKhataFrom3B(legalAddr: string): string {
+  const s = String(legalAddr ?? '').trim();
+  if (!s || /^n\/?\.?a\.?$/i.test(s)) return '';
+  const parts: string[] = [];
+  const khataMatch = s.match(/(?:khata|kh|survey|sur)\s*\.?\s*no\.?\s*[-:]?\s*([^,]+)/i);
+  const plotMatch = s.match(/plot\s*no\.?\s*[-:]?\s*([^,]+)/i);
+  if (khataMatch) parts.push(khataMatch[0].trim());
+  if (plotMatch) parts.push(plotMatch[0].trim());
+  return parts.join(', ');
+}
+
+function computeIndusBoundaryMatch(state: Record<string, any>): {
+  match: '' | 'Yes' | 'No';
+  hasPartialWarning: boolean;
+} {
+  let anyEntered = false;
+  let allStrict = true;
+  let anyPartialDiff = false;
+
+  for (const dir of INDUS_DIRECTIONS) {
+    const docNA = Boolean(state[`indusBoundary${dir}DocNA`]);
+    const d = docNA ? '' : String(state[`indusBoundary${dir}Doc`] ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const s = String(state[`indusBoundary${dir}Site`] ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (d || s) anyEntered = true;
+    if (!docNA && (d || s)) {
+      if (d !== s) {
+        allStrict = false;
+        if (d && s && (d.includes(s) || s.includes(d))) {
+          anyPartialDiff = true;
+        }
+      }
+    }
+  }
+
+  if (!anyEntered) return { match: '', hasPartialWarning: false };
+  return {
+    match: allStrict ? 'Yes' : 'No',
+    hasPartialWarning: !allStrict && anyPartialDiff,
+  };
+}
+
+function getDefaultIndusFloors(rawFloors?: any[]): any[] {
+  const defaults = [
+    { floor: 'Basement', included: false, isCustomFloor: false },
+    { floor: 'Ground Floor', included: true, isCustomFloor: false },
+    { floor: 'First Floor', included: true, isCustomFloor: false },
+    { floor: '2nd Floor', included: true, isCustomFloor: false },
+  ];
+  if (!Array.isArray(rawFloors) || rawFloors.length === 0) {
+    return defaults.map((d) => ({
+      floor: d.floor,
+      included: d.included,
+      isCustomFloor: d.isCustomFloor,
+      rooms: '',
+      kitchens: '',
+      bathrooms: '',
+      halls: '',
+      usage: '',
+      usageNA: false,
+      usageEditOn: false,
+      usageCustomMode: false,
+      usageCustomText: '',
+    }));
+  }
+  return rawFloors.map((f: any) => {
+    const rawFloor = String(f.floor ?? '').trim();
+    const usageRaw = String(f.usage ?? '').trim();
+    return {
+      floor: rawFloor,
+      included: f.included !== undefined ? Boolean(f.included) : true,
+      isCustomFloor: Boolean(f.isCustomFloor),
+      rooms: cleanIndusCount(f.rooms),
+      kitchens: cleanIndusCount(f.kitchens),
+      bathrooms: cleanIndusCount(f.bathrooms),
+      halls: cleanIndusCount(f.halls),
+      usage: /^n\/?\.?a\.?$/i.test(usageRaw) ? 'N.A.' : usageRaw,
+      usageNA: Boolean(f.usageNA) || /^n\/?\.?a\.?$/i.test(usageRaw),
+      usageEditOn: Boolean(f.usageEditOn),
+      usageCustomMode: Boolean(f.usageCustomMode),
+      usageCustomText: f.usageCustomText || '',
+    };
+  });
+}
+
+function getStructureBaseLife(structureType: string): number {
+  const s = String(structureType ?? '').toLowerCase();
+  if (s.includes('load bearing')) return 45;
+  if (s.includes('mixed')) return 50;
+  return 60;
+}
+
+/** Single-pass sync for Section 5 (C07-C11) */
+function computeSyncedSection5State(next: Record<string, any>) {
+  const patch: Record<string, any> = {};
+
+  // 5.A Boundaries copy
+  for (const dir of INDUS_DIRECTIONS) {
+    const docNA = Boolean(next[`indusBoundary${dir}DocNA`]);
+    const sameDoc = Boolean(next[`indusBoundary${dir}SameAsDoc`]);
+    const editOn = Boolean(next[`indusBoundary${dir}SiteEditOn`]);
+    if (docNA) {
+      patch[`indusBoundary${dir}Doc`] = 'N.A.';
+    }
+    if (sameDoc && !editOn && !docNA) {
+      patch[`indusBoundary${dir}Site`] = String(next[`indusBoundary${dir}Doc`] ?? '').trim();
+    }
+  }
+
+  const mergedForMatch = { ...next, ...patch };
+  const matchEval = computeIndusBoundaryMatch(mergedForMatch);
+
+  // 5.B Matching & Remarks
+  const matchNA = Boolean(next.indusBoundariesMatchingNA);
+  const remarksNA = Boolean(next.indusBoundariesRemarksNA);
+  const nextMatch = matchNA
+    ? 'N.A.'
+    : !next.indusBoundariesMatchingEditOn
+      ? matchEval.match
+      : String(next.indusBoundariesMatching ?? '');
+  patch.indusBoundariesMatching = nextMatch;
+
+  patch.indusBoundariesRemarks = remarksNA
+    ? 'N.A.'
+    : !next.indusBoundariesRemarksEditOn
+      ? nextMatch === 'Yes'
+        ? 'Boundary matching as per document'
+        : nextMatch === 'No'
+          ? 'Boundary mismatch observed — specify side'
+          : ''
+      : String(next.indusBoundariesRemarks ?? '');
+
+  // 5.C Plot details extraction from 3.B
+  const plotDocNA = Boolean(next.indusPlotDetailsDocNA);
+  patch.indusPlotDetailsDoc = plotDocNA
+    ? 'N.A.'
+    : next.indusPlotDetailsExtract3B && !next.indusPlotDetailsDocEditOn
+      ? extractPlotAndKhataFrom3B(next.indusPropertyAddressLegal || '')
+      : String(next.indusPlotDetailsDoc ?? '');
+
+  // 5.E Approved Land/Building Use from 4.D
+  const landUseNA = Boolean(next.indusApprovedLandUseNA);
+  if (landUseNA) {
+    patch.indusApprovedLandUse = 'NA';
+  } else if (!next.indusApprovedLandUseEditOn) {
+    const u4D = String(next.indusApprovedUsage ?? '').trim();
+    if (u4D && (INDUS_LAND_USE_OPTIONS as readonly string[]).includes(u4D)) {
+      patch.indusApprovedLandUse = u4D;
+    } else if (/^n\/?\.?a\.?$/i.test(u4D)) {
+      patch.indusApprovedLandUse = 'NA';
+    }
+  }
+
+  // 5.I Property Location from 4.A Approving Authority
+  if (!next.indusPropertyLocationLimitEditOn) {
+    const mapped = authorityLimitMap(next.indusLayoutAuthority || '');
+    if (mapped) {
+      patch.indusPropertyLocationLimit = mapped;
+    }
+  }
+
+  // 5.L Type of Property from 4.E
+  if (!next.indusTypeOfPropertyEditOn) {
+    const u4E = String(next.indusUsageAtSite ?? '').trim();
+    if (['Residential', 'Commercial', 'Industrial'].includes(u4E)) {
+      patch.indusTypeOfProperty = u4E;
+    }
+  }
+
+  // 5.M Floor usage prefill from 4.E
+  const u4EForFloor = String(next.indusUsageAtSite ?? '').trim();
+  const floors: any[] = Array.isArray(next.indusFloorDescriptionItems)
+    ? next.indusFloorDescriptionItems
+    : [];
+  patch.indusFloorDescriptionItems = floors.map((f) => {
+    if (!f.included) return f;
+    if (f.usageNA) return { ...f, usage: 'N.A.' };
+    if (!f.usageEditOn && u4EForFloor && !/^n\/?\.?a\.?$/i.test(u4EForFloor)) {
+      return { ...f, usage: u4EForFloor };
+    }
+    return f;
+  });
+
+  // 5.Q Age & Residual Age
+  const ageNA = Boolean(next.indusAgeOfPropertyNA);
+  const resNA = ageNA ? true : Boolean(next.indusResidualAgeNA);
+  const baseLife = getStructureBaseLife(next.indusTypeOfStructure || '');
+  patch.indusResidualAgeNA = resNA;
+  if (ageNA) {
+    patch.indusAgeOfProperty = 'N.A.';
+  }
+  if (resNA) {
+    patch.indusResidualAge = 'N.A.';
+  } else if (!next.indusResidualAgeEditOn) {
+    const ageNum = cleanIndusYearsNum(next.indusAgeOfProperty);
+    patch.indusResidualAge = ageNum ? String(Math.max(0, baseLife - parseInt(ageNum, 10))) : '';
+  }
+
+  // 5.R Amenities
+  const amenNA = Boolean(next.indusAmenitiesNA);
+  const selAmen: string[] = Array.isArray(next.indusSelectedAmenities)
+    ? next.indusSelectedAmenities
+    : [];
+  patch.indusAmenities = amenNA
+    ? 'N.A.'
+    : !next.indusAmenitiesEditOn
+      ? [
+          ...selAmen.filter(Boolean),
+          ...(next.indusAmenitiesOtherChecked && String(next.indusAmenitiesOtherText ?? '').trim()
+            ? [String(next.indusAmenitiesOtherText).trim()]
+            : []),
+        ].join(', ')
+      : String(next.indusAmenities ?? '');
+
+  return patch;
+}
+
 /** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
 function IndusEditSwitch({
   checked,
@@ -1009,39 +1290,84 @@ export default function IndusIndHLLAP({
         };
       })(),
 
-      // 5 Physical
-      indusBoundaryEastDoc: raw.indusBoundaryEastDoc || prefill?.boundaryEast || '',
-      indusBoundaryEastSite: raw.indusBoundaryEastSite || prefill?.boundaryEast || '',
-      indusBoundaryWestDoc: raw.indusBoundaryWestDoc || prefill?.boundaryWest || '',
-      indusBoundaryWestSite: raw.indusBoundaryWestSite || prefill?.boundaryWest || '',
-      indusBoundaryNorthDoc: raw.indusBoundaryNorthDoc || prefill?.boundaryNorth || '',
-      indusBoundaryNorthSite: raw.indusBoundaryNorthSite || prefill?.boundaryNorth || '',
-      indusBoundarySouthDoc: raw.indusBoundarySouthDoc || prefill?.boundarySouth || '',
-      indusBoundarySouthSite: raw.indusBoundarySouthSite || prefill?.boundarySouth || '',
-      indusBoundariesMatching: raw.indusBoundariesMatching || 'Yes',
-      indusBoundariesRemarks: raw.indusBoundariesRemarks || '',
-      indusPlotDetailsDoc: raw.indusPlotDetailsDoc || '',
-      indusPlotDemarcated: raw.indusPlotDemarcated || 'Yes',
-      indusApprovedLandUse: raw.indusApprovedLandUse || '',
-      indusSurroundingInfrastructure: raw.indusSurroundingInfrastructure || '',
-      indusNatureOfLocality: raw.indusNatureOfLocality || '',
-      indusClassOfLocality: raw.indusClassOfLocality || '',
-      indusPropertyLocationLimit: raw.indusPropertyLocationLimit || '',
-      indusDistanceFromOffice: raw.indusDistanceFromOffice || '',
-      indusElectricityConnection: raw.indusElectricityConnection || '',
-      indusTypeOfProperty: raw.indusTypeOfProperty || '',
+      // 5 Physical Details (C07-C11)
+      ...(() => {
+        const bInit: Record<string, any> = {};
+        for (const dir of INDUS_DIRECTIONS) {
+          const dVal = String(raw[`indusBoundary${dir}Doc`] ?? (prefill as any)?.[`boundary${dir}`] ?? '').trim();
+          const sVal = String(raw[`indusBoundary${dir}Site`] ?? (prefill as any)?.[`boundary${dir}`] ?? '').trim();
+          const dNA = Boolean(raw[`indusBoundary${dir}DocNA`]) || /^n\/?\.?a\.?$/i.test(dVal);
+          bInit[`indusBoundary${dir}DocNA`] = dNA;
+          bInit[`indusBoundary${dir}Doc`] = dNA ? 'N.A.' : dVal;
+          bInit[`indusBoundary${dir}SameAsDoc`] = Boolean(raw[`indusBoundary${dir}SameAsDoc`]);
+          bInit[`indusBoundary${dir}SiteEditOn`] = Boolean(raw[`indusBoundary${dir}SiteEditOn`]);
+          bInit[`indusBoundary${dir}Site`] = sVal;
+        }
+        const rawFloors = getDefaultIndusFloors(raw.indusFloorDescriptionItems);
+        const ageRaw = String(raw.indusAgeOfProperty ?? '');
+        const ageNA = Boolean(raw.indusAgeOfPropertyNA) || /^n\/?\.?a\.?$/i.test(ageRaw.trim());
+        const resRaw = String(raw.indusResidualAge ?? '');
+        const resNA = ageNA || Boolean(raw.indusResidualAgeNA) || /^n\/?\.?a\.?$/i.test(resRaw.trim());
+        const base5 = {
+          ...bInit,
+          indusCopyAllBoundaries: Boolean(raw.indusCopyAllBoundaries),
+          indusBoundariesMatching: stripIndusPlaceholderSlash(raw.indusBoundariesMatching),
+          indusBoundariesMatchingNA: Boolean(raw.indusBoundariesMatchingNA),
+          indusBoundariesMatchingEditOn: Boolean(raw.indusBoundariesMatchingEditOn),
+          indusBoundariesRemarks: String(raw.indusBoundariesRemarks ?? '').trim(),
+          indusBoundariesRemarksNA: Boolean(raw.indusBoundariesRemarksNA),
+          indusBoundariesRemarksEditOn: Boolean(raw.indusBoundariesRemarksEditOn),
 
-      indusFloorDescriptionItems: raw.indusFloorDescriptionItems || [
-        { floor: 'Ground Floor', rooms: '', kitchens: '', bathrooms: '', halls: '', usage: 'Residential' },
-      ],
+          indusPlotDetailsDoc: String(raw.indusPlotDetailsDoc ?? '').trim(),
+          indusPlotDetailsDocNA: Boolean(raw.indusPlotDetailsDocNA),
+          indusPlotDetailsExtract3B: Boolean(raw.indusPlotDetailsExtract3B),
+          indusPlotDetailsDocEditOn: Boolean(raw.indusPlotDetailsDocEditOn),
 
-      indusTypeOfStructure: raw.indusTypeOfStructure || '',
-      indusInteriorsFinishing: raw.indusInteriorsFinishing || '',
-      indusExteriorsFinishing: raw.indusExteriorsFinishing || '',
-      indusMaintenanceLevel: raw.indusMaintenanceLevel || '',
-      indusAgeOfProperty: raw.indusAgeOfProperty || '',
-      indusResidualAge: raw.indusResidualAge || '',
-      indusAmenities: raw.indusAmenities || '',
+          indusPlotDemarcated: stripIndusPlaceholderSlash(raw.indusPlotDemarcated),
+          indusApprovedLandUse: stripIndusPlaceholderSlash(raw.indusApprovedLandUse),
+          indusApprovedLandUseNA: Boolean(raw.indusApprovedLandUseNA) || String(raw.indusApprovedLandUse ?? '').trim().toUpperCase() === 'NA',
+          indusApprovedLandUseEditOn: Boolean(raw.indusApprovedLandUseEditOn),
+          indusSurroundingInfrastructure: stripIndusPlaceholderSlash(raw.indusSurroundingInfrastructure),
+          indusNatureOfLocality: stripIndusPlaceholderSlash(raw.indusNatureOfLocality),
+          indusClassOfLocality: stripIndusPlaceholderSlash(raw.indusClassOfLocality),
+          indusPropertyLocationLimit: stripIndusPlaceholderSlash(raw.indusPropertyLocationLimit),
+          indusPropertyLocationLimitEditOn: Boolean(raw.indusPropertyLocationLimitEditOn),
+          indusPropertyLocationLimitCustomMode: Boolean(raw.indusPropertyLocationLimitCustomMode),
+          indusPropertyLocationLimitCustomText: raw.indusPropertyLocationLimitCustomText || '',
+          indusDistanceFromOffice: String(raw.indusDistanceFromOffice ?? '').trim(),
+          indusElectricityConnection: stripIndusPlaceholderSlash(raw.indusElectricityConnection),
+          indusElectricityConnectionNA: Boolean(raw.indusElectricityConnectionNA),
+          indusTypeOfProperty: stripIndusPlaceholderSlash(raw.indusTypeOfProperty),
+          indusTypeOfPropertyEditOn: Boolean(raw.indusTypeOfPropertyEditOn),
+          indusTypeOfPropertyCustomMode: Boolean(raw.indusTypeOfPropertyCustomMode),
+          indusTypeOfPropertyCustomText: raw.indusTypeOfPropertyCustomText || '',
+
+          indusFloorDescriptionItems: rawFloors,
+
+          indusTypeOfStructure: stripIndusPlaceholderSlash(raw.indusTypeOfStructure),
+          indusTypeOfStructureNA: Boolean(raw.indusTypeOfStructureNA),
+          indusTypeOfStructureCustomMode: Boolean(raw.indusTypeOfStructureCustomMode),
+          indusTypeOfStructureCustomText: raw.indusTypeOfStructureCustomText || '',
+          indusInteriorsFinishing: stripIndusPlaceholderSlash(raw.indusInteriorsFinishing),
+          indusInteriorsFinishingNA: Boolean(raw.indusInteriorsFinishingNA),
+          indusExteriorsFinishing: stripIndusPlaceholderSlash(raw.indusExteriorsFinishing),
+          indusExteriorsFinishingNA: Boolean(raw.indusExteriorsFinishingNA),
+          indusMaintenanceLevel: stripIndusPlaceholderSlash(raw.indusMaintenanceLevel),
+          indusMaintenanceLevelNA: Boolean(raw.indusMaintenanceLevelNA),
+          indusAgeOfProperty: ageNA ? 'N.A.' : cleanIndusYearsNum(ageRaw),
+          indusAgeOfPropertyNA: ageNA,
+          indusResidualAge: resNA ? 'N.A.' : cleanIndusYearsNum(resRaw),
+          indusResidualAgeNA: resNA,
+          indusResidualAgeEditOn: Boolean(raw.indusResidualAgeEditOn),
+          indusSelectedAmenities: Array.isArray(raw.indusSelectedAmenities) ? raw.indusSelectedAmenities : [],
+          indusAmenitiesOtherChecked: Boolean(raw.indusAmenitiesOtherChecked),
+          indusAmenitiesOtherText: raw.indusAmenitiesOtherText || '',
+          indusAmenitiesNA: Boolean(raw.indusAmenitiesNA),
+          indusAmenitiesEditOn: Boolean(raw.indusAmenitiesEditOn),
+          indusAmenities: String(raw.indusAmenities ?? '').trim(),
+        };
+        return base5;
+      })(),
 
       // 6 Occupancy
       indusOccupancyStatus: raw.indusOccupancyStatus || '',
@@ -1181,16 +1507,99 @@ export default function IndusIndHLLAP({
     });
   };
 
-  // Helper to update Section 4 (C05 & C06) cleanly with single-pass sync
+  // Helper to update Section 4 (C05 & C06) cleanly with single-pass sync (+ propagate to Section 5)
   const updateSection4 = (patch: Record<string, any>) => {
+    setFields((prev: any) => {
+      const m4 = { ...prev, ...patch };
+      const after4 = { ...m4, ...computeSyncedSection4State(m4) };
+      return {
+        ...after4,
+        ...computeSyncedSection5State(after4),
+      };
+    });
+  };
+
+  // Helper to update Section 5 (C07-C11) cleanly with single-pass sync
+  const updateSection5 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
       const merged = { ...prev, ...patch };
       return {
         ...merged,
-        ...computeSyncedSection4State(merged),
+        ...computeSyncedSection5State(merged),
       };
     });
   };
+
+  // Section 5 Validation Rules & Soft Warnings (C07-C11)
+  const { section5Errors, section5Warnings, boundaryMatchMeta } = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const warns: Record<string, string> = {};
+    const meta = computeIndusBoundaryMatch(fields);
+
+    if (meta.hasPartialWarning) {
+      warns.boundaryPartial = 'Partial wording difference — review before confirming';
+    }
+
+    if (!fields.indusBoundariesMatchingNA && !['Yes', 'No'].includes(fields.indusBoundariesMatching)) {
+      errs.indusBoundariesMatching = 'Select Yes or No for Boundaries Matching (or mark N.A.).';
+    }
+    if (!fields.indusPlotDemarcated) errs.indusPlotDemarcated = 'Select Yes or No for Flat / Plot demarcated at site.';
+    if (!fields.indusApprovedLandUseNA && !fields.indusApprovedLandUse) {
+      errs.indusApprovedLandUse = 'Select Approved Land/Building Use (or mark N.A.).';
+    }
+    if (!fields.indusSurroundingInfrastructure) errs.indusSurroundingInfrastructure = 'Select surrounding infrastructure.';
+    if (!fields.indusNatureOfLocality) errs.indusNatureOfLocality = 'Select nature of locality.';
+    if (!fields.indusClassOfLocality) errs.indusClassOfLocality = 'Select class of locality.';
+    if (!String(fields.indusPropertyLocationLimit || '').trim()) {
+      errs.indusPropertyLocationLimit = fields.indusPropertyLocationLimitCustomMode
+        ? 'Enter custom property location.'
+        : 'Select property location.';
+    }
+    if (!fields.indusElectricityConnectionNA && !fields.indusElectricityConnection) {
+      errs.indusElectricityConnection = 'Select electricity connection type (or mark N.A.).';
+    }
+    if (!String(fields.indusTypeOfProperty || '').trim()) {
+      errs.indusTypeOfProperty = fields.indusTypeOfPropertyCustomMode
+        ? 'Enter custom property type.'
+        : 'Select type of property.';
+    }
+    if (!fields.indusTypeOfStructureNA && !String(fields.indusTypeOfStructure || '').trim()) {
+      errs.indusTypeOfStructure = fields.indusTypeOfStructureCustomMode
+        ? 'Enter custom structure type.'
+        : 'Select type of structure (or mark N.A.).';
+    }
+    if (!fields.indusInteriorsFinishingNA && !fields.indusInteriorsFinishing) {
+      errs.indusInteriorsFinishing = 'Select interiors finishing (or mark N.A.).';
+    }
+    if (!fields.indusExteriorsFinishingNA && !fields.indusExteriorsFinishing) {
+      errs.indusExteriorsFinishing = 'Select exteriors finishing (or mark N.A.).';
+    }
+    if (!fields.indusMaintenanceLevelNA && !fields.indusMaintenanceLevel) {
+      errs.indusMaintenanceLevel = 'Select maintenance level (or mark N.A.).';
+    }
+    if (!fields.indusAgeOfPropertyNA) {
+      const aNum = parseInt(cleanIndusYearsNum(fields.indusAgeOfProperty), 10);
+      if (!Number.isNaN(aNum) && aNum > 100) {
+        warns.indusAgeOfProperty = 'Age exceeds 100 years — please double-check.';
+      }
+    }
+    if (!fields.indusAmenitiesNA && fields.indusAmenitiesOtherChecked && !String(fields.indusAmenitiesOtherText || '').trim()) {
+      errs.indusAmenitiesOtherText = 'Enter the custom "Other" amenity name.';
+    }
+
+    const floors: any[] = Array.isArray(fields.indusFloorDescriptionItems) ? fields.indusFloorDescriptionItems : [];
+    floors.forEach((f, idx) => {
+      if (f.included && !f.usageNA && f.usageCustomMode && !String(f.usage || '').trim()) {
+        errs[`floor_${idx}_usage`] = `Enter custom usage for ${f.floor || `row ${idx + 1}`}.`;
+      }
+    });
+
+    if (String(fields.indusTypeOfProperty || '').trim() === 'Land') {
+      warns.landAssist = 'Property type is "Land" — consider marking building-only items (5.K, 5.M floors, 5.N–5.Q) as N.A.';
+    }
+
+    return { section5Errors: errs, section5Warnings: warns, boundaryMatchMeta: meta };
+  }, [fields]);
 
   // Section 4 Validation Rules (C05 & C06)
   const { section4Errors, section4Warnings } = useMemo(() => {
@@ -1334,13 +1743,14 @@ export default function IndusIndHLLAP({
     fields.indusDocOtherText,
   ]);
 
-  // Helper to update Section 3 fields and keep 3.A base, 3.A export, and locked 3.B in sync
+  // Helper to update Section 3 fields and keep 3.A base, 3.A export, locked 3.B, and 5.C snippet in sync
   const updateSection3 = (patch: Record<string, any>) => {
     setFields((prev: any) => {
-      const merged = { ...prev, ...patch };
+      const m3 = { ...prev, ...patch };
+      const after3 = { ...m3, ...computeSyncedSection3State(m3) };
       return {
-        ...merged,
-        ...computeSyncedSection3State(merged),
+        ...after3,
+        ...computeSyncedSection5State(after3),
       };
     });
   };
@@ -1688,6 +2098,14 @@ export default function IndusIndHLLAP({
     if (errKeys4.length > 0) {
       setMessage({
         text: `Please fix Section 4 validation error(s): ${section4Errors[errKeys4[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
+    const errKeys5 = Object.keys(section5Errors);
+    if (errKeys5.length > 0) {
+      setMessage({
+        text: `Please fix Section 5 validation error(s): ${section5Errors[errKeys5[0]]}`,
         type: 'error',
       });
       return;
@@ -4379,231 +4797,1392 @@ export default function IndusIndHLLAP({
             </div>
           </Section>
 
-          {/* Section 5: Physical Details */}
+          {/* Section 5: Physical Details (Containers C07–C11) */}
           <Section id="section-5" title="Physical Details" number={5}>
-            <div className="space-y-6">
-              {/* 5.A Boundaries Table */}
-              <div>
-                <h4 className="text-sm font-semibold text-slate-700 mb-2">5.A Boundaries on Site</h4>
-                <div className="overflow-x-auto border rounded">
-                  <table className="w-full text-sm">
-                    <thead className="bg-slate-100 border-b">
-                      <tr>
-                        <th className="p-2 text-left w-24">Direction</th>
-                        <th className="p-2 text-left">As per Documents</th>
-                        <th className="p-2 text-left">Actual at Site</th>
+            <div className="space-y-5">
+              {/* Container C07: A. Boundaries on Site — Light Orange (#FED7AA / #F97316) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                style={{ backgroundColor: '#FED7AA', border: '1px solid #F97316', borderLeftWidth: '4px' }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F97316]/40 pb-2">
+                  <span className="text-sm font-bold text-[#111827] uppercase tracking-wider">
+                    5.A Boundaries on Site
+                  </span>
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(fields.indusCopyAllBoundaries)}
+                      disabled={isReadOnly}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        const patch: Record<string, any> = { indusCopyAllBoundaries: checked };
+                        for (const dir of INDUS_DIRECTIONS) {
+                          patch[`indusBoundary${dir}SameAsDoc`] = checked;
+                          if (checked) patch[`indusBoundary${dir}SiteEditOn`] = false;
+                        }
+                        updateSection5(patch);
+                      }}
+                      className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                    />
+                    <span>Copy all &quot;As per documents&quot; to &quot;Actual at site&quot;</span>
+                  </label>
+                </div>
+
+                <div className="overflow-x-auto rounded-md border border-[#F97316]/60 bg-white/80">
+                  <table className="w-full text-left border-collapse min-w-[640px] text-xs">
+                    <thead>
+                      <tr className="bg-[#FFEDD5] border-b border-[#F97316]/60 text-[11px] font-bold uppercase tracking-wider text-[#111827]">
+                        <th className="p-2.5 border-r border-[#F97316]/40 w-[14%]">Directions</th>
+                        <th className="p-2.5 border-r border-[#F97316]/40 w-[43%]">As per documents</th>
+                        <th className="p-2.5 w-[43%]">Actual at site</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y">
-                      <tr>
-                        <td className="p-2 font-medium">East</td>
-                        <td className="p-2"><input type="text" className={inputCls} value={fields.indusBoundaryEastDoc} onChange={(e) => updateField('indusBoundaryEastDoc', e.target.value)} /></td>
-                        <td className="p-2"><input type="text" className={inputCls} value={fields.indusBoundaryEastSite} onChange={(e) => updateField('indusBoundaryEastSite', e.target.value)} /></td>
-                      </tr>
-                      <tr>
-                        <td className="p-2 font-medium">West</td>
-                        <td className="p-2"><input type="text" className={inputCls} value={fields.indusBoundaryWestDoc} onChange={(e) => updateField('indusBoundaryWestDoc', e.target.value)} /></td>
-                        <td className="p-2"><input type="text" className={inputCls} value={fields.indusBoundaryWestSite} onChange={(e) => updateField('indusBoundaryWestSite', e.target.value)} /></td>
-                      </tr>
-                      <tr>
-                        <td className="p-2 font-medium">North</td>
-                        <td className="p-2"><input type="text" className={inputCls} value={fields.indusBoundaryNorthDoc} onChange={(e) => updateField('indusBoundaryNorthDoc', e.target.value)} /></td>
-                        <td className="p-2"><input type="text" className={inputCls} value={fields.indusBoundaryNorthSite} onChange={(e) => updateField('indusBoundaryNorthSite', e.target.value)} /></td>
-                      </tr>
-                      <tr>
-                        <td className="p-2 font-medium">South</td>
-                        <td className="p-2"><input type="text" className={inputCls} value={fields.indusBoundarySouthDoc} onChange={(e) => updateField('indusBoundarySouthDoc', e.target.value)} /></td>
-                        <td className="p-2"><input type="text" className={inputCls} value={fields.indusBoundarySouthSite} onChange={(e) => updateField('indusBoundarySouthSite', e.target.value)} /></td>
-                      </tr>
+                    <tbody className="divide-y divide-[#F97316]/40">
+                      {INDUS_DIRECTIONS.map((dir) => {
+                        const docKey = `indusBoundary${dir}Doc`;
+                        const docNAKey = `indusBoundary${dir}DocNA`;
+                        const siteKey = `indusBoundary${dir}Site`;
+                        const sameKey = `indusBoundary${dir}SameAsDoc`;
+                        const editKey = `indusBoundary${dir}SiteEditOn`;
+
+                        const docNA = Boolean(fields[docNAKey]);
+                        const sameDoc = Boolean(fields[sameKey]);
+                        const editOn = Boolean(fields[editKey]);
+                        const siteLocked = !docNA && sameDoc && (!editOn || isReadOnly);
+
+                        return (
+                          <tr key={dir} className="align-top">
+                            <td className="p-2.5 border-r border-[#F97316]/40 font-bold text-[#111827]">
+                              {dir}
+                            </td>
+                            <td className="p-2.5 border-r border-[#F97316]/40 space-y-1">
+                              <div className="flex justify-end">
+                                <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                                  <input
+                                    type="checkbox"
+                                    checked={docNA}
+                                    disabled={isReadOnly}
+                                    onChange={(e) =>
+                                      updateSection5({
+                                        [docNAKey]: e.target.checked,
+                                        [docKey]: e.target.checked ? 'N.A.' : '',
+                                        [sameKey]: e.target.checked ? false : fields[sameKey],
+                                      })
+                                    }
+                                    className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                                  />
+                                  <span>N.A.</span>
+                                </label>
+                              </div>
+                              <input
+                                type="text"
+                                value={docNA ? 'N.A.' : fields[docKey] || ''}
+                                disabled={isReadOnly || docNA}
+                                title={docNA ? 'Marked as N.A.' : undefined}
+                                placeholder={`${dir} boundary as per documents`}
+                                onChange={(e) => updateSection5({ [docKey]: e.target.value })}
+                                className={`w-full h-[36px] rounded-md border px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                                  docNA
+                                    ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                                    : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                }`}
+                              />
+                              {docNA && <p className="text-[10px] text-[#374151]">Marked as N.A.</p>}
+                            </td>
+                            <td className="p-2.5 space-y-1">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                                  <input
+                                    type="checkbox"
+                                    checked={sameDoc}
+                                    disabled={isReadOnly || docNA}
+                                    onChange={(e) =>
+                                      updateSection5({
+                                        [sameKey]: e.target.checked,
+                                        [editKey]: false,
+                                      })
+                                    }
+                                    className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                                  />
+                                  <span>Same as doc</span>
+                                </label>
+                                {sameDoc && !docNA && (
+                                  <IndusEditSwitch
+                                    checked={editOn}
+                                    onToggle={(next) => updateSection5({ [editKey]: next })}
+                                    showReset={String(fields[siteKey] || '').trim() !== String(fields[docKey] || '').trim()}
+                                    onReset={() => updateSection5({ [editKey]: false })}
+                                    disabled={isReadOnly}
+                                    ariaLabel={`Toggle edit for ${dir} actual boundary`}
+                                  />
+                                )}
+                              </div>
+                              <IndusPrefillFieldWrapper
+                                id={`indus-5a-site-${dir}`}
+                                locked={siteLocked}
+                                editOn={sameDoc && editOn && !docNA}
+                                tooltip={sameDoc && !docNA ? `Prefill from section 5.A, "${dir} - As per documents"` : ''}
+                                showLockIcon={sameDoc && !docNA}
+                              >
+                                <input
+                                  id={`indus-5a-site-${dir}`}
+                                  type="text"
+                                  value={fields[siteKey] || ''}
+                                  readOnly={siteLocked}
+                                  disabled={isReadOnly}
+                                  placeholder={`${dir} boundary at site`}
+                                  onChange={(e) => updateSection5({ [siteKey]: e.target.value })}
+                                  className={`w-full h-[36px] rounded-md border px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                                    sameDoc && !docNA ? 'pr-9' : ''
+                                  } ${
+                                    siteLocked
+                                      ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                      : sameDoc && editOn
+                                        ? 'bg-white border-[#16A34A] text-[#111827]'
+                                        : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                  }`}
+                                />
+                              </IndusPrefillFieldWrapper>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
               </div>
 
-              {/* 5.B Boundaries Matching */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Boundaries Matching?">
-                  <select
-                    className={selectCls}
-                    value={fields.indusBoundariesMatching}
-                    onChange={(e) => updateField('indusBoundariesMatching', e.target.value)}
+              {/* Container C08: B. Boundaries Matching — Light Teal (#99F6E4 / #14B8A6) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                style={{ backgroundColor: '#99F6E4', border: '1px solid #14B8A6', borderLeftWidth: '4px' }}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,35%)_minmax(0,65%)] gap-4 items-start">
+                  {/* Boundaries Matching Radio */}
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">B</span>
+                        Boundaries Matching
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {!fields.indusBoundariesMatchingNA && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusBoundariesMatchingEditOn)}
+                            onToggle={(next) => updateSection5({ indusBoundariesMatchingEditOn: next })}
+                            showReset={Boolean(fields.indusBoundariesMatchingEditOn)}
+                            onReset={() => updateSection5({ indusBoundariesMatchingEditOn: false })}
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for Boundaries Matching"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusBoundariesMatchingNA)}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection5({
+                                indusBoundariesMatchingNA: e.target.checked,
+                                indusBoundariesMatchingEditOn: e.target.checked ? false : fields.indusBoundariesMatchingEditOn,
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    {fields.indusBoundariesMatchingNA ? (
+                      <div className="rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-3 py-2 text-sm text-[#6B7280]">
+                        Marked as N.A.
+                      </div>
+                    ) : (
+                      <IndusPrefillFieldWrapper
+                        id="indus-5b-match"
+                        locked={!fields.indusBoundariesMatchingEditOn || isReadOnly}
+                        editOn={Boolean(fields.indusBoundariesMatchingEditOn)}
+                        tooltip='Auto calculating from allMatch(5.A East..South "As per documents" == "Actual at site", ignoreCase) ? "Yes" : "No"'
+                        showLockIcon={true}
+                        isSelect={true}
+                      >
+                        <div
+                          className={`flex items-center gap-4 rounded-md border px-3 py-2 pr-9 ${
+                            !fields.indusBoundariesMatchingEditOn || isReadOnly
+                              ? 'bg-[#F9FAFB] border-[#D1D5DB]'
+                              : 'bg-white border-[#16A34A]'
+                          }`}
+                        >
+                          {(['Yes', 'No'] as const).map((opt) => (
+                            <label key={opt} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#111827] cursor-pointer">
+                              <input
+                                type="radio"
+                                name="indus-5b-match"
+                                value={opt}
+                                checked={fields.indusBoundariesMatching === opt}
+                                disabled={isReadOnly}
+                                onChange={() => updateSection5({ indusBoundariesMatching: opt })}
+                                className="w-3.5 h-3.5 text-[#16A34A]"
+                              />
+                              <span>{opt}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </IndusPrefillFieldWrapper>
+                    )}
+                    {section5Errors.indusBoundariesMatching && (
+                      <p className="text-[11px] font-medium text-red-700">{section5Errors.indusBoundariesMatching}</p>
+                    )}
+                    {(section5Warnings.boundaryPartial || boundaryMatchMeta.hasPartialWarning) && (
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-100 border border-amber-400 text-amber-900 text-[11px] font-semibold">
+                        <span>⚠</span>
+                        <span>Partial wording difference — review before confirming</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Remarks Auto-Grow Textarea */}
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-5b-remarks" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        Remarks
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {!fields.indusBoundariesRemarksNA && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusBoundariesRemarksEditOn)}
+                            onToggle={(next) => updateSection5({ indusBoundariesRemarksEditOn: next })}
+                            showReset={Boolean(fields.indusBoundariesRemarksEditOn)}
+                            onReset={() => updateSection5({ indusBoundariesRemarksEditOn: false })}
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for Boundaries Remarks"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusBoundariesRemarksNA)}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection5({
+                                indusBoundariesRemarksNA: e.target.checked,
+                                indusBoundariesRemarksEditOn: e.target.checked ? false : fields.indusBoundariesRemarksEditOn,
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
+                    <IndusPrefillFieldWrapper
+                      id="indus-5b-remarks"
+                      locked={!fields.indusBoundariesRemarksNA && (!fields.indusBoundariesRemarksEditOn || isReadOnly)}
+                      editOn={!fields.indusBoundariesRemarksNA && Boolean(fields.indusBoundariesRemarksEditOn)}
+                      tooltip={
+                        fields.indusBoundariesRemarksNA
+                          ? ''
+                          : 'Auto calculating from (5.B "Boundaries Matching" == "Yes" ? "Boundary matching as per document" : "Boundary mismatch observed — specify side")'
+                      }
+                      showLockIcon={!fields.indusBoundariesRemarksNA}
+                    >
+                      <IndusAutoTextarea
+                        id="indus-5b-remarks"
+                        ariaLabel="Boundaries Remarks"
+                        minRows={2}
+                        value={fields.indusBoundariesRemarksNA ? 'N.A.' : fields.indusBoundariesRemarks || ''}
+                        disabled={isReadOnly || Boolean(fields.indusBoundariesRemarksNA)}
+                        readOnly={!fields.indusBoundariesRemarksNA && !fields.indusBoundariesRemarksEditOn}
+                        onChange={(val) => updateSection5({ indusBoundariesRemarks: val })}
+                        className={`${!fields.indusBoundariesRemarksNA ? 'pr-9' : ''} ${
+                          fields.indusBoundariesRemarksNA
+                            ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                            : !fields.indusBoundariesRemarksEditOn
+                              ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                              : 'bg-white border-[#16A34A] text-[#111827]'
+                        }`}
+                      />
+                    </IndusPrefillFieldWrapper>
+                    {fields.indusBoundariesRemarksNA && (
+                      <p className="text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Container C09: Plot, Locality & Property Info (C–L) — Light Pink (#FBCFE8 / #EC4899) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-4"
+                style={{ backgroundColor: '#FBCFE8', border: '1px solid #EC4899', borderLeftWidth: '4px' }}
+              >
+                {/* 5.C Plot details as per document */}
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label htmlFor="indus-5c" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                      <span className="inline-block w-5 font-bold">C</span>
+                      Plot details as per document
+                    </label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      {!fields.indusPlotDetailsDocNA && (
+                        <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusPlotDetailsExtract3B)}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection5({
+                                indusPlotDetailsExtract3B: e.target.checked,
+                                indusPlotDetailsDocEditOn: false,
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                          />
+                          <span>Extract Khata/Plot from 3.B</span>
+                        </label>
+                      )}
+                      {!fields.indusPlotDetailsDocNA && Boolean(fields.indusPlotDetailsExtract3B) && (
+                        <IndusEditSwitch
+                          checked={Boolean(fields.indusPlotDetailsDocEditOn)}
+                          onToggle={(next) => updateSection5({ indusPlotDetailsDocEditOn: next })}
+                          showReset={Boolean(fields.indusPlotDetailsDocEditOn)}
+                          onReset={() => updateSection5({ indusPlotDetailsDocEditOn: false })}
+                          disabled={isReadOnly}
+                          ariaLabel="Toggle edit for Plot details"
+                        />
+                      )}
+                      <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusPlotDetailsDocNA)}
+                          disabled={isReadOnly}
+                          onChange={(e) =>
+                            updateSection5({
+                              indusPlotDetailsDocNA: e.target.checked,
+                              indusPlotDetailsDocEditOn: e.target.checked ? false : fields.indusPlotDetailsDocEditOn,
+                              indusPlotDetailsDoc: e.target.checked ? 'N.A.' : '',
+                            })
+                          }
+                          className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                        />
+                        <span>N.A.</span>
+                      </label>
+                    </div>
+                  </div>
+                  <IndusPrefillFieldWrapper
+                    id="indus-5c"
+                    locked={!fields.indusPlotDetailsDocNA && Boolean(fields.indusPlotDetailsExtract3B) && (!fields.indusPlotDetailsDocEditOn || isReadOnly)}
+                    editOn={!fields.indusPlotDetailsDocNA && Boolean(fields.indusPlotDetailsExtract3B) && Boolean(fields.indusPlotDetailsDocEditOn)}
+                    tooltip={
+                      !fields.indusPlotDetailsDocNA && fields.indusPlotDetailsExtract3B
+                        ? 'Auto calculating from extractPlotAndKhata(3.B "Address as per Legal document (Sur.no/ Kh. no / Plot no)")'
+                        : ''
+                    }
+                    showLockIcon={!fields.indusPlotDetailsDocNA && Boolean(fields.indusPlotDetailsExtract3B)}
                   >
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                    <option value="Yes / No">Yes / No</option>
-                  </select>
-                </Field>
-                <Field label="Boundaries Remarks">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusBoundariesRemarks}
-                    onChange={(e) => updateField('indusBoundariesRemarks', e.target.value)}
-                  />
-                </Field>
+                    <IndusAutoTextarea
+                      id="indus-5c"
+                      ariaLabel="Plot details as per document"
+                      minRows={2}
+                      value={fields.indusPlotDetailsDocNA ? 'N.A.' : fields.indusPlotDetailsDoc || ''}
+                      disabled={isReadOnly || Boolean(fields.indusPlotDetailsDocNA)}
+                      readOnly={!fields.indusPlotDetailsDocNA && Boolean(fields.indusPlotDetailsExtract3B) && !fields.indusPlotDetailsDocEditOn}
+                      placeholder="Enter plot/khata details as per document"
+                      onChange={(val) => updateSection5({ indusPlotDetailsDoc: val })}
+                      className={`${!fields.indusPlotDetailsDocNA && fields.indusPlotDetailsExtract3B ? 'pr-9' : ''} ${
+                        fields.indusPlotDetailsDocNA
+                          ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                          : fields.indusPlotDetailsExtract3B && !fields.indusPlotDetailsDocEditOn
+                            ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                            : fields.indusPlotDetailsExtract3B && fields.indusPlotDetailsDocEditOn
+                              ? 'bg-white border-[#16A34A] text-[#111827]'
+                              : 'bg-white border-[#D1D5DB] text-[#111827]'
+                      }`}
+                    />
+                  </IndusPrefillFieldWrapper>
+                  {fields.indusPlotDetailsDocNA && <p className="text-[11px] text-[#374151]">Marked as N.A.</p>}
+                </div>
+
+                {/* 5.D - 5.L 2-Column Form Grid */}
+                <div className="space-y-3 pt-2 border-t border-[#EC4899]/30">
+                  {/* 5.D */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,60%)] gap-2 md:gap-4 items-center">
+                    <span className="text-xs sm:text-sm font-semibold text-[#111827]">
+                      <span className="inline-block w-5 font-bold">D</span>
+                      Flat / Plot demarcated at site
+                    </span>
+                    <div>
+                      <div className="flex flex-wrap gap-4">
+                        {(['Yes', 'No'] as const).map((opt) => (
+                          <label key={opt} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] cursor-pointer">
+                            <input
+                              type="radio"
+                              name="indus-5d"
+                              checked={fields.indusPlotDemarcated === opt}
+                              disabled={isReadOnly}
+                              onChange={() => updateSection5({ indusPlotDemarcated: opt })}
+                              className="w-3.5 h-3.5 text-pink-600"
+                            />
+                            <span>{opt}</span>
+                          </label>
+                        ))}
+                      </div>
+                      {section5Errors.indusPlotDemarcated && (
+                        <p className="mt-0.5 text-[11px] font-medium text-red-700">{section5Errors.indusPlotDemarcated}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 5.E Approved Land/Building Use. (Closed Dropdown, Prefill from 4.D) */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,60%)] gap-2 md:gap-4 items-start">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                      <label htmlFor="indus-5e" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">E</span>
+                        Approved Land/Building Use.
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {!fields.indusApprovedLandUseNA && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusApprovedLandUseEditOn)}
+                            onToggle={(next) => updateSection5({ indusApprovedLandUseEditOn: next })}
+                            showReset={Boolean(fields.indusApprovedLandUseEditOn)}
+                            onReset={() => updateSection5({ indusApprovedLandUseEditOn: false })}
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for Approved Land/Building Use"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusApprovedLandUseNA)}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection5({
+                                indusApprovedLandUseNA: e.target.checked,
+                                indusApprovedLandUseEditOn: e.target.checked ? false : fields.indusApprovedLandUseEditOn,
+                                indusApprovedLandUse: e.target.checked ? 'NA' : '',
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div>
+                      <IndusPrefillFieldWrapper
+                        id="indus-5e"
+                        locked={!fields.indusApprovedLandUseNA && (!fields.indusApprovedLandUseEditOn || isReadOnly)}
+                        editOn={!fields.indusApprovedLandUseNA && Boolean(fields.indusApprovedLandUseEditOn)}
+                        tooltip={fields.indusApprovedLandUseNA ? '' : 'Prefill from section 4.D, "Type of approved usage as per plan"'}
+                        showLockIcon={!fields.indusApprovedLandUseNA}
+                        isSelect={true}
+                      >
+                        <select
+                          id="indus-5e"
+                          value={fields.indusApprovedLandUseNA ? 'NA' : fields.indusApprovedLandUse || ''}
+                          disabled={isReadOnly || Boolean(fields.indusApprovedLandUseNA)}
+                          aria-disabled={!fields.indusApprovedLandUseNA && !fields.indusApprovedLandUseEditOn ? 'true' : undefined}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            updateSection5({
+                              indusApprovedLandUse: val,
+                              indusApprovedLandUseNA: val === 'NA',
+                            });
+                          }}
+                          className={`w-full h-[38px] rounded-md border px-3 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                            fields.indusApprovedLandUseNA
+                              ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                              : !fields.indusApprovedLandUseEditOn
+                                ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                : 'bg-white border-[#16A34A] text-[#111827]'
+                          }`}
+                        >
+                          <option value="">-- Select --</option>
+                          {INDUS_LAND_USE_OPTIONS.map((o) => (
+                            <option key={o} value={o}>{o}</option>
+                          ))}
+                        </select>
+                      </IndusPrefillFieldWrapper>
+                      {fields.indusApprovedLandUseNA && <p className="mt-1 text-[11px] text-[#374151]">Marked as N.A.</p>}
+                      {section5Errors.indusApprovedLandUse && (
+                        <p className="mt-1 text-[11px] font-medium text-red-700">{section5Errors.indusApprovedLandUse}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 5.F, 5.G, 5.H Closed Radio Rows */}
+                  {(
+                    [
+                      { letter: 'F', label: 'Infrastructure of the surrounding area', key: 'indusSurroundingInfrastructure', opts: INDUS_INFRA_OPTIONS },
+                      { letter: 'G', label: 'Nature of Locality', key: 'indusNatureOfLocality', opts: INDUS_LOCALITY_NATURE_OPTIONS },
+                      { letter: 'H', label: 'Class of Locality', key: 'indusClassOfLocality', opts: INDUS_LOCALITY_CLASS_OPTIONS },
+                    ] as const
+                  ).map((row) => (
+                    <div key={row.letter} className="grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,60%)] gap-2 md:gap-4 items-center">
+                      <span className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">{row.letter}</span>
+                        {row.label}
+                      </span>
+                      <div>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                          {row.opts.map((opt) => (
+                            <label key={opt} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] cursor-pointer">
+                              <input
+                                type="radio"
+                                name={`indus-5-${row.letter}`}
+                                checked={fields[row.key] === opt}
+                                disabled={isReadOnly}
+                                onChange={() => updateSection5({ [row.key]: opt })}
+                                className="w-3.5 h-3.5 text-pink-600"
+                              />
+                              <span>{opt}</span>
+                            </label>
+                          ))}
+                        </div>
+                        {section5Errors[row.key] && (
+                          <p className="mt-0.5 text-[11px] font-medium text-red-700">{section5Errors[row.key]}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* 5.I Property Location (Mapped from 4.A, Dropdown + Custom) */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,60%)] gap-2 md:gap-4 items-start">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                      <label htmlFor="indus-5i" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">I</span>
+                        Property Location
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusPropertyLocationLimitEditOn)}
+                        onToggle={(next) => updateSection5({ indusPropertyLocationLimitEditOn: next })}
+                        showReset={Boolean(fields.indusPropertyLocationLimitEditOn)}
+                        onReset={() =>
+                          updateSection5({
+                            indusPropertyLocationLimitEditOn: false,
+                            indusPropertyLocationLimitCustomMode: false,
+                          })
+                        }
+                        disabled={isReadOnly}
+                        ariaLabel="Toggle edit for Property Location"
+                      />
+                    </div>
+                    <IndusDropdownWithCustom
+                      id="indus-5i"
+                      ariaLabel="Property Location"
+                      value={fields.indusPropertyLocationLimit || ''}
+                      customMode={Boolean(fields.indusPropertyLocationLimitCustomMode)}
+                      customText={fields.indusPropertyLocationLimitCustomText || ''}
+                      options={INDUS_LOCATION_LIMIT_OPTIONS}
+                      locked={!fields.indusPropertyLocationLimitEditOn || isReadOnly}
+                      editOn={Boolean(fields.indusPropertyLocationLimitEditOn)}
+                      tooltip='Auto calculating from authorityLimitMap(4.A "Layout Plan Provided - Approving Authority")'
+                      showLockIcon={true}
+                      disabled={isReadOnly}
+                      hasError={Boolean(section5Errors.indusPropertyLocationLimit)}
+                      errorText={section5Errors.indusPropertyLocationLimit}
+                      onSelectPreset={(preset) =>
+                        updateSection5({
+                          indusPropertyLocationLimit: preset,
+                          indusPropertyLocationLimitCustomMode: false,
+                        })
+                      }
+                      onSelectCustom={() =>
+                        updateSection5({
+                          indusPropertyLocationLimitCustomMode: true,
+                          indusPropertyLocationLimit: fields.indusPropertyLocationLimitCustomText || '',
+                        })
+                      }
+                      onCustomTextChange={(txt) =>
+                        updateSection5({
+                          indusPropertyLocationLimitCustomMode: true,
+                          indusPropertyLocationLimitCustomText: txt,
+                          indusPropertyLocationLimit: txt,
+                        })
+                      }
+                    />
+                  </div>
+
+                  {/* 5.J Distance from Indusind office (Km) */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,60%)] gap-2 md:gap-4 items-center">
+                    <label htmlFor="indus-5j" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                      <span className="inline-block w-5 font-bold">J</span>
+                      Distance from Indusind office (Km)
+                    </label>
+                    <input
+                      id="indus-5j"
+                      type="text"
+                      value={fields.indusDistanceFromOffice || ''}
+                      disabled={isReadOnly}
+                      placeholder="e.g. 1-2 Kms"
+                      onChange={(e) => updateSection5({ indusDistanceFromOffice: e.target.value })}
+                      className="w-full max-w-xs h-[38px] rounded-md border border-[#D1D5DB] bg-white px-3 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                    />
+                  </div>
+
+                  {/* 5.K Electricity service connection (Closed Radio + N.A.) */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,60%)] gap-2 md:gap-4 items-center">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">K</span>
+                        Electricity service connection
+                      </span>
+                      <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusElectricityConnectionNA)}
+                          disabled={isReadOnly}
+                          onChange={(e) =>
+                            updateSection5({
+                              indusElectricityConnectionNA: e.target.checked,
+                              indusElectricityConnection: e.target.checked ? 'N.A.' : '',
+                            })
+                          }
+                          className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                        />
+                        <span>N.A.</span>
+                      </label>
+                    </div>
+                    <div>
+                      {fields.indusElectricityConnectionNA ? (
+                        <div className="rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-3 py-2 text-sm text-[#6B7280]">
+                          Marked as N.A.
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap gap-4">
+                          {INDUS_ELECTRICITY_OPTIONS.map((opt) => (
+                            <label key={opt} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] cursor-pointer">
+                              <input
+                                type="radio"
+                                name="indus-5k"
+                                checked={fields.indusElectricityConnection === opt}
+                                disabled={isReadOnly}
+                                onChange={() => updateSection5({ indusElectricityConnection: opt })}
+                                className="w-3.5 h-3.5 text-pink-600"
+                              />
+                              <span>{opt}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                      {section5Errors.indusElectricityConnection && (
+                        <p className="mt-0.5 text-[11px] font-medium text-red-700">{section5Errors.indusElectricityConnection}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 5.L Type of Property (Prefill from 4.E, Dropdown + Custom) */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,40%)_minmax(0,60%)] gap-2 md:gap-4 items-start">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                      <label htmlFor="indus-5l" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">L</span>
+                        Type of Property
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusTypeOfPropertyEditOn)}
+                        onToggle={(next) => updateSection5({ indusTypeOfPropertyEditOn: next })}
+                        showReset={Boolean(fields.indusTypeOfPropertyEditOn)}
+                        onReset={() =>
+                          updateSection5({
+                            indusTypeOfPropertyEditOn: false,
+                            indusTypeOfPropertyCustomMode: false,
+                          })
+                        }
+                        disabled={isReadOnly}
+                        ariaLabel="Toggle edit for Type of Property"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <IndusDropdownWithCustom
+                        id="indus-5l"
+                        ariaLabel="Type of Property"
+                        value={fields.indusTypeOfProperty || ''}
+                        customMode={Boolean(fields.indusTypeOfPropertyCustomMode)}
+                        customText={fields.indusTypeOfPropertyCustomText || ''}
+                        options={INDUS_PROPERTY_TYPE_OPTIONS}
+                        locked={!fields.indusTypeOfPropertyEditOn || isReadOnly}
+                        editOn={Boolean(fields.indusTypeOfPropertyEditOn)}
+                        tooltip='Prefill from section 4.E, "Type of Usage at site"'
+                        showLockIcon={true}
+                        disabled={isReadOnly}
+                        hasError={Boolean(section5Errors.indusTypeOfProperty)}
+                        errorText={section5Errors.indusTypeOfProperty}
+                        onSelectPreset={(preset) =>
+                          updateSection5({
+                            indusTypeOfProperty: preset,
+                            indusTypeOfPropertyCustomMode: false,
+                          })
+                        }
+                        onSelectCustom={() =>
+                          updateSection5({
+                            indusTypeOfPropertyCustomMode: true,
+                            indusTypeOfProperty: fields.indusTypeOfPropertyCustomText || '',
+                          })
+                        }
+                        onCustomTextChange={(txt) =>
+                          updateSection5({
+                            indusTypeOfPropertyCustomMode: true,
+                            indusTypeOfPropertyCustomText: txt,
+                            indusTypeOfProperty: txt,
+                          })
+                        }
+                      />
+                      {section5Warnings.landAssist && (
+                        <p className="text-[11px] font-medium text-amber-900 bg-amber-100 border border-amber-400 rounded px-2 py-1">
+                          💡 {section5Warnings.landAssist}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Plot Details as per Document">
-                  <input type="text" className={inputCls} value={fields.indusPlotDetailsDoc} onChange={(e) => updateField('indusPlotDetailsDoc', e.target.value)} />
-                </Field>
-                <Field label="Flat / Plot Demarcated at Site?">
-                  <select className={selectCls} value={fields.indusPlotDemarcated} onChange={(e) => updateField('indusPlotDemarcated', e.target.value)}>
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                    <option value="Yes / No">Yes / No</option>
-                  </select>
-                </Field>
-                <Field label="Approved Land/Building Use">
-                  <input type="text" className={inputCls} value={fields.indusApprovedLandUse} onChange={(e) => updateField('indusApprovedLandUse', e.target.value)} />
-                </Field>
-              </div>
+              {/* Container C10: M. Property description (Floor-wise) — Light Indigo (#C7D2FE / #6366F1) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                style={{ backgroundColor: '#C7D2FE', border: '1px solid #6366F1', borderLeftWidth: '4px' }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#6366F1]/40 pb-2">
+                  <span className="text-sm font-bold text-[#111827] uppercase tracking-wider">
+                    5.M Property description (Floor-wise)
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isReadOnly}
+                    onClick={() => {
+                      const cur: any[] = Array.isArray(fields.indusFloorDescriptionItems)
+                        ? fields.indusFloorDescriptionItems
+                        : [];
+                      const nextOrdinal = Math.max(3, cur.length);
+                      const suffix = nextOrdinal === 3 ? 'rd' : 'th';
+                      updateSection5({
+                        indusFloorDescriptionItems: [
+                          ...cur,
+                          {
+                            floor: `${nextOrdinal}${suffix} Floor`,
+                            included: true,
+                            isCustomFloor: true,
+                            rooms: '',
+                            kitchens: '',
+                            bathrooms: '',
+                            halls: '',
+                            usage: '',
+                            usageNA: false,
+                            usageEditOn: false,
+                            usageCustomMode: false,
+                            usageCustomText: '',
+                          },
+                        ],
+                      });
+                    }}
+                    className="px-3 py-1 rounded-md bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    + Add Floor
+                  </button>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Infrastructure of Surrounding Area">
-                  <input type="text" className={inputCls} value={fields.indusSurroundingInfrastructure} onChange={(e) => updateField('indusSurroundingInfrastructure', e.target.value)} />
-                </Field>
-                <Field label="Nature of Locality">
-                  <input type="text" className={inputCls} value={fields.indusNatureOfLocality} onChange={(e) => updateField('indusNatureOfLocality', e.target.value)} />
-                </Field>
-                <Field label="Class of Locality">
-                  <input type="text" className={inputCls} value={fields.indusClassOfLocality} onChange={(e) => updateField('indusClassOfLocality', e.target.value)} />
-                </Field>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Field label="Property Location Limit">
-                  <input type="text" className={inputCls} value={fields.indusPropertyLocationLimit} onChange={(e) => updateField('indusPropertyLocationLimit', e.target.value)} />
-                </Field>
-                <Field label="Distance from Indusind Office">
-                  <input type="text" className={inputCls} value={fields.indusDistanceFromOffice} onChange={(e) => updateField('indusDistanceFromOffice', e.target.value)} />
-                </Field>
-                <Field label="Electricity Connection">
-                  <input type="text" className={inputCls} value={fields.indusElectricityConnection} onChange={(e) => updateField('indusElectricityConnection', e.target.value)} />
-                </Field>
-                <Field label="Type of Property">
-                  <input type="text" className={inputCls} value={fields.indusTypeOfProperty} onChange={(e) => updateField('indusTypeOfProperty', e.target.value)} />
-                </Field>
-              </div>
-
-              {/* 5.M Floor-wise Description Table */}
-              <div>
-                <h4 className="text-sm font-semibold text-slate-700 mb-2">5.M Property Description (Floor-wise)</h4>
-                <div className="overflow-x-auto border rounded">
-                  <table className="w-full text-sm">
-                    <thead className="bg-slate-100 border-b">
-                      <tr>
-                        <th className="p-2 text-left">Floor</th>
-                        <th className="p-2 text-left">No. of Rooms</th>
-                        <th className="p-2 text-left">No. of Kitchens</th>
-                        <th className="p-2 text-left">No. of Bathrooms</th>
-                        <th className="p-2 text-left">No. of Hall</th>
-                        <th className="p-2 text-left">Usage & Remarks</th>
+                <div className="overflow-x-auto rounded-md border border-[#6366F1]/60 bg-white/80">
+                  <table className="w-full text-left border-collapse min-w-[820px] text-xs">
+                    <thead>
+                      <tr className="bg-[#E0E7FF] border-b border-[#6366F1]/60 text-[11px] font-bold uppercase tracking-wider text-[#111827]">
+                        <th className="p-2 border-r border-[#6366F1]/40 w-[18%]">Include / Floor</th>
+                        <th className="p-2 border-r border-[#6366F1]/40 w-[10%]">No. of Rooms</th>
+                        <th className="p-2 border-r border-[#6366F1]/40 w-[10%]">No. of Kitchens</th>
+                        <th className="p-2 border-r border-[#6366F1]/40 w-[10%]">No. of Bathrooms</th>
+                        <th className="p-2 border-r border-[#6366F1]/40 w-[10%]">No. of Hall</th>
+                        <th className="p-2 w-[42%]">Usage &amp; Remarks if any</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y">
-                      {(fields.indusFloorDescriptionItems || []).map((f: any, idx: number) => (
-                        <tr key={idx}>
-                          <td className="p-2 font-medium">{f.floor}</td>
-                          <td className="p-2">
-                            <input
-                              type="text"
-                              className={inputCls}
-                              value={f.rooms}
-                              onChange={(e) => {
-                                const copy = [...fields.indusFloorDescriptionItems];
-                                copy[idx].rooms = e.target.value;
-                                updateField('indusFloorDescriptionItems', copy);
-                              }}
-                            />
-                          </td>
-                          <td className="p-2">
-                            <input
-                              type="text"
-                              className={inputCls}
-                              value={f.kitchens}
-                              onChange={(e) => {
-                                const copy = [...fields.indusFloorDescriptionItems];
-                                copy[idx].kitchens = e.target.value;
-                                updateField('indusFloorDescriptionItems', copy);
-                              }}
-                            />
-                          </td>
-                          <td className="p-2">
-                            <input
-                              type="text"
-                              className={inputCls}
-                              value={f.bathrooms}
-                              onChange={(e) => {
-                                const copy = [...fields.indusFloorDescriptionItems];
-                                copy[idx].bathrooms = e.target.value;
-                                updateField('indusFloorDescriptionItems', copy);
-                              }}
-                            />
-                          </td>
-                          <td className="p-2">
-                            <input
-                              type="text"
-                              className={inputCls}
-                              value={f.halls}
-                              onChange={(e) => {
-                                const copy = [...fields.indusFloorDescriptionItems];
-                                copy[idx].halls = e.target.value;
-                                updateField('indusFloorDescriptionItems', copy);
-                              }}
-                            />
-                          </td>
-                          <td className="p-2">
-                            <input
-                              type="text"
-                              className={inputCls}
-                              value={f.usage}
-                              onChange={(e) => {
-                                const copy = [...fields.indusFloorDescriptionItems];
-                                copy[idx].usage = e.target.value;
-                                updateField('indusFloorDescriptionItems', copy);
-                              }}
-                            />
-                          </td>
-                        </tr>
-                      ))}
+                    <tbody className="divide-y divide-[#6366F1]/40">
+                      {(fields.indusFloorDescriptionItems || []).map((f: any, idx: number) => {
+                        const inc = f.included !== false;
+                        const rowDisabled = isReadOnly || !inc;
+                        const updateFloor = (patch: Record<string, any>) => {
+                          const copy = [...(fields.indusFloorDescriptionItems || [])];
+                          copy[idx] = { ...copy[idx], ...patch };
+                          updateSection5({ indusFloorDescriptionItems: copy });
+                        };
+
+                        return (
+                          <tr key={`${f.floor}-${idx}`} className={!inc ? 'bg-[#F3F4F6]/80' : 'align-top'}>
+                            <td className="p-2 border-r border-[#6366F1]/40">
+                              <div className="flex items-center justify-between gap-2">
+                                <label className="inline-flex items-center gap-1.5 font-semibold text-[#111827] cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={inc}
+                                    disabled={isReadOnly}
+                                    onChange={(e) => updateFloor({ included: e.target.checked })}
+                                    className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-indigo-600 focus:ring-indigo-500"
+                                  />
+                                  <span>{f.floor}</span>
+                                </label>
+                                {f.isCustomFloor && !isReadOnly && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const copy = (fields.indusFloorDescriptionItems || []).filter(
+                                        (_: any, i: number) => i !== idx
+                                      );
+                                      updateSection5({ indusFloorDescriptionItems: copy });
+                                    }}
+                                    className="text-red-600 hover:text-red-800 text-[11px] font-bold cursor-pointer"
+                                    title="Remove added floor"
+                                  >
+                                    ✕
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                            {(['rooms', 'kitchens', 'bathrooms', 'halls'] as const).map((cntKey) => (
+                              <td key={cntKey} className="p-2 border-r border-[#6366F1]/40">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  step={1}
+                                  disabled={rowDisabled}
+                                  value={inc ? f[cntKey] || '' : ''}
+                                  onChange={(e) =>
+                                    updateFloor({
+                                      [cntKey]: e.target.value === '' ? '' : String(Math.max(0, parseInt(e.target.value, 10) || 0)),
+                                    })
+                                  }
+                                  className={`w-full h-[34px] rounded-md border px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                                    rowDisabled
+                                      ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                                      : 'bg-white border-[#D1D5DB] text-[#111827]'
+                                  }`}
+                                />
+                              </td>
+                            ))}
+                            <td className="p-2 space-y-1">
+                              {inc && (
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  {!f.usageNA && (
+                                    <IndusEditSwitch
+                                      checked={Boolean(f.usageEditOn)}
+                                      onToggle={(next) => updateFloor({ usageEditOn: next })}
+                                      showReset={Boolean(f.usageEditOn)}
+                                      onReset={() =>
+                                        updateFloor({
+                                          usageEditOn: false,
+                                          usageCustomMode: false,
+                                        })
+                                      }
+                                      disabled={isReadOnly}
+                                      ariaLabel={`Toggle edit for ${f.floor} usage`}
+                                    />
+                                  )}
+                                  <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none ml-auto">
+                                    <input
+                                      type="checkbox"
+                                      checked={Boolean(f.usageNA)}
+                                      disabled={rowDisabled}
+                                      onChange={(e) =>
+                                        updateFloor({
+                                          usageNA: e.target.checked,
+                                          usageEditOn: e.target.checked ? false : f.usageEditOn,
+                                          usageCustomMode: e.target.checked ? false : f.usageCustomMode,
+                                          usage: e.target.checked ? 'N.A.' : '',
+                                        })
+                                      }
+                                      className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                                    />
+                                    <span>N.A.</span>
+                                  </label>
+                                </div>
+                              )}
+                              {!inc || f.usageNA ? (
+                                <input
+                                  type="text"
+                                  value={inc ? 'N.A.' : ''}
+                                  disabled
+                                  className="w-full h-[34px] rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-2 text-xs text-[#6B7280] cursor-not-allowed"
+                                />
+                              ) : (
+                                <IndusDropdownWithCustom
+                                  id={`indus-5m-usage-${idx}`}
+                                  ariaLabel={`${f.floor} usage`}
+                                  value={f.usage || ''}
+                                  customMode={Boolean(f.usageCustomMode)}
+                                  customText={f.usageCustomText || ''}
+                                  options={INDUS_FLOOR_USAGE_OPTIONS}
+                                  locked={!f.usageEditOn || isReadOnly}
+                                  editOn={Boolean(f.usageEditOn)}
+                                  tooltip='Prefill from section 4.E, "Type of Usage at site"'
+                                  showLockIcon={true}
+                                  disabled={isReadOnly}
+                                  hasError={Boolean(section5Errors[`floor_${idx}_usage`])}
+                                  errorText={section5Errors[`floor_${idx}_usage`]}
+                                  onSelectPreset={(preset) =>
+                                    updateFloor({ usage: preset, usageCustomMode: false })
+                                  }
+                                  onSelectCustom={() =>
+                                    updateFloor({ usageCustomMode: true, usage: f.usageCustomText || '' })
+                                  }
+                                  onCustomTextChange={(txt) =>
+                                    updateFloor({ usageCustomMode: true, usageCustomText: txt, usage: txt })
+                                  }
+                                />
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <Field label="Type of Structure">
-                  <SelectWithCustom
-                    multiple
-                    className={inputCls}
-                    value={fields.indusTypeOfStructure}
-                    onChange={(val) => updateField('indusTypeOfStructure', val)}
-                    options={STANDARD_STRUCTURE_OPTIONS}
-                    includeNA
-                  />
-                </Field>
-                <Field label="Interiors Finishing">
-                  <input type="text" className={inputCls} value={fields.indusInteriorsFinishing} onChange={(e) => updateField('indusInteriorsFinishing', e.target.value)} />
-                </Field>
-                <Field label="Exteriors Finishing">
-                  <input type="text" className={inputCls} value={fields.indusExteriorsFinishing} onChange={(e) => updateField('indusExteriorsFinishing', e.target.value)} />
-                </Field>
-                <Field label="Maintenance Level">
-                  <input type="text" className={inputCls} value={fields.indusMaintenanceLevel} onChange={(e) => updateField('indusMaintenanceLevel', e.target.value)} />
-                </Field>
-              </div>
+              {/* Container C11: Structure, Finishing, Age & Amenities (N–R) — Light Cyan (#A5F3FC / #06B6D4) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-4"
+                style={{ backgroundColor: '#A5F3FC', border: '1px solid #06B6D4', borderLeftWidth: '4px' }}
+              >
+                {/* 5.N Type of Structure */}
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,38%)_minmax(0,62%)] gap-2 md:gap-4 items-start">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                    <label htmlFor="indus-5n" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                      <span className="inline-block w-5 font-bold">N</span>
+                      Type of Structure
+                    </label>
+                    <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(fields.indusTypeOfStructureNA)}
+                        disabled={isReadOnly}
+                        onChange={(e) =>
+                          updateSection5({
+                            indusTypeOfStructureNA: e.target.checked,
+                            indusTypeOfStructureCustomMode: e.target.checked ? false : fields.indusTypeOfStructureCustomMode,
+                            indusTypeOfStructure: e.target.checked ? 'N.A.' : '',
+                          })
+                        }
+                        className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                      />
+                      <span>N.A.</span>
+                    </label>
+                  </div>
+                  <div>
+                    {fields.indusTypeOfStructureNA ? (
+                      <div className="rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-3 py-2 text-sm text-[#6B7280]">
+                        Marked as N.A.
+                      </div>
+                    ) : (
+                      <IndusDropdownWithCustom
+                        id="indus-5n"
+                        ariaLabel="Type of Structure"
+                        value={fields.indusTypeOfStructure || ''}
+                        customMode={Boolean(fields.indusTypeOfStructureCustomMode)}
+                        customText={fields.indusTypeOfStructureCustomText || ''}
+                        options={INDUS_STRUCTURE_TYPE_OPTIONS}
+                        disabled={isReadOnly}
+                        hasError={Boolean(section5Errors.indusTypeOfStructure)}
+                        errorText={section5Errors.indusTypeOfStructure}
+                        onSelectPreset={(preset) =>
+                          updateSection5({ indusTypeOfStructure: preset, indusTypeOfStructureCustomMode: false })
+                        }
+                        onSelectCustom={() =>
+                          updateSection5({
+                            indusTypeOfStructureCustomMode: true,
+                            indusTypeOfStructure: fields.indusTypeOfStructureCustomText || '',
+                          })
+                        }
+                        onCustomTextChange={(txt) =>
+                          updateSection5({
+                            indusTypeOfStructureCustomMode: true,
+                            indusTypeOfStructureCustomText: txt,
+                            indusTypeOfStructure: txt,
+                          })
+                        }
+                      />
+                    )}
+                  </div>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="Age of Property">
-                  <UnitInput className={inputCls} value={fields.indusAgeOfProperty} onChange={(val) => updateField('indusAgeOfProperty', val)} suffix="Years" naToggle />
-                </Field>
-                <Field label="Residual Age (Years)">
-                  <UnitInput className={inputCls} value={fields.indusResidualAge} onChange={(val) => updateField('indusResidualAge', val)} suffix="Years" naToggle />
-                </Field>
-                <Field label="Amenities">
-                  <input type="text" className={inputCls} value={fields.indusAmenities} onChange={(e) => updateField('indusAmenities', e.target.value)} />
-                </Field>
+                {/* 5.O Interiors finishing & Exteriors */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#06B6D4]/30">
+                  {(
+                    [
+                      { label: 'Interiors finishing', prefix: 'O', key: 'indusInteriorsFinishing', naKey: 'indusInteriorsFinishingNA' },
+                      { label: 'Exteriors', prefix: '', key: 'indusExteriorsFinishing', naKey: 'indusExteriorsFinishingNA' },
+                    ] as const
+                  ).map((item) => (
+                    <div key={item.key} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs sm:text-sm font-semibold text-[#111827]">
+                          {item.prefix && <span className="inline-block w-5 font-bold">{item.prefix}</span>}
+                          {item.label}
+                        </span>
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields[item.naKey])}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection5({
+                                [item.naKey]: e.target.checked,
+                                [item.key]: e.target.checked ? 'N.A.' : '',
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                      {fields[item.naKey] ? (
+                        <div className="rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-3 py-2 text-sm text-[#6B7280]">
+                          Marked as N.A.
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap gap-3">
+                          {INDUS_RATING_OPTIONS.map((opt) => (
+                            <label key={opt} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] cursor-pointer">
+                              <input
+                                type="radio"
+                                name={`indus-5-${item.key}`}
+                                checked={fields[item.key] === opt}
+                                disabled={isReadOnly}
+                                onChange={() => updateSection5({ [item.key]: opt })}
+                                className="w-3.5 h-3.5 text-cyan-700"
+                              />
+                              <span>{opt}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                      {section5Errors[item.key] && (
+                        <p className="text-[11px] font-medium text-red-700">{section5Errors[item.key]}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {/* 5.P Maintenance level */}
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,38%)_minmax(0,62%)] gap-2 md:gap-4 items-center pt-2 border-t border-[#06B6D4]/30">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs sm:text-sm font-semibold text-[#111827]">
+                      <span className="inline-block w-5 font-bold">P</span>
+                      Maintenance level
+                    </span>
+                    <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(fields.indusMaintenanceLevelNA)}
+                        disabled={isReadOnly}
+                        onChange={(e) =>
+                          updateSection5({
+                            indusMaintenanceLevelNA: e.target.checked,
+                            indusMaintenanceLevel: e.target.checked ? 'N.A.' : '',
+                          })
+                        }
+                        className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                      />
+                      <span>N.A.</span>
+                    </label>
+                  </div>
+                  <div>
+                    {fields.indusMaintenanceLevelNA ? (
+                      <div className="rounded-md border border-[#D1D5DB] bg-[#F3F4F6] px-3 py-2 text-sm text-[#6B7280]">
+                        Marked as N.A.
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-4">
+                        {INDUS_RATING_OPTIONS.map((opt) => (
+                          <label key={opt} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111827] cursor-pointer">
+                            <input
+                              type="radio"
+                              name="indus-5p"
+                              checked={fields.indusMaintenanceLevel === opt}
+                              disabled={isReadOnly}
+                              onChange={() => updateSection5({ indusMaintenanceLevel: opt })}
+                              className="w-3.5 h-3.5 text-cyan-700"
+                            />
+                            <span>{opt}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    {section5Errors.indusMaintenanceLevel && (
+                      <p className="text-[11px] font-medium text-red-700">{section5Errors.indusMaintenanceLevel}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* 5.Q Age of Property & Residual age (in years): */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#06B6D4]/30">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="indus-5q-age" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">Q</span>
+                        Age of Property
+                      </label>
+                      <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusAgeOfPropertyNA)}
+                          disabled={isReadOnly}
+                          onChange={(e) =>
+                            updateSection5({
+                              indusAgeOfPropertyNA: e.target.checked,
+                              indusAgeOfProperty: e.target.checked ? 'N.A.' : '',
+                              indusResidualAgeNA: e.target.checked ? true : false,
+                              indusResidualAgeEditOn: e.target.checked ? false : fields.indusResidualAgeEditOn,
+                            })
+                          }
+                          className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                        />
+                        <span>N.A.</span>
+                      </label>
+                    </div>
+                    <div className="flex items-center">
+                      <input
+                        id="indus-5q-age"
+                        type="number"
+                        min={0}
+                        step={1}
+                        disabled={isReadOnly || Boolean(fields.indusAgeOfPropertyNA)}
+                        value={fields.indusAgeOfPropertyNA ? '' : cleanIndusYearsNum(fields.indusAgeOfProperty)}
+                        placeholder={fields.indusAgeOfPropertyNA ? 'N.A.' : 'e.g. 13'}
+                        onChange={(e) =>
+                          updateSection5({
+                            indusAgeOfProperty: e.target.value === '' ? '' : String(Math.max(0, parseInt(e.target.value, 10) || 0)),
+                          })
+                        }
+                        className={`w-full h-[38px] rounded-l-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                          fields.indusAgeOfPropertyNA
+                            ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                            : 'bg-white border-[#D1D5DB] text-[#111827]'
+                        }`}
+                      />
+                      <span className="h-[38px] px-3 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold text-[#374151] shrink-0">
+                        -Years
+                      </span>
+                    </div>
+                    {section5Warnings.indusAgeOfProperty && (
+                      <p className="text-[11px] font-medium text-amber-800">{section5Warnings.indusAgeOfProperty}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-5q-res" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        Residual age (in years):
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {!fields.indusResidualAgeNA && (
+                          <IndusEditSwitch
+                            checked={Boolean(fields.indusResidualAgeEditOn)}
+                            onToggle={(next) => updateSection5({ indusResidualAgeEditOn: next })}
+                            showReset={Boolean(fields.indusResidualAgeEditOn)}
+                            onReset={() => updateSection5({ indusResidualAgeEditOn: false })}
+                            disabled={isReadOnly}
+                            ariaLabel="Toggle edit for Residual age"
+                          />
+                        )}
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(fields.indusResidualAgeNA)}
+                            disabled={isReadOnly || Boolean(fields.indusAgeOfPropertyNA)}
+                            onChange={(e) =>
+                              updateSection5({
+                                indusResidualAgeNA: e.target.checked,
+                                indusResidualAgeEditOn: e.target.checked ? false : fields.indusResidualAgeEditOn,
+                                indusResidualAge: e.target.checked ? 'N.A.' : '',
+                              })
+                            }
+                            className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                          />
+                          <span>N.A.</span>
+                        </label>
+                      </div>
+                    </div>
+                    <IndusPrefillFieldWrapper
+                      id="indus-5q-res"
+                      locked={!fields.indusResidualAgeNA && (!fields.indusResidualAgeEditOn || isReadOnly)}
+                      editOn={!fields.indusResidualAgeNA && Boolean(fields.indusResidualAgeEditOn)}
+                      tooltip={
+                        fields.indusResidualAgeNA
+                          ? ''
+                          : `Auto calculating from max(0, ${getStructureBaseLife(fields.indusTypeOfStructure || '')} - 5.Q "Age of Property")`
+                      }
+                      showLockIcon={!fields.indusResidualAgeNA}
+                    >
+                      <div className="flex items-center">
+                        <input
+                          id="indus-5q-res"
+                          type="number"
+                          min={0}
+                          step={1}
+                          disabled={isReadOnly || Boolean(fields.indusResidualAgeNA)}
+                          readOnly={!fields.indusResidualAgeNA && !fields.indusResidualAgeEditOn}
+                          value={fields.indusResidualAgeNA ? '' : cleanIndusYearsNum(fields.indusResidualAge)}
+                          placeholder={fields.indusResidualAgeNA ? 'N.A.' : 'Auto'}
+                          onChange={(e) =>
+                            updateSection5({
+                              indusResidualAge: e.target.value === '' ? '' : String(Math.max(0, parseInt(e.target.value, 10) || 0)),
+                            })
+                          }
+                          className={`w-full h-[38px] rounded-l-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                            !fields.indusResidualAgeNA ? 'pr-9' : ''
+                          } ${
+                            fields.indusResidualAgeNA
+                              ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                              : !fields.indusResidualAgeEditOn
+                                ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                : 'bg-white border-[#16A34A] text-[#111827]'
+                          }`}
+                        />
+                        <span className="h-[38px] px-3 inline-flex items-center rounded-r-md border border-l-0 border-[#D1D5DB] bg-gray-100 text-xs font-semibold text-[#374151] shrink-0">
+                          -Years
+                        </span>
+                      </div>
+                    </IndusPrefillFieldWrapper>
+                  </div>
+                </div>
+
+                {/* 5.R Amenities */}
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,38%)_minmax(0,62%)] gap-2 md:gap-4 items-start pt-2 border-t border-[#06B6D4]/30">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                    <label htmlFor="indus-5r" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                      <span className="inline-block w-5 font-bold">R</span>
+                      Amenities
+                    </label>
+                    <div className="flex items-center gap-2">
+                      {!fields.indusAmenitiesNA && (
+                        <IndusEditSwitch
+                          checked={Boolean(fields.indusAmenitiesEditOn)}
+                          onToggle={(next) => updateSection5({ indusAmenitiesEditOn: next })}
+                          showReset={Boolean(fields.indusAmenitiesEditOn)}
+                          onReset={() => updateSection5({ indusAmenitiesEditOn: false })}
+                          disabled={isReadOnly}
+                          ariaLabel="Toggle edit for Amenities"
+                        />
+                      )}
+                      <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusAmenitiesNA)}
+                          disabled={isReadOnly}
+                          onChange={(e) =>
+                            updateSection5({
+                              indusAmenitiesNA: e.target.checked,
+                              indusAmenitiesEditOn: e.target.checked ? false : fields.indusAmenitiesEditOn,
+                              indusAmenities: e.target.checked ? 'N.A.' : '',
+                            })
+                          }
+                          className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                        />
+                        <span>N.A.</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {INDUS_AMENITIES_OPTIONS.map((am) => {
+                        const sel: string[] = Array.isArray(fields.indusSelectedAmenities)
+                          ? fields.indusSelectedAmenities
+                          : [];
+                        const isChecked = sel.includes(am);
+                        return (
+                          <label
+                            key={am}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold select-none ${
+                              fields.indusAmenitiesNA || isReadOnly
+                                ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                                : isChecked
+                                  ? 'bg-[#0E7490] border-[#155E75] text-white cursor-pointer'
+                                  : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-cyan-50 cursor-pointer'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              disabled={isReadOnly || Boolean(fields.indusAmenitiesNA)}
+                              onChange={(e) => {
+                                const nextSel = e.target.checked
+                                  ? [...sel, am]
+                                  : sel.filter((x) => x !== am);
+                                updateSection5({ indusSelectedAmenities: nextSel });
+                              }}
+                              className="sr-only"
+                            />
+                            <span>{am}</span>
+                          </label>
+                        );
+                      })}
+                      <label
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold select-none ${
+                          fields.indusAmenitiesNA || isReadOnly
+                            ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                            : fields.indusAmenitiesOtherChecked
+                              ? 'bg-[#0E7490] border-[#155E75] text-white cursor-pointer'
+                              : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-cyan-50 cursor-pointer'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusAmenitiesOtherChecked)}
+                          disabled={isReadOnly || Boolean(fields.indusAmenitiesNA)}
+                          onChange={(e) =>
+                            updateSection5({
+                              indusAmenitiesOtherChecked: e.target.checked,
+                              indusAmenitiesOtherText: e.target.checked ? fields.indusAmenitiesOtherText : '',
+                            })
+                          }
+                          className="sr-only"
+                        />
+                        <span>Other</span>
+                      </label>
+                    </div>
+                    {!fields.indusAmenitiesNA && Boolean(fields.indusAmenitiesOtherChecked) && (
+                      <div>
+                        <input
+                          type="text"
+                          disabled={isReadOnly}
+                          placeholder="Enter other amenity"
+                          value={fields.indusAmenitiesOtherText || ''}
+                          onChange={(e) => updateSection5({ indusAmenitiesOtherText: e.target.value })}
+                          className={`w-full h-[38px] rounded-md border bg-white px-3 text-sm text-[#111827] ${
+                            section5Errors.indusAmenitiesOtherText ? 'border-red-500 ring-1 ring-red-400' : 'border-[#D1D5DB]'
+                          }`}
+                        />
+                        {section5Errors.indusAmenitiesOtherText && (
+                          <p className="mt-1 text-[11px] font-medium text-red-700">{section5Errors.indusAmenitiesOtherText}</p>
+                        )}
+                      </div>
+                    )}
+                    <IndusPrefillFieldWrapper
+                      id="indus-5r"
+                      locked={!fields.indusAmenitiesNA && (!fields.indusAmenitiesEditOn || isReadOnly)}
+                      editOn={!fields.indusAmenitiesNA && Boolean(fields.indusAmenitiesEditOn)}
+                      tooltip={fields.indusAmenitiesNA ? '' : 'Auto calculating from join(selected checkboxes in section 5.R, ", ")'}
+                      showLockIcon={!fields.indusAmenitiesNA}
+                    >
+                      <IndusAutoTextarea
+                        id="indus-5r"
+                        ariaLabel="Amenities"
+                        minRows={2}
+                        value={fields.indusAmenitiesNA ? 'N.A.' : fields.indusAmenities || ''}
+                        disabled={isReadOnly || Boolean(fields.indusAmenitiesNA)}
+                        readOnly={!fields.indusAmenitiesNA && !fields.indusAmenitiesEditOn}
+                        placeholder="Selected amenities will auto-compose here"
+                        onChange={(val) => updateSection5({ indusAmenities: val })}
+                        className={`${!fields.indusAmenitiesNA ? 'pr-9' : ''} ${
+                          fields.indusAmenitiesNA
+                            ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                            : !fields.indusAmenitiesEditOn
+                              ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                              : 'bg-white border-[#16A34A] text-[#111827]'
+                        }`}
+                      />
+                    </IndusPrefillFieldWrapper>
+                    {fields.indusAmenitiesNA && <p className="text-[11px] text-[#374151]">Marked as N.A.</p>}
+                  </div>
+                </div>
               </div>
             </div>
           </Section>
