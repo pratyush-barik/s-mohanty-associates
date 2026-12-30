@@ -3,8 +3,9 @@
 import { parseSafeFloat } from '@/lib/bank-input-constraints';
 import { sanitizeFilenameCode } from '@/lib/utils';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { Lock, LockOpen, RotateCcw } from 'lucide-react';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
 import {
   SignatureStampControl,
@@ -29,7 +30,6 @@ import {
   EarliestFieldVisitBadge,
   resolveReportService,
   resolveReportSubject,
-  resolveInitialPurposeValue,
   useMapUploadHandlers,
   useDocumentUploadHandlers,
   usePhotoUploadHandlers,
@@ -37,6 +37,452 @@ import {
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFIndusIndHLLAPRenderer } from '@/lib/banks/pdf-indusind-hllap-renderer';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Section 1 Constants (Exact source-sheet labels & presets, U+2013 en-dash)
+// ─────────────────────────────────────────────────────────────────────────────
+const INDUS_REPORT_TITLE_DEFAULT = 'Valuation Report for LAP – INDUSIND BANK LTD.';
+const INDUS_REPORT_TITLE_OPTIONS = [
+  'Valuation Report for LAP – INDUSIND BANK LTD.',
+  'Valuation Report for HL – INDUSIND BANK LTD.',
+  'Valuation Report for BL – INDUSIND BANK LTD.',
+] as const;
+
+const INDUS_REQUESTED_BY_DEFAULT = 'Indusind Bank Ltd.';
+const INDUS_REQUESTED_BY_OPTIONS = [
+  'Indusind Bank Ltd.',
+  'IndusInd Bank Ltd. – Branch',
+] as const;
+
+const INDUS_OCCUPIED_BY_OPTIONS = ['Vacant', 'Owner', 'Tenant', 'Mixed'] as const;
+
+const INDUS_PURPOSE_DEFAULT = 'To assess fair market value for collateral security';
+const INDUS_PURPOSE_OPTIONS = [
+  'To assess fair market value for collateral security',
+  'Loan Against Property (LAP)',
+  'Home Loan / Mortgage',
+  'Balance Transfer / Top-up',
+  'Purchase / Resale',
+] as const;
+
+const INDUS_SIGNING_VALUER_DEFAULT = 'Er. Satyajit Mohanty';
+const INDUS_SIGNING_VALUER_OPTIONS = ['Er. Satyajit Mohanty'] as const;
+
+/** Normalize any incoming date string (DD/MM/YYYY or YYYY-MM-DD) to ISO YYYY-MM-DD */
+function toIndusISODate(val: unknown): string {
+  const s = String(val ?? '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+  if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+  const dmyMatch = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+  if (dmyMatch) {
+    const dd = dmyMatch[1].padStart(2, '0');
+    const mm = dmyMatch[2].padStart(2, '0');
+    const yyyy = dmyMatch[3].length === 2 ? `20${dmyMatch[3]}` : dmyMatch[3];
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  return '';
+}
+
+function getTodayISODate(): string {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+/** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
+function IndusEditSwitch({
+  checked,
+  onToggle,
+  onReset,
+  showReset = false,
+  disabled = false,
+  ariaLabel,
+}: {
+  checked: boolean;
+  onToggle: (next: boolean) => void;
+  onReset?: () => void;
+  showReset?: boolean;
+  disabled?: boolean;
+  ariaLabel?: string;
+}) {
+  return (
+    <div className="inline-flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={ariaLabel || (checked ? 'Edit switch ON' : 'Edit switch OFF')}
+        onClick={() => onToggle(!checked)}
+        disabled={disabled}
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-colors normal-case tracking-normal shrink-0 ${
+          checked
+            ? 'bg-[#16A34A] hover:bg-[#15803D] border-[#16A34A] text-white'
+            : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-gray-50'
+        } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+      >
+        {checked ? <LockOpen className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+        <span>{checked ? 'ON' : 'OFF'}</span>
+      </button>
+      {checked && showReset && onReset && !disabled && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D] hover:text-[#166534] underline underline-offset-2 cursor-pointer normal-case tracking-normal"
+        >
+          <RotateCcw className="w-3 h-3" />
+          <span>Reset</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Wraps BOTH the input control and padlock icon inside a single hoverable `.prefill-field-wrapper`.
+ * Supports Type 1 / Type 2 hover tooltips with ~150ms delay, focus-within, and mobile touch/click toggle.
+ * Pass empty `tooltip` for static template/profile/system defaults that should NOT display a tooltip.
+ */
+function IndusPrefillFieldWrapper({
+  id,
+  locked,
+  editOn = false,
+  tooltip = '',
+  showLockIcon = true,
+  isSelect = false,
+  children,
+}: {
+  id: string;
+  locked: boolean;
+  editOn?: boolean;
+  tooltip?: string;
+  showLockIcon?: boolean;
+  isSelect?: boolean;
+  children: React.ReactNode;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [tappedOpen, setTappedOpen] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const hasTooltip = tooltip.trim().length > 0;
+  const fullTooltip =
+    hasTooltip && editOn
+      ? `${tooltip} (Manual override active — click Reset to re-lock)`
+      : tooltip;
+  const isTooltipVisible = hasTooltip && (hovered || focused || tappedOpen);
+  const tooltipId = `${id}-tooltip`;
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleMouseEnter = () => {
+    if (!hasTooltip) return;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setHovered(true), 150);
+  };
+
+  const handleMouseLeave = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setHovered(false);
+  };
+
+  const handleTouchToggle = () => {
+    if (!hasTooltip) return;
+    if (locked) setTappedOpen((prev) => !prev);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape' && (hovered || focused || tappedOpen)) {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      setHovered(false);
+      setFocused(false);
+      setTappedOpen(false);
+    }
+  };
+
+  return (
+    <div
+      className={`prefill-field-wrapper relative w-full ${locked && hasTooltip ? 'cursor-help' : ''}`}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onFocus={() => setFocused(true)}
+      onBlur={() => {
+        setFocused(false);
+        setTappedOpen(false);
+      }}
+      onClick={handleTouchToggle}
+      onKeyDown={handleKeyDown}
+      aria-describedby={isTooltipVisible ? tooltipId : undefined}
+    >
+      {locked && isSelect ? (
+        <div className="pointer-events-none" aria-disabled="true">
+          {children}
+        </div>
+      ) : (
+        children
+      )}
+      {showLockIcon && (locked || editOn) && (
+        <span
+          className={`pointer-events-none absolute ${
+            isSelect ? 'inset-y-0 right-8 flex items-center' : 'inset-y-0 right-2.5 flex items-center'
+          }`}
+          aria-hidden="true"
+        >
+          {editOn ? (
+            <LockOpen className="w-3.5 h-3.5 text-[#16A34A]" />
+          ) : (
+            <Lock className="w-3.5 h-3.5 text-[#6B7280]" />
+          )}
+        </span>
+      )}
+      {isTooltipVisible && (
+        <div
+          id={tooltipId}
+          role="tooltip"
+          className="pointer-events-none absolute left-0 bottom-full mb-2 max-w-[360px] w-max rounded-md bg-[#111827] px-3 py-2 text-[12px] leading-snug text-white shadow-lg z-50"
+        >
+          {fullTooltip}
+          <span
+            aria-hidden="true"
+            className="absolute left-4 top-full -mt-px w-0 h-0 border-x-[6px] border-x-transparent border-t-[6px] border-t-[#111827]"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Variable-size auto-growing textarea with vertical resize for multi-line values (e.g. co-owners / S/O- suffixes) */
+function IndusAutoTextarea({
+  id,
+  value,
+  onChange,
+  readOnly = false,
+  disabled = false,
+  placeholder = '',
+  ariaLabel,
+  className = '',
+  minRows = 2,
+}: {
+  id: string;
+  value: string;
+  onChange: (val: string) => void;
+  readOnly?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+  ariaLabel?: string;
+  className?: string;
+  minRows?: number;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const minH = minRows * 20 + 18;
+    el.style.height = `${Math.max(el.scrollHeight, minH)}px`;
+  }, [value, minRows]);
+
+  return (
+    <textarea
+      ref={ref}
+      id={id}
+      rows={minRows}
+      aria-label={ariaLabel}
+      value={value}
+      readOnly={readOnly}
+      disabled={disabled}
+      placeholder={placeholder}
+      onChange={(e) => {
+        if (readOnly || disabled) return;
+        onChange(e.target.value);
+      }}
+      className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 resize-y transition-colors ${className}`.trim()}
+    />
+  );
+}
+
+/** Strip spaces, hyphens, and leading +91 / 0 paste prefixes from phone inputs */
+function sanitizeIndusPhone(rawPhone: string): string {
+  let digits = String(rawPhone ?? '').replace(/[\s\-()]/g, '');
+  if (digits.startsWith('+91')) digits = digits.slice(3);
+  else if (digits.startsWith('91') && digits.length === 12) digits = digits.slice(2);
+  else if (digits.startsWith('0') && digits.length === 11) digits = digits.slice(1);
+  return digits.replace(/\D/g, '').slice(0, 10);
+}
+
+/** Export concatenation rule for 2.D (R013) into merged cell C5-C8 */
+function formatIndusPersonMetExport(
+  rowNA: boolean,
+  name: string,
+  phoneNA: boolean,
+  phone: string
+): string {
+  if (rowNA) return 'N.A.';
+  const cleanName = String(name ?? '').trim();
+  if (phoneNA) return cleanName ? `${cleanName}, Mob- N.A.` : 'Mob- N.A.';
+  const cleanPhone = String(phone ?? '').trim();
+  if (cleanName && cleanPhone) return `${cleanName}, Mob- ${cleanPhone}`;
+  if (cleanName) return cleanName;
+  if (cleanPhone) return `Mob- ${cleanPhone}`;
+  return '';
+}
+
+/** Split a legacy combined 2.D string ("NAME, Mob- 9876543210") into sub-fields */
+function parseLegacyPersonMet(rawStr: unknown): { name: string; phone: string; phoneNA: boolean; rowNA: boolean } {
+  const s = String(rawStr ?? '').trim();
+  if (!s) return { name: '', phone: '', phoneNA: false, rowNA: false };
+  if (/^n\/?\.?a\.?$/i.test(s)) return { name: '', phone: '', phoneNA: true, rowNA: true };
+  const mobMatch = s.match(/^(.*?),?\s*mob\.?\s*[-:]?\s*(.*)$/i);
+  if (mobMatch) {
+    const pPart = mobMatch[2].trim();
+    if (/^n\/?\.?a\.?$/i.test(pPart)) {
+      return { name: mobMatch[1].trim(), phone: '', phoneNA: true, rowNA: false };
+    }
+    return {
+      name: mobMatch[1].trim(),
+      phone: sanitizeIndusPhone(pPart),
+      phoneNA: false,
+      rowNA: false,
+    };
+  }
+  return { name: s, phone: '', phoneNA: false, rowNA: false };
+}
+
+/** Single-choice Dropdown with `Custom` as the last option revealing a fixed-size single-line input below */
+function IndusDropdownWithCustom({
+  id,
+  value,
+  customMode,
+  customText,
+  options,
+  onSelectPreset,
+  onSelectCustom,
+  onCustomTextChange,
+  locked = false,
+  editOn = false,
+  tooltip = '',
+  showLockIcon = false,
+  disabled = false,
+  placeholder = '-- Select --',
+  customPlaceholder = 'Enter custom value',
+  hasError = false,
+  errorText = '',
+  ariaLabel,
+}: {
+  id: string;
+  value: string;
+  customMode: boolean;
+  customText: string;
+  options: readonly string[];
+  onSelectPreset: (presetVal: string) => void;
+  onSelectCustom: () => void;
+  onCustomTextChange: (text: string) => void;
+  locked?: boolean;
+  editOn?: boolean;
+  tooltip?: string;
+  showLockIcon?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+  customPlaceholder?: string;
+  hasError?: boolean;
+  errorText?: string;
+  ariaLabel?: string;
+}) {
+  const isPreset = options.includes(value);
+  const effectiveCustomMode = customMode || (!!value && !isPreset);
+  const selectValue = effectiveCustomMode ? 'Custom' : isPreset ? value : '';
+  const displayedCustomText = customMode ? customText : !isPreset ? value : customText;
+
+  const stateClasses = locked
+    ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+    : editOn
+      ? 'bg-white border-[#16A34A] text-[#111827]'
+      : 'bg-white border-[#D1D5DB] text-[#111827]';
+
+  const errorClasses = hasError ? 'border-red-500 ring-1 ring-red-400' : '';
+
+  const showCustomEmptyError = effectiveCustomMode && !displayedCustomText.trim() && !locked;
+
+  return (
+    <div className="w-full">
+      <IndusPrefillFieldWrapper
+        id={id}
+        locked={locked}
+        editOn={editOn}
+        tooltip={tooltip}
+        showLockIcon={showLockIcon}
+        isSelect={true}
+      >
+        <select
+          id={id}
+          aria-label={ariaLabel}
+          aria-disabled={locked || disabled ? 'true' : undefined}
+          disabled={disabled}
+          tabIndex={locked ? -1 : undefined}
+          value={selectValue}
+          onChange={(e) => {
+            if (locked || disabled) return;
+            const v = e.target.value;
+            if (v === 'Custom') {
+              onSelectCustom();
+            } else {
+              onSelectPreset(v);
+            }
+          }}
+          className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${
+            showLockIcon && (locked || editOn) ? 'pr-12' : 'pr-8'
+          } ${stateClasses} ${errorClasses}`.trim()}
+        >
+          {!selectValue && <option value="">{placeholder}</option>}
+          {options.map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+          <option value="Custom">Custom</option>
+        </select>
+      </IndusPrefillFieldWrapper>
+
+      {effectiveCustomMode && (
+        <div style={{ marginTop: '6px' }} className="w-full">
+          <input
+            type="text"
+            value={displayedCustomText}
+            onChange={(e) => {
+              if (locked || disabled) return;
+              onCustomTextChange(e.target.value);
+            }}
+            readOnly={locked}
+            disabled={disabled}
+            placeholder={customPlaceholder}
+            aria-label={ariaLabel ? `${ariaLabel} (Custom)` : 'Custom value'}
+            className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${stateClasses} ${
+              showCustomEmptyError || hasError ? 'border-red-500 ring-1 ring-red-400' : ''
+            }`.trim()}
+          />
+          {showCustomEmptyError && (
+            <p className="mt-1 text-[11px] font-medium text-red-700">
+              Please enter a custom value (cannot be empty).
+            </p>
+          )}
+        </div>
+      )}
+
+      {!showCustomEmptyError && hasError && errorText && (
+        <p className="mt-1 text-[11px] font-medium text-red-700">{errorText}</p>
+      )}
+    </div>
+  );
+}
 
 export const INDUSIND_HLLAP_CONFIG: BankConfig = {
   bankId: 'INDUSIND BANK',
@@ -88,20 +534,67 @@ export default function IndusIndHLLAP({
       organisationSubTemplate: 'HL-LAP',
       refNo: raw.refNo || projectCode || '',
 
-      // 1 General
-      indusValuationRequestedBy: raw.indusValuationRequestedBy || '',
-      indusPropertyOccupiedBy: raw.indusPropertyOccupiedBy || 'Vacant',
-      indusPurposeOfValuation: resolveInitialPurposeValue(raw.indusPurposeOfValuation ?? raw.purpose, prefill, raw),
-      indusDateOfReport: raw.indusDateOfReport || raw.valuationDate || '',
-      indusFieldEngineerName: raw.indusFieldEngineerName || p.firstFieldAgentName || '',
-      indusDateOfVisit: raw.indusDateOfVisit || raw.inspectionDate || '',
-      indusVettedByName: raw.indusVettedByName || 'Er. Satyajit Mohanty',
+      // C01 Document Title Banner
+      indusReportTitle: raw.indusReportTitle || INDUS_REPORT_TITLE_DEFAULT,
+      indusReportTitleEditOn: Boolean(raw.indusReportTitleEditOn),
+      indusReportTitleCustomMode: Boolean(raw.indusReportTitleCustomMode),
+      indusReportTitleCustomText: raw.indusReportTitleCustomText || '',
 
-      // 2 Customer
-      indusCustomerName: raw.indusCustomerName || raw.applicantName || '',
-      indusApplicationNumber: raw.indusApplicationNumber || raw.applicationNo || '',
-      indusPropertyOwnerName: raw.indusPropertyOwnerName || raw.ownerName || '',
-      indusPersonMetAtSite: raw.indusPersonMetAtSite || '',
+      // 1 General Details (C02)
+      indusValuationRequestedBy: raw.indusValuationRequestedBy || INDUS_REQUESTED_BY_DEFAULT,
+      indusValuationRequestedByEditOn: Boolean(raw.indusValuationRequestedByEditOn),
+      indusValuationRequestedByCustomMode: Boolean(raw.indusValuationRequestedByCustomMode),
+      indusValuationRequestedByCustomText: raw.indusValuationRequestedByCustomText || '',
+
+      indusPropertyOccupiedBy: raw.indusPropertyOccupiedBy || 'Vacant',
+      indusPropertyOccupiedByCustomMode: Boolean(raw.indusPropertyOccupiedByCustomMode),
+      indusPropertyOccupiedByCustomText: raw.indusPropertyOccupiedByCustomText || '',
+
+      indusPurposeOfValuation: raw.indusPurposeOfValuation || INDUS_PURPOSE_DEFAULT,
+      indusPurposeOfValuationEditOn: Boolean(raw.indusPurposeOfValuationEditOn),
+      indusPurposeOfValuationCustomMode: Boolean(raw.indusPurposeOfValuationCustomMode),
+      indusPurposeOfValuationCustomText: raw.indusPurposeOfValuationCustomText || '',
+
+      indusDateOfReport: toIndusISODate(raw.indusDateOfReport) || getTodayISODate(),
+      indusDateOfReportEditOn: Boolean(raw.indusDateOfReportEditOn),
+
+      indusFieldEngineerName: raw.indusFieldEngineerName || p.firstFieldAgentName || '',
+      indusFieldEngineerNameCustomMode: Boolean(raw.indusFieldEngineerNameCustomMode),
+      indusFieldEngineerNameCustomText: raw.indusFieldEngineerNameCustomText || '',
+
+      indusVisitDateSameAsReport: Boolean(raw.indusVisitDateSameAsReport),
+      indusDateOfVisit: toIndusISODate(raw.indusDateOfVisit),
+      indusDateOfVisitEditOn: Boolean(raw.indusDateOfVisitEditOn),
+
+      indusVettedByName: raw.indusVettedByName || INDUS_SIGNING_VALUER_DEFAULT,
+      indusVettedByNameEditOn: Boolean(raw.indusVettedByNameEditOn),
+      indusVettedByNameCustomMode: Boolean(raw.indusVettedByNameCustomMode),
+      indusVettedByNameCustomText: raw.indusVettedByNameCustomText || '',
+
+      // 2 Customer Details (C03)
+      ...(() => {
+        const legacyD = parseLegacyPersonMet(raw.indusPersonMetAtSite);
+        const rowNA = raw.indusPersonMetNA !== undefined ? Boolean(raw.indusPersonMetNA) : legacyD.rowNA;
+        const phoneNA = rowNA || (raw.indusPersonMetPhoneNA !== undefined ? Boolean(raw.indusPersonMetPhoneNA) : legacyD.phoneNA);
+        const metName = raw.indusPersonMetName !== undefined ? String(raw.indusPersonMetName) : legacyD.name;
+        const metPhone = raw.indusPersonMetPhone !== undefined ? sanitizeIndusPhone(raw.indusPersonMetPhone) : legacyD.phone;
+        const appNoNA = Boolean(raw.indusApplicationNumberNA);
+        return {
+          indusCustomerName: raw.indusCustomerName || p.applicantName || p.contactName || '',
+          indusApplicationNumberNA: appNoNA,
+          indusApplicationNumber: appNoNA ? 'N.A.' : raw.indusApplicationNumber || '',
+          indusOwnerSameAsCustomer: Boolean(raw.indusOwnerSameAsCustomer),
+          indusPropertyOwnerNameEditOn: Boolean(raw.indusPropertyOwnerNameEditOn),
+          indusPropertyOwnerName: raw.indusPropertyOwnerName || p.ownerName || '',
+          indusPersonMetNA: rowNA,
+          indusPersonMetSameAsCustomer: Boolean(raw.indusPersonMetSameAsCustomer),
+          indusPersonMetNameEditOn: Boolean(raw.indusPersonMetNameEditOn),
+          indusPersonMetName: metName,
+          indusPersonMetPhoneNA: phoneNA,
+          indusPersonMetPhone: metPhone,
+          indusPersonMetAtSite: formatIndusPersonMetExport(rowNA, metName, phoneNA, metPhone),
+        };
+      })(),
 
       // 3 Property
       indusPropertyAddressSite: raw.indusPropertyAddressSite || raw.propertyAddress || '',
@@ -239,6 +732,193 @@ export default function IndusIndHLLAP({
     setFields((prev: any) => ({ ...prev, [key]: val }));
   };
 
+  // Update 1.D report date and synchronously mirror to 1.E visit date when "Same as Report Date (1.D)" is checked & locked
+  const handleReportDateChange = (nextDate: string) => {
+    setFields((prev: any) => ({
+      ...prev,
+      indusDateOfReport: nextDate,
+      indusDateOfVisit:
+        prev.indusVisitDateSameAsReport && !prev.indusDateOfVisitEditOn
+          ? toIndusISODate(nextDate)
+          : prev.indusDateOfVisit,
+    }));
+  };
+
+  // Dynamic Field Engineer options from assigned project employees (zero hardcoded mock names)
+  const fieldEngineerOptions = useMemo(() => {
+    const p = (prefill || {}) as any;
+    const names = new Set<string>();
+    if (Array.isArray(p.fieldEmployees)) {
+      for (const emp of p.fieldEmployees) {
+        if (emp?.name && String(emp.name).trim()) names.add(String(emp.name).trim());
+      }
+    }
+    if (p.firstFieldAgentName && String(p.firstFieldAgentName).trim()) {
+      names.add(String(p.firstFieldAgentName).trim());
+    }
+    return Array.from(names);
+  }, [prefill]);
+
+  // Update 2.A customer name and synchronously mirror to locked 2.C / 2.D targets
+  const handleCustomerNameChange = (nextName: string) => {
+    setFields((prev: any) => {
+      const nextOwner =
+        prev.indusOwnerSameAsCustomer && !prev.indusPropertyOwnerNameEditOn
+          ? nextName
+          : prev.indusPropertyOwnerName;
+      const nextMetName =
+        !prev.indusPersonMetNA &&
+        prev.indusPersonMetSameAsCustomer &&
+        !prev.indusPersonMetNameEditOn
+          ? nextName
+          : prev.indusPersonMetName;
+      return {
+        ...prev,
+        indusCustomerName: nextName,
+        indusPropertyOwnerName: nextOwner,
+        indusPersonMetName: nextMetName,
+        indusPersonMetAtSite: formatIndusPersonMetExport(
+          Boolean(prev.indusPersonMetNA),
+          nextMetName,
+          Boolean(prev.indusPersonMetPhoneNA),
+          prev.indusPersonMetPhone
+        ),
+      };
+    });
+  };
+
+  // Section 2 Validation Rules (C03)
+  const { section2Errors, section2Warnings } = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const warns: Record<string, string> = {};
+
+    // 2.A Name of Customer/Applicant
+    const cust = String(fields.indusCustomerName ?? '').trim();
+    if (!cust) {
+      errs.indusCustomerName = 'Name of Customer/Applicant is required.';
+    } else if (cust.length < 2) {
+      errs.indusCustomerName = 'Enter at least 2 characters.';
+    } else if (!/^[A-Za-z\s.\-'/&]+$/.test(cust)) {
+      errs.indusCustomerName =
+        'Use letters, spaces, dots, hyphens, apostrophes, /, or & only.';
+    }
+
+    // 2.B Application Number (of file)
+    if (!fields.indusApplicationNumberNA) {
+      const appNo = String(fields.indusApplicationNumber ?? '').trim();
+      if (!appNo) {
+        errs.indusApplicationNumber = 'Application Number is required (or mark N.A.).';
+      } else if (!/^[A-Za-z0-9/-]+$/.test(appNo)) {
+        errs.indusApplicationNumber =
+          'Use alphanumeric characters, /, or - without spaces (e.g. A50600696).';
+      }
+    }
+
+    // 2.C Property Owner Name (as reported)
+    const owner = String(fields.indusPropertyOwnerName ?? '').trim();
+    if (!owner) {
+      errs.indusPropertyOwnerName = 'Property Owner Name is required.';
+    } else if (!/^[A-Za-z0-9\s,.\-'/&()]+$/.test(owner)) {
+      errs.indusPropertyOwnerName =
+        'Allowed characters: letters, numbers, spaces, and , . - / & ( ).';
+    }
+
+    // 2.D Name of the person met (With phone no)
+    if (!fields.indusPersonMetNA) {
+      const metName = String(fields.indusPersonMetName ?? '').trim();
+      if (!metName) {
+        errs.indusPersonMetName = 'Person met name is required (or mark N.A.).';
+      } else if (metName.length < 2) {
+        errs.indusPersonMetName = 'Enter at least 2 characters.';
+      }
+      if (!fields.indusPersonMetPhoneNA) {
+        const phone = sanitizeIndusPhone(fields.indusPersonMetPhone || '');
+        if (!phone) {
+          errs.indusPersonMetPhone = '10-digit phone number is required (or mark Phone N.A.).';
+        } else if (!/^\d{10}$/.test(phone)) {
+          errs.indusPersonMetPhone = 'Enter a valid 10-digit phone number.';
+        } else if (!/^[6-9]\d{9}$/.test(phone)) {
+          warns.indusPersonMetPhone =
+            'Number does not start with 6–9 (verify if this is an intentional landline number).';
+        }
+      }
+    }
+
+    return { section2Errors: errs, section2Warnings: warns };
+  }, [
+    fields.indusCustomerName,
+    fields.indusApplicationNumberNA,
+    fields.indusApplicationNumber,
+    fields.indusPropertyOwnerName,
+    fields.indusPersonMetNA,
+    fields.indusPersonMetName,
+    fields.indusPersonMetPhoneNA,
+    fields.indusPersonMetPhone,
+  ]);
+
+  // Section 1 Validation Rules
+  const section1Errors = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const reportISO = toIndusISODate(fields.indusDateOfReport);
+    const visitISO = toIndusISODate(fields.indusDateOfVisit);
+
+    if (!String(fields.indusReportTitle || '').trim()) {
+      errs.indusReportTitle = fields.indusReportTitleCustomMode
+        ? 'Enter custom report title.'
+        : 'Report title is required.';
+    }
+    if (!String(fields.indusValuationRequestedBy || '').trim()) {
+      errs.indusValuationRequestedBy = fields.indusValuationRequestedByCustomMode
+        ? 'Enter custom requesting bank/branch.'
+        : 'Valuation request given by is required.';
+    }
+    if (!String(fields.indusPropertyOccupiedBy || '').trim()) {
+      errs.indusPropertyOccupiedBy = fields.indusPropertyOccupiedByCustomMode
+        ? 'Enter custom occupancy type.'
+        : 'Occupancy status is required.';
+    }
+    if (!String(fields.indusPurposeOfValuation || '').trim()) {
+      errs.indusPurposeOfValuation = fields.indusPurposeOfValuationCustomMode
+        ? 'Enter custom purpose of valuation.'
+        : 'Purpose of valuation is required.';
+    }
+    if (!reportISO) {
+      errs.indusDateOfReport = 'Date of Valuation report is required.';
+    }
+    if (!String(fields.indusFieldEngineerName || '').trim()) {
+      errs.indusFieldEngineerName = fields.indusFieldEngineerNameCustomMode
+        ? 'Enter custom field engineer name.'
+        : 'Field engineer name is required.';
+    }
+    if (!visitISO) {
+      errs.indusDateOfVisit = 'Date of visit is required.';
+    } else if (reportISO && visitISO > reportISO) {
+      errs.indusDateOfVisit =
+        'Date of Visit (1.E) cannot be later than Date of Valuation report (1.D).';
+    }
+    if (!String(fields.indusVettedByName || '').trim()) {
+      errs.indusVettedByName = fields.indusVettedByNameCustomMode
+        ? 'Enter custom signing valuer name.'
+        : 'Signing valuer name is required.';
+    }
+    return errs;
+  }, [
+    fields.indusReportTitle,
+    fields.indusReportTitleCustomMode,
+    fields.indusValuationRequestedBy,
+    fields.indusValuationRequestedByCustomMode,
+    fields.indusPropertyOccupiedBy,
+    fields.indusPropertyOccupiedByCustomMode,
+    fields.indusPurposeOfValuation,
+    fields.indusPurposeOfValuationCustomMode,
+    fields.indusDateOfReport,
+    fields.indusFieldEngineerName,
+    fields.indusFieldEngineerNameCustomMode,
+    fields.indusDateOfVisit,
+    fields.indusVettedByName,
+    fields.indusVettedByNameCustomMode,
+  ]);
+
   // ─────────────────────────────────────────────────────────────
   // Auto Calculations for Land & Building Valuation
   // ─────────────────────────────────────────────────────────────
@@ -339,6 +1019,22 @@ export default function IndusIndHLLAP({
   };
 
   const handleSubmit = async () => {
+    const errKeys1 = Object.keys(section1Errors);
+    if (errKeys1.length > 0) {
+      setMessage({
+        text: `Please fix Section 1 validation error(s): ${section1Errors[errKeys1[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
+    const errKeys2 = Object.keys(section2Errors);
+    if (errKeys2.length > 0) {
+      setMessage({
+        text: `Please fix Section 2 validation error(s): ${section2Errors[errKeys2[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
     if (!confirm('Are you sure you want to submit this report for verification?')) return;
     setSubmitting(true);
     try {
@@ -492,118 +1188,1057 @@ export default function IndusIndHLLAP({
             message={message}
           />
 
-{/* Section 1: General Details */}
+          {/* Section 1: General Details (C01 Document Title Banner + C02 1. GENERAL DETAILS) */}
           <Section id="section-1" title="General Details" number={1}>
-            <div className="border border-slate-200 bg-[#F8FAFC] rounded-xl p-4 sm:p-5 shadow-2xs space-y-4">
-              <div className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Bank &amp; Inspection Info
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Valuation Request Given By">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusValuationRequestedBy}
-                    onChange={(e) => updateField('indusValuationRequestedBy', e.target.value)}
-                  />
-                </Field>
-                <Field label="Property is Occupied By">
-                  <select
-                    className={selectCls}
-                    value={fields.indusPropertyOccupiedBy}
-                    onChange={(e) => updateField('indusPropertyOccupiedBy', e.target.value)}
+            <div className="space-y-4">
+              {/* Container C01: Document Title Banner — Light Slate (#E2E8F0 / #94A3B8) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-3"
+                style={{
+                  backgroundColor: '#E2E8F0',
+                  border: '1px solid #94A3B8',
+                  borderLeftWidth: '4px',
+                }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor="indus-report-title"
+                    className="text-xs sm:text-sm font-bold text-[#111827] tracking-wide"
                   >
-                    <option value="Vacant">Vacant</option>
-                    <option value="Owner">Owner</option>
-                    <option value="Tenant">Tenant</option>
-                    <option value="Self & Tenant">Self & Tenant</option>
-                  </select>
-                </Field>
-                <Field label="Purpose of Valuation">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusPurposeOfValuation ?? ''}
-                    onChange={(e) => updateField('indusPurposeOfValuation', e.target.value)}
-                  />
-                </Field>
-                <Field label="Date of Valuation Report">
-                  <BaseDateInput
-                    value={fields.indusDateOfReport}
-                    onChange={(val) => updateField('indusDateOfReport', val)}
-                  />
-                </Field>
-                <Field label="Field Engineer Name">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusFieldEngineerName}
-                    onChange={(e) => updateField('indusFieldEngineerName', e.target.value)}
-                  />
-                </Field>
-                <div className="space-y-1.5">
-                  <Field label="Date of Visit / Inspection">
-                    <BaseDateInput
-                      value={fields.indusDateOfVisit}
-                      onChange={(val) => updateField('indusDateOfVisit', val)}
-                    />
-                  </Field>
-                  <EarliestFieldVisitBadge
-                    fieldVisit={getEarliestFieldVisit(bucketImages, prefill)}
-                    currentValue={fields.indusDateOfVisit}
-                    onSync={(dt) => updateField('indusDateOfVisit', dt)}
-                    isReadOnly={isReadOnly}
+                    {INDUS_REPORT_TITLE_DEFAULT}
+                  </label>
+                  <IndusEditSwitch
+                    checked={Boolean(fields.indusReportTitleEditOn)}
+                    onToggle={(next) => updateField('indusReportTitleEditOn', next)}
+                    showReset={
+                      fields.indusReportTitle !== INDUS_REPORT_TITLE_DEFAULT ||
+                      Boolean(fields.indusReportTitleCustomMode)
+                    }
+                    onReset={() =>
+                      setFields((prev: any) => ({
+                        ...prev,
+                        indusReportTitle: INDUS_REPORT_TITLE_DEFAULT,
+                        indusReportTitleEditOn: false,
+                        indusReportTitleCustomMode: false,
+                      }))
+                    }
+                    disabled={isReadOnly}
+                    ariaLabel="Toggle edit for document title banner"
                   />
                 </div>
-                <div className="md:col-span-2">
-                  <Field label="Assessment of FMV & Vetted By">
-                    <input
-                      type="text"
-                      className={inputCls}
-                      value={fields.indusVettedByName}
-                      onChange={(e) => updateField('indusVettedByName', e.target.value)}
+                <IndusDropdownWithCustom
+                  id="indus-report-title"
+                  ariaLabel="Document Title Banner"
+                  value={fields.indusReportTitle || ''}
+                  customMode={Boolean(fields.indusReportTitleCustomMode)}
+                  customText={fields.indusReportTitleCustomText || ''}
+                  options={INDUS_REPORT_TITLE_OPTIONS}
+                  locked={!fields.indusReportTitleEditOn || isReadOnly}
+                  editOn={Boolean(fields.indusReportTitleEditOn)}
+                  showLockIcon={true}
+                  disabled={isReadOnly}
+                  hasError={Boolean(section1Errors.indusReportTitle)}
+                  errorText={section1Errors.indusReportTitle}
+                  onSelectPreset={(preset) =>
+                    setFields((prev: any) => ({
+                      ...prev,
+                      indusReportTitle: preset,
+                      indusReportTitleCustomMode: false,
+                    }))
+                  }
+                  onSelectCustom={() =>
+                    setFields((prev: any) => ({
+                      ...prev,
+                      indusReportTitleCustomMode: true,
+                      indusReportTitle: prev.indusReportTitleCustomText || '',
+                    }))
+                  }
+                  onCustomTextChange={(txt) =>
+                    setFields((prev: any) => ({
+                      ...prev,
+                      indusReportTitleCustomMode: true,
+                      indusReportTitleCustomText: txt,
+                      indusReportTitle: txt,
+                    }))
+                  }
+                />
+              </div>
+
+              {/* Container C02: 1. GENERAL DETAILS — Light Red (#FECACA / #EF4444) */}
+              <div
+                className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-4"
+                style={{
+                  backgroundColor: '#FECACA',
+                  border: '1px solid #EF4444',
+                  borderLeftWidth: '4px',
+                }}
+              >
+                <div className="text-sm font-bold text-[#111827] uppercase tracking-wider border-b border-[#EF4444]/40 pb-2">
+                  1. GENERAL DETAILS
+                </div>
+
+                <div className="space-y-3">
+                  {/* R003 - 1.A */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                      <label htmlFor="indus-1a" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">A</span>
+                        Valuation request given by
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusValuationRequestedByEditOn)}
+                        onToggle={(next) => updateField('indusValuationRequestedByEditOn', next)}
+                        showReset={
+                          fields.indusValuationRequestedBy !== INDUS_REQUESTED_BY_DEFAULT ||
+                          Boolean(fields.indusValuationRequestedByCustomMode)
+                        }
+                        onReset={() =>
+                          setFields((prev: any) => ({
+                            ...prev,
+                            indusValuationRequestedBy: INDUS_REQUESTED_BY_DEFAULT,
+                            indusValuationRequestedByEditOn: false,
+                            indusValuationRequestedByCustomMode: false,
+                          }))
+                        }
+                        disabled={isReadOnly}
+                        ariaLabel="Toggle edit for Valuation request given by"
+                      />
+                    </div>
+                    <IndusDropdownWithCustom
+                      id="indus-1a"
+                      ariaLabel="Valuation request given by"
+                      value={fields.indusValuationRequestedBy || ''}
+                      customMode={Boolean(fields.indusValuationRequestedByCustomMode)}
+                      customText={fields.indusValuationRequestedByCustomText || ''}
+                      options={INDUS_REQUESTED_BY_OPTIONS}
+                      locked={!fields.indusValuationRequestedByEditOn || isReadOnly}
+                      editOn={Boolean(fields.indusValuationRequestedByEditOn)}
+                      showLockIcon={true}
+                      disabled={isReadOnly}
+                      hasError={Boolean(section1Errors.indusValuationRequestedBy)}
+                      errorText={section1Errors.indusValuationRequestedBy}
+                      onSelectPreset={(preset) =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusValuationRequestedBy: preset,
+                          indusValuationRequestedByCustomMode: false,
+                        }))
+                      }
+                      onSelectCustom={() =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusValuationRequestedByCustomMode: true,
+                          indusValuationRequestedBy: prev.indusValuationRequestedByCustomText || '',
+                        }))
+                      }
+                      onCustomTextChange={(txt) =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusValuationRequestedByCustomMode: true,
+                          indusValuationRequestedByCustomText: txt,
+                          indusValuationRequestedBy: txt,
+                        }))
+                      }
                     />
-                  </Field>
+                  </div>
+
+                  {/* R004 - 1.B (Manual - no Edit Switch) */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                    <label htmlFor="indus-1b" className="text-xs sm:text-sm font-semibold text-[#111827] pt-1.5">
+                      <span className="inline-block w-5 font-bold">B</span>
+                      The property is occupied by
+                    </label>
+                    <IndusDropdownWithCustom
+                      id="indus-1b"
+                      ariaLabel="The property is occupied by"
+                      value={fields.indusPropertyOccupiedBy || ''}
+                      customMode={Boolean(fields.indusPropertyOccupiedByCustomMode)}
+                      customText={fields.indusPropertyOccupiedByCustomText || ''}
+                      options={INDUS_OCCUPIED_BY_OPTIONS}
+                      disabled={isReadOnly}
+                      hasError={Boolean(section1Errors.indusPropertyOccupiedBy)}
+                      errorText={section1Errors.indusPropertyOccupiedBy}
+                      onSelectPreset={(preset) =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusPropertyOccupiedBy: preset,
+                          indusPropertyOccupiedByCustomMode: false,
+                        }))
+                      }
+                      onSelectCustom={() =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusPropertyOccupiedByCustomMode: true,
+                          indusPropertyOccupiedBy: prev.indusPropertyOccupiedByCustomText || '',
+                        }))
+                      }
+                      onCustomTextChange={(txt) =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusPropertyOccupiedByCustomMode: true,
+                          indusPropertyOccupiedByCustomText: txt,
+                          indusPropertyOccupiedBy: txt,
+                        }))
+                      }
+                    />
+                  </div>
+
+                  {/* R005 - 1.C */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                      <label htmlFor="indus-1c" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">C</span>
+                        Purpose of valuation
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusPurposeOfValuationEditOn)}
+                        onToggle={(next) => updateField('indusPurposeOfValuationEditOn', next)}
+                        showReset={
+                          fields.indusPurposeOfValuation !== INDUS_PURPOSE_DEFAULT ||
+                          Boolean(fields.indusPurposeOfValuationCustomMode)
+                        }
+                        onReset={() =>
+                          setFields((prev: any) => ({
+                            ...prev,
+                            indusPurposeOfValuation: INDUS_PURPOSE_DEFAULT,
+                            indusPurposeOfValuationEditOn: false,
+                            indusPurposeOfValuationCustomMode: false,
+                          }))
+                        }
+                        disabled={isReadOnly}
+                        ariaLabel="Toggle edit for Purpose of valuation"
+                      />
+                    </div>
+                    <IndusDropdownWithCustom
+                      id="indus-1c"
+                      ariaLabel="Purpose of valuation"
+                      value={fields.indusPurposeOfValuation || ''}
+                      customMode={Boolean(fields.indusPurposeOfValuationCustomMode)}
+                      customText={fields.indusPurposeOfValuationCustomText || ''}
+                      options={INDUS_PURPOSE_OPTIONS}
+                      locked={!fields.indusPurposeOfValuationEditOn || isReadOnly}
+                      editOn={Boolean(fields.indusPurposeOfValuationEditOn)}
+                      showLockIcon={true}
+                      disabled={isReadOnly}
+                      hasError={Boolean(section1Errors.indusPurposeOfValuation)}
+                      errorText={section1Errors.indusPurposeOfValuation}
+                      onSelectPreset={(preset) =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusPurposeOfValuation: preset,
+                          indusPurposeOfValuationCustomMode: false,
+                        }))
+                      }
+                      onSelectCustom={() =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusPurposeOfValuationCustomMode: true,
+                          indusPurposeOfValuation: prev.indusPurposeOfValuationCustomText || '',
+                        }))
+                      }
+                      onCustomTextChange={(txt) =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusPurposeOfValuationCustomMode: true,
+                          indusPurposeOfValuationCustomText: txt,
+                          indusPurposeOfValuation: txt,
+                        }))
+                      }
+                    />
+                  </div>
+
+                  {/* R006 - 1.D */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                      <label htmlFor="indus-1d" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">D</span>
+                        Date of Valuation report
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusDateOfReportEditOn)}
+                        onToggle={(next) => updateField('indusDateOfReportEditOn', next)}
+                        showReset={toIndusISODate(fields.indusDateOfReport) !== getTodayISODate()}
+                        onReset={() => {
+                          const today = getTodayISODate();
+                          setFields((prev: any) => ({
+                            ...prev,
+                            indusDateOfReport: today,
+                            indusDateOfReportEditOn: false,
+                            indusDateOfVisit:
+                              prev.indusVisitDateSameAsReport && !prev.indusDateOfVisitEditOn
+                                ? today
+                                : prev.indusDateOfVisit,
+                          }));
+                        }}
+                        disabled={isReadOnly}
+                        ariaLabel="Toggle edit for Date of Valuation report"
+                      />
+                    </div>
+                    <div className="w-full">
+                      <IndusPrefillFieldWrapper
+                        id="indus-1d"
+                        locked={!fields.indusDateOfReportEditOn || isReadOnly}
+                        editOn={Boolean(fields.indusDateOfReportEditOn)}
+                        showLockIcon={true}
+                      >
+                        <input
+                          id="indus-1d"
+                          type="date"
+                          value={toIndusISODate(fields.indusDateOfReport)}
+                          readOnly={!fields.indusDateOfReportEditOn || isReadOnly}
+                          onChange={(e) => {
+                            if (!fields.indusDateOfReportEditOn || isReadOnly) return;
+                            handleReportDateChange(e.target.value);
+                          }}
+                          className={`w-full h-[38px] rounded-md border px-3 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${
+                            !fields.indusDateOfReportEditOn || isReadOnly
+                              ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                              : 'bg-white border-[#16A34A] text-[#111827]'
+                          } ${section1Errors.indusDateOfReport ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                        />
+                      </IndusPrefillFieldWrapper>
+                      {section1Errors.indusDateOfReport && (
+                        <p className="mt-1 text-[11px] font-medium text-red-700">
+                          {section1Errors.indusDateOfReport}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* R007 - 1.E (Two inline value cells matching Excel merges C5-C6 & C7-C8) */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                    <div className="space-y-1.5 pt-1.5">
+                      <label htmlFor="indus-1e-name" className="text-xs sm:text-sm font-semibold text-[#111827] block">
+                        <span className="inline-block w-5 font-bold">E</span>
+                        Valuation done by (Name of field engineer) &amp; date of visit
+                      </label>
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none pl-5">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusVisitDateSameAsReport)}
+                          disabled={isReadOnly}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setFields((prev: any) => ({
+                              ...prev,
+                              indusVisitDateSameAsReport: checked,
+                              indusDateOfVisitEditOn: false,
+                              indusDateOfVisit: checked
+                                ? toIndusISODate(prev.indusDateOfReport)
+                                : prev.indusDateOfVisit,
+                            }));
+                          }}
+                          className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                        />
+                        <span>Same as Report Date (1.D)</span>
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                      {/* Value Cell 1 (C5-C6): Field Engineer Name — Manual */}
+                      <div className="space-y-1">
+                        <span className="block text-[11px] font-medium text-[#374151]">
+                          Field Engineer Name
+                        </span>
+                        <IndusDropdownWithCustom
+                          id="indus-1e-name"
+                          ariaLabel="Field Engineer Name"
+                          value={fields.indusFieldEngineerName || ''}
+                          customMode={Boolean(fields.indusFieldEngineerNameCustomMode)}
+                          customText={fields.indusFieldEngineerNameCustomText || ''}
+                          options={fieldEngineerOptions}
+                          placeholder="-- Select Engineer --"
+                          disabled={isReadOnly}
+                          hasError={Boolean(section1Errors.indusFieldEngineerName)}
+                          errorText={section1Errors.indusFieldEngineerName}
+                          onSelectPreset={(preset) =>
+                            setFields((prev: any) => ({
+                              ...prev,
+                              indusFieldEngineerName: preset,
+                              indusFieldEngineerNameCustomMode: false,
+                            }))
+                          }
+                          onSelectCustom={() =>
+                            setFields((prev: any) => ({
+                              ...prev,
+                              indusFieldEngineerNameCustomMode: true,
+                              indusFieldEngineerName: prev.indusFieldEngineerNameCustomText || '',
+                            }))
+                          }
+                          onCustomTextChange={(txt) =>
+                            setFields((prev: any) => ({
+                              ...prev,
+                              indusFieldEngineerNameCustomMode: true,
+                              indusFieldEngineerNameCustomText: txt,
+                              indusFieldEngineerName: txt,
+                            }))
+                          }
+                        />
+                      </div>
+
+                      {/* Value Cell 2 (C7-C8): Date of Visit — Conditional Type 1 Prefill from 1.D */}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="block text-[11px] font-medium text-[#374151]">
+                            Date of Visit
+                          </span>
+                          {Boolean(fields.indusVisitDateSameAsReport) && (
+                            <IndusEditSwitch
+                              checked={Boolean(fields.indusDateOfVisitEditOn)}
+                              onToggle={(next) => updateField('indusDateOfVisitEditOn', next)}
+                              showReset={
+                                toIndusISODate(fields.indusDateOfVisit) !==
+                                toIndusISODate(fields.indusDateOfReport)
+                              }
+                              onReset={() =>
+                                setFields((prev: any) => ({
+                                  ...prev,
+                                  indusDateOfVisit: toIndusISODate(prev.indusDateOfReport),
+                                  indusDateOfVisitEditOn: false,
+                                }))
+                              }
+                              disabled={isReadOnly}
+                              ariaLabel="Toggle edit for Date of Visit"
+                            />
+                          )}
+                        </div>
+                        <IndusPrefillFieldWrapper
+                          id="indus-1e-date"
+                          locked={
+                            Boolean(fields.indusVisitDateSameAsReport) &&
+                            (!fields.indusDateOfVisitEditOn || isReadOnly)
+                          }
+                          editOn={
+                            Boolean(fields.indusVisitDateSameAsReport) &&
+                            Boolean(fields.indusDateOfVisitEditOn)
+                          }
+                          tooltip={
+                            fields.indusVisitDateSameAsReport
+                              ? 'Prefill from section 1.D, "Date of Valuation report"'
+                              : ''
+                          }
+                          showLockIcon={Boolean(fields.indusVisitDateSameAsReport)}
+                        >
+                          <input
+                            id="indus-1e-date"
+                            type="date"
+                            value={toIndusISODate(fields.indusDateOfVisit)}
+                            max={toIndusISODate(fields.indusDateOfReport) || undefined}
+                            readOnly={
+                              (Boolean(fields.indusVisitDateSameAsReport) &&
+                                !fields.indusDateOfVisitEditOn) ||
+                              isReadOnly
+                            }
+                            onChange={(e) => {
+                              if (
+                                (fields.indusVisitDateSameAsReport &&
+                                  !fields.indusDateOfVisitEditOn) ||
+                                isReadOnly
+                              ) {
+                                return;
+                              }
+                              updateField('indusDateOfVisit', e.target.value);
+                            }}
+                            className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${
+                              fields.indusVisitDateSameAsReport ? 'pr-9' : ''
+                            } ${
+                              Boolean(fields.indusVisitDateSameAsReport) &&
+                              (!fields.indusDateOfVisitEditOn || isReadOnly)
+                                ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                : Boolean(fields.indusVisitDateSameAsReport) &&
+                                    Boolean(fields.indusDateOfVisitEditOn)
+                                  ? 'bg-white border-[#16A34A] text-[#111827]'
+                                  : 'bg-white border-[#D1D5DB] text-[#111827]'
+                            } ${section1Errors.indusDateOfVisit ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                          />
+                        </IndusPrefillFieldWrapper>
+                        {section1Errors.indusDateOfVisit && (
+                          <p className="mt-1 text-[11px] font-medium text-red-700">
+                            {section1Errors.indusDateOfVisit}
+                          </p>
+                        )}
+                        <EarliestFieldVisitBadge
+                          fieldVisit={getEarliestFieldVisit(bucketImages, prefill)}
+                          currentValue={fields.indusDateOfVisit}
+                          onSync={(dt) =>
+                            setFields((prev: any) => ({
+                              ...prev,
+                              indusVisitDateSameAsReport: false,
+                              indusDateOfVisitEditOn: false,
+                              indusDateOfVisit: toIndusISODate(dt),
+                            }))
+                          }
+                          isReadOnly={isReadOnly}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* R008 - 1.F */}
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                      <label htmlFor="indus-1f" className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <span className="inline-block w-5 font-bold">F</span>
+                        Name of the person who has done assessment of FMV &amp; vetted field investigation report &amp; signed the report
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusVettedByNameEditOn)}
+                        onToggle={(next) => updateField('indusVettedByNameEditOn', next)}
+                        showReset={
+                          fields.indusVettedByName !== INDUS_SIGNING_VALUER_DEFAULT ||
+                          Boolean(fields.indusVettedByNameCustomMode)
+                        }
+                        onReset={() =>
+                          setFields((prev: any) => ({
+                            ...prev,
+                            indusVettedByName: INDUS_SIGNING_VALUER_DEFAULT,
+                            indusVettedByNameEditOn: false,
+                            indusVettedByNameCustomMode: false,
+                          }))
+                        }
+                        disabled={isReadOnly}
+                        ariaLabel="Toggle edit for signing valuer"
+                      />
+                    </div>
+                    <IndusDropdownWithCustom
+                      id="indus-1f"
+                      ariaLabel="Name of the person who has done assessment of FMV & vetted field investigation report & signed the report"
+                      value={fields.indusVettedByName || ''}
+                      customMode={Boolean(fields.indusVettedByNameCustomMode)}
+                      customText={fields.indusVettedByNameCustomText || ''}
+                      options={INDUS_SIGNING_VALUER_OPTIONS}
+                      locked={!fields.indusVettedByNameEditOn || isReadOnly}
+                      editOn={Boolean(fields.indusVettedByNameEditOn)}
+                      showLockIcon={true}
+                      disabled={isReadOnly}
+                      hasError={Boolean(section1Errors.indusVettedByName)}
+                      errorText={section1Errors.indusVettedByName}
+                      onSelectPreset={(preset) =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusVettedByName: preset,
+                          indusVettedByNameCustomMode: false,
+                        }))
+                      }
+                      onSelectCustom={() =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusVettedByNameCustomMode: true,
+                          indusVettedByName: prev.indusVettedByNameCustomText || '',
+                        }))
+                      }
+                      onCustomTextChange={(txt) =>
+                        setFields((prev: any) => ({
+                          ...prev,
+                          indusVettedByNameCustomMode: true,
+                          indusVettedByNameCustomText: txt,
+                          indusVettedByName: txt,
+                        }))
+                      }
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </Section>
 
-          {/* Section 2: Customer Details */}
+          {/* Section 2: Customer Details (Container C03 — Light Blue #BFDBFE / #3B82F6) */}
           <Section id="section-2" title="Customer Details" number={2}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Field label="Name of Customer / Applicant">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.indusCustomerName}
-                  onChange={(e) => updateField('indusCustomerName', e.target.value)}
-                />
-              </Field>
-              <Field label="Application Number (of file)">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.indusApplicationNumber}
-                  onChange={(e) => updateField('indusApplicationNumber', e.target.value)}
-                />
-              </Field>
-              <Field label="Property Owner Name (as reported)">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.indusPropertyOwnerName}
-                  onChange={(e) => updateField('indusPropertyOwnerName', e.target.value)}
-                />
-              </Field>
-              <Field label="Person Met at Site (with Phone No)">
-                <input
-                  type="text"
-                  className={inputCls}
-                  value={fields.indusPersonMetAtSite}
-                  onChange={(e) => updateField('indusPersonMetAtSite', e.target.value)}
-                />
-              </Field>
+            <div
+              className="rounded-lg p-4 sm:p-5 text-[#111827] space-y-4"
+              style={{
+                backgroundColor: '#BFDBFE',
+                border: '1px solid #3B82F6',
+                borderLeftWidth: '4px',
+              }}
+            >
+              <div className="text-sm font-bold text-[#111827] uppercase tracking-wider border-b border-[#3B82F6]/40 pb-2">
+                2. CUSTOMER DETAILS
+              </div>
+
+              <div className="space-y-3">
+                {/* R010 - 2.A (Manual, Fixed-Size) */}
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                  <label
+                    htmlFor="indus-2a"
+                    className="text-xs sm:text-sm font-bold text-[#111827] pt-1.5"
+                  >
+                    <span className="inline-block w-5 font-bold">A</span>
+                    Name of Customer/Applicant
+                  </label>
+                  <div className="w-full">
+                    <input
+                      id="indus-2a"
+                      type="text"
+                      value={fields.indusCustomerName || ''}
+                      disabled={isReadOnly}
+                      placeholder="Enter customer / applicant name"
+                      onChange={(e) => handleCustomerNameChange(e.target.value)}
+                      onBlur={() => {
+                        const trimmed = String(fields.indusCustomerName || '').trim().toUpperCase();
+                        if (trimmed !== fields.indusCustomerName) {
+                          handleCustomerNameChange(trimmed);
+                        }
+                      }}
+                      className={`w-full h-[38px] rounded-md border px-3 text-sm font-semibold uppercase bg-white border-[#D1D5DB] text-[#111827] focus:outline-none focus:ring-2 focus:ring-blue-500/30 disabled:opacity-60 ${
+                        section2Errors.indusCustomerName ? 'border-red-500 ring-1 ring-red-400' : ''
+                      }`.trim()}
+                    />
+                    {section2Errors.indusCustomerName && (
+                      <p className="mt-1 text-[11px] font-medium text-red-700">
+                        {section2Errors.indusCustomerName}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* R011 - 2.B (Manual, Fixed-Size, optional N.A.) */}
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+                    <label
+                      htmlFor="indus-2b"
+                      className="text-xs sm:text-sm font-semibold text-[#111827]"
+                    >
+                      <span className="inline-block w-5 font-bold">B</span>
+                      Application Number (of file)
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(fields.indusApplicationNumberNA)}
+                        disabled={isReadOnly}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setFields((prev: any) => ({
+                            ...prev,
+                            indusApplicationNumberNA: checked,
+                            indusApplicationNumber: checked ? 'N.A.' : '',
+                          }));
+                        }}
+                        className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                      />
+                      <span>N.A.</span>
+                    </label>
+                  </div>
+                  <div className="w-full">
+                    <input
+                      id="indus-2b"
+                      type="text"
+                      value={fields.indusApplicationNumberNA ? 'N.A.' : fields.indusApplicationNumber || ''}
+                      disabled={isReadOnly || Boolean(fields.indusApplicationNumberNA)}
+                      title={fields.indusApplicationNumberNA ? 'Marked as N.A.' : undefined}
+                      placeholder="e.g. A50600696"
+                      onChange={(e) =>
+                        updateField('indusApplicationNumber', e.target.value.replace(/\s+/g, '').toUpperCase())
+                      }
+                      className={`w-full h-[38px] rounded-md border px-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                        fields.indusApplicationNumberNA
+                          ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                          : 'bg-white border-[#D1D5DB] text-[#111827] uppercase'
+                      } ${section2Errors.indusApplicationNumber ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                    />
+                    {fields.indusApplicationNumberNA && (
+                      <p className="mt-1 text-[11px] font-medium text-[#374151]">Marked as N.A.</p>
+                    )}
+                    {section2Errors.indusApplicationNumber && (
+                      <p className="mt-1 text-[11px] font-medium text-red-700">
+                        {section2Errors.indusApplicationNumber}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* R012 - 2.C (Variable-Size Auto-Grow Textarea, Conditional Prefill from 2.A) */}
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                  <div className="space-y-1.5 pt-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="indus-2c"
+                        className="text-xs sm:text-sm font-semibold text-[#111827]"
+                      >
+                        <span className="inline-block w-5 font-bold">C</span>
+                        Property Owner Name (as reported)
+                      </label>
+                      {Boolean(fields.indusOwnerSameAsCustomer) && (
+                        <IndusEditSwitch
+                          checked={Boolean(fields.indusPropertyOwnerNameEditOn)}
+                          onToggle={(next) => updateField('indusPropertyOwnerNameEditOn', next)}
+                          showReset={
+                            String(fields.indusPropertyOwnerName || '') !==
+                            String(fields.indusCustomerName || '')
+                          }
+                          onReset={() =>
+                            setFields((prev: any) => ({
+                              ...prev,
+                              indusPropertyOwnerName: prev.indusCustomerName || '',
+                              indusPropertyOwnerNameEditOn: false,
+                            }))
+                          }
+                          disabled={isReadOnly}
+                          ariaLabel="Toggle edit for Property Owner Name"
+                        />
+                      )}
+                    </div>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none pl-5">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(fields.indusOwnerSameAsCustomer)}
+                        disabled={isReadOnly}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setFields((prev: any) => ({
+                            ...prev,
+                            indusOwnerSameAsCustomer: checked,
+                            indusPropertyOwnerNameEditOn: false,
+                            indusPropertyOwnerName: checked
+                              ? prev.indusCustomerName || ''
+                              : prev.indusPropertyOwnerName,
+                          }));
+                        }}
+                        className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                      />
+                      <span>Same as Customer/Applicant (2.A)</span>
+                    </label>
+                  </div>
+                  <div className="w-full">
+                    <IndusPrefillFieldWrapper
+                      id="indus-2c"
+                      locked={
+                        Boolean(fields.indusOwnerSameAsCustomer) &&
+                        (!fields.indusPropertyOwnerNameEditOn || isReadOnly)
+                      }
+                      editOn={
+                        Boolean(fields.indusOwnerSameAsCustomer) &&
+                        Boolean(fields.indusPropertyOwnerNameEditOn)
+                      }
+                      tooltip={
+                        fields.indusOwnerSameAsCustomer
+                          ? 'Prefill from section 2.A, "Name of Customer/Applicant"'
+                          : ''
+                      }
+                      showLockIcon={Boolean(fields.indusOwnerSameAsCustomer)}
+                    >
+                      <IndusAutoTextarea
+                        id="indus-2c"
+                        ariaLabel="Property Owner Name (as reported)"
+                        value={fields.indusPropertyOwnerName || ''}
+                        minRows={2}
+                        placeholder="Enter owner name (e.g. NAME, S/O-FATHER NAME or co-owners)"
+                        readOnly={
+                          (Boolean(fields.indusOwnerSameAsCustomer) &&
+                            !fields.indusPropertyOwnerNameEditOn) ||
+                          isReadOnly
+                        }
+                        onChange={(val) => updateField('indusPropertyOwnerName', val)}
+                        className={`${
+                          fields.indusOwnerSameAsCustomer ? 'pr-9' : ''
+                        } ${
+                          Boolean(fields.indusOwnerSameAsCustomer) &&
+                          (!fields.indusPropertyOwnerNameEditOn || isReadOnly)
+                            ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                            : Boolean(fields.indusOwnerSameAsCustomer) &&
+                                Boolean(fields.indusPropertyOwnerNameEditOn)
+                              ? 'bg-white border-[#16A34A] text-[#111827]'
+                              : 'bg-white border-[#D1D5DB] text-[#111827]'
+                        } ${section2Errors.indusPropertyOwnerName ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                      />
+                    </IndusPrefillFieldWrapper>
+                    {section2Errors.indusPropertyOwnerName && (
+                      <p className="mt-1 text-[11px] font-medium text-red-700">
+                        {section2Errors.indusPropertyOwnerName}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* R013 - 2.D (Split into Person Met Name + Phone Number, concatenated on export) */}
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,45%)_minmax(0,55%)] gap-2 md:gap-4 items-start">
+                  <div className="space-y-1.5 pt-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="indus-2d-name"
+                        className="text-xs sm:text-sm font-semibold text-[#111827]"
+                      >
+                        <span className="inline-block w-5 font-bold">D</span>
+                        Name of the person met (With phone no)
+                      </label>
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusPersonMetNA)}
+                          disabled={isReadOnly}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setFields((prev: any) => {
+                              const nextPhoneNA = checked ? true : prev.indusPersonMetPhoneNA;
+                              const nextName = checked ? '' : prev.indusPersonMetName;
+                              const nextPhone = checked ? '' : prev.indusPersonMetPhone;
+                              return {
+                                ...prev,
+                                indusPersonMetNA: checked,
+                                indusPersonMetPhoneNA: nextPhoneNA,
+                                indusPersonMetNameEditOn: checked
+                                  ? false
+                                  : prev.indusPersonMetNameEditOn,
+                                indusPersonMetName: nextName,
+                                indusPersonMetPhone: nextPhone,
+                                indusPersonMetAtSite: formatIndusPersonMetExport(
+                                  checked,
+                                  nextName,
+                                  nextPhoneNA,
+                                  nextPhone
+                                ),
+                              };
+                            });
+                          }}
+                          className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                        />
+                        <span>N.A.</span>
+                      </label>
+                    </div>
+                    {!fields.indusPersonMetNA && (
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#374151] cursor-pointer select-none pl-5">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(fields.indusPersonMetSameAsCustomer)}
+                          disabled={isReadOnly}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setFields((prev: any) => {
+                              const nextName = checked
+                                ? prev.indusCustomerName || ''
+                                : prev.indusPersonMetName;
+                              return {
+                                ...prev,
+                                indusPersonMetSameAsCustomer: checked,
+                                indusPersonMetNameEditOn: false,
+                                indusPersonMetName: nextName,
+                                indusPersonMetAtSite: formatIndusPersonMetExport(
+                                  false,
+                                  nextName,
+                                  Boolean(prev.indusPersonMetPhoneNA),
+                                  prev.indusPersonMetPhone
+                                ),
+                              };
+                            });
+                          }}
+                          className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-[#16A34A] focus:ring-[#16A34A]"
+                        />
+                        <span>Same as Customer/Applicant (2.A)</span>
+                      </label>
+                    )}
+                  </div>
+
+                  <div className="space-y-2 w-full">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {/* Sub-field 1: Person Met Name */}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="block text-[11px] font-medium text-[#374151]">
+                            Person Met Name
+                          </span>
+                          {!fields.indusPersonMetNA && Boolean(fields.indusPersonMetSameAsCustomer) && (
+                            <IndusEditSwitch
+                              checked={Boolean(fields.indusPersonMetNameEditOn)}
+                              onToggle={(next) => updateField('indusPersonMetNameEditOn', next)}
+                              showReset={
+                                String(fields.indusPersonMetName || '') !==
+                                String(fields.indusCustomerName || '')
+                              }
+                              onReset={() =>
+                                setFields((prev: any) => {
+                                  const nextName = prev.indusCustomerName || '';
+                                  return {
+                                    ...prev,
+                                    indusPersonMetName: nextName,
+                                    indusPersonMetNameEditOn: false,
+                                    indusPersonMetAtSite: formatIndusPersonMetExport(
+                                      false,
+                                      nextName,
+                                      Boolean(prev.indusPersonMetPhoneNA),
+                                      prev.indusPersonMetPhone
+                                    ),
+                                  };
+                                })
+                              }
+                              disabled={isReadOnly}
+                              ariaLabel="Toggle edit for Person Met Name"
+                            />
+                          )}
+                        </div>
+                        <IndusPrefillFieldWrapper
+                          id="indus-2d-name"
+                          locked={
+                            !fields.indusPersonMetNA &&
+                            Boolean(fields.indusPersonMetSameAsCustomer) &&
+                            (!fields.indusPersonMetNameEditOn || isReadOnly)
+                          }
+                          editOn={
+                            !fields.indusPersonMetNA &&
+                            Boolean(fields.indusPersonMetSameAsCustomer) &&
+                            Boolean(fields.indusPersonMetNameEditOn)
+                          }
+                          tooltip={
+                            !fields.indusPersonMetNA && fields.indusPersonMetSameAsCustomer
+                              ? 'Prefill from section 2.A, "Name of Customer/Applicant"'
+                              : ''
+                          }
+                          showLockIcon={
+                            !fields.indusPersonMetNA && Boolean(fields.indusPersonMetSameAsCustomer)
+                          }
+                        >
+                          <input
+                            id="indus-2d-name"
+                            type="text"
+                            value={fields.indusPersonMetNA ? 'N.A.' : fields.indusPersonMetName || ''}
+                            disabled={isReadOnly || Boolean(fields.indusPersonMetNA)}
+                            readOnly={
+                              !fields.indusPersonMetNA &&
+                              Boolean(fields.indusPersonMetSameAsCustomer) &&
+                              !fields.indusPersonMetNameEditOn
+                            }
+                            title={fields.indusPersonMetNA ? 'Marked as N.A.' : undefined}
+                            placeholder="Enter person met name"
+                            onChange={(e) => {
+                              const nextName = e.target.value;
+                              setFields((prev: any) => ({
+                                ...prev,
+                                indusPersonMetName: nextName,
+                                indusPersonMetAtSite: formatIndusPersonMetExport(
+                                  false,
+                                  nextName,
+                                  Boolean(prev.indusPersonMetPhoneNA),
+                                  prev.indusPersonMetPhone
+                                ),
+                              }));
+                            }}
+                            className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                              !fields.indusPersonMetNA && fields.indusPersonMetSameAsCustomer
+                                ? 'pr-9'
+                                : ''
+                            } ${
+                              fields.indusPersonMetNA
+                                ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                                : Boolean(fields.indusPersonMetSameAsCustomer) &&
+                                    !fields.indusPersonMetNameEditOn
+                                  ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                                  : Boolean(fields.indusPersonMetSameAsCustomer) &&
+                                      Boolean(fields.indusPersonMetNameEditOn)
+                                    ? 'bg-white border-[#16A34A] text-[#111827]'
+                                    : 'bg-white border-[#D1D5DB] text-[#111827]'
+                            } ${section2Errors.indusPersonMetName ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                          />
+                        </IndusPrefillFieldWrapper>
+                        {section2Errors.indusPersonMetName && (
+                          <p className="mt-1 text-[11px] font-medium text-red-700">
+                            {section2Errors.indusPersonMetName}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Sub-field 2: Phone Number (Mob-) */}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="block text-[11px] font-medium text-[#374151]">
+                            Phone Number <span className="text-[#6B7280]">(Mob-)</span>
+                          </span>
+                          <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#374151] cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(fields.indusPersonMetPhoneNA)}
+                              disabled={isReadOnly || Boolean(fields.indusPersonMetNA)}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setFields((prev: any) => ({
+                                  ...prev,
+                                  indusPersonMetPhoneNA: checked,
+                                  indusPersonMetPhone: checked ? '' : prev.indusPersonMetPhone,
+                                  indusPersonMetAtSite: formatIndusPersonMetExport(
+                                    Boolean(prev.indusPersonMetNA),
+                                    prev.indusPersonMetName,
+                                    checked,
+                                    checked ? '' : prev.indusPersonMetPhone
+                                  ),
+                                }));
+                              }}
+                              className="w-3.5 h-3.5 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500"
+                            />
+                            <span>N.A.</span>
+                          </label>
+                        </div>
+                        <input
+                          id="indus-2d-phone"
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          value={
+                            fields.indusPersonMetNA || fields.indusPersonMetPhoneNA
+                              ? 'N.A.'
+                              : fields.indusPersonMetPhone || ''
+                          }
+                          disabled={
+                            isReadOnly ||
+                            Boolean(fields.indusPersonMetNA) ||
+                            Boolean(fields.indusPersonMetPhoneNA)
+                          }
+                          title={
+                            fields.indusPersonMetNA || fields.indusPersonMetPhoneNA
+                              ? 'Marked as N.A.'
+                              : undefined
+                          }
+                          placeholder="10-digit number"
+                          onChange={(e) => {
+                            const clean = sanitizeIndusPhone(e.target.value);
+                            setFields((prev: any) => ({
+                              ...prev,
+                              indusPersonMetPhone: clean,
+                              indusPersonMetAtSite: formatIndusPersonMetExport(
+                                false,
+                                prev.indusPersonMetName,
+                                false,
+                                clean
+                              ),
+                            }));
+                          }}
+                          className={`w-full h-[38px] rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
+                            fields.indusPersonMetNA || fields.indusPersonMetPhoneNA
+                              ? 'bg-[#F3F4F6] border-[#D1D5DB] text-[#6B7280] cursor-not-allowed'
+                              : 'bg-white border-[#D1D5DB] text-[#111827]'
+                          } ${section2Errors.indusPersonMetPhone ? 'border-red-500 ring-1 ring-red-400' : ''}`.trim()}
+                        />
+                        {section2Errors.indusPersonMetPhone && (
+                          <p className="mt-1 text-[11px] font-medium text-red-700">
+                            {section2Errors.indusPersonMetPhone}
+                          </p>
+                        )}
+                        {!section2Errors.indusPersonMetPhone && section2Warnings.indusPersonMetPhone && (
+                          <p className="mt-1 text-[11px] font-medium text-amber-800">
+                            {section2Warnings.indusPersonMetPhone}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="text-[11px] text-[#374151]">
+                      {fields.indusPersonMetNA ? (
+                        <span>Marked as N.A. — Export value: <strong className="text-[#111827]">N.A.</strong></span>
+                      ) : (
+                        <span>
+                          Export value:{' '}
+                          <strong className="text-[#111827]">
+                            {formatIndusPersonMetExport(
+                              false,
+                              fields.indusPersonMetName,
+                              Boolean(fields.indusPersonMetPhoneNA),
+                              fields.indusPersonMetPhone
+                            ) || '—'}
+                          </strong>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </Section>
 
