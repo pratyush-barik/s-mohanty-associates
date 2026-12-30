@@ -23,6 +23,7 @@ import {
   RotateCw,
   GripVertical,
   Image as ImageIcon,
+  PenTool,
 } from 'lucide-react';
 import { saveReportDraft, submitReportForVerification } from '@/app/actions/project';
 import {
@@ -55,6 +56,7 @@ import {
 import { rupeesInWords, formatIndianCurrency } from '@/lib/numberToWords';
 import { BankConfig } from '@/lib/bank-fields';
 import { PDFIndusIndHLLAPRenderer } from '@/lib/banks/pdf-indusind-hllap-renderer';
+import { DEFAULT_VALUER_SIGNATURE, DEFAULT_VALUER_STAMP } from '@/lib/valuer-defaults';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Section 1 Constants (Exact source-sheet labels & presets, U+2013 en-dash)
@@ -1830,6 +1832,78 @@ function syncLegacyPhotoArrays(items: IndusPhotoItem[]) {
   };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Section 13 (C26): Sign-Off Footer Helpers (R124-R126)
+// ─────────────────────────────────────────────────────────────────────────────
+const INDUS_FOOTER_FIRM_DEFAULT = 'S MOHANTY ASSOCIATES';
+const INDUS_FOOTER_PLACE_OPTIONS = [
+  'Bhubaneswar',
+  'Cuttack',
+  'Puri',
+  'Khorda',
+  'Rourkela',
+  'Sambalpur',
+] as const;
+
+function extractCityOrDistrictFrom3A(next: Record<string, any>): string {
+  const tahasilHelper = String(next.indusAddrTahasil || '').trim();
+  if (tahasilHelper) return tahasilHelper;
+
+  const addr = String(next.indusPropertyAddressSite || '').trim();
+  if (addr) {
+    const cityMatch = addr.match(/(?:Tahasil|Tehsil|City)\s*[-:]\s*([A-Za-z][A-Za-z ]*?)(?=,|\s*(?:PS|Dist|Odisha|State|Pin|$))/i);
+    if (cityMatch?.[1]?.trim()) return cityMatch[1].trim();
+  }
+
+  const distHelper = String(next.indusAddrDist || '').trim();
+  if (distHelper) return distHelper;
+
+  if (addr) {
+    const distMatch = addr.match(/Dist(?:rict)?\s*[-:]\s*([A-Za-z][A-Za-z ]*?)(?=,|\s*(?:Odisha|State|Pin|$))/i);
+    if (distMatch?.[1]?.trim()) return distMatch[1].trim();
+  }
+
+  return 'Bhubaneswar';
+}
+
+function computeSyncedSection13State(next: Record<string, any>) {
+  const sameAsReport = next.indusFooterDateSameAsReport !== false;
+  const dateEditOn = Boolean(next.indusFooterDateEditOn);
+  const footerDate =
+    sameAsReport && !dateEditOn
+      ? toIndusISODate(next.indusDateOfReport)
+      : toIndusISODate(next.indusFooterDate);
+
+  const placeEditOn = Boolean(next.indusValuationPlaceEditOn);
+  if (!placeEditOn) {
+    const extracted = extractCityOrDistrictFrom3A(next);
+    const matched = INDUS_FOOTER_PLACE_OPTIONS.find(
+      (opt) => opt.toLowerCase() === extracted.toLowerCase()
+    );
+    if (matched) {
+      return {
+        indusFooterDate: footerDate,
+        indusValuationPlace: matched,
+        indusValuationPlaceCustomMode: false,
+      };
+    }
+    return {
+      indusFooterDate: footerDate,
+      indusValuationPlace: extracted,
+      indusValuationPlaceCustomMode: true,
+      indusValuationPlaceCustomText: extracted,
+    };
+  }
+
+  const curPlace = Boolean(next.indusValuationPlaceCustomMode)
+    ? String(next.indusValuationPlaceCustomText || '').trim()
+    : String(next.indusValuationPlace || '').trim();
+  return {
+    indusFooterDate: footerDate,
+    indusValuationPlace: curPlace,
+  };
+}
+
 /** Edit Switch: OFF (White) locked -> ON (Green) unlocked for manual override, with optional Reset link */
 function IndusEditSwitch({
   checked,
@@ -2746,7 +2820,20 @@ export default function IndusIndHLLAP({
       indusDeclFMVWordsEditOn: Boolean(raw.indusDeclFMVWordsEditOn),
       indusTotalFMVLandBldg: String(raw.indusTotalFMVLandBldg ?? ''),
       indusFMVWords: String(raw.indusFMVWords ?? ''),
+      // 13 Sign-Off Footer (C26)
+      indusFooterFirmName: String(raw.indusFooterFirmName || INDUS_FOOTER_FIRM_DEFAULT),
+      indusFooterFirmNameEditOn: Boolean(raw.indusFooterFirmNameEditOn),
+      indusFooterAttachSigSeal:
+        raw.indusFooterAttachSigSeal !== undefined ? Boolean(raw.indusFooterAttachSigSeal) : true,
+      indusFooterSigImage: String(raw.indusFooterSigImage || ''),
+      indusFooterDateSameAsReport:
+        raw.indusFooterDateSameAsReport !== undefined ? Boolean(raw.indusFooterDateSameAsReport) : true,
+      indusFooterDateEditOn: Boolean(raw.indusFooterDateEditOn),
+      indusFooterDate: toIndusISODate(raw.indusFooterDate || raw.indusDateOfReport) || getTodayISODate(),
       indusValuationPlace: raw.indusValuationPlace || 'Bhubaneswar',
+      indusValuationPlaceEditOn: Boolean(raw.indusValuationPlaceEditOn),
+      indusValuationPlaceCustomMode: Boolean(raw.indusValuationPlaceCustomMode),
+      indusValuationPlaceCustomText: String(raw.indusValuationPlaceCustomText || ''),
 
       // 11 Location Map (C24)
       latitude: raw.latitude !== undefined && raw.latitude !== null ? String(raw.latitude) : '',
@@ -2789,23 +2876,27 @@ export default function IndusIndHLLAP({
       propertyImageNames: raw.propertyImageNames || [],
     };
     const after9Init = { ...initState, ...computeSyncedSection9State(initState) };
-    return { ...after9Init, ...computeSyncedSection10State(after9Init) };
+    const after10Init = { ...after9Init, ...computeSyncedSection10State(after9Init) };
+    return { ...after10Init, ...computeSyncedSection13State(after10Init) };
   });
 
   const updateField = (key: string, val: any) => {
     setFields((prev: any) => ({ ...prev, [key]: val }));
   };
 
-  // Update 1.D report date and synchronously mirror to 1.E visit date when "Same as Report Date (1.D)" is checked & locked
+  // Update 1.D report date and synchronously mirror to 1.E visit date and C26 footer Date when locked
   const handleReportDateChange = (nextDate: string) => {
-    setFields((prev: any) => ({
-      ...prev,
-      indusDateOfReport: nextDate,
-      indusDateOfVisit:
-        prev.indusVisitDateSameAsReport && !prev.indusDateOfVisitEditOn
-          ? toIndusISODate(nextDate)
-          : prev.indusDateOfVisit,
-    }));
+    setFields((prev: any) => {
+      const m = {
+        ...prev,
+        indusDateOfReport: nextDate,
+        indusDateOfVisit:
+          prev.indusVisitDateSameAsReport && !prev.indusDateOfVisitEditOn
+            ? toIndusISODate(nextDate)
+            : prev.indusDateOfVisit,
+      };
+      return { ...m, ...computeSyncedSection13State(m) };
+    });
   };
 
   // Dynamic Field Engineer options from assigned project employees (zero hardcoded mock names)
@@ -3087,6 +3178,89 @@ export default function IndusIndHLLAP({
       setMapUploadBusy(false);
     }
   };
+
+  // Section 13 (C26) Sign-Off Footer state, canvas pad & handlers
+  const [sigPadOpen, setSigPadOpen] = useState(false);
+  const [sigPadDrawing, setSigPadDrawing] = useState(false);
+  const [sigUploadBusy, setSigUploadBusy] = useState(false);
+  const sigCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const updateSection13 = (patch: Record<string, any>) => {
+    setFields((prev: any) => {
+      const merged = { ...prev, ...patch };
+      return { ...merged, ...computeSyncedSection13State(merged) };
+    });
+  };
+
+  const handleSigUpload13 = async (file: File | undefined) => {
+    if (!file) return;
+    const allowed = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      setMessage({ text: 'Only PNG, JPG, or WEBP signature/seal images are allowed.', type: 'error' });
+      return;
+    }
+    setSigUploadBusy(true);
+    try {
+      const dataUrl = await renderIndusPhotoExportDataUrl(URL.createObjectURL(file), 0, '', 800);
+      updateSection13({ indusFooterSigImage: dataUrl, indusFooterAttachSigSeal: true });
+    } catch {
+      try {
+        const fallbackUrl = await compressIndusMapFileToDataUrl(file);
+        updateSection13({ indusFooterSigImage: fallbackUrl, indusFooterAttachSigSeal: true });
+      } catch {
+        setMessage({ text: 'Could not read signature/seal image file.', type: 'error' });
+      }
+    } finally {
+      setSigUploadBusy(false);
+    }
+  };
+
+  const { section13Errors, section13Warnings } = useMemo(() => {
+    const errs: Record<string, string> = {};
+    const warns: Record<string, string> = {};
+    const firm = String(fields.indusFooterFirmName || '').trim();
+    if (firm.length < 2) errs.firmName = 'Firm Name is required inside Signature & Seal of Valuer.';
+
+    const fDate = toIndusISODate(fields.indusFooterDate || '');
+    if (!fDate) errs.date = 'Valid signing Date is required.';
+
+    const vDate = toIndusISODate(fields.indusDateOfVisit || '');
+    const rDate = toIndusISODate(fields.indusDateOfReport || '');
+    if (fDate && vDate && fDate < vDate) {
+      warns.dateBeforeVisit = `Signing Date (${fDate}) is earlier than Visit Date 1.E (${vDate}) — verify before export.`;
+    }
+    if (fDate && rDate && fDate !== rDate && fields.indusFooterDateEditOn) {
+      warns.dateDiffers = `Differs from Section 1.D ('${rDate}') — verify before export`;
+    }
+
+    const placeVal = Boolean(fields.indusValuationPlaceCustomMode)
+      ? String(fields.indusValuationPlaceCustomText || '').trim()
+      : String(fields.indusValuationPlace || '').trim();
+    if (placeVal.length < 2) {
+      errs.place = fields.indusValuationPlaceCustomMode
+        ? 'Enter a custom city / place (at least 2 characters).'
+        : 'Place is required.';
+    } else if (fields.indusValuationPlaceCustomMode && !/^[A-Za-z][A-Za-z\s-]{1,}$/.test(placeVal)) {
+      errs.place = 'Custom city / place should contain letters, spaces, or hyphens.';
+    }
+
+    const hasProfileSig = Boolean(DEFAULT_VALUER_SIGNATURE || DEFAULT_VALUER_STAMP);
+    if (fields.indusFooterAttachSigSeal && !fields.indusFooterSigImage && !hasProfileSig) {
+      warns.sigMissing = 'Upload a signature/seal image or uncheck to leave blank for wet-ink signing';
+    }
+    return { section13Errors: errs, section13Warnings: warns };
+  }, [
+    fields.indusFooterFirmName,
+    fields.indusFooterDate,
+    fields.indusFooterDateEditOn,
+    fields.indusDateOfVisit,
+    fields.indusDateOfReport,
+    fields.indusValuationPlace,
+    fields.indusValuationPlaceCustomMode,
+    fields.indusValuationPlaceCustomText,
+    fields.indusFooterAttachSigSeal,
+    fields.indusFooterSigImage,
+  ]);
 
   // Section 12 (C25) Photographs state & handlers
   const [c25Uploading, setC25Uploading] = useState(false);
@@ -3683,10 +3857,8 @@ export default function IndusIndHLLAP({
     setFields((prev: any) => {
       const m3 = { ...prev, ...patch };
       const after3 = { ...m3, ...computeSyncedSection3State(m3) };
-      return {
-        ...after3,
-        ...computeSyncedSection5State(after3),
-      };
+      const after5 = { ...after3, ...computeSyncedSection5State(after3) };
+      return { ...after5, ...computeSyncedSection13State(after5) };
     });
   };
 
@@ -4014,6 +4186,14 @@ export default function IndusIndHLLAP({
       });
       return;
     }
+    const errKeys13 = Object.keys(section13Errors);
+    if (errKeys13.length > 0) {
+      setMessage({
+        text: `Please fix Section 13 validation error(s): ${section13Errors[errKeys13[0]]}`,
+        type: 'error',
+      });
+      return;
+    }
     if (!confirm('Are you sure you want to submit this report for verification?')) return;
     setSubmitting(true);
     try {
@@ -4077,10 +4257,16 @@ export default function IndusIndHLLAP({
     const cadastralMapBytes = (await Promise.all((fields.cadastralMapImages || []).map(fetchBytes))).filter((b): b is Uint8Array => b !== null);
     const bdaMapBytes = (await Promise.all((fields.bdaMapImages || []).map(fetchBytes))).filter((b): b is Uint8Array => b !== null);
 
+    const footerSigBytes =
+      fields.indusFooterAttachSigSeal && fields.indusFooterSigImage
+        ? await resolveIndusImageBytes(String(fields.indusFooterSigImage))
+        : null;
+
     const renderer = new PDFIndusIndHLLAPRenderer({
       ...fields,
       projectCode,
       indusLocationMapImageBytes: indusLocationMapBytes,
+      indusFooterSigImageBytes: footerSigBytes,
       indusSection12Photos: c25PhotosForPdf,
       indusShowPhotoCaptions: showCaptions12,
       indusPhotoGridCols: photoGridCols12,
@@ -4132,6 +4318,14 @@ export default function IndusIndHLLAP({
     if (errKeys12.length > 0) {
       setMessage({
         text: section12Errors[errKeys12[0]],
+        type: 'error',
+      });
+      return;
+    }
+    const errKeys13 = Object.keys(section13Errors);
+    if (errKeys13.length > 0) {
+      setMessage({
+        text: section13Errors[errKeys13[0]],
         type: 'error',
       });
       return;
@@ -4191,9 +4385,10 @@ export default function IndusIndHLLAP({
     { id: 'section-7', title: 'Specific Comments' },
     { id: 'section-8', title: 'Valuation & Calculations' },
     { id: 'section-9', title: 'Deviation Details' },
-    { id: 'section-10', title: 'Declaration & Signature' },
+    { id: 'section-10', title: 'Declaration' },
     { id: 'section-11', title: 'Property Location Map' },
     { id: 'section-12', title: 'Photographs' },
+    { id: 'section-13', title: 'Sign-Off Footer' },
     { id: 'section-documents', title: 'Documents' },
     { id: 'section-maps', title: 'Additional Maps' },
   ];
@@ -4507,15 +4702,18 @@ export default function IndusIndHLLAP({
                         showReset={toIndusISODate(fields.indusDateOfReport) !== getTodayISODate()}
                         onReset={() => {
                           const today = getTodayISODate();
-                          setFields((prev: any) => ({
-                            ...prev,
-                            indusDateOfReport: today,
-                            indusDateOfReportEditOn: false,
-                            indusDateOfVisit:
-                              prev.indusVisitDateSameAsReport && !prev.indusDateOfVisitEditOn
-                                ? today
-                                : prev.indusDateOfVisit,
-                          }));
+                          setFields((prev: any) => {
+                            const m = {
+                              ...prev,
+                              indusDateOfReport: today,
+                              indusDateOfReportEditOn: false,
+                              indusDateOfVisit:
+                                prev.indusVisitDateSameAsReport && !prev.indusDateOfVisitEditOn
+                                  ? today
+                                  : prev.indusDateOfVisit,
+                            };
+                            return { ...m, ...computeSyncedSection13State(m) };
+                          });
                         }}
                         disabled={isReadOnly}
                         ariaLabel="Toggle edit for Date of Valuation report"
@@ -10521,31 +10719,7 @@ export default function IndusIndHLLAP({
                   </div>
                 </div>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                <Field label="Valuation Place">
-                  <input
-                    type="text"
-                    className={inputCls}
-                    value={fields.indusValuationPlace}
-                    onChange={(e) => updateField('indusValuationPlace', e.target.value)}
-                  />
-                </Field>
-                <Field label="Signature Date">
-                  <BaseDateInput
-                    value={fields.indusDateOfReport}
-                    onChange={(val) => updateField('indusDateOfReport', val)}
-                  />
-                </Field>
-              </div>
             </div>
-
-            <SignatureStampControl
-              fields={fields}
-              handleChange={updateField}
-              isReadOnly={isReadOnly}
-              title="Valuer Signature & Official Seal"
-            />
           </Section>
 
           {/* SECTION 11: PROPERTY LOCATION MAP (C24 Light Aqua) */}
@@ -11256,17 +11430,346 @@ export default function IndusIndHLLAP({
             </div>
           </Section>
 
-          {/* SECTION 13: Documents */}
+          {/* SECTION 13: Sign-Off Footer (C26 Light Stone, R124-R126) */}
+          <Section id="section-13" title="Sign-Off Footer" number={13}>
+            <div className="rounded-lg border border-[#78716C] border-l-4 bg-[#ECEAE6] p-4 md:p-5 print:bg-white print:border-black print:break-inside-avoid">
+              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,55%)_minmax(0,45%)] gap-5 items-start">
+                {/* Left Pane: Signature & Seal of Valuer (C0-C4) */}
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-footer-firm" className="text-xs font-bold text-[#111827]">
+                        Signature &amp; Seal of Valuer <span className="font-normal text-[#374151]">(Firm Name)</span>
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusFooterFirmNameEditOn)}
+                        disabled={isReadOnly}
+                        showReset={
+                          Boolean(fields.indusFooterFirmNameEditOn) ||
+                          fields.indusFooterFirmName !== INDUS_FOOTER_FIRM_DEFAULT
+                        }
+                        ariaLabel="Toggle manual edit for firm name"
+                        onToggle={(next) => updateSection13({ indusFooterFirmNameEditOn: next })}
+                        onReset={() =>
+                          updateSection13({
+                            indusFooterFirmName: INDUS_FOOTER_FIRM_DEFAULT,
+                            indusFooterFirmNameEditOn: false,
+                          })
+                        }
+                      />
+                    </div>
+                    <input
+                      id="indus-footer-firm"
+                      type="text"
+                      readOnly={isReadOnly || !fields.indusFooterFirmNameEditOn}
+                      value={fields.indusFooterFirmName ?? ''}
+                      onChange={(e) => updateSection13({ indusFooterFirmName: e.target.value })}
+                      className={`w-full h-[36px] rounded border px-3 text-sm font-medium focus:outline-none ${
+                        fields.indusFooterFirmNameEditOn && !isReadOnly
+                          ? 'bg-white border-[#16A34A] text-[#111827]'
+                          : 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                      }`}
+                    />
+                    <p className="text-[11px] text-[#374151]">
+                      Signing valuer (1.F): <span className="font-semibold text-[#111827]">{fields.indusVettedByName || '-'}</span>
+                    </p>
+                    {section13Errors.firmName && (
+                      <p className="text-xs font-semibold text-red-700 print:hidden">{section13Errors.firmName}</p>
+                    )}
+                  </div>
+
+                  {/* Attach saved digital signature & seal */}
+                  <div className="space-y-2 rounded border border-[#78716C]/50 bg-white/80 p-3">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#111827] cursor-pointer print:hidden">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(fields.indusFooterAttachSigSeal)}
+                        disabled={isReadOnly}
+                        onChange={(e) => updateSection13({ indusFooterAttachSigSeal: e.target.checked })}
+                        className="w-3.5 h-3.5 accent-[#16A34A]"
+                      />
+                      <span>Attach saved Digital Signature &amp; Seal image</span>
+                    </label>
+
+                    {fields.indusFooterAttachSigSeal && (
+                      <div className="rounded border border-dashed border-[#78716C]/50 bg-white p-2.5 flex items-center justify-center gap-4 min-h-[76px]">
+                        {fields.indusFooterSigImage ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={fields.indusFooterSigImage}
+                            alt="Custom Signature & Seal"
+                            className="max-h-[70px] max-w-full object-contain"
+                          />
+                        ) : (
+                          <>
+                            {DEFAULT_VALUER_SIGNATURE && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={DEFAULT_VALUER_SIGNATURE}
+                                alt="Saved Valuer Signature"
+                                className="max-h-[42px] object-contain"
+                              />
+                            )}
+                            {DEFAULT_VALUER_STAMP && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={DEFAULT_VALUER_STAMP}
+                                alt="Saved Official Seal"
+                                className="max-h-[64px] object-contain"
+                              />
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
+
+                    {section13Warnings.sigMissing && (
+                      <p className="text-xs font-medium text-amber-800 print:hidden">{section13Warnings.sigMissing}</p>
+                    )}
+
+                    {!isReadOnly && (
+                      <div className="flex flex-wrap items-center gap-2 print:hidden">
+                        <label className="inline-flex items-center gap-1.5 rounded border border-[#78716C] bg-white px-2.5 py-1 text-xs font-semibold text-[#111827] hover:bg-stone-50 cursor-pointer">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{sigUploadBusy ? 'Loading...' : 'Upload Sig/Seal'}</span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            disabled={sigUploadBusy}
+                            onChange={(e) => {
+                              void handleSigUpload13(e.target.files?.[0]);
+                              e.target.value = '';
+                            }}
+                            className="sr-only"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setSigPadOpen((v) => !v)}
+                          className="inline-flex items-center gap-1.5 rounded border border-[#78716C] bg-white px-2.5 py-1 text-xs font-semibold text-[#111827] hover:bg-stone-50 cursor-pointer"
+                        >
+                          <PenTool className="w-3.5 h-3.5" />
+                          <span>{sigPadOpen ? 'Hide Pad' : 'Draw Signature'}</span>
+                        </button>
+                        {fields.indusFooterSigImage && (
+                          <button
+                            type="button"
+                            onClick={() => updateSection13({ indusFooterSigImage: '' })}
+                            className="text-xs font-semibold text-[#78716C] hover:text-[#111827] underline cursor-pointer"
+                          >
+                            Use Profile Default
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {sigPadOpen && !isReadOnly && (
+                      <div className="space-y-2 pt-1 print:hidden">
+                        <canvas
+                          ref={sigCanvasRef}
+                          width={340}
+                          height={96}
+                          className="w-full max-w-[340px] h-[96px] rounded border border-[#78716C] bg-white cursor-crosshair touch-none"
+                          onMouseDown={(e) => {
+                            const c = sigCanvasRef.current;
+                            const ctx = c?.getContext('2d');
+                            if (!c || !ctx) return;
+                            const r = c.getBoundingClientRect();
+                            ctx.strokeStyle = '#111827';
+                            ctx.lineWidth = 2;
+                            ctx.lineCap = 'round';
+                            ctx.beginPath();
+                            ctx.moveTo(((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height);
+                            setSigPadDrawing(true);
+                          }}
+                          onMouseMove={(e) => {
+                            if (!sigPadDrawing) return;
+                            const c = sigCanvasRef.current;
+                            const ctx = c?.getContext('2d');
+                            if (!c || !ctx) return;
+                            const r = c.getBoundingClientRect();
+                            ctx.lineTo(((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height);
+                            ctx.stroke();
+                          }}
+                          onMouseUp={() => setSigPadDrawing(false)}
+                          onMouseLeave={() => setSigPadDrawing(false)}
+                        />
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const c = sigCanvasRef.current;
+                              const ctx = c?.getContext('2d');
+                              if (c && ctx) ctx.clearRect(0, 0, c.width, c.height);
+                            }}
+                            className="rounded border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#374151] cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const c = sigCanvasRef.current;
+                              if (!c) return;
+                              updateSection13({
+                                indusFooterSigImage: c.toDataURL('image/png'),
+                                indusFooterAttachSigSeal: true,
+                              });
+                              setSigPadOpen(false);
+                            }}
+                            className="rounded border border-[#16A34A] bg-[#16A34A] px-2.5 py-1 text-xs font-semibold text-white cursor-pointer"
+                          >
+                            Save Drawn Signature
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right Pane: Date: (R124) & Place: / Palace: (R125) */}
+                <div className="space-y-4">
+                  {/* R124: Date: */}
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-footer-date" className="text-xs font-bold text-[#111827]">
+                        Date:
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#374151] cursor-pointer print:hidden">
+                          <input
+                            type="checkbox"
+                            checked={fields.indusFooterDateSameAsReport !== false}
+                            disabled={isReadOnly}
+                            onChange={(e) =>
+                              updateSection13({
+                                indusFooterDateSameAsReport: e.target.checked,
+                                indusFooterDateEditOn: false,
+                              })
+                            }
+                            className="w-3.5 h-3.5 accent-[#16A34A]"
+                          />
+                          <span>Same as Report Date (1.D)</span>
+                        </label>
+                        <IndusEditSwitch
+                          checked={Boolean(fields.indusFooterDateEditOn)}
+                          disabled={isReadOnly}
+                          showReset={Boolean(fields.indusFooterDateEditOn)}
+                          ariaLabel="Toggle manual edit for signing date"
+                          onToggle={(next) => updateSection13({ indusFooterDateEditOn: next })}
+                          onReset={() => updateSection13({ indusFooterDateEditOn: false })}
+                        />
+                      </div>
+                    </div>
+                    <IndusPrefillFieldWrapper
+                      id="indus-footer-date-wrapper"
+                      locked={fields.indusFooterDateSameAsReport !== false && !fields.indusFooterDateEditOn}
+                      editOn={Boolean(fields.indusFooterDateEditOn)}
+                      tooltip={
+                        fields.indusFooterDateSameAsReport !== false
+                          ? 'Prefill from section 1.D, "Date of Valuation report"'
+                          : undefined
+                      }
+                    >
+                      <input
+                        id="indus-footer-date"
+                        type="date"
+                        readOnly={
+                          isReadOnly ||
+                          (fields.indusFooterDateSameAsReport !== false && !fields.indusFooterDateEditOn)
+                        }
+                        value={toIndusISODate(fields.indusFooterDate)}
+                        onChange={(e) => updateSection13({ indusFooterDate: e.target.value })}
+                        className={`w-full h-[36px] rounded border px-3 text-sm focus:outline-none ${
+                          fields.indusFooterDateSameAsReport !== false && !fields.indusFooterDateEditOn
+                            ? 'bg-[#F9FAFB] border-[#D1D5DB] text-[#374151]'
+                            : fields.indusFooterDateEditOn
+                            ? 'bg-white border-[#16A34A] text-[#111827]'
+                            : 'bg-white border-[#D1D5DB] text-[#111827]'
+                        }`}
+                      />
+                    </IndusPrefillFieldWrapper>
+                    {section13Errors.date && (
+                      <p className="text-xs font-semibold text-red-700 print:hidden">{section13Errors.date}</p>
+                    )}
+                    {section13Warnings.dateBeforeVisit && (
+                      <p className="text-xs font-medium text-amber-800 print:hidden">{section13Warnings.dateBeforeVisit}</p>
+                    )}
+                    {section13Warnings.dateDiffers && (
+                      <p className="text-xs font-medium text-amber-800 print:hidden">{section13Warnings.dateDiffers}</p>
+                    )}
+                  </div>
+
+                  {/* R125: Place: (Template cell: Palace:) */}
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="indus-footer-place" className="text-xs font-bold text-[#111827]">
+                        Place: <span className="text-[11px] font-normal text-[#374151] print:hidden">(Template cell: Palace:)</span>
+                      </label>
+                      <IndusEditSwitch
+                        checked={Boolean(fields.indusValuationPlaceEditOn)}
+                        disabled={isReadOnly}
+                        showReset={Boolean(fields.indusValuationPlaceEditOn)}
+                        ariaLabel="Toggle manual edit for signing place"
+                        onToggle={(next) => updateSection13({ indusValuationPlaceEditOn: next })}
+                        onReset={() => updateSection13({ indusValuationPlaceEditOn: false })}
+                      />
+                    </div>
+                    <IndusPrefillFieldWrapper
+                      id="indus-footer-place-wrapper"
+                      locked={!fields.indusValuationPlaceEditOn}
+                      editOn={Boolean(fields.indusValuationPlaceEditOn)}
+                      isSelect={true}
+                      tooltip='Auto calculating from extractCityOrDistrict(3.A "Address of Property (at site) i.e. Postal address with Pin-code & Phone no of customer")'
+                    >
+                      <IndusDropdownWithCustom
+                        id="indus-footer-place"
+                        value={fields.indusValuationPlace || ''}
+                        customMode={Boolean(fields.indusValuationPlaceCustomMode)}
+                        customText={fields.indusValuationPlaceCustomText || ''}
+                        options={INDUS_FOOTER_PLACE_OPTIONS}
+                        disabled={isReadOnly || !fields.indusValuationPlaceEditOn}
+                        customPlaceholder="Enter custom city / place"
+                        hasError={Boolean(section13Errors.place)}
+                        errorText={section13Errors.place}
+                        onSelectPreset={(val) =>
+                          updateSection13({
+                            indusValuationPlace: val,
+                            indusValuationPlaceCustomMode: false,
+                          })
+                        }
+                        onSelectCustom={() =>
+                          updateSection13({
+                            indusValuationPlaceCustomMode: true,
+                            indusValuationPlace: fields.indusValuationPlaceCustomText || '',
+                          })
+                        }
+                        onCustomTextChange={(txt) =>
+                          updateSection13({
+                            indusValuationPlaceCustomMode: true,
+                            indusValuationPlaceCustomText: txt,
+                            indusValuationPlace: txt,
+                          })
+                        }
+                      />
+                    </IndusPrefillFieldWrapper>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Section>
+
+          {/* SECTION 14: Documents */}
           <BaseDocumentsSection
-            title="Documents" sectionNumber={13}
+            title="Documents" sectionNumber={14}
             sectionId="section-documents"
             isReadOnly={isReadOnly}
             {...getDocumentSectionProps(fields)}
           />
 
-          {/* SECTION 14: Additional Maps */}
+          {/* SECTION 15: Additional Maps */}
           <BaseMapsSection
-            title="Additional Maps" sectionNumber={14}
+            title="Additional Maps" sectionNumber={15}
             sectionId="section-maps"
             latitude={fields.latitude}
             longitude={fields.longitude}
