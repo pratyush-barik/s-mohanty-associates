@@ -670,196 +670,205 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     );
 
     // ─────────────────────────────────────────────────────────────
-    // 8 VALUATION
+    // C14–C20: 8. VALUATION (plain white, black borders; clean suffixes & N.A. parity)
     // ─────────────────────────────────────────────────────────────
-    this.drawIndusSectionHeader('8', 'VALUATION');
+    this.drawIndusSectionHeaderPlain('8', 'VALUATION');
+
+    const sec8aNA = Boolean(this.getF('indus8aNA', this.getF('indusValuationMode', 'land_building') === 'flat'));
+    const sec8bNA = Boolean(this.getF('indus8bNA', this.getF('indusValuationMode', 'land_building') !== 'flat'));
+
+    const fmtSqft = (v: unknown, na = false) => {
+      if (na || sec8aNA) return 'N.A.';
+      const s = String(v ?? '').trim();
+      if (!s || /^n\/?\.?a\.?$/i.test(s)) return 'N.A.';
+      const n = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+      return Number.isFinite(n) ? `${n.toFixed(2)} sqft` : s;
+    };
+    const fmtRateSqft = (v: unknown, na = false) => {
+      if (na) return 'N.A.';
+      const s = String(v ?? '').trim();
+      if (!s || /^n\/?\.?a\.?$/i.test(s)) return 'N.A.';
+      const n = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+      return Number.isFinite(n) ? `@ Rs.${formatIndianCurrency(Math.round(n))}/- Per Sqft` : s;
+    };
 
     // 8.a Row House / Bungalow / Kothi (Land & Building)
-    this.drawKeyValueRow([
-      {
-        label: 'a',
-        value: '',
-        labelWidth: 20,
-        valueWidth: 0,
-        labelBold: true,
-      },
-      {
-        label: 'Area details & deviations ( Row house / Bungalow / Kothi )',
-        value: '',
-        labelWidth: CONTENT_W - 20,
-        valueWidth: 0,
-        labelBold: true,
-        highlight: true,
-      },
+    this.drawIndusPlainRow([
+      { text: 'a', width: 28, bold: true, align: 'center' },
+      { text: 'Area details & deviations ( Row house / Bungalow / Kothi )', width: CONTENT_W - 28, bold: true },
     ]);
 
     const vCol1W = 160;
     const vCol2W = (CONTENT_W - vCol1W) / 2;
 
-    this.drawKeyValueRow([
-      { label: 'Description', value: '', labelWidth: vCol1W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Approved Area (As per Bylaws/Plan)', value: '', labelWidth: vCol2W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Actual area (as per measured)', value: '', labelWidth: vCol2W, valueWidth: 0, labelBold: true, highlight: true },
+    this.drawIndusPlainRow([
+      { text: 'Description', width: vCol1W, bold: true },
+      { text: 'Approved Area (As per Bylaws/Plan)', width: vCol2W, bold: true, align: 'center' },
+      { text: 'Actual area (as per measured)', width: vCol2W, bold: true, align: 'center' },
     ]);
 
-    const rawAreaRows = this.getF('indusValuationAreaRows');
-    const derivedAreaRows = Array.isArray(this.fields.indusBldgValueRows)
-      ? [
-          {
-            desc: 'Land area',
-            app: this.getF('indusValuationLandAreaApp', ''),
-            act: this.getF('indusValuationLandAreaAct', ''),
-          },
-          ...this.fields.indusBldgValueRows.map((r: any) => ({
-            desc: r?.desc || '',
-            app: r?.appArea || '',
-            act: r?.actArea || '',
-          })),
-        ]
-      : [
-          { desc: 'Land area', app: this.getF('indusValuationLandAreaApp', ''), act: this.getF('indusValuationLandAreaAct', '') },
-          { desc: 'Ground Floor', app: '', act: '' },
-        ];
-    const valuationAreaRows = Array.isArray(rawAreaRows) && rawAreaRows.length > 0 ? rawAreaRows : derivedAreaRows;
+    this.drawIndusPlainRow([
+      { text: 'Land area', width: vCol1W },
+      { text: fmtSqft(this.getF('indusValuationLandAreaApp', '')), width: vCol2W, align: 'center' },
+      { text: fmtSqft(this.getF('indusValuationLandAreaAct', '')), width: vCol2W, align: 'center' },
+    ]);
 
-    for (const r of valuationAreaRows) {
-      this.drawKeyValueRow([
-        { label: r.desc, value: '', labelWidth: vCol1W, valueWidth: 0 },
-        { label: '', value: r.app || '-', labelWidth: 0, valueWidth: vCol2W },
-        { label: '', value: r.act || '-', labelWidth: 0, valueWidth: vCol2W },
+    const bldgRows8: any[] = Array.isArray(this.fields.indusBldgValueRows) ? this.fields.indusBldgValueRows : [];
+    for (const r of bldgRows8) {
+      this.drawIndusPlainRow([
+        { text: String(r?.desc || ''), width: vCol1W },
+        { text: fmtSqft(r?.appArea, Boolean(r?.appNA)), width: vCol2W, align: 'center' },
+        { text: fmtSqft(r?.actArea, Boolean(r?.actNA)), width: vCol2W, align: 'center' },
       ]);
     }
 
-    // Total Built-up Area
-    this.drawKeyValueRow([
-      { label: 'Total Built-up Area', value: '', labelWidth: vCol1W, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusTotalAppBUA', ''), labelWidth: 0, valueWidth: vCol2W, valueBold: true },
-      { label: '', value: this.getF('indusTotalActBUA', ''), labelWidth: 0, valueWidth: vCol2W, valueBold: true },
+    this.drawIndusPlainRow([
+      { text: 'Total Built-up Area', width: vCol1W, bold: true },
+      { text: fmtSqft(this.getF('indusTotalAppBUA', '')), width: vCol2W, bold: true, align: 'center' },
+      { text: fmtSqft(this.getF('indusTotalActBUA', '')), width: vCol2W, bold: true, align: 'center' },
     ]);
 
-    // Land rates
-    const lrLabelW = 230;
+    // C15: Land rates
+    const lrLabelW = 240;
     const lrValW = CONTENT_W - lrLabelW;
-    this.drawKeyValueRow([
-      { label: 'Prevailing Market Range/ Rate of Land in the locality', value: '', labelWidth: lrLabelW, valueWidth: 0 },
-      { label: '', value: this.getF('indusPrevailingLandRange', ''), labelWidth: 0, valueWidth: lrValW },
+    const unit8a = String(this.getF('indusLandRateUnit', 'Per Sq.ft'));
+    const adopted8aStr = sec8aNA
+      ? 'N.A.'
+      : this.getF('indusLandRateAdopted', '')
+        ? `Rs.${formatIndianCurrency(Math.round(parseFloat(String(this.getF('indusLandRateAdopted', '0')).replace(/[^0-9.]/g, '')) || 0))}/- ${unit8a}`
+        : '-';
+
+    this.drawIndusPlainRow([
+      { text: 'Prevailing Market Range/ Rate of Land in the locality', width: lrLabelW },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusPrevailingLandRange', '')).trim() || '-', width: lrValW },
     ]);
-    this.drawKeyValueRow([
-      { label: 'Land Rate adopted in Rs. (In Per Sqyds)', value: '', labelWidth: lrLabelW, valueWidth: 0 },
-      { label: '', value: formatRupeesValue(this.getF('indusLandRateAdopted', '')), labelWidth: 0, valueWidth: lrValW },
+    this.drawIndusPlainRow([
+      { text: `Land Rate adopted in Rs. (${unit8a})`, width: lrLabelW },
+      { text: adopted8aStr, width: lrValW },
     ]);
-    this.drawKeyValueRow([
-      { label: 'Total Land value:', value: '', labelWidth: lrLabelW, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusTotalLandValue', ''), labelWidth: 0, valueWidth: lrValW, valueBold: true },
+    this.drawIndusPlainRow([
+      { text: 'Total Land value:', width: lrLabelW, bold: true },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusTotalLandValue', '')).trim() || '-', width: lrValW, bold: true },
     ]);
 
-    // Building value rows
-    const bvLabelW = 180;
-    const bvAreaW = 80;
-    const bvRateW = 120;
+    // C16: Building value rows
+    const bvLabelW = 165;
+    const bvAreaW = 85;
+    const bvRateW = 125;
     const bvTotW = CONTENT_W - bvLabelW - bvAreaW - bvRateW;
 
-    this.drawKeyValueRow([
-      { label: 'Building value (as per approved area)', value: '', labelWidth: bvLabelW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Area', value: '', labelWidth: bvAreaW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Rate (Per Sq.ft.)', value: '', labelWidth: bvRateW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Total', value: '', labelWidth: bvTotW, valueWidth: 0, labelBold: true, highlight: true },
+    this.drawIndusPlainRow([
+      { text: 'Building value (as per approved area)', width: bvLabelW, bold: true },
+      { text: 'Area', width: bvAreaW, bold: true, align: 'center' },
+      { text: 'Rate (Per sqft)', width: bvRateW, bold: true, align: 'center' },
+      { text: 'Total', width: bvTotW, bold: true, align: 'center' },
     ]);
 
-    const bldgRows = this.getF('indusBldgValueRows', [
-      { desc: 'Ground Floor', area: '', rate: '', total: '' },
-    ]);
-
-    for (const b of bldgRows) {
-      this.drawKeyValueRow([
-        { label: b.desc, value: '', labelWidth: bvLabelW, valueWidth: 0 },
-        { label: '', value: b.area || '', labelWidth: 0, valueWidth: bvAreaW },
-        { label: '', value: b.rate || '', labelWidth: 0, valueWidth: bvRateW },
-        { label: '', value: b.total || '', labelWidth: 0, valueWidth: bvTotW },
+    for (const b of bldgRows8) {
+      const na = sec8aNA || Boolean(b?.areaNA);
+      const tRaw = String(b?.total ?? '').replace(/[^0-9.]/g, '');
+      const tStr = na ? 'N.A.' : tRaw ? `Rs.${formatIndianCurrency(Math.round(parseFloat(tRaw)))}/-` : '-';
+      this.drawIndusPlainRow([
+        { text: String(b?.desc || ''), width: bvLabelW },
+        { text: fmtSqft(b?.area, na), width: bvAreaW, align: 'center' },
+        { text: fmtRateSqft(b?.rate, na), width: bvRateW, align: 'center' },
+        { text: tStr, width: bvTotW, align: 'center' },
       ]);
     }
 
-    // Total Construction & Depreciated value
-    this.drawKeyValueRow([
-      { label: 'Total Construction:', value: '', labelWidth: CONTENT_W - bvTotW, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusTotalConstructionVal', ''), labelWidth: 0, valueWidth: bvTotW, valueBold: true },
+    // C17: Summary
+    this.drawIndusPlainRow([
+      { text: 'Total Construction:', width: CONTENT_W - bvTotW, bold: true },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusTotalConstructionVal', '')).trim() || '-', width: bvTotW, bold: true, align: 'center' },
     ]);
 
-    const depLabelW = 230;
-    const depPctW = 120;
+    const depLabelW = 240;
+    const depPctW = 135;
     const depTotW = CONTENT_W - depLabelW - depPctW;
-    this.drawKeyValueRow([
-      { label: 'Depreciation considered (on building value)', value: '', labelWidth: depLabelW, valueWidth: 0 },
-      { label: '', value: this.getF('indusDepreciationPctText', ''), labelWidth: 0, valueWidth: depPctW },
-      { label: '', value: this.getF('indusDepreciatedConstVal', ''), labelWidth: 0, valueWidth: depTotW },
+    this.drawIndusPlainRow([
+      { text: 'Depreciation considered (on building value)', width: depLabelW },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusDepreciationPctText', '')).trim() || '-', width: depPctW, align: 'center' },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusDepreciatedConstVal', '')).trim() || '-', width: depTotW, align: 'center' },
+    ]);
+    this.drawIndusPlainRow([
+      { text: 'Total value of construction (after depreciated)', width: depLabelW + depPctW, bold: true },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusFinalConstVal', '')).trim() || '-', width: depTotW, bold: true, align: 'center' },
+    ]);
+    this.drawIndusPlainRow([
+      { text: 'Fair market value of the property (Land & Building):', width: depLabelW + depPctW, bold: true },
+      { text: sec8aNA ? 'N.A.' : String(this.getF('indusTotalFMV8a', '')).trim() || '-', width: depTotW, bold: true, align: 'center' },
     ]);
 
-    this.drawKeyValueRow([
-      { label: 'Total value of construction (after depreciated)', value: '', labelWidth: depLabelW + depPctW, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusDepreciatedConstVal', ''), labelWidth: 0, valueWidth: depTotW, valueBold: true },
+    // C18 & C19: 8.b Flat / Shop (clean — no stray 'Sqft' on rupee rows or duplicate '/-')
+    this.drawIndusPlainRow([
+      { text: 'b', width: 28, bold: true, align: 'center' },
+      { text: 'Area details & deviations (Flat /Shop)', width: CONTENT_W - 28, bold: true },
     ]);
 
-    this.drawKeyValueRow([
-      { label: 'Fair market value of the property (Land & Building):', value: '', labelWidth: depLabelW + depPctW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: '', value: this.getF('indusTotalFMVLandBldg', ''), labelWidth: 0, valueWidth: depTotW, valueBold: true, highlight: true },
-    ]);
-
-    // 8.b Flat / Shop
-    this.drawKeyValueRow([
-      { label: 'b', value: '', labelWidth: 20, valueWidth: 0, labelBold: true },
-      { label: 'Area details & deviations (Flat /Shop)', value: '', labelWidth: CONTENT_W - 20, valueWidth: 0, labelBold: true, highlight: true },
-    ]);
-
-    const f8Col1W = 170;
+    const f8Col1W = 195;
     const f8Col2W = (CONTENT_W - f8Col1W) / 2;
-
-    this.drawKeyValueRow([
-      { label: '', value: '', labelWidth: f8Col1W, valueWidth: 0 },
-      { label: 'As per approved Plan', value: '', labelWidth: f8Col2W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Actual area (as observed/measured)', value: '', labelWidth: f8Col2W, valueWidth: 0, labelBold: true, highlight: true },
+    this.drawIndusPlainRow([
+      { text: '', width: f8Col1W },
+      { text: 'As per approved Plan', width: f8Col2W, bold: true, align: 'center' },
+      { text: 'Actual area (as observed/measured)', width: f8Col2W, bold: true, align: 'center' },
     ]);
 
-    const flatRows = [
-      { label: 'Land Area/UDS (wherever possible)', app: 'N.A.', act: 'N.A.' },
-      { label: 'Built up area (mandatory as per actual measurement)', app: 'N.A.', act: 'N.A.' },
-      { label: 'Terrace Area', app: 'N.A.', act: 'N.A.' },
-      { label: 'Super Built up/Saleable area', app: 'NA', act: 'NA' },
-      { label: 'Prevailing Market rate', app: 'NA', act: 'N.A.' },
-      { label: 'Flat/Shop/ value (as per approved area)', app: 'N.A.', act: 'N.A.' },
-      { label: 'Terrace', app: 'N.A.', act: 'N.A.' },
-      { label: 'Amenities cost', app: 'N.A.', act: 'N.A.' },
-      { label: 'Depreciation considered (on building value)', app: 'N.A.', act: 'N.A.' },
+    const flatValCell = (v: unknown, na: boolean, unit = '') => {
+      if (sec8bNA || na) return 'N.A.';
+      const s = String(v ?? '').trim();
+      if (!s || /^n\/?\.?a\.?$/i.test(s)) return 'N.A.';
+      if (unit === 'Rs.') {
+        const n = parseFloat(s.replace(/[^0-9.]/g, ''));
+        return Number.isFinite(n) ? `Rs.${formatIndianCurrency(Math.round(n))}/-` : s;
+      }
+      if (unit === 'sqft') return `${s} sqft`;
+      if (unit === '%') return `${s}%`;
+      return s;
+    };
+
+    const flatTableRows = [
+      ['Land Area/UDS (wherever possible)', flatValCell(this.getF('indusFlatApp_UDS'), Boolean(this.getF('indusFlatApp_UDSNA')), 'sqft'), flatValCell(this.getF('indusFlatAct_UDS'), Boolean(this.getF('indusFlatAct_UDSNA')), 'sqft')],
+      ['Built up area (mandatory as per actual measurement)', flatValCell(this.getF('indusFlatApp_BUA'), Boolean(this.getF('indusFlatApp_BUANA')), 'sqft'), flatValCell(this.getF('indusFlatAct_BUA'), false, 'sqft')],
+      ['Terrace Area', flatValCell(this.getF('indusFlatApp_Terrace'), Boolean(this.getF('indusFlatApp_TerraceNA')), 'sqft'), flatValCell(this.getF('indusFlatAct_Terrace'), Boolean(this.getF('indusFlatAct_TerraceNA')), 'sqft')],
+      ['Super Built up/Saleable area', flatValCell(this.getF('indusFlatApp_SBUA'), Boolean(this.getF('indusFlatApp_SBUANA')), 'sqft'), flatValCell(this.getF('indusFlatAct_SBUA'), Boolean(this.getF('indusFlatAct_SBUANA')), 'sqft')],
+      ['Prevailing Market rate', flatValCell(this.getF('indusFlatRateApp'), Boolean(this.getF('indusFlatRateAppNA')), 'Rs.'), flatValCell(this.getF('indusFlatRateAct'), Boolean(this.getF('indusFlatRateActNA')), 'Rs.')],
+      ['Flat/Shop/ value (as per approved area)', flatValCell(this.getF('indusFlatValApp'), Boolean(this.getF('indusFlatValAppNA')), 'Rs.'), flatValCell(this.getF('indusFlatValAct'), Boolean(this.getF('indusFlatValActNA')), 'Rs.')],
+      ['Terrace', flatValCell(this.getF('indusFlatTerrValApp'), Boolean(this.getF('indusFlatApp_TerraceNA')), 'Rs.'), flatValCell(this.getF('indusFlatTerrValAct'), Boolean(this.getF('indusFlatAct_TerraceNA')), 'Rs.')],
+      ['Amenities cost', flatValCell(this.getF('indusFlatAmenitiesApp'), Boolean(this.getF('indusFlatAmenitiesAppNA')), 'Rs.'), flatValCell(this.getF('indusFlatAmenitiesAct'), Boolean(this.getF('indusFlatAmenitiesActNA')), 'Rs.')],
+      ['Depreciation considered (on building value)', flatValCell(this.getF('indusFlatDepPct'), Boolean(this.getF('indusFlatDepNA')), '%'), flatValCell(this.getF('indusFlatDepAmt'), Boolean(this.getF('indusFlatDepNA')), 'Rs.')],
     ];
 
-    for (const fr of flatRows) {
-      this.drawKeyValueRow([
-        { label: fr.label, value: '', labelWidth: f8Col1W, valueWidth: 0 },
-        { label: '', value: this.getF(`indusFlatApp_${fr.label}`, fr.app), labelWidth: 0, valueWidth: f8Col2W },
-        { label: '', value: this.getF(`indusFlatAct_${fr.label}`, fr.act), labelWidth: 0, valueWidth: f8Col2W },
+    for (const [label, appT, actT] of flatTableRows) {
+      this.drawIndusPlainRow([
+        { text: label, width: f8Col1W },
+        { text: appT, width: f8Col2W, align: 'center' },
+        { text: actT, width: f8Col2W, align: 'center' },
       ]);
     }
 
-    this.drawKeyValueRow([
-      { label: 'Fair market value of the Flat Rs.', value: '', labelWidth: f8Col1W, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusFlatFMV', '-'), labelWidth: 0, valueWidth: f8Col2W, valueBold: true },
-      { label: '', value: '', labelWidth: 0, valueWidth: f8Col2W },
+    this.drawIndusPlainRow([
+      { text: 'Fair market value of the Flat Rs.', width: f8Col1W, bold: true },
+      { text: sec8bNA ? 'NA' : String(this.getF('indusFlatFMV', 'NA')), width: CONTENT_W - f8Col1W, bold: true, align: 'center' },
     ]);
-    this.drawKeyValueRow([
-      { label: 'Fair market value of the Terrace Rs.', value: '', labelWidth: f8Col1W, valueWidth: 0 },
-      { label: '', value: this.getF('indusTerraceFMV', '-'), labelWidth: 0, valueWidth: f8Col2W },
-      { label: '', value: '', labelWidth: 0, valueWidth: f8Col2W },
+    this.drawIndusPlainRow([
+      { text: 'Fair market value of the Terrace Rs.', width: f8Col1W },
+      { text: this.getF('indusTerraceFMVNA', sec8bNA) ? 'NA' : String(this.getF('indusTerraceFMV', 'NA')), width: CONTENT_W - f8Col1W, align: 'center' },
     ]);
-    this.drawKeyValueRow([
-      { label: 'Fair market value of the property Rs.', value: '', labelWidth: f8Col1W, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusPropertyFMVFlat', '-'), labelWidth: 0, valueWidth: f8Col2W, valueBold: true },
-      { label: '', value: '', labelWidth: 0, valueWidth: f8Col2W },
+    this.drawIndusPlainRow([
+      { text: 'Fair market value of the property Rs.', width: f8Col1W, bold: true },
+      { text: sec8bNA ? 'NA' : String(this.getF('indusPropertyFMVFlat', 'NA')), width: CONTENT_W - f8Col1W, bold: true, align: 'center' },
     ]);
 
-    // 8.c Remarks
-    this.drawKeyValueRow([
-      { label: 'c', value: '', labelWidth: 20, valueWidth: 0, labelBold: true },
-      { label: 'Remarks', value: '', labelWidth: 150, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusValuationRemarks', '-'), labelWidth: 0, valueWidth: CONTENT_W - 170 },
+    // C20: 8.c Remarks (no stray '/-')
+    this.drawIndusPlainRow([
+      { text: 'c', width: 28, bold: true, align: 'center' },
+      { text: 'Remarks', width: 130, bold: true },
+      {
+        text: this.getF('indusValuationRemarksNA', false)
+          ? 'NA'
+          : String(this.getF('indusValuationRemarks', '')).trim() || '-',
+        width: CONTENT_W - 158,
+      },
     ]);
 
     // ─────────────────────────────────────────────────────────────
