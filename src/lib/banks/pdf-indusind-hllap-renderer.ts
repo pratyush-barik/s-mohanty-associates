@@ -412,124 +412,186 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     );
 
     // ─────────────────────────────────────────────────────────────
-    // 5 PHYSICAL DETAILS
+    // C07–C11: 5. PHYSICAL DETAILS (plain white, black borders)
     // ─────────────────────────────────────────────────────────────
-    this.drawIndusSectionHeader('5', 'PHYSICAL DETAILS');
+    this.drawIndusSectionHeaderPlain('5', 'PHYSICAL DETAILS');
 
-    // 5.A Boundaries
+    const cleanVal = (v: unknown, isNA = false) => {
+      if (isNA) return 'N.A.';
+      const s = String(v ?? '').trim();
+      return s || '-';
+    };
+    const fmtYears = (v: unknown, isNA = false) => {
+      if (isNA) return 'N.A.';
+      const s = String(v ?? '').trim();
+      if (!s) return '-';
+      if (/^n\/?\.?a\.?$/i.test(s)) return 'N.A.';
+      const m = s.match(/\d+/);
+      return m ? `${m[0]}-Years` : s;
+    };
+
+    // C07: 5.A Boundaries on Site
     const bNumW = 28;
     const bTitleW = 100;
     const bDirW = 60;
     const bDocW = 150;
     const bSiteW = CONTENT_W - bNumW - bTitleW - bDirW - bDocW;
 
-    const drawBoundaryRow = (dir: string, docVal: string, siteVal: string, isFirst: boolean) => {
-      this.drawKeyValueRow([
-        { label: isFirst ? 'A' : '', value: '', labelWidth: bNumW, valueWidth: 0, labelBold: true },
-        { label: isFirst ? 'Boundaries on Site' : '', value: '', labelWidth: bTitleW, valueWidth: 0, labelBold: isFirst },
-        { label: dir, value: '', labelWidth: bDirW, valueWidth: 0 },
-        { label: '', value: docVal || '-', labelWidth: 0, valueWidth: bDocW },
-        { label: '', value: siteVal || '-', labelWidth: 0, valueWidth: bSiteW },
-      ]);
-    };
-
-    // Header subrow for boundaries
-    this.drawKeyValueRow([
-      { label: 'A', value: '', labelWidth: bNumW, valueWidth: 0, labelBold: true },
-      { label: 'Boundaries on Site', value: '', labelWidth: bTitleW, valueWidth: 0, labelBold: true },
-      { label: 'Directions', value: '', labelWidth: bDirW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'As per documents', value: '', labelWidth: bDocW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Actual at site', value: '', labelWidth: bSiteW, valueWidth: 0, labelBold: true, highlight: true },
+    this.drawIndusPlainRow([
+      { text: 'A', width: bNumW, bold: true, align: 'center' },
+      { text: 'Boundaries on Site', width: bTitleW, bold: true },
+      { text: 'Directions', width: bDirW, bold: true },
+      { text: 'As per documents', width: bDocW, bold: true },
+      { text: 'Actual at site', width: bSiteW, bold: true },
     ]);
 
-    drawBoundaryRow('East', this.getF('indusBoundaryEastDoc', ''), this.getF('indusBoundaryEastSite', ''), false);
-    drawBoundaryRow('West', this.getF('indusBoundaryWestDoc', ''), this.getF('indusBoundaryWestSite', ''), false);
-    drawBoundaryRow('North', this.getF('indusBoundaryNorthDoc', ''), this.getF('indusBoundaryNorthSite', ''), false);
-    drawBoundaryRow('South', this.getF('indusBoundarySouthDoc', ''), this.getF('indusBoundarySouthSite', ''), false);
-
-    // 5.B Boundaries Matching
-    const bMatchW = 80;
-    const bRemLabelW = 70;
-    const bRemValW = CONTENT_W - numW - labelW - bMatchW - bRemLabelW;
-    this.drawKeyValueRow([
-      { label: 'B', value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-      { label: 'Boundaries Matching', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: this.getF('indusBoundariesMatching', 'Yes'), labelWidth: 0, valueWidth: bMatchW, valueBold: true },
-      { label: 'Remarks', value: '', labelWidth: bRemLabelW, valueWidth: 0, labelBold: true },
-      { label: '', value: this.getF('indusBoundariesRemarks'), labelWidth: 0, valueWidth: bRemValW },
-    ]);
-
-    this.drawIndusRow('C', 'Plot details as per document', this.getF('indusPlotDetailsDoc', ''));
-    this.drawIndusRow('D', 'Flat / Plot demarcated at site', this.getF('indusPlotDemarcated', 'Yes / No'));
-    this.drawIndusRow('E', 'Approved Land/Building Use', this.getF('indusApprovedLandUse'));
-    this.drawIndusRow('F', 'Infrastructure of the surrounding area', this.getF('indusSurroundingInfrastructure'));
-    this.drawIndusRow('G', 'Nature of Locality', this.getF('indusNatureOfLocality'));
-    this.drawIndusRow('H', 'Class of Locality', this.getF('indusClassOfLocality'));
-    this.drawIndusRow('I', 'Property Location', this.getF('indusPropertyLocationLimit'));
-    this.drawIndusRow('J', 'Distance from Indusind office (Km)', this.getF('indusDistanceFromOffice', ''));
-    this.drawIndusRow('K', 'Electricity service connection', this.getF('indusElectricityConnection'));
-    this.drawIndusRow('L', 'Type of Property', this.getF('indusTypeOfProperty'));
-
-    // 5.M Property description (Floor-wise) Table
-    const fTitleW = 120;
-    const fColW = (CONTENT_W - numW - fTitleW) / 5;
-
-    this.drawKeyValueRow([
-      { label: 'M', value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-      { label: 'Property description (Floor-wise)', value: '', labelWidth: fTitleW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'No. of Rooms', value: '', labelWidth: fColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'No. of Kitchens', value: '', labelWidth: fColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'No. of Bathrooms', value: '', labelWidth: fColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'No. of Hall', value: '', labelWidth: fColW, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Usage & Remarks', value: '', labelWidth: fColW, valueWidth: 0, labelBold: true, highlight: true },
-    ]);
-
-    const floorItems = this.getF('indusFloorDescriptionItems', [
-      { floor: 'Ground Floor', rooms: '', kitchens: '', bathrooms: '', halls: '', usage: 'Residential' },
-    ]);
-
-    for (const item of floorItems) {
-      this.drawKeyValueRow([
-        { label: '', value: '', labelWidth: numW, valueWidth: 0 },
-        { label: item.floor, value: '', labelWidth: fTitleW, valueWidth: 0 },
-        { label: '', value: item.rooms || '-', labelWidth: 0, valueWidth: fColW },
-        { label: '', value: item.kitchens || '-', labelWidth: 0, valueWidth: fColW },
-        { label: '', value: item.bathrooms || '-', labelWidth: 0, valueWidth: fColW },
-        { label: '', value: item.halls || '-', labelWidth: 0, valueWidth: fColW },
-        { label: '', value: item.usage || '-', labelWidth: 0, valueWidth: fColW },
+    for (const dir of ['East', 'West', 'North', 'South']) {
+      const docNA = Boolean(this.getF(`indusBoundary${dir}DocNA`, false));
+      const docText = docNA ? 'N.A.' : String(this.getF(`indusBoundary${dir}Doc`, '')).trim() || '-';
+      const siteText = String(this.getF(`indusBoundary${dir}Site`, '')).trim() || '-';
+      this.drawIndusPlainRow([
+        { text: '', width: bNumW },
+        { text: '', width: bTitleW },
+        { text: dir, width: bDirW },
+        { text: docText, width: bDocW },
+        { text: siteText, width: bSiteW },
       ]);
     }
 
-    this.drawIndusRow('N', 'Type of Structure', this.getF('indusTypeOfStructure'));
+    // C08: 5.B Boundaries Matching & Remarks
+    const bMatchW = 70;
+    const bRemLabelW = 60;
+    const bRemValW = CONTENT_W - numW - 140 - bMatchW - bRemLabelW;
+    this.drawIndusPlainRow([
+      { text: 'B', width: numW, bold: true, align: 'center' },
+      { text: 'Boundaries Matching', width: 140 },
+      {
+        text: cleanVal(this.getF('indusBoundariesMatching', ''), Boolean(this.getF('indusBoundariesMatchingNA', false))),
+        width: bMatchW,
+        bold: true,
+        align: 'center',
+      },
+      { text: 'Remarks', width: bRemLabelW, bold: true },
+      {
+        text: cleanVal(this.getF('indusBoundariesRemarks', ''), Boolean(this.getF('indusBoundariesRemarksNA', false))),
+        width: bRemValW,
+      },
+    ]);
 
-    // 5.O Interiors and Exteriors
-    const intLabelW = 90;
-    const intValW = 130;
-    const extLabelW = 80;
+    // C09: 5.C–5.L Plot, Locality & Property Info
+    this.drawIndusPlainItemRow(
+      'C',
+      'Plot details as per document',
+      cleanVal(this.getF('indusPlotDetailsDoc', ''), Boolean(this.getF('indusPlotDetailsDocNA', false)))
+    );
+    this.drawIndusPlainItemRow('D', 'Flat / Plot demarcated at site', cleanVal(this.getF('indusPlotDemarcated', '')));
+    this.drawIndusPlainItemRow(
+      'E',
+      'Approved Land/Building Use.',
+      cleanVal(this.getF('indusApprovedLandUse', ''), Boolean(this.getF('indusApprovedLandUseNA', false)))
+    );
+    this.drawIndusPlainItemRow('F', 'Infrastructure of the surrounding area', cleanVal(this.getF('indusSurroundingInfrastructure', '')));
+    this.drawIndusPlainItemRow('G', 'Nature of Locality', cleanVal(this.getF('indusNatureOfLocality', '')));
+    this.drawIndusPlainItemRow('H', 'Class of Locality', cleanVal(this.getF('indusClassOfLocality', '')));
+    this.drawIndusPlainItemRow('I', 'Property Location', cleanVal(this.getF('indusPropertyLocationLimit', '')));
+    this.drawIndusPlainItemRow('J', 'Distance from Indusind office (Km)', cleanVal(this.getF('indusDistanceFromOffice', '')));
+    this.drawIndusPlainItemRow(
+      'K',
+      'Electricity service connection',
+      cleanVal(this.getF('indusElectricityConnection', ''), Boolean(this.getF('indusElectricityConnectionNA', false)))
+    );
+    this.drawIndusPlainItemRow('L', 'Type of Property', cleanVal(this.getF('indusTypeOfProperty', '')));
+
+    // C10: 5.M Property description (Floor-wise) Table
+    const fTitleW = 112;
+    const fCntW = 58;
+    const fUsageW = CONTENT_W - numW - fTitleW - fCntW * 4;
+
+    this.drawIndusPlainRow([
+      { text: 'M', width: numW, bold: true, align: 'center' },
+      { text: 'Property description (Floor-wise)', width: fTitleW, bold: true },
+      { text: 'No. of Rooms', width: fCntW, bold: true, align: 'center' },
+      { text: 'No. of Kitchens', width: fCntW, bold: true, align: 'center' },
+      { text: 'No. of Bathrooms', width: fCntW, bold: true, align: 'center' },
+      { text: 'No. of Hall', width: fCntW, bold: true, align: 'center' },
+      { text: 'Usage & Remarks if any', width: fUsageW, bold: true },
+    ]);
+
+    const floorItems: any[] = this.getF('indusFloorDescriptionItems', []);
+    for (const item of floorItems) {
+      const inc = item.included !== false;
+      const cleanCnt = (v: unknown) => {
+        if (!inc) return '';
+        const s = String(v ?? '').trim();
+        return !s || s === '`' ? '-' : s;
+      };
+      this.drawIndusPlainRow([
+        { text: '', width: numW },
+        { text: String(item.floor || ''), width: fTitleW },
+        { text: cleanCnt(item.rooms), width: fCntW, align: 'center' },
+        { text: cleanCnt(item.kitchens), width: fCntW, align: 'center' },
+        { text: cleanCnt(item.bathrooms), width: fCntW, align: 'center' },
+        { text: cleanCnt(item.halls), width: fCntW, align: 'center' },
+        { text: inc ? (item.usageNA ? 'N.A.' : String(item.usage || '').trim() || '-') : '', width: fUsageW },
+      ]);
+    }
+
+    // C11: 5.N–5.R Structure, Finishing, Age & Amenities
+    this.drawIndusPlainItemRow(
+      'N',
+      'Type of Structure',
+      cleanVal(this.getF('indusTypeOfStructure', ''), Boolean(this.getF('indusTypeOfStructureNA', false)))
+    );
+
+    const intLabelW = 100;
+    const intValW = 115;
+    const extLabelW = 70;
     const extValW = CONTENT_W - numW - intLabelW - intValW - extLabelW;
-    this.drawKeyValueRow([
-      { label: 'O', value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-      { label: 'Interiors finishing', value: '', labelWidth: intLabelW, valueWidth: 0 },
-      { label: '', value: this.getF('indusInteriorsFinishing'), labelWidth: 0, valueWidth: intValW, valueBold: true },
-      { label: 'Exteriors', value: '', labelWidth: extLabelW, valueWidth: 0 },
-      { label: '', value: this.getF('indusExteriorsFinishing'), labelWidth: 0, valueWidth: extValW, valueBold: true },
+    this.drawIndusPlainRow([
+      { text: 'O', width: numW, bold: true, align: 'center' },
+      { text: 'Interiors finishing', width: intLabelW },
+      {
+        text: cleanVal(this.getF('indusInteriorsFinishing', ''), Boolean(this.getF('indusInteriorsFinishingNA', false))),
+        width: intValW,
+        bold: true,
+      },
+      { text: 'Exteriors', width: extLabelW },
+      {
+        text: cleanVal(this.getF('indusExteriorsFinishing', ''), Boolean(this.getF('indusExteriorsFinishingNA', false))),
+        width: extValW,
+        bold: true,
+      },
     ]);
 
-    this.drawIndusRow('P', 'Maintenance level', this.getF('indusMaintenanceLevel'));
+    this.drawIndusPlainItemRow(
+      'P',
+      'Maintenance level',
+      cleanVal(this.getF('indusMaintenanceLevel', ''), Boolean(this.getF('indusMaintenanceLevelNA', false)))
+    );
 
-    // 5.Q Age and Residual Age
-    const ageW = 140;
-    const resW = 120;
-    const resValW = CONTENT_W - numW - labelW - ageW - resW;
-    this.drawKeyValueRow([
-      { label: 'Q', value: '', labelWidth: numW, valueWidth: 0, labelBold: true },
-      { label: 'Age of Property', value: '', labelWidth: labelW, valueWidth: 0 },
-      { label: '', value: formatYearsValue(this.getF('indusAgeOfProperty', '')), labelWidth: 0, valueWidth: ageW },
-      { label: 'Residual age (in years):', value: '', labelWidth: resW, valueWidth: 0 },
-      { label: '', value: formatYearsValue(this.getF('indusResidualAge', '')), labelWidth: 0, valueWidth: resValW },
+    const ageLabelW = 100;
+    const ageValW = 115;
+    const resLabelW = 120;
+    const resValW = CONTENT_W - numW - ageLabelW - ageValW - resLabelW;
+    this.drawIndusPlainRow([
+      { text: 'Q', width: numW, bold: true, align: 'center' },
+      { text: 'Age of Property', width: ageLabelW },
+      {
+        text: fmtYears(this.getF('indusAgeOfProperty', ''), Boolean(this.getF('indusAgeOfPropertyNA', false))),
+        width: ageValW,
+      },
+      { text: 'Residual age (in years):', width: resLabelW },
+      {
+        text: fmtYears(this.getF('indusResidualAge', ''), Boolean(this.getF('indusResidualAgeNA', false))),
+        width: resValW,
+      },
     ]);
 
-    this.drawIndusRow('R', 'Amenities', this.getF('indusAmenities', ''));
+    this.drawIndusPlainItemRow(
+      'R',
+      'Amenities',
+      cleanVal(this.getF('indusAmenities', ''), Boolean(this.getF('indusAmenitiesNA', false)))
+    );
 
     // ─────────────────────────────────────────────────────────────
     // 6 OCCUPANCY DETAILS
