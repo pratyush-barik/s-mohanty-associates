@@ -872,75 +872,74 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     ]);
 
     // ─────────────────────────────────────────────────────────────
-    // SPECIFIC DETAILS OF DEVIATION AT SITE
+    // C21 & C22: SPECIFIC DETAILS OF DEVIATION AT SITE (plain white, black borders)
     // ─────────────────────────────────────────────────────────────
     this.drawCenteredTitle('SPECIFIC DETAILS OF DEVIATION AT SITE', 12, true);
 
-    const devCol1W = 130;
+    const devCol1W = 140;
     const devCol2W = 75;
     const devCol3W = 75;
-    const devCol4W = 90;
+    const devCol4W = 92;
     const devCol5W = CONTENT_W - devCol1W - devCol2W - devCol3W - devCol4W;
 
-    this.drawKeyValueRow([
-      { label: 'Detail', value: '', labelWidth: devCol1W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'As Per Approved', value: '', labelWidth: devCol2W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'As per Site', value: '', labelWidth: devCol3W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Deviation in Sq.ft.', value: '', labelWidth: devCol4W, valueWidth: 0, labelBold: true, highlight: true },
-      { label: 'Percentage of deviation', value: '', labelWidth: devCol5W, valueWidth: 0, labelBold: true, highlight: true },
+    this.drawIndusPlainRow([
+      { text: 'Detail', width: devCol1W, bold: true, align: 'center' },
+      { text: 'As Per Approved', width: devCol2W, bold: true, align: 'center' },
+      { text: 'As per Site', width: devCol3W, bold: true, align: 'center' },
+      { text: 'Deviation in Sqft', width: devCol4W, bold: true, align: 'center' },
+      { text: 'Percentage of deviation', width: devCol5W, bold: true, align: 'center' },
     ]);
 
-    const deviationRows = this.getF('indusDeviationRows', [
-      { detail: 'Total Plot area (Sq.ft.)', app: '', site: '', dev: '', pct: 'NA' },
-      { detail: 'No. of Floors', app: '', site: '', dev: '-', pct: 'NA' },
-      { detail: 'Total Built-up area (Sq.ft.)', app: '', site: '', dev: '', pct: 'NA' },
-      { detail: 'Ground Floor', app: '', site: '', dev: '', pct: 'NA' },
-      { detail: 'First Floor', app: '', site: '', dev: '', pct: 'NA' },
-    ]);
+    const deviationRows: any[] = Array.isArray(this.fields.indusDeviationRows)
+      ? this.fields.indusDeviationRows
+      : [];
 
     for (const dr of deviationRows) {
-      this.drawKeyValueRow([
-        { label: dr.detail, value: '', labelWidth: devCol1W, valueWidth: 0 },
-        { label: '', value: dr.app || '-', labelWidth: 0, valueWidth: devCol2W },
-        { label: '', value: dr.site || '-', labelWidth: 0, valueWidth: devCol3W },
-        { label: '', value: dr.dev || '-', labelWidth: 0, valueWidth: devCol4W },
-        { label: '', value: dr.pct || '-', labelWidth: 0, valueWidth: devCol5W },
+      const rNA = Boolean(dr?.rowNA);
+      this.drawIndusPlainRow([
+        { text: String(dr?.detail || ''), width: devCol1W },
+        { text: rNA ? 'N.A.' : String(dr?.app ?? '-'), width: devCol2W, align: 'center' },
+        { text: rNA ? 'N.A.' : String(dr?.site ?? '-'), width: devCol3W, align: 'center' },
+        { text: rNA ? 'N.A.' : String(dr?.dev ?? '-'), width: devCol4W, align: 'center' },
+        { text: rNA ? 'N.A.' : dr?.pctNA ? 'NA' : String(dr?.pct ?? '-'), width: devCol5W, align: 'center' },
       ]);
     }
 
     // Setbacks sub-header & rows
-    this.drawKeyValueRow([
-      { label: 'Setbacks:', value: '', labelWidth: devCol1W, valueWidth: 0, labelBold: true },
-      { label: this.getF('indusSetbackPlanNote'), value: '', labelWidth: CONTENT_W - devCol1W, valueWidth: 0 },
+    const sbAllNA = Boolean(this.getF('indusSetbacksNA', true));
+    this.drawIndusPlainRow([
+      { text: 'Setbacks:', width: devCol1W, bold: true },
+      { text: String(this.getF('indusSetbackPlanNote', sbAllNA ? 'Plan details not provided' : '')), width: CONTENT_W - devCol1W },
     ]);
 
-    const setbackRows = [
-      { side: 'Front', app: 'N.A.', site: '', dev: 'N.A.', pct: 'N.A.' },
-      { side: 'Rear', app: 'N.A.', site: '', dev: 'N.A.', pct: 'N.A.' },
-      { side: 'Left', app: 'N.A.', site: '', dev: 'N.A.', pct: 'N.A.' },
-      { side: 'Right', app: 'N.A.', site: '', dev: 'N.A.', pct: 'N.A.' },
-    ];
+    const setbackRows: any[] = Array.isArray(this.fields.indusSetbackRows)
+      ? this.fields.indusSetbackRows
+      : [
+          { side: 'Front', rowNA: true },
+          { side: 'Rear', rowNA: true },
+          { side: 'Left', rowNA: true },
+          { side: 'Right', rowNA: true },
+        ];
 
     for (const sb of setbackRows) {
-      this.drawKeyValueRow([
-        { label: sb.side, value: '', labelWidth: devCol1W, valueWidth: 0 },
-        { label: '', value: this.getF(`indusSetbackApp_${sb.side}`, sb.app), labelWidth: 0, valueWidth: devCol2W },
-        { label: '', value: this.getF(`indusSetbackSite_${sb.side}`, sb.site), labelWidth: 0, valueWidth: devCol3W },
-        { label: '', value: this.getF(`indusSetbackDev_${sb.side}`, sb.dev), labelWidth: 0, valueWidth: devCol4W },
-        { label: '', value: this.getF(`indusSetbackPct_${sb.side}`, sb.pct), labelWidth: 0, valueWidth: devCol5W },
+      const na = sbAllNA || Boolean(sb?.rowNA);
+      this.drawIndusPlainRow([
+        { text: String(sb?.side || ''), width: devCol1W },
+        { text: na ? 'N.A.' : String(sb?.app ?? '-'), width: devCol2W, align: 'center' },
+        { text: na ? 'N.A.' : String(sb?.site ?? '-'), width: devCol3W, align: 'center' },
+        { text: na ? 'N.A.' : String(sb?.dev ?? '-'), width: devCol4W, align: 'center' },
+        { text: na ? 'N.A.' : sb?.pctNA ? 'NA' : String(sb?.pct ?? '-'), width: devCol5W, align: 'center' },
       ]);
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // SYNTHESIZED REMARKS
-    // ─────────────────────────────────────────────────────────────
-    this.drawKeyValueRow([
+    // C22: Remarks : Block (single full-width justified cell, plain white)
+    const remarksNarrative = String(this.getF('indusSynthesizedRemarks', '')).trim();
+    this.drawIndusPlainRow([
       {
-        label: 'Remarks : ',
-        value: this.getF('indusSynthesizedRemarks', ''),
-        labelWidth: 80,
-        valueWidth: CONTENT_W - 80,
-        labelBold: true,
+        text: `Remarks : ${remarksNarrative || '-'}`,
+        width: CONTENT_W,
+        bold: true,
+        align: 'justify',
       },
     ]);
 
