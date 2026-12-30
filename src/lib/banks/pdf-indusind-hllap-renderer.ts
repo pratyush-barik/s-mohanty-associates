@@ -306,20 +306,27 @@ export class PDFIndusIndHLLAPRenderer extends PDFBankRenderer {
     );
 
     // ─────────────────────────────────────────────────────────────
-    // 3 PROPERTY DETAILS
+    // C04: 3. PROPERTY DETAILS (plain white, black borders; uniform font size)
     // ─────────────────────────────────────────────────────────────
-    this.drawIndusSectionHeader('3', 'PROPERTY DETAILS');
-    this.drawIndusRow(
+    this.drawIndusSectionHeaderPlain('3', 'PROPERTY DETAILS');
+    const legalAddrDisplay = this.getF('indusPropertyAddressLegalNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusPropertyAddressLegal', '')).trim() || '-';
+    const landmarkDisplay = this.getF('indusNearbyLandmarkNA', false)
+      ? 'N.A.'
+      : String(this.getF('indusNearbyLandmark', '')).trim() || '-';
+
+    this.drawIndusPlainItemRow(
       'A',
       'Address of Property (at site) i.e. Postal address with Pin-code & Phone no of customer',
-      this.getF('indusPropertyAddressSite', this.getF('propertyAddress', ''))
+      String(this.getF('indusPropertyAddressSite', '')).trim() || '-'
     );
-    this.drawIndusRow(
+    this.drawIndusPlainItemRow(
       'B',
       'Address as per Legal document (Sur.no/ Kh. no / Plot no)',
-      this.getF('indusPropertyAddressLegal', '')
+      legalAddrDisplay
     );
-    this.drawIndusRow('C', 'Nearby landmark', this.getF('indusNearbyLandmark', ''));
+    this.drawIndusPlainItemRow('C', 'Nearby landmark', landmarkDisplay);
 
     // ─────────────────────────────────────────────────────────────
     // 4 DOCUMENT DETAILS
